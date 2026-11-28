@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.3.1 BETA
+- **Double-click (or double-tap on a slider) any slider, number box or dropdown = back to its default.** Dropdowns reset by double-click on a computer only (iOS opens the picker on the first tap).
+- **📸 Photomaton tab** (new, right under Capture): Scan and Booth moved here with their options, plus themed strips: booth modes "🎞 Strip ×3 / ×4 (themed)" with Theme, Shape, Caption, Date, and "Strip from library photos". Strip module removed from the BETA lab. Fixed caption/date overlap in Hearts/Stars strips.
+- **BETA · Time smear rebuilt:** record once, then switch effect without re-recording: Strobe (still background + you at 7 moments), Dark trails, Light trails, Photo-finish (time left to right), Melt, Wave melt. Strobe sensitivity slider. Old version only smeared rows by time (weak on a static scene).
+- **BETA · ASCII is now live:** no button; it rebuilds when you change an option, zoom, or move the crop (same as the Looks). Switching to another module turns it off. "Your text" / peace-and-love option removed.
+- **BETA · HAIKU:** removed Make haiku and the red seal. 50 classic haiku (Bashō, Buson, Issa, Shiki, Chiyo-ni, Ryōkan, Moritake, Sōkan, Kikaku, Ransetsu) with the poet's name. A new one appears when the module opens, an option changes, or you tap New haiku. Season filter: Any / Spring / Summer / Autumn / Winter.
+
 ## V1.3 BETA
 - **New 🧪 BETA lab tab** (separate `<script id="betaScript">`, nothing in the main app changed except the tab dot and roll label). 12 modules, one selector, each result goes to the main stage as a normal photo (Look / Print / Save / Roll all work on it):
   1 Sticker sheet, 2 Receipt zine, 3 Photo strip booth, 4 Time smear (slit-scan), 5 QR and text tags, 6 Collage grid, 7 Doodle pad, 8 ASCII 2.0, 9 Time-lapse strip, 10 Sketch / edges, 11 HAIKU (photo mood + season pick a 5-7-5 poem from offline word banks, enso ring and red seal), 12 MORPH (grain dissolve A to B, pixel to sharp, whirlpool).

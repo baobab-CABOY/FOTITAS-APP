@@ -1,0 +1,65 @@
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const nc=require('@napi-rs/canvas');
+const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('ERR',e.message,(e.detail&&e.detail.stack||'').split('\n').slice(0,4).join('|')));
+const fakeVid=nc.createCanvas(640,480);
+const d=new JSDOM(fs.readFileSync(process.argv[2],'utf8'),{runScripts:'dangerously',virtualConsole:vc,pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){
+  w.ImageData=nc.ImageData; w.TextEncoder=TextEncoder;
+  const proto=w.HTMLCanvasElement.prototype;const store=new WeakMap();w.__store=store;
+  const gc0=function(){ if(!store.has(this)){ store.set(this,nc.createCanvas(this.width||300,this.height||150)); } let c=store.get(this); if(c.width!==this.width||c.height!==this.height){ const n=nc.createCanvas(this.width,this.height); store.set(this,n); c=n;} const x=c.getContext('2d'); x.canvas=this; return x; };
+  proto.toDataURL=function(t,q){ const c=store.get(this); return c?c.toDataURL(t==='image/jpeg'?'image/jpeg':'image/png',q?Math.round(q*100):undefined):'data:,'; };
+  proto.getContext=function(...a){ const x=gc0.apply(this,a); if(!x.__p){ x.__p=1; const di=x.drawImage.bind(x); x.drawImage=(img,...r)=>{ if(img&&img.tagName==='VIDEO'){ const g=fakeVid.getContext('2d'); g.fillStyle='#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'); g.fillRect(0,0,640,480); g.fillStyle='#fff'; g.fillRect(100,100,200,200); img=fakeVid; } else if(img&&img.tagName==='CANVAS'){ let c=store.get(img); if(!c){c=nc.createCanvas(img.width||1,img.height||1);store.set(img,c);} img=c; } return di(img,...r); }; } return x; };
+  Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return 340}});
+  Object.defineProperty(w.HTMLVideoElement.prototype,'videoWidth',{get(){return 640}});
+  Object.defineProperty(w.HTMLVideoElement.prototype,'videoHeight',{get(){return 480}});
+  w.innerHeight=800; w.Element.prototype.scrollIntoView=function(){};
+}});
+const w=d.window;
+setTimeout(async ()=>{
+ const ev=c=>w.eval(c);
+ const T=(n,f)=>{try{const r=f();console.log('OK  ',n,r===undefined?'':r)}catch(e){console.log('FAIL',n,e.stack.split('\n').slice(0,4).join(' | '))}};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ ev(`window.mk=(W,H,seed,col)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=col||g;x.fillRect(0,0,W,H);x.fillStyle='#000';x.font=(H/5)+'px sans-serif';x.fillText('ABC'+(seed||''),W*0.4,H*0.6);return c}`);
+ await wait(400);
+ const sv=(n)=>{ const du=ev(`(()=>{const c=src&&src.el; return c&&c.toDataURL? c.toDataURL('image/png'):null})()`); if(du){require('fs').mkdirSync('/tmp/bo2',{recursive:true});require('fs').writeFileSync('/tmp/bo2/'+n+'.png',Buffer.from(du.split(',')[1],'base64'));} return du?'saved':'nosrc'; };
+ const click=id=>ev(`$('${id}').click()`);
+ const photo=()=>{ev(`src={el:mk(800,600,'x'),w:800,h:600};rot=0;draw()`)};
+ T('photomaton tab',()=>ev(`(()=>{const b=$('tabBoothBody');return ['btnScan','btnBooth','scanSecs','scanDir','boothCount','boothDelay','stTheme','btnStLib'].map(i=>b.contains($(i))).join()+' dot='+!!$('dotBooth')+' capture-has-scan='+$('btnLive').closest('.card').contains($('btnScan'))+' modes='+[...$('boothCount').options].map(o=>o.value).join('|')+' betaStrip='+!!document.querySelector('[data-bm=strip]')})()`));
+ T('open photomaton',()=>{ev(`document.querySelector('[data-target=tabBoothBody]').click()`);return ev(`!$('tabBoothBody').hidden`)});
+ // dblclick reset
+ T('dblclick slider',()=>{ev(`$('br').value=35;$('br').dispatchEvent(new Event('input',{bubbles:true}))`);ev(`$('br').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);return 'br='+ev(`$('br').value+' label='+$('brv').textContent`)});
+ T('dblclick select',()=>{ev(`$('boothDelay').value='3'`);ev(`$('boothDelay').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);return 'boothDelay='+ev(`$('boothDelay').value`)});
+ T('dblclick zoom',()=>{ev(`$('zoomSlider').value=250;$('zoomSlider').dispatchEvent(new Event('input',{bubbles:true}))`);const z1=ev('currentZoom');ev(`$('zoomSlider').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);return z1+' -> '+ev('currentZoom')});
+ // ascii live
+ photo(); await wait(200);
+ ev(`document.querySelector('[data-target=tabBetaBody]').click()`);
+ ev(`$('betaMod').value='ascii';$('betaMod').dispatchEvent(new Event('change'))`); await wait(300);
+ const hash=()=>ev(`(()=>{let h=0;for(let i=0;i<last.mono.length;i+=7)h=(h*31+last.mono[i])|0;return last.w+'x'+last.h+' #'+h})()`);
+ let h1; T('ascii live on',()=>{h1=hash();return 'fx='+ev(`typeof betaFx`)+' '+h1});
+ ev(`$('zoomSlider').value=300;$('zoomSlider').dispatchEvent(new Event('input',{bubbles:true}))`); await wait(300);
+ let h2; T('ascii rebuilds on zoom',()=>{h2=hash();return h2+' changed='+(h1!==h2)});
+ ev(`$('aaCell').value='15';$('aaCell').dispatchEvent(new Event('change'))`); await wait(300);
+ T('ascii auto on option',()=>{const h3=hash();return h3+' changed='+(h3!==h2)});
+ ev(`(()=>{const c=document.createElement('canvas');c.width=384;c.height=last.h;})()`); T('ascii view',()=>{ return 'ok'});
+ ev(`$('betaMod').value='sketch';$('betaMod').dispatchEvent(new Event('change'))`); await wait(200);
+ T('ascii off after switching module',()=>ev(`'fx='+typeof betaFx+' '+(betaFx===null)`));
+ // smear
+ const fr=`Array.from({length:40},(_,i)=>{const c=mk(320,240,''+i,'#ddd');const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(10+i*6,80,50,90);return c})`;
+ ev(`__beta.SM.frames=${fr}`);
+ for(const m of ['strobe','trailsD','trailsL','finish','melt','wave']){ ev(`$('ssMode').value='${m}';$('ssMode').dispatchEvent(new Event('change'))`); await wait(150); T('smear '+m,()=>sv('smear_'+m)+' '+ev('src.w+"x"+src.h')+' '+ev(`$('betaMsg').textContent`)); }
+ // haiku
+ T('haiku data',()=>ev(`(()=>{const H=__beta.HK50;const bad=H.filter(h=>!h.l||h.l.length<2||h.l.length>3||!h.by||!['spring','summer','autumn','winter'].includes(h.s));return 'n='+H.length+' bad='+bad.length+' authors='+[...new Set(H.map(h=>h.by))].join()})()`));
+ photo(); await wait(100);
+ ev(`$('betaMod').value='haiku';$('betaMod').dispatchEvent(new Event('change'))`); await wait(400);
+ T('haiku auto',()=>sv('haiku1')+' '+ev('src.w+"x"+src.h')+' | '+ev(`$('betaMsg').textContent`)+' btnMake='+ev(`!!$('btnHkMake')+' stamp='+!!$('hkStamp')`));
+ const m1=ev(`$('betaMsg').textContent`); click('btnHkNew'); await wait(400); T('haiku new differs',()=>{const m2=ev(`$('betaMsg').textContent`);return String(m1!==m2)+' | '+m2});
+ ev(`$('hkSeason').value='winter';$('hkSeason').dispatchEvent(new Event('change'))`); await wait(400); T('haiku winter',()=>ev(`$('betaMsg').textContent`)+' season='+ev(`__beta.B.hk.s`));
+ ev(`$('hkShape').value='rect';$('hkShape').dispatchEvent(new Event('change'))`); await wait(300); T('haiku rect',()=>sv('haiku_rect'));
+ ev(`$('hkShape').value='none';$('hkShape').dispatchEvent(new Event('change'))`); await wait(300); T('haiku none',()=>sv('haiku_none')+' '+ev('src.w+"x"+src.h'));
+ // booth themed strip with fake camera
+ ev(`document.querySelector('[data-target=tabBetaBody]').click()`);
+ ev(`Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}],getVideoTracks:()=>[{getSettings:()=>({})}]})},configurable:true});HTMLMediaElement.prototype.play=async function(){};`);
+ ev(`src=null;$('boothCount').value='strip3';$('boothDelay').value='1';$('stTheme').value='hearts'`);
+ ev(`runPhotoBooth()`); await wait(6500);
+ T("booth log",()=>ev(`[...document.querySelectorAll("#log div, #log p")].slice(-6).map(e=>e.textContent).join(" | ")`)); T("booth themed strip",()=>sv('booth_strip')+' mod='+ev('src&&src.mod')+' '+ev('src&&src.w+"x"+src.h')+' dot='+ev(`$('dotBooth').classList.contains('on')`));
+ const errs=ev(`[...document.querySelectorAll('#log div, #log p')].map(e=>e.textContent).filter(t=>/failed|error/i.test(t)).join(' | ')`);
+ T('no errors in log',()=>errs||'none');
+ process.exit()},1500);

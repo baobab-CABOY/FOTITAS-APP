@@ -85,7 +85,9 @@ Look (`lookBadge`, shows "Custom" when edited) · Stereo / 3D · Double exposure
 - Possible later phase: ESP32-S3 serving the UI over its own Wi-Fi AP (file-input camera only).
 
 
-## 8. BETA lab (V1.3)
+## 8. BETA lab (V1.3.1)
 Separate script block `betaScript`, exposed as `window.__beta`. Tab `#tabBetaCard`, selector `#betaMod`, one `.bpanel[data-bm]` per module, Stop `#btnBetaStop`. Output: `src={el,w,h,mod:'beta'}`; `current()` returns the original colour photo while the stage still shows a beta output.
 Modules: sticker, receipt, strip, smear, qr (QR + tag), collage, doodle, ascii, timelapse, sketch, haiku, morph.
 Status: simulation tested (jsdom), QR decoded with OpenCV. Untested on phone: camera modules (strip, smear, time-lapse), doodle touch, file picker (`fileToCanvas`).
+
+**V1.3.1 changes:** `betaFx` (global in the main script) is a live canvas→canvas hook used by ASCII: `draw()` calls `drawFx()` (region at current zoom/crop → effect → threshold → `renderBitmapToView`). Time smear keeps its clip in `SM.frames` (320×240, ≤96 frames) and `smRender()` re-renders any effect. Haiku data is `HK50` (50 entries `{by,s,l}`; the English lines are our own wording of public-domain originals, attributions are the traditional ones). **Photomaton** card `#tabBoothCard` (`dotBooth`) holds `btnScan/scanSecs/scanDir`, `btnBooth/boothCount/boothDelay` (+`strip3`/`strip4`), `stTheme/stRatio/stCap/stDate`, `btnStLib`; themed strips call `__beta.photoStrip`. Global double-click/double-tap reset handler sits at the end of the main script.

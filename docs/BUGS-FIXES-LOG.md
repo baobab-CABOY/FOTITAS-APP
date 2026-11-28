@@ -53,6 +53,12 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 ## Test results (V1.1 suite `t4.js`, all pass)
 Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · random and vertical scan end with `src.mod='scan'` · weird scanner prints (writes counted), stops and keeps the image · print-off writes 0 · fresco add 6 frames, reorder, paper limit refusal · view zoom leaves `last` unchanged · roll save / load for fresco and photo · export → import round trip restores fresco and photo · themes switch · M02X dry-run print adds heat.
 
+## V1.3.1 (simulation-tested only)
+- Hearts/Stars photo strip: caption and date overlapped; date moved down, bottom margin 84 px.
+- Time smear judged weak (rows by time on a mostly static scene, one fixed output, re-record to try anything). Rebuilt around a stored clip with 6 effects.
+- ASCII needed a button and ignored zoom: now a live render hook.
+- Haiku generator replaced by the 50 classic haiku.
+
 ## V1.3 BETA fixes (found in testing)
 - QR: column zig-zag skipped the wrong column after the timing pattern (left holes in the matrix). Fixed (`col === 6 → 5`).
 - QR: alignment patterns on the timing row/column (v7+) were skipped because timing cells counted as taken. Now only finder corners are skipped.
@@ -83,3 +89,7 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 2. Doodle: finger drawing, undo, page scroll not hijacked.
 3. Add photos (file picker) in Sticker, Collage, Morph B.
 4. Scan a printed QR with a phone camera.
+5. Double-tap a slider (resets), double-click a dropdown on a computer.
+6. Photomaton tab: Scan, Booth, Strip ×3, Strip ×4, Strip from library.
+7. ASCII live while pinching/zooming with the zoom slider.
+8. Time smear: record 5 s, try the 6 effects without recording again.
