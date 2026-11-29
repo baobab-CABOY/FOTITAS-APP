@@ -1,0 +1,31 @@
+# FOTITAS status (single place for "what is verified")
+
+Last updated 2026-11-29. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+
+## Printers and drivers
+
+| Driver | Printers | In app | Dry run | Real print | Notes |
+|---|---|---|---|---|---|
+| `m02x` | Phomemo M02/M02S/M02X/T02 | main V1.3.1, MULTI 0.2 | no | **Owner reports M02X works** (version not stated) | MULTI 0.2 driver not yet run on hardware |
+| `mxw01` | MXW01 cat, JEPEErbz C9 | main V1.3.1 ("MXW01"), MULTI 0.2 | no | **Owner reports C9 works** (version not stated) | No log yet showing whether `AE03` exists. Bytes still `unverified` |
+| `m110` | Phomemo M110/M120/M220 | MULTI 0.2 | no | no | Printer not owned |
+| `gb0x` | GB01/02/03, GT01, YT01, MX05-MX10 | MULTI 0.2 | no | no | Printer not owned |
+| `niimbot` | D11, D110, D101, B1, B18, B21 | MULTI 0.2 | no | no | Printer not owned. Newer 300 dpi firmware may differ |
+| `escpos` | GOOJPRT, Munbyn, Xprinter (BLE only) | MULTI 0.2 | no | no | Printer not owned. Many units are Classic-only |
+| `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
+
+## Software checks (simulation, jsdom + fake BLE)
+- `t4`, `t10`: pass on `index.html` and `multi/index.html` (2026-11-29).
+- `t11`, `t12`: pass on `multi/index.html` (registry, slots, GB0x flow control, Niimbot, ESC/POS, dry run, width fit).
+- Simulation proves the code runs and the CRC matches known values. It does not prove any printer accepts the bytes.
+
+## Face Blend (V1.4 BETA, branch `feat/face-blend`, PR #1)
+Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on the iPhone: the 19 MB model download, WASM and speed are unverified. Not merged into main yet.
+
+## Not tested on the phone yet
+Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.
+
+## Open
+- What exactly "doesn't work" on the live Pages site (needs version label + debug log).
+- Run MULTI 0.2 with Dry run on the M02X and C9, paste the log, then print for real.
+- Test printers still to buy (Canada): Phomemo M110, Niimbot D110/D11, BLE 58 mm ESC/POS, GB03. See `MARKET-AND-TEST-PRINTERS.md`.
