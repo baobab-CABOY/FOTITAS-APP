@@ -1,97 +1,116 @@
-# FOTITAS: test printers to buy, market size, pricing and earnings
+# FOTITAS market research, printer landscape and test plan
 
-Date: 2026-11-29. Linked from `docs/ROADMAP.md` and `README.md`.
-**Read this first:** no public source gives unit sales per mini-printer model, and none gives how many people use third-party apps. Sourced numbers are marked with a link. Everything else is **my estimate**, with the assumption written next to it, so you can change it.
+Research snapshot: 2026-11-29. Estimates are explicitly labelled. This document supersedes the earlier installed-base and revenue assumptions: public data does not support a precise global count of Bluetooth mini-printers or third-party-app users.
 
-## 1. What to buy (6 printers, about $150)
+## 1. Product definition and niche
 
-Chosen so every driver in MULTI 0.2 meets at least one real unit. Prices are from listings I found, or my estimate where marked.
+FOTITAS is a playful creative image-making studio for small printers. It turns camera photos, drawings, text and experiments into physical thermal-paper art: photo strips, zines, stickers, posters, receipts, collage and unusual visual output.
 
-| # | Buy | Tests driver | Price | Why this one |
-|---|---|---|---|---|
-| 1 | **Phomemo T02** (or M02 Pro) | `m02x` | about $22-24 [(eBay)](https://www.ebay.com/shop/phomemo-mini-printer); M02 Pro about $41 [(SaleHoo)](https://www.salehoo.com/trends/portable-photo-printer) | Phomemo is the best-tracked brand in the pocket-photo class. You already own an M02X, so this checks the family across a second model. |
-| 2 | **MXW01 cat printer** (the one you probably have as the C9) | `mxw01` | about $10-20 (my estimate; one dropship listing shows $8.93 [(SaleHoo)](https://www.salehoo.com/trends/portable-photo-printer)) | AliExpress lists "mxw01 printer" among its most searched printer terms [(AliExpress wiki)](https://www.aliexpress.com/s/wiki-ssr/article/dos-printer). |
-| 3 | **GB03 (or GB01/GT01) cat printer** | `gb0x` | about $10-20 (my estimate) | The original cat design. It uses a different protocol from the MXW01, so it needs its own unit. |
-| 4 | **Phomemo M110** | `m110` | $34.99, about 1K units/month on Amazon US [(ASINsight)](https://www.asinsight.com/report/US/phomemo-printer) | Same brand as #1 but a label printer with a different header. |
-| 5 | **Niimbot D11** | `niimbot` | about $24 [(eBay)](https://www.ebay.com/itm/405861847719); over 6,000 units/month claimed [(Accio)](https://www.accio.com/business/niimbot-d11-vs-d110) | Niimbot calls itself the largest portable label-maker brand in China [(MWC listing)](https://www.mwcbarcelona.com/exhibitors/26841-wuhan-jingchen-trade-co-ltd). D11 is a 96 px head, so it also tests the width-fit code. |
-| 6 | **GOOJPRT PT-210 or Xprinter 58 mm BLE** | `escpos` | about $20-30 (my estimate) | Stands in for the long tail of generic ESC/POS receipt minis. Confirm it is the BLE version, many are Classic-only. |
+It is not primarily a label designer or a generic printer utility. The core promise is: **Make art with the little printer you already own.**
 
-Optional later: a Niimbot **B21** (384 px head) and an **X6/X6h** cat printer (very common on AliExpress [(AliExpress wiki)](https://www.aliexpress.com/s/wiki-ssr/article/mini-mini-small-printer)).
+Problem solved:
+- Manufacturer apps are generally built around basic operation of one brand/device family, not open-ended creative exploration.
+- Printer ecosystems are fragmented; users encounter different apps, protocols and image-quality workflows.
+- Owners may have a capable little printer but lack expressive tools, precise composition controls and experimental output.
+- FOTITAS can combine a creative studio with a growing, evidence-based cross-brand compatibility layer.
 
-**Coverage claim, honestly:** I cannot prove "80%". The six cover the three families I can name as the biggest: Phomemo, cat generics, and Niimbot, plus the ESC/POS tail. My guess is 70-85% of the **Bluetooth-LE-reachable** mini printers. **Peripage and Paperang are not in the 80%**: they are Classic Bluetooth only, which a browser cannot use (see `PRINTER-PROTOCOLS.md`). Skip buying them until the ESP32 bridge exists.
+First niche: artists, photographers, zine-makers, journalers, scrapbookers, crafters, educators and curious owners of pocket photo printers. Mini label-printer owners are an adjacent expansion market, not automatically part of the initial creative audience.
 
-**Not in the buy list:** Fichero/AiYin and MakeID (the drivers are stubs), Instax and ZINK (later phases).
+## 2. What market evidence exists?
 
-## 2. How many printers are sold and in use
+No public source located provides audited worldwide shipments or installed units by exact model for Phomemo M02X, PeriPage A6, Paperang, cat printers, Niimbot D11/D110, etc. Amazon does not publish seller unit counts. Third-party estimates and marketplace counters are useful signals but not official manufacturer data.
 
-| Figure | Value | Source / basis |
-|---|---|---|
-| Mini label printers sold, 2025 | **12 million units**, average price $39, market $458M | LP Information via [MarketResearch](https://www.marketresearch.com/LP-Information-Inc-v4134/Global-Mini-Label-Printer-Growth-43292464) |
-| All portable printers produced, 2024 | about 17 million units, average $105 | QYResearch via [GII](https://www.giiresearch.com/report/qyr1860016-portable-printers-global-market-share-ranking.html) (includes much larger devices) |
-| Portable printer market, 2025 | $1.5B, thermal share 61.6% | [Grand View Research](https://www.grandviewresearch.com/industry-analysis/portable-printer-market-report) |
-| Pocket "cat" / photo-sticker minis sold per year | **4-8 million** | **My estimate.** No source found. Reasoned from marketplace volume (Phomemo alone shows tens of thousands of listings' sales per month across brands) and the label figure above. |
-| Total mini thermal Bluetooth printers sold per year (label + cat) | **about 16-20 million** | 12M sourced + 4-8M estimated |
-| In circulation (3-year life assumed) | **about 50-60 million**, plausible range 30-80 million | 16-20M × 3 years, my estimate |
+### Public market context
 
-Treat the circulation figure as order-of-magnitude only.
+| Evidence | Figure | Interpretation |
+|---|---:|---|
+| Global portable printer market, 2025 | US$1.5B | Grand View Research estimate; includes larger and commercial devices, not FOTITAS's addressable market |
+| Thermal share of portable-printer revenue, 2025 | 61.6% | Same report; broad thermal segment |
+| Phomemo Amazon US brand estimate, Oct 2026 | ~34,000 units/month | Brand-wide estimate includes paper, labels, accessories and multiple printers |
+| Niimbot Amazon US brand estimate, Oct 2026 | ~57,000 units/month | Brand-wide estimate includes consumables and multiple printers |
+| Niimbot B1 Amazon US estimate, Oct 2026 | ~5,300 units/month | Specific listing/model estimate |
+| Niimbot D110 Amazon US estimate, Oct 2026 | ~4,400 units/month | Specific listing/model estimate |
+| Phomemo M110 Amazon US estimate, Oct 2026 | ~1,000 units/month | Adjacent label-printer model, not M02X |
+| AliExpress best-seller listing counters | D110 listings ~1.4k–13k+ sold; B1 ~8.3k–17k; cat minis ~8.1k; PeriPage A6 ~4.5k | Cumulative listing counters, not monthly sales or unique model totals; duplicate listings likely |
 
-## 3. How many people could realistically want FOTITAS
+Sources:
+- Grand View Research, Portable Printer Market: https://www.grandviewresearch.com/industry-analysis/portable-printer-market-report
+- Ecominsights Phomemo brand profile: https://ecominsights.org/brands/phomemo/
+- Ecominsights NIIMBOT brand profile: https://ecominsights.org/brands/niimbot/
+- Ecominsights methodology (estimates, not Amazon-reported figures): https://ecominsights.org/methodology/
+- AliExpress best-seller listing snapshot: https://tefgold.com/en/guides/label-printer-best-sellers
 
-FOTITAS is a **photo and creative** app (dithering, strips, posters, BETA lab). It is not a label designer, so I count mainly the photo-class minis (cat + Phomemo photo models), not the Niimbot-style label users.
+Do not add the Phomemo and Niimbot brand totals and call the result printer shipments: they include supplies and products outside the target segment.
 
-| Step | Count | Assumption |
-|---|---|---|
-| Photo-class minis in use | 12-24 million | 4-8M/yr × 3 years |
-| Owners who would ever look for a third-party app | 2-5% → **0.25-1.2 million** | Free vendor apps exist and are enough for most owners. Only tinkerers, creators and zine/sticker fans search further. |
-| Who actually find FOTITAS in year 1 (no marketing budget) | **about 0.5-4%** of that group → **roughly 2,000-40,000 people** | Organic: Reddit, YouTube, Instagram, Hackaday-type posts |
-| Of those, can run it | iPhone needs Bluefy (free App Store app [(App Store)](https://apps.apple.com/app/id1492822055)); Android Chrome works directly | Bluefy is a real friction step: it shrinks iPhone conversion |
+## 3. Installed base and interested users: planning model
 
-Notable: an App Store extension called WebBLE brings Web Bluetooth to Safari on iOS 26 [(App Store)](https://apps.apple.com/lt/app/ioswebble/id6761301368). If that spreads, the web app stops needing Bluefy. I have not tested it.
+The ranges below are strategic assumptions, not externally verified facts. They are intentionally broader than the previous estimate.
 
-## 4. Price points and earnings estimates
+| Layer | Planning range | Assumption |
+|---|---:|---|
+| Mini thermal Bluetooth printers in circulation, all types | 30–80M | Order-of-magnitude planning range using an assumed 2–4 year useful life and broad shipment context; includes many label devices |
+| Photo/pocket creative-class printers in circulation | 10–25M | Estimated subset: pocket photo, cat-style and other small creative-capable devices |
+| Owners who may actively seek third-party creative software | 200k–1.25M | 2–5% of photo-class base; most owners are satisfied with bundled apps |
+| Potential paying niche over time | 10k–190k | 5–15% of the curious group; requires validation |
 
-### Fees (sourced)
-- Apple: 15% under $1M annual proceeds (Small Business Program), 30% otherwise; $99/year developer fee [(Paddle)](https://www.paddle.com/blog/app-store-fees).
-- Google Play: I recall 15% on the first $1M and a $25 one-time fee; **not verified here**.
-- Web: payment processor only. I assume about 7% all-in, including fixed fees on small sales.
+The installed-base model is not a claim that 10–25M photo-class printers have been counted. It is a range for planning. It should be replaced by better manufacturer shipment data or an owner survey if available.
 
-### What is realistic to charge
-These apps compete with **free** vendor apps and free open-source tools, so willingness to pay is low.
+### Audience priority
 
-| Channel | Price I would try | Model |
-|---|---|---|
-| Web app (Bluefy / Chrome) | **$6 one-time**, or free with a "pro unlock" | Payment link; no store, no review |
-| iOS App Store | **$4.99 one-time** | Needs a native wrapper (see risks) |
-| Google Play | **$3.99 one-time** | Android buyers skew toward cheap AliExpress printers |
+1. **Core:** artists, photographers, zine-makers, journalers, scrapbookers and crafters who want lo-fi physical output.
+2. **Acquisition:** existing pocket-printer owners looking for better image quality, effects or creative freedom.
+3. **Expansion:** teachers, workshops, creative facilitators and small businesses.
+4. **Adjacent:** label-maker owners who value graphics and custom labels; not all will care about the creative proposition.
 
-### Year-1 scenarios (my model, not forecasts)
-Net of fees, before any marketing spend. Formula: visitors or installs × paying share × price × (1 − fee).
+## 4. Printer families and model-level evidence
 
-| Channel | Low | Mid | High |
+| Family / model | FOTITAS relevance | Public sales visibility | Current repo status |
 |---|---|---|---|
-| Web: visitors / paying / net | 2,000 / 1.5% / **$167** | 10,000 / 3% / **$1,674** | 40,000 / 4% / **$8,928** |
-| iOS: installs / paying / net | 5,000 / 2% / **$424** | 20,000 / 4% / **$3,393** | 80,000 / 6% / **$20,359** |
-| Android: installs / paying / net | 8,000 / 1.5% / **$407** | 30,000 / 3% / **$3,052** | 120,000 / 4.5% / **$18,314** |
-| Developer fees | -$124 | -$124 | -$124 |
-| **Total** | **about $870** | **about $8,000** | **about $47,000** |
+| Phomemo M02 / M02S / M02X / T02 | Highest: pocket photo | Brand-wide Amazon estimate; model-specific public sales not reliably isolated | Owner reports M02X works; record exact version/log before marking verified |
+| Generic cat / MXW01 / JEPEErbz C9 | High: pocket photo/sticker | Cumulative marketplace listing sales; no reliable model total | Owner reports C9 works; protocol details still need log evidence |
+| GB01 / GB02 / GB03 / GT01 / YT01 and variants | High: pocket photo/sticker | Marketplace long tail; no dependable shipment totals | Driver implemented in MULTI, hardware unverified |
+| PeriPage A6 / Paperang | High creative relevance | Marketplace demand signals exist; sales totals not established | Classic Bluetooth models may need ESP32/native bridge; not browser BLE |
+| Niimbot D11 / D110 / D101 / B1 / B21 | Adjacent: labels and graphics | D110 and B1 have meaningful Amazon estimates | Driver implemented in MULTI, hardware unverified |
+| Phomemo M110 / M120 / M220 | Adjacent: labels | M110 ~1k/month Amazon US estimate; model/listing variation | Driver implemented in MULTI, hardware unverified |
+| Generic 58mm BLE ESC/POS | Adjacent: receipts, long prints, zines | Fragmented sellers; no useful single unit count | Driver implemented in MULTI, hardware unverified |
+| Instax / HP Sprocket / ZINK | Later expansion; different print technology | Larger, distinct market | Not current thermal driver scope |
 
-Reading it: the **mid** case is a side income of a few thousand dollars a year, and the **low** case does not cover your time. The high case needs a viral moment or a creator partnership.
+A sales estimator's brand total is not a model total. Marketplace "sold" badges are cumulative listing counters and may represent duplicate variants. Never extrapolate them into global installed bases without explicit assumptions.
 
-### Order to launch (as you asked)
-1. **Web app now** (already live on GitHub Pages). Zero store fees, fastest feedback, and the 6 test printers get verified here first.
-2. **App Store second.** Only after hardware tests pass and the web app shows real users.
-3. **Android third.** Cheapest to ship (a Chrome-based wrapper keeps Web Bluetooth), lowest price per user.
+## 5. Test-printer purchase plan
 
-## 5. Risks that change the numbers
+Existing owner-reported units first; purchase only to cover distinct protocol families.
 
-- **iOS App Store needs real work.** An in-app web view does not provide Web Bluetooth, which is why Bluefy exists. The store version needs a native Bluetooth bridge behind the same drivers (my understanding; not verified for iOS 26). Apple can also reject apps that are only a web wrapper.
-- **Protocols unverified.** Until the six printers print correctly, any paid release would sell something that may not work. Do not charge before verification.
-- **Competition from free:** vendor apps, Fun Print, Tiny Print and open-source tools all cost nothing.
-- **Vendor changes:** firmware updates can break reverse-engineered protocols (the dev notes already mention variant quirks).
-- **Consumables are the real money in this market:** label and paper sales dwarf app income. An affiliate link to paper rolls may earn more than the app itself. I have no data on affiliate rates.
+| # | Printer to test | Driver | Indicative budget | Reason |
+|---|---|---|---:|---|
+| 1 | Owner's Phomemo M02X | m02x | Already owned | Verify main photo-printer path |
+| 2 | Owner's JEPEErbz C9 / MXW01 | mxw01 | Already owned | Verify cat/MXW01 family and service details |
+| 3 | GB03 or GB01/GT01 cat printer | gb0x | US$10–20 estimate | Distinct cat protocol family |
+| 4 | Phomemo M110 | m110 | US$25–40 estimate | Adjacent label family and Phomemo header variation |
+| 5 | Niimbot D11 or D110 | niimbot | US$20–30 estimate | Major label family; D11 width and D110 volume signal |
+| 6 | GOOJPRT PT-210 / confirmed BLE 58mm unit | escpos | US$20–30 estimate | Generic receipt printer family; confirm BLE, not Classic-only |
 
-## 6. Next steps
+Prices are rough shopping budgets, not live Canadian delivered quotes. The six-family coverage is a test strategy, not a proven percentage of all printers. Peripage and Paperang should wait until a Classic-Bluetooth bridge/native transport is available.
 
-1. Buy printers 1-6; paste the dry-run logs, then real-print results, per printer.
-2. Fix drivers from the logs; mark verified ones in `docs/PRINTER-PROTOCOLS.md`.
-3. Only then decide on pricing and the store wrappers.
+## 6. Strategic implications
+
+- Do not sell compatibility as universal. Publish a verified model list based on successful real prints.
+- The initial paying audience is a small fraction of the total printer base. Reach artists and creative communities rather than broad printer buyers alone.
+- Free manufacturer apps set a low willingness-to-pay ceiling. The paid value must be visibly creative, not merely "connect and print".
+- The best near-term business test is a free web app with a paid Pro unlock, not a costly native port before demand is demonstrated.
+- The main research gap is exact photo-printer installed base and the proportion of owners dissatisfied with bundled apps. Validate through owner interviews, landing-page model polls and conversion data.
+
+## 7. Platform and policy constraints
+
+- Web: fastest validation route; Bluefy on iPhone currently adds setup friction; Android Chrome supports Web Bluetooth where available.
+- iOS: a store release needs a genuine native BLE transport and a distinctive app experience. Apple guideline 4.2 says apps should elevate beyond a repackaged website. Apple Small Business Program commission is 15% for eligible developers; membership is US$99/year.
+- Android: native BLE transport can use a Capacitor BLE plugin. Google Play registration is US$25 one-time. Service fees vary by program and install cohort; do not hardcode a universal 15% without checking eligibility at release.
+- Classic Bluetooth SPP is not BLE. A BLE plugin alone will not make Peripage/Paperang Classic devices work.
+
+Sources:
+- Apple review guidelines: https://developer.apple.com/app-store/review/guidelines/
+- Apple Small Business Program: https://developer.apple.com/app-store/small-business-program/
+- Apple membership: https://developer.apple.com/programs/
+- Google Play service fees: https://support.google.com/googleplay/android-developer/answer/11131145
+- Google Play registration: https://support.google.com/googleplay/android-developer/answer/6112435
+- Capacitor BLE plugin: https://github.com/capacitor-community/bluetooth-le
