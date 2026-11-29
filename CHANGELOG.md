@@ -1,5 +1,10 @@
 # Changelog
 
+## Market and income research 2026-11-29
+- Reworked `docs/MARKET-AND-TEST-PRINTERS.md` to distinguish published market context, third-party marketplace estimates and planning assumptions; removed the previous overconfident annual shipment/installed-base claims.
+- Added `docs/INCOME-ROADMAP.md` with product niche, audience, platform pricing hypotheses, three-year low/base/high revenue scenarios, platform constraints, validation metrics and staged route to first revenue.
+- Key conclusion: validate the creative pocket-printer niche and first 50 paid web users before investing in native store ports; all market and revenue projections remain hypotheses pending user research.
+
 ## Repo instructions 2026-11-29
 - Added root `AGENTS.md` as the shared, persistent operating instructions for ChatGPT, Claude, Codex, and human contributors. It defines FOTITAS product principles, mandatory repo-first session workflow, architecture and printer-safety constraints, test evidence rules, documentation upkeep, and delivery expectations.
 - Rewrote `CONTRIBUTING.md` as the concise standing workflow and linked both instruction files from `README.md`.
