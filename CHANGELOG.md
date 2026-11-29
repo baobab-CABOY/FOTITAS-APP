@@ -1,5 +1,8 @@
 # Changelog
 
+## MULTI 0.1 (fork, `multi/index.html`)
+- New **🖨 Multi-print (up to 5)** tab: 5 independent Bluetooth printer slots, one split job sent to all at the same time (tall image bands, poster strips, or copies), previews, test pattern, Stop all. See `docs/MULTI.md`. Main app unchanged. Simulation-tested only.
+
 ## V1.3.1 BETA
 - **Double-click (or double-tap on a slider) any slider, number box or dropdown = back to its default.** Dropdowns reset by double-click on a computer only (iOS opens the picker on the first tap).
 - **📸 Photomaton tab** (new, right under Capture): Scan and Booth moved here with their options, plus themed strips: booth modes "🎞 Strip ×3 / ×4 (themed)" with Theme, Shape, Caption, Date, and "Strip from library photos". Strip module removed from the BETA lab. Fixed caption/date overlap in Hearts/Stars strips.

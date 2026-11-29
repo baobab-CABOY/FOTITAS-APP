@@ -7,3 +7,7 @@ Instant thermal photo camera as a single-file web app. Runs in Bluefy (iPhone) o
 - Tests: `tests/t4.js` (jsdom simulation, not hardware). `cd tests && npm i jsdom @napi-rs/canvas && node t4.js ../index.html`
 
 Printers: Phomemo M02X (`ff00`), cat/MXW01 (`ae30`, unverified). Real-printer behaviour is verified by hand from the on-screen debug log.
+
+
+## Fork: Multi-print
+`multi/index.html` is a fork with up to 5 printers printing one split image at once. See `docs/MULTI.md`.
