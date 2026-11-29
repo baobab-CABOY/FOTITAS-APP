@@ -40,48 +40,72 @@ The ESP32-S3 bridge already planned in the project is the escape hatch for bucke
 | F17 | **ZINK photo printers (HP Sprocket, Canon Ivy/Zoemini, Polaroid Zip/Hi-Print, Kodak Mini)** | Own protocols. Sprocket 200: BLE and RFCOMM share a command layer with different framing (wiki by olie.xdev). Kodak/Prinics: SPP or Wi-Fi. Colour print, not 1-bit. | mixed | RE, partial |
 | F18 | **Generic Windows/CUPS/AirPrint/IPP printers (HP, Canon, Epson inkjets, Brother laser)** | No Bluetooth GATT. Only reachable via the OS print dialog (share sheet) or a bridge. | none | out of scope for the browser |
 
-## 3. Model list by category
+## 3. Model list
 
-### 3.1 Mini / cat / pocket (384 px class), the "like ours" group
-| Model(s) | Family | Bucket |
-|---|---|---|
-| Cat GB01, GB02, GB03, GT01, YT01, MX05, MX06, MX08, MX10, X6, X6h, "Cat printer" generics | F1 | A |
-| **MXW01** (JEPEErbz C9 likely) | F2 | A |
-| Phomemo M02, M02S, **M02X**, M02 Pro, T02, M04S, T04 | F3 | A (new FW) / B (old) |
-| Fichero D11s, AiYin D11 | F5 | A |
-| Peripage A6, A6+, A40, A40+ | F15 | B |
-| Paperang P1, P2, T1, Miaomiaoji | F16 | B (mostly) |
-| Xiaomi / generic "Mini photo printer" | varies | B/A mixed |
+Legend, "FOTITAS": **MULTI 0.2** = driver exists in the multi fork (unverified on hardware); **stub** = recognised, refuses to print because the protocol is not documented anywhere we could read; **bridge** = needs the ESP32 bridge; **planned** = roadmap phase.
 
-### 3.2 Label printers
-| Model(s) | Family | Bucket |
-|---|---|---|
-| Niimbot D11, D110, D101, B1, B18, B21, B3S | F4 | A (+B) |
-| Phomemo D30, M110, M120, M220, P12 | F3 | A |
-| MakeID L1, Marklife P11/P15 | F6 / F7 | A |
-| Dymo LetraTag LT-200B | F13 | A |
-| Brother PT-P710BT, PT-P910BT, PT-E310BT, PT-E560BT, QL-820NWB | F12 | A (BLE on a few), mostly B/C/D |
-| Brother QL-800/810W/1100/1110NWB | F12 | C/D |
-| Dymo LabelWriter 550/5XL | Dymo LW | C/D |
-| Zebra ZD421/ZD621, ZQ620/ZQ630 | F11 | A (BLE) or C |
+### PART A. MINI THERMAL BLUETOOTH PRINTERS (the focus)
 
-### 3.3 Instant-film and ZINK photo printers
-| Model(s) | Family | Bucket |
-|---|---|---|
-| Instax Mini Link / Link 2 / LiPlay, Square Link, Wide Link | F14 | A |
-| HP Sprocket (all), Canon Ivy / Zoemini, Polaroid Zip / Hi-Print, Kodak Mini / Step | F17 | A/B mixed |
+**A1. Pocket "cat" photo/sticker printers (384 px, 58 mm paper)**
 
-### 3.4 Classic bigger: receipt and POS
-| Model(s) | Family | Bucket |
-|---|---|---|
-| Epson TM-m30II/III, TM-m50, TM-P20II, TM-P60II, TM-P80II, TM-T20/T88 (LAN/USB) | F9 | A (BLE models), C/D others |
-| Star SM-L200/L300, SM-S220i/S230i, SM-T300/T400, mC-Print2/3, TSP100/650 | F10 | A (SM-L), else B/C |
-| Zebra ZQ110-ZQ630, QLn, ZD | F11 | A / C |
-| Citizen CMP-20/30, CT-S310; Bixolon SPP-R200/R310, SRP-350 | ESC/POS or Bixolon BXL | mostly B/C (not verified) |
-| Generic 58/80 mm BLE: GOOJPRT PT-210/MTP-II, Munbyn, Rongta RPP, Xprinter, HPRT, Netum, PSF588 | F8 | A |
+| Model(s) | Family | Transport | FOTITAS |
+|---|---|---|---|
+| Cat GB01, GB02, GB03, GT01, YT01, MX05, MX06, MX08, MX10, X6, X6h and generic "cat printer" | F1 (51 78) | BLE | MULTI 0.2 `gb0x` |
+| MXW01 / Fun Print units (your JEPEErbz C9 is probably one) | F2 (22 21, rows on AE03) | BLE | MULTI 0.2 `mxw01` (main app too) |
+| Phomemo M02, M02S, **M02X**, M02 Pro, T02 | F3 | BLE (new firmware) | MULTI 0.2 `m02x` (main app too) |
+| Phomemo M04S, T04 (wider head, 576 px assumed) | F3 | BLE | planned |
+| Peripage A6, A6+ | F15 | Classic SPP only | bridge |
+| Paperang P1, P2, T1, Miaomiaoji | F16 | Classic SPP (BLE on one P1 variant, unclear) | bridge |
+| Generic "mini photo printer" with no documented protocol | unknown | unknown | none |
 
-### 3.5 Full-size office printers
-HP / Canon / Epson / Brother inkjet and laser: **not reachable by Web Bluetooth** (F18). Options: print through the iOS share sheet / AirPrint from a saved PNG, or an ESP32/server bridge to IPP. Not planned as a driver.
+**A2. Pocket label makers (small head, labels instead of 58 mm roll)**
+
+| Model(s) | Family | Transport | FOTITAS |
+|---|---|---|---|
+| Niimbot D11, D110, D101 (96 px), B1, B21, B203, B3S (384 px), B18 | F4 | BLE (some SPP) | MULTI 0.2 `niimbot` (head width by name, override in UI) |
+| Phomemo M110, M120, M220 | F3 | BLE | MULTI 0.2 `m110` |
+| Phomemo D30, P12 | F3 variant | BLE | planned |
+| Fichero D11s / AiYin D11 (LuckPrinter SDK) | F5 | BLE | **stub** (bytes not readable) |
+| MakeID L1 (ABF0/ABF1/ABF2) | F6 | BLE | **stub** (payload encoding not understood) |
+| Marklife P11/P15 | F7 | BLE | planned |
+| Dymo LetraTag LT-200B | F13 | BLE | planned |
+
+**A3. Cheap generic BLE receipt minis (58 mm, ESC/POS)**
+
+| Model(s) | Family | Transport | FOTITAS |
+|---|---|---|---|
+| GOOJPRT PT-210 / MTP-II, Munbyn, Rongta RPP, Xprinter, HPRT, Netum, PSF588, "Thermal Printer" | F8 | BLE (many are SPP only) | MULTI 0.2 `escpos` |
+
+### PART B. OTHER CATEGORIES
+
+**B1. Portable receipt / POS printers**
+
+| Model(s) | Family | Transport | FOTITAS |
+|---|---|---|---|
+| Epson TM-m30II/III, TM-m50, TM-P20II, TM-P60II, TM-P80II | F9 | BLE on some, Classic on others | planned (phase 3) |
+| Star SM-L200/L300, SM-S220i/S230i, SM-T300/T400, mC-Print2/3 | F10 | BLE (SM-L), else Classic/LAN | planned |
+| Zebra ZQ110-ZQ630, QLn | F11 | BLE parser service or Classic | planned |
+| Citizen CMP-20/30, CT-S310; Bixolon SPP-R200/R310 | ESC/POS or vendor | mostly Classic/LAN | not researched |
+| Desktop receipt: Epson TM-T20/T88, Star TSP100/650 | F9/F10 | USB/LAN | bridge |
+
+**B2. Label printers (desk and industrial)**
+
+| Model(s) | Family | Transport | FOTITAS |
+|---|---|---|---|
+| Brother PT-P710BT, PT-P910BT, PT-E310BT, PT-E560BT | F12 | BLE on few, mostly Classic/USB | planned |
+| Brother QL-820NWB, QL-800/810W/1100/1110NWB | F12 | Classic/Wi-Fi/USB | bridge |
+| Dymo LabelWriter 550/5XL | Dymo LW | USB/LAN | bridge |
+| Zebra ZD421/ZD621 | F11 | USB/LAN/BLE | planned / bridge |
+
+**B3. Instant-film and ZINK photo printers (colour, not 1-bit)**
+
+| Model(s) | Family | Transport | FOTITAS |
+|---|---|---|---|
+| Instax Mini Link / Link 2 / LiPlay, Square Link, Wide Link | F14 (JPEG) | BLE | planned (phase 4) |
+| HP Sprocket, Canon Ivy / Zoemini, Polaroid Zip / Hi-Print, Kodak Mini / Step | F17 | BLE/SPP/Wi-Fi mixed | planned, later |
+
+**B4. Full-size office printers (HP, Canon, Epson, Brother inkjet and laser)**
+No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/server bridge to IPP. No driver planned.
 
 ## 4. How the app should pick a driver
 

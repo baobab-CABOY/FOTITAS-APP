@@ -93,5 +93,5 @@ Status: simulation tested (jsdom), QR decoded with OpenCV. Untested on phone: ca
 **V1.3.1 changes:** `betaFx` (global in the main script) is a live canvas→canvas hook used by ASCII: `draw()` calls `drawFx()` (region at current zoom/crop → effect → threshold → `renderBitmapToView`). Time smear keeps its clip in `SM.frames` (320×240, ≤96 frames) and `smRender()` re-renders any effect. Haiku data is `HK50` (50 entries `{by,s,l}`; the English lines are our own wording of public-domain originals, attributions are the traditional ones). **Photomaton** card `#tabBoothCard` (`dotBooth`) holds `btnScan/scanSecs/scanDir`, `btnBooth/boothCount/boothDelay` (+`strip3`/`strip4`), `stTheme/stRatio/stCap/stDate`, `btnStLib`; themed strips call `__beta.photoStrip`. Global double-click/double-tap reset handler sits at the end of the main script.
 
 
-## 9. Fork: MULTI (up to 5 printers)
-See `docs/MULTI.md` in the repo: `multi/index.html`, tab `#tabMultiCard`, script `multiScript`, `window.__multi`. Simulation-tested only; never run on real printers.
+## 9. Fork: MULTI 0.2 (up to 5 printers, driver registry)
+See `docs/MULTI.md` and `docs/PRINTER-PROTOCOLS.md`, `docs/ROADMAP.md` in the repo: `multi/index.html`, tab `#tabMultiCard`, script `multiScript`, `window.__multi`. Simulation-tested only; never run on real printers.

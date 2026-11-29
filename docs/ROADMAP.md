@@ -1,6 +1,6 @@
 # FOTITAS roadmap
 
-Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.1** fork. Everything below is untested on hardware until marked verified.
+Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 ## Now: verification (blocks everything else)
 
@@ -8,7 +8,7 @@ Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.1** fork. 
 2. Cat/MXW01 (JEPEErbz C9): connect, dump services, check for characteristic `AE03`. Then run the MXW01 sequence in dry-run mode, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
 
-## Phase 1: Driver framework (V1.4)
+## Phase 1: Driver framework (DONE in MULTI 0.2, simulation-tested only)
 
 - `caps` per driver (`maxWidth`, `grayBits`, `color`, `labelMode`, `needsJpeg`).
 - One master `optionalServices` list (all UUIDs in `PRINTER-PROTOCOLS.md`).
@@ -17,16 +17,17 @@ Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.1** fork. 
 - Heat safety: intensity cap, cool-down pauses.
 - Port the multi-printer fork's slot logic onto the same driver interface.
 
-## Phase 2: Mini-printer coverage (BLE, 1-bit, 384 px)
+## Phase 2: Mini-printer coverage (DONE in MULTI 0.2 except the items marked open)
 
 | Driver | Covers | Status |
 |---|---|---|
-| Phomemo F3 | M02, M02S, M02X, T02, M04S/T04, M110/M120/M220, D30 | M02X in app; add model table (width, speed/density cmds) |
-| Cat F1 | GB01/02/03, GT01, YT01, MX05-MX10, X6/X6h | in app; add GB03 compression, quality/energy per model |
-| MXW01 F2 | MXW01 / Fun Print units | in app; add 4 bpp grayscale mode |
-| Niimbot F4 | D11, D110, D101, B1, B18, B21 | new, protocol well documented |
-| Fichero F5 | D11s / AiYin D11 | new |
-| Generic ESC/POS F8 | GOOJPRT, Munbyn, Rongta, Xprinter, HPRT, PSF588 | new, raster `GS v 0` + UUID probe list |
+| Phomemo F3 | M02/M02S/M02X/T02 (`m02x`), M110/M120/M220 (`m110`) | DONE, unverified. OPEN: M04S/T04, D30, P12 |
+| Cat F1 | GB01/02/03, GT01, YT01, MX05-MX10 (`gb0x`) | DONE, unverified. OPEN: GB03 MiniLZO compression, per-model quality/energy |
+| MXW01 F2 | MXW01 / Fun Print (`mxw01`) | DONE, unverified. OPEN: 4 bpp grayscale (needs a gray image path, pipeline is 1-bit) |
+| Niimbot F4 | D11, D110, D101, B1, B18, B21 (`niimbot`) | DONE, unverified (command order from memory of public libraries). OPEN: newer firmware variants |
+| Fichero F5 | D11s / AiYin D11 | STUB: recognised only. Blocked: protocol doc not readable from here |
+| MakeID F6 | L1 | STUB: recognised only |
+| Generic ESC/POS F8 | GOOJPRT, Munbyn, Rongta, Xprinter, HPRT, PSF588 (`escpos`) | DONE, unverified (UUID pairs from public notes) |
 
 ## Phase 3: Labels and POS over BLE
 

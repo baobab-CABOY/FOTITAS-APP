@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS MULTI 0.1 (fork of V1.3.1)</title>
+<title>Zinester Print Lab — FOTITAS MULTI 0.2 (fork of V1.3.1)</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -482,7 +482,8 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 .multi-card{background:linear-gradient(135deg, color-mix(in srgb, #10b981 8%, var(--card)), var(--card))}
 .mxrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
 .mxrow b{width:16px;text-align:center}
-.mxrow select{flex:0 0 74px}
+.mxrow select{flex:0 0 96px}
+.mxset{margin:8px 0;padding:8px;border:1px solid var(--line,#444);border-radius:8px}
 .mxrow button{flex:0 0 96px}
 .mxstat{flex:1 1 100%;font-size:11px;color:var(--mut);min-height:14px}
 .mxprev{display:flex;gap:8px;overflow-x:auto;margin:8px 0;align-items:flex-start}
@@ -1158,37 +1159,45 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <span class="tab-dot" id="dotMulti"></span>
   </button>
   <div class="tab-body" id="tabMultiBody" hidden>
-    <div class="warning-banner"><span>🧪</span><div><strong>FORK, untested on hardware.</strong> Each slot has its own Bluetooth connection. Tap Connect on each one (the browser asks every time). These slots are separate from the top-bar connect button. Several printers at once share the phone's Bluetooth radio, so each may run slower.</div></div>
+    <div class="warning-banner"><span>🧪</span><div><strong>FORK, untested on hardware.</strong> Each slot has its own Bluetooth connection and its own driver (Auto picks it from the services and name; you can override it). Tap Connect on each one (the browser asks every time). These slots are separate from the top-bar connect button. Several printers at once share the phone's Bluetooth radio, so each may run slower.</div></div>
     <div id="mxCount" class="pano-status">0 connected</div>
     <div class="mxrow"><b>1</b>
-      <select id="mxModel1" aria-label="Printer 1 model"><option value="auto" selected>Auto</option><option value="m02x">M02X</option><option value="cat">Cat</option></select>
+      <select id="mxModel1" aria-label="Printer 1 model"><option value="auto" selected>Auto</option></select>
       <button type="button" id="mxBtn1">Connect</button>
       <label class="chk" style="margin:0"><input type="checkbox" id="mxUse1" checked> use</label>
       <span class="mxstat" id="mxStat1">not connected</span>
     </div>
     <div class="mxrow"><b>2</b>
-      <select id="mxModel2" aria-label="Printer 2 model"><option value="auto" selected>Auto</option><option value="m02x">M02X</option><option value="cat">Cat</option></select>
+      <select id="mxModel2" aria-label="Printer 2 model"><option value="auto" selected>Auto</option></select>
       <button type="button" id="mxBtn2">Connect</button>
       <label class="chk" style="margin:0"><input type="checkbox" id="mxUse2" checked> use</label>
       <span class="mxstat" id="mxStat2">not connected</span>
     </div>
     <div class="mxrow"><b>3</b>
-      <select id="mxModel3" aria-label="Printer 3 model"><option value="auto" selected>Auto</option><option value="m02x">M02X</option><option value="cat">Cat</option></select>
+      <select id="mxModel3" aria-label="Printer 3 model"><option value="auto" selected>Auto</option></select>
       <button type="button" id="mxBtn3">Connect</button>
       <label class="chk" style="margin:0"><input type="checkbox" id="mxUse3" checked> use</label>
       <span class="mxstat" id="mxStat3">not connected</span>
     </div>
     <div class="mxrow"><b>4</b>
-      <select id="mxModel4" aria-label="Printer 4 model"><option value="auto" selected>Auto</option><option value="m02x">M02X</option><option value="cat">Cat</option></select>
+      <select id="mxModel4" aria-label="Printer 4 model"><option value="auto" selected>Auto</option></select>
       <button type="button" id="mxBtn4">Connect</button>
       <label class="chk" style="margin:0"><input type="checkbox" id="mxUse4" checked> use</label>
       <span class="mxstat" id="mxStat4">not connected</span>
     </div>
     <div class="mxrow"><b>5</b>
-      <select id="mxModel5" aria-label="Printer 5 model"><option value="auto" selected>Auto</option><option value="m02x">M02X</option><option value="cat">Cat</option></select>
+      <select id="mxModel5" aria-label="Printer 5 model"><option value="auto" selected>Auto</option></select>
       <button type="button" id="mxBtn5">Connect</button>
       <label class="chk" style="margin:0"><input type="checkbox" id="mxUse5" checked> use</label>
       <span class="mxstat" id="mxStat5">not connected</span>
+    </div>
+    <div class="mxset">
+      <label class="chk"><input type="checkbox" id="mxDry"> Dry run: log the bytes, send nothing to the printers</label>
+      <label class="sl">Max intensity cap <b id="mxCapv">70%</b><input id="mxCap" type="range" min="10" max="100" value="70"></label>
+      <label class="sl">Chunk bytes (cat 51 78, Niimbot, ESC/POS) <input id="mxChunk" type="number" value="100" min="20" max="240"></label>
+      <label class="sl">Niimbot head width <select id="mxNbW"><option value="0" selected>Auto by name</option><option value="96">96 px</option><option value="192">192 px</option><option value="384">384 px</option></select></label>
+      <label class="sl">ESC/POS head width <select id="mxEscW"><option value="384" selected>384 px (58 mm)</option><option value="576">576 px (80 mm)</option></select></label>
+      <details class="pano-status"><summary>Drivers in this build (all unverified)</summary><div id="mxDrvList"></div></details>
     </div>
     <label class="sl">How to split<select id="mxMode">
       <option value="bands" selected>Tall image → one band per printer (stack the strips)</option>
@@ -1375,7 +1384,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS MULTI 0.1 (fork of V1.3.1)</p>
+      <p class="label">FOTITAS MULTI 0.2 (fork of V1.3.1)</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -1524,7 +1533,8 @@ const SERVICES = [
   M02X_FF00_SVC,
   CAT_AE30_SVC,
   M02X_ALT_SVC,
-  ...['ae00','af30','ffe0','fff0','18f0','fee7','180a','180f']
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  ...['ae00','af30','abf0','ffe0','fff0','18f0','fee7','180a','180f']
     .map(s => '0000'+s+'-0000-1000-8000-00805f9b34fb')
 ];
 
@@ -4458,7 +4468,7 @@ blank(); applyLook('portrait');
 /* ---------- Camera Roll: every item is a full snapshot (source image + all settings + module inputs) ---------- */
 const historyQueue = [];
 const ROLL_MAX = 30;
-const FORM_SKIP = new Set(['mxModel1','mxUse1','mxModel2','mxUse2','mxModel3','mxUse3','mxModel4','mxUse4','mxModel5','mxUse5','mxMode','bleAll','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
+const FORM_SKIP = new Set(['mxModel1','mxUse1','mxModel2','mxUse2','mxModel3','mxUse3','mxModel4','mxUse4','mxModel5','mxUse5','mxMode','mxDry','mxCap','mxChunk','mxNbW','mxEscW','bleAll','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
   'heatBudget','heatSafe','scanSecs','scanDir','boothCount','boothDelay','weirdSweepDir','weirdPrint','weirdStep','weirdScanSpeed','weirdLineMs',
   'rngGhostOp','zoomSlider','panX','panY','panoLineMs','panoRest','panoRestEvery','weirdReverse']);
 const MOD_LABEL = {fresco:'Fresco', stereo:'3D', para:'Parallax', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless weird', beta:'Beta', scan:'Scan', booth:'Booth'};
@@ -4607,7 +4617,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS MULTI 0.1 (fork of V1.3.1)","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS MULTI 0.2 (fork of V1.3.1)","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -5808,53 +5818,311 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
 
 </script>
 <script id="multiScript">
-/* ---------- MULTI-PRINT (fork): up to 5 independent BLE printer slots, one split job, all printing at once ---------- */
+/* ---------- MULTI-PRINT 0.2 (fork): up to 5 BLE printer slots, one split job, plus a driver registry.
+   Every driver below is UNVERIFIED on real hardware unless its status says otherwise. ---------- */
 (function(){
 'use strict';
 const NS = 5, S = [], MX = {abort: false, running: false};
-for(let i = 0; i < NS; i++) S.push({i, dev: null, server: null, model: '', m02x: null, cat: {}, waiters: [], heat: {pct: 0, t: performance.now()}, name: ''});
+for(let i = 0; i < NS; i++) S.push({i, dev: null, server: null, name: '', map: {}, subs: new Set(), drv: null, ctx: null, waiters: [], paused: false, heat: {pct: 0, t: performance.now()}, dry: {n: 0, b: 0}});
 const mlog = (s, m, t) => log('[' + (s.i + 1) + '] ' + m, t);
 const stat = (s, t) => { $('mxStat' + (s.i + 1)).textContent = t; };
 const isConn = s => !!(s.dev && s.dev.gatt && s.dev.gatt.connected);
-const ready = s => isConn(s) && (s.model === 'm02x' ? !!s.m02x : !!(s.cat.ae01 && s.cat.ae03));
-const modelFromName = n => /^(M02|Phomemo|T02|Mr\.in)/i.test(n || '') ? 'm02x' : /^(MXW01|GB0|GT01|CAT)/i.test(n || '') ? 'cat' : '';
+const ready = s => isConn(s) && !!s.drv && !s.drv.stub && !!s.ctx;
+const DRY = () => $('mxDry').checked;
+const U = x => String(x).toLowerCase();
+const f16 = h => '0000' + h + '-0000-1000-8000-00805f9b34fb';
+const full = u => { u = U(u); return u.length === 4 ? f16(u) : u; };
+const getC = (s, svc, ch) => { const m = s.map[full(svc)]; return (m && m[full(ch)]) || null; };
+const capVal = () => Math.round(255 * (+$('mxCap').value || 70) / 100);
+const effInten = () => Math.min(+$('inten').value || 0, capVal());   /* intensity after the safety cap, 0..255 */
+const rotM = m => $('rot180').checked ? rot180Mono(m) : m;
+const NB_SVC = 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', NB_CHR = 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f';
 
-/* ----- per-slot notifications (Cat / MXW01 framing, same as the main driver; unverified) ----- */
-function slotNotify(s, id, dv){
-  if(id !== 'ae02') return;
-  const b = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
-  if(b.length < 8 || b[0] !== 0x22 || b[1] !== 0x21) return;
-  const cmd = b[2];
-  mlog(s, 'RX cmd 0x' + cmd.toString(16) + ' payload: ' + hex(b.subarray(6, 6 + (b[4] | (b[5] << 8)))), 'rx');
-  s.waiters = s.waiters.filter(w => { if(w.cmd === cmd){ w.res(b); return false; } return true; });
-}
-function slotWait(s, cmd, ms){
+/* ----- waiting for a printer answer. In dry-run mode answers are faked so a whole job can be logged without a printer reacting ----- */
+function waitKey(s, key, ms){
+  if(DRY()) return Promise.resolve(new Uint8Array(16));
   return new Promise(res => {
-    const w = {cmd, res}; s.waiters.push(w);
+    const w = {key, res}; s.waiters.push(w);
     setTimeout(() => { if(s.waiters.includes(w)){ s.waiters = s.waiters.filter(x => x !== w); res(null); } }, ms);
   });
 }
+const fire = (s, key, b) => { s.waiters = s.waiters.filter(w => { if(w.key === key){ w.res(b); return false; } return true; }); };
 
-/* ----- connect / discover ----- */
+/* ----- writing: the only place that touches the radio. Dry-run logs the first writes and a total, sends nothing ----- */
+async function out(s, ch, bytes, tag){
+  if(DRY()){
+    s.dry.n++; s.dry.b += bytes.length;
+    if(s.dry.n <= 8) mlog(s, 'DRY ' + (tag || 'write') + ' ' + bytes.length + ' B: ' + hex(bytes.subarray(0, 32)) + (bytes.length > 32 ? ' …' : ''), 'tx');
+    return;
+  }
+  const b = new Uint8Array(bytes.length); b.set(bytes);
+  if(ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(b); else await ch.writeValue(b);
+}
+async function sendChunks(s, ch, bytes, size, delay, tag){
+  for(let o = 0; o < bytes.length; o += size){
+    if(MX.abort) return;
+    await out(s, ch, bytes.subarray(o, Math.min(bytes.length, o + size)), tag);
+    if(delay && !DRY()) await sleep(delay);
+  }
+}
+const dryEnd = s => { if(DRY()) mlog(s, 'DRY total: ' + s.dry.n + ' writes, ' + s.dry.b + ' bytes (nothing was sent)', 'ok'); s.dry.n = 0; s.dry.b = 0; };
+const chunkSz = () => Math.max(20, +$('mxChunk').value | 0);
+
+/* ----- heat safety: shared by every raster driver (our own estimate, unverified) ----- */
+const hT = s => { const n = performance.now(); s.heat.pct *= Math.pow(.5, (n - s.heat.t) / 1000 / heatHalf()); s.heat.t = n; return s.heat.pct; };
+async function coolFor(s, dots){
+  if(!$('heatSafe').checked || DRY()) return;
+  const room = 100 - dots / heatBudget() * 100;
+  while(!MX.abort && hT(s) > Math.max(5, room)){ stat(s, 'cooling…'); await sleep(500); }
+}
+async function streamBands(s, m, w, h, prog, send){
+  const band = $('heatSafe').checked ? 96 : 255;
+  for(let y0 = 0; y0 < h && !MX.abort; y0 += band){
+    const rows = Math.min(band, h - y0), dots = monoDots(m, y0 * w, (y0 + rows) * w);
+    await coolFor(s, dots);
+    await send(y0, rows); s.heat.pct += dots / heatBudget() * 100; prog((y0 + rows) / h);
+  }
+}
+
+/* ----- image helpers (pipeline output is always 384 px wide; drivers adapt it to their head) ----- */
+function fitWidth(m, w, h, W){
+  if(W === w) return {m, w, h};
+  const nh = Math.max(1, Math.round(h * W / w)), o = new Uint8Array(W * nh), f = w / W;
+  for(let y = 0; y < nh; y++){
+    const y0 = Math.floor(y * h / nh), y1 = Math.max(y0 + 1, Math.floor((y + 1) * h / nh));
+    for(let x = 0; x < W; x++){
+      const x0 = Math.floor(x * f), x1 = Math.max(x0 + 1, Math.floor((x + 1) * f)); let c = 0, n = 0;
+      for(let yy = y0; yy < y1; yy++) for(let xx = x0; xx < x1; xx++){ c += m[yy * w + xx]; n++; }
+      o[y * W + x] = c * 2 >= n ? 1 : 0;
+    }
+  }
+  return {m: o, w: W, h: nh};
+}
+function padWidth(m, w, h, W){
+  if(W <= w) return {m, w, h};
+  const o = new Uint8Array(W * h), off = (W - w) >> 1;
+  for(let y = 0; y < h; y++) o.set(m.subarray(y * w, (y + 1) * w), y * W + off);
+  return {m: o, w: W, h};
+}
+function packBits(m, w, y0, rows, lsb){
+  const rb = w >> 3, o = new Uint8Array(rb * rows);
+  for(let y = 0; y < rows; y++) for(let x = 0; x < w; x++) if(m[(y0 + y) * w + x]) o[y * rb + (x >> 3)] |= lsb ? (1 << (x & 7)) : (0x80 >> (x & 7));
+  return o;
+}
+
+/* ----- framings ----- */
+const crc8p7 = arr => { let c = 0; for(const b of arr){ c ^= b; for(let i = 0; i < 8; i++) c = (c & 0x80) ? ((c << 1) ^ 7) & 255 : (c << 1) & 255; } return c; };
+function frame(m0, m1, cmd, payload){   /* Cat: 51 78 ... / MXW01: 22 21 ... ; CRC-8 poly 0x07 over payload; trailer FF (unverified on our units) */
+  const p = Uint8Array.from(payload), n = p.length, o = new Uint8Array(8 + n);
+  o.set([m0, m1, cmd, 0, n & 255, n >> 8]); o.set(p, 6); o[6 + n] = crc8p7(p); o[7 + n] = 0xFF; return o;
+}
+const p51 = (cmd, pl) => frame(0x51, 0x78, cmd, pl);
+const p22 = (cmd, pl) => frame(0x22, 0x21, cmd, pl);
+function nbPkt(cmd, data){              /* Niimbot: 55 55 cmd len data xor AA AA, xor = cmd ^ len ^ every data byte */
+  const d = Uint8Array.from(data); let x = cmd ^ d.length; for(const b of d) x ^= b;
+  const o = new Uint8Array(7 + d.length); o.set([0x55, 0x55, cmd, d.length]); o.set(d, 4); o[4 + d.length] = x; o[5 + d.length] = 0xAA; o[6 + d.length] = 0xAA; return o;
+}
+
+/* ================= DRIVER REGISTRY =================
+   { id, short, label, family, status, widthPx, caps, stub?,
+     find(s)  -> ctx or null  (characteristics this driver needs, from s.map)
+     score(s) -> 0 none, 0.5 weak, 1 service match, 2 name+service, 3 strong
+     listen   -> [[svc,char],...] characteristics to subscribe to
+     rx(s,bytes), print(s,piece,prog) } */
+const DRV = {}, ORDER = [];
+const reg = d => { DRV[d.id] = d; ORDER.push(d); return d; };
+const NAME_MXW = /^MXW01/i, NAME_GB = /^(GB0|GT01|YT01|MX0|MX1|X6|CAT)/i;
+
+/* ---- Phomemo M02 / M02S / M02X / T02 (ESC/POS-like). The M02X header/footer bytes come from our own earlier tests, still unverified ---- */
+const findFF = s => { const c = getC(s, 'ff00', 'ff02') || getC(s, NB_SVC, NB_CHR); return c ? {c} : null; };
+reg({id: 'm02x', short: 'M02X/T02', label: 'Phomemo M02/M02S/M02X/T02', family: 'Phomemo', status: 'unverified', widthPx: 384, caps: {gray: 0, label: false, color: false},
+  find: findFF,
+  score: s => findFF(s) ? (/^(M02|Phomemo|T02|Mr\.in)/i.test(s.name) ? 2 : 1) : 0,
+  listen: [],
+  async print(s, p, prog){
+    const {w, h} = p, m = rotM(p.mono), ch = s.ctx.c, send = bytes => sendChunks(s, ch, bytes, 160, 20, 'ff02');
+    mlog(s, 'M02X piece start: ' + w + ' × ' + h + ' rows');
+    await send(m02xHeader());
+    await streamBands(s, m, w, h, prog, (y0, rows) => send(m02xBlock(m, w, y0, rows, h)));
+    const feed = Math.max(0, +$('feed').value | 0);
+    for(let y = 0; y < feed && !MX.abort; y += 255) await send(m02xBlock(new Uint8Array(0), 384, 0, Math.min(255, feed - y), 0));
+    await send(m02xFooter());
+    dryEnd(s); mlog(s, 'M02X piece sent', 'ok');
+  }});
+
+/* ---- Phomemo M110 / M120 / M220 (label printers). Bytes from the vivier/phomemo-tools filter as quoted in public notes: UNVERIFIED, head width assumed 384 ---- */
+reg({id: 'm110', short: 'M110/M220', label: 'Phomemo M110/M120/M220 labels', family: 'Phomemo', status: 'unverified', widthPx: 384, caps: {gray: 0, label: true, color: false},
+  find: findFF,
+  score: s => findFF(s) && /^(M110|M120|M220)/i.test(s.name) ? 2 : 0,
+  listen: [],
+  async print(s, p, prog){
+    const {w, h} = p, m = rotM(p.mono), ch = s.ctx.c, send = bytes => sendChunks(s, ch, bytes, 128, 20, 'ff02');
+    const dens = Math.max(1, Math.min(15, Math.ceil(effInten() / 255 * 15)));
+    mlog(s, 'M110 piece start: ' + w + ' × ' + h + ' rows, density ' + dens + ' (unverified byte sequence)');
+    await send(new Uint8Array([0x1B, 0x4E, 0x0D, 0x03, 0x1B, 0x4E, 0x04, dens, 0x1F, 0x11, 0x0A]));
+    await streamBands(s, m, w, h, prog, (y0, rows) => send(m02xBlock(m, w, y0, rows, h)));
+    await send(new Uint8Array([0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00]));
+    dryEnd(s); mlog(s, 'M110 piece sent', 'ok');
+  }});
+
+/* ---- MXW01 cat printer: 22 21 framing, commands AE01, replies AE02, image rows AE03 (public notes; unverified on a C9) ---- */
+const findMX = s => { const c1 = getC(s, 'ae30', 'ae01'), c2 = getC(s, 'ae30', 'ae02'), c3 = getC(s, 'ae30', 'ae03'); return c1 && c3 ? {c1, c2, c3} : null; };
+reg({id: 'mxw01', short: 'MXW01 cat', label: 'MXW01 cat printer (22 21)', family: 'Cat', status: 'unverified', widthPx: 384, caps: {gray: 0, label: false, color: false},
+  find: findMX,
+  score: s => !findMX(s) ? 0 : NAME_MXW.test(s.name) ? 3 : NAME_GB.test(s.name) ? 0 : 1,
+  listen: [['ae30', 'ae02']],
+  rx(s, b){
+    if(b.length < 8 || b[0] !== 0x22 || b[1] !== 0x21) return;
+    const cmd = b[2]; mlog(s, 'RX cmd 0x' + cmd.toString(16) + ' payload: ' + hex(b.subarray(6, 6 + (b[4] | (b[5] << 8)))), 'rx'); fire(s, 'mx' + cmd, b);
+  },
+  async print(s, p, prog){
+    const {w, h} = p, m = rotM(p.mono), c1 = s.ctx.c1, c3 = s.ctx.c3;
+    const rows = Math.max(h + (+$('feed').value | 0), 90), data = packRows(m, w, h, $('bits').value === 'lsb', rows), dots = monoDots(m, 0, m.length);
+    await coolFor(s, dots);
+    const ctl = async (cmd, pl) => { const k = p22(cmd, pl); mlog(s, 'TX ae01: ' + hex(k), 'tx'); await out(s, c1, k, 'ae01'); };
+    await ctl(0xA2, [effInten() & 255]); if(!DRY()) await sleep(50);
+    const ack = waitKey(s, 'mx169', 3000);
+    await ctl(0xA9, [rows & 255, rows >> 8, parseInt($('rq3').value, 16) & 255, parseInt($('rq4').value, 16) & 255]);
+    const a = await ack;
+    if(!a) throw new Error('no answer to print request (power-cycle this printer)');
+    if(a[6] !== 0) throw new Error('print request rejected (code ' + a[6] + ')');
+    const ch = Math.max(20, +$('chunk').value | 0), dl = +$('delay').value | 0;
+    for(let o = 0; o < data.length && !MX.abort; o += ch){ await out(s, c3, data.subarray(o, o + ch), 'ae03'); if(dl && !DRY()) await sleep(dl); if((o / ch) % 40 === 0) prog(o / data.length); }
+    const done = waitKey(s, 'mx170', 45000); await ctl(0xAD, [0x00]); const d = await done;
+    s.heat.pct += dots / heatBudget() * 100;
+    dryEnd(s); mlog(s, d ? 'MXW01 piece complete (0xAA)' : 'no complete notice within 45 s', d ? 'ok' : 'err');
+  }});
+
+/* ---- Cat GB01/GB02/GB03/GT01/YT01/MX05-MX10 (51 78 framing). Sequence A4 → A6 → AF → BD → BE → A2 rows → A6 (public notes: faijdherbe/rbaron; unverified) ---- */
+const findGB = s => { const c1 = getC(s, 'ae30', 'ae01'), c2 = getC(s, 'ae30', 'ae02'); return c1 ? {c1, c2} : null; };
+const LAT_START = [0xaa, 0x55, 0x17, 0x38, 0x44, 0x5f, 0x5f, 0x5f, 0x44, 0x38, 0x2c], LAT_END = [0xaa, 0x55, 0x17, 0, 0, 0, 0, 0, 0, 0, 0x17];
+reg({id: 'gb0x', short: 'GB0x cat', label: 'Cat GB01/02/03/GT01/MX0x (51 78)', family: 'Cat', status: 'unverified', widthPx: 384, caps: {gray: 0, label: false, color: false},
+  find: findGB,
+  score: s => !findGB(s) ? 0 : NAME_GB.test(s.name) ? 3 : (NAME_MXW.test(s.name) || getC(s, 'ae30', 'ae03')) ? 0 : 1,
+  listen: [['ae30', 'ae02']],
+  rx(s, b){
+    if(b.length < 8 || b[0] !== 0x51 || b[1] !== 0x78) return;
+    const cmd = b[2];
+    if(cmd === 0xAE){ const was = s.paused; s.paused = b[6] === 0x10; if(was !== s.paused) mlog(s, 'flow control: ' + (s.paused ? 'PAUSE (printer buffer full)' : 'resume'), 'rx'); return; }
+    mlog(s, 'RX cmd 0x' + cmd.toString(16) + ' payload: ' + hex(b.subarray(6, 6 + (b[4] | (b[5] << 8)))), 'rx'); fire(s, 'gb' + cmd, b);
+  },
+  async print(s, p, prog){
+    const {w, h} = p, m = rotM(p.mono), c1 = s.ctx.c1, sz = chunkSz(), dl = Math.max(0, +$('delay').value | 0);
+    if(w !== 384) throw new Error('GB0x needs 384 px');
+    const tx = async (cmd, pl) => { const k = p51(cmd, pl); mlog(s, 'TX ae01: ' + hex(k), 'tx'); await sendChunks(s, c1, k, sz, dl, 'ae01'); };
+    const energy = Math.max(2000, Math.min(24000, Math.round(12000 * effInten() / 82)));
+    mlog(s, 'GB0x piece start: ' + w + ' × ' + h + ', energy ' + energy + ' (guess scale, unverified)');
+    await tx(0xA4, [0x32]); await tx(0xA6, LAT_START); await tx(0xAF, [energy & 255, energy >> 8]); await tx(0xBD, [0x23]); await tx(0xBE, [0x01]);
+    const flow = async () => { let t = 0; while(s.paused && !MX.abort && t < 3000){ await sleep(20); t += 20; } };
+    await streamBands(s, m, w, h, prog, async (y0, rows) => {
+      for(let y = y0; y < y0 + rows && !MX.abort; y++){ await flow(); await sendChunks(s, c1, p51(0xA2, packBits(m, w, y, 1, true)), sz, dl, 'a2 row'); }
+    });
+    const feed = Math.max(0, +$('feed').value | 0), blank = p51(0xA2, new Uint8Array(48));
+    for(let y = 0; y < feed && !MX.abort; y++){ await flow(); await sendChunks(s, c1, blank, sz, dl, 'a2 blank'); }
+    await tx(0xA6, LAT_END);
+    if(!DRY()) await sleep(300);
+    dryEnd(s); mlog(s, 'GB0x piece sent (printer may still be printing)', 'ok');
+  }});
+
+/* ---- Niimbot D11/D110/D101/B1/B21/B18 …: 55 55 cmd len data xor AA AA. Command order from the niimprint/NiimBlue family of libraries, from memory: UNVERIFIED ---- */
+const findNB = s => { const c = getC(s, NB_SVC, NB_CHR); return c ? {c} : null; };
+const nbWidth = n => { const o = +$('mxNbW').value; if(o) return o; return /^(B1|B21|B203|B3S|B50)/i.test(n) ? 384 : /^B18/i.test(n) ? 192 : 96; };
+reg({id: 'niimbot', short: 'Niimbot', label: 'Niimbot D11/D110/B1/B21 labels', family: 'Niimbot', status: 'unverified', widthPx: 96, caps: {gray: 0, label: true, color: false},
+  find: findNB,
+  score: s => findNB(s) && /^(NIIMBOT|D11|D101|D110|B1|B18|B21|B203|B3S|B50)/i.test(s.name) ? 3 : 0,
+  listen: [[NB_SVC, NB_CHR]],
+  rx(s, b){
+    if(b.length < 7 || b[0] !== 0x55 || b[1] !== 0x55) return;
+    mlog(s, 'RX cmd 0x' + b[2].toString(16) + ' data: ' + hex(b.subarray(4, 4 + b[3])), 'rx'); fire(s, 'nb', b);
+  },
+  async print(s, p, prog){
+    const c = s.ctx.c, W = nbWidth(s.name), f = fitWidth(rotM(p.mono), p.w, p.h, W), {m, w, h} = f, rb = w >> 3;
+    const maxDen = /^D/i.test(s.name) ? 3 : 5, den = Math.max(1, Math.min(maxDen, Math.ceil(effInten() / 51)));
+    mlog(s, 'Niimbot piece start: ' + w + ' × ' + h + ' rows, density ' + den + ' (unverified command order)');
+    const nb = async (cmd, data, wait) => {
+      const k = nbPkt(cmd, data), r = wait === false ? null : waitKey(s, 'nb', 1200);
+      mlog(s, 'TX 0x' + cmd.toString(16) + ': ' + hex(k.subarray(0, 24)), 'tx'); await sendChunks(s, c, k, chunkSz(), 8, 'nb 0x' + cmd.toString(16));
+      const a = r ? await r : null; if(r && !a && !DRY()) mlog(s, 'no reply to 0x' + cmd.toString(16), 'err'); return a;
+    };
+    await nb(0x21, [den]); await nb(0x23, [1]); await nb(0x01, [1]); await nb(0x03, [1]);
+    await nb(0x13, [h >> 8, h & 255, w >> 8, w & 255]); await nb(0x15, [0, 1]);
+    for(let y = 0; y < h && !MX.abort; y++){
+      const row = packBits(m, w, y, 1, false), d = new Uint8Array(6 + rb);
+      d.set([y >> 8, y & 255, 0, 0, 0, 1]); d.set(row, 6);       /* the three count bytes are sent as zero, as other open libraries do */
+      await nb(0x85, d, false); if((y & 15) === 0) prog(y / h);
+    }
+    await nb(0xE3, [1]);
+    if(!DRY()) for(let i = 0; i < 40 && !MX.abort; i++){
+      const r = await nb(0xA3, [1]); const d = r ? r.subarray(4, 4 + r[3]) : null;
+      if(d && d.length >= 4 && d[2] >= 100 && d[3] >= 100) break; await sleep(400);
+    }
+    await nb(0xF3, [1]);
+    dryEnd(s); mlog(s, 'Niimbot piece sent', 'ok');
+  }});
+
+/* ---- generic BLE ESC/POS receipt printers (GOOJPRT, Munbyn, Rongta, Xprinter, HPRT …). Plain ESC @ + GS v 0 raster; UUID pairs are the ones seen in public notes: UNVERIFIED ---- */
+const ESC_PAIRS = [['18f0', '2af1'], ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'], ['ffe0', 'ffe1'], ['fff0', 'fff2']];
+const findES = s => { for(const [a, b] of ESC_PAIRS){ const c = getC(s, a, b); if(c) return {c, pair: a}; } return null; };
+reg({id: 'escpos', short: 'ESC/POS', label: 'Generic BLE ESC/POS receipt printer', family: 'ESC/POS', status: 'unverified', widthPx: 384, caps: {gray: 0, label: false, color: false},
+  find: findES,
+  score: s => { const f = findES(s); if(!f) return 0; if(/^(GOOJPRT|MTP|PT-?210|Munbyn|RPP|Xprinter|XP-|HPRT|PSF|MPT|BT.?Printer|Printer|POS)/i.test(s.name)) return 2; return (f.pair === '18f0' || f.pair.length > 4) ? 1 : .5; },
+  listen: [],
+  async print(s, p, prog){
+    const c = s.ctx.c, W = +$('mxEscW').value || 384, f = padWidth(rotM(p.mono), p.w, p.h, W), {m, w, h} = f, rb = w >> 3, sz = chunkSz();
+    mlog(s, 'ESC/POS piece start: ' + w + ' × ' + h + ' rows (GS v 0, 1 = black, MSB first; unverified)');
+    await sendChunks(s, c, new Uint8Array([0x1B, 0x40]), sz, 20, 'init');
+    await streamBands(s, m, w, h, prog, async (y0, rows) => {
+      const head = new Uint8Array([0x1D, 0x76, 0x30, 0x00, rb & 255, rb >> 8, rows & 255, rows >> 8]), body = packBits(m, w, y0, rows, false), all = new Uint8Array(8 + body.length);
+      all.set(head); all.set(body, 8); await sendChunks(s, c, all, sz, 20, 'raster'); if(!DRY()) await sleep(60);
+    });
+    const feed = Math.max(0, Math.min(255, Math.ceil((+$('feed').value | 0) / 24) + 1));
+    await sendChunks(s, c, new Uint8Array([0x1B, 0x64, feed]), sz, 20, 'feed');
+    dryEnd(s); mlog(s, 'ESC/POS piece sent', 'ok');
+  }});
+
+/* ---- recognised but NOT implemented: the protocol bytes are not documented anywhere we could read, so we refuse to guess ---- */
+reg({id: 'fichero', short: 'Fichero (n/a)', label: 'Fichero / AiYin D11s (not implemented)', family: 'Label', status: 'stub', stub: true, widthPx: 96, caps: {gray: 0, label: true, color: false},
+  find: s => /^(Fichero|D11s|AiYin|LuckP)/i.test(s.name) ? {} : null, score: s => /^(Fichero|D11s|AiYin|LuckP)/i.test(s.name) ? 2 : 0, listen: [],
+  async print(){ throw new Error('Fichero protocol not implemented yet'); }});
+reg({id: 'makeid', short: 'MakeID (n/a)', label: 'MakeID L1 (not implemented)', family: 'Label', status: 'stub', stub: true, widthPx: 0, caps: {gray: 0, label: true, color: false},
+  find: s => getC(s, 'abf0', 'abf1') ? {} : null, score: s => getC(s, 'abf0', 'abf1') ? 1 : 0, listen: [],
+  async print(){ throw new Error('MakeID payload encoding is not understood yet'); }});
+
+/* ----- connect / discover / detect ----- */
+async function sub(s, svc, chr){
+  const c = getC(s, svc, chr), key = full(svc) + '|' + full(chr);
+  if(!c || s.subs.has(key) || !(c.properties.notify || c.properties.indicate)) return;
+  try{
+    c.addEventListener('characteristicvaluechanged', ev => { const dv = ev.target.value, b = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength); if(s.drv && s.drv.rx) s.drv.rx(s, b); });
+    await c.startNotifications(); s.subs.add(key); mlog(s, 'notifications on ' + U(chr).slice(0, 8), 'ok');
+  }catch(e){ mlog(s, 'notifications ' + U(chr).slice(0, 8) + ' failed: ' + e.message, 'err'); }
+}
+function detect(s){
+  const want = $('mxModel' + (s.i + 1)).value;
+  if(want !== 'auto'){ const d = DRV[want]; return d ? {drv: d, ctx: d.find(s)} : {drv: null, ctx: null}; }
+  let best = null, bs = 0; for(const d of ORDER){ const sc = d.score(s); if(sc > bs){ bs = sc; best = d; } }
+  return best ? {drv: best, ctx: best.find(s)} : {drv: null, ctx: null};
+}
+async function bind(s){
+  const r = detect(s); s.drv = r.drv; s.ctx = r.ctx; s.paused = false;
+  if(s.drv) for(const [a, b] of s.drv.listen) await sub(s, a, b);
+  const d = s.drv;
+  mlog(s, 'driver: ' + (d ? d.label + ' [' + d.status + ']' : 'none matched') + (d && !s.ctx ? ' — its characteristics are MISSING on this printer' : '') + (d && d.stub ? ' — recognised only, cannot print' : ''), ready(s) ? 'ok' : 'err');
+  stat(s, s.name + ' · ' + (d ? d.short : 'unknown') + (ready(s) ? ' · ready · ' + d.widthPx + ' px · UNVERIFIED' : ' · NOT ready (pick a driver, see log)'));
+  refresh();
+}
 async function discoverSlot(s){
-  s.m02x = null; s.cat = {};
+  s.map = {}; s.subs = new Set(); s.waiters = [];
   let services = [];
   try{ services = await s.server.getPrimaryServices(); }catch(e){ mlog(s, 'getPrimaryServices failed: ' + e.message, 'err'); }
   for(const sv of services){
     let chars = []; try{ chars = await sv.getCharacteristics(); }catch(e){ continue; }
-    for(const c of chars){
-      if(short(sv.uuid) === 'ae30') s.cat[short(c.uuid)] = c;
-      if(short(sv.uuid) === 'ff00' && short(c.uuid) === 'ff02') s.m02x = c;
-      if(sv.uuid.toLowerCase() === M02X_ALT_SVC && c.uuid.toLowerCase() === M02X_ALT_CHAR) s.m02x = c;
-      if((c.properties.notify || c.properties.indicate) && (short(sv.uuid) === 'ae30' || short(sv.uuid) === 'ff00')){
-        try{ c.addEventListener('characteristicvaluechanged', ev => slotNotify(s, short(c.uuid), ev.target.value)); await c.startNotifications(); }
-        catch(e){ mlog(s, 'notifications ' + short(c.uuid) + ' failed: ' + e.message, 'err'); }
-      }
-    }
+    const m = s.map[U(sv.uuid)] = {};
+    for(const c of chars) m[U(c.uuid)] = c;
+    mlog(s, 'service ' + U(sv.uuid) + ': ' + chars.map(c => U(c.uuid).slice(0, 8) + '[' + PROPS.filter(x => c.properties[x]).join(',') + ']').join(' '));
   }
-  const want = $('mxModel' + (s.i + 1)).value;
-  s.model = want !== 'auto' ? want : (modelFromName(s.name) || (s.m02x ? 'm02x' : s.cat.ae01 ? 'cat' : ''));
-  mlog(s, 'discovery done: model ' + (s.model || '?') + (s.model === 'm02x' ? (s.m02x ? ' (ff02 ok)' : ' (ff02 MISSING)') : s.model === 'cat' ? (' (ae01 ' + !!s.cat.ae01 + ', ae03 ' + !!s.cat.ae03 + ')') : ''), ready(s) ? 'ok' : 'err');
+  if(!services.length) mlog(s, 'no services visible: the printer may need its service UUID in the master list', 'err');
+  await bind(s);
 }
 async function connectSlot(s){
   if(isConn(s)){ s.dev.gatt.disconnect(); return; }
@@ -5866,11 +6134,10 @@ async function connectSlot(s){
     if(S.some(o => o !== s && o.dev && o.dev.id === picked.id && isConn(o))){ mlog(s, '"' + (picked.name || 'unnamed') + '" is already in another slot.', 'err'); stat(s, 'already in another slot'); return; }
     if(typeof dev !== 'undefined' && dev && dev.id === picked.id && dev.gatt && dev.gatt.connected){ mlog(s, '"' + (picked.name || 'unnamed') + '" is the main (top-bar) printer: disconnect it there first.', 'err'); stat(s, 'in use as main printer'); return; }
     s.dev = picked; s.name = picked.name || 'unnamed'; stat(s, 'connecting ' + s.name + '…');
-    picked.addEventListener('gattserverdisconnected', () => { mlog(s, 'disconnected', 'err'); s.m02x = null; s.cat = {}; stat(s, 'disconnected'); refresh(); });
+    picked.addEventListener('gattserverdisconnected', () => { mlog(s, 'disconnected', 'err'); s.map = {}; s.ctx = null; s.subs = new Set(); stat(s, 'disconnected'); refresh(); });
     s.server = await picked.gatt.connect();
     mlog(s, 'GATT connected: ' + s.name, 'ok');
     await discoverSlot(s);
-    stat(s, s.name + ' · ' + (s.model ? s.model.toUpperCase() : 'unknown model') + (ready(s) ? ' · ready' : ' · NOT ready (see log)'));
   }catch(e){ mlog(s, errStr(e), 'err'); stat(s, 'failed: ' + errStr(e)); }
   refresh();
 }
@@ -5903,7 +6170,7 @@ function plan(force){
   const per = pl.use.map((s, k) => 'Printer ' + (s.i + 1) + ' ← ' + pl.jobs[k].map(j => '#' + (j.idx + 1)).join(' ')).join(' · ');
   msg.textContent = pl.list.length + ' piece' + (pl.list.length > 1 ? 's' : '') + ': ' + per;
   pl.list.forEach((p, i) => {
-    const c = document.createElement('canvas'); const sc = Math.min(1, 96 / p.h * 3); c.width = Math.max(1, Math.round(p.w * Math.min(1, 6000 / p.h))); c.height = Math.max(1, Math.round(p.h * Math.min(1, 6000 / p.h)));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(p.w * Math.min(1, 6000 / p.h))); c.height = Math.max(1, Math.round(p.h * Math.min(1, 6000 / p.h)));
     const x = c.getContext('2d'), id = x.createImageData(c.width, c.height), f = p.h / c.height;
     for(let y = 0; y < c.height; y++) for(let xx = 0; xx < c.width; xx++){ const v = p.mono[Math.floor(y * f) * p.w + xx] ? 0 : 255, j = (y * c.width + xx) * 4; id.data[j] = id.data[j + 1] = id.data[j + 2] = v; id.data[j + 3] = 255; }
     x.putImageData(id, 0, 0);
@@ -5913,44 +6180,10 @@ function plan(force){
 function refresh(){
   S.forEach(s => { $('mxBtn' + (s.i + 1)).textContent = isConn(s) ? 'Disconnect' : 'Connect'; });
   const n = S.filter(ready).length;
-  $('mxCount').textContent = n + ' of ' + NS + ' ready' + (MX.running ? ' · PRINTING' : '');
+  $('mxCount').textContent = n + ' of ' + NS + ' ready' + (MX.running ? ' · PRINTING' : '') + (DRY() ? ' · DRY RUN' : '');
   $('dotMulti').classList.toggle('on', n > 0 || MX.running);
   $('btnMxPrint').disabled = !n || MX.running; $('btnMxTest').disabled = !n || MX.running;
   plan(true);
-}
-
-/* ----- drivers (one per slot, independent of the main printer's globals) ----- */
-const hT = s => { const n = performance.now(); s.heat.pct *= Math.pow(.5, (n - s.heat.t) / 1000 / heatHalf()); s.heat.t = n; return s.heat.pct; };
-async function printM02X(s, p, prog){
-  const {w, h} = p, m = $('rot180').checked ? rot180Mono(p.mono) : p.mono, safe = $('heatSafe').checked, band = safe ? 96 : 255, ch = s.m02x;
-  const wor = ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse;
-  const send = async bytes => { for(let o = 0; o < bytes.length; o += 160){ if(MX.abort) return; const c = bytes.slice(o, o + 160); if(wor) await ch.writeValueWithoutResponse(c); else await ch.writeValue(c); await sleep(20); } };
-  mlog(s, 'M02X piece start: ' + w + ' × ' + h + ' rows');
-  await send(m02xHeader());
-  for(let y0 = 0; y0 < h && !MX.abort; y0 += band){
-    const rows = Math.min(band, h - y0), dots = monoDots(m, y0 * w, (y0 + rows) * w);
-    if(safe){ const room = 100 - dots / heatBudget() * 100; while(!MX.abort && hT(s) > Math.max(5, room)){ stat(s, 'cooling…'); await sleep(500); } }
-    await send(m02xBlock(m, w, y0, rows, h)); s.heat.pct += dots / heatBudget() * 100; prog((y0 + rows) / h);
-  }
-  const feed = Math.max(0, +$('feed').value | 0);
-  for(let y = 0; y < feed && !MX.abort; y += 255) await send(m02xBlock(new Uint8Array(0), 384, 0, Math.min(255, feed - y), 0));
-  await send(m02xFooter());
-  mlog(s, 'M02X piece sent', 'ok');
-}
-async function printCat(s, p, prog){
-  const {w, h} = p, m = $('rot180').checked ? rot180Mono(p.mono) : p.mono, c1 = s.cat.ae01, c3 = s.cat.ae03;
-  const rows = Math.max(h + (+$('feed').value | 0), 90), data = packRows(m, w, h, $('bits').value === 'lsb', rows);
-  const ctl = async (cmd, pl) => { const k = pkt(cmd, pl); mlog(s, 'TX ae01: ' + hex(k), 'tx'); await wr(c1, k); };
-  await ctl(0xA2, [+$('inten').value & 255]); await sleep(50);
-  const ack = slotWait(s, 0xA9, 3000);
-  await ctl(0xA9, [rows & 255, rows >> 8, parseInt($('rq3').value, 16) & 255, parseInt($('rq4').value, 16) & 255]);
-  const a = await ack;
-  if(!a) throw new Error('no answer to print request (power-cycle this printer)');
-  if(a[6] !== 0) throw new Error('print request rejected (code ' + a[6] + ')');
-  const ch = Math.max(20, +$('chunk').value | 0), dl = +$('delay').value | 0;
-  for(let o = 0; o < data.length && !MX.abort; o += ch){ await wr(c3, data.subarray(o, o + ch)); if(dl) await sleep(dl); if((o / ch) % 40 === 0) prog(o / data.length); }
-  const done = slotWait(s, 0xAA, 45000); await ctl(0xAD, [0x00]); const d = await done;
-  mlog(s, d ? 'Cat piece complete (0xAA)' : 'no complete notice within 45 s', d ? 'ok' : 'err');
 }
 
 async function run(testMode){
@@ -5959,22 +6192,31 @@ async function run(testMode){
   const pl = pieces(testMode); if(pl.err){ $('mxPlan').textContent = pl.err; log('Multi-print: ' + pl.err, 'err'); return; }
   MX.running = true; MX.abort = false; refresh();
   const t0 = performance.now();
-  log('Multi-print START: ' + pl.list.length + ' piece(s) on ' + pl.use.length + ' printer(s), mode ' + pl.mode, 'ok');
+  log('Multi-print START' + (DRY() ? ' (DRY RUN: nothing is sent)' : '') + ': ' + pl.list.length + ' piece(s) on ' + pl.use.length + ' printer(s), mode ' + pl.mode, 'ok');
   await Promise.all(pl.use.map(async (s, k) => {
     try{
       for(const j of pl.jobs[k]){
         if(MX.abort) break;
         stat(s, 'piece #' + (j.idx + 1) + ' · 0%');
-        await (s.model === 'm02x' ? printM02X : printCat)(s, j.p, f => stat(s, 'piece #' + (j.idx + 1) + ' · ' + Math.round(f * 100) + '%'));
+        await s.drv.print(s, j.p, f => stat(s, 'piece #' + (j.idx + 1) + ' · ' + Math.round(f * 100) + '%'));
       }
-      stat(s, MX.abort ? 'stopped' : 'sent ✓ (printer is still printing)');
+      stat(s, MX.abort ? 'stopped' : (DRY() ? 'dry run done ✓' : 'sent ✓ (printer is still printing)'));
     }catch(e){ mlog(s, 'print failed: ' + errStr(e), 'err'); stat(s, 'failed: ' + errStr(e)); }
   }));
   log('Multi-print finished sending in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s' + (MX.abort ? ' (stopped)' : ''), MX.abort ? 'err' : 'ok');
   MX.running = false; refresh();
 }
 
-S.forEach(s => $('mxBtn' + (s.i + 1)).addEventListener('click', () => connectSlot(s)));
+/* ----- UI wiring ----- */
+const opts = '<option value="auto" selected>Auto</option>' + ORDER.map(d => '<option value="' + d.id + '">' + d.short + '</option>').join('');
+S.forEach(s => {
+  const sel = $('mxModel' + (s.i + 1)); sel.innerHTML = opts;
+  sel.addEventListener('change', () => { if(isConn(s)) bind(s); });
+  $('mxBtn' + (s.i + 1)).addEventListener('click', () => connectSlot(s));
+});
+$('mxDrvList').innerHTML = ORDER.map(d => '<div><b>' + d.short + '</b> · ' + d.family + ' · ' + (d.widthPx ? d.widthPx + ' px' : '?') + ' · ' + d.status + (d.caps.label ? ' · labels' : '') + '</div>').join('');
+$('mxCap').addEventListener('input', () => { $('mxCapv').textContent = $('mxCap').value + '%'; });
+$('mxDry').addEventListener('change', refresh);
 $('btnMxPrint').addEventListener('click', () => run(false));
 $('btnMxTest').addEventListener('click', () => run(true));
 const stopAll = () => { if(MX.running){ MX.abort = true; log('Multi-print: STOP requested.', 'err'); } };
@@ -5983,8 +6225,8 @@ $('btnMxDisc').addEventListener('click', () => { stopAll(); S.forEach(s => { if(
 $('mxMode').addEventListener('change', () => plan(true));
 setInterval(() => { if(!$('tabMultiBody').hidden && !MX.running) plan(false); }, 1500);
 refresh();
-window.__multi = {S, MX, pieces, run, plan};
-log('Multi-print fork ready (' + NS + ' slots)', 'ok');
+window.__multi = {S, MX, pieces, run, plan, DRV, ORDER, detect, p51, p22, nbPkt, crc8p7, fitWidth, padWidth, packBits};
+log('Multi-print fork ready (' + NS + ' slots, ' + ORDER.length + ' drivers)', 'ok');
 })();
 </script>
 </body>

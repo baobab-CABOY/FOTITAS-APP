@@ -1,5 +1,12 @@
 # Changelog
 
+## MULTI 0.2 (fork) 2026-11-29
+- Driver registry in multi/index.html: m02x, m110, mxw01, gb0x, niimbot, escpos, plus recognised-only stubs fichero and makeid.
+- Per-slot auto-detect (services + name score) with manual override; service/characteristic dump in the log.
+- Dry-run mode, intensity cap, shared heat cool-down, new settings block (chunk size, Niimbot and ESC/POS head width).
+- Tests: tests/t12.js (fake GB0x with flow control, Niimbot, ESC/POS, stub, unknown device, dry run). t11 still passes unchanged.
+- ALL new drivers are UNVERIFIED on hardware.
+
 ## Docs 2026-11-29
 - Added docs/PRINTER-PROTOCOLS.md (printer models, protocol families, browser reachability) and docs/ROADMAP.md (driver roadmap). No app code changed.
 
