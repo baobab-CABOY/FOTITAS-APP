@@ -50,6 +50,20 @@ async def main():
         check('face-only A keeps A background', abs(corner(fa) - corner(o0)) < 3, (round(corner(fa)), round(corner(o0))))
         ms = await pg.evaluate('__blend.FB.last.ms')
         check('blend under 1 s on desktop', ms < 1000, f'{ms} ms')
+        # Roll: A, B and the slider come back (also through export/import)
+        await pg.evaluate('document.getElementById("fbT").value=35; __blend.render()')
+        await pg.wait_for_function('__blend.FB.last && __blend.FB.last.o.t===0.35 && !__blend.FB.busy')
+        r = await pg.evaluate('(()=>{ saveToHistory(last); const it=historyQueue[0]; return !!(it.mods && it.mods.fbA && it.mods.fbB) && it.form.fbT; })()')
+        check('Roll item keeps A and B (and fbT=35 in form)', r == '35', r)
+        r = await pg.evaluate("""async()=>{ const it=historyQueue[0]; const o=JSON.parse(JSON.stringify(await serializeItem(it))); const back=await deserializeItem(o);
+          historyQueue.unshift(back); __blend.FB.slots.A=null; __blend.FB.slots.B=null; document.getElementById('fbT').value=90;
+          await loadRollItem(back);
+          for(let i=0;i<200 && !(__blend.FB.slots.A&&__blend.FB.slots.A.pts&&__blend.FB.slots.B&&__blend.FB.slots.B.pts);i++) await new Promise(r=>setTimeout(r,100));
+          const s=__blend.FB.slots; return [document.getElementById('fbT').value, s.A&&s.A.pts&&s.A.pts.length/2, s.B&&s.B.pts&&s.B.pts.length/2]; }""")
+        check('export -> import -> load: slider and both faces restored', r == ['35', 468, 468], r)
+        await pg.evaluate('document.getElementById("fbT").value=60; __blend.render()')
+        await pg.wait_for_function('__blend.FB.last && __blend.FB.last.o.t===0.6 && !__blend.FB.busy')
+        check('blend works again after restore', await pg.evaluate('src.mod==="blend"'))
         check('no page errors', not errs, errs)
         await br.close()
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8765', '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)

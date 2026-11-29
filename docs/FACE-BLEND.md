@@ -1,6 +1,6 @@
 # Face Blend tab (🎭)
 
-Added in **V1.4 BETA** (2026-11-29). It is tested in headless desktop Chrome only. It has **not** been tested in Bluefy on the iPhone yet.
+Added in **V1.4 BETA** (2026-11-29), Roll support in **V1.4.1**. It is tested in headless desktop Chrome only. It has **not** been tested in Bluefy on the iPhone yet.
 
 ## What it does
 You give it photo A and photo B, each containing one face. It finds both faces automatically and outputs one face shaped and coloured between them. The **A ← mix → B** slider runs from 0 % (A) to 100 % (B) and updates live. The result goes to the stage as a normal photo (`src.mod = 'blend'`), so Look, Print, Save and Roll all work on it.
@@ -33,7 +33,7 @@ Output is 768 px wide: 4:5 = 768×960 (default), 3:4 = 768×1024, square = 768×
 - Own script block `<script id="blendScript">` (like the BETA lab). Errors are logged and never break the main app. It is exposed as `window.__blend` with the pure functions `blendFaces`, `delaunay`, `simFrom`, `affTri` and `hull` for tests.
 - The model files are in `vendor/mediapipe/`, about 19 MB, served by GitHub Pages, no CDN. Provenance and checksums are in `vendor/mediapipe/README.md`. They are loaded with a classic `<script>` (`vision_bundle.js` defines `window.Vision`), not an ES module import. This avoids a known silent WASM path failure some people report with dynamic imports. The download starts when the tab is first opened, and the browser caches it afterwards.
 - The model runs on the **CPU delegate** in IMAGE mode, with `numFaces: 1` and detection and presence confidence 0.3.
-- Roll: a blend is saved like any stage photo. Photos A and B and the slider value are **not** stored in the roll item.
+- Roll (V1.4.1): a blend item stores photos A and B (as `mods.fbA/fbB`, so they also go through Export/Import) plus the slider and options (in the saved form). Loading the item re-finds the faces in A and B (about 0.1-0.3 s each on desktop) and does not re-blend until you move a control. Points are not stored, only the photos.
 
 ## Measured (headless Chrome, Linux desktop)
 - Model ready: ≈0.4 s from local server.
@@ -59,9 +59,10 @@ The iPhone may be slower. **Unknown until tested.**
 - t=50 is a real warp, not a cross-fade;
 - face-only keeps A's background;
 - the blend takes under 1 s;
+- Roll: a saved blend keeps A, B and the slider, also through export, import and load;
 - there are no page errors.
 
-Result 2026-11-29: **all 10 OK**. `tests/t4.js` still passes 48/48.
+Result 2026-11-29: **all 13 OK** (V1.4.1 adds the three Roll checks). `tests/t4.js` still passes 48/48.
 
 ## Research behind the choice
 Three approaches were compared. Option 1 was chosen because the user asked for automatic and built into the app.

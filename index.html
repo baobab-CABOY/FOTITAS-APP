@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS V1.4 BETA</title>
+<title>Zinester Print Lab — FOTITAS V1.4.1 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -1352,7 +1352,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.4 BETA</p>
+      <p class="label">FOTITAS V1.4.1 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -4473,6 +4473,7 @@ function snapshotState(){
   else it.mono = new Uint8Array(last.mono);
   if(m === 'stereo' || m === 'para'){ if(stereoL && stereoR) it.mods = {stereoL, stereoR}; }
   if(m === 'dexp'){ if(dexpA && dexpB) it.mods = {dexpA, dexpB}; }
+  if(m === 'blend' && window.__blend){ const fs = window.__blend.FB.slots; if(fs.A && fs.B) it.mods = {fbA: fs.A.c, fbB: fs.B.c}; }   /* mix value and options are already in it.form */
   it.label = (MOD_LABEL[m] || 'Photo') + (selectedStrips > 1 ? ' ×' + selectedStrips : '');
   return it;
 }
@@ -4496,6 +4497,7 @@ async function loadRollItem(it){
   const st = it.st;
   if(it.mods){
     if(it.mods.stereoL){ stereoL = it.mods.stereoL; stereoR = it.mods.stereoR; $('slotL').classList.add('loaded'); $('slotR').classList.add('loaded'); drawThumb('cvStereoL', stereoL); drawThumb('cvStereoR', stereoR); }
+    if(it.mods.fbA && window.__blend){ window.__blend.restore(it.mods.fbA, it.mods.fbB); }
     if(it.mods.dexpA){ dexpA = it.mods.dexpA; dexpB = it.mods.dexpB; $('slotDexpA').classList.add('loaded'); $('slotDexpB').classList.add('loaded'); drawThumbContain('cvDexpA', dexpA); drawThumbContain('cvDexpB', dexpB); }
   }
   if(it.kind === 'fresco'){ panoFrames = it.frames.slice(); renderPanoFrames(); stitchPanorama(false, true); }
@@ -4584,7 +4586,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.4 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.4.1 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -6133,7 +6135,22 @@ function init(){
   if(tg) tg.addEventListener('click', () => { if(!FB.lm && !FB.loading) ensureModel().then(() => fbMsg('Face model ready. Add face A and face B.')).catch(e => { L('face model error: ' + (e && e.message || e), 'err'); fbMsg('Face model failed: ' + (e && e.message || e)); }); });
 }
 try{ init(); L(VER + ' ready (model loads when the tab is opened)', 'ok'); }catch(e){ L('Face Blend failed to start: ' + (e && e.message || e), 'err'); }
-window.__blend = {FB, blendFaces, delaunay, simFrom, simApply, simInv, affTri, hull, ensureModel, detect, setSlot, render, EYE_R, EYE_L, NPTS};
+/* Roll: put photos A and B back in the slots (faces are found again, no re-blend until the slider moves). */
+async function restore(cA, cB){
+  FB.slots.A = {c: cA, pts: null, px: null}; FB.slots.B = {c: cB, pts: null, px: null}; thumb('A'); thumb('B');
+  try{
+    fbMsg('Restoring A and B…');
+    for(const k of ['A', 'B']){
+      const s = FB.slots[k], pts = await detect(s.c);
+      if(FB.slots[k] !== s) return;   /* replaced meanwhile */
+      if(!pts){ FB.slots[k] = null; thumb(k); fbMsg('Could not find the face in ' + k + ' again.'); L('blend restore: no face in ' + k, 'err'); return; }
+      s.pts = pts; thumb(k);
+    }
+    fbMsg('A and B restored from the Roll. Move the slider to blend again.');
+    L('blend: A and B restored from Roll item', 'ok');
+  }catch(e){ L('blend restore failed: ' + (e && e.message || e), 'err'); fbMsg('Restore failed: ' + (e && e.message || e)); }
+}
+window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, affTri, hull, ensureModel, detect, setSlot, render, EYE_R, EYE_L, NPTS};
 })();
 </script>
 </body>

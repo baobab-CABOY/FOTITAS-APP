@@ -13,9 +13,9 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 2. Cat/MXW01 (JEPEErbz C9, owner reports it works): dump services, check for `AE03`, then MULTI 0.2 dry run, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
 
-## Main app: Face Blend (DONE in V1.4, desktop-Chrome tested only)
+## Main app: Face Blend (DONE in V1.4.1, desktop-Chrome tested only)
 - Automatic: MediaPipe Face Landmarker vendored in `vendor/mediapipe/`, plus Delaunay triangle warp and cross-dissolve. Details in `docs/FACE-BLEND.md`.
-- OPEN: test in Bluefy on the iPhone (download, WASM, speed); Poisson seamless edge for the face-only modes; store A/B and the slider in Roll items; verify the model checksum against Google's own download.
+- OPEN: test in Bluefy on the iPhone (download, WASM, speed); Poisson seamless edge for the face-only modes; verify the model checksum against Google's own download.
 
 ## Phase 1: Driver framework (DONE in MULTI 0.2, simulation-tested only)
 
