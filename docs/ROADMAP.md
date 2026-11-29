@@ -2,7 +2,7 @@
 
 Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
-Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (planned tab), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`.
+Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`.
 
 ## Order of work
 1. Verify (below). 2. Buy and verify one printer per remaining driver. 3. Transport layer, then port the registry into the main app. 4. More drivers (phases 3-4). 5. ESP32 bridge (phase 5). 6. Store port (`STORE-PORT.md`).
@@ -13,8 +13,8 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 2. Cat/MXW01 (JEPEErbz C9, owner reports it works): dump services, check for `AE03`, then MULTI 0.2 dry run, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
 
-## Planned feature: Face Blend tab
-Research only, see `FACE-BLEND.md`.
+## Face Blend tab
+Built in V1.4 BETA on branch `feat/face-blend` (PR #1, not merged into main yet). Details in `FACE-BLEND.md`, which arrives with that merge.
 
 ## Phase 1: Driver framework (DONE in MULTI 0.2, simulation-tested only)
 

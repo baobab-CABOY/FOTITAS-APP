@@ -9,4 +9,5 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-11-29 Web Bluetooth is BLE only.** Classic SPP printers are reached through the ESP32 bridge (iPhone) or Web Serial / native Android.
 - **2026-11-29 No support claim without a real print.** Bytes stay `unverified` in code and UI until a debug log shows a successful print. `STATUS.md` is the gate.
 - **2026-11-29 Launch order:** web, App Store, Android store (owner request). No pricing decision until drivers are verified.
+- **2026-11-29 Face Blend vendors MediaPipe in `vendor/` (about 19 MB, no CDN).** Chosen because automatic face detection was requested; an exception to "no libraries". The store build must bundle it. Pending merge of PR #1.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.
