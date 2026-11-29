@@ -1,5 +1,7 @@
 # FOTITAS
 
+**AI / contributor instructions:** start with [`AGENTS.md`](AGENTS.md); the standing workflow is summarised in [`CONTRIBUTING.md`](CONTRIBUTING.md). The repo is the source of truth for every project session.
+
 Instant thermal photo camera as a single-file web app. Runs in Bluefy (iPhone) or Chrome, prints over Web Bluetooth.
 
 - App: `index.html` (vanilla JS, no build step). Live at GitHub Pages (HTTPS, needed for the live camera).
