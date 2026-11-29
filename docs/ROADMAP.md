@@ -1,0 +1,61 @@
+# FOTITAS roadmap
+
+Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.1** fork. Everything below is untested on hardware until marked verified.
+
+## Now: verification (blocks everything else)
+
+1. Phomemo M02X: print test, confirm bit order and heat on the real unit. Paste the debug log back.
+2. Cat/MXW01 (JEPEErbz C9): connect, dump services, check for characteristic `AE03`. Then run the MXW01 sequence in dry-run mode, then real.
+3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
+
+## Phase 1: Driver framework (V1.4)
+
+- `caps` per driver (`maxWidth`, `grayBits`, `color`, `labelMode`, `needsJpeg`).
+- One master `optionalServices` list (all UUIDs in `PRINTER-PROTOCOLS.md`).
+- Auto-detect by services, then by name prefix; manual override dropdown.
+- Dry-run mode for every driver (logs bytes, sends nothing).
+- Heat safety: intensity cap, cool-down pauses.
+- Port the multi-printer fork's slot logic onto the same driver interface.
+
+## Phase 2: Mini-printer coverage (BLE, 1-bit, 384 px)
+
+| Driver | Covers | Status |
+|---|---|---|
+| Phomemo F3 | M02, M02S, M02X, T02, M04S/T04, M110/M120/M220, D30 | M02X in app; add model table (width, speed/density cmds) |
+| Cat F1 | GB01/02/03, GT01, YT01, MX05-MX10, X6/X6h | in app; add GB03 compression, quality/energy per model |
+| MXW01 F2 | MXW01 / Fun Print units | in app; add 4 bpp grayscale mode |
+| Niimbot F4 | D11, D110, D101, B1, B18, B21 | new, protocol well documented |
+| Fichero F5 | D11s / AiYin D11 | new |
+| Generic ESC/POS F8 | GOOJPRT, Munbyn, Rongta, Xprinter, HPRT, PSF588 | new, raster `GS v 0` + UUID probe list |
+
+## Phase 3: Labels and POS over BLE
+
+- Brother BLE Parser Service (PJ/RJ/PT BLE models) and Brother raster builder.
+- Zebra BLE Parser Service with ZPL `^GF` graphics.
+- Star SM-L200/L300 (StarPRNT raster).
+- Epson BLE models (ESC/POS with ePOS notes).
+- Dymo LetraTag LT-200B, MakeID L1, Marklife.
+- Label mode in the UI: label size presets, rotate, cut/feed options.
+
+## Phase 4: Photo printers
+
+- Instax Link (Mini, Square, Wide): JPEG output path, chunking with acks, model sizes.
+- HP Sprocket (BLE) and Polaroid/Canon ZINK: only after Instax works; colour pipeline needed.
+
+## Phase 5: Bridge for what the browser cannot reach
+
+- ESP32-S3 bridge (already planned): Classic BT SPP for Peripage and Paperang, and TCP 9100 for Wi-Fi printers (Epson, Brother QL, Zebra ZD).
+- Same driver interface, transport = HTTP/WebSocket to the bridge.
+- Optional: IPP/AirPrint hand-off via PNG export and the iOS share sheet for office printers.
+
+## Phase 6: Multi-printer
+
+- Mix drivers in one multi-print job (e.g. 2 Phomemo + 1 Cat + 1 MXW01).
+- Per-driver rate limits; BLE concurrency limit test on iOS (unknown, must be measured).
+
+## Rules for every driver
+
+- Mark guessed bytes `unverified` in code and in the UI.
+- One test per driver in `tests/` using fake BLE devices (as `t11.js`).
+- Log service/characteristic UUIDs and all bytes sent and received.
+- Do not claim support in the README until a unit has printed from the debug log.

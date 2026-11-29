@@ -1,5 +1,8 @@
 # Changelog
 
+## Docs 2026-11-29
+- Added docs/PRINTER-PROTOCOLS.md (printer models, protocol families, browser reachability) and docs/ROADMAP.md (driver roadmap). No app code changed.
+
 ## MULTI 0.1 (fork, `multi/index.html`)
 - New **🖨 Multi-print (up to 5)** tab: 5 independent Bluetooth printer slots, one split job sent to all at the same time (tall image bands, poster strips, or copies), previews, test pattern, Stop all. See `docs/MULTI.md`. Main app unchanged. Simulation-tested only.
 
