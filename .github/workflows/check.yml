@@ -5,4 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -c "import re;open('a.js','w').write(re.search(r'<script>(.*)</script>',open('index.html').read(),re.S).group(1))" && node --check a.js
+      - name: Syntax-check every inline script block
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+          for page in ['index.html', 'multi/index.html']:
+              s = open(page).read()
+              for k, m in enumerate(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)):
+                  f = f'/tmp/check_{page.replace("/", "_")}_{k}.js'
+                  open(f, 'w').write(m)
+                  r = subprocess.run(['node', '--check', f])
+                  if r.returncode: sys.exit(f'{page} script block {k} has a syntax error')
+          print('all script blocks OK')
+          PY

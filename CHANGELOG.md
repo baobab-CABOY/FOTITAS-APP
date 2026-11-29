@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.4 BETA 2026-11-29
+- **New 🎭 Face Blend tab** (automatic): add face A and face B (📷 Snap with a 3 s timer, 📸 camera app, 🖼 library, or ＋ stage photo). Points are found automatically by Google MediaPipe Face Landmarker. Both faces are aligned by the eyes, warped to the in-between shape (Delaunay triangles, per-triangle affine warp) and mixed. Live A ← mix → B slider; Blend: whole photo / face only on A's or B's hair and background; Framing; Shape 4:5 / 3:4 / square; Match skin tone; Show mesh; Swap. See `docs/FACE-BLEND.md`.
+- MediaPipe is **vendored** in `vendor/mediapipe/` (≈19 MB, no CDN) and loads only when the tab is opened. Provenance and checksums are in `vendor/mediapipe/README.md`. This is the first external library in the main app (approved by the user: "automatic, embedded in the app").
+- **CI fix:** `.github/workflows/check.yml` was failing on every push since V1.3, because its regex took everything from the first `<script>` to the last `</script>`. It now checks each inline script block of `index.html` and `multi/index.html` separately.
+- Tests: new `tests/t13_faceblend.py` (real headless Chrome + vendored model): 10/10 OK. `tests/t4.js` 48/48 unchanged.
+- **Not tested in Bluefy / on the iPhone yet.**
+
 ## MULTI 0.2 (fork) 2026-11-29
 - Driver registry in multi/index.html: m02x, m110, mxw01, gb0x, niimbot, escpos, plus recognised-only stubs fichero and makeid.
 - Per-slot auto-detect (services + name score) with manual override; service/characteristic dump in the log.

@@ -1,12 +1,16 @@
 # FOTITAS roadmap
 
-Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-11-29. Current: **V1.4 BETA** main app (adds 🎭 Face Blend, see `FACE-BLEND.md`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 ## Now: verification (blocks everything else)
 
 1. Phomemo M02X: print test, confirm bit order and heat on the real unit. Paste the debug log back.
 2. Cat/MXW01 (JEPEErbz C9): connect, dump services, check for characteristic `AE03`. Then run the MXW01 sequence in dry-run mode, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
+
+## Main app: Face Blend (DONE in V1.4, desktop-Chrome tested only)
+- Automatic: MediaPipe Face Landmarker vendored in `vendor/mediapipe/`, plus Delaunay triangle warp and cross-dissolve. Details in `docs/FACE-BLEND.md`.
+- OPEN: test in Bluefy on the iPhone (download, WASM, speed); Poisson seamless edge for the face-only modes; store A/B and the slider in Roll items; verify the model checksum against Google's own download.
 
 ## Phase 1: Driver framework (DONE in MULTI 0.2, simulation-tested only)
 
