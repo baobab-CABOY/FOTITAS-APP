@@ -1,12 +1,45 @@
-# Workflow (maintained by Claude)
+# Working rules for every contributor and AI agent
 
-## Standing rules (apply every time)
-1. **The repo is the source of truth.** Docs live in `docs/`. The Project docs `claude/FOTITAS-<NAME>.md` are mirrors; refresh them after every doc change.
-2. **Every change updates the paperwork:** `CHANGELOG.md`, the relevant `docs/*.md`, `docs/STATUS.md` if verification changed, `docs/ROADMAP.md` if the plan changed, `docs/DECISIONS.md` if a decision was made.
-3. **No support claim without a real print.** Keep bytes `unverified` in code and UI until a pasted debug log shows success; then update `STATUS.md` with the app version.
-4. **Stay store-ready.** New Bluetooth code goes through the transport layer, never `navigator.bluetooth` directly (see `docs/STORE-PORT.md`).
-5. **The Project description holds context only** (goal, repo, constraints, hardware). No roadmap or status there.
-6. Reply short, end with the exact log or screenshot needed next.
+The repository is the source of truth. Read `AGENTS.md` first; it contains the full product, architecture, safety, testing, documentation, and session-start instructions. These rules apply to ChatGPT, Claude, Codex, and human contributors.
 
-## Steps
-1. Pull `main`. 2. Branch `fix/...` or `feat/...`. 3. Edit, then run `cd tests && npm test`. 4. Update the docs above. 5. Commit, push, merge to `main` (Pages redeploys). Bump the version in the title and log line of the changed HTML. 6. Mirror changed docs to the Project.
+## Standing workflow
+
+1. Start every session by checking the latest `main` tree and reading `AGENTS.md`, this file, `README.md`, and all docs relevant to the task. Never rely on stale chat context.
+2. Inspect the current implementation and recent history before proposing or editing.
+3. Make the smallest safe change that solves the problem. Preserve existing working behaviour.
+4. Run the documented tests when an execution environment is available. Clearly distinguish simulation tests from real-printer tests.
+5. Update the relevant docs and `CHANGELOG.md` as part of the same task. Keep `STATUS.md` evidence-based, `ROADMAP.md` actionable, and `DECISIONS.md` append-only.
+6. Check the final diff and report exact files, test results, uncertainties, and the next action.
+
+## Non-negotiable rules
+
+- No printer-support claim without a real print. Guessed protocol bytes remain `unverified` until evidence is recorded in `docs/STATUS.md`.
+- New Bluetooth code must respect the transport layer and `docs/STORE-PORT.md`; do not add direct `navigator.bluetooth` calls outside the approved transport layer.
+- Preserve heat safety, cool-down, pacing, cancellation, and emergency Stop.
+- Keep the web app lightweight and single-file unless the owner approves a structural change.
+- Keep `index.html` (main app) and `multi/index.html` (multi-printer fork) distinct; assess each change's scope explicitly.
+- Never overwrite concurrent work, use stale file SHAs, force-push, delete user work, or claim a deployment/test succeeded when it did not.
+- Do not add uploads, analytics, accounts, or external services without the owner's explicit approval.
+
+## Git workflow
+
+When local Git and test execution are available: pull latest `main`, create a focused `fix/*` or `feat/*` branch, edit, test, update docs, commit, push, and merge only when appropriate.
+
+When working through GitHub file APIs: inspect the latest branch and file SHA immediately before each write; make sequential, focused updates; report the resulting commit SHA. If safe concurrent-change detection is not possible, stop rather than overwrite.
+
+## Documentation checklist
+
+Update only what the task materially affects:
+- `CHANGELOG.md` — meaningful changes and research milestones.
+- `docs/APP-REFERENCE.md` — app structure, controls, IDs, behaviours, data formats.
+- `docs/BUGS-FIXES-LOG.md` — bug, diagnosis, fix, tests, open observations.
+- `docs/STATUS.md` — implementation and verification evidence.
+- `docs/ROADMAP.md` — priorities and next steps.
+- `docs/DECISIONS.md` — durable decisions (append; do not rewrite history).
+- Relevant printer, multi, market, and store-port docs.
+
+Project-side Markdown mirrors (such as `claude/FOTITAS-*.md`) are secondary. Refresh them when available; GitHub remains canonical.
+
+## Reply style
+
+Use plain language and concise replies. Explain technical choices only as needed. End with the next useful action or the exact debug log/screenshot required.
