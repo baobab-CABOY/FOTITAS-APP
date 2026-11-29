@@ -3,6 +3,7 @@
 Single-file web app (`FOTITAS-V1.1.html`, vanilla JS, inline CSS, no libraries). Runs in Bluefy on iPhone (primary) and Chrome on macOS (debug). Project: Tiniburn.
 
 ## 1. Status
+- **V1.4 BETA (2026-11-29):** adds the 🎭 Face Blend tab (section 10). It uses the first external library, MediaPipe, vendored in `vendor/mediapipe/`. Tested in headless Chrome only.
 - Current build: **V1.2.1** (V1.1 confirmed working on the phone by the user; V1.2 changes simulation-tested only) (`/mnt/user-data/outputs/FOTITAS-V1.1.html`, ~214 KB). V1 kept as `FOTITAS-V1.html`.
 - Tested only in jsdom with a fake canvas, a fake printer characteristic and fake cameras. Syntax checked with `node --check`.
 - **Never tested on real hardware:** BLE connect and printing, getUserMedia camera, real heat behaviour, Weird Scanner live-print pacing, Web Share and download in Bluefy, large `.fotitas` exports on iPhone memory.
@@ -92,6 +93,11 @@ Status: simulation tested (jsdom), QR decoded with OpenCV. Untested on phone: ca
 
 **V1.3.1 changes:** `betaFx` (global in the main script) is a live canvas→canvas hook used by ASCII: `draw()` calls `drawFx()` (region at current zoom/crop → effect → threshold → `renderBitmapToView`). Time smear keeps its clip in `SM.frames` (320×240, ≤96 frames) and `smRender()` re-renders any effect. Haiku data is `HK50` (50 entries `{by,s,l}`; the English lines are our own wording of public-domain originals, attributions are the traditional ones). **Photomaton** card `#tabBoothCard` (`dotBooth`) holds `btnScan/scanSecs/scanDir`, `btnBooth/boothCount/boothDelay` (+`strip3`/`strip4`), `stTheme/stRatio/stCap/stDate`, `btnStLib`; themed strips call `__beta.photoStrip`. Global double-click/double-tap reset handler sits at the end of the main script.
 
+
+## 10. Face Blend (V1.4)
+Card `#tabBlendCard` (between Fresco and BETA lab), body `#tabBlendBody`, dot `dotBlend` (on when `src.mod === 'blend'`), roll label "Face blend". Script `<script id="blendScript">`, `window.__blend` = `{FB, blendFaces, delaunay, simFrom, simApply, simInv, affTri, hull, ensureModel, detect, setSlot, render}`. `FB.slots.A/B = {c, pts, px}`, `FB.lm` = FaceLandmarker, `FB.last = {o, ms, tris}`.
+Controls: `fbSnapA/B`, `fbCamA/B`, `fbLibA/B`, `fbStageA/B`, thumbnails `fbThumbA/B`, `fbT` (0–100), `fbArea` (`all`/`faceA`/`faceB`), `fbSize` (`close`/`normal`/`wide`), `fbShape` (`45`/`34`/`sq`), `fbTone`, `fbMesh`, `fbSwap`, `fbClear`, status `fbMsg`.
+Model: `vendor/mediapipe/vision_bundle.js` (classic script, sets `window.Vision`), `wasm/vision_wasm_internal.{js,wasm}`, `face_landmarker.task`; CPU delegate, IMAGE mode, 1 face. Full method and limits: `docs/FACE-BLEND.md`.
 
 ## 9. Fork: MULTI 0.2 (up to 5 printers, driver registry)
 See `docs/MULTI.md` and `docs/PRINTER-PROTOCOLS.md`, `docs/ROADMAP.md` in the repo: `multi/index.html`, tab `#tabMultiCard`, script `multiScript`, `window.__multi`. Simulation-tested only; never run on real printers.

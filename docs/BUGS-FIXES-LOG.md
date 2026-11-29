@@ -71,7 +71,15 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 - The `.fotitas` file can get large (~280 KB for 2 items in test; real photos will be several MB each). Watch iPhone memory with 30 items.
 - In the weird-scanner dry run, `info` shows "printing" correctly, but real pacing depends on the printer's ~40 rows/s (estimated from earlier logs, **not measured**).
 
+## V1.4 BETA (Face Blend)
+| # | Bug / issue | Cause | Fix |
+|---|---|---|---|
+| 1 | GitHub `check` workflow failed on every push since V1.3 | Greedy regex `<script>(.*)</script>` grabbed both script blocks and the HTML between them | Check each inline `<script>` block separately (index and multi) |
+| 2 | Face Blend checkboxes wrapped badly at phone width | Put inside a grid cell | Own row under the grid |
+
 ## Decisions
+- Face Blend uses MediaPipe Face Landmarker, **vendored** (no CDN), loaded only when the tab opens. It is loaded as a classic script (`vision_bundle.js`), not an ES module import. CPU delegate first (GPU on iOS unverified).
+- Face Blend: one resample (output to source through each triangle), 768 px wide work size, outer eye corners (mesh 33 and 263) for alignment.
 - Keep GB01 (`0x51 0x78`) as a fallback until the MXW01 name and characteristics are confirmed in the debug log.
 - Fresco memory budget 48 MP total, 4096 px long side; paper length = `long/short × 384 / 80` cm.
 - Banner removed from the UI only; the internal sideways flag stays because the vertical Fresco needs it.
@@ -83,6 +91,13 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 3. Fresco 3+ frames: limit, zoom, print.
 4. Roll Load exactness, then Export, reload, Import.
 5. MXW01 connect: paste the debug log (device name, services, characteristics).
+
+## Face Blend: to verify on the phone
+1. Open the 🎭 Face Blend tab on the Pages site: the status should say "Face model ready". Note how long the first load takes.
+2. 📷 Snap A (selfie), then Snap B (someone else): both thumbnails show the face upright with green dots.
+3. Move the slider: the result updates live without freezing. Note the ms in the status line.
+4. Try "Face only · A's hair & background", then Print and Save.
+5. If anything fails: paste the 🎭 lines of the debug log.
 
 ## BETA lab: to verify on the phone
 1. Strip booth, Time smear, Time-lapse: camera start, countdown, Stop.

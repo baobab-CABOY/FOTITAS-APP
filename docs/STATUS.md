@@ -20,7 +20,7 @@ Last updated 2026-11-29. Rule: a row changes only after a real print or a pasted
 - Simulation proves the code runs and the CRC matches known values. It does not prove any printer accepts the bytes.
 
 ## Face Blend (V1.4 BETA, branch `feat/face-blend`, PR #1)
-Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on the iPhone: the 19 MB model download, WASM and speed are unverified. Not merged into main yet.
+V1.4.1. Tested in headless desktop Chrome only (13/13 checks, includes Roll restore). Not tested in Bluefy on the iPhone: the 19 MB model download, WASM and speed are unverified. Not merged into main yet.
 
 ## Not tested on the phone yet
 Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.

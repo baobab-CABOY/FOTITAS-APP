@@ -1,8 +1,8 @@
 # FOTITAS roadmap
 
-Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-11-29. Current: **V1.4 BETA** main app (adds 🎭 Face Blend, see `FACE-BLEND.md`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
-Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`.
+Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md`, `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`.
 
 ## Order of work
 1. Verify (below). 2. Buy and verify one printer per remaining driver. 3. Transport layer, then port the registry into the main app. 4. More drivers (phases 3-4). 5. ESP32 bridge (phase 5). 6. Store port (`STORE-PORT.md`).
@@ -13,14 +13,14 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 2. Cat/MXW01 (JEPEErbz C9, owner reports it works): dump services, check for `AE03`, then MULTI 0.2 dry run, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
 
-## Face Blend tab
-Built in V1.4 BETA on branch `feat/face-blend` (PR #1, not merged into main yet). Details in `FACE-BLEND.md`, which arrives with that merge.
+## Main app: Face Blend (DONE in V1.4.1, desktop-Chrome tested only)
+- Automatic: MediaPipe Face Landmarker vendored in `vendor/mediapipe/`, plus Delaunay triangle warp and cross-dissolve. Details in `docs/FACE-BLEND.md`.
+- OPEN: test in Bluefy on the iPhone (download, WASM, speed); Poisson seamless edge for the face-only modes; verify the model checksum against Google's own download.
 
 ## Phase 1: Driver framework (DONE in MULTI 0.2, simulation-tested only)
 
 - `caps` per driver (`maxWidth`, `grayBits`, `color`, `labelMode`, `needsJpeg`).
 - One master `optionalServices` list (all UUIDs in `PRINTER-PROTOCOLS.md`).
-- Which printers to buy to verify every driver, plus market and earnings estimates: `MARKET-AND-TEST-PRINTERS.md`.
 - Auto-detect by services, then by name prefix; manual override dropdown.
 - Dry-run mode for every driver (logs bytes, sends nothing).
 - Heat safety: intensity cap, cool-down pauses.
@@ -37,6 +37,8 @@ Built in V1.4 BETA on branch `feat/face-blend` (PR #1, not merged into main yet)
 | Fichero F5 | D11s / AiYin D11 | STUB: recognised only. Blocked: protocol doc not readable from here |
 | MakeID F6 | L1 | STUB: recognised only |
 | Generic ESC/POS F8 | GOOJPRT, Munbyn, Rongta, Xprinter, HPRT, PSF588 (`escpos`) | DONE, unverified (UUID pairs from public notes) |
+
+Which printers to buy to verify each driver, plus market and earnings estimates: `MARKET-AND-TEST-PRINTERS.md`.
 
 ## Phase 3: Labels and POS over BLE
 

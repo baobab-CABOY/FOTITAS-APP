@@ -9,6 +9,9 @@ Instant thermal photo camera as a single-file web app. Runs in Bluefy (iPhone) o
 Printers: Phomemo M02X (`ff00`), cat/MXW01 (`ae30`, unverified). Real-printer behaviour is verified by hand from the on-screen debug log.
 
 
+## Face Blend (🎭 tab, V1.4)
+Two faces into one, automatic (MediaPipe Face Landmarker, vendored in `vendor/mediapipe/`, loaded only when the tab is used). See `docs/FACE-BLEND.md`. Test: `python3 tests/t13_faceblend.py`.
+
 ## Fork: Multi-print
 `multi/index.html` is a fork with up to 5 printers printing one split image at once. See `docs/MULTI.md`.
 

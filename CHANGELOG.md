@@ -1,5 +1,16 @@
 # Changelog
 
+## V1.4.1 BETA 2026-11-29
+- **Face Blend + Roll:** a saved blend now keeps photos A and B (the mix slider and options were already stored). Loading the Roll item, or importing it from a `.fotitas` file, puts A and B back in the slots, finds the faces again and leaves the blend ready for the slider. Test: `tests/t13_faceblend.py` 13/13 OK (3 new checks). `t4` 48/48 and `t10` still pass.
+- Still **not tested in Bluefy / on the iPhone**.
+
+## V1.4 BETA 2026-11-29
+- **New 🎭 Face Blend tab** (automatic): add face A and face B (📷 Snap with a 3 s timer, 📸 camera app, 🖼 library, or ＋ stage photo). Points are found automatically by Google MediaPipe Face Landmarker. Both faces are aligned by the eyes, warped to the in-between shape (Delaunay triangles, per-triangle affine warp) and mixed. Live A ← mix → B slider; Blend: whole photo / face only on A's or B's hair and background; Framing; Shape 4:5 / 3:4 / square; Match skin tone; Show mesh; Swap. See `docs/FACE-BLEND.md`.
+- MediaPipe is **vendored** in `vendor/mediapipe/` (≈19 MB, no CDN) and loads only when the tab is opened. Provenance and checksums are in `vendor/mediapipe/README.md`. This is the first external library in the main app (approved by the user: "automatic, embedded in the app").
+- **CI fix:** `.github/workflows/check.yml` was failing on every push since V1.3, because its regex took everything from the first `<script>` to the last `</script>`. It now checks each inline script block of `index.html` and `multi/index.html` separately.
+- Tests: new `tests/t13_faceblend.py` (real headless Chrome + vendored model): 10/10 OK. `tests/t4.js` 48/48 unchanged.
+- **Not tested in Bluefy / on the iPhone yet.**
+
 ## Docs 2026-11-29 (reorg)
 - Repo is the source of truth; new `docs/STATUS.md`, `STORE-PORT.md`, `DECISIONS.md`, `FACE-BLEND.md` (imported from the Project); roadmap slimmed to the plan; `CONTRIBUTING.md` holds the standing rules; `npm test` now runs all test files; git remote URL updated.
 
