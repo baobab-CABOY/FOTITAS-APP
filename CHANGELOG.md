@@ -1,5 +1,9 @@
 # Changelog
 
+## Repo instructions 2026-11-29
+- Added root `AGENTS.md` as the shared, persistent operating instructions for ChatGPT, Claude, Codex, and human contributors. It defines FOTITAS product principles, mandatory repo-first session workflow, architecture and printer-safety constraints, test evidence rules, documentation upkeep, and delivery expectations.
+- Rewrote `CONTRIBUTING.md` as the concise standing workflow and linked both instruction files from `README.md`.
+
 ## Docs 2026-11-29 (reorg)
 - Repo is the source of truth; new `docs/STATUS.md`, `STORE-PORT.md`, `DECISIONS.md`, `FACE-BLEND.md` (imported from the Project); roadmap slimmed to the plan; `CONTRIBUTING.md` holds the standing rules; `npm test` now runs all test files; git remote URL updated.
 
