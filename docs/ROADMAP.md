@@ -12,6 +12,7 @@ Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (
 
 - `caps` per driver (`maxWidth`, `grayBits`, `color`, `labelMode`, `needsJpeg`).
 - One master `optionalServices` list (all UUIDs in `PRINTER-PROTOCOLS.md`).
+- Which printers to buy to verify every driver, plus market and earnings estimates: `MARKET-AND-TEST-PRINTERS.md`.
 - Auto-detect by services, then by name prefix; manual override dropdown.
 - Dry-run mode for every driver (logs bytes, sends nothing).
 - Heat safety: intensity cap, cool-down pauses.
