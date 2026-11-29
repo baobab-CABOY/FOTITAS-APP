@@ -61,3 +61,19 @@ Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (
 - One test per driver in `tests/` using fake BLE devices (as `t11.js`).
 - Log service/characteristic UUIDs and all bytes sent and received.
 - Do not claim support in the README until a unit has printed from the debug log.
+
+## Store port plan (App Store + Google Play), added 2026-11-29
+Web/Bluefy stays the test bed. Keep every step store-ready.
+
+**Reach by platform** (sources in the 2026-11-29 chat; verify on device)
+| Printer link | Web, iPhone (Bluefy) | Web, Chrome Android/desktop | Native iOS | Native Android |
+|---|---|---|---|---|
+| BLE (cat, Phomemo M02X/M110, Niimbot, BLE ESC/POS) | yes | yes | yes | yes |
+| Classic SPP/RFCOMM (Peripage, Paperang, many POS) | no | possible via Web Serial over Bluetooth (needs OS pairing first), untested | no, unless MFi | yes (native RFCOMM, not yet checked) |
+
+**Plan**
+1. Transport layer: drivers talk to `{connect, write, notify, disconnect}`, never to `navigator.bluetooth`. Backends: WebBluetooth (now), Capacitor BLE (stores), Serial (Classic on Chrome/Android). Today Web Bluetooth is called directly in the file (8 places in multi).
+2. Core vs UI split: pipeline + drivers + transport become modules; the 12-module BETA lab stays UI. Web release keeps one inlined file; the store build needs a build step (relaxes the "no build tools" rule for the store branch only).
+3. Wrap with Capacitor (iOS + Android): camera permission, BLE permission strings, file share. Plugin `@capacitor-community/bluetooth-le` is BLE only.
+4. Android Classic: custom plugin or Web Serial in the wrapped view. iOS Classic: out; use the ESP32 bridge.
+5. Store risks: Apple may reject a thin web wrapper; keep real native features (BLE, share, camera). Verify each driver on hardware before charging.
