@@ -1,0 +1,12 @@
+# FOTITAS decisions
+
+One line each: what, why. Newest last. Change a decision by adding a new line, not by editing the old one.
+
+- **2026-11-29 Repo is the source of truth.** Docs live in `docs/`. The Project docs (`claude/FOTITAS-*.md`) are mirrors that Claude refreshes after every doc change.
+- **2026-11-29 Web first, stores later.** Web/Bluefy is the test bed. The App Store and Google Play ports come after drivers are verified, and every change stays store-ready (`STORE-PORT.md`).
+- **2026-11-29 Transport layer between drivers and Bluetooth.** Lets one set of drivers run on Web Bluetooth, Capacitor BLE and Web Serial. New code must not call `navigator.bluetooth` directly.
+- **2026-11-29 One file for the web release.** Simple to host and test on a phone. The store branch may add a build step.
+- **2026-11-29 Web Bluetooth is BLE only.** Classic SPP printers are reached through the ESP32 bridge (iPhone) or Web Serial / native Android.
+- **2026-11-29 No support claim without a real print.** Bytes stay `unverified` in code and UI until a debug log shows a successful print. `STATUS.md` is the gate.
+- **2026-11-29 Launch order:** web, App Store, Android store (owner request). No pricing decision until drivers are verified.
+- **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.

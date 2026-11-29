@@ -12,5 +12,5 @@ Printers: Phomemo M02X (`ff00`), cat/MXW01 (`ae30`, unverified). Real-printer be
 ## Fork: Multi-print
 `multi/index.html` is a fork with up to 5 printers printing one split image at once. See `docs/MULTI.md`.
 
-- Roadmap: docs/ROADMAP.md. Printer protocols: docs/PRINTER-PROTOCOLS.md
-- Test printers to buy, market size, pricing and earnings estimates: docs/MARKET-AND-TEST-PRINTERS.md
+- Docs (all in `docs/`): STATUS (what is verified), ROADMAP, STORE-PORT, DECISIONS, PRINTER-PROTOCOLS, MARKET-AND-TEST-PRINTERS, FACE-BLEND, APP-REFERENCE, BUGS-FIXES-LOG, MULTI.
+- Working rules: CONTRIBUTING.md.

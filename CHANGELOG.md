@@ -1,5 +1,8 @@
 # Changelog
 
+## Docs 2026-11-29 (reorg)
+- Repo is the source of truth; new `docs/STATUS.md`, `STORE-PORT.md`, `DECISIONS.md`, `FACE-BLEND.md` (imported from the Project); roadmap slimmed to the plan; `CONTRIBUTING.md` holds the standing rules; `npm test` now runs all test files; git remote URL updated.
+
 ## MULTI 0.2 (fork) 2026-11-29
 - Driver registry in multi/index.html: m02x, m110, mxw01, gb0x, niimbot, escpos, plus recognised-only stubs fichero and makeid.
 - Per-slot auto-detect (services + name score) with manual override; service/characteristic dump in the log.

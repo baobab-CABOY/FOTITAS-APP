@@ -1,0 +1,19 @@
+# FOTITAS: store port plan (App Store + Google Play)
+
+Added 2026-11-29. Web/Bluefy stays the test bed. Every change must keep this port possible. Launch order requested by the owner: web app, then App Store, then Android store. Prices only after drivers are verified (`MARKET-AND-TEST-PRINTERS.md`).
+
+## Reach by platform (verify on device)
+
+| Printer link | Web, iPhone (Bluefy) | Web, Chrome Android/desktop | Native iOS | Native Android |
+|---|---|---|---|---|
+| BLE (cat, Phomemo M02X/M110, Niimbot, BLE ESC/POS) | yes | yes | yes | yes |
+| Classic SPP/RFCOMM (Peripage, Paperang, many POS) | no | possible via Web Serial over Bluetooth (printer paired in OS settings first), untested | no, unless MFi | yes (native RFCOMM, not yet checked) |
+
+Basis: Chrome 117+ supports Web Serial over Bluetooth RFCOMM on desktop and Chrome on Android has an intent-to-ship for the same. iOS apps are BLE only for non-MFi accessories. The Capacitor BLE plugin is BLE only. Some "Classic" printers also advertise BLE, so scan each unit with nRF Connect before writing it off.
+
+## Plan
+1. **Transport layer.** Drivers talk to `{connect, write, notify, disconnect}` and never to `navigator.bluetooth`. Backends: WebBluetooth (now), Capacitor BLE (stores), Serial (Classic on Chrome/Android). Today Web Bluetooth is called directly in the file (6 places in main, 8 in MULTI).
+2. **Core vs UI split.** Pipeline, drivers and transport become modules. The BETA lab stays UI. The web release keeps one inlined file. The store build needs a build step, which relaxes "no build tools" for the store branch only.
+3. **Capacitor wrap** (iOS + Android): camera permission, BLE permission strings, file share. Plugin: `@capacitor-community/bluetooth-le`.
+4. **Android Classic:** custom plugin, or Web Serial inside the wrapped view. **iOS Classic:** out; use the ESP32 bridge.
+5. **Store risks:** Apple may reject a thin web wrapper, so keep real native features (BLE, share, camera). Verify each driver on hardware before charging.
