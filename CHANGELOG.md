@@ -1,5 +1,8 @@
 # Changelog
 
+## Repo instructions 2026-11-30
+- `AGENTS.md`: new "Push access: check it FIRST" steps (attach with push rights, dry-run push, retry once, say NOT pushed plainly, never mirror docs ahead of the repo). Linked from `CONTRIBUTING.md`.
+
 ## V1.3.2 BETA (main app) 2026-11-30
 - **More printers in the main app:** the top-bar list now has GB0x cat, Phomemo M110, Niimbot and generic BLE ESC/POS (marked `?`), ported from the MULTI 0.2 registry. M02X and MXW01 keep their own code, unchanged.
 - **Picker shows printers only:** Connect lists only devices whose name or advertised service matches a supported printer (50 name prefixes + services `AE30`, `AF30`, `18F0`, Niimbot). The **ALL** chip still lists every device. Bluefy is no longer forced to the unfiltered list.

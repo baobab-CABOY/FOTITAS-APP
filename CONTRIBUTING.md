@@ -43,3 +43,5 @@ Project-side Markdown mirrors (such as `claude/FOTITAS-*.md`) are secondary. Ref
 ## Reply style
 
 Use plain language and concise replies. Explain technical choices only as needed. End with the next useful action or the exact debug log/screenshot required.
+
+**Push access:** check it at the start of every session (attach the repo with push rights, then `git push --dry-run`). Full steps in `AGENTS.md` → "Push access".

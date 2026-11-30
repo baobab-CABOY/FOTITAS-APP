@@ -94,6 +94,15 @@ If a doc change affects a Claude/ChatGPT Project mirror (for example `claude/FOT
 
 ## Git and delivery
 
+### Push access: check it FIRST, every session
+The owner has already granted write access to `baobab-CABOY/FOTITAS-APP`. A session does not get it automatically, so the agent must switch it on itself:
+1. **Before any code or doc work**, attach the repo with push rights (Claude: the `add_repo` tool with `owner: baobab-CABOY`, `repo: FOTITAS-APP`, `access: push`). A read-only clone is not enough.
+2. **Prove it works:** `git push --dry-run origin HEAD:main`. A 403 or "not in this session's authorized repository set" means no access yet.
+3. **If denied, retry the attach once** (a first refusal is often temporary). Do not ask the owner to "give access": they already did.
+4. **Still denied:** say so in the first line of the reply ("NOT pushed: no write access this session"), deliver a patch / file, and do not mirror docs to the Project (the mirrors must never be ahead of the repo).
+5. **After pushing**, only report "pushed" if the output shows `old..new  HEAD -> main`. Quote the commit hash.
+6. Then mirror every changed doc to the Project (`docs/X.md` → `claude/FOTITAS-X.md`).
+
 - Work from the latest `main`; inspect uncommitted/remote changes before writing.
 - Use a focused branch and meaningful commit when the available GitHub workflow supports it. Do not overwrite concurrent changes or force-push.
 - If only direct GitHub file edits are available, fetch the latest file and its SHA immediately before each update; update files sequentially and avoid replacing files from stale snapshots.
