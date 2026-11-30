@@ -1,5 +1,13 @@
 # Changelog
 
+## V1.3.2 BETA (main app) 2026-11-30
+- **More printers in the main app:** the top-bar list now has GB0x cat, Phomemo M110, Niimbot and generic BLE ESC/POS (marked `?`), ported from the MULTI 0.2 registry. M02X and MXW01 keep their own code, unchanged.
+- **Picker shows printers only:** Connect lists only devices whose name or advertised service matches a supported printer (50 name prefixes + services `AE30`, `AF30`, `18F0`, Niimbot). The **ALL** chip still lists every device. Bluefy is no longer forced to the unfiltered list.
+- **Auto-detect after connect:** the model is picked from the services and the name (e.g. `AE30` + `AE03` → MXW01, `AE30` without `AE03` → GB0x). Changing the model by hand no longer disconnects.
+- **Transport layer** `BT` (`request`, `known`, `connect`, `write`, `notify`, `disconnect`): the new code and the old `wr()` go through it.
+- **Dry run** checkbox (`bleDry`) for the four new drivers; 70% intensity cap on them; same heat estimator as the M02X path.
+- Test `tests/t13.js` (fake BLE: filters, ALL, detection for 8 devices, prints through each driver, flow control, dry run, override). Simulation only. **All four new drivers are unverified on hardware.**
+
 ## Market and income research 2026-11-29
 - Reworked `docs/MARKET-AND-TEST-PRINTERS.md` to distinguish published market context, third-party marketplace estimates and planning assumptions; removed the previous overconfident annual shipment/installed-base claims.
 - Added `docs/INCOME-ROADMAP.md` with product niche, audience, platform pricing hypotheses, three-year low/base/high revenue scenarios, platform constraints, validation metrics and staged route to first revenue.

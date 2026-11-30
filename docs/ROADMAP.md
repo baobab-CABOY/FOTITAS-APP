@@ -1,11 +1,11 @@
 # FOTITAS roadmap
 
-Last updated 2026-11-29. Current: **V1.3.1 BETA** main app, **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-11-30. Current: **V1.3.2 BETA** main app (transport layer `BT`, GB0x/M110/Niimbot/ESC/POS drivers, filtered picker; new drivers unverified), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue).
 
 ## Order of work
-1. Verify (below). 2. Buy and verify one printer per remaining driver. 3. Transport layer, then port the registry into the main app. 4. More drivers (phases 3-4). 5. ESP32 bridge (phase 5). 6. Store port (`STORE-PORT.md`).
+1. Verify (below). 2. Buy and verify one printer per remaining driver. 3. Transport layer, then port the registry into the main app (**started in V1.3.2**: `BT` object + four drivers + filtered picker; MULTI slots still use the unfiltered picker; Fichero/MakeID stubs not ported). 4. More drivers (phases 3-4). 5. ESP32 bridge (phase 5). 6. Store port (`STORE-PORT.md`).
 
 ## Now: verification (blocks everything else)
 

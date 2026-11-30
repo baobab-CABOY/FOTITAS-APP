@@ -2,6 +2,13 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.3.2 (simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| Picker showed every device in Bluefy | `connect()` forced `acceptAllDevices` whenever the UA said Bluefy, so the name filter never ran on the phone. Now filtered unless ALL is ticked | Unknown whether Bluefy handles 50+ filters; check on the phone |
+| Model change disconnected | The `printerModel` change handler called `disconnect()`. Now it re-binds the driver and keeps the link | |
+| Status / Probe buttons enabled for any `AE30` printer | They send MXW01 `22 21` packets; now only enabled when the model is MXW01 | |
+
 ## V1.2.1 (simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|

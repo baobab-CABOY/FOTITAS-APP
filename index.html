@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS V1.3.1 BETA</title>
+<title>Zinester Print Lab — FOTITAS V1.3.2 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -489,11 +489,15 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <select id="printerModel" class="model-sel" aria-label="Printer Model" title="Printer model">
       <option value="m02x" selected>M02X</option>
       <option value="cat">MXW01</option>
+      <option value="gb0x">GB0x ?</option>
+      <option value="m110">M110 ?</option>
+      <option value="niimbot">Niimbot ?</option>
+      <option value="escpos">ESC/POS ?</option>
     </select>
     <button id="btnConnect" type="button" class="conn-fuse" title="Connect printer (Bluetooth)" aria-label="Bluetooth">
       <svg id="fuseSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
     </button>
-    <label class="chip-toggle" title="Show every Bluetooth device in the picker"><input type="checkbox" id="bleAll"><span>ALL</span></label>
+    <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
   </div>
 
   <div class="telem-group">
@@ -1316,7 +1320,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.3.1 BETA</p>
+      <p class="label">FOTITAS V1.3.2 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -1356,6 +1360,8 @@ MY NAME IS</textarea>
       <label class="sl"><input id="autoDisc" type="checkbox" style="width:auto"> M02X: disconnect after each print (waits until it has finished)</label>
       <label class="sl"><input id="poll" type="checkbox" style="width:auto"> Poll status while printing</label>
       <label class="sl">Feed rows after image <input id="feed" type="number" value="40" min="0" max="200"></label>
+      <label class="sl"><input id="bleDry" type="checkbox" style="width:auto"> Dry run (GB0x, M110, Niimbot, ESC/POS): log the bytes, send nothing</label>
+      <p class="label" style="margin-top:6px">Models marked ? are unverified: nobody has printed with them yet.</p>
     </div>
 
     <div class="sub-box">
@@ -1455,38 +1461,63 @@ $('btnToggleConsole').addEventListener('click', () => {
   chev.textContent = open ? '▾' : '▸';
 });
 
-/* ---------- BLE Driver & Name Filtering per Printer Type ---------- */
+/* ---------- Transport layer (DECISIONS 2026-11-29). New Bluetooth code talks to BT, never to navigator.bluetooth.
+   Today the only backend is Web Bluetooth; Capacitor BLE / Web Serial can replace it later. ---------- */
+const BT = {
+  available(){ return !!navigator.bluetooth; },
+  request(opts){ return navigator.bluetooth.requestDevice(opts); },
+  async known(){ try{ return (navigator.bluetooth && navigator.bluetooth.getDevices) ? (await navigator.bluetooth.getDevices()) || [] : []; }catch(_){ return []; } },
+  async connect(device){ return device.gatt.connect(); },
+  async write(ch, bytes){
+    const b = new Uint8Array(bytes.length); b.set(bytes);
+    if(ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(b); else await ch.writeValue(b);
+  },
+  async notify(ch, cb){ ch.addEventListener('characteristicvaluechanged', ev => cb(ev.target.value)); await ch.startNotifications(); },
+  disconnect(device){ if(device && device.gatt && device.gatt.connected) device.gatt.disconnect(); }
+};
+
+/* ---------- Printer catalog: one row per driver. The picker shows only devices matching a row (name prefix or
+   advertised service); the ALL chip shows every device. Name lists come from public notes: UNVERIFIED per model. ---------- */
+const f16 = h => '0000' + h + '-0000-1000-8000-00805f9b34fb';
+const fullU = u => { u = String(u).toLowerCase(); return u.length === 4 ? f16(u) : u; };
 const M02X_ALT_SVC = 'e7810a71-73ae-499d-8c15-faa9aef0c3f2';
 const M02X_ALT_CHAR = 'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f';
-const M02X_FF00_SVC = '0000ff00-0000-1000-8000-00805f9b34fb';
-const CAT_AE30_SVC = '0000ae30-0000-1000-8000-00805f9b34fb';
+const NB_SVC = M02X_ALT_SVC, NB_CHR = M02X_ALT_CHAR;   /* Niimbot uses the same UUID pair as the Phomemo alt service */
+const M02X_FF00_SVC = f16('ff00');
+const CAT_AE30_SVC = f16('ae30');
+const ESC_PAIRS = [['18f0', '2af1'], ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'], ['ffe0', 'ffe1'], ['fff0', 'fff2']];
+
+const PRINTERS = [
+  {id: 'm02x',    label: 'Phomemo M02/M02S/M02X/T02',          status: 'owner reports M02X works', names: ['M02', 'Phomemo', 'T02', 'Mr.in']},
+  {id: 'cat',     label: 'MXW01 cat (JEPEErbz C9)',            status: 'owner reports C9 works',   names: ['MXW01', 'MXW']},
+  {id: 'gb0x',    label: 'Cat GB01/02/03, GT01, YT01, MX05-MX10', status: 'unverified',           names: ['GB0', 'GT01', 'YT01', 'MX05', 'MX06', 'MX08', 'MX09', 'MX10', 'MX11', 'X6', 'CAT', 'Cat']},
+  {id: 'm110',    label: 'Phomemo M110/M120/M220 labels',      status: 'unverified',               names: ['M110', 'M120', 'M220']},
+  {id: 'niimbot', label: 'Niimbot D11/D110/D101/B1/B18/B21',   status: 'unverified',               names: ['NIIMBOT', 'Niimbot', 'D11', 'D101', 'D110', 'B1', 'B18', 'B21', 'B203', 'B3S', 'B50']},
+  {id: 'escpos',  label: 'Generic BLE ESC/POS receipt (58 mm)', status: 'unverified',              names: ['GOOJPRT', 'MTP', 'PT-210', 'PT210', 'Munbyn', 'MUNBYN', 'RPP', 'Xprinter', 'XP-', 'HPRT', 'PSF', 'MPT', 'BlueTooth Printer', 'Bluetooth Printer', 'BT Printer', 'Printer', 'POS', 'Thermal']}
+];
+PRINTERS.forEach(p => { p.re = new RegExp('^(' + p.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); });
+const printerById = id => PRINTERS.find(p => p.id === id) || null;
+const printerByName = n => n ? PRINTERS.find(p => p.re.test(n)) || null : null;   /* first match wins: m02x before m110 is fixed by detectModel() */
+/* advertised services that are printer-specific enough to list a device with an unknown name (generic UART UUIDs are left out on purpose) */
+const PICKER_SVCS = [CAT_AE30_SVC, f16('af30'), f16('18f0'), NB_SVC];
+function pickerFilters(){
+  const seen = new Set(), f = [];
+  PRINTERS.forEach(p => p.names.forEach(n => { if(!seen.has(n)){ seen.add(n); f.push({namePrefix: n}); } }));
+  PICKER_SVCS.forEach(s => f.push({services: [s]}));
+  return f;
+}
 
 const SERVICES = [
   M02X_FF00_SVC,
   CAT_AE30_SVC,
   M02X_ALT_SVC,
-  ...['ae00','af30','ffe0','fff0','18f0','fee7','180a','180f']
-    .map(s => '0000'+s+'-0000-1000-8000-00805f9b34fb')
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  ...['ae00','af30','abf0','ffe0','fff0','18f0','fee7','180a','180f']
+    .map(f16)
 ];
-
-/* Strictly separate name prefixes per printer model so only matching devices appear */
-const PHOMEMO_FILTERS = [
-  {namePrefix: 'M02X'},
-  {namePrefix: 'M02'},
-  {namePrefix: 'Phomemo'},
-  {namePrefix: 'T02'},
-  {namePrefix: 'Mr.in'}
-];
-const CAT_FILTERS = [
-  {namePrefix: 'MXW01'},
-  {namePrefix: 'GB0'},
-  {namePrefix: 'GT01'},
-  {namePrefix: 'CAT'},
-  {namePrefix: 'Cat'}
-];
-
+function getC(svc, ch){ const m = gatt[fullU(svc)]; return (m && m[fullU(ch)]) || null; }
 const PROPS = ['read','write','writeWithoutResponse','notify','indicate'];
-let dev = null, server = null, writable = [], catChars = {}, m02xChar = null, printing = false;
+let dev = null, server = null, writable = [], catChars = {}, m02xChar = null, printing = false, gatt = {}, regSubs = new Set();
 let overheated = false, lastBattery = null, lastTemp = null, rxLastHex = '', rxRepeat = 0;
 
 /* ---- Heat estimator: OUR model (unverified). Heat = black dots sent / budget, decaying exponentially while idle. ---- */
@@ -1582,38 +1613,59 @@ async function attachDevice(targetDev){
   dev = targetDev;
   dev.addEventListener('gattserverdisconnected', () => {
     log('GATT disconnected','err');
-    writable = []; catChars = {}; m02xChar = null; fillWritable();
+    writable = []; catChars = {}; m02xChar = null; gatt = {}; regState.paused = false; fillWritable();
     setState(false);
   });
   updateCamSign(false);
-  server = await dev.gatt.connect();
+  server = await BT.connect(dev);
   log('GATT connected: '+(dev.name||'unnamed'),'ok');
   setState(true);
   await discover();
+  autoPickModel();
+  await regListen();
+  fillWritable();
   setState(true);
   if($('printerModel').value === 'cat' && catChars.ae01) getStatus().catch(()=>{});
 }
 
 async function autoReconnectKnown(){
-  if(!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  if(!BT.available()) return;
   try{
-    const devices = await navigator.bluetooth.getDevices();
-    if(!devices || !devices.length) return;
-    const model = $('printerModel').value;
-    const preferred = model === 'm02x'
-      ? devices.find(d => /^(M02|Phomemo|T02|Mr\.in)/i.test(d.name||''))
-      : devices.find(d => /^(MXW01|GB0|GT01|CAT)/i.test(d.name||''));
+    const devices = await BT.known();
+    if(!devices.length) return;
+    const preferred = devices.find(d => printerByName(d.name || ''));
     if(preferred && (!dev || !dev.gatt || !dev.gatt.connected)){
-      log('Auto-connecting to known '+model.toUpperCase()+' device: '+(preferred.name||preferred.id));
+      log('Auto-connecting to known printer: '+(preferred.name||preferred.id));
       await attachDevice(preferred);
     }
   }catch(_){}
 }
 
-function matchesSelectedModelName(deviceName, model){
-  if(!deviceName) return false;
-  if(model === 'm02x') return /^(M02|Phomemo|T02|Mr\.in)/i.test(deviceName);
-  return /^(MXW01|GB0|GT01|CAT)/i.test(deviceName);
+/* Score every driver from the services found + the device name; highest wins. Hints only: the dropdown overrides. */
+function detectModel(){
+  const n = (dev && dev.name) || '';
+  const ae01 = !!getC('ae30', 'ae01'), ae03 = !!getC('ae30', 'ae03');
+  const ff = !!(getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR)), nb = !!getC(NB_SVC, NB_CHR);
+  const es = ESC_PAIRS.find(([a, b]) => getC(a, b));
+  const is = id => printerById(id).re.test(n);
+  const sc = {
+    m110:    ff && is('m110') ? 3 : 0,
+    m02x:    ff ? (is('m02x') ? 2 : 1) : 0,
+    cat:     ae01 && ae03 ? (is('cat') ? 3 : 2) : 0,
+    gb0x:    ae01 && !ae03 ? (is('gb0x') ? 3 : 2) : 0,
+    niimbot: nb && is('niimbot') ? 3 : 0,
+    escpos:  es ? (is('escpos') ? 2 : (es[0] === '18f0' || es[0].length > 4 ? 1 : 0.5)) : 0
+  };
+  let best = null, bs = 0;
+  for(const id in sc) if(sc[id] > bs){ bs = sc[id]; best = id; }
+  return best;
+}
+function autoPickModel(){
+  const id = detectModel(), sel = $('printerModel');
+  if(!id){ log('Printer type not recognised from its services/name. Pick a model in the top-left list, then paste the log.', 'err'); return; }
+  const p = printerById(id);
+  if(sel.value !== id) sel.value = id;   /* programmatic: does not fire "change" */
+  log('Detected: '+p.label+' ['+p.status+']'+(p.status === 'unverified' ? ' — bytes are guesses until a real print works' : ''), p.status === 'unverified' ? 'err' : 'ok');
 }
 
 async function connect(){
@@ -1621,28 +1673,17 @@ async function connect(){
     log('Already connected to '+(dev.name||'printer'),'ok');
     return;
   }
-  if(!navigator.bluetooth){ log('Web Bluetooth unavailable in this browser.','err'); return; }
-  const model = $('printerModel').value;
-  const modelFilters = model === 'm02x' ? PHOMEMO_FILTERS : CAT_FILTERS;
+  if(!BT.available()){ log('Web Bluetooth unavailable in this browser.','err'); return; }
   try{
-    let picked = null;
-    const isBluefy = /Bluefy/i.test(navigator.userAgent);
-    const showAll = isBluefy || !!($('bleAll') && $('bleAll').checked);
-    log(`Requesting ${model === 'm02x' ? 'Phomemo M02X' : 'Cat / MXW01'} via Bluetooth${showAll ? ' (unfiltered)' : ' (name filtered)'}…`);
-    const cleanOptional = Array.from(new Set(SERVICES.map(s => s.toLowerCase())));
-    if(showAll){
-      picked = await navigator.bluetooth.requestDevice({acceptAllDevices: true, optionalServices: cleanOptional});
-      if(picked && picked.name && !matchesSelectedModelName(picked.name, model)){
-        log(`Note: "${picked.name}" does not match ${model.toUpperCase()} naming—check printer selection if connection fails.`, 'err');
-      }
-    } else {
-      picked = await navigator.bluetooth.requestDevice({
-        filters: modelFilters,
-        optionalServices: cleanOptional
-      });
-    }
+    const showAll = !!($('bleAll') && $('bleAll').checked);
+    const optionalServices = Array.from(new Set(SERVICES.map(s => s.toLowerCase())));
+    log('Requesting a printer via Bluetooth' + (showAll ? ' (ALL devices)' : ' (known printers only: ' + PRINTERS.map(p => p.id).join(', ') + '; tick ALL if yours is missing)') + '…');
+    const picked = showAll
+      ? await BT.request({acceptAllDevices: true, optionalServices})
+      : await BT.request({filters: pickerFilters(), optionalServices});
     if(!picked) throw new Error('No device selected');
-    log('Selected: "'+(picked.name||'unnamed')+'"');
+    const hint = printerByName(picked.name || '');
+    log('Selected: "'+(picked.name||'unnamed')+'"'+(hint ? ' (name looks like '+hint.label+')' : ' (name not in the printer list)'));
     await attachDevice(picked);
   }catch(e){
     log(errStr(e),'err');
@@ -1651,7 +1692,7 @@ async function connect(){
 }
 
 async function discover(){
-  writable = []; catChars = {}; m02xChar = null;
+  writable = []; catChars = {}; m02xChar = null; gatt = {}; regSubs = new Set();
   let services = [];
   try{ services = await server.getPrimaryServices(); }
   catch(e){ log('getPrimaryServices failed: '+e.name+': '+e.message,'err'); }
@@ -1661,7 +1702,9 @@ async function discover(){
     let chars = [];
     try{ chars = await s.getCharacteristics(); }
     catch(e){ log('  getCharacteristics failed: '+e.message,'err'); continue; }
+    const gm = gatt[String(s.uuid).toLowerCase()] = {};
     for(const c of chars){
+      gm[String(c.uuid).toLowerCase()] = c;
       const p = PROPS.filter(k => c.properties[k]);
       log('  CHAR '+c.uuid+' ['+p.join(',')+']');
       if(c.properties.write || c.properties.writeWithoutResponse) writable.push({svc:s.uuid, c});
@@ -1670,15 +1713,15 @@ async function discover(){
       if(s.uuid.toLowerCase() === M02X_ALT_SVC && c.uuid.toLowerCase() === M02X_ALT_CHAR) m02xChar = c;
       if((c.properties.notify || c.properties.indicate) && (short(s.uuid) === 'ae30' || short(s.uuid) === 'ff00')){
         try{
-          c.addEventListener('characteristicvaluechanged', ev => {
-            const hx = hex(ev.target.value);
+          await BT.notify(c, dv => {
+            const hx = hex(dv);
             if(hx === rxLastHex){ rxRepeat++; if(rxRepeat % 100 === 0) log('RX '+short(c.uuid)+': '+hx+' ×'+rxRepeat,'rx'); }
             else { rxLastHex = hx; rxRepeat = 1; log('RX '+short(c.uuid)+': '+hx,'rx'); }
-            const dv = ev.target.value;
             if(dv.byteLength === 3 && dv.getUint8(0) === 0x1a && dv.getUint8(1) === 0x04) log('  M02X 1a 04 value = '+dv.getUint8(2)+' (battery % or °C? unverified: compare with the battery chip)','rx');
-            onNotify(short(c.uuid), ev.target.value);
+            onNotify(short(c.uuid), dv);
+            regRx(dv);
           });
-          await c.startNotifications();
+          regSubs.add(String(c.uuid).toLowerCase());
           log('  notifications on for '+short(c.uuid));
         }catch(e){ log('  startNotifications '+short(c.uuid)+' failed: '+e.message,'err'); }
       }
@@ -1695,6 +1738,7 @@ async function discover(){
       }catch(__){}
     }
   }
+  if(!services.length) log('No services visible: the printer may need its service UUID added to the app list. Paste this log.','err');
   fillWritable();
   log('Discovery done.','ok');
 }
@@ -1708,12 +1752,13 @@ function fillWritable(){
     o.value = i; o.textContent = short(w.svc)+' / '+short(w.c.uuid);
     sel.appendChild(o);
   });
-  const pref = $('printerModel').value === 'm02x'
+  const model = $('printerModel').value, rc = regChar(model);
+  const pref = rc ? writable.findIndex(w => w.c === rc)
+    : model === 'm02x'
     ? writable.findIndex(w => short(w.c.uuid) === 'ff02' || w.c.uuid.toLowerCase() === M02X_ALT_CHAR)
     : writable.findIndex(w => short(w.c.uuid) === 'ae01');
   if(pref >= 0) sel.value = pref;
 }
-
 async function sendHex(){
   const w = writable[+$('wsel').value];
   if(!w){ log('No characteristic selected','err'); return; }
@@ -4399,7 +4444,7 @@ blank(); applyLook('portrait');
 /* ---------- Camera Roll: every item is a full snapshot (source image + all settings + module inputs) ---------- */
 const historyQueue = [];
 const ROLL_MAX = 30;
-const FORM_SKIP = new Set(['bleAll','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
+const FORM_SKIP = new Set(['bleAll','bleDry','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
   'heatBudget','heatSafe','scanSecs','scanDir','boothCount','boothDelay','weirdSweepDir','weirdPrint','weirdStep','weirdScanSpeed','weirdLineMs',
   'rngGhostOp','zoomSlider','panX','panY','panoLineMs','panoRest','panoRestEvery','weirdReverse']);
 const MOD_LABEL = {fresco:'Fresco', stereo:'3D', para:'Parallax', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless weird', beta:'Beta', scan:'Scan', booth:'Booth'};
@@ -4548,7 +4593,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.1 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.2 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -4598,11 +4643,7 @@ function pkt(cmd, payload){
   const p = Uint8Array.from(payload), n = p.length, o = new Uint8Array(8 + n);
   o.set([0x22,0x21,cmd,0x00,n & 255,n >> 8]); o.set(p,6); o[6+n] = crc8(p); o[7+n] = 0xFF; return o;
 }
-async function wr(ch, bytes){
-  const b = new Uint8Array(bytes.length); b.set(bytes);
-  if(ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(b);
-  else await ch.writeValue(b);
-}
+async function wr(ch, bytes){ await BT.write(ch, bytes); }
 let waiters = [], rxCount = 0;
 
 function onNotify(id, dv){
@@ -4810,17 +4851,213 @@ const phomemoDriver = {
   }
 };
 
+/* ---------- More printer drivers (ported from MULTI 0.2). ALL UNVERIFIED on real hardware: bytes come from public
+   reverse-engineering notes (docs/PRINTER-PROTOCOLS.md). M02X and MXW01 above keep their own, owner-tested code. ----------
+   Each: { id, name, widthPx, find() -> characteristics or null, listen: [[svc,char]], rx(bytes), print(mono,w,h,jobId) } */
+const regState = {paused: false, dryN: 0, dryB: 0};
+let regWaiters = [];
+const regDry = () => !!($('bleDry') && $('bleDry').checked);
+const regStop = jobId => streamAbort || jobId !== currentPrintJobId;
+const regInten = () => Math.min(+$('inten').value || 0, 178);   /* 70% safety cap on the 0..255 intensity */
+const regRot = m => $('rot180').checked ? rot180Mono(m) : m;
+function regWait(key, ms){
+  if(regDry()) return Promise.resolve(new Uint8Array(16));
+  return new Promise(res => {
+    const w = {key, res}; regWaiters.push(w);
+    setTimeout(() => { if(regWaiters.includes(w)){ regWaiters = regWaiters.filter(x => x !== w); res(null); } }, ms);
+  });
+}
+const regFire = (key, b) => { regWaiters = regWaiters.filter(w => { if(w.key === key){ w.res(b); return false; } return true; }); };
+async function regOut(ch, bytes, tag){
+  if(regDry()){
+    regState.dryN++; regState.dryB += bytes.length;
+    if(regState.dryN <= 8) log('DRY '+(tag||'write')+' '+bytes.length+' B: '+hex(bytes.subarray(0, 32))+(bytes.length > 32 ? ' …' : ''), 'tx');
+    return;
+  }
+  await BT.write(ch, bytes);
+}
+async function regChunks(ch, bytes, size, delay, tag, jobId){
+  for(let o = 0; o < bytes.length; o += size){
+    if(regStop(jobId)) return;
+    await regOut(ch, bytes.subarray(o, Math.min(bytes.length, o + size)), tag);
+    if(delay && !regDry()) await sleep(delay);
+  }
+}
+const regChunk = () => Math.max(20, +$('chunk').value | 0);
+function regDryEnd(){ if(regDry()) log('DRY total: '+regState.dryN+' writes, '+regState.dryB+' bytes (nothing was sent)', 'ok'); regState.dryN = 0; regState.dryB = 0; }
+async function regBands(m, w, h, jobId, send){   /* heat-safe banding, same estimator as the M02X path */
+  const safe = $('heatSafe').checked && !regDry(), band = safe ? 96 : 255;
+  for(let y0 = 0; y0 < h && !regStop(jobId); y0 += band){
+    const rows = Math.min(band, h - y0), dots = monoDots(m, y0 * w, (y0 + rows) * w);
+    if(safe){ const room = 100 - dots / heatBudget() * 100; if(heatTick() > room) await heatWait(Math.max(5, room), jobId); if(regStop(jobId)) break; }
+    await send(y0, rows); if(!regDry()) heatAdd(dots);
+    $('info').textContent = 'Printing… '+Math.round((y0 + rows) * 100 / h)+'% · heat '+Math.round(heat.pct)+'%';
+  }
+}
+function regFit(m, w, h, W){   /* downscale a 384 px image to a narrower head (box filter, then threshold) */
+  if(W === w) return {m, w, h};
+  const nh = Math.max(1, Math.round(h * W / w)), o = new Uint8Array(W * nh), f = w / W;
+  for(let y = 0; y < nh; y++){
+    const y0 = Math.floor(y * h / nh), y1 = Math.max(y0 + 1, Math.floor((y + 1) * h / nh));
+    for(let x = 0; x < W; x++){
+      const x0 = Math.floor(x * f), x1 = Math.max(x0 + 1, Math.floor((x + 1) * f)); let c = 0, n = 0;
+      for(let yy = y0; yy < y1; yy++) for(let xx = x0; xx < x1; xx++){ c += m[yy * w + xx]; n++; }
+      o[y * W + x] = c * 2 >= n ? 1 : 0;
+    }
+  }
+  return {m: o, w: W, h: nh};
+}
+function regPack(m, w, y0, rows, lsb){
+  const rb = w >> 3, o = new Uint8Array(rb * rows);
+  for(let y = 0; y < rows; y++) for(let x = 0; x < w; x++) if(m[(y0 + y) * w + x]) o[y * rb + (x >> 3)] |= lsb ? (1 << (x & 7)) : (0x80 >> (x & 7));
+  return o;
+}
+const crc8p7 = arr => { let c = 0; for(const b of arr){ c ^= b; for(let i = 0; i < 8; i++) c = (c & 0x80) ? ((c << 1) ^ 7) & 255 : (c << 1) & 255; } return c; };
+function p51(cmd, payload){   /* Cat GB0x: 51 78 cmd 00 lenLo lenHi payload crc8 FF (CRC-8 poly 0x07 over payload) — unverified */
+  const p = Uint8Array.from(payload), n = p.length, o = new Uint8Array(8 + n);
+  o.set([0x51, 0x78, cmd, 0, n & 255, n >> 8]); o.set(p, 6); o[6 + n] = crc8p7(p); o[7 + n] = 0xFF; return o;
+}
+function nbPkt(cmd, data){    /* Niimbot: 55 55 cmd len data xor AA AA — unverified */
+  const d = Uint8Array.from(data); let x = cmd ^ d.length; for(const b of d) x ^= b;
+  const o = new Uint8Array(7 + d.length); o.set([0x55, 0x55, cmd, d.length]); o.set(d, 4); o[4 + d.length] = x; o[5 + d.length] = 0xAA; o[6 + d.length] = 0xAA; return o;
+}
+const findFF = () => getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR);
+const LAT_START = [0xaa, 0x55, 0x17, 0x38, 0x44, 0x5f, 0x5f, 0x5f, 0x44, 0x38, 0x2c], LAT_END = [0xaa, 0x55, 0x17, 0, 0, 0, 0, 0, 0, 0, 0x17];
+const nbWidth = n => /^(B1|B21|B203|B3S|B50)/i.test(n) ? 384 : /^B18/i.test(n) ? 192 : 96;
+
+const REG = {
+  /* Phomemo M110 / M120 / M220 labels: vivier/phomemo-tools bytes as quoted in public notes; head width assumed 384 */
+  m110: {name: 'Phomemo M110 (unverified)', widthPx: 384, listen: [],
+    find: findFF,
+    async print(mono, w, h, jobId){
+      const m = regRot(mono), ch = findFF(), send = b => regChunks(ch, b, 128, 20, 'ff02', jobId);
+      const dens = Math.max(1, Math.min(15, Math.ceil(regInten() / 255 * 15)));
+      log('M110 print start: '+w+' × '+h+' rows, density '+dens+' (unverified byte sequence)');
+      await send(new Uint8Array([0x1B, 0x4E, 0x0D, 0x03, 0x1B, 0x4E, 0x04, dens, 0x1F, 0x11, 0x0A]));
+      await regBands(m, w, h, jobId, (y0, rows) => send(m02xBlock(m, w, y0, rows, h)));
+      await send(new Uint8Array([0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00]));
+    }},
+  /* Cat GB01/02/03, GT01, YT01, MX05-MX10: A4 → A6 → AF → BD → BE → A2 rows (LSB first) → A6, honours the AE flow-control notify */
+  gb0x: {name: 'Cat GB0x (unverified)', widthPx: 384, listen: [['ae30', 'ae02']],
+    find: () => getC('ae30', 'ae01'),
+    rx(b){
+      if(b.length < 8 || b[0] !== 0x51 || b[1] !== 0x78) return;
+      const cmd = b[2];
+      if(cmd === 0xAE){ const was = regState.paused; regState.paused = b[6] === 0x10; if(was !== regState.paused) log('GB0x flow control: '+(regState.paused ? 'PAUSE (printer buffer full)' : 'resume'), 'rx'); return; }
+      regFire('gb' + cmd, b);
+    },
+    async print(mono, w, h, jobId){
+      const m = regRot(mono), c1 = getC('ae30', 'ae01'), sz = regChunk(), dl = Math.max(0, +$('delay').value | 0);
+      const tx = (cmd, pl) => { const k = p51(cmd, pl); log('TX ae01: '+hex(k), 'tx'); return regChunks(c1, k, sz, dl, 'ae01', jobId); };
+      const energy = Math.max(2000, Math.min(24000, Math.round(12000 * regInten() / 82)));
+      log('GB0x print start: '+w+' × '+h+', energy '+energy+' (guessed scale, unverified)');
+      await tx(0xA4, [0x32]); await tx(0xA6, LAT_START); await tx(0xAF, [energy & 255, energy >> 8]); await tx(0xBD, [0x23]); await tx(0xBE, [0x01]);
+      const flow = async () => { let t = 0; while(regState.paused && !regStop(jobId) && t < 3000){ await sleep(20); t += 20; } };
+      await regBands(m, w, h, jobId, async (y0, rows) => {
+        for(let y = y0; y < y0 + rows && !regStop(jobId); y++){ await flow(); await regChunks(c1, p51(0xA2, regPack(m, w, y, 1, true)), sz, dl, 'a2 row', jobId); }
+      });
+      const feed = Math.max(0, +$('feed').value | 0), blank = p51(0xA2, new Uint8Array(48));
+      for(let y = 0; y < feed && !regStop(jobId); y++){ await flow(); await regChunks(c1, blank, sz, dl, 'a2 blank', jobId); }
+      await tx(0xA6, LAT_END);
+      if(!regDry()) await sleep(300);
+    }},
+  /* Niimbot D11/D110/D101 (96 px), B1/B21 (384 px), B18 (192 px): command order from the NiimBlue/niimprint libraries, from notes */
+  niimbot: {name: 'Niimbot (unverified)', widthPx: 96, listen: [[NB_SVC, NB_CHR]],
+    find: () => getC(NB_SVC, NB_CHR),
+    rx(b){
+      if(b.length < 7 || b[0] !== 0x55 || b[1] !== 0x55) return;
+      log('  Niimbot RX cmd 0x'+b[2].toString(16)+' data: '+hex(b.subarray(4, 4 + b[3])), 'rx'); regFire('nb', b);
+    },
+    async print(mono, w0, h0, jobId){
+      const n = (dev && dev.name) || '', c = getC(NB_SVC, NB_CHR), f = regFit(regRot(mono), w0, h0, nbWidth(n)), {m, w, h} = f, rb = w >> 3;
+      const maxDen = /^D/i.test(n) ? 3 : 5, den = Math.max(1, Math.min(maxDen, Math.ceil(regInten() / 51)));
+      log('Niimbot print start: '+w+' × '+h+' rows (scaled from '+w0+' px), density '+den+' (unverified command order)');
+      const nb = async (cmd, data, wait) => {
+        const k = nbPkt(cmd, data), r = wait === false ? null : regWait('nb', 1200);
+        if(cmd !== 0x85) log('TX 0x'+cmd.toString(16)+': '+hex(k.subarray(0, 24)), 'tx');
+        await regChunks(c, k, regChunk(), 8, 'nb 0x'+cmd.toString(16), jobId);
+        const a = r ? await r : null; if(r && !a && !regDry()) log('Niimbot: no reply to 0x'+cmd.toString(16), 'err'); return a;
+      };
+      await nb(0x21, [den]); await nb(0x23, [1]); await nb(0x01, [1]); await nb(0x03, [1]);
+      await nb(0x13, [h >> 8, h & 255, w >> 8, w & 255]); await nb(0x15, [0, 1]);
+      for(let y = 0; y < h && !regStop(jobId); y++){
+        const d = new Uint8Array(6 + rb); d.set([y >> 8, y & 255, 0, 0, 0, 1]); d.set(regPack(m, w, y, 1, false), 6);
+        await nb(0x85, d, false);
+        if((y & 15) === 0) $('info').textContent = 'Printing… '+Math.round(y * 100 / h)+'%';
+      }
+      await nb(0xE3, [1]);
+      if(!regDry()) for(let i = 0; i < 40 && !regStop(jobId); i++){
+        const r = await nb(0xA3, [1]), d = r ? r.subarray(4, 4 + r[3]) : null;
+        if(d && d.length >= 4 && d[2] >= 100 && d[3] >= 100) break; await sleep(400);
+      }
+      await nb(0xF3, [1]);
+    }},
+  /* Generic BLE ESC/POS receipt printers: ESC @, GS v 0 raster (1 = black, MSB first), ESC d feed */
+  escpos: {name: 'ESC/POS receipt (unverified)', widthPx: 384, listen: [],
+    find: () => { for(const [a, b] of ESC_PAIRS){ const c = getC(a, b); if(c) return c; } return null; },
+    async print(mono, w, h, jobId){
+      const m = regRot(mono), c = REG.escpos.find(), rb = w >> 3, sz = regChunk();
+      log('ESC/POS print start: '+w+' × '+h+' rows (GS v 0, unverified)');
+      await regChunks(c, new Uint8Array([0x1B, 0x40]), sz, 20, 'init', jobId);
+      await regBands(m, w, h, jobId, async (y0, rows) => {
+        const body = regPack(m, w, y0, rows, false), all = new Uint8Array(8 + body.length);
+        all.set([0x1D, 0x76, 0x30, 0x00, rb & 255, rb >> 8, rows & 255, rows >> 8]); all.set(body, 8);
+        await regChunks(c, all, sz, 20, 'raster', jobId); if(!regDry()) await sleep(60);
+      });
+      const feed = Math.max(0, Math.min(255, Math.ceil((+$('feed').value | 0) / 24) + 1));
+      await regChunks(c, new Uint8Array([0x1B, 0x64, feed]), sz, 20, 'feed', jobId);
+    }}
+};
+Object.keys(REG).forEach(id => {
+  const d = REG[id];
+  d.printBitmap = async function(mono, w, h, jobId){
+    if(regStop(jobId) || !isPrintingSessionActive){ log('Aborting printBitmap: cancelled or stale job','err'); return; }
+    if(!(dev && dev.gatt && dev.gatt.connected && d.find())) throw new Error(d.name+': not connected or its characteristic is missing');
+    if(w !== 384) throw new Error('Width must be 384');
+    if(regDry()) log('DRY RUN: nothing will be sent to the printer', 'ok');
+    regState.paused = false;
+    await d.print(mono, w, h, jobId);
+    regDryEnd();
+    log(d.name+': job sent'+(regStop(jobId) ? ' (stopped early)' : ''), 'ok');
+  };
+});
+function regChar(model){ const d = REG[model]; return d ? d.find() : null; }
+function regRx(dv){
+  const d = REG[$('printerModel').value];
+  if(d && d.rx) d.rx(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
+}
+async function regListen(){   /* subscribe to the characteristics the chosen driver reads from (if discovery didn't already) */
+  const d = REG[$('printerModel').value]; if(!d) return;
+  for(const [s, ch] of d.listen){
+    const c = getC(s, ch), key = fullU(ch);
+    if(!c || regSubs.has(key) || !(c.properties.notify || c.properties.indicate)) continue;
+    try{
+      await BT.notify(c, dv => { log('RX '+short(c.uuid)+': '+hex(dv), 'rx'); regRx(dv); });
+      regSubs.add(key); log('  notifications on for '+short(c.uuid));
+    }catch(e){ log('  startNotifications '+short(c.uuid)+' failed: '+e.message, 'err'); }
+  }
+}
+function modelReady(model){
+  if(model === 'm02x') return !!m02xChar;
+  if(model === 'cat') return !!(catChars.ae01 && catChars.ae03);
+  return !!regChar(model);
+}
+function curDriver(){
+  const model = $('printerModel').value;
+  return model === 'm02x' ? phomemoDriver : model === 'cat' ? catDriver : REG[model];
+}
+
 function updPrint(){
   const model = $('printerModel').value;
   const connected = !!(dev && dev.gatt && dev.gatt.connected);
-  const driverReady = model === 'm02x' ? !!m02xChar : !!(catChars.ae01 && catChars.ae03);
+  const driverReady = modelReady(model);
   const bleOk = connected && driverReady && !printing && !isPrintingSessionActive && !overheated;
   $('btnPrint').disabled = !bleOk || !last;
   $('btnSave').disabled = !last;
   $('btnSaveRoll').disabled = !last;
   $('btnTest').disabled = !bleOk;
-  $('btnStat').disabled = !(connected && catChars.ae01 && !printing && !isPrintingSessionActive);
-  $('btnProbe').disabled = !(connected && catChars.ae01 && catChars.ae03 && !printing && !isPrintingSessionActive);
+  $('btnStat').disabled = !(model === 'cat' && connected && catChars.ae01 && !printing && !isPrintingSessionActive);
+  $('btnProbe').disabled = !(model === 'cat' && connected && catChars.ae01 && catChars.ae03 && !printing && !isPrintingSessionActive);
   updateCamSign(connected);
 }
 
@@ -4868,7 +5105,7 @@ async function doPrint(m, isReprint){
 
   try{
     if(!isReprint && m !== null && last === m) saveToHistory(m, true);
-    const driver = $('printerModel').value === 'm02x' ? phomemoDriver : catDriver;
+    const driver = curDriver();
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
   }catch(e){
@@ -4909,8 +5146,7 @@ var streamAbort = false, opticAbort = false;
 function printerReady(){
   const model = $('printerModel').value;
   const connected = !!(dev && dev.gatt && dev.gatt.connected);
-  const ready = model === 'm02x' ? !!m02xChar : !!(catChars.ae01 && catChars.ae03);
-  return connected && ready;
+  return connected && modelReady(model);
 }
 function sessionOpen(){
   const jobId = 'job_' + Date.now() + '_' + Math.random().toString(36).substr(2,4);
@@ -4979,7 +5215,7 @@ async function makeSink(jobId, segRows){
     const m = new Uint8Array(n * 384); let o = 0;
     for(const p of parts){ m.set(p, o); o += p.length; }
     const h = n; parts = []; n = 0;
-    await catDriver.printBitmap(m, 384, h, jobId);
+    await curDriver().printBitmap(m, 384, h, jobId);
   };
   return {
     async push(mono, w, h){ parts.push(mono); n += h; if(n >= segRows) await flush(); },
@@ -5036,8 +5272,12 @@ async function printOpticContinuous(){
 }
 
 /* ---------- Wiring & Initialization ---------- */
-$('printerModel').addEventListener('change', () => {
-  if(dev && dev.gatt && dev.gatt.connected) disconnect();
+$('printerModel').addEventListener('change', async () => {
+  const p = printerById($('printerModel').value);
+  if(dev && dev.gatt && dev.gatt.connected){
+    log('Driver set by hand: '+p.label+' ['+p.status+']'+(modelReady(p.id) ? '' : ' — its characteristics are MISSING on this printer'), modelReady(p.id) ? 'ok' : 'err');
+    await regListen();
+  }
   fillWritable();
   updPrint();
 });

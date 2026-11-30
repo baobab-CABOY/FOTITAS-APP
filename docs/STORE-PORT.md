@@ -12,7 +12,7 @@ Added 2026-11-29. Web/Bluefy stays the test bed. Every change must keep this por
 Basis: Chrome 117+ supports Web Serial over Bluetooth RFCOMM on desktop and Chrome on Android has an intent-to-ship for the same. iOS apps are BLE only for non-MFi accessories. The Capacitor BLE plugin is BLE only. Some "Classic" printers also advertise BLE, so scan each unit with nRF Connect before writing it off.
 
 ## Plan
-1. **Transport layer.** Drivers talk to `{connect, write, notify, disconnect}` and never to `navigator.bluetooth`. Backends: WebBluetooth (now), Capacitor BLE (stores), Serial (Classic on Chrome/Android). Today Web Bluetooth is called directly in the file (6 places in main, 8 in MULTI).
+1. **Transport layer.** Drivers talk to `{connect, write, notify, disconnect}` and never to `navigator.bluetooth`. Backends: WebBluetooth (now), Capacitor BLE (stores), Serial (Classic on Chrome/Android). Since V1.3.2 the main app has `BT` and only `BT` touches `navigator.bluetooth`; old M02X/MXW01 code still calls characteristic methods directly in a few places (`m02xWrite`, `panicStop`). MULTI still calls Web Bluetooth directly (8 places).
 2. **Core vs UI split.** Pipeline, drivers and transport become modules. The BETA lab stays UI. The web release keeps one inlined file. The store build needs a build step, which relaxes "no build tools" for the store branch only.
 3. **Capacitor wrap** (iOS + Android): camera permission, BLE permission strings, file share. Plugin: `@capacitor-community/bluetooth-le`.
 4. **Android Classic:** custom plugin, or Web Serial inside the wrapped view. **iOS Classic:** out; use the ESP32 bridge.

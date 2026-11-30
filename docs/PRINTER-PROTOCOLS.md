@@ -109,7 +109,7 @@ No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/serv
 
 ## 4. How the app should pick a driver
 
-1. User taps Connect. We call `requestDevice` with `acceptAllDevices: true` plus an `optionalServices` list that contains every service UUID from the table above (needed up front or Web Bluetooth blocks discovery).
+1. User taps Connect. Main app V1.3.2: `requestDevice` with name-prefix + service **filters** for every implemented driver (ALL chip = `acceptAllDevices: true`), plus an `optionalServices` list that contains every service UUID from the table above (needed up front or Web Bluetooth blocks discovery).
 2. After connect, read the primary services and match:
    - `AE30` + characteristic `AE03` present -> MXW01 (F2); `AE30` without `AE03` -> Cat (F1)
    - `FF00` -> Phomemo (F3) (split models by name: M02X, M110, D30...)
