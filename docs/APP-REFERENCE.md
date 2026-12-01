@@ -49,6 +49,8 @@ Key globals and functions:
 3. Camera | Library
 4. Rotate | Flip
 
+**V1.3.7:** Profiles: `ACCT`, IndexedDB `fotita` (stores `profiles` key `name`, `roll` key `[name,t]` index `byName`), `acctHash()` PBKDF2, `acctSettings()`/`acctSaveSettings()`, `acctSyncRoll()` (diff of `historyQueue` vs saved), `renderHistory` wrapped to trigger sync, localStorage `fotitaUser` (stay signed in) / `fotitaGuest`. UI: `#btnAccount`, `#acctOverlay`.
+
 **V1.3.6:** themes `gameboy` (DMG rework), `papyrus`, `kawaii`, `fiesta`, `pinkparadise`, `techbro`, `retro80` (+ the 4 `collage*`, `zine`, `terminal`, `vapor`, `blueprint`). Each is a block of CSS vars + a few `html[data-theme="…"]` rules.
 
 **V1.3.5:** `btnConnect` is the first button in `.cta-row`, left of `btnPrint`. Themes `collage`, `collage-yellow`, `collage-duo`, `collage-cyan` share `html[data-theme^="collage"]` rules; palette vars `--zp --zc1..3 --zi --zbtn --zl1..3 --zt1/2`.

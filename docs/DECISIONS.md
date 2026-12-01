@@ -23,4 +23,6 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-01 Zine Collage comes in four palettes** (paper, yellow, duotone, cyanotype) sharing one rule set; buttons use a calm hand-cut edge, not a zigzag (owner request).
 - **2026-12-01 Bluetooth button sits left of Print** (owner request).
 - **2026-12-01 Live is calm (teal by default, themed elsewhere) and never Print red; Bluetooth is always Bluetooth blue** (owner request).
+- **2026-12-01 Profiles are device-only (IndexedDB), no server.** Owner asked for login + saved settings/Roll. A static GitHub Pages app cannot sync across devices without a backend; adding one (accounts, uploads) needs the owner's explicit approval per AGENTS.md. The password is a lock on this device, not encryption.
+- **2026-12-01 Logo reads FOTITA** (cut-out zine letters, peace-sign O). Code ids, `.fotitas` files and the repo name are unchanged.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.

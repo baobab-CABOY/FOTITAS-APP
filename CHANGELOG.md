@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.3.7 BETA (main app) 2026-12-01
+- **Profiles:** sign in with a name + password (👤 in the top bar; card shown on first visit, "Continue without signing in" always available). Settings (sliders, look, theme, Mod Store, printer model) and the whole Roll save automatically to **this device** (IndexedDB) and come back after reload; "Keep me signed in" skips the password next time. Password checked with salted PBKDF2-SHA-256; data is not encrypted and nothing is uploaded. Sign out, save now, delete profile (tap twice).
+- **Logo:** now **FOTITA**, zine cut-out letters (typewriter type, black/white paper blocks, slight tilts) with the peace-sign O. Page title starts with FOTITA.
+- **Marketing:** competitor ad reference stored in `marketing/inspiration/` + `docs/MARKETING.md`.
+- Tests: `tests/e2e_profile.py` (real Chrome: create, auto-save, reload restore, sign out, wrong password, sign in). Needs Chrome + Playwright; not part of `npm test`.
+
 ## V1.3.6 BETA (main app) 2026-12-01
 - **New themes:** Papyrus (parchment fibres, Papyrus font), Kawaii (pastel bubbles, dots), Fiesta (papel picado bunting, hot colours), Pink Paradise (sunset gradient, Didot italics), Tech Bro (black, quiet, violet glow), 1980 Computer (black screen, red phosphor, scanlines).
 - **Game Boy theme redone as the original DMG:** grey case, ridges along the top bar, diagonal speaker slots on each card, rounded bottom-right corner, magenta A/B buttons, green LCD inputs.

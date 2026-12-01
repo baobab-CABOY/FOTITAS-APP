@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS V1.3.6 BETA</title>
+<title>FOTITA — Zinester Print Lab V1.3.7 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -87,6 +87,13 @@ button.micro{
 }
 button.micro:active:not(:disabled){transform:translate(1px,1px);box-shadow:0.5px 0.5px 0 var(--line)}
 button.micro:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+.acct-btn.on{background:var(--fg);color:var(--bg)}
+.acct-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.acct-overlay[hidden]{display:none}
+.acct-box{width:100%;max-width:360px;padding:16px}
+.acct-title{margin:0 0 4px;font-size:22px;letter-spacing:.3em;text-align:center}
+.acct-box label.chk{display:flex;align-items:center;gap:8px;font-size:13px}
+.acct-box label.chk input{width:auto;margin:0}
 
 /* Pinned Persistent Stage Wrapper */
 .sticky-stage-wrap{
@@ -666,6 +673,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <option value="escpos">ESC/POS ?</option>
     </select>
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
+    <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
   </div>
 
   <div class="telem-group">
@@ -676,6 +684,29 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <span>🔋</span><span id="batTxt">--%</span>
     </span>
     <button id="btnPanic" class="micro" title="Emergency stop: halts everything, resets the printer and disconnects" aria-label="Emergency stop">⏹</button>
+  </div>
+</div>
+
+<!-- Profile sign-in (V1.3.7): accounts live on THIS device only -->
+<div id="acctOverlay" class="acct-overlay" hidden>
+  <div class="acct-box card">
+    <h2 class="acct-title">FOTITA</h2>
+    <p class="bhint" id="acctLead">Sign in to keep your settings and your Roll on this phone.</p>
+    <div id="acctForm">
+      <input id="acctName" type="text" placeholder="Name" autocomplete="username" maxlength="32" autocapitalize="off">
+      <input id="acctPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="64" style="margin-top:6px">
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="acctStay" checked> Keep me signed in</label>
+      <div class="row" style="margin-top:8px"><button type="button" id="btnAcctIn" class="pill">Sign in</button><button type="button" id="btnAcctNew" class="pill">Create profile</button></div>
+      <p id="acctMsg" class="bhint" style="min-height:1.2em"></p>
+    </div>
+    <div id="acctSigned" hidden>
+      <p><b id="acctWho"></b></p>
+      <p class="bhint" id="acctInfo"></p>
+      <div class="row"><button type="button" id="btnAcctSaveNow" class="pill">Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
+      <div class="row" style="margin-top:6px"><button type="button" id="btnAcctDel" class="pill">Delete this profile</button></div>
+    </div>
+    <p class="bhint" style="margin-top:10px">Stored only in this browser on this device (nothing is uploaded). The password keeps others out of the app here; it is not encryption. Use Roll → Export as a backup.</p>
+    <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
   </div>
 </div>
 
@@ -718,7 +749,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
         <div class="paper-sheet" id="paperSheet">
           <canvas id="view" width="384" height="240"></canvas>
         </div>
-        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>.lg{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.lg path,.lg circle{stroke-dasharray:240;stroke-dashoffset:240;animation:lgd 1.6s cubic-bezier(.4,0,.2,1) forwards}.lg .p{animation-delay:.25s}.lg .q{animation-delay:.5s}.tg{font:500 9.5px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:4.2px;fill:#777;opacity:0;animation:lgf 1s 1.2s forwards}@keyframes lgd{to{stroke-dashoffset:0}}@keyframes lgf{to{opacity:1}}@media (prefers-reduced-motion:reduce){.lg path,.lg circle{animation:none;stroke-dashoffset:0}.tg{animation:none;opacity:1}}</style><g transform="translate(0,-38)"><g class="lg"><path d="M60 150V110H82M60 129H78"/><circle class="p" cx="118" cy="130" r="20"/><path class="p" d="M118 110V150M118 130L103.9 144.1M118 130L132.1 144.1"/><path d="M154 110H180M167 110V150"/><path d="M196 110V150"/><path d="M212 110H238M225 110V150"/><path d="M254 150L269 110L284 150M259.3 136H278.7"/><path d="M323 117C319 110 301 109 301 119.5C301 130 323 128 323 139.5C323 151 304 152 300 144"/><path class="q" d="M162 172H222" style="stroke-width:1.2"/></g><text class="tg" x="192" y="192" text-anchor="middle">PRINT · SHARE · TOGETHER</text></g></svg></div></div>
+        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITA"><style>.zl{font:700 50px/1 "American Typewriter","Courier Prime","Courier New",Courier,monospace;fill:#111}.zl.w{fill:#fffdf6}.zp{fill:none;stroke:#111;stroke-width:4.2;stroke-linecap:round}.zt{font:400 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3.6px;fill:#555}.zg>*{opacity:0;animation:zin .45s ease-out forwards}.zg>*:nth-child(2){animation-delay:.08s}.zg>*:nth-child(3){animation-delay:.16s}.zg>*:nth-child(4){animation-delay:.24s}.zg>*:nth-child(5){animation-delay:.32s}.zg>*:nth-child(6){animation-delay:.4s}.zg>*:nth-child(7){animation-delay:.55s}@keyframes zin{to{opacity:1}}@media (prefers-reduced-motion:reduce){.zg>*{animation:none;opacity:1}}</style><g class="zg"><g transform="rotate(-4 75 92)"><rect x="54" y="62" width="42" height="56" fill="#111"/><text class="zl w" x="75" y="108" text-anchor="middle">F</text></g><g transform="rotate(3 123 90)"><circle cx="123" cy="90" r="21" fill="#fffdf6" class="zp"/><path class="zp" d="M123 69V111M123 90L108.2 104.8M123 90L137.8 104.8"/></g><g transform="rotate(-2 169 92)"><text class="zl" x="169" y="110" text-anchor="middle">T</text></g><g transform="rotate(5 215 90)"><rect x="196" y="63" width="38" height="54" fill="#fffdf6" stroke="#111" stroke-width="2.2"/><text class="zl" x="215" y="106" text-anchor="middle">I</text></g><g transform="rotate(-3 261 92)"><text class="zl" x="261" y="111" text-anchor="middle">T</text></g><g transform="rotate(4 307 91)"><rect x="286" y="62" width="42" height="56" fill="#111"/><text class="zl w" x="307" y="107" text-anchor="middle">A</text></g><g><path d="M150 140H234" stroke="#111" stroke-width="1.4" stroke-dasharray="5 4"/><text class="zt" x="192" y="162" text-anchor="middle">PRINT · SHARE · TOGETHER</text></g></g></svg></div></div>
         <div id="flashOverlay"></div>
       </div>
       <div id="burnBox" class="burn-box" hidden></div>
@@ -1567,7 +1598,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.3.6 BETA</p>
+      <p class="label">FOTITAS V1.3.7 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -5185,7 +5216,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.6 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.7 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -5937,6 +5968,157 @@ $('modGrid').addEventListener('click', e => {
 $('btnModAll').addEventListener('click', () => { modsOff = []; modsApply(); log('Mod Store: all modules installed', 'ok'); });
 $('btnModMin').addEventListener('click', () => { modsOff = MODS.map(m => m.id).filter(id => !MOD_MIN.includes(id)); modsApply(); log('Mod Store: minimal kit', 'ok'); });
 modsApply();
+
+/* ---------- Profiles (V1.3.7): name + password, settings and Roll saved on THIS device (IndexedDB) ----------
+   No server: nothing leaves the phone. The password is checked with a salted PBKDF2 hash; data is not encrypted. */
+const ACCT = {db: null, user: null, saved: new Set(), syncing: false, timer: 0, setTimer: 0};
+function acctDb(){
+  if(ACCT.db) return Promise.resolve(ACCT.db);
+  return new Promise((res, rej) => {
+    if(!window.indexedDB){ rej(new Error('No IndexedDB in this browser')); return; }
+    const r = indexedDB.open('fotita', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('profiles', {keyPath: 'name'}); d.createObjectStore('roll', {keyPath: ['name', 't']}).createIndex('byName', 'name'); };
+    r.onsuccess = () => { ACCT.db = r.result; res(ACCT.db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function idb(store, mode, fn){
+  return acctDb().then(d => new Promise((res, rej) => { const tx = d.transaction(store, mode), st = tx.objectStore(store); const out = fn(st); tx.oncomplete = () => res(out && typeof out === 'object' && 'readyState' in out ? out.result : out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }));
+}
+const acctGet = name => idb('profiles', 'readonly', st => st.get(name));
+const acctPut = rec => idb('profiles', 'readwrite', st => st.put(rec));
+async function acctHash(pass, salt){
+  const enc = new TextEncoder(), c = (window.crypto && crypto.subtle) ? crypto.subtle : null;
+  if(!c) throw new Error('This browser cannot hash passwords (needs HTTPS)');
+  const k = await c.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await c.deriveBits({name: 'PBKDF2', salt: enc.encode(salt), iterations: 120000, hash: 'SHA-256'}, k, 256);
+  return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
+}
+const acctKey = n => String(n || '').trim().toLowerCase();
+function acctSettings(){
+  let theme = 'zine'; try{ theme = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){}
+  return {form: collectForm(), theme, modsOff: modsOff.slice(), printerModel: $('printerModel').value, look: currentLookKey};
+}
+async function acctSaveSettings(){
+  if(!ACCT.user) return;
+  const rec = await acctGet(ACCT.user.key); if(!rec) return;
+  rec.settings = acctSettings(); rec.updated = Date.now();
+  await acctPut(rec);
+}
+async function acctSyncRoll(){
+  if(!ACCT.user || ACCT.syncing) return;
+  ACCT.syncing = true;
+  try{
+    const name = ACCT.user.key, now = new Set(historyQueue.map(it => it.t));
+    for(const it of historyQueue){
+      if(ACCT.saved.has(it.t)) continue;
+      const o = await serializeItem(it); o.name = name; o.t = it.t;
+      await idb('roll', 'readwrite', st => st.put(o)); ACCT.saved.add(it.t);
+    }
+    for(const t of Array.from(ACCT.saved)) if(!now.has(t)){ await idb('roll', 'readwrite', st => st.delete([name, t])); ACCT.saved.delete(t); }
+  }catch(e){ log('Profile: saving the Roll failed: '+errStr(e), 'err'); }
+  ACCT.syncing = false;
+  acctInfo();
+}
+function acctSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.timer); ACCT.timer = setTimeout(acctSyncRoll, 900); }
+function acctSettingsSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.setTimer); ACCT.setTimer = setTimeout(() => acctSaveSettings().catch(()=>{}), 1500); }
+async function acctLoad(rec){
+  ACCT.user = {key: rec.name, display: rec.display || rec.name}; ACCT.saved = new Set();
+  const st = rec.settings;
+  if(st){
+    if(st.form) applyForm(st.form);
+    if(st.theme) setTheme(st.theme, true);
+    if(Array.isArray(st.modsOff)){ modsOff = st.modsOff.slice(); modsApply(); }
+    if(st.printerModel && printerById(st.printerModel)) $('printerModel').value = st.printerModel;
+    if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(st.form); }catch(_){} }
+  }
+  const items = await idb('roll', 'readonly', s2 => s2.index('byName').getAll(rec.name));
+  historyQueue.length = 0;
+  for(const o of (items || [])){ try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
+  historyQueue.sort((a, b) => b.t - a.t);
+  renderHistory(); if(typeof schedule === 'function') schedule();
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => log('Profile storage '+(ok ? 'marked persistent' : 'may be cleared by the browser if space runs low'), ok ? 'ok' : 'err')); }catch(_){}
+  $('btnAccount').classList.add('on'); $('btnAccount').title = 'Signed in: '+ACCT.user.display;
+  log('Signed in as '+ACCT.user.display+' · '+historyQueue.length+' roll items restored', 'ok');
+  acctInfo();
+}
+function acctInfo(){
+  if(!ACCT.user) return;
+  $('acctWho').textContent = 'Signed in as ' + ACCT.user.display;
+  $('acctInfo').textContent = historyQueue.length + ' roll items and your settings are saved on this device. Changes save by themselves.';
+}
+function acctShow(){
+  const on = !!ACCT.user;
+  $('acctForm').hidden = on; $('acctSigned').hidden = !on; $('btnAcctSkip').textContent = on ? 'Close' : 'Continue without signing in';
+  $('acctMsg').textContent = ''; acctInfo();
+  $('acctOverlay').hidden = false;
+}
+const acctMsg = t => { $('acctMsg').textContent = t; };
+async function acctSignIn(create){
+  const display = $('acctName').value.trim(), key = acctKey(display), pass = $('acctPass').value;
+  if(!key){ acctMsg('Type a name.'); return; }
+  if(pass.length < 4){ acctMsg('Password: 4 characters or more.'); return; }
+  try{
+    const rec = await acctGet(key);
+    if(create){
+      if(rec){ acctMsg('That name is taken on this device. Sign in instead.'); return; }
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+      const nrec = {name: key, display, salt, hash: await acctHash(pass, salt), created: Date.now(), updated: Date.now(), settings: acctSettings()};
+      await acctPut(nrec);
+      await acctLoad(nrec); await acctSyncRoll();
+      log('Profile created: '+display+' (current settings and Roll kept)', 'ok');
+    } else {
+      if(!rec){ acctMsg('No profile with that name on this device.'); return; }
+      if(await acctHash(pass, rec.salt) !== rec.hash){ acctMsg('Wrong password.'); return; }
+      await acctLoad(rec);
+    }
+    try{ if($('acctStay').checked) localStorage.setItem('fotitaUser', key); else localStorage.removeItem('fotitaUser'); localStorage.removeItem('fotitaGuest'); }catch(_){}
+    $('acctPass').value = ''; $('acctOverlay').hidden = true;
+  }catch(e){ acctMsg(errStr(e)); log('Profile error: '+errStr(e), 'err'); }
+}
+async function acctSignOut(){
+  if(!ACCT.user) return;
+  await acctSaveSettings().catch(()=>{}); await acctSyncRoll();
+  log('Signed out: '+ACCT.user.display, 'ok');
+  ACCT.user = null; ACCT.saved = new Set();
+  historyQueue.length = 0; renderHistory();
+  try{ localStorage.removeItem('fotitaUser'); }catch(_){}
+  $('btnAccount').classList.remove('on'); $('btnAccount').title = 'Your profile';
+  acctShow();
+}
+async function acctDelete(){
+  if(!ACCT.user) return;
+  const key = ACCT.user.key;
+  await idb('profiles', 'readwrite', st => st.delete(key));
+  for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t]));
+  log('Profile deleted: '+ACCT.user.display+' (the Roll on screen is kept until you reload)', 'ok');
+  ACCT.user = null; ACCT.saved = new Set();
+  try{ localStorage.removeItem('fotitaUser'); }catch(_){}
+  $('btnAccount').classList.remove('on'); acctShow();
+}
+$('btnAccount').addEventListener('click', acctShow);
+$('btnAcctIn').addEventListener('click', () => acctSignIn(false));
+$('btnAcctNew').addEventListener('click', () => acctSignIn(true));
+$('acctPass').addEventListener('keydown', e => { if(e.key === 'Enter') acctSignIn(false); });
+$('btnAcctOut').addEventListener('click', acctSignOut);
+$('btnAcctSaveNow').addEventListener('click', async () => { await acctSaveSettings().catch(()=>{}); await acctSyncRoll(); log('Profile saved', 'ok'); });
+let acctDelArmed = 0;
+$('btnAcctDel').addEventListener('click', () => {
+  if(Date.now() - acctDelArmed > 4000){ acctDelArmed = Date.now(); $('btnAcctDel').textContent = 'Tap again to delete for good'; return; }
+  $('btnAcctDel').textContent = 'Delete this profile'; acctDelete();
+});
+$('btnAcctSkip').addEventListener('click', () => { $('acctOverlay').hidden = true; if(!ACCT.user){ try{ localStorage.setItem('fotitaGuest', '1'); }catch(_){} } });
+/* save on every change */
+{ const _rh = renderHistory; renderHistory = function(){ _rh.apply(this, arguments); acctSoon(); }; }
+document.addEventListener('change', e => { if(e.target && e.target.closest && e.target.closest('#acctOverlay')) return; acctSettingsSoon(); }, true);
+document.addEventListener('click', e => { if(e.target && e.target.closest && e.target.closest('#stylePanel,#modGrid,.look-pill,[data-look]')) acctSettingsSoon(); }, true);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && ACCT.user){ acctSaveSettings().catch(()=>{}); acctSyncRoll(); } });
+/* start: remembered profile → sign in silently; first visit → show the sign-in card */
+(async () => {
+  let u = null, guest = false; try{ u = localStorage.getItem('fotitaUser'); guest = !!localStorage.getItem('fotitaGuest'); }catch(_){}
+  if(u){ try{ const rec = await acctGet(u); if(rec){ await acctLoad(rec); return; } }catch(e){ log('Profile: could not open saved profile: '+errStr(e), 'err'); } }
+  if(!guest) acctShow();
+})();
 updTabDots();
 /* ---------- Empty-stage art: shown when nothing is loaded, live or scanning ---------- */
 function updEmptyArt(){
