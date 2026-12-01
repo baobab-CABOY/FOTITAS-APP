@@ -1,8 +1,12 @@
 # FOTITAS roadmap
 
-Last updated 2026-12-01. Current: **V1.3.7 BETA** main app (device-only profiles with saved settings + Roll, FOTITA logo, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-12-01. Current: **V1.4.0 BETA** main app (Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue).
+
+## Community (new, V1.4.0 preview)
+- OPEN (owner decision): pick a backend for real sharing (e.g. Supabase or Firebase: accounts, image storage, likes, reports, moderation queue), privacy page + terms, block user. Store rules require report + block for user content.
+- Selfomaton will grow: more modes, print counter, guest gallery, QR to send the digital copy.
 
 ## Order of work
 1. Verify (below). 2. Buy and verify one printer per remaining driver. 3. Transport layer, then port the registry into the main app (**started in V1.3.2**: `BT` object + four drivers + filtered picker; MULTI slots still use the unfiltered picker; Fichero/MakeID stubs not ported). 4. More drivers (phases 3-4). 5. ESP32 bridge (phase 5). 6. Store port (`STORE-PORT.md`).

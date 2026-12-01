@@ -25,4 +25,8 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-01 Live is calm (teal by default, themed elsewhere) and never Print red; Bluetooth is always Bluetooth blue** (owner request).
 - **2026-12-01 Profiles are device-only (IndexedDB), no server.** Owner asked for login + saved settings/Roll. A static GitHub Pages app cannot sync across devices without a backend; adding one (accounts, uploads) needs the owner's explicit approval per AGENTS.md. The password is a lock on this device, not encryption.
 - **2026-12-01 Logo reads FOTITA** (cut-out zine letters, peace-sign O). Code ids, `.fotitas` files and the repo name are unchanged.
+- **2026-12-01 Name stays FOTITAS** (owner). Supersedes the "Logo reads FOTITA" line.
+- **2026-12-01 Community ships as an on-phone preview behind a pluggable store (`COMM.store`).** Real sharing needs a server (accounts, uploads, moderation, App Store user-content rules: report + block + terms). Owner to choose the backend before anything is uploaded.
+- **2026-12-01 Collage cut-out uses no AI model** (flood fill from the top/left/right edges). Person segmentation with a model (e.g. MediaPipe, ~MBs) would need the owner's OK, like Face Blend.
+- **2026-12-01 Selfomaton requires a signed-in profile;** the profile password is the exit key.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.

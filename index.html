@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITA — Zinester Print Lab V1.3.7 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.4.0 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -440,6 +440,65 @@ button.slot-x{
 .optic-len{margin-top:8px;padding:8px;border:2px dashed var(--line);border-radius:8px}
 
 
+
+/* ===== V1.4.0: help, community, collage, selfomaton ===== */
+.qhelp{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:8px;border-radius:50%;border:1.5px solid currentColor;font:700 12px/1 system-ui,sans-serif;opacity:.42;cursor:pointer;flex:0 0 auto}
+.qhelp:hover{opacity:.8}
+body.help-off .qhelp{display:none}
+.help-tog{font-weight:900}
+.help-tog.on{background:var(--fg);color:var(--bg)}
+.help-box{position:relative;max-height:86vh;overflow:auto}
+.help-x{position:absolute;top:8px;right:8px;min-height:32px;min-width:32px;padding:0}
+.help-title{margin:0 36px 8px 0;font-size:19px}
+.help-pic svg{width:100%;height:auto;display:block;border-radius:6px}
+.help-ideas{margin:4px 0 0;padding-left:18px}
+.help-ideas li{margin:3px 0}
+.comm-page{position:fixed;inset:0;z-index:150;overflow:auto;background:var(--bg);color:var(--fg);padding:12px 12px 40px;-webkit-overflow-scrolling:touch}
+.comm-page[hidden]{display:none}
+body.comm-open{overflow:hidden}
+.comm-head{display:flex;align-items:center;gap:8px}
+.comm-title{flex:1;margin:0;font-size:20px}
+.comm-who{font:600 11px/1.2 monospace;color:var(--mut)}
+.comm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 6px}
+.comm-tabs button{min-height:40px;padding:4px 2px;font-size:12px}
+.comm-tabs button.active{background:var(--fg);color:var(--bg)}
+.comm-note{font-size:11.5px;color:var(--mut);margin:4px 0 6px}
+.comm-tools{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.comm-tools select{flex:1}
+.comm-list{display:grid;gap:10px}
+.comm-card{padding:10px}
+.comm-img{width:100%;height:auto;display:block;background:#fff;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px}
+.comm-meta{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px}
+.comm-by{font-size:11.5px;color:var(--mut)}
+.comm-settings{font:11px/1.3 monospace;color:var(--mut)}
+.comm-actions{margin-top:6px;flex-wrap:wrap}
+.comm-report{opacity:.7}
+.comm-share{padding:10px;margin-bottom:10px}
+.comm-prev{max-height:280px;overflow:auto;margin:6px 0}
+.idea-card ol{margin:6px 0;padding-left:20px}
+.cut-expr{display:flex;flex-wrap:wrap;gap:5px}
+.cut-expr button{min-height:34px;padding:4px 9px;font-size:12px}
+.cut-expr button.active{background:var(--fg);color:var(--bg)}
+.so-ready{width:100%;margin-top:10px;min-height:48px;font-weight:800}
+.kiosk{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+.kiosk[hidden]{display:none}
+body.kiosk-on{overflow:hidden}
+.kiosk video,.kiosk #kScan{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kiosk video.mirror{transform:scaleX(-1)}
+.kiosk #kResult{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-2deg);max-width:70%;max-height:62%;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6);border:8px solid #fff;image-rendering:pixelated}
+.kiosk.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.85}
+.k-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.k-exit{min-height:36px;min-width:36px;padding:0;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;opacity:.6}
+.k-title{font:800 18px/1.1 "American Typewriter","Courier New",monospace;letter-spacing:.08em;text-shadow:0 2px 6px #000}
+.k-count{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font:900 140px/1 system-ui,sans-serif;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.k-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 16px max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.k-status{margin:0;font:700 16px/1.3 system-ui,sans-serif;text-shadow:0 2px 6px #000;text-align:center}
+.k-go{width:min(86vw,420px);min-height:84px;border-radius:999px;border:4px solid #fff;background:#ff4b2b;color:#fff;font:900 28px/1 "Arial Black",system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 8px 0 #9e1c0b,0 12px 30px rgba(0,0,0,.5)}
+.k-go:active:not(:disabled){transform:translateY(5px);box-shadow:0 3px 0 #9e1c0b}
+.k-go:disabled{background:#555;box-shadow:0 8px 0 #333;opacity:.9}
+.k-lock{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;color:var(--fg)}
+.k-lock[hidden]{display:none}
+
 /* ===== Zine Collage themes (V1.3.4 → V1.3.5): one look, four palettes ===== */
 html[data-theme="collage"]{--zp:#efe4cc;--zc1:#fbf6ea;--zc2:#f3e2c3;--zc3:#f6dde0;--zsub:#fffdf6;--zi:#1a1714;--zbtn:#fffaf0;--zt1:rgba(255,231,150,.75);--zt2:rgba(180,220,255,.65);--zl1:#141414;--zl2:#7a1010;--zl3:#123d7a;--zlt:#f5f5f5;--znoise:.16;
   --bg:#efe4cc;--fg:#1a1714;--mut:#5d5346;--card:#fbf6ea;--line:#1a1714;--accent:#e23d28;--accent2:#1f5fbf;color-scheme:light}
@@ -674,6 +733,8 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     </select>
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
+    <button id="btnCommunity" type="button" class="micro" title="Community" aria-label="Community">👥</button>
+    <button id="btnHelpToggle" type="button" class="micro help-tog on" title="Help on/off" aria-label="Help">?</button>
   </div>
 
   <div class="telem-group">
@@ -690,7 +751,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 <!-- Profile sign-in (V1.3.7): accounts live on THIS device only -->
 <div id="acctOverlay" class="acct-overlay" hidden>
   <div class="acct-box card">
-    <h2 class="acct-title">FOTITA</h2>
+    <h2 class="acct-title">FOTITAS</h2>
     <p class="bhint" id="acctLead">Sign in to keep your settings and your Roll on this phone.</p>
     <div id="acctForm">
       <input id="acctName" type="text" placeholder="Name" autocomplete="username" maxlength="32" autocapitalize="off">
@@ -707,6 +768,72 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     </div>
     <p class="bhint" style="margin-top:10px">Stored only in this browser on this device (nothing is uploaded). The password keeps others out of the app here; it is not encryption. Use Roll → Export as a backup.</p>
     <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
+  </div>
+</div>
+
+
+<!-- V1.4.0 overlays: help card, Community page, Selfomaton kiosk -->
+<div id="helpOverlay" class="acct-overlay" hidden>
+  <div class="acct-box card help-box">
+    <button type="button" class="help-x" id="btnHelpClose" aria-label="Close">✕</button>
+    <h2 id="helpTitle" class="help-title"></h2>
+    <div id="helpPic" class="help-pic"></div>
+    <p id="helpWhat"></p>
+    <p class="label" style="margin:8px 0 2px">Ideas</p>
+    <ul id="helpIdeas" class="help-ideas"></ul>
+  </div>
+</div>
+
+<div id="commPage" class="comm-page" hidden>
+  <div class="comm-head">
+    <button type="button" id="btnCommBack" class="pill">← Back</button>
+    <h2 class="comm-title">👥 Community</h2>
+    <span id="commWho" class="comm-who"></span>
+  </div>
+  <div class="comm-tabs" id="commTabs">
+    <button type="button" data-g="art" class="active">🎨 Art</button>
+    <button type="button" data-g="gift">🎁 Gifts</button>
+    <button type="button" data-g="gathering">🎉 Gatherings</button>
+    <button type="button" data-g="ideas">💡 Ideas</button>
+  </div>
+  <p id="commNote" class="comm-note">Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).</p>
+  <div id="commTools" class="comm-tools">
+    <button type="button" id="btnCommShare" class="pill">＋ Share</button>
+    <select id="commSort"><option value="top">Most liked</option><option value="new">Newest</option></select>
+  </div>
+  <div id="commShareBox" class="card comm-share" hidden>
+    <p class="label" id="commShareTitle">Share to Art</p>
+    <div id="commSharePreview" class="comm-prev"></div>
+    <input id="commCaption" type="text" maxlength="120" placeholder="Say something about it (optional)">
+    <label class="chk" id="commGiftRow"><input type="checkbox" id="commAllowGift" checked> Let others import it to their Roll (settings included)</label>
+    <div id="commPhotoRow" hidden>
+      <button type="button" id="btnCommPickPhoto" class="pill">📷 Choose a photo of your gathering</button>
+      <input id="fCommPhoto" type="file" accept="image/*" hidden>
+    </div>
+    <label class="chk"><input type="checkbox" id="commRules"> It's mine to share, and everyone in it is OK with it</label>
+    <div class="row"><button type="button" id="btnCommPost" class="pill">Post</button><button type="button" id="btnCommCancel" class="pill">Cancel</button></div>
+    <p id="commMsg" class="bhint"></p>
+  </div>
+  <div id="commList" class="comm-list"></div>
+</div>
+
+<div id="kiosk" class="kiosk" hidden>
+  <video id="kVideo" playsinline muted autoplay></video>
+  <canvas id="kScan" hidden></canvas>
+  <img id="kResult" alt="" hidden>
+  <div id="kCount" class="k-count" hidden></div>
+  <div class="k-top"><button type="button" id="btnKExit" class="k-exit" aria-label="Exit">🔒</button><span id="kTitle" class="k-title"></span></div>
+  <div class="k-bottom">
+    <p id="kStatus" class="k-status">Tap the button to take your photo</p>
+    <button type="button" id="btnKGo" class="k-go">PRINT ME</button>
+  </div>
+  <div id="kLock" class="k-lock" hidden>
+    <div class="card acct-box">
+      <p><b>Host only</b>: enter the password of <span id="kLockWho"></span> to leave the Selfomaton.</p>
+      <input id="kLockPass" type="password" placeholder="Password" autocomplete="current-password">
+      <div class="row" style="margin-top:8px"><button type="button" id="btnKUnlock" class="pill">Unlock</button><button type="button" id="btnKStay" class="pill">Stay</button></div>
+      <p id="kLockMsg" class="bhint"></p>
+    </div>
   </div>
 </div>
 
@@ -749,7 +876,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
         <div class="paper-sheet" id="paperSheet">
           <canvas id="view" width="384" height="240"></canvas>
         </div>
-        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITA"><style>.zl{font:700 50px/1 "American Typewriter","Courier Prime","Courier New",Courier,monospace;fill:#111}.zl.w{fill:#fffdf6}.zp{fill:none;stroke:#111;stroke-width:4.2;stroke-linecap:round}.zt{font:400 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3.6px;fill:#555}.zg>*{opacity:0;animation:zin .45s ease-out forwards}.zg>*:nth-child(2){animation-delay:.08s}.zg>*:nth-child(3){animation-delay:.16s}.zg>*:nth-child(4){animation-delay:.24s}.zg>*:nth-child(5){animation-delay:.32s}.zg>*:nth-child(6){animation-delay:.4s}.zg>*:nth-child(7){animation-delay:.55s}@keyframes zin{to{opacity:1}}@media (prefers-reduced-motion:reduce){.zg>*{animation:none;opacity:1}}</style><g class="zg"><g transform="rotate(-4 75 92)"><rect x="54" y="62" width="42" height="56" fill="#111"/><text class="zl w" x="75" y="108" text-anchor="middle">F</text></g><g transform="rotate(3 123 90)"><circle cx="123" cy="90" r="21" fill="#fffdf6" class="zp"/><path class="zp" d="M123 69V111M123 90L108.2 104.8M123 90L137.8 104.8"/></g><g transform="rotate(-2 169 92)"><text class="zl" x="169" y="110" text-anchor="middle">T</text></g><g transform="rotate(5 215 90)"><rect x="196" y="63" width="38" height="54" fill="#fffdf6" stroke="#111" stroke-width="2.2"/><text class="zl" x="215" y="106" text-anchor="middle">I</text></g><g transform="rotate(-3 261 92)"><text class="zl" x="261" y="111" text-anchor="middle">T</text></g><g transform="rotate(4 307 91)"><rect x="286" y="62" width="42" height="56" fill="#111"/><text class="zl w" x="307" y="107" text-anchor="middle">A</text></g><g><path d="M150 140H234" stroke="#111" stroke-width="1.4" stroke-dasharray="5 4"/><text class="zt" x="192" y="162" text-anchor="middle">PRINT · SHARE · TOGETHER</text></g></g></svg></div></div>
+        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>.zl{font:700 46px/1 "American Typewriter","Courier Prime","Courier New",Courier,monospace;fill:#111}.zl.w{fill:#fffdf6}.zp{fill:none;stroke:#111;stroke-width:4.2;stroke-linecap:round}.zt{font:400 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3.6px;fill:#555}.zg>*{opacity:0;animation:zin .45s ease-out forwards}.zg>*:nth-child(2){animation-delay:.08s}.zg>*:nth-child(3){animation-delay:.16s}.zg>*:nth-child(4){animation-delay:.24s}.zg>*:nth-child(5){animation-delay:.32s}.zg>*:nth-child(6){animation-delay:.4s}.zg>*:nth-child(7){animation-delay:.48s}.zg>*:nth-child(8){animation-delay:.6s}@keyframes zin{to{opacity:1}}@media (prefers-reduced-motion:reduce){.zg>*{animation:none;opacity:1}}</style><g class="zg"><g transform="rotate(-4 66 91)"><rect x="47" y="64" width="38" height="52" fill="#111"/><text class="zl w" x="66" y="106" text-anchor="middle">F</text></g><g transform="rotate(3 108 90)"><circle cx="108" cy="90" r="19" fill="#fffdf6" class="zp"/><path class="zp" d="M108 71V109M108 90L94.6 103.4M108 90L121.4 103.4"/></g><g transform="rotate(-2 150 92)"><text class="zl" x="150" y="109" text-anchor="middle">T</text></g><g transform="rotate(5 192 90)"><rect x="175" y="65" width="34" height="50" fill="#fffdf6" stroke="#111" stroke-width="2.2"/><text class="zl" x="192" y="105" text-anchor="middle">I</text></g><g transform="rotate(-3 234 92)"><text class="zl" x="234" y="109" text-anchor="middle">T</text></g><g transform="rotate(4 276 91)"><rect x="257" y="64" width="38" height="52" fill="#111"/><text class="zl w" x="276" y="106" text-anchor="middle">A</text></g><g transform="rotate(-5 318 90)"><rect x="301" y="65" width="34" height="50" fill="#fffdf6" stroke="#111" stroke-width="2.2"/><text class="zl" x="318" y="105" text-anchor="middle">S</text></g><g><path d="M150 140H234" stroke="#111" stroke-width="1.4" stroke-dasharray="5 4"/><text class="zt" x="192" y="162" text-anchor="middle">PRINT · SHARE · TOGETHER</text></g></g></svg></div></div>
         <div id="flashOverlay"></div>
       </div>
       <div id="burnBox" class="burn-box" hidden></div>
@@ -1261,6 +1388,35 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   </div>
 </div>
 
+<!-- Collage mod (V1.4.0): cut the subject out with a thick outline -->
+<div class="card tab-card" id="tabCollageCard">
+  <button type="button" class="tab-toggle" data-target="tabCollageBody">
+    <span class="chev">✂️ Collage</span>
+    <span class="tab-dot" id="dotCollage"></span>
+  </button>
+  <div class="tab-body" id="tabCollageBody" hidden>
+    <p class="bhint">Finds the person, animal or object and draws a thick outline around it, ready to cut out. Works best on a plain background (wall, sky, table).</p>
+    <div class="row"><button type="button" id="btnCutout" class="pill">✂️ Cut out my photo</button><button type="button" id="btnCutUndo" class="pill">↺ Original</button></div>
+    <div class="grid2">
+      <label class="sl">Outline <b id="cutThickV">14 px</b><input id="cutThick" type="range" min="4" max="40" value="14"></label>
+      <label class="sl">Find edges <b id="cutTolV">38</b><input id="cutTol" type="range" min="10" max="90" value="38"></label>
+      <label class="sl">Outline colour<select id="cutColor"><option value="black" selected>Black</option><option value="white">White</option></select></label>
+      <label class="sl">Around it<select id="cutBg"><option value="white" selected>White paper</option><option value="keep">Keep the photo</option></select></label>
+    </div>
+    <p class="label" style="margin-top:8px">Expressions around it</p>
+    <div id="cutExpr" class="cut-expr">
+      <button type="button" data-e="heart" class="active">♥ Hearts</button>
+      <button type="button" data-e="peace">☮ Peace</button>
+      <button type="button" data-e="star">★ Stars</button>
+      <button type="button" data-e="sparkle">✦ Sparkles</button>
+      <button type="button" data-e="note">♪ Music</button>
+      <button type="button" data-e="bolt">⚡ Bolts</button>
+    </div>
+    <label class="sl">How many <b id="cutNV">6</b><input id="cutN" type="range" min="0" max="14" value="6"></label>
+    <p id="cutInfo" class="bhint"></p>
+  </div>
+</div>
+
 <!-- Tab 6: Endless Weird (endless image built line by line, optional live print) -->
 <div class="card tab-card weird-card" id="tabWeirdCard">
   <button type="button" class="tab-toggle" data-target="tabWeirdBody">
@@ -1563,6 +1719,40 @@ MY NAME IS</textarea>
   </div>
 </div>
 
+<!-- Selfomaton (V1.4.0): the whole app becomes a self-service photo booth -->
+<div class="card tab-card" id="tabSelfoCard">
+  <button type="button" class="tab-toggle" data-target="tabSelfoBody">
+    <span class="chev">🤳 Selfomaton</span>
+    <span class="tab-dot" id="dotSelfo"></span>
+  </button>
+  <div class="tab-body" id="tabSelfoBody" hidden>
+    <p class="bhint">Turns this phone into a photo booth guests use by themselves. Set it up, tap Ready: guests only see the camera and one big button. Leaving needs your profile password. The look, frame and caption from Look &amp; Frame are applied to every print.</p>
+    <div class="grid2">
+      <label class="sl">What it makes
+        <select id="soMode">
+          <option value="selfie" selected>Selfie (1 photo)</option>
+          <option value="booth3">Booth strip ×3</option>
+          <option value="booth4">Booth strip ×4</option>
+          <option value="scan">Scanline (slow scan)</option>
+          <option value="cutout">Cut-out sticker</option>
+        </select>
+      </label>
+      <label class="sl">Camera
+        <select id="soCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select>
+      </label>
+      <label class="sl">Countdown <b id="soCountV">3 s</b><input id="soCount" type="range" min="0" max="10" value="3"></label>
+      <label class="sl">Between strip photos <b id="soGapV">2 s</b><input id="soGap" type="range" min="1" max="6" value="2"></label>
+      <label class="sl">Wait between prints <b id="soCoolV">20 s</b><input id="soCool" type="range" min="0" max="120" step="5" value="20"></label>
+      <label class="sl">Scan time <b id="soScanV">4 s</b><input id="soScan" type="range" min="2" max="12" value="4"></label>
+    </div>
+    <input id="soTitle" type="text" maxlength="40" placeholder="Event name shown on screen + printed (optional)" style="margin-top:6px">
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="soShowResult" checked> Show the result for 4 s after each photo</label>
+    <label class="chk"><input type="checkbox" id="soNoPrinterOk"> Allow photos with no printer connected (preview only)</label>
+    <button type="button" id="btnSoReady" class="pill so-ready">✅ Ready: start the Selfomaton</button>
+    <p id="soMsg" class="bhint"></p>
+  </div>
+</div>
+
 <!-- Mod Store (BETA): choose which modules show in the app -->
 <div class="card tab-card mod-card" id="tabModCard">
   <button type="button" class="tab-toggle" data-target="tabModBody">
@@ -1598,7 +1788,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.3.7 BETA</p>
+      <p class="label">FOTITAS V1.4.0 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -5216,7 +5406,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.7 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.4.0 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -5935,10 +6125,12 @@ const MODS = [
   {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print'},
   {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos'},
   {id: 'tabZineCard',     icon: '✦',  name: 'Zine Maker',       desc: 'Optical, stickers, notes, QR'},
+  {id: 'tabCollageCard',  icon: '✂️', name: 'Collage',          desc: 'Cut out a subject with a thick outline'},
   {id: 'tabWeirdCard',    icon: '〰', name: 'Endless',          desc: 'Endless live scanner'},
   {id: 'tabStereoCard',   icon: '👓', name: 'Stereoscopic 3D',  desc: '3D card from two shots'},
   {id: 'tabParallaxCard', icon: '📸', name: 'Parallax',         desc: 'Wiggle / parallax camera'},
-  {id: 'tabBetaCard',     icon: '🧪', name: 'Beta Lab',         desc: 'Experiments in progress'}
+  {id: 'tabBetaCard',     icon: '🧪', name: 'Beta Lab',         desc: 'Experiments in progress'},
+  {id: 'tabSelfoCard',    icon: '🤳', name: 'Selfomaton',       desc: 'Self-service photo booth for parties'}
 ];
 const MOD_MIN = ['tabZineCard', 'tabBoothCard'];
 let modsOff = [];
@@ -6119,6 +6311,446 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
   if(u){ try{ const rec = await acctGet(u); if(rec){ await acctLoad(rec); return; } }catch(e){ log('Profile: could not open saved profile: '+errStr(e), 'err'); } }
   if(!guest) acctShow();
 })();
+
+/* ====================== V1.4.0: help, Community, Collage, Selfomaton ====================== */
+
+/* ---------- Help: a faded "?" beside each module name; the top-bar ? turns them on / off ---------- */
+const HSVG = inner => '<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="197" height="107" rx="6" fill="#fffdf6" stroke-width="1.5"/>' + inner + '</svg>';
+const HELP = {
+  tabLookCard: {t: 'Look & Frame', what: 'Turns your photo into a black-and-white print: choose a look (dither style), tune brightness and contrast, add a frame and a caption.',
+    pic: HSVG('<rect x="20" y="18" width="70" height="74"/><circle cx="55" cy="48" r="14"/><path d="M28 86l20-20 14 12 10-8 14 16"/><path d="M110 55h20"/><path d="M124 48l8 7-8 7"/><rect x="142" y="18" width="40" height="74" fill="#111"/><rect x="148" y="24" width="28" height="50" fill="#fff" stroke="none"/><path d="M150 82h24" stroke="#fff"/>'),
+    ideas: ['Try 3 looks on the same photo and print them side by side.', 'Add the date as a caption for a diary page.', 'Polaroid frame + name = instant name tag.']},
+  tabBoothCard: {t: 'Photomaton', what: 'A photo booth: timed shots, booth strips of 3 or 4, and a slow "scan" photo where moving people stretch and bend.',
+    pic: HSVG('<rect x="80" y="8" width="40" height="94"/><rect x="86" y="14" width="28" height="22"/><rect x="86" y="42" width="28" height="22"/><rect x="86" y="70" width="28" height="22"/><circle cx="100" cy="23" r="5"/><circle cx="100" cy="51" r="5"/><circle cx="100" cy="79" r="5"/>'),
+    ideas: ['Strip ×4 with friends: same pose, four moods.', 'Scan mode: move your head during the scan for a melting face.', 'Glue strips in a zine as a party diary.']},
+  tabPosterCard: {t: 'Poster Strip', what: 'Splits one image into 2 to 10 strips so you can print a poster wider than the paper and tape the strips side by side.',
+    pic: HSVG('<rect x="30" y="14" width="34" height="82"/><rect x="70" y="14" width="34" height="82"/><rect x="110" y="14" width="34" height="82"/><path d="M40 70c20-40 60-40 90 0" /><circle cx="87" cy="40" r="10"/><path d="M158 30l12-8M158 80l12 8" />'),
+    ideas: ['Print a 5-strip portrait and hang it on a door.', 'SD mode gives big chunky pixels: great for posters.', 'Each guest prints one strip of a giant group photo.']},
+  tabPanoCard: {t: 'Mural', what: 'Stitches several photos into one very long print (up to metres). Add frames from the camera or the library, reorder them, print.',
+    pic: HSVG('<rect x="10" y="30" width="180" height="50"/><path d="M10 70l30-25 25 20 30-30 35 30 25-15 35 25"/><path d="M55 30v50M100 30v50M145 30v50" stroke-dasharray="4 4"/>'),
+    ideas: ['Walk down a street and shoot every 5 steps.', 'Make a timeline of a day: one photo per hour.', 'SD mode if you add many photos on a phone.']},
+  tabDexpCard: {t: 'Double Exposure', what: 'Blends two photos into one, like old film shot twice: a face filled with trees, a city inside a silhouette.',
+    pic: HSVG('<circle cx="80" cy="55" r="34"/><circle cx="120" cy="55" r="34"/><path d="M100 30v50"/>'),
+    ideas: ['Profile portrait + a forest.', 'Two friends blended into one face.', 'Your hand + the sky.']},
+  tabZineCard: {t: 'Zine Maker', what: 'Paper goodies: optical art, stickers with frames, notes, to-do lists, calendars, tickets, name tags and QR codes.',
+    pic: HSVG('<path d="M30 20h60v70H30z"/><path d="M40 35h40M40 47h40M40 59h28"/><path d="M130 30c8-14 30-4 22 10l-11 14-11-14c-8-14 14-24 22-10" fill="#111"/><rect x="118" y="66" width="56" height="26" stroke-dasharray="5 4"/>'),
+    ideas: ['Cat-eye stickers for everyone at a party.', 'Print a to-do list each morning.', 'Tickets for a pretend show with kids.']},
+  tabCollageCard: {t: 'Collage', what: 'Finds the person, animal or object in your photo and gives it a thick outline, so it is easy to cut out with scissors. Add hearts, peace signs or stars around it.',
+    pic: HSVG('<path d="M100 18c18 0 26 14 24 28 14 6 18 26 14 50H62c-4-24 0-44 14-50-2-14 6-28 24-28z" stroke-width="7"/><path d="M40 30c4-7 15-2 11 5l-5 7-6-7c-4-7 6-12 10-5" fill="#111" stroke="none"/><circle cx="160" cy="32" r="10"/><path d="M160 22v20M160 32l-7 7M160 32l7 7"/>'),
+    ideas: ['Collage day: everyone brings images, cut them out, glue together.', 'White outline + keep the photo = sticker look.', 'Cut out your pet and make a sticker sheet.']},
+  tabWeirdCard: {t: 'Endless', what: 'A live scanner that keeps going: the camera image is printed line by line, forever, while you move things in front of it.',
+    pic: HSVG('<path d="M20 30h160M20 45h160M20 60h160M20 75h160" /><path d="M20 30c30 10 60-10 90 10s60 0 70 20" stroke-width="5"/>'),
+    ideas: ['Slowly turn a flower in front of the camera.', 'Dance in front of it for a long weird ribbon.', 'Leave it running at a party as live decor.']},
+  tabStereoCard: {t: 'Stereoscopic 3D', what: 'Two photos taken a few cm apart become a 3D card you can see with crossed eyes or a cheap viewer.',
+    pic: HSVG('<rect x="20" y="25" width="75" height="60"/><rect x="105" y="25" width="75" height="60"/><circle cx="55" cy="55" r="12"/><circle cx="142" cy="55" r="12"/>'),
+    ideas: ['Step 6 cm sideways between the two shots.', 'Close objects (a hand, a cup) look the most 3D.', 'Make a set of 3D postcards.']},
+  tabParallaxCard: {t: 'Parallax', what: 'Wiggle pictures: a few photos from slightly different spots play back and forth for a 3D wobble, then print as a sequence.',
+    pic: HSVG('<rect x="40" y="25" width="50" height="60"/><rect x="110" y="25" width="50" height="60"/><path d="M95 55h10M100 48l7 7-7 7"/>'),
+    ideas: ['Shoot a friend while sliding the phone.', 'Use it on a tidy table with a few objects.', 'Print the frames as a flip book.']},
+  tabBetaCard: {t: 'Beta Lab', what: 'Experiments still in progress: receipts, QR tags, ASCII art, time smear, haiku and more. Things may change or break.',
+    pic: HSVG('<path d="M80 15h40M90 15v30l-28 48h76l-28-48V15"/><circle cx="92" cy="78" r="5"/><circle cx="110" cy="70" r="4"/>'),
+    ideas: ['Print a receipt of your day.', 'ASCII your face.', 'Tell me which experiment should graduate.']},
+  tabSelfoCard: {t: 'Selfomaton', what: 'Turns the whole app into a self-service photo booth for parties: guests see themselves full screen and press one big button. Only the host password gets you out.',
+    pic: HSVG('<rect x="70" y="8" width="60" height="94" rx="8"/><circle cx="100" cy="45" r="16"/><rect x="82" y="76" width="36" height="14" rx="7" fill="#111"/>'),
+    ideas: ['Party booth: Booth ×3 with the event name as caption.', 'Kids corner: cut-out sticker mode.', 'Set a 30 s wait between prints to save paper.']},
+  tabModCard: {t: 'Mod Store', what: 'Choose which modules show in your app. Removing one only hides it; add it back any time.',
+    pic: HSVG('<rect x="25" y="20" width="40" height="30"/><rect x="80" y="20" width="40" height="30"/><rect x="135" y="20" width="40" height="30" stroke-dasharray="5 4"/><rect x="25" y="62" width="40" height="30"/><rect x="80" y="62" width="40" height="30" stroke-dasharray="5 4"/>'),
+    ideas: ['Minimal kit for a workshop with beginners.', 'Hide what you never use to keep it calm.']}
+};
+let helpOn = true; try{ helpOn = localStorage.getItem('fotitaHelp') !== 'off'; }catch(_){}
+function helpApply(){
+  document.body.classList.toggle('help-off', !helpOn);
+  $('btnHelpToggle').classList.toggle('on', helpOn);
+  $('btnHelpToggle').title = helpOn ? 'Help is ON: tap ? next to a module' : 'Help is OFF';
+}
+function helpOpen(id){
+  const h = HELP[id]; if(!h) return;
+  $('helpTitle').textContent = h.t; $('helpPic').innerHTML = h.pic; $('helpWhat').textContent = h.what;
+  $('helpIdeas').innerHTML = ''; h.ideas.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('helpIdeas').appendChild(li); });
+  $('helpOverlay').hidden = false;
+}
+Object.keys(HELP).forEach(id => {
+  const card = $(id), tg = card && card.querySelector(':scope > .tab-toggle, :scope > .poster-head > .tab-toggle');
+  if(!tg) return;
+  const q = document.createElement('span'); q.className = 'qhelp'; q.textContent = '?'; q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'What is '+HELP[id].t+'?');
+  q.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); helpOpen(id); });
+  const chev = tg.querySelector('.chev'); chev.after(q);
+});
+$('btnHelpToggle').addEventListener('click', () => { helpOn = !helpOn; try{ localStorage.setItem('fotitaHelp', helpOn ? 'on' : 'off'); }catch(_){} helpApply(); log('Help '+(helpOn ? 'on' : 'off'), 'ok'); });
+$('btnHelpClose').addEventListener('click', () => { $('helpOverlay').hidden = true; });
+$('helpOverlay').addEventListener('click', e => { if(e.target === $('helpOverlay')) $('helpOverlay').hidden = true; });
+helpApply();
+
+/* ---------- small shared helpers ---------- */
+function monoToCanvas(m){
+  const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+  const x = c.getContext('2d'), id = x.createImageData(m.w, m.h);
+  for(let i = 0, j = 0; i < m.mono.length; i++, j += 4){ const v = m.mono[i] ? 17 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; }
+  x.putImageData(id, 0, 0); return c;
+}
+function fitCanvas(el, maxSide){
+  const w = el.videoWidth || el.naturalWidth || el.width, h = el.videoHeight || el.naturalHeight || el.height;
+  const k = Math.min(1, maxSide / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, 0, 0, c.width, c.height); return c;
+}
+STK_ICONS.peace = ['Peace', (x, s) => {
+  x.strokeStyle = '#000'; x.lineWidth = s * 0.07; x.lineCap = 'round';
+  x.beginPath(); x.arc(0, 0, s * 0.4, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.moveTo(0, -s * 0.4); x.lineTo(0, s * 0.4); x.moveTo(0, 0); x.lineTo(-s * 0.28, s * 0.28); x.moveTo(0, 0); x.lineTo(s * 0.28, s * 0.28); x.stroke();
+}];
+
+/* ---------- Collage: subject cut-out with a thick outline (no AI model: background = colours touching the border) ---------- */
+let cutOriginal = null, cutExprSel = ['heart'];
+function cutoutCanvas(el, opt){
+  opt = opt || {};
+  const tol = opt.tol || 38, thick = opt.thick || 14, outW = opt.outW || W;
+  /* 1. small working copy */
+  const sw = el.videoWidth || el.naturalWidth || el.width, sh = el.videoHeight || el.naturalHeight || el.height;
+  const ww = 240, wh = Math.max(16, Math.round(sh * ww / sw));
+  const wc = document.createElement('canvas'); wc.width = ww; wc.height = wh;
+  const wx = wc.getContext('2d', {willReadFrequently: true}); wx.drawImage(el, 0, 0, ww, wh);
+  const d = wx.getImageData(0, 0, ww, wh).data, N = ww * wh;
+  /* 2. background colours = clusters of the border pixels */
+  const bins = new Map(), border = [];
+  /* top, left and right edges only: people and objects are often cut off by the bottom edge */
+  for(let x = 0; x < ww; x++) border.push(x);
+  for(let y = 1; y < wh; y++){ border.push(y * ww, y * ww + ww - 1); }
+  for(const i of border){ const k = (d[i*4] >> 5) << 6 | (d[i*4+1] >> 5) << 3 | (d[i*4+2] >> 5); const b = bins.get(k) || [0, 0, 0, 0]; b[0] += d[i*4]; b[1] += d[i*4+1]; b[2] += d[i*4+2]; b[3]++; bins.set(k, b); }
+  const bg = [...bins.values()].filter(b => b[3] >= border.length * 0.03).map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]);
+  const t2 = tol * tol * 3;
+  const isBg = i => { const r = d[i*4], g = d[i*4+1], b = d[i*4+2]; for(const c of bg){ const dr = r - c[0], dg = g - c[1], db = b - c[2]; if(dr*dr + dg*dg + db*db < t2) return true; } return false; };
+  /* 3. flood from the border through background-like pixels (edges stop it) */
+  const back = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+  for(const i of border) if(!back[i] && isBg(i)){ back[i] = 1; q[qt++] = i; }
+  while(qh < qt){
+    const i = q[qh++], x = i % ww, y = (i / ww) | 0;
+    const nb = [x > 0 ? i - 1 : -1, x < ww - 1 ? i + 1 : -1, y > 0 ? i - ww : -1, y < wh - 1 ? i + ww : -1];
+    for(const n of nb) if(n >= 0 && !back[n]){
+      const dr = d[n*4] - d[i*4], dg = d[n*4+1] - d[i*4+1], db = d[n*4+2] - d[i*4+2];
+      if(dr*dr + dg*dg + db*db < t2 * 0.5 || isBg(n)){ back[n] = 1; q[qt++] = n; }
+    }
+  }
+  /* 4. keep the biggest piece of foreground (+ pieces at least 15% of it) */
+  const lab = new Int32Array(N).fill(-1), sizes = [];
+  for(let i = 0; i < N; i++) if(!back[i] && lab[i] < 0){
+    const L = sizes.length; let n = 0; qh = qt = 0; q[qt++] = i; lab[i] = L;
+    while(qh < qt){ const j = q[qh++], x = j % ww, y = (j / ww) | 0; n++;
+      for(const k of [x > 0 ? j - 1 : -1, x < ww - 1 ? j + 1 : -1, y > 0 ? j - ww : -1, y < wh - 1 ? j + ww : -1]) if(k >= 0 && !back[k] && lab[k] < 0){ lab[k] = L; q[qt++] = k; } }
+    sizes.push(n);
+  }
+  const big = Math.max(0, ...sizes), keep = sizes.map(n => n >= big * 0.15 && n > N * 0.002);
+  const mask = new Uint8Array(N); let fg = 0;
+  for(let i = 0; i < N; i++) if(lab[i] >= 0 && keep[lab[i]]){ mask[i] = 1; fg++; }
+  /* 5. output size + upscaled, smoothed mask */
+  const oh = Math.round(sh * outW / sw), mc = document.createElement('canvas'); mc.width = ww; mc.height = wh;
+  const mx = mc.getContext('2d'), mid = mx.createImageData(ww, wh);
+  for(let i = 0; i < N; i++){ mid.data[i*4+3] = mask[i] ? 255 : 0; }
+  mx.putImageData(mid, 0, 0);
+  const big2 = document.createElement('canvas'); big2.width = outW; big2.height = oh;
+  const bx = big2.getContext('2d', {willReadFrequently: true}); bx.imageSmoothingEnabled = true; bx.drawImage(mc, 0, 0, outW, oh);
+  const ma = bx.getImageData(0, 0, outW, oh).data, M = outW * oh, om = new Uint8Array(M);
+  for(let i = 0; i < M; i++) om[i] = ma[i*4+3] > 127 ? 1 : 0;
+  /* 6. distance from the subject (chamfer) → outline ring */
+  const INF = 1e9, dist = new Float32Array(M);
+  for(let i = 0; i < M; i++) dist[i] = om[i] ? 0 : INF;
+  const a = 1, b2 = 1.414;
+  for(let y = 0; y < oh; y++) for(let x = 0; x < outW; x++){ const i = y * outW + x; let v = dist[i];
+    if(x > 0) v = Math.min(v, dist[i-1] + a); if(y > 0){ v = Math.min(v, dist[i-outW] + a); if(x > 0) v = Math.min(v, dist[i-outW-1] + b2); if(x < outW - 1) v = Math.min(v, dist[i-outW+1] + b2); } dist[i] = v; }
+  for(let y = oh - 1; y >= 0; y--) for(let x = outW - 1; x >= 0; x--){ const i = y * outW + x; let v = dist[i];
+    if(x < outW - 1) v = Math.min(v, dist[i+1] + a); if(y < oh - 1){ v = Math.min(v, dist[i+outW] + a); if(x < outW - 1) v = Math.min(v, dist[i+outW+1] + b2); if(x > 0) v = Math.min(v, dist[i+outW-1] + b2); } dist[i] = v; }
+  /* 7. compose */
+  const out = document.createElement('canvas'); out.width = outW; out.height = oh;
+  const ox = out.getContext('2d', {willReadFrequently: true});
+  ox.fillStyle = '#fff'; ox.fillRect(0, 0, outW, oh); ox.drawImage(el, 0, 0, outW, oh);
+  const od = ox.getImageData(0, 0, outW, oh), p = od.data, ring = opt.color === 'white' ? 255 : 0, keepBg = opt.bg === 'keep';
+  let minX = outW, minY = oh, maxX = 0, maxY = 0;
+  for(let i = 0; i < M; i++){
+    if(om[i]){ const x = i % outW, y = (i / outW) | 0; if(x < minX) minX = x; if(x > maxX) maxX = x; if(y < minY) minY = y; if(y > maxY) maxY = y; continue; }
+    if(dist[i] <= thick){ p[i*4] = p[i*4+1] = p[i*4+2] = ring; }
+    else if(!keepBg){ p[i*4] = p[i*4+1] = p[i*4+2] = 255; }
+  }
+  ox.putImageData(od, 0, 0);
+  /* 8. expressions around the outline */
+  const ex = opt.expr || [], n = opt.n == null ? 6 : opt.n;
+  if(ex.length && n > 0 && fg){
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, rx = (maxX - minX) / 2 + thick + 26, ry = (maxY - minY) / 2 + thick + 26, sz = Math.round(Math.max(26, Math.min(64, outW * 0.12)));
+    let placed = 0;
+    for(let k = 0; k < n * 3 && placed < n; k++){
+      const ang = -Math.PI / 2 + (k * 2.399963) , px = cx + Math.cos(ang) * rx, py = cy + Math.sin(ang) * ry;
+      if(px < sz / 2 || px > outW - sz / 2 || py < sz / 2 || py > oh - sz / 2) continue;
+      const pi = Math.round(py) * outW + Math.round(px); if(dist[pi] <= thick + sz * 0.45) continue;
+      const key = ex[placed % ex.length], ic = stkHalo(stkIconCanvas(key, sz), 3);
+      ox.save(); ox.translate(px, py); ox.rotate((k % 2 ? 1 : -1) * 0.25); ox.drawImage(ic, -ic.width / 2, -ic.height / 2); ox.restore(); placed++;
+    }
+  }
+  return {canvas: out, found: fg / N, pieces: keep.filter(Boolean).length};
+}
+function cutOpts(){ return {tol: +$('cutTol').value, thick: +$('cutThick').value, color: $('cutColor').value, bg: $('cutBg').value, expr: cutExprSel.slice(), n: +$('cutN').value}; }
+function cutRun(){
+  const base = cutOriginal || (src && src.el ? src : null);
+  if(!base || !base.el){ $('cutInfo').textContent = 'Load a photo first (Camera or Library).'; return; }
+  if(!cutOriginal) cutOriginal = {el: fitCanvas(base.el, 1600)};
+  const r = cutoutCanvas(cutOriginal.el, cutOpts());
+  src = {el: r.canvas, w: r.canvas.width, h: r.canvas.height, mod: 'collage'};
+  $('cutInfo').textContent = r.found < 0.02 ? 'Nothing found: raise "Find edges" or use a plainer background.' : r.found > 0.92 ? 'Background not found: lower "Find edges" or use a plainer background.' : 'Cut-out ready: '+Math.round(r.found * 100)+'% of the photo kept. Adjust and it redraws.';
+  $('dotCollage').classList.add('on');
+  schedule();
+}
+$('btnCutout').addEventListener('click', () => { if(!src || src.mod !== 'collage') cutOriginal = null; cutRun(); });
+$('btnCutUndo').addEventListener('click', () => { if(cutOriginal){ src = {el: cutOriginal.el, w: cutOriginal.el.width, h: cutOriginal.el.height}; cutOriginal = null; $('dotCollage').classList.remove('on'); schedule(); } });
+['cutThick', 'cutTol', 'cutColor', 'cutBg', 'cutN'].forEach(id => $(id).addEventListener('input', () => {
+  $('cutThickV').textContent = $('cutThick').value + ' px'; $('cutTolV').textContent = $('cutTol').value; $('cutNV').textContent = $('cutN').value;
+  if(src && src.mod === 'collage' && cutOriginal){ clearTimeout(cutRun.t); cutRun.t = setTimeout(cutRun, 120); }
+}));
+$('cutExpr').addEventListener('click', e => {
+  const b = e.target.closest('[data-e]'); if(!b) return;
+  b.classList.toggle('active'); cutExprSel = [...$('cutExpr').querySelectorAll('.active')].map(x => x.dataset.e);
+  if(src && src.mod === 'collage' && cutOriginal) cutRun();
+});
+MOD_LABEL.collage = 'Collage'; MOD_LABEL.selfomaton = 'Selfomaton';
+
+/* ---------- Community: Art, Gifts, Gatherings, Ideas ----------
+   Backend is pluggable. Today: COMM_LOCAL (IndexedDB on this phone). A server backend (shared by everyone) needs the owner's go-ahead. */
+const COMM_LOCAL = {
+  name: 'local',
+  db(){ return new Promise((res, rej) => { const r = indexedDB.open('fotita-community', 1); r.onupgradeneeded = () => { r.result.createObjectStore('posts', {keyPath: 'id'}); r.result.createObjectStore('mine', {keyPath: 'id'}); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async tx(store, mode, fn){ const d = await this.db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && 'readyState' in q ? q.result : q); t.onerror = () => rej(t.error); }); },
+  async list(g){ const all = await this.tx('posts', 'readonly', s => s.getAll()); return (all || []).filter(p => p.gallery === g); },
+  post(p){ return this.tx('posts', 'readwrite', s => s.put(p)); },
+  async get(id){ return this.tx('posts', 'readonly', s => s.get(id)); },
+  async mine(id){ return this.tx('mine', 'readonly', s => s.get(id)); },
+  async setMine(id, v){ return this.tx('mine', 'readwrite', s => s.put(Object.assign({id}, v))); },
+  async like(id){ const m = await this.mine(id) || {}; const p = await this.get(id); if(!p) return; const on = !m.liked; p.likes = Math.max(0, (p.likes || 0) + (on ? 1 : -1)); await this.post(p); await this.setMine(id, Object.assign(m, {liked: on})); return p; },
+  async report(id, why){ const m = await this.mine(id) || {}; const p = await this.get(id); if(!p) return; if(!m.reported){ p.reports = (p.reports || 0) + 1; await this.post(p); } await this.setMine(id, Object.assign(m, {reported: true, why})); return p; },
+  async remove(id){ return this.tx('posts', 'readwrite', s => s.delete(id)); }
+};
+const COMM = {store: COMM_LOCAL, gallery: 'art', share: null, photo: null};
+const IDEAS = [
+  {t: 'Party photomaton', s: 'A booth guests run themselves.', steps: ['Open 🤳 Selfomaton, pick "Booth strip ×3".', 'Type the party name as caption.', 'Wait between prints: 20 s.', 'Tap Ready. Guests tap PRINT ME.', 'Stick the strips on a wall as a guest book.'], need: 'Phone on a stand, printer, 2 paper rolls'},
+  {t: 'Kids gathering', s: 'Stickers and cut-outs for small artists.', steps: ['Selfomaton in "Cut-out sticker" mode.', 'Each kid takes a photo.', 'Cut along the thick outline.', 'Glue on paper, draw a world around it.', 'Print cat-eye stickers from Zine Maker for everyone.'], need: 'Scissors, glue sticks, paper, crayons'},
+  {t: 'Portrait gifts', s: 'Photograph people, give them the print.', steps: ['Look: High-key portrait, Polaroid frame.', 'Ask before you shoot.', 'Write their name as the caption.', 'Print and hand it over.', 'Share to Gifts (if they agree).'], need: 'A bag for the printer, spare paper'},
+  {t: 'Mandala together', s: 'One round artwork made by everyone.', steps: ['Draw a big circle on a table sheet.', 'Everyone prints a small detail (a hand, an eye, a leaf).', 'Arrange the prints in rings from the centre.', 'Repeat the same image around each ring.', 'Photograph the result: share to Gatherings.'], need: 'Big paper, tape, a centre object'},
+  {t: 'Collage day', s: 'Bring images you love, print, cut, glue.', steps: ['Ask people to bring photos on their phones.', 'Library → Collage → Cut out.', 'Print with a thick outline.', 'Cut, mix, glue on one shared board.', 'Make a zine with the leftovers.'], need: 'Scissors, glue, a board or a notebook'}
+];
+function ideaOnePager(idea){
+  const c = document.createElement('canvas'); c.width = W; c.height = 760;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  const mono = (px, b) => (b ? 'bold ' : '') + px + 'px Courier New, monospace';
+  x.fillRect(0, 0, W, 58); x.fillStyle = '#fff'; x.font = mono(14, true); x.textAlign = 'center'; x.fillText('FOTITAS · HOW TO', W / 2, 22); x.font = mono(24, true); x.fillText(idea.t.toUpperCase(), W / 2, 48, W - 20);
+  x.fillStyle = '#000'; x.textAlign = 'left'; x.font = mono(15, false);
+  const wrap = (t, y, max, lh) => { const words = t.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, '').split(' '); let line = ''; for(const w of words){ const tt = line ? line + ' ' + w : w; if(x.measureText(tt).width > max){ x.fillText(line, 22, y); y += lh; line = w; } else line = tt; } if(line){ x.fillText(line, 22, y); y += lh; } return y; };
+  let y = wrap(idea.s, 88, W - 44, 20) + 8;
+  idea.steps.forEach((st, i) => {
+    x.beginPath(); x.arc(34, y + 4, 13, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.font = mono(16, true); x.textAlign = 'center'; x.fillText(String(i + 1), 34, y + 10);
+    x.fillStyle = '#000'; x.textAlign = 'left'; x.font = mono(15, false);
+    const save = 22; x.save(); x.translate(34, 0); y = wrap(st, y + 9, W - 80, 20) + 14; x.restore();
+  });
+  const top = y;
+  x.font = mono(13, true); x.fillText('YOU NEED', 26, y + 22); x.font = mono(14, false);
+  x.save(); x.translate(4, 0); y = wrap(idea.need, y + 44, W - 60, 18); x.restore();
+  x.setLineDash([6, 5]); x.lineWidth = 2; x.strokeRect(14, top, W - 28, y - top + 4); x.setLineDash([]);
+  y += 30; x.textAlign = 'center'; x.font = mono(13, false); x.fillText('Print · share · together', W / 2, y);
+  const out = document.createElement('canvas'); out.width = W; out.height = y + 20; out.getContext('2d').drawImage(c, 0, 0); return out;
+}
+async function commRender(){
+  const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
+  $('commTools').hidden = g === 'ideas'; $('commNote').hidden = g === 'ideas'; $('commShareBox').hidden = true;
+  $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
+  if(g === 'ideas'){
+    IDEAS.forEach((idea, i) => {
+      const card = document.createElement('div'); card.className = 'card comm-card idea-card';
+      card.innerHTML = '<p class="label">'+idea.t+'</p><p>'+idea.s+'</p><ol>'+idea.steps.map(s => '<li>'+s+'</li>').join('')+'</ol><p class="bhint">You need: '+idea.need+'</p>';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = '🖨 Print the 1-pager';
+      b.addEventListener('click', () => { const c = ideaOnePager(idea); src = {el: c, w: c.width, h: c.height, mod: 'zine'}; commClose(); schedule(); log('1-pager ready: '+idea.t+'. Tap Print.', 'ok'); });
+      card.appendChild(b); list.appendChild(card);
+    });
+    return;
+  }
+  let posts = [];
+  try{ posts = await COMM.store.list(g); }catch(e){ list.textContent = 'Community unavailable: '+errStr(e); return; }
+  const mine = {}; for(const p of posts){ try{ mine[p.id] = await COMM.store.mine(p.id) || {}; }catch(_){ mine[p.id] = {}; } }
+  posts = posts.filter(p => !mine[p.id].reported && (p.reports || 0) < 3);
+  posts.sort($('commSort').value === 'new' ? (a, b) => b.created - a.created : (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created);
+  if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = g === 'gift' ? 'No gifts yet. Share a print and allow importing.' : g === 'gathering' ? 'No gathering photos yet. Share a photo of a party where FOTITAS was there.' : 'No art yet. Make something and tap ＋ Share.'; list.appendChild(e); }
+  for(const p of posts){
+    const card = document.createElement('div'); card.className = 'card comm-card';
+    const img = document.createElement('img'); img.src = p.image; img.alt = p.caption || p.gallery; img.className = 'comm-img'; card.appendChild(img);
+    const meta = document.createElement('div'); meta.className = 'comm-meta';
+    meta.innerHTML = '<b></b><span class="comm-by"></span><span class="comm-settings"></span>';
+    meta.querySelector('b').textContent = p.caption || '';
+    meta.querySelector('.comm-by').textContent = 'by ' + (p.author || 'someone') + ' · ' + new Date(p.created).toLocaleDateString();
+    meta.querySelector('.comm-settings').textContent = p.settings || '';
+    card.appendChild(meta);
+    const row = document.createElement('div'); row.className = 'row comm-actions';
+    const like = document.createElement('button'); like.type = 'button'; like.className = 'pill' + (mine[p.id].liked ? ' active' : ''); like.textContent = '♥ ' + (p.likes || 0);
+    like.addEventListener('click', async () => { await COMM.store.like(p.id); commRender(); });
+    row.appendChild(like);
+    if(p.gift){
+      const imp = document.createElement('button'); imp.type = 'button'; imp.className = 'pill'; imp.textContent = '⤓ Add to my Roll';
+      imp.addEventListener('click', async () => { try{ const it = await deserializeItem(p.gift); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
+      row.appendChild(imp);
+    }
+    const rep = document.createElement('button'); rep.type = 'button'; rep.className = 'pill comm-report'; rep.textContent = '⚑ Report';
+    rep.addEventListener('click', async () => { if(rep.dataset.armed){ await COMM.store.report(p.id, 'inappropriate'); log('Reported. It is hidden for you and sent for review when the server exists.', 'ok'); commRender(); } else { rep.dataset.armed = '1'; rep.textContent = 'Tap again: not OK?'; } });
+    row.appendChild(rep);
+    if(ACCT.user && p.authorKey === ACCT.user.key){ const del = document.createElement('button'); del.type = 'button'; del.className = 'pill'; del.textContent = '🗑'; del.addEventListener('click', async () => { await COMM.store.remove(p.id); commRender(); }); row.appendChild(del); }
+    card.appendChild(row); list.appendChild(card);
+  }
+}
+function commSettingsText(){
+  const f = collectForm(), look = (typeof LOOK_NAMES !== 'undefined' && LOOK_NAMES[currentLookKey]) || currentLookKey || 'custom';
+  const bits = ['Mode: ' + ((src && MOD_LABEL[src.mod]) || 'Photo'), 'Look: ' + look];
+  if(f.br && +f.br) bits.push('Bright ' + f.br); if(f.ct && +f.ct) bits.push('Contrast ' + f.ct);
+  if(f.frame && f.frame !== 'none') bits.push('Frame ' + f.frame); if(selectedStrips > 1) bits.push('Poster ×' + selectedStrips);
+  return bits.join(' · ');
+}
+function commOpenShare(){
+  const g = COMM.gallery;
+  if(!ACCT.user){ log('Sign in (👤) to share with the community.', 'err'); acctShow(); return; }
+  $('commShareTitle').textContent = 'Share to ' + {art: 'Art', gift: 'Gifts', gathering: 'Gatherings'}[g];
+  $('commGiftRow').hidden = g !== 'gift' && g !== 'art'; $('commAllowGift').checked = g === 'gift';
+  $('commPhotoRow').hidden = g !== 'gathering'; $('commMsg').textContent = ''; $('commRules').checked = false; $('commCaption').value = '';
+  COMM.photo = null; $('commSharePreview').innerHTML = '';
+  if(g !== 'gathering'){
+    if(!last){ $('commMsg').textContent = 'Make something first, then come back to share it.'; }
+    else { const c = monoToCanvas(last); c.className = 'comm-img'; $('commSharePreview').appendChild(c); }
+  }
+  $('commShareBox').hidden = false;
+}
+async function commPost(){
+  const g = COMM.gallery;
+  if(!$('commRules').checked){ $('commMsg').textContent = 'Please confirm you may share it.'; return; }
+  let image, gift = null, settings = '';
+  if(g === 'gathering'){
+    if(!COMM.photo){ $('commMsg').textContent = 'Choose a photo first.'; return; }
+    image = fitCanvas(COMM.photo, 1024).toDataURL('image/jpeg', 0.82); settings = 'Gathering photo';
+  } else {
+    if(!last){ $('commMsg').textContent = 'Nothing to share yet.'; return; }
+    const c = monoToCanvas(last); image = (c.height > 2400 ? fitCanvas(c, 2400) : c).toDataURL('image/png'); settings = commSettingsText();
+    if($('commAllowGift').checked){ const it = snapshotState(); if(it){ try{ gift = await serializeItem(it); }catch(_){ gift = null; } } }
+  }
+  const p = {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gallery: g, author: ACCT.user.display, authorKey: ACCT.user.key,
+    caption: $('commCaption').value.trim(), settings, image, gift, likes: 0, reports: 0, created: Date.now()};
+  try{ await COMM.store.post(p); log('Shared to '+g+(gift ? ' (importable)' : ''), 'ok'); $('commShareBox').hidden = true; commRender(); }
+  catch(e){ $('commMsg').textContent = 'Could not share: ' + errStr(e); }
+}
+function commOpen(){ $('commPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); commRender(); }
+function commClose(){ $('commPage').hidden = true; document.body.classList.remove('comm-open'); }
+$('btnCommunity').addEventListener('click', commOpen);
+$('btnCommBack').addEventListener('click', commClose);
+$('commTabs').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; COMM.gallery = b.dataset.g; $('commTabs').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); commRender(); });
+$('commSort').addEventListener('change', commRender);
+$('btnCommShare').addEventListener('click', commOpenShare);
+$('btnCommCancel').addEventListener('click', () => { $('commShareBox').hidden = true; });
+$('btnCommPost').addEventListener('click', commPost);
+$('btnCommPickPhoto').addEventListener('click', () => $('fCommPhoto').click());
+$('fCommPhoto').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
+  try{ await im.decode(); COMM.photo = fitCanvas(im, 1600); const c = fitCanvas(COMM.photo, 600); c.className = 'comm-img'; $('commSharePreview').innerHTML = ''; $('commSharePreview').appendChild(c); }
+  catch(_){ $('commMsg').textContent = 'Could not open that photo.'; }
+  URL.revokeObjectURL(url); e.target.value = '';
+});
+
+/* ---------- Selfomaton: self-service photo booth (kiosk) ---------- */
+const SO = {on: false, stream: null, busy: false, coolUntil: 0, savedCaption: null, wake: null, timer: 0};
+function soSync(){ $('soCountV').textContent = $('soCount').value + ' s'; $('soGapV').textContent = $('soGap').value + ' s'; $('soCoolV').textContent = $('soCool').value + ' s'; $('soScanV').textContent = $('soScan').value + ' s'; }
+['soCount', 'soGap', 'soCool', 'soScan'].forEach(id => $(id).addEventListener('input', soSync)); soSync();
+async function soStart(){
+  if(!ACCT.user){ $('soMsg').textContent = 'Sign in first (👤): your password is what lets you leave the Selfomaton.'; acctShow(); return; }
+  if(!printerReady() && !$('soNoPrinterOk').checked){ $('soMsg').textContent = 'Connect the printer first (or tick "Allow photos with no printer").'; return; }
+  if(stream || slitActive) stopCam();
+  try{
+    SO.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: $('soCam').value}, width: {ideal: 1280}, height: {ideal: 960}}, audio: false});
+  }catch(e){ $('soMsg').textContent = 'Camera refused: ' + errStr(e); return; }
+  const v = $('kVideo'); v.srcObject = SO.stream; v.classList.toggle('mirror', $('soCam').value === 'user');
+  try{ await v.play(); }catch(_){}
+  SO.on = true; SO.busy = false; SO.coolUntil = 0;
+  SO.savedCaption = $('caption').value; if($('soTitle').value.trim()) $('caption').value = $('soTitle').value.trim();
+  $('kTitle').textContent = $('soTitle').value.trim();
+  $('kiosk').hidden = false; document.body.classList.add('kiosk-on'); $('kResult').hidden = true; $('kLock').hidden = true;
+  soStatus('Tap the button to take your photo', true);
+  try{ if(navigator.wakeLock) SO.wake = await navigator.wakeLock.request('screen'); }catch(_){}
+  SO.timer = setInterval(soTick, 500);
+  log('Selfomaton started ('+$('soMode').value+') by '+ACCT.user.display, 'ok');
+}
+function soStatus(t, ready){ $('kStatus').textContent = t; $('btnKGo').disabled = !ready; }
+function soTick(){
+  if(!SO.on || SO.busy) return;
+  const left = Math.ceil((SO.coolUntil - Date.now()) / 1000);
+  if(left > 0){ soStatus('Next photo in ' + left + ' s', false); $('btnKGo').textContent = left + ''; }
+  else if($('btnKGo').disabled){ $('btnKGo').textContent = 'PRINT ME'; soStatus('Tap the button to take your photo', true); }
+}
+async function soCountdown(n){ const c = $('kCount'); for(let i = n; i > 0; i--){ c.textContent = i; c.hidden = false; await sleep(1000); } c.textContent = '📸'; await sleep(250); c.hidden = true; }
+function soFrame(){
+  const v = $('kVideo'), w = v.videoWidth || 640, h = v.videoHeight || 480, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); if($('soCam').value === 'user'){ x.translate(w, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, w, h); return c;
+}
+function soFlash(){ const k = $('kiosk'); k.classList.add('flash'); setTimeout(() => k.classList.remove('flash'), 180); }
+async function soStrip(n){
+  const shots = [];
+  for(let i = 0; i < n; i++){ soStatus('Photo ' + (i + 1) + ' of ' + n, false); await soCountdown(i === 0 ? +$('soCount').value || 1 : +$('soGap').value); shots.push(soFrame()); soFlash(); }
+  const fw = 960, fh = 720, gap = 30, c = document.createElement('canvas'); c.width = fw + gap * 2; c.height = n * fh + (n + 1) * gap;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  shots.forEach((s, i) => { const k = Math.max(fw / s.width, fh / s.height), sw = fw / k, sh = fh / k; x.drawImage(s, (s.width - sw) / 2, (s.height - sh) / 2, sw, sh, gap, gap + i * (fh + gap), fw, fh); });
+  return c;
+}
+async function soScan(){
+  const v = $('kVideo'), w = v.videoWidth || 640, h = v.videoHeight || 480, sc = $('kScan'); sc.width = w; sc.height = h; sc.hidden = false;
+  const x = sc.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+  await soCountdown(+$('soCount').value || 1);
+  const dur = (+$('soScan').value || 4) * 1000, t0 = performance.now(); let y0 = 0;
+  soStatus('Scanning… keep moving!', false);
+  while(y0 < h){
+    const y1 = Math.min(h, Math.ceil((performance.now() - t0) / dur * h));
+    if(y1 > y0){ x.save(); if($('soCam').value === 'user'){ x.translate(w, 0); x.scale(-1, 1); } x.drawImage(v, 0, y0, w, y1 - y0, 0, y0, w, y1 - y0); x.restore(); y0 = y1; }
+    x.fillStyle = '#ff3b30'; x.fillRect(0, Math.min(h - 3, y0), w, 3);
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(sc, 0, 0);
+  sc.hidden = true; return out;
+}
+async function soGo(){
+  if(!SO.on || SO.busy || Date.now() < SO.coolUntil) return;
+  SO.busy = true; $('btnKGo').disabled = true;
+  try{
+    const mode = $('soMode').value; let c;
+    if(mode === 'booth3' || mode === 'booth4') c = await soStrip(mode === 'booth3' ? 3 : 4);
+    else if(mode === 'scan') c = await soScan();
+    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width)})).canvas; }
+    src = {el: c, w: c.width, h: c.height, mod: 'selfomaton'}; cancelAnimationFrame(raf); draw();
+    if($('soShowResult').checked && last){ $('kResult').src = monoToCanvas(last).toDataURL('image/png'); $('kResult').hidden = false; }
+    if(printerReady()){ soStatus('Printing…', false); await doPrint(last); }
+    else soStatus('Saved (no printer connected)', false);
+    if($('soShowResult').checked) await sleep(4000);
+    $('kResult').hidden = true;
+    SO.coolUntil = Date.now() + (+$('soCool').value) * 1000;
+  }catch(e){ log('Selfomaton: '+errStr(e), 'err'); soStatus('Oops, try again', true); }
+  SO.busy = false; soTick();
+}
+function soStop(){
+  SO.on = false; clearInterval(SO.timer);
+  if(SO.stream){ SO.stream.getTracks().forEach(t => t.stop()); SO.stream = null; }
+  try{ if(SO.wake) SO.wake.release(); }catch(_){} SO.wake = null;
+  if(SO.savedCaption != null){ $('caption').value = SO.savedCaption; SO.savedCaption = null; }
+  $('kiosk').hidden = true; document.body.classList.remove('kiosk-on'); schedule();
+  log('Selfomaton stopped', 'ok');
+}
+$('btnSoReady').addEventListener('click', soStart);
+$('btnKGo').addEventListener('click', soGo);
+$('btnKExit').addEventListener('click', () => { $('kLockWho').textContent = ACCT.user ? ACCT.user.display : 'the host'; $('kLockPass').value = ''; $('kLockMsg').textContent = ''; $('kLock').hidden = false; });
+$('btnKStay').addEventListener('click', () => { $('kLock').hidden = true; });
+async function soUnlock(){
+  try{
+    const rec = ACCT.user && await acctGet(ACCT.user.key);
+    if(rec && await acctHash($('kLockPass').value, rec.salt) === rec.hash){ $('kLock').hidden = true; soStop(); }
+    else $('kLockMsg').textContent = 'Wrong password.';
+  }catch(e){ $('kLockMsg').textContent = errStr(e); }
+}
+$('btnKUnlock').addEventListener('click', soUnlock);
+$('kLockPass').addEventListener('keydown', e => { if(e.key === 'Enter') soUnlock(); });
+
 updTabDots();
 /* ---------- Empty-stage art: shown when nothing is loaded, live or scanning ---------- */
 function updEmptyArt(){

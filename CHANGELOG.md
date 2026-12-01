@@ -1,5 +1,14 @@
 # Changelog
 
+## V1.4.0 BETA (main app) 2026-12-01
+- **Name stays FOTITAS:** logo back to 7 cut-out letters (F ☮ T I T A S).
+- **Help:** a faded `?` beside every module name opens a card (what it does, a small example drawing, ideas). The `?` in the top bar turns help on / off (saved).
+- **Community (👥, new full page):** Art, Gifts, Gatherings, Ideas. Share the current print with its mode + settings; Gifts can be imported into your Roll (only if the poster allowed it); Gatherings take any photo. Like (sorts "Most liked") and Report (hidden for you; 3 reports hide it). **Preview only: posts stay on this phone** until a community server is chosen. Ideas: 5 event ideas (party photomaton, kids gathering, portrait gifts, mandala together, collage day), each with a printable 1-pager.
+- **New mod: ✂️ Collage:** finds the subject (background = colours touching the top/left/right edges; no AI model), thick black or white outline, white paper or keep the photo around it, and expressions (hearts, peace, stars, sparkles, music, bolts). Best on plain backgrounds.
+- **New feature: 🤳 Selfomaton:** self-service booth. Needs a signed-in profile; tap Ready → full-screen camera + one big PRINT ME button. Modes: selfie, booth ×3 / ×4, scanline, cut-out sticker. Countdown, gap between strip photos, wait between prints, scan time, event name (shown + printed as caption), show result 4 s, keeps the screen awake where supported. Exit = 🔒 + host password.
+- Mod Store lists Collage and Selfomaton.
+- Tests: `t14` tab order updated; new `tests/e2e_v140.py` (real Chrome + fake camera: help, collage, community share/like/gift import/report/1-pager, Selfomaton selfie + booth ×3, wrong / right exit password). Not tried in Bluefy or on a printer.
+
 ## V1.3.7 BETA (main app) 2026-12-01
 - **Profiles:** sign in with a name + password (👤 in the top bar; card shown on first visit, "Continue without signing in" always available). Settings (sliders, look, theme, Mod Store, printer model) and the whole Roll save automatically to **this device** (IndexedDB) and come back after reload; "Keep me signed in" skips the password next time. Password checked with salted PBKDF2-SHA-256; data is not encrypted and nothing is uploaded. Sign out, save now, delete profile (tap twice).
 - **Logo:** now **FOTITA**, zine cut-out letters (typewriter type, black/white paper blocks, slight tilts) with the peace-sign O. Page title starts with FOTITA.

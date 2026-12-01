@@ -49,6 +49,8 @@ Key globals and functions:
 3. Camera | Library
 4. Rotate | Flip
 
+**V1.4.0:** Help: `HELP` map (card id → title, text, SVG, ideas), `.qhelp`, `helpOn` (localStorage `fotitaHelp`), `#btnHelpToggle`, `#helpOverlay`. Community: `#commPage`, `COMM` (`store` = `COMM_LOCAL`, IndexedDB `fotita-community` stores `posts`/`mine`), `IDEAS`, `ideaOnePager()`, `commRender()`, `commPost()` (gift = `serializeItem(snapshotState())`). Collage: `cutoutCanvas(el, {tol, thick, color, bg, expr, n, outW})`, `#tabCollageCard`, `src.mod = 'collage'`. Selfomaton: `#tabSelfoCard` (`soMode soCam soCount soGap soCool soScan soTitle`), kiosk `#kiosk`, `SO`, `soStart/soGo/soStop/soUnlock`, `src.mod = 'selfomaton'`. Icon `STK_ICONS.peace`.
+
 **V1.3.7:** Profiles: `ACCT`, IndexedDB `fotita` (stores `profiles` key `name`, `roll` key `[name,t]` index `byName`), `acctHash()` PBKDF2, `acctSettings()`/`acctSaveSettings()`, `acctSyncRoll()` (diff of `historyQueue` vs saved), `renderHistory` wrapped to trigger sync, localStorage `fotitaUser` (stay signed in) / `fotitaGuest`. UI: `#btnAccount`, `#acctOverlay`.
 
 **V1.3.6:** themes `gameboy` (DMG rework), `papyrus`, `kawaii`, `fiesta`, `pinkparadise`, `techbro`, `retro80` (+ the 4 `collage*`, `zine`, `terminal`, `vapor`, `blueprint`). Each is a block of CSS vars + a few `html[data-theme="…"]` rules.
