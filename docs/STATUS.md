@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-11-30. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-01. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
