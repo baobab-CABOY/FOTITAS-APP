@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS V1.3.4 BETA</title>
+<title>Zinester Print Lab — FOTITAS V1.3.5 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -123,7 +123,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* Primary CTA Action Row: Sparkly Star-Edged Purple Print + Roll + Export + Square Master STOP */
 .cta-row{display:flex;gap:6px;margin-bottom:8px;align-items:stretch;width:100%}
-.cta-row button.conn-fuse{flex:0 0 46px;min-height:48px;padding:0;border-radius:10px}
+.cta-row button.conn-fuse{flex:0 0 44px;min-height:48px;padding:0;border-radius:10px}
+.cta-row{gap:6px;padding:4px 2px 6px}
+.cta-row button.zinester-print{margin:0 9px 0 7px}
 
 /* Print (V1.3.4): a tomato-red paper cut-out, taped on top of the page */
 button.zinester-print{
@@ -146,6 +148,10 @@ button.zinester-print::before{
 }
 button.zinester-print .star-edge{display:inline-block;color:#ffe066;font-size:13px;text-shadow:1px 1px 0 #111}
 button.zinester-print .star-edge:last-of-type{transform:rotate(14deg)}
+button.zinester-print .star-edge:first-of-type{display:none}
+.cta-row button.zinester-print{letter-spacing:.07em;padding:8px 4px;gap:4px;font-size:14px;flex:2.6 1 0}
+.cta-row button.zinester-print::after{font-size:7.5px;padding:2px 3px}
+.cta-row .roll-cta,.cta-row .save-cta{font-size:11px;padding:4px 2px;letter-spacing:0;min-width:0;white-space:nowrap;overflow:hidden}
 button.zinester-print::after{
   content:"58MM";font:700 8.5px/1 monospace;padding:2px 4px;border:1.5px solid #111;
   background:#fffaf0;color:#111;border-radius:2px;letter-spacing:.05em;text-shadow:none;transform:rotate(4deg);
@@ -427,56 +433,65 @@ button.slot-x{
 .optic-len{margin-top:8px;padding:8px;border:2px dashed var(--line);border-radius:8px}
 
 
-/* ===== Zine Collage theme (V1.3.4) ===== */
-html[data-theme="collage"]{--bg:#efe4cc;--fg:#1a1714;--mut:#5d5346;--card:#fbf6ea;--line:#1a1714;--accent:#e23d28;--accent2:#1f5fbf;--ok:#2f7d32;--warn:#d98a00;--danger:#c81e1e;--logbg:#1a1714;--logfg:#f3ead6;--err:#ff8a7a;--rx:#9fd0ff;--tx:#ffe08a;color-scheme:light}
-html[data-theme="collage"] body{
-  font-family:"American Typewriter","Courier Prime","Courier New",Courier,monospace;
-  background-color:#efe4cc;
+/* ===== Zine Collage themes (V1.3.4 → V1.3.5): one look, four palettes ===== */
+html[data-theme="collage"]{--zp:#efe4cc;--zc1:#fbf6ea;--zc2:#f3e2c3;--zc3:#f6dde0;--zsub:#fffdf6;--zi:#1a1714;--zbtn:#fffaf0;--zt1:rgba(255,231,150,.75);--zt2:rgba(180,220,255,.65);--zl1:#141414;--zl2:#7a1010;--zl3:#123d7a;--zlt:#f5f5f5;--znoise:.16;
+  --bg:#efe4cc;--fg:#1a1714;--mut:#5d5346;--card:#fbf6ea;--line:#1a1714;--accent:#e23d28;--accent2:#1f5fbf;color-scheme:light}
+html[data-theme="collage-yellow"]{--zp:#f2cf3a;--zc1:#fbe48a;--zc2:#f7d95c;--zc3:#fff1b0;--zsub:#fff8d6;--zi:#14120c;--zbtn:#fff6c8;--zt1:rgba(255,255,255,.6);--zt2:rgba(255,120,80,.45);--zl1:#14120c;--zl2:#14120c;--zl3:#14120c;--zlt:#f7d95c;--znoise:.2;
+  --bg:#f2cf3a;--fg:#14120c;--mut:#4d4320;--card:#fbe48a;--line:#14120c;--accent:#14120c;--accent2:#c2410c;color-scheme:light}
+html[data-theme="collage-duo"]{--zp:#fdf0f4;--zc1:#ffffff;--zc2:#ffd6e8;--zc3:#d3e8ff;--zsub:#fff7fb;--zi:#0b3a8f;--zbtn:#ffffff;--zt1:rgba(255,72,176,.45);--zt2:rgba(0,120,191,.4);--zl1:#ff48b0;--zl2:#0078bf;--zl3:#ff48b0;--zlt:#ffffff;--znoise:.12;
+  --bg:#fdf0f4;--fg:#0b3a8f;--mut:#5a6aa0;--card:#ffffff;--line:#0b3a8f;--accent:#ff48b0;--accent2:#0078bf;color-scheme:light}
+html[data-theme="collage-cyan"]{--zp:#1d4f8c;--zc1:#245ea3;--zc2:#1b4f8e;--zc3:#2a69b0;--zsub:#2d6db5;--zi:#f2f7ff;--zbtn:#1a4a85;--zt1:rgba(240,247,255,.35);--zt2:rgba(240,247,255,.25);--zl1:#f2f7ff;--zl2:#cfe2ff;--zl3:#f2f7ff;--zlt:#123a6b;--znoise:.22;
+  --bg:#1d4f8c;--fg:#f2f7ff;--mut:#b8cdea;--card:#245ea3;--line:#f2f7ff;--accent:#ffffff;--accent2:#9fd0ff;color-scheme:dark}
+html[data-theme^="collage"] body{
+  font-family:"American Typewriter","Courier Prime","Courier New",Courier,monospace;color:var(--zi);
+  background-color:var(--zp);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.5),transparent 60%),
-    radial-gradient(ellipse at 90% 80%,rgba(120,90,40,.12),transparent 55%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(ellipse at 90% 80%,rgba(0,0,0,.10),transparent 55%);
 }
-html[data-theme="collage"] .card,html[data-theme="collage"] .topbar,html[data-theme="collage"] .stage-card{
-  position:relative;border:0;border-radius:2px;
-  background:#fbf6ea;
-  box-shadow:0 1px 0 rgba(0,0,0,.05),3px 4px 0 rgba(26,23,20,.85);
-  clip-path:polygon(0 1.5%,3% 0,9% 1.2%,16% .2%,24% 1.4%,33% 0,41% 1%,52% .1%,60% 1.3%,71% .2%,80% 1.1%,89% 0,96% 1.2%,100% .3%,99.4% 20%,100% 41%,99.3% 63%,100% 86%,99.5% 100%,90% 98.9%,78% 100%,64% 98.8%,51% 100%,38% 99%,25% 100%,12% 98.9%,3% 100%,0 98%,.6% 76%,0 52%,.7% 29%);
+html[data-theme="collage-cyan"] body{background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .95 0 0 0 0 1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.12),transparent 60%)}
+html[data-theme^="collage"] .card,html[data-theme^="collage"] .topbar,html[data-theme^="collage"] .stage-card{
+  position:relative;border:0;border-radius:2px;background:var(--zc1);color:var(--zi);
+  box-shadow:3px 4px 0 color-mix(in srgb,var(--zi) 80%,transparent);
+  clip-path:polygon(0 .8%,14% 0,31% .6%,52% 0,73% .5%,88% 0,100% .7%,99.6% 34%,100% 66%,99.7% 100%,77% 99.4%,55% 100%,33% 99.5%,12% 100%,0 99.3%,.4% 64%,0 31%);
 }
-html[data-theme="collage"] .stage-card{clip-path:none;box-shadow:4px 5px 0 rgba(26,23,20,.85)}
-html[data-theme="collage"] .tab-card:nth-of-type(3n+1){background:#fbf6ea;transform:rotate(-.35deg)}
-html[data-theme="collage"] .tab-card:nth-of-type(3n+2){background:#f3e2c3;transform:rotate(.3deg)}
-html[data-theme="collage"] .tab-card:nth-of-type(3n){background:#f6dde0;transform:rotate(-.15deg)}
-html[data-theme="collage"] .tab-card.sub-tab{transform:none;background:#fffdf6}
-/* label-maker tabs: white embossed letters on black tape */
-html[data-theme="collage"] .tab-toggle{padding:10px 8px}
-html[data-theme="collage"] .tab-toggle .chev{
-  display:inline-block;background:#141414;color:#f5f5f5;padding:5px 10px 4px;border-radius:3px;
+html[data-theme^="collage"] .stage-card{clip-path:none}
+html[data-theme^="collage"] .tab-card:nth-of-type(3n+1){background:var(--zc1);transform:rotate(-.35deg)}
+html[data-theme^="collage"] .tab-card:nth-of-type(3n+2){background:var(--zc2);transform:rotate(.3deg)}
+html[data-theme^="collage"] .tab-card:nth-of-type(3n){background:var(--zc3);transform:rotate(-.15deg)}
+html[data-theme^="collage"] .tab-card.sub-tab{transform:none;background:var(--zsub)}
+/* label-maker tabs */
+html[data-theme^="collage"] .tab-toggle{padding:10px 8px;color:var(--zi)}
+html[data-theme^="collage"] .tab-toggle .chev{
+  display:inline-block;background:var(--zl1);color:var(--zlt);padding:5px 10px 4px;border-radius:3px;
   font:700 12px/1.15 "Courier New",Courier,monospace;letter-spacing:.2em;text-transform:uppercase;
-  text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 0 #000;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 0 rgba(0,0,0,.5),1px 2px 0 rgba(0,0,0,.25);
+  text-shadow:0 1px 0 rgba(255,255,255,.3),0 -1px 0 rgba(0,0,0,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -2px 0 rgba(0,0,0,.4),1px 2px 0 rgba(0,0,0,.25);
   transform:rotate(-1deg);
 }
-html[data-theme="collage"] .tab-card:nth-of-type(even) .tab-toggle .chev{transform:rotate(.8deg);background:#7a1010}
-html[data-theme="collage"] .tab-card:nth-of-type(3n) .tab-toggle .chev{background:#123d7a}
-html[data-theme="collage"] .tab-toggle .chev::before{content:"";}
-/* jagged, cut-out buttons */
-html[data-theme="collage"] button:not(.tab-toggle):not(.zinester-print),html[data-theme="collage"] .pill,html[data-theme="collage"] select,html[data-theme="collage"] input[type=text],html[data-theme="collage"] input:not([type]){
-  border:0;border-radius:0;background:#fffaf0;color:#1a1714;
-  box-shadow:inset 0 0 0 2px #1a1714;
-  font-family:"American Typewriter","Courier New",Courier,monospace;
-  clip-path:polygon(0 8%,6% 0,13% 6%,21% 0,30% 5%,39% 0,48% 6%,57% 0,66% 5%,75% 0,84% 6%,92% 0,100% 7%,97% 28%,100% 50%,97% 72%,100% 93%,93% 100%,85% 94%,76% 100%,67% 95%,58% 100%,49% 94%,40% 100%,31% 95%,22% 100%,13% 94%,6% 100%,0 92%,3% 71%,0 50%,3% 29%);
+html[data-theme^="collage"] .tab-card:nth-of-type(even) .tab-toggle .chev{transform:rotate(.8deg);background:var(--zl2)}
+html[data-theme^="collage"] .tab-card:nth-of-type(3n) .tab-toggle .chev{background:var(--zl3)}
+html[data-theme^="collage"] .tab-toggle .chev::before{content:""}
+/* buttons: hand-cut paper, slightly uneven edges and corners, one calm outline */
+html[data-theme^="collage"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse),html[data-theme^="collage"] .pill,html[data-theme^="collage"] select,html[data-theme^="collage"] input[type=text],html[data-theme^="collage"] input:not([type]),html[data-theme^="collage"] .cta-row button.conn-fuse{
+  background:var(--zbtn);color:var(--zi);font-family:"American Typewriter","Courier New",Courier,monospace;
+  border:1.6px solid var(--zi);clip-path:none;
+  border-radius:3px 7px 2px 6px / 6px 2px 7px 3px;
+  box-shadow:1.5px 2px 0 color-mix(in srgb,var(--zi) 55%,transparent);
 }
-html[data-theme="collage"] button.active,html[data-theme="collage"] .pill.active{background:#1a1714;color:#fffaf0}
-html[data-theme="collage"] h1,html[data-theme="collage"] h2,html[data-theme="collage"] h3,html[data-theme="collage"] .label{font-family:"Marker Felt","Chalkboard SE","Comic Sans MS",cursive;letter-spacing:.02em}
-/* collage tape on cards */
-html[data-theme="collage"] .tab-card::after{
-  content:"";position:absolute;top:2px;right:18px;width:54px;height:15px;background:rgba(255,231,150,.75);transform:rotate(6deg);pointer-events:none;
-}
-html[data-theme="collage"] .tab-card:nth-of-type(even)::after{right:auto;left:22px;transform:rotate(-5deg);background:rgba(180,220,255,.65)}
-html[data-theme="collage"] .tab-card.sub-tab::after{display:none}
-html[data-theme="collage"] #log{font-family:"Courier New",monospace}
-html[data-theme="collage"] button.zinester-print{transform:rotate(-2.5deg) scale(1.02);border-radius:1px;clip-path:none}
+html[data-theme^="collage"] button:not(.tab-toggle):not(.zinester-print):nth-of-type(2n){border-radius:6px 2px 7px 3px / 2px 7px 3px 6px;transform:rotate(.25deg)}
+html[data-theme^="collage"] button:not(.tab-toggle):not(.zinester-print):nth-of-type(3n){border-radius:2px 5px 4px 8px / 7px 4px 2px 5px;transform:rotate(-.3deg)}
+html[data-theme^="collage"] button.active,html[data-theme^="collage"] .pill.active{background:var(--zi);color:var(--zbtn)}
+html[data-theme^="collage"] h1,html[data-theme^="collage"] h2,html[data-theme^="collage"] h3,html[data-theme^="collage"] .label{font-family:"Marker Felt","Chalkboard SE","Comic Sans MS",cursive;letter-spacing:.02em}
+/* tape */
+html[data-theme^="collage"] .tab-card::after{content:"";position:absolute;top:2px;right:18px;width:54px;height:15px;background:var(--zt1);transform:rotate(6deg);pointer-events:none}
+html[data-theme^="collage"] .tab-card:nth-of-type(even)::after{right:auto;left:22px;transform:rotate(-5deg);background:var(--zt2)}
+html[data-theme^="collage"] .tab-card.sub-tab::after{display:none}
+html[data-theme^="collage"] #log{font-family:"Courier New",monospace}
+html[data-theme^="collage"] button.zinester-print{transform:rotate(-1.5deg);border-radius:2px 8px 3px 9px / 8px 3px 9px 2px;clip-path:none}
 
 /* ===== V1.1 ===== */
 .telem-group{margin-left:auto}
@@ -581,12 +596,12 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 <div class="sticky-stage-wrap" id="mainStageCard">
   <div class="stage-card">
     <div class="cta-row">
-      <button id="btnPrint" class="zinester-print" disabled>
-        <span class="star-edge">✦</span><span>Print</span><span class="star-edge">★</span>
-      </button>
       <button id="btnConnect" type="button" class="conn-fuse" title="Connect printer (Bluetooth)" aria-label="Bluetooth">
       <svg id="fuseSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
     </button>
+      <button id="btnPrint" class="zinester-print" disabled>
+        <span class="star-edge">✦</span><span>Print</span><span class="star-edge">★</span>
+      </button>
       <button id="btnSaveRoll" class="roll-cta" disabled title="Save current image to Roll">↓ Roll</button>
       <button id="btnSave" class="save-cta" disabled title="Export PNG image">↓ Export</button>
       <button id="btnMasterStop" class="master-stop-btn" title="Stop active print / stream / scanner" aria-label="Stop">■</button>
@@ -1465,7 +1480,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.3.4 BETA</p>
+      <p class="label">FOTITAS V1.3.5 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -1474,6 +1489,9 @@ MY NAME IS</textarea>
         <button type="button" data-theme="vapor"><i style="background:linear-gradient(135deg,#ff71ce 50%,#01cdfe 50%)"></i>Vapor</button>
         <button type="button" data-theme="blueprint"><i style="background:linear-gradient(135deg,#0e3a8a 50%,#ffd166 50%)"></i>Blueprint</button>
         <button type="button" data-theme="collage"><i style="background:linear-gradient(135deg,#efe4cc 50%,#111 50%)"></i>Zine Collage</button>
+        <button type="button" data-theme="collage-yellow"><i style="background:linear-gradient(135deg,#f2cf3a 50%,#14120c 50%)"></i>Collage Yellow</button>
+        <button type="button" data-theme="collage-duo"><i style="background:linear-gradient(135deg,#ff48b0 50%,#0078bf 50%)"></i>Collage Duotone</button>
+        <button type="button" data-theme="collage-cyan"><i style="background:linear-gradient(135deg,#1d4f8c 50%,#f2f7ff 50%)"></i>Cyanotype</button>
       </div>
     </div>
     <div class="sub-box">
@@ -5074,7 +5092,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.4 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.5 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));

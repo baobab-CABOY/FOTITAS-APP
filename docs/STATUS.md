@@ -20,6 +20,7 @@ Last updated 2026-12-01. Rule: a row changes only after a real print or a pasted
 - `t13`: pass on `index.html` V1.3.2 (2026-11-30): filtered picker, ALL chip, auto-detect for M02X, MXW01, GB0x, M110, Niimbot, ESC/POS, unknown and unnamed devices; a test print through each new driver; GB0x flow control; dry run; manual override.
 - `t14`: pass on `index.html` V1.3.3 (2026-11-30): tab order and nesting, Off look with frame/caption/contrast, 8 sticker kinds, 16 icons, 12 frames, sticker on photo, Mural SD/HD sizes, heat chip text, detection with short upper-case UUIDs.
 - `t15`: pass on `index.html` V1.3.4 (2026-12-01): SVG logo, Bluetooth next to Print, temperature chip colours and sources, poster gap skips (no white), SD enlarged pixels, tap-to-pick strip, Mod Store hide/show/persist, Zine Collage theme.
+- `t15` (V1.3.5): also the four collage palettes and Bluetooth left of Print.
 - Simulation proves the code runs and the CRC matches known values. It does not prove any printer accepts the bytes.
 
 ## Face Blend (V1.4 BETA, branch `feat/face-blend`, PR #1)

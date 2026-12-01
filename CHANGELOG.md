@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.3.5 BETA (main app) 2026-12-01
+- **3 more Zine Collage palettes:** Collage Yellow (classic xerox yellow), Collage Duotone (riso pink + blue), Cyanotype (Prussian blue, white ink). All four share one set of rules driven by CSS variables (`html[data-theme^="collage"]`).
+- **Calmer edges:** buttons no longer use the zigzag cut (owner: too busy). They now look hand-cut: one even outline, slightly uneven corners, tiny tilts. Card edges softened too.
+- **Bluetooth button moved to the LEFT of Print.** Print gets more room and margins so its tilt and shadow never overlap neighbours; the left star is dropped, Roll / Export text shrinks to fit.
+- Tests: `t15` checks the four palettes and the button order. Simulation only.
+
 ## V1.3.4 BETA (main app) 2026-12-01
 - **Temperature chip rebuilt:** shows a head temperature in °C, colour coded blue (cool, < 35) · green (fine) · orange (warm, ≥ 50) · red (hot, ≥ 60). On MXW01 it uses the printer's own status reading (byte 10, polled every 30 s while idle; public notes say °C, unverified). With no reading (M02X and others) it shows an estimate marked `≈` from our heat model (22 °C idle → ~65 °C at 100 % budget, a guess). Thresholds are guesses.
 - **New logo:** minimal line wordmark, peace sign as the O, "print · share · together". Inline SVG replaces the 97 KB GIF.

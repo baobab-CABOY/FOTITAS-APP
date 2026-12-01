@@ -20,7 +20,7 @@ setTimeout(async ()=>{
  await wait(300);
  // 1. logo + layout
  T('logo is the new SVG with a peace sign',()=>{ const ok=ev(`$('emptyImg').tagName==='svg' && !!$('emptyImg').querySelector('circle')`); if(!ok) throw new Error('no'); return 'ok'});
- T('Bluetooth button next to Print',()=>{ if(!ev(`$('btnPrint').parentElement.contains($('btnConnect')) && !document.querySelector('.topbar').contains($('btnConnect'))`)) throw new Error('no'); return 'ok'});
+ T('Bluetooth button left of Print',()=>{ if(!ev(`$('btnConnect').nextElementSibling===$('btnPrint') && !document.querySelector('.topbar').contains($('btnConnect'))`)) throw new Error('no'); return 'ok'});
  T('strip selector in poster header',()=>{ if(!ev(`document.querySelector('.poster-head').contains($('stripBar'))`)) throw new Error('no'); return 'ok'});
  // 2. temperature chip
  ev(`lastTemp=null; heat.pct=0; heatRefresh()`);
@@ -57,7 +57,7 @@ setTimeout(async ()=>{
  T('install all',()=>{ const n=ev(`MODS.filter(m=>$(m.id).hidden).length`); if(n) throw new Error(n+' hidden'); return ev(`$('modCount').textContent`)});
  // 5. theme
  ev(`setTheme('collage',true)`);
- T('collage theme',()=>{ const r=ev(`[document.documentElement.dataset.theme, !!document.querySelector('#stylePanel [data-theme=collage]')]`); if(r[0]!=='collage'||!r[1]) throw new Error(r); return r.join(' ')});
+ for(const th of ['collage','collage-yellow','collage-duo','collage-cyan']){ ev(`setTheme('${th}',true)`); T('theme '+th,()=>{ const r=ev(`[document.documentElement.dataset.theme, !!document.querySelector('#stylePanel [data-theme="${th}"]')]`); if(r[0]!==th||!r[1]) throw new Error(r); return 'ok'}); }
  ev(`setTheme('zine',true)`);
  process.exit(0);
 },400);

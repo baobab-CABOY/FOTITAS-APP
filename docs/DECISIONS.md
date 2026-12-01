@@ -20,4 +20,6 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-01 Mod Store hides, never deletes.** Hidden modules stay in the file; hiding Poster resets strips to 1 so it can't keep splitting prints invisibly.
 - **2026-12-01 Every release is kept under `versions/Vx.y.z/`** with a list page, so a broken build can be bypassed from the phone.
 - **2026-12-01 Print button is a red cut-out in every theme** (owner request); the collage theme tilts it further.
+- **2026-12-01 Zine Collage comes in four palettes** (paper, yellow, duotone, cyanotype) sharing one rule set; buttons use a calm hand-cut edge, not a zigzag (owner request).
+- **2026-12-01 Bluetooth button sits left of Print** (owner request).
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.
