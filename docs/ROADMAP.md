@@ -1,6 +1,6 @@
 # FOTITAS roadmap
 
-Last updated 2026-12-01. Current: **V1.3.6 BETA** main app (17 themes; V1.3.5: collage palettes, calmer buttons; V1.3.4 + collage palettes, calmer buttons; V1.3.3 + temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta, Zine Collage theme; new drivers unverified; old builds under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-12-01. Current: **V1.3.6 BETA** main app (17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue).
 
