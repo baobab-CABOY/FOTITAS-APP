@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS V1.3.5 BETA</title>
+<title>Zinester Print Lab — FOTITAS V1.3.6 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -438,8 +438,8 @@ html[data-theme="collage"]{--zp:#efe4cc;--zc1:#fbf6ea;--zc2:#f3e2c3;--zc3:#f6dde
   --bg:#efe4cc;--fg:#1a1714;--mut:#5d5346;--card:#fbf6ea;--line:#1a1714;--accent:#e23d28;--accent2:#1f5fbf;color-scheme:light}
 html[data-theme="collage-yellow"]{--zp:#f2cf3a;--zc1:#fbe48a;--zc2:#f7d95c;--zc3:#fff1b0;--zsub:#fff8d6;--zi:#14120c;--zbtn:#fff6c8;--zt1:rgba(255,255,255,.6);--zt2:rgba(255,120,80,.45);--zl1:#14120c;--zl2:#14120c;--zl3:#14120c;--zlt:#f7d95c;--znoise:.2;
   --bg:#f2cf3a;--fg:#14120c;--mut:#4d4320;--card:#fbe48a;--line:#14120c;--accent:#14120c;--accent2:#c2410c;color-scheme:light}
-html[data-theme="collage-duo"]{--zp:#fdf0f4;--zc1:#ffffff;--zc2:#ffd6e8;--zc3:#d3e8ff;--zsub:#fff7fb;--zi:#0b3a8f;--zbtn:#ffffff;--zt1:rgba(255,72,176,.45);--zt2:rgba(0,120,191,.4);--zl1:#ff48b0;--zl2:#0078bf;--zl3:#ff48b0;--zlt:#ffffff;--znoise:.12;
-  --bg:#fdf0f4;--fg:#0b3a8f;--mut:#5a6aa0;--card:#ffffff;--line:#0b3a8f;--accent:#ff48b0;--accent2:#0078bf;color-scheme:light}
+html[data-theme="collage-duo"]{--zp:#ff6f4e;--zc1:#ffd8c8;--zc2:#9fe2dc;--zc3:#ffb59c;--zsub:#fff0ea;--zi:#0a4652;--zbtn:#fff3ec;--zt1:rgba(10,70,82,.35);--zt2:rgba(255,255,255,.55);--zl1:#0a4652;--zl2:#e8452b;--zl3:#0a4652;--zlt:#fff3ec;--znoise:.2;
+  --bg:#ff6f4e;--fg:#0a4652;--mut:#1f6a72;--card:#ffd8c8;--line:#0a4652;--accent:#0a4652;--accent2:#e8452b;color-scheme:light}
 html[data-theme="collage-cyan"]{--zp:#1d4f8c;--zc1:#245ea3;--zc2:#1b4f8e;--zc3:#2a69b0;--zsub:#2d6db5;--zi:#f2f7ff;--zbtn:#1a4a85;--zt1:rgba(240,247,255,.35);--zt2:rgba(240,247,255,.25);--zl1:#f2f7ff;--zl2:#cfe2ff;--zl3:#f2f7ff;--zlt:#123a6b;--znoise:.22;
   --bg:#1d4f8c;--fg:#f2f7ff;--mut:#b8cdea;--card:#245ea3;--line:#f2f7ff;--accent:#ffffff;--accent2:#9fd0ff;color-scheme:dark}
 html[data-theme^="collage"] body{
@@ -476,7 +476,7 @@ html[data-theme^="collage"] .tab-card:nth-of-type(even) .tab-toggle .chev{transf
 html[data-theme^="collage"] .tab-card:nth-of-type(3n) .tab-toggle .chev{background:var(--zl3)}
 html[data-theme^="collage"] .tab-toggle .chev::before{content:""}
 /* buttons: hand-cut paper, slightly uneven edges and corners, one calm outline */
-html[data-theme^="collage"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse),html[data-theme^="collage"] .pill,html[data-theme^="collage"] select,html[data-theme^="collage"] input[type=text],html[data-theme^="collage"] input:not([type]),html[data-theme^="collage"] .cta-row button.conn-fuse{
+html[data-theme^="collage"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme^="collage"] .pill,html[data-theme^="collage"] select,html[data-theme^="collage"] input[type=text],html[data-theme^="collage"] input:not([type]){
   background:var(--zbtn);color:var(--zi);font-family:"American Typewriter","Courier New",Courier,monospace;
   border:1.6px solid var(--zi);clip-path:none;
   border-radius:3px 7px 2px 6px / 6px 2px 7px 3px;
@@ -490,6 +490,7 @@ html[data-theme^="collage"] h1,html[data-theme^="collage"] h2,html[data-theme^="
 html[data-theme^="collage"] .tab-card::after{content:"";position:absolute;top:2px;right:18px;width:54px;height:15px;background:var(--zt1);transform:rotate(6deg);pointer-events:none}
 html[data-theme^="collage"] .tab-card:nth-of-type(even)::after{right:auto;left:22px;transform:rotate(-5deg);background:var(--zt2)}
 html[data-theme^="collage"] .tab-card.sub-tab::after{display:none}
+html[data-theme^="collage"] .cta-row button.conn-fuse,html[data-theme^="collage"] #btnLive{border:1.6px solid var(--zi);border-radius:3px 7px 2px 6px / 6px 2px 7px 3px;clip-path:none}
 html[data-theme^="collage"] #log{font-family:"Courier New",monospace}
 html[data-theme^="collage"] button.zinester-print{transform:rotate(-1.5deg);border-radius:2px 8px 3px 9px / 8px 3px 9px 2px;clip-path:none}
 
@@ -506,8 +507,11 @@ button.conn-fuse{padding:4px 7px;min-width:34px;justify-content:center}
 button.conn-fuse.busy{animation:pulse 1.1s infinite}
 #btnPanic{background:#dc2626;color:#fff;border-color:var(--line)}
 select.model-sel{font-size:11px;padding:3px 3px}
-#btnLive{background:linear-gradient(135deg,#ff2e63,#ff8a00);color:#fff;border:2px solid var(--line);text-transform:uppercase;letter-spacing:.07em;box-shadow:2.5px 2.5px 0 var(--line)}
-#btnLive::before{content:"● ";font-size:.75em}
+#btnLive{background:#26635a;color:#f3fbf8;border:2px solid var(--line);text-transform:uppercase;letter-spacing:.07em;box-shadow:2px 2px 0 var(--line)}
+#btnLive::before{content:"●";color:#ff5a4e;font-size:.7em;margin-right:6px;animation:liveDot 1.6s ease-in-out infinite}
+@keyframes liveDot{50%{opacity:.35}}
+.cta-row button.conn-fuse{background:#0082fc;color:#fff;border-color:var(--line)}
+.cta-row button.conn-fuse.ready{background:#0060c0}
 .opt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .opt-pair{display:flex;gap:4px;min-width:0}
 .opt-pair select{margin-top:0;min-height:34px;padding:3px 4px;font-size:11.5px;min-width:0;flex:1 1 0}
@@ -520,7 +524,7 @@ select.model-sel{font-size:11px;padding:3px 3px}
 .hitem{position:relative}
 .hitem .hk{font-size:9.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hitem .hx{position:absolute;top:2px;right:2px;width:20px;min-height:20px;height:20px;padding:0;font-size:10px;line-height:1;flex:none;border-radius:50%;box-shadow:none;background:var(--card)}
-.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.style-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mod-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:84px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:11px;font-weight:600;line-height:1.25;cursor:pointer}
 .mod-item b{font-size:12.5px}
@@ -533,10 +537,93 @@ select.model-sel{font-size:11px;padding:3px 3px}
 .style-grid button i{display:block;width:26px;height:16px;border:1.5px solid var(--line)}
 .style-grid button.active{outline:3px solid var(--accent);outline-offset:1px}
 /* Themes (default = Zine, follows light/dark) */
-html[data-theme="gameboy"]{--bg:#9bbc0f;--fg:#0f380f;--mut:#306230;--card:#8bac0f;--line:#0f380f;--accent:#306230;--accent2:#0f380f;--ok:#306230;--warn:#306230;--danger:#0f380f;--logbg:#0f380f;--logfg:#9bbc0f;--err:#8bac0f;--rx:#9bbc0f;--tx:#8bac0f;color-scheme:light}
-html[data-theme="gameboy"] *{border-radius:0!important}
-html[data-theme="gameboy"] body{font-family:ui-monospace,"Courier New",monospace;font-weight:700}
-html[data-theme="gameboy"] .card,html[data-theme="gameboy"] .stage-card,html[data-theme="gameboy"] .topbar{border-width:2px;box-shadow:3px 3px 0 #306230}
+html[data-theme="gameboy"]{--bg:#c7c5c1;--fg:#2b2d7a;--mut:#5b5d78;--card:#d9d7d3;--line:#3a3a44;--accent:#8b1e57;--accent2:#2b2d7a;--ok:#306230;--warn:#8b6d1e;--danger:#8b1e57;--logbg:#0f380f;--logfg:#9bbc0f;--err:#e07a9a;--rx:#9bbc0f;--tx:#cde26b;color-scheme:light}
+html[data-theme="gameboy"] body{font-family:"Futura","Avenir Next","Helvetica Neue",Arial,sans-serif;font-weight:700;background:#c7c5c1}
+html[data-theme="gameboy"] .topbar{border-radius:6px 6px 6px 6px;border:2px solid #9a9893;box-shadow:inset 0 2px 0 #e6e4e0;
+  background:repeating-linear-gradient(180deg,#c7c5c1 0 5px,#b6b4af 5px 6px) top/100% 12px no-repeat,#cfcdc9}
+html[data-theme="gameboy"] .stage-card{background:#6d6f7c;border:0;border-radius:8px 8px 40px 8px;box-shadow:inset 0 0 0 3px #5a5c68,3px 4px 0 #9a9893;color:#e6e4ef}
+html[data-theme="gameboy"] .stage-card .label,html[data-theme="gameboy"] #info{color:#e6e4ef}
+html[data-theme="gameboy"] .card{background:#d9d7d3;border:2px solid #b0aea9;border-radius:6px 6px 28px 6px;box-shadow:inset 0 -3px 0 #c3c1bc,2px 3px 0 #a8a6a1;position:relative}
+html[data-theme="gameboy"] .card::after{content:"";position:absolute;right:16px;bottom:10px;width:46px;height:30px;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(-60deg,transparent 0 6px,#8f8d88 6px 9px);clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+html[data-theme="gameboy"] .tab-toggle .chev{font-style:italic;letter-spacing:.08em;color:#2b2d7a}
+html[data-theme="gameboy"] .tab-toggle .chev::before{content:"● ";color:#8b1e57}
+html[data-theme="gameboy"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="gameboy"] .pill{background:#5e6070;color:#e9e8f2;border:0;border-radius:999px;box-shadow:0 3px 0 #3e404c;font-style:italic}
+html[data-theme="gameboy"] button.active,html[data-theme="gameboy"] .pill.active{background:#8b1e57;box-shadow:0 3px 0 #5e1238}
+html[data-theme="gameboy"] select,html[data-theme="gameboy"] input:not([type=range]){background:#9bbc0f;color:#0f380f;border:2px solid #306230;border-radius:4px;font-family:ui-monospace,monospace}
+html[data-theme="gameboy"] #btnLive{background:#8b1e57;border-radius:999px;box-shadow:0 3px 0 #5e1238}
+
+/* Papyrus: old parchment, brown ink */
+html[data-theme="papyrus"]{--bg:#e6d2a0;--fg:#3e2611;--mut:#6f5133;--card:#efdfb4;--line:#5b3a1b;--accent:#a0471f;--accent2:#6b7d2a;--ok:#55702a;--warn:#a06b1f;--danger:#9b2d1a;--logbg:#2b1a0c;--logfg:#e9d6a4;--err:#ffb08a;--rx:#d8c27a;--tx:#f0d78c;color-scheme:light}
+html[data-theme="papyrus"] body{font-family:"Papyrus","Herculanum","Palatino","Book Antiqua",serif;background-color:#e2cc96;
+  background-image:repeating-linear-gradient(90deg,rgba(120,85,40,.07) 0 2px,transparent 2px 9px),repeating-linear-gradient(0deg,rgba(120,85,40,.06) 0 1px,transparent 1px 13px),radial-gradient(ellipse at 50% 0,rgba(255,250,230,.5),transparent 70%)}
+html[data-theme="papyrus"] .card,html[data-theme="papyrus"] .topbar,html[data-theme="papyrus"] .stage-card{background:#efdfb4;background-image:repeating-linear-gradient(90deg,rgba(110,80,40,.06) 0 1px,transparent 1px 7px);border:1.5px solid #8a6a3e;border-radius:3px;box-shadow:inset 0 0 18px rgba(120,80,30,.25),2px 3px 0 rgba(91,58,27,.35)}
+html[data-theme="papyrus"] .tab-toggle .chev{font-family:"Papyrus","Herculanum",serif;text-transform:none;letter-spacing:.04em;font-size:15px}
+html[data-theme="papyrus"] .tab-toggle .chev::before{content:"𓂀 ";color:#a0471f}
+html[data-theme="papyrus"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="papyrus"] .pill,html[data-theme="papyrus"] select{background:#f6ead0;color:#3e2611;border:1.5px solid #8a6a3e;border-radius:2px;font-family:"Papyrus","Palatino",serif}
+html[data-theme="papyrus"] button.active,html[data-theme="papyrus"] .pill.active{background:#5b3a1b;color:#f6ead0}
+
+/* Kawaii: pastel bubbles */
+html[data-theme="kawaii"]{--bg:#fff0f6;--fg:#6b3f6e;--mut:#a37aa6;--card:#ffffff;--line:#f3a6c8;--accent:#ff7eb6;--accent2:#8fd3c9;--ok:#5cc9a7;--warn:#f7b267;--danger:#ff6b8b;--logbg:#4a2c4d;--logfg:#ffe1f0;--err:#ffb3c6;--rx:#b8f0e6;--tx:#ffe08a;color-scheme:light}
+html[data-theme="kawaii"] body{font-family:"Chalkboard SE","Comic Sans MS","Arial Rounded MT Bold",system-ui,sans-serif;
+  background-color:#fff0f6;background-image:radial-gradient(#ffd1e6 1.6px,transparent 1.8px),radial-gradient(#d6f5ef 1.6px,transparent 1.8px);background-size:26px 26px;background-position:0 0,13px 13px}
+html[data-theme="kawaii"] .card,html[data-theme="kawaii"] .topbar,html[data-theme="kawaii"] .stage-card{background:#fff;border:2.5px solid #f3a6c8;border-radius:22px;box-shadow:0 5px 0 #f7c6dc}
+html[data-theme="kawaii"] .tab-card:nth-of-type(3n+2){border-color:#9fdcd2;box-shadow:0 5px 0 #c8eee8}
+html[data-theme="kawaii"] .tab-card:nth-of-type(3n){border-color:#c9b6f2;box-shadow:0 5px 0 #ddd0f7}
+html[data-theme="kawaii"] .tab-toggle .chev::before{content:"♡ ";color:#ff7eb6}
+html[data-theme="kawaii"] .tab-toggle .chev::after{content:" ✧"}
+html[data-theme="kawaii"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="kawaii"] .pill,html[data-theme="kawaii"] select,html[data-theme="kawaii"] input:not([type=range]){background:#fff7fb;color:#6b3f6e;border:2px solid #f3a6c8;border-radius:999px;box-shadow:0 3px 0 #f7c6dc}
+html[data-theme="kawaii"] button.active,html[data-theme="kawaii"] .pill.active{background:#ff9ec7;color:#fff;border-color:#ff7eb6}
+html[data-theme="kawaii"] #btnLive{background:#8fd3c9;color:#2f5f59;border-radius:999px;border:2px solid #5fb3a7}
+html[data-theme="kawaii"] button.zinester-print{border-radius:999px}
+
+/* Fiesta: papel picado, hot colours */
+html[data-theme="fiesta"]{--bg:#fff3d1;--fg:#2a1a3a;--mut:#6a4f73;--card:#ffffff;--line:#2a1a3a;--accent:#e6007e;--accent2:#00a6a6;--ok:#1f9d55;--warn:#ff8f00;--danger:#e3262e;--logbg:#2a1a3a;--logfg:#ffe9a8;--err:#ff9aa5;--rx:#7ff0e8;--tx:#ffe066;color-scheme:light}
+html[data-theme="fiesta"] body{font-family:"Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;font-weight:700;background-color:#fff3d1}
+html[data-theme="fiesta"] .topbar{border:2px solid #2a1a3a;border-radius:0;background:#fff;position:relative;margin-top:16px}
+html[data-theme="fiesta"] .topbar::before{content:"";position:absolute;left:-2px;right:-2px;top:-17px;height:18px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='18'%3E%3Cpath d='M0 0H22L11 16Z' fill='%23e6007e'/%3E%3Cpath d='M22 0H44L33 16Z' fill='%2300a6a6'/%3E%3Cpath d='M44 0H66L55 16Z' fill='%23ffd400'/%3E%3Cpath d='M66 0H88L77 16Z' fill='%23ff6f00'/%3E%3Cpath d='M0 1H88' stroke='%232a1a3a' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x 0 0/88px 18px}
+html[data-theme="fiesta"] .card,html[data-theme="fiesta"] .stage-card{border:2.5px solid #2a1a3a;border-radius:4px;box-shadow:4px 4px 0 #2a1a3a}
+html[data-theme="fiesta"] .tab-card:nth-of-type(4n+1){background:#ffe0f0;border-color:#e6007e}
+html[data-theme="fiesta"] .tab-card:nth-of-type(4n+2){background:#d4f5f3;border-color:#00a6a6}
+html[data-theme="fiesta"] .tab-card:nth-of-type(4n+3){background:#fff6b3;border-color:#c9a800}
+html[data-theme="fiesta"] .tab-card:nth-of-type(4n){background:#ffe2c7;border-color:#ff6f00}
+html[data-theme="fiesta"] .tab-toggle .chev{font-size:14px;letter-spacing:.1em}
+html[data-theme="fiesta"] .tab-toggle .chev::before{content:"✿ ";color:#e6007e}
+html[data-theme="fiesta"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="fiesta"] .pill{border:2px solid #2a1a3a;border-radius:4px;box-shadow:2px 2px 0 #2a1a3a}
+html[data-theme="fiesta"] button.active,html[data-theme="fiesta"] .pill.active{background:#00a6a6;color:#fff}
+html[data-theme="fiesta"] #btnLive{background:#00a6a6}
+
+/* Pink Paradise: sunset pinks */
+html[data-theme="pinkparadise"]{--bg:#ffd6e3;--fg:#5a1438;--mut:#a14d77;--card:#fff7fa;--line:#ff4f9a;--accent:#ff2d87;--accent2:#ff9a5a;--ok:#2bb59a;--warn:#ff9a5a;--danger:#e0245e;--logbg:#4a0f2e;--logfg:#ffd6e8;--err:#ffb3c6;--rx:#ffe0f0;--tx:#ffd29a;color-scheme:light}
+html[data-theme="pinkparadise"] body{font-family:"Didot","Bodoni 72","Georgia",serif;background:linear-gradient(180deg,#ff9ac0 0%,#ffc3d8 35%,#ffd9c2 75%,#ffe9d6 100%) fixed}
+html[data-theme="pinkparadise"] .card,html[data-theme="pinkparadise"] .topbar,html[data-theme="pinkparadise"] .stage-card{background:rgba(255,247,250,.9);border:1.5px solid #ff7eb3;border-radius:18px;box-shadow:0 8px 22px rgba(255,45,135,.18)}
+html[data-theme="pinkparadise"] .tab-toggle .chev{font-style:italic;text-transform:none;font-size:16px;letter-spacing:.02em}
+html[data-theme="pinkparadise"] .tab-toggle .chev::before{content:"🌴 "}
+html[data-theme="pinkparadise"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="pinkparadise"] .pill{background:#fff;color:#a3164f;border:1.5px solid #ff7eb3;border-radius:999px;box-shadow:none}
+html[data-theme="pinkparadise"] button.active,html[data-theme="pinkparadise"] .pill.active{background:#ff2d87;color:#fff;border-color:#ff2d87}
+html[data-theme="pinkparadise"] #btnLive{background:#ff9a5a;color:#fff;border-color:#e8783a}
+
+/* Tech Bro: black, quiet, gradient accent */
+html[data-theme="techbro"]{--bg:#000000;--fg:#ededed;--mut:#8a8a8a;--card:#0d0d0d;--line:#262626;--accent:#7c5cff;--accent2:#2fd4ff;--ok:#3ddc97;--warn:#f5a524;--danger:#ff4d5e;--logbg:#050505;--logfg:#b5b5b5;--err:#ff6b7a;--rx:#5ad1ff;--tx:#c4b5ff;color-scheme:dark}
+html[data-theme="techbro"] body{font-family:-apple-system,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;background:#000;background-image:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(124,92,255,.22),transparent 70%)}
+html[data-theme="techbro"] .card,html[data-theme="techbro"] .topbar,html[data-theme="techbro"] .stage-card{background:#0a0a0a;border:1px solid #262626;border-radius:14px;box-shadow:none}
+html[data-theme="techbro"] .tab-toggle{text-transform:none;letter-spacing:-.01em;font-weight:600;font-size:14px}
+html[data-theme="techbro"] .tab-toggle .chev::before{content:"› ";color:#7c5cff}
+html[data-theme="techbro"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="techbro"] .pill,html[data-theme="techbro"] select,html[data-theme="techbro"] input:not([type=range]){background:#111;color:#ededed;border:1px solid #2a2a2a;border-radius:10px;box-shadow:none;font-weight:500}
+html[data-theme="techbro"] button.active,html[data-theme="techbro"] .pill.active{background:#ededed;color:#000;border-color:#ededed}
+html[data-theme="techbro"] #btnLive{background:#151515;color:#ededed;border:1px solid #333;box-shadow:none}
+
+/* 1980 computer: black screen, red phosphor */
+html[data-theme="retro80"]{--bg:#050000;--fg:#ff3b30;--mut:#b0261e;--card:#0b0000;--line:#ff3b30;--accent:#ff3b30;--accent2:#ff8a5c;--ok:#ff6b5e;--warn:#ffb36b;--danger:#ffffff;--logbg:#000;--logfg:#ff3b30;--err:#fff;--rx:#ff8a5c;--tx:#ff3b30;color-scheme:dark}
+html[data-theme="retro80"] body{font-family:"Courier New",ui-monospace,Menlo,monospace;background:#050000;text-shadow:0 0 5px rgba(255,59,48,.55);
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px)}
+html[data-theme="retro80"] *{border-radius:0!important}
+html[data-theme="retro80"] .card,html[data-theme="retro80"] .topbar,html[data-theme="retro80"] .stage-card{background:#0b0000;border:2px solid #ff3b30;box-shadow:0 0 10px rgba(255,59,48,.25),inset 0 0 14px rgba(255,59,48,.08)}
+html[data-theme="retro80"] .tab-toggle .chev::before{content:"> ";color:#ff3b30}
+html[data-theme="retro80"] .tab-toggle .chev::after{content:"_";animation:liveDot 1s steps(1) infinite}
+html[data-theme="retro80"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="retro80"] .pill,html[data-theme="retro80"] select,html[data-theme="retro80"] input:not([type=range]){background:#000;color:#ff3b30;border:1.5px solid #ff3b30;box-shadow:none;text-transform:uppercase}
+html[data-theme="retro80"] button.active,html[data-theme="retro80"] .pill.active{background:#ff3b30;color:#000;text-shadow:none}
+html[data-theme="retro80"] #btnLive{background:#000;color:#ff3b30;border:2px solid #ff3b30}
 html[data-theme="terminal"]{--bg:#050805;--fg:#7cff8a;--mut:#4fae5f;--card:#0b140b;--line:#1f9a35;--accent:#ffb000;--accent2:#39ff14;--ok:#39ff14;--warn:#ffb000;--danger:#ff4d4d;--logbg:#000;--logfg:#7cff8a;--err:#ff6b6b;--rx:#7cd8ff;--tx:#ffb000;color-scheme:dark}
 html[data-theme="terminal"] body{font-family:ui-monospace,Menlo,"Courier New",monospace;text-shadow:0 0 4px rgba(124,255,138,.3)}
 html[data-theme="terminal"] *{border-radius:2px!important}
@@ -1480,18 +1567,24 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.3.5 BETA</p>
+      <p class="label">FOTITAS V1.3.6 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
-        <button type="button" data-theme="gameboy"><i style="background:linear-gradient(135deg,#9bbc0f 50%,#0f380f 50%)"></i>Game Boy</button>
+        <button type="button" data-theme="gameboy"><i style="background:linear-gradient(135deg,#c7c5c1 50%,#8b1e57 50%)"></i>Game Boy</button>
         <button type="button" data-theme="terminal"><i style="background:linear-gradient(135deg,#050805 50%,#39ff14 50%)"></i>Terminal</button>
         <button type="button" data-theme="vapor"><i style="background:linear-gradient(135deg,#ff71ce 50%,#01cdfe 50%)"></i>Vapor</button>
         <button type="button" data-theme="blueprint"><i style="background:linear-gradient(135deg,#0e3a8a 50%,#ffd166 50%)"></i>Blueprint</button>
         <button type="button" data-theme="collage"><i style="background:linear-gradient(135deg,#efe4cc 50%,#111 50%)"></i>Zine Collage</button>
         <button type="button" data-theme="collage-yellow"><i style="background:linear-gradient(135deg,#f2cf3a 50%,#14120c 50%)"></i>Collage Yellow</button>
-        <button type="button" data-theme="collage-duo"><i style="background:linear-gradient(135deg,#ff48b0 50%,#0078bf 50%)"></i>Collage Duotone</button>
+        <button type="button" data-theme="collage-duo"><i style="background:linear-gradient(135deg,#ff6f4e 50%,#0a4652 50%)"></i>Collage Duotone</button>
         <button type="button" data-theme="collage-cyan"><i style="background:linear-gradient(135deg,#1d4f8c 50%,#f2f7ff 50%)"></i>Cyanotype</button>
+        <button type="button" data-theme="papyrus"><i style="background:linear-gradient(135deg,#e6d2a0 50%,#5b3a1b 50%)"></i>Papyrus</button>
+        <button type="button" data-theme="kawaii"><i style="background:linear-gradient(135deg,#ffd1e6 50%,#8fd3c9 50%)"></i>Kawaii</button>
+        <button type="button" data-theme="fiesta"><i style="background:conic-gradient(#e6007e 0 25%,#00a6a6 0 50%,#ffd400 0 75%,#ff6f00 0)"></i>Fiesta</button>
+        <button type="button" data-theme="pinkparadise"><i style="background:linear-gradient(180deg,#ff9ac0,#ffd9c2)"></i>Pink Paradise</button>
+        <button type="button" data-theme="techbro"><i style="background:linear-gradient(135deg,#000 55%,#7c5cff 55%,#2fd4ff)"></i>Tech Bro</button>
+        <button type="button" data-theme="retro80"><i style="background:linear-gradient(135deg,#050000 50%,#ff3b30 50%)"></i>1980 Computer</button>
       </div>
     </div>
     <div class="sub-box">
@@ -5092,7 +5185,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.5 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.6 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));

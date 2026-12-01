@@ -1,5 +1,13 @@
 # Changelog
 
+## V1.3.6 BETA (main app) 2026-12-01
+- **New themes:** Papyrus (parchment fibres, Papyrus font), Kawaii (pastel bubbles, dots), Fiesta (papel picado bunting, hot colours), Pink Paradise (sunset gradient, Didot italics), Tech Bro (black, quiet, violet glow), 1980 Computer (black screen, red phosphor, scanlines).
+- **Game Boy theme redone as the original DMG:** grey case, ridges along the top bar, diagonal speaker slots on each card, rounded bottom-right corner, magenta A/B buttons, green LCD inputs.
+- **Collage Duotone** moved away from the default: riso orange + teal.
+- **Live button** calmer: deep teal with a soft blinking red dot (Print stays red).
+- **Bluetooth button** in Bluetooth blue (#0082FC).
+- 17 themes in Styling (grid now 4 across). Tests: `t15` cycles every new theme. Simulation only.
+
 ## V1.3.5 BETA (main app) 2026-12-01
 - **3 more Zine Collage palettes:** Collage Yellow (classic xerox yellow), Collage Duotone (riso pink + blue), Cyanotype (Prussian blue, white ink). All four share one set of rules driven by CSS variables (`html[data-theme^="collage"]`).
 - **Calmer edges:** buttons no longer use the zigzag cut (owner: too busy). They now look hand-cut: one even outline, slightly uneven corners, tiny tilts. Card edges softened too.

@@ -22,4 +22,5 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-01 Print button is a red cut-out in every theme** (owner request); the collage theme tilts it further.
 - **2026-12-01 Zine Collage comes in four palettes** (paper, yellow, duotone, cyanotype) sharing one rule set; buttons use a calm hand-cut edge, not a zigzag (owner request).
 - **2026-12-01 Bluetooth button sits left of Print** (owner request).
+- **2026-12-01 Live is teal, Print is red, Bluetooth is Bluetooth blue** in every theme, so the three never look alike (owner request).
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.

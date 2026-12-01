@@ -57,7 +57,8 @@ setTimeout(async ()=>{
  T('install all',()=>{ const n=ev(`MODS.filter(m=>$(m.id).hidden).length`); if(n) throw new Error(n+' hidden'); return ev(`$('modCount').textContent`)});
  // 5. theme
  ev(`setTheme('collage',true)`);
- for(const th of ['collage','collage-yellow','collage-duo','collage-cyan']){ ev(`setTheme('${th}',true)`); T('theme '+th,()=>{ const r=ev(`[document.documentElement.dataset.theme, !!document.querySelector('#stylePanel [data-theme="${th}"]')]`); if(r[0]!==th||!r[1]) throw new Error(r); return 'ok'}); }
+ for(const th of ['collage','collage-yellow','collage-duo','collage-cyan','gameboy','papyrus','kawaii','fiesta','pinkparadise','techbro','retro80']){ ev(`setTheme('${th}',true)`); T('theme '+th,()=>{ const r=ev(`[document.documentElement.dataset.theme, !!document.querySelector('#stylePanel [data-theme="${th}"]')]`); if(r[0]!==th||!r[1]) throw new Error(r); return 'ok'}); }
+ T('Live differs from Print',()=>{ const r=ev(`[getComputedStyle($('btnLive')).backgroundColor, getComputedStyle($('btnPrint')).backgroundColor, getComputedStyle($('btnConnect')).backgroundColor]`); return r.join(' | ')});
  ev(`setTheme('zine',true)`);
  process.exit(0);
 },400);

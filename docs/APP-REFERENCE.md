@@ -49,6 +49,8 @@ Key globals and functions:
 3. Camera | Library
 4. Rotate | Flip
 
+**V1.3.6:** themes `gameboy` (DMG rework), `papyrus`, `kawaii`, `fiesta`, `pinkparadise`, `techbro`, `retro80` (+ the 4 `collage*`, `zine`, `terminal`, `vapor`, `blueprint`). Each is a block of CSS vars + a few `html[data-theme="…"]` rules.
+
 **V1.3.5:** `btnConnect` is the first button in `.cta-row`, left of `btnPrint`. Themes `collage`, `collage-yellow`, `collage-duo`, `collage-cyan` share `html[data-theme^="collage"]` rules; palette vars `--zp --zc1..3 --zi --zbtn --zl1..3 --zt1/2`.
 
 **V1.3.4:** Bluetooth button `btnConnect` sits in `.cta-row` next to `btnPrint`. Temperature: `headTemp()`, `heatRefresh()` (classes `heat-cool/ok/warm/hot`), `lastTemp`/`lastTempAt`, 30 s MXW01 status poll. Poster: `posterRes` (hd/sd), `posterOverview.gap`, `pickPosterStrip(i)`, click on `#view` picks a strip, `#stripBar` inside `.poster-head`. Mod Store: `MODS`, `modsApply()`, localStorage `fotitasModsOff`, card `#tabModCard`. Theme `collage` (`html[data-theme="collage"]`). Logo: inline `<svg id="emptyImg">`.
