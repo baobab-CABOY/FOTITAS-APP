@@ -49,7 +49,10 @@ Key globals and functions:
 3. Camera | Library
 4. Rotate | Flip
 
-**Tabs** (each has a `.tab-dot` round green dot, visible only when in use, glowing when the module is active; only Look shows text):
+**Tabs (V1.3.3 order):** Look & Frame (Poster Strip nested at the bottom, `.sub-tab`) · Mural (`tabPanoCard`, ids still `pano*`, quality `panoRes` sd/hd) · Double Exposure · Zine Maker (sub-tabs Optical (default), Stickers `p3Sticker`, Note, QR) · Endless (`tabWeirdCard`) · Stereoscopic 3D · Parallax · Beta Lab. Photomaton (`tabBoothCard`) sits nested at the bottom of Capture & Source.
+Stickers: `STK_ICONS`, `stkIconCanvas()`, `stkFrame()`, `buildStickerCanvas()`, `stkBase` (photo remembered before Zine replaced it). Off look: `offAdjust()` + `composeWithFrame(…, photoCv)`.
+
+**Older tab notes** (each has a `.tab-dot` round green dot, visible only when in use, glowing when the module is active; only Look shows text):
 Look (`lookBadge`, shows "Custom" when edited) · Stereo / 3D · Double exposure · Poster · Zine maker (Type, Cipher, Optic) · Endless Weird · Parallax · Fresco.
 
 **Endless Weird controls** (tab renamed from Weird Scanner; ids unchanged): `weirdSweepDir` (v/h), `weirdPrint` (on/off), `weirdReverse` (yes/no), `weirdStep` (1 = continuous, 5–30), `weirdScanSpeed` (20–640 lines/s, default 80), `weirdLineMs` (12–80 ms per line sent, default 25), single toggle `btnStartWeirdScan` ("▶ Start Endless" / "■ Stop & keep image"). Every line is appended to one endless image (stored: newest 24000 rows); up-pass slices are row-reversed.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zinester Print Lab — FOTITAS V1.3.2 BETA</title>
+<title>Zinester Print Lab — FOTITAS V1.3.3 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -337,6 +337,7 @@ button.active-toggle{background:var(--accent2);color:#fff;border-color:var(--lin
 
 /* Drawer Cards */
 .tab-card{padding:0}
+.tab-card.sub-tab{margin:12px 0 0;box-shadow:none}
 .tab-toggle{
   width:100%;min-height:46px;padding:11px 12px;border:0;border-radius:8px;
   background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:space-between;
@@ -395,6 +396,11 @@ button.slot-x{
 .phase3-tabs{display:flex;gap:6px;margin-bottom:8px}
 .phase3-tabs button{min-height:34px;padding:6px 8px;font-size:12px}
 .phase3-tabs button.active{background:var(--fg);color:var(--bg)}
+.phase3-tabs{flex-wrap:wrap}
+.stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.stk-grid button{min-height:52px;padding:4px 2px;font-size:10.5px;line-height:1.1}
+.stk-grid button canvas{background:#fff;border-radius:4px}
+.stk-grid button.active{outline:3px solid var(--fg);outline-offset:-3px}
 
 .zine-helper-bar{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
 .zine-helper-bar button{flex:0 0 auto;min-height:28px;padding:2px 8px;font-size:11px;border-radius:4px}
@@ -593,10 +599,8 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   <input id="fDexpA" type="file" accept="image/*" hidden>
   <input id="fDexpB" type="file" accept="image/*" hidden>
   <input id="fPano" type="file" accept="image/*" multiple hidden>
-</div>
-
 <!-- Photomaton: Scan + Booth + themed strips -->
-<div class="card tab-card booth-card" id="tabBoothCard">
+<div class="card tab-card booth-card sub-tab" id="tabBoothCard">
   <button type="button" class="tab-toggle" data-target="tabBoothBody">
     <span class="chev">📸 Photomaton</span>
     <span class="tab-dot" id="dotBooth"></span>
@@ -630,6 +634,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <div class="row" style="margin-top:8px"><button type="button" id="btnStLib">🖼 Strip from library photos</button></div>
   </div>
 </div>
+</div>
 
 <!-- Tab 1: Look & Frame -->
 <div class="card tab-card" id="tabLookCard">
@@ -638,7 +643,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <span id="lookBadge" class="poster-badge">High-Key Portrait</span>
   </button>
   <div class="tab-body" id="tabLookBody" hidden>
-    <p id="offNote" class="pano-status" hidden>Filters OFF: the photo keeps its original colors and resolution. Save exports it untouched (crop, rotate and flip still apply). Frame, caption and strips are ignored. Print uses a basic dither.</p>
+    <p id="offNote" class="pano-status" hidden>Filters OFF: the photo keeps its original colors and resolution. Brightness, contrast, gamma, invert, frame and caption still apply; strips are ignored. Save exports the colour result. Print uses a basic dither.</p>
     <div class="presets" id="presetBar">
       <button type="button" class="pill" data-look="natural">Natural</button>
       <button type="button" class="pill active" data-look="portrait">High-Key Portrait</button>
@@ -694,66 +699,106 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <label class="sl">Threshold <b id="thv"></b><input id="th" type="range" min="0" max="255" value="136"></label>
       <label class="sl" id="softRow">Softness (soft threshold) <b id="sfv"></b><input id="sf" type="range" min="0" max="100" value="60"></label>
     </details>
+
+<!-- Tab 4: Poster Strip (Up to 10 Strips, Vertical/Horizontal, Scaling Resolution, 30s Cool-Off Guidance) -->
+<div class="card tab-card poster-card sub-tab" id="tabPosterCard">
+  <button type="button" class="tab-toggle" data-target="tabPosterBody">
+    <span class="chev">🧱 Poster Strip</span>
+    <span class="tab-dot" id="dotPoster" style="--dotc:#2563eb"></span><span id="posterDims" hidden></span>
+  </button>
+  <div class="tab-body" id="tabPosterBody" hidden>
+    <p class="label" style="margin-bottom:4px">Number of Strips (1 – 10)</p>
+    <div class="strip-pills" id="stripChoiceBar">
+      <button type="button" class="strip-choice active" data-strips="1">1<span>58mm</span></button>
+      <button type="button" class="strip-choice" data-strips="2">2<span>116mm</span></button>
+      <button type="button" class="strip-choice" data-strips="3">3<span>174mm</span></button>
+      <button type="button" class="strip-choice" data-strips="4">4<span>232mm</span></button>
+      <button type="button" class="strip-choice" data-strips="5">5<span>290mm</span></button>
+      <button type="button" class="strip-choice" data-strips="6">6<span>348mm</span></button>
+      <button type="button" class="strip-choice" data-strips="7">7<span>406mm</span></button>
+      <button type="button" class="strip-choice" data-strips="8">8<span>464mm</span></button>
+      <button type="button" class="strip-choice" data-strips="9">9<span>522mm</span></button>
+      <button type="button" class="strip-choice" data-strips="10">10<span>580mm</span></button>
+    </div>
+
+    <div class="grid2" style="margin-top:8px">
+      <label class="sl" style="margin-top:0">Paper gap (4 mm per joint)
+        <button type="button" id="btnPosterGap" class="pill" style="border-radius:6px">▯ Gap: OFF</button>
+      </label>
+      <label class="sl" style="margin-top:0">Rotate image
+        <button type="button" id="btnRotPoster" class="pill" style="border-radius:6px" title="Rotate 90°">↻ Rotate 90°</button>
+      </label>
+      <label class="sl" style="margin-top:0">Scaling / Detail Resolution
+        <select id="posterScaleMode">
+          <option value="1" selected>1× Standard (Full Pixel)</option>
+          <option value="2">2× Fine Dither (Half Dot Pitch)</option>
+          <option value="3">3× Micro Dither (Ultra-Fine)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="hint-box">
+      <div><strong>🌡 Printhead Care Tip:</strong> Multi-strip posters heat the thermal bar continuously. Use a <strong>30s cool-off</strong> between strip prints and a <strong>lower heat / intensity setting</strong> (e.g. 62) so the printhead heats slower and less.</div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" id="btnApplyCool30" class="pill cool-pill" style="border-radius:6px">❄ Set 30s Cool-Off + Low Heat (62)</button>
+      </div>
+    </div>
+
+    <div id="stripBar" class="strip-tabs" hidden></div>
+  </div>
+</div>
   </div>
 </div>
 
-<!-- Tab 2: Stereoscopic 3D Card Builder -->
-<div class="card tab-card stereo-card" id="tabStereoCard">
-  <button type="button" class="tab-toggle" data-target="tabStereoBody">
-    <span class="chev">👓 Stereoscopic 3D Card</span>
-    <span class="tab-dot" id="dotStereo" style="--dotc:#e11d48"></span><span id="stereoMetrics" hidden></span>
+<!-- Tab 8: Fresco (multi-photo stitch) -->
+<div class="card tab-card pano-card" id="tabPanoCard">
+  <button type="button" class="tab-toggle" data-target="tabPanoBody">
+    <span class="chev">🌅 Mural</span>
+    <span class="tab-dot" id="dotPano" style="--dotc:#0d9488"></span>
   </button>
-  <div class="tab-body" id="tabStereoBody" hidden>
-    <div class="stereo-slots">
-      <div class="stereo-slot" id="slotL">
-        <div class="slot-head">
-          <strong>LEFT EYE (L)</strong>
-          <button type="button" id="btnClearL" class="slot-x" title="Clear Left Eye & restart live">✕</button>
-        </div>
-        <div class="stereo-media">
-          <video id="vidStereoL" playsinline muted autoplay hidden></video>
-          <canvas id="cvStereoL" width="200" height="150"></canvas>
-          <div class="slot-guide"></div>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapL">📷 Snap L</button>
-          <button type="button" id="btnLoadL">🖼 File</button>
-        </div>
-      </div>
-      <div class="stereo-slot" id="slotR">
-        <div class="slot-head">
-          <strong>RIGHT EYE (R)</strong>
-          <button type="button" id="btnClearR" class="slot-x" title="Clear Right Eye & restart live">✕</button>
-        </div>
-        <div class="stereo-media">
-          <video id="vidStereoR" playsinline muted autoplay hidden></video>
-          <canvas id="cvStereoR" width="200" height="150"></canvas>
-          <div class="slot-guide"></div>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapR">📷 Snap R</button>
-          <button type="button" id="btnLoadR">🖼 File</button>
-        </div>
-      </div>
-    </div>
+  <div class="tab-body" id="tabPanoBody" hidden>
+    <p style="font-size:11.5px;color:var(--mut);margin:0 0 8px">
+      Add as many photos as you like (camera or library). They stitch automatically, in this order. Zoom and arrows only help you look closer, they never change the fresco.
+    </p>
     <div class="row">
-      <button type="button" id="btnStereoChaCha">⚡ AUTO</button>
-      <button type="button" id="btnStereoAlign">🎯 Auto-Align &amp; Build</button>
-      <button type="button" id="btnStereoSwap" style="flex:0 0 46px" title="Swap Left & Right">⇄</button>
-      <button type="button" id="btnStereoClearAll" style="flex:0 0 46px" title="Clear Both Eyes">✕</button>
+      <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff">📷 Snap Frame</button>
+      <button type="button" id="btnPanoLoad">🖼 Add Files</button>
+      <button type="button" id="btnPanoClear" style="flex:0 0 74px">Clear</button>
     </div>
+    <div id="panoFrameList" style="margin-top:8px;font-size:11.5px;color:var(--mut)">No frames yet.</div>
+    <div id="panoBadge" class="pano-status"></div>
+    <label class="sl" style="margin-top:6px">Quality
+      <select id="panoRes">
+        <option value="sd" selected>SD · phone-safe (frames ≤ 1280 px, best for many photos)</option>
+        <option value="hd">HD · full detail (frames ≤ 4096 px, few photos)</option>
+      </select>
+    </label>
     <div class="grid2" style="margin-top:6px">
-      <label class="sl" style="margin-top:4px">Viewer Layout
-        <select id="stereoMode">
-          <option value="sideways65">Sideways 65mm Card (full 58mm)</option>
-          <option value="anaglyph">Red/Cyan Anaglyph</option>
-          <option value="wiggle">Preview Wiggle (2D Print)</option>
+      <label class="sl" style="margin-top:0">Stitch Direction
+        <select id="panoDir">
+          <option value="horizontal" selected>Horizontal (Left → Right)</option>
+          <option value="vertical">Vertical (Top → Bottom, reviewed sideways)</option>
         </select>
       </label>
-      <label class="sl" style="margin-top:4px">Stereo Window <b id="swv">0px</b>
-        <input id="stereoWindow" type="range" min="-24" max="24" value="0">
+      <label class="sl" style="margin-top:0">Line send delay
+        <select id="panoLineMs"><option value="0" selected>Default</option><option value="10">10 ms / line</option><option value="20">20 ms</option><option value="30">30 ms</option><option value="45">45 ms</option><option value="60">60 ms · slowest</option></select>
       </label>
     </div>
+    <div class="grid2">
+      <label class="sl">Rest every
+        <select id="panoRestEvery"><option value="0.5">0.5 cm</option><option value="1">1 cm</option><option value="2">2 cm</option><option value="3" selected>3 cm</option><option value="5">5 cm</option><option value="10">10 cm</option></select>
+      </label>
+      <label class="sl">Rest for
+        <select id="panoRest"><option value="0">Off (no rest)</option><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="6">6 s</option><option value="8">8 s</option><option value="12">12 s</option><option value="15">15 s</option></select>
+      </label>
+    </div>
+    <p style="font-size:11px;color:var(--mut);margin:4px 0 0">The printer pauses between blocks so the head cools and never jams. Used only when printing a mural.</p>
+    <label class="sl">Overlap &amp; Feather Blend <b id="povOverlap">25%</b>
+      <input id="panoOverlap" type="range" min="5" max="60" value="25">
+    </label>
+    <label class="sl">Exposure match (aligns each photo's lightness) <b id="povExp">70%</b>
+      <input id="panoExp" type="range" min="0" max="100" value="70">
+    </label>
   </div>
 </div>
 
@@ -832,54 +877,6 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   </div>
 </div>
 
-<!-- Tab 4: Poster Strip (Up to 10 Strips, Vertical/Horizontal, Scaling Resolution, 30s Cool-Off Guidance) -->
-<div class="card tab-card poster-card" id="tabPosterCard">
-  <button type="button" class="tab-toggle" data-target="tabPosterBody">
-    <span class="chev">🧱 Poster Strip</span>
-    <span class="tab-dot" id="dotPoster" style="--dotc:#2563eb"></span><span id="posterDims" hidden></span>
-  </button>
-  <div class="tab-body" id="tabPosterBody" hidden>
-    <p class="label" style="margin-bottom:4px">Number of Strips (1 – 10)</p>
-    <div class="strip-pills" id="stripChoiceBar">
-      <button type="button" class="strip-choice active" data-strips="1">1<span>58mm</span></button>
-      <button type="button" class="strip-choice" data-strips="2">2<span>116mm</span></button>
-      <button type="button" class="strip-choice" data-strips="3">3<span>174mm</span></button>
-      <button type="button" class="strip-choice" data-strips="4">4<span>232mm</span></button>
-      <button type="button" class="strip-choice" data-strips="5">5<span>290mm</span></button>
-      <button type="button" class="strip-choice" data-strips="6">6<span>348mm</span></button>
-      <button type="button" class="strip-choice" data-strips="7">7<span>406mm</span></button>
-      <button type="button" class="strip-choice" data-strips="8">8<span>464mm</span></button>
-      <button type="button" class="strip-choice" data-strips="9">9<span>522mm</span></button>
-      <button type="button" class="strip-choice" data-strips="10">10<span>580mm</span></button>
-    </div>
-
-    <div class="grid2" style="margin-top:8px">
-      <label class="sl" style="margin-top:0">Paper gap (4 mm per joint)
-        <button type="button" id="btnPosterGap" class="pill" style="border-radius:6px">▯ Gap: OFF</button>
-      </label>
-      <label class="sl" style="margin-top:0">Rotate image
-        <button type="button" id="btnRotPoster" class="pill" style="border-radius:6px" title="Rotate 90°">↻ Rotate 90°</button>
-      </label>
-      <label class="sl" style="margin-top:0">Scaling / Detail Resolution
-        <select id="posterScaleMode">
-          <option value="1" selected>1× Standard (Full Pixel)</option>
-          <option value="2">2× Fine Dither (Half Dot Pitch)</option>
-          <option value="3">3× Micro Dither (Ultra-Fine)</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="hint-box">
-      <div><strong>🌡 Printhead Care Tip:</strong> Multi-strip posters heat the thermal bar continuously. Use a <strong>30s cool-off</strong> between strip prints and a <strong>lower heat / intensity setting</strong> (e.g. 62) so the printhead heats slower and less.</div>
-      <div class="row" style="margin-top:6px">
-        <button type="button" id="btnApplyCool30" class="pill cool-pill" style="border-radius:6px">❄ Set 30s Cool-Off + Low Heat (62)</button>
-      </div>
-    </div>
-
-    <div id="stripBar" class="strip-tabs" hidden></div>
-  </div>
-</div>
-
 <!-- Tab 5: Zine Maker Studio -->
 <div class="card tab-card" id="tabZineCard">
   <button type="button" class="tab-toggle" data-target="tabZineBody">
@@ -888,13 +885,14 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   </button>
   <div class="tab-body" id="tabZineBody" hidden>
     <div class="phase3-tabs" id="p3Tabs">
-      <button type="button" class="active" data-tab="p3Type">✍ Zine Note</button>
-      <button type="button" class="toggle-btn" data-tab="p3Cipher">◼ QR / Code</button>
-      <button type="button" class="toggle-btn" data-tab="p3Optic">🌀 Optical</button>
+      <button type="button" class="active" data-tab="p3Optic">🌀 Optical</button>
+      <button type="button" class="toggle-btn" data-tab="p3Sticker">🐱 Stickers</button>
+      <button type="button" class="toggle-btn" data-tab="p3Type">✍ Note</button>
+      <button type="button" class="toggle-btn" data-tab="p3Cipher">◼ QR</button>
     </div>
 
     <!-- Sub-tab 1: Zine Type / Manifesto Card -->
-    <div id="p3Type">
+    <div id="p3Type" hidden>
       <input id="zineTitle" placeholder="Headline (e.g. NORMAL AIN'T REAL)" maxlength="32">
       <textarea id="zineBody" rows="4" placeholder="Type a poem, manifesto, prompt, or intention slip to render onto 58mm thermal paper…"></textarea>
 
@@ -934,7 +932,55 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     </div>
 
     <!-- Sub-tab 3: Optical Generator -->
-    <div id="p3Optic" hidden>
+    <!-- Sub-tab: Stickers, frames and templates -->
+    <div id="p3Sticker" hidden>
+      <div class="grid2">
+        <label class="sl" style="margin-top:0">Make
+          <select id="stkKind">
+            <option value="sticker" selected>Sticker (one big)</option>
+            <option value="sheet">Sticker sheet</option>
+            <option value="todo">To-do list</option>
+            <option value="lined">Lined note</option>
+            <option value="dots">Dot grid paper</option>
+            <option value="cal">Month calendar</option>
+            <option value="ticket">Ticket / coupon</option>
+            <option value="tag">"Hello my name is"</option>
+          </select>
+        </label>
+        <label class="sl" style="margin-top:0">Frame
+          <select id="stkFrame">
+            <option value="none">No frame</option>
+            <option value="line">Thin line</option>
+            <option value="double">Double line</option>
+            <option value="rounded" selected>Rounded</option>
+            <option value="dashed">Cut line ✂</option>
+            <option value="scallop">Scallop</option>
+            <option value="dots">Dots</option>
+            <option value="hearts">Hearts</option>
+            <option value="stars">Stars</option>
+            <option value="cats">Cats</option>
+            <option value="film">Film strip</option>
+            <option value="stamp">Postage stamp</option>
+          </select>
+        </label>
+      </div>
+      <div class="stk-grid" id="stkIcons"></div>
+      <input id="stkText" placeholder="Caption / title (optional)" maxlength="40" style="margin-top:6px">
+      <div class="grid2">
+        <label class="sl">Size <b id="stkSizeV">70%</b><input id="stkSize" type="range" min="20" max="100" value="70"></label>
+        <label class="sl">Rows / lines <b id="stkNV">6</b><input id="stkN" type="range" min="1" max="20" value="6"></label>
+      </div>
+      <div id="stkPhotoRow">
+        <label class="chk"><input type="checkbox" id="stkUsePhoto"> Put the sticker on my photo</label>
+        <p id="stkPhotoInfo" style="font-size:11.5px;color:var(--mut);margin:4px 0 0"></p>
+        <div class="grid2" id="stkPos" hidden>
+          <label class="sl">Sticker X <input id="stkX" type="range" min="0" max="100" value="85"></label>
+          <label class="sl">Sticker Y <input id="stkY" type="range" min="0" max="100" value="10"></label>
+        </div>
+      </div>
+    </div>
+
+    <div id="p3Optic">
       <div class="optic-len">
         <div class="grid2">
           <label class="sl" style="margin-top:0">Total paper length (cm) <input id="opticLenCm" type="number" min="0" max="500" step="1" value="0" inputmode="decimal"></label>
@@ -1013,7 +1059,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 <!-- Tab 6: Endless Weird (endless image built line by line, optional live print) -->
 <div class="card tab-card weird-card" id="tabWeirdCard">
   <button type="button" class="tab-toggle" data-target="tabWeirdBody">
-    <span class="chev">〰 Endless Weird</span>
+    <span class="chev">〰 Endless</span>
     <span class="tab-dot" id="dotWeird" style="--dotc:#9333ea"></span><span id="weirdBadge" hidden></span>
   </button>
   <div class="tab-body" id="tabWeirdBody" hidden>
@@ -1051,10 +1097,70 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   </div>
 </div>
 
+<!-- Tab 2: Stereoscopic 3D Card Builder -->
+<div class="card tab-card stereo-card" id="tabStereoCard">
+  <button type="button" class="tab-toggle" data-target="tabStereoBody">
+    <span class="chev">👓 Stereoscopic 3D</span>
+    <span class="tab-dot" id="dotStereo" style="--dotc:#e11d48"></span><span id="stereoMetrics" hidden></span>
+  </button>
+  <div class="tab-body" id="tabStereoBody" hidden>
+    <div class="stereo-slots">
+      <div class="stereo-slot" id="slotL">
+        <div class="slot-head">
+          <strong>LEFT EYE (L)</strong>
+          <button type="button" id="btnClearL" class="slot-x" title="Clear Left Eye & restart live">✕</button>
+        </div>
+        <div class="stereo-media">
+          <video id="vidStereoL" playsinline muted autoplay hidden></video>
+          <canvas id="cvStereoL" width="200" height="150"></canvas>
+          <div class="slot-guide"></div>
+        </div>
+        <div class="stereo-slot-btns">
+          <button type="button" id="btnSnapL">📷 Snap L</button>
+          <button type="button" id="btnLoadL">🖼 File</button>
+        </div>
+      </div>
+      <div class="stereo-slot" id="slotR">
+        <div class="slot-head">
+          <strong>RIGHT EYE (R)</strong>
+          <button type="button" id="btnClearR" class="slot-x" title="Clear Right Eye & restart live">✕</button>
+        </div>
+        <div class="stereo-media">
+          <video id="vidStereoR" playsinline muted autoplay hidden></video>
+          <canvas id="cvStereoR" width="200" height="150"></canvas>
+          <div class="slot-guide"></div>
+        </div>
+        <div class="stereo-slot-btns">
+          <button type="button" id="btnSnapR">📷 Snap R</button>
+          <button type="button" id="btnLoadR">🖼 File</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" id="btnStereoChaCha">⚡ AUTO</button>
+      <button type="button" id="btnStereoAlign">🎯 Auto-Align &amp; Build</button>
+      <button type="button" id="btnStereoSwap" style="flex:0 0 46px" title="Swap Left & Right">⇄</button>
+      <button type="button" id="btnStereoClearAll" style="flex:0 0 46px" title="Clear Both Eyes">✕</button>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <label class="sl" style="margin-top:4px">Viewer Layout
+        <select id="stereoMode">
+          <option value="sideways65">Sideways 65mm Card (full 58mm)</option>
+          <option value="anaglyph">Red/Cyan Anaglyph</option>
+          <option value="wiggle">Preview Wiggle (2D Print)</option>
+        </select>
+      </label>
+      <label class="sl" style="margin-top:4px">Stereo Window <b id="swv">0px</b>
+        <input id="stereoWindow" type="range" min="-24" max="24" value="0">
+      </label>
+    </div>
+  </div>
+</div>
+
 <!-- Tab 7: Camera-Powered Parallax & Stereo Cam Drawer -->
 <div class="card tab-card parallax-card" id="tabParallaxCard">
   <button type="button" class="tab-toggle" data-target="tabParallaxBody">
-    <span class="chev">📸 Parallax &amp; Stereo Cam</span>
+    <span class="chev">📸 Parallax</span>
     <span class="tab-dot" id="dotPara" style="--dotc:#0284c7"></span><span id="parallaxBadge" hidden></span>
   </button>
   <div class="tab-body" id="tabParallaxBody" hidden>
@@ -1100,56 +1206,10 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   </div>
 </div>
 
-<!-- Tab 8: Fresco (multi-photo stitch) -->
-<div class="card tab-card pano-card" id="tabPanoCard">
-  <button type="button" class="tab-toggle" data-target="tabPanoBody">
-    <span class="chev">🌅 Fresco</span>
-    <span class="tab-dot" id="dotPano" style="--dotc:#0d9488"></span>
-  </button>
-  <div class="tab-body" id="tabPanoBody" hidden>
-    <p style="font-size:11.5px;color:var(--mut);margin:0 0 8px">
-      Add as many photos as you like (camera or library). They stitch automatically, in this order. Zoom and arrows only help you look closer, they never change the fresco.
-    </p>
-    <div class="row">
-      <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff">📷 Snap Frame</button>
-      <button type="button" id="btnPanoLoad">🖼 Add Files</button>
-      <button type="button" id="btnPanoClear" style="flex:0 0 74px">Clear</button>
-    </div>
-    <div id="panoFrameList" style="margin-top:8px;font-size:11.5px;color:var(--mut)">No frames yet.</div>
-    <div id="panoBadge" class="pano-status"></div>
-    <div class="grid2" style="margin-top:6px">
-      <label class="sl" style="margin-top:0">Stitch Direction
-        <select id="panoDir">
-          <option value="horizontal" selected>Horizontal (Left → Right)</option>
-          <option value="vertical">Vertical (Top → Bottom, reviewed sideways)</option>
-        </select>
-      </label>
-      <label class="sl" style="margin-top:0">Line send delay
-        <select id="panoLineMs"><option value="0" selected>Default</option><option value="10">10 ms / line</option><option value="20">20 ms</option><option value="30">30 ms</option><option value="45">45 ms</option><option value="60">60 ms · slowest</option></select>
-      </label>
-    </div>
-    <div class="grid2">
-      <label class="sl">Rest every
-        <select id="panoRestEvery"><option value="0.5">0.5 cm</option><option value="1">1 cm</option><option value="2">2 cm</option><option value="3" selected>3 cm</option><option value="5">5 cm</option><option value="10">10 cm</option></select>
-      </label>
-      <label class="sl">Rest for
-        <select id="panoRest"><option value="0">Off (no rest)</option><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="6">6 s</option><option value="8">8 s</option><option value="12">12 s</option><option value="15">15 s</option></select>
-      </label>
-    </div>
-    <p style="font-size:11px;color:var(--mut);margin:4px 0 0">The printer pauses between blocks so the head cools and never jams. Used only when printing a fresco.</p>
-    <label class="sl">Overlap &amp; Feather Blend <b id="povOverlap">25%</b>
-      <input id="panoOverlap" type="range" min="5" max="60" value="25">
-    </label>
-    <label class="sl">Exposure match (aligns each photo's lightness) <b id="povExp">70%</b>
-      <input id="panoExp" type="range" min="0" max="100" value="70">
-    </label>
-  </div>
-</div>
-
 <!-- BETA lab: experimental modules, each one separate -->
 <div class="card tab-card beta-card" id="tabBetaCard">
   <button type="button" class="tab-toggle" data-target="tabBetaBody">
-    <span class="chev">🧪 BETA lab</span>
+    <span class="chev">🧪 Beta Lab</span>
     <span class="tab-dot" id="dotBeta"></span>
   </button>
   <div class="tab-body" id="tabBetaBody" hidden>
@@ -1320,7 +1380,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.3.2 BETA</p>
+      <p class="label">FOTITAS V1.3.3 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -1536,7 +1596,9 @@ function heatRefresh(){
   if(overheated) return;
   const chip = $('heatChip');
   chip.className = 'telem-chip ' + (p > 100 ? 'heat-hot' : p >= 80 ? 'heat-warn' : 'heat-ok');
-  $('heatTxt').textContent = (lastTemp != null ? lastTemp + '°C · ' : '') + Math.round(p) + '%';
+  $('heatTxt').textContent = '≈' + Math.round(p) + '%';
+  chip.title = 'Estimated printhead heat (our model, unverified): black dots printed ÷ heat budget, halving every '+heatHalf()+' s when idle. 100% = budget reached; heat-safe prints wait below it.'
+    + (lastTemp != null ? ' MXW01 status byte 10 = '+lastTemp+' (maybe °C, unverified).' : '');
 }
 function updBurn(){
   const b = $('burnBox');
@@ -1613,7 +1675,7 @@ async function attachDevice(targetDev){
   dev = targetDev;
   dev.addEventListener('gattserverdisconnected', () => {
     log('GATT disconnected','err');
-    writable = []; catChars = {}; m02xChar = null; gatt = {}; regState.paused = false; fillWritable();
+    writable = []; catChars = {}; m02xChar = null; gatt = {}; lastTemp = null; regState.paused = false; fillWritable();
     setState(false);
   });
   updateCamSign(false);
@@ -1644,8 +1706,8 @@ async function autoReconnectKnown(){
 /* Score every driver from the services found + the device name; highest wins. Hints only: the dropdown overrides. */
 function detectModel(){
   const n = (dev && dev.name) || '';
-  const ae01 = !!getC('ae30', 'ae01'), ae03 = !!getC('ae30', 'ae03');
-  const ff = !!(getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR)), nb = !!getC(NB_SVC, NB_CHR);
+  const ae01 = !!(getC('ae30', 'ae01') || catChars.ae01), ae03 = !!(getC('ae30', 'ae03') || catChars.ae03);
+  const ff = !!(getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR) || m02xChar), nb = !!getC(NB_SVC, NB_CHR);
   const es = ESC_PAIRS.find(([a, b]) => getC(a, b));
   const is = id => printerById(id).re.test(n);
   const sc = {
@@ -1658,6 +1720,8 @@ function detectModel(){
   };
   let best = null, bs = 0;
   for(const id in sc) if(sc[id] > bs){ bs = sc[id]; best = id; }
+  log('Detect: name "'+n+'" · ae01 '+ae01+' ae03 '+ae03+' ff02 '+ff+' niimbot '+nb+' escpos '+!!es+' → '+(best || 'none')+' ('+bs+')');
+  if(!best){ const p = printerByName(n); if(p) best = p.id; }
   return best;
 }
 function autoPickModel(){
@@ -1665,6 +1729,7 @@ function autoPickModel(){
   if(!id){ log('Printer type not recognised from its services/name. Pick a model in the top-left list, then paste the log.', 'err'); return; }
   const p = printerById(id);
   if(sel.value !== id) sel.value = id;   /* programmatic: does not fire "change" */
+  sel.selectedIndex = [...sel.options].findIndex(o => o.value === id);   /* Bluefy: make sure the visible label follows */
   log('Detected: '+p.label+' ['+p.status+']'+(p.status === 'unverified' ? ' — bytes are guesses until a real print works' : ''), p.status === 'unverified' ? 'err' : 'ok');
 }
 
@@ -1684,6 +1749,7 @@ async function connect(){
     if(!picked) throw new Error('No device selected');
     const hint = printerByName(picked.name || '');
     log('Selected: "'+(picked.name||'unnamed')+'"'+(hint ? ' (name looks like '+hint.label+')' : ' (name not in the printer list)'));
+    if(hint) $('printerModel').value = hint.id;
     await attachDevice(picked);
   }catch(e){
     log(errStr(e),'err');
@@ -1702,15 +1768,15 @@ async function discover(){
     let chars = [];
     try{ chars = await s.getCharacteristics(); }
     catch(e){ log('  getCharacteristics failed: '+e.message,'err'); continue; }
-    const gm = gatt[String(s.uuid).toLowerCase()] = {};
+    const gm = gatt[fullU(s.uuid)] = {};
     for(const c of chars){
-      gm[String(c.uuid).toLowerCase()] = c;
+      gm[fullU(c.uuid)] = c;
       const p = PROPS.filter(k => c.properties[k]);
       log('  CHAR '+c.uuid+' ['+p.join(',')+']');
       if(c.properties.write || c.properties.writeWithoutResponse) writable.push({svc:s.uuid, c});
       if(short(s.uuid) === 'ae30') catChars[short(c.uuid)] = c;
       if(short(s.uuid) === 'ff00' && short(c.uuid) === 'ff02') m02xChar = c;
-      if(s.uuid.toLowerCase() === M02X_ALT_SVC && c.uuid.toLowerCase() === M02X_ALT_CHAR) m02xChar = c;
+      if(fullU(s.uuid) === M02X_ALT_SVC && fullU(c.uuid) === M02X_ALT_CHAR) m02xChar = c;
       if((c.properties.notify || c.properties.indicate) && (short(s.uuid) === 'ae30' || short(s.uuid) === 'ff00')){
         try{
           await BT.notify(c, dv => {
@@ -1721,7 +1787,7 @@ async function discover(){
             onNotify(short(c.uuid), dv);
             regRx(dv);
           });
-          regSubs.add(String(c.uuid).toLowerCase());
+          regSubs.add(fullU(c.uuid));
           log('  notifications on for '+short(c.uuid));
         }catch(e){ log('  startNotifications '+short(c.uuid)+' failed: '+e.message,'err'); }
       }
@@ -1883,7 +1949,7 @@ function blank(){
   const c = view.getContext('2d');
   c.fillStyle = '#fff'; c.fillRect(0,0,W,240);
   c.fillStyle = '#666'; c.font = '14px monospace'; c.textAlign = 'center';
-  c.fillText('Live / Booth / Stereo / Double Exp / Fresco', W/2, 124);
+  c.fillText('Live / Booth / Stereo / Double Exp / Mural', W/2, 124);
   last = null;
   applyZoom();
 }
@@ -2036,7 +2102,7 @@ function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
   return mono;
 }
 
-function composeWithFrame(photoMono, pw, ph, targetW){
+function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: colour photo (Off look) → returns {canvas} */
   targetW = targetW || W;
   const frame = $('frame').value;
   const stamp = getStampText();
@@ -2056,7 +2122,7 @@ function composeWithFrame(photoMono, pw, ph, targetW){
   const outW = targetW;
   const innerW = Math.max(16, outW - padSide * 2);
   const innerH = Math.round(ph * (innerW / pw));
-  const outH = Math.min(3600, padTop + innerH + padBot);
+  const outH = Math.min(photoCv ? Math.round(3600 * Math.max(1, scaleFactor)) : 3600, padTop + innerH + padBot);
 
   const fc = document.createElement('canvas');
   fc.width = outW; fc.height = outH;
@@ -2094,15 +2160,20 @@ function composeWithFrame(photoMono, pw, ph, targetW){
     ctx.strokeRect(padSide - ctx.lineWidth, padTop - ctx.lineWidth, innerW + ctx.lineWidth * 2, innerH + ctx.lineWidth * 2);
   }
 
-  const pc = document.createElement('canvas'); pc.width = pw; pc.height = ph;
-  const pid = pc.getContext('2d').createImageData(pw, ph);
-  for(let i = 0, j = 0; i < photoMono.length; i++, j += 4){
-    const v = photoMono[i] ? 0 : 255;
-    pid.data[j] = pid.data[j+1] = pid.data[j+2] = v; pid.data[j+3] = 255;
+  if(photoCv){
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(photoCv, padSide, padTop, innerW, innerH);
+  } else {
+    const pc = document.createElement('canvas'); pc.width = pw; pc.height = ph;
+    const pid = pc.getContext('2d').createImageData(pw, ph);
+    for(let i = 0, j = 0; i < photoMono.length; i++, j += 4){
+      const v = photoMono[i] ? 0 : 255;
+      pid.data[j] = pid.data[j+1] = pid.data[j+2] = v; pid.data[j+3] = 255;
+    }
+    pc.getContext('2d').putImageData(pid, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pc, padSide, padTop, innerW, innerH);
   }
-  pc.getContext('2d').putImageData(pid, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(pc, padSide, padTop, innerW, innerH);
 
   const displayLabel = stamp || cap || '';
   if(displayLabel){
@@ -2112,6 +2183,7 @@ function composeWithFrame(photoMono, pw, ph, targetW){
     if(frame === 'none') ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor);
     else ctx.fillText(displayLabel, outW / 2, outH - 12 * scaleFactor);
   }
+  if(photoCv) return {canvas: fc};
 
   const outId = ctx.getImageData(0, 0, outW, outH).data;
   const outMono = new Uint8Array(outW * outH);
@@ -2407,6 +2479,18 @@ function drawRegionColor(targetW, targetH, reg){
   c.restore();
   return cv;
 }
+function offAdjust(cv){
+  const br = +$('br').value * 2.55, ct = +$('ct').value * 2.55, gm = +$('gm').value || 1, inv = $('invert').checked;
+  if(!br && !ct && Math.abs(gm - 1) < 0.001 && !inv) return cv;
+  const cf = (259 * (ct + 255)) / (255 * (259 - ct)), lut = new Uint8ClampedArray(256);
+  for(let v0 = 0; v0 < 256; v0++){
+    let v = cf * (v0 + br - 128) + 128; v = v < 0 ? 0 : v > 255 ? 255 : v;
+    v = 255 * Math.pow(v / 255, 1 / gm); lut[v0] = inv ? 255 - v : v;
+  }
+  const x = cv.getContext('2d', {willReadFrequently: true}), id = x.getImageData(0, 0, cv.width, cv.height), d = id.data;
+  for(let j = 0; j < d.length; j += 4){ d[j] = lut[d[j]]; d[j+1] = lut[d[j+1]]; d[j+2] = lut[d[j+2]]; }
+  x.putImageData(id, 0, 0); return cv;
+}
 function drawOff(){
   const sr = rot, sb = sidewaysBanner;
   let cv;
@@ -2417,6 +2501,9 @@ function drawOff(){
     const cap = Math.min(1, Math.sqrt(16e6 / Math.max(1, R.w * R.h)), 8192 / Math.max(R.w, R.h));
     cv = drawRegionColor(Math.max(1, Math.round(R.w * cap)), Math.max(1, Math.round(R.h * cap)), R);
   } finally { rot = sr; sidewaysBanner = sb; }
+  /* Off = no dither filter, but brightness / contrast / gamma / invert, frame and caption still apply (in colour) */
+  cv = offAdjust(cv);
+  if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas;
   /* basic 1-bit copy so Print still works */
   const pw = W, ph = Math.min(8000, Math.max(8, Math.round(cv.height * W / cv.width)));
   const sm = document.createElement('canvas'); sm.width = pw; sm.height = ph;
@@ -2941,15 +3028,15 @@ function endlessAppend(img){
 }
 
 async function startWeirdPrint(){
-  if(!printerReady()){ log('Endless Weird: printer not connected, scanning on screen only.'); return; }
-  if(isPrintingSessionActive || overheated){ log('Endless Weird: printer busy, scanning on screen only.','err'); return; }
+  if(!printerReady()){ log('Endless: printer not connected, scanning on screen only.'); return; }
+  if(isPrintingSessionActive || overheated){ log('Endless: printer busy, scanning on screen only.','err'); return; }
   const jobId = sessionOpen();
   const ws = {jobId, queue: [], qrows: 0, stop: false, task: null};
   weirdStream = ws;
   ws.task = (async () => {
     try{
       const sink = await makeSink(jobId, 240);
-      log('Endless Weird: live printing started','ok');
+      log('Endless: live printing started','ok');
       while(true){
         if(streamAbort) break;
         if(ws.queue.length){
@@ -2959,7 +3046,7 @@ async function startWeirdPrint(){
           if(parts.length > 1){ mono = new Uint8Array(h * 384); let o = 0; for(const p of parts){ mono.set(p, o); o += p.length; } }
           if($('heatSafe').checked && heatTick() > 100) await heatWait(70, jobId);
           await sink.push(mono, 384, h);
-          heatAdd(monoDots(mono, 0, mono.length));
+          /* heat is counted by the sink / driver (once) */
           /* pace the lines so the printer never gets more than it can print (adjustable) */
           const want = h * (+$('weirdLineMs').value || 25), spent = performance.now() - t0;
           if(spent < want) await sleep(want - spent);
@@ -2969,7 +3056,7 @@ async function startWeirdPrint(){
         await sleep(10);
       }
       await sink.end();
-      log('Endless Weird: live print finished','ok');
+      log('Endless: live print finished','ok');
     }catch(e){ log('Endless Weird print failed: '+errStr(e),'err'); }
     finally{ ws.stop = true; if(weirdStream === ws) weirdStream = null; sessionClose(); }
   })();
@@ -3030,7 +3117,7 @@ async function startWeirdScan(){
   $('btnStartWeirdScan').textContent = '■ Stop & keep image';
   const live = $('weirdPrint').value === 'on';
   if(live) startWeirdPrint();
-  else log('Endless Weird: live print is OFF, the image is stored when you press Stop.');
+  else log('Endless: live print is OFF, the image is stored when you press Stop.');
   updTabDots();
 
   const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
@@ -3079,11 +3166,11 @@ function finishSlitScan(){
   if(weirdStream) weirdStream.stop = true;
   let out;
   if(scanMode === 'weird'){
-    if(!endless || !endless.rows){ endless = null; stopCam(); log('Endless Weird: nothing captured.','err'); return; }
+    if(!endless || !endless.rows){ endless = null; stopCam(); log('Endless: nothing captured.','err'); return; }
     out = document.createElement('canvas'); out.width = endless.w; out.height = endless.rows;
     const ox = out.getContext('2d'); let y = 0;
     for(const sg of endless.segs){ ox.drawImage(sg.cv, 0, 0, endless.w, sg.rows, 0, y, endless.w, sg.rows); y += sg.rows; }
-    if(endless.dropped) log('Endless Weird: stored image keeps the newest '+endless.rows+' rows ('+endless.dropped+' older rows were already printed or dropped).','err');
+    if(endless.dropped) log('Endless: stored image keeps the newest '+endless.rows+' rows ('+endless.dropped+' older rows were already printed or dropped).','err');
     endless = null;
   } else {
     if(!slitAccum) return;
@@ -3256,7 +3343,10 @@ function removeFrame(i){
 }
 
 const FR_MAXROWS = 40000;   /* technical safety cap only (~500 cm), not a paper setting */
-const FR_BUDGET = 48e6;   /* total frame pixels kept in memory (about 190 MB of canvas) */
+const FR_BUDGET_HD = 48e6;   /* total frame pixels kept in memory (about 190 MB of canvas) */
+const FR_RES = {sd: {max: 1280, budget: 20e6}, hd: {max: 4096, budget: FR_BUDGET_HD}};
+const frRes = () => FR_RES[$('panoRes') && $('panoRes').value] || FR_RES.sd;
+let FR_BUDGET = FR_RES.sd.budget;
 function frescoLayout(frames, horiz, ovPct){
   const base = horiz ? frames[0].height : frames[0].width;
   const dims = frames.map(f => horiz
@@ -3280,23 +3370,24 @@ function updFrescoStatus(){
   el.classList.toggle('bad', lay.rows > FR_MAXROWS);
 }
 
-function addPanoCanvas(cv){
-  const cw0 = cv.naturalWidth || cv.width, ch0 = cv.naturalHeight || cv.height;
+function addPanoCanvas(cv, batch){
+  const cw0 = cv.naturalWidth || cv.width, ch0 = cv.naturalHeight || cv.height, RS = frRes();
+  FR_BUDGET = RS.budget;
   const used = panoFrames.reduce((a, f) => a + f.width * f.height, 0), left = FR_BUDGET - used;
-  if(left < 1.5e6){ log('Fresco memory is full (' + Math.round(used / 1e6) + ' MP). Remove a frame first.', 'err'); return false; }
+  if(left < 1.5e6){ log('Mural memory is full (' + Math.round(used / 1e6) + ' MP). Remove a frame first.', 'err'); return false; }
   /* near-native resolution; only the phone-safe ceiling (4096 px) and the shared memory budget limit it */
-  const psc = Math.min(1, 4096 / Math.max(cw0, ch0), Math.sqrt(left / (cw0 * ch0)));
+  const psc = Math.min(1, RS.max / Math.max(cw0, ch0), Math.sqrt(left / (cw0 * ch0)));
   const norm = document.createElement('canvas');
   norm.width = Math.max(1, Math.round(cw0 * psc)); norm.height = Math.max(1, Math.round(ch0 * psc));
   { const nx = norm.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(cv, 0, 0, norm.width, norm.height); }
   const lay = frescoLayout(panoFrames.concat([norm]), $('panoDir').value === 'horizontal', (+$('panoOverlap').value || 25) / 100);
   if(lay.rows > FR_MAXROWS){
-    log(`This frame would make the fresco ${lay.cm.toFixed(0)} cm, too long for the app to hold in memory. Not added.`, 'err');
+    log(`This frame would make the mural ${lay.cm.toFixed(0)} cm, too long for the app to hold in memory. Not added.`, 'err');
     return false;
   }
   panoFrames.push(norm);
   renderPanoFrames();
-  stitchPanorama(false);
+  if(batch) stitchSoon(); else stitchPanorama(false);
   return true;
 }
 
@@ -3309,7 +3400,7 @@ async function snapPanoFrame(){
   const snap = grabFrameCanvas(true);
   if(snap){
     addPanoCanvas(snap);
-    log(`Fresco frame #${panoFrames.length} snapped`, 'ok');
+    log(`Mural frame #${panoFrames.length} snapped`, 'ok');
   }
 }
 
@@ -3395,7 +3486,7 @@ function stitchPanorama(andScroll, quiet){
   if(!wasPano){ currentZoom = 100; cropCx = cropCy = 0.5; }
   stopCam(); draw();
   if(andScroll) scrollToStage();
-  if(!quiet) log(`Fresco stitched (${n} frames, ${pw}×${ph}, ${lay.cm.toFixed(0)} cm)`, 'ok');
+  if(!quiet) log(`Mural stitched (${n} frames, ${pw}×${ph}, ${lay.cm.toFixed(0)} cm)`, 'ok');
 }
 let stitchTimer = 0;
 function stitchSoon(){ clearTimeout(stitchTimer); stitchTimer = setTimeout(() => stitchPanorama(false, true), 160); }
@@ -3407,10 +3498,25 @@ $('fPano').addEventListener('change', async e => {
   e.target.value = '';
   for(const f of files){
     const url = URL.createObjectURL(f);
-    const im = new Image(); im.src = url; await im.decode();
+    const im = new Image(); im.src = url;
+    try{ await im.decode(); }catch(err){ URL.revokeObjectURL(url); log('Mural: could not open '+f.name, 'err'); continue; }
     URL.revokeObjectURL(url);
-    addPanoCanvas(im);
+    const ok = addPanoCanvas(im, files.length > 1);
+    im.src = '';   /* let iOS free the full-size decode right away */
+    if(!ok) break;
+    await sleep(0);
   }
+});
+$('panoRes').addEventListener('change', () => {
+  const RS = frRes(); FR_BUDGET = RS.budget;
+  let n = 0;
+  panoFrames = panoFrames.map(f => {
+    const k = RS.max / Math.max(f.width, f.height); if(k >= 1) return f;
+    const c = document.createElement('canvas'); c.width = Math.round(f.width * k); c.height = Math.round(f.height * k);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(f, 0, 0, c.width, c.height); n++; return c;
+  });
+  log('Mural quality: '+$('panoRes').value.toUpperCase()+(n ? ' ('+n+' frames reduced)' : '')+'. HD only affects frames added from now on.', 'ok');
+  renderPanoFrames(); if(panoFrames.length) stitchSoon();
 });
 $('btnPanoClear').addEventListener('click', () => {
   clearTimeout(stitchTimer);
@@ -3420,8 +3526,8 @@ $('btnPanoClear').addEventListener('click', () => {
   currentZoom = 100; cropCx = cropCy = 0.5;
   $('stripBar').hidden = true;
   blank(); updBurn(); updPrint();
-  $('info').textContent = 'Fresco cleared.';
-  log('Fresco frames and image cleared.', 'ok');
+  $('info').textContent = 'Mural cleared.';
+  log('Mural frames and image cleared.', 'ok');
 });
 ['panoDir','panoOverlap','panoExp'].forEach(id => {
   $(id).addEventListener('input', () => { renderPanoFrames(); if(panoFrames.length >= 1) stitchSoon(); });
@@ -3969,13 +4075,13 @@ $('btnDexpSwap').addEventListener('click', () => {
 });
 
 /* ---------- Zine Maker Studio Logic ---------- */
-let activeZineSubTab = 'p3Type';
+let activeZineSubTab = 'p3Optic';
 $('p3Tabs').addEventListener('click', e => {
   const btn = e.target.closest('button[data-tab]');
   if(!btn) return;
   activeZineSubTab = btn.dataset.tab;
   $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-  ['p3Type','p3Cipher','p3Optic'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
+  ['p3Type','p3Cipher','p3Optic','p3Sticker'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
   updateZineLivePreview();
 });
 
@@ -4382,10 +4488,254 @@ function buildOpticArtCanvas(){
   return applyOverallTextOverlay(pat, P);
 }
 
+
+/* ---------- Zine Maker: Stickers & templates (V1.3.3). Original vector drawings, black ink on white. ---------- */
+function stkRR(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function stkStarPath(x, n, ro, ri){ x.beginPath(); for(let i = 0; i < n * 2; i++){ const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / n; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); }
+/* each draw(x, s): origin = centre of an s × s box, fill/stroke black */
+const STK_ICONS = {
+  cateyes: ['Cat eyes', (x, s) => {
+    const e = s * 0.15;
+    for(const k of [-1, 1]){
+      const cx = k * s * 0.25, cy = -s * 0.06;
+      x.fillStyle = '#000'; x.beginPath(); x.ellipse(cx, cy, e, e * 1.22, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + e * 0.34, cy - e * 0.42, e * 0.34, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(cx - e * 0.32, cy + e * 0.4, e * 0.15, 0, Math.PI * 2); x.fill();
+    }
+    x.strokeStyle = '#000'; x.lineWidth = s * 0.04; x.lineCap = 'round';
+    x.beginPath(); x.arc(-s * 0.06, s * 0.2, s * 0.06, 0, Math.PI); x.stroke();
+    x.beginPath(); x.arc(s * 0.06, s * 0.2, s * 0.06, 0, Math.PI); x.stroke();
+    x.lineWidth = s * 0.025;
+    for(const k of [-1, 1]) for(const d of [-1, 1]){ x.beginPath(); x.moveTo(k * s * 0.38, s * 0.16 + d * s * 0.02); x.lineTo(k * s * 0.48, s * 0.16 + d * s * 0.06); x.stroke(); }
+  }],
+  catface: ['Cat face', (x, s) => {
+    x.strokeStyle = '#000'; x.lineWidth = s * 0.05; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(-s * 0.4, s * 0.05); x.lineTo(-s * 0.36, -s * 0.42); x.lineTo(-s * 0.12, -s * 0.24);
+    x.quadraticCurveTo(0, -s * 0.28, s * 0.12, -s * 0.24); x.lineTo(s * 0.36, -s * 0.42); x.lineTo(s * 0.4, s * 0.05);
+    x.bezierCurveTo(s * 0.4, s * 0.42, -s * 0.4, s * 0.42, -s * 0.4, s * 0.05); x.closePath(); x.stroke();
+    x.save(); x.translate(0, s * 0.04); x.scale(0.7, 0.7); STK_ICONS.cateyes[1](x, s); x.restore();
+  }],
+  heart: ['Heart', (x, s) => {
+    const k = s / 2.2; x.fillStyle = '#000'; x.beginPath(); x.moveTo(0, k * 0.75);
+    x.bezierCurveTo(-k * 1.1, 0, -k, -k * 0.9, 0, -k * 0.35); x.bezierCurveTo(k, -k * 0.9, k * 1.1, 0, 0, k * 0.75); x.fill();
+  }],
+  star: ['Star', (x, s) => { x.fillStyle = '#000'; stkStarPath(x, 5, s * 0.46, s * 0.19); x.fill(); }],
+  sparkle: ['Sparkle', (x, s) => {
+    x.fillStyle = '#000'; const r = s * 0.45, q = s * 0.06;
+    x.beginPath(); x.moveTo(0, -r); x.quadraticCurveTo(q, -q, r, 0); x.quadraticCurveTo(q, q, 0, r); x.quadraticCurveTo(-q, q, -r, 0); x.quadraticCurveTo(-q, -q, 0, -r); x.fill();
+  }],
+  sun: ['Sun', (x, s) => {
+    x.fillStyle = '#000'; x.beginPath(); x.arc(0, 0, s * 0.2, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#000'; x.lineWidth = s * 0.06; x.lineCap = 'round';
+    for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4; x.beginPath(); x.moveTo(Math.cos(a) * s * 0.3, Math.sin(a) * s * 0.3); x.lineTo(Math.cos(a) * s * 0.44, Math.sin(a) * s * 0.44); x.stroke(); }
+  }],
+  moon: ['Moon', (x, s) => {
+    x.fillStyle = '#000'; x.beginPath(); x.arc(0, 0, s * 0.4, 0, Math.PI * 2); x.fill();
+    x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(s * 0.18, -s * 0.12, s * 0.34, 0, Math.PI * 2); x.fill();
+    x.globalCompositeOperation = 'source-over';
+  }],
+  cloud: ['Cloud', (x, s) => {
+    x.fillStyle = '#000'; x.beginPath();
+    for(const [a, b, r] of [[-0.24, 0.08, 0.18], [0, -0.08, 0.24], [0.25, 0.06, 0.18], [0, 0.14, 0.16]]){ x.moveTo(a * s + r * s, b * s); x.arc(a * s, b * s, r * s, 0, Math.PI * 2); }
+    x.fill();
+  }],
+  flower: ['Flower', (x, s) => {
+    x.strokeStyle = '#000'; x.lineWidth = s * 0.045;
+    for(let i = 0; i < 6; i++){ x.save(); x.rotate(i * Math.PI / 3); x.beginPath(); x.ellipse(0, -s * 0.25, s * 0.11, s * 0.2, 0, 0, Math.PI * 2); x.stroke(); x.restore(); }
+    x.fillStyle = '#000'; x.beginPath(); x.arc(0, 0, s * 0.1, 0, Math.PI * 2); x.fill();
+  }],
+  smile: ['Smiley', (x, s) => {
+    x.strokeStyle = '#000'; x.fillStyle = '#000'; x.lineWidth = s * 0.05; x.lineCap = 'round';
+    x.beginPath(); x.arc(0, 0, s * 0.42, 0, Math.PI * 2); x.stroke();
+    for(const k of [-1, 1]){ x.beginPath(); x.ellipse(k * s * 0.14, -s * 0.1, s * 0.045, s * 0.08, 0, 0, Math.PI * 2); x.fill(); }
+    x.beginPath(); x.arc(0, s * 0.02, s * 0.24, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
+  }],
+  paw: ['Paw', (x, s) => {
+    x.fillStyle = '#000'; x.beginPath(); x.ellipse(0, s * 0.14, s * 0.2, s * 0.16, 0, 0, Math.PI * 2); x.fill();
+    for(const [a, b] of [[-0.3, -0.06], [-0.11, -0.25], [0.11, -0.25], [0.3, -0.06]]){ x.beginPath(); x.ellipse(a * s, b * s, s * 0.08, s * 0.1, a * 0.8, 0, Math.PI * 2); x.fill(); }
+  }],
+  bolt: ['Bolt', (x, s) => {
+    x.fillStyle = '#000'; x.beginPath();
+    for(const [a, b] of [[0.08, -0.46], [-0.24, 0.06], [-0.02, 0.06], [-0.1, 0.46], [0.24, -0.08], [0.02, -0.08]]) x.lineTo(a * s, b * s);
+    x.closePath(); x.fill();
+  }],
+  note: ['Music', (x, s) => {
+    x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = s * 0.05;
+    for(const a of [-0.2, 0.2]){ x.beginPath(); x.ellipse(a * s - s * 0.06, s * 0.28, s * 0.1, s * 0.075, -0.4, 0, Math.PI * 2); x.fill(); x.beginPath(); x.moveTo(a * s + s * 0.03, s * 0.27); x.lineTo(a * s + s * 0.03, -s * 0.3); x.stroke(); }
+    x.beginPath(); x.moveTo(-s * 0.17, -s * 0.3); x.lineTo(s * 0.23, -s * 0.38); x.lineTo(s * 0.23, -s * 0.28); x.lineTo(-s * 0.17, -s * 0.2); x.closePath(); x.fill();
+  }],
+  crown: ['Crown', (x, s) => {
+    x.fillStyle = '#000'; x.beginPath();
+    for(const [a, b] of [[-0.4, 0.25], [-0.4, -0.2], [-0.2, 0.02], [0, -0.3], [0.2, 0.02], [0.4, -0.2], [0.4, 0.25]]) x.lineTo(a * s, b * s);
+    x.closePath(); x.fill();
+    for(const [a, b] of [[-0.4, -0.25], [0, -0.35], [0.4, -0.25]]){ x.beginPath(); x.arc(a * s, b * s, s * 0.05, 0, Math.PI * 2); x.fill(); }
+  }],
+  bubble: ['Speech', (x, s) => {
+    x.strokeStyle = '#000'; x.lineWidth = s * 0.05; x.lineJoin = 'round';
+    stkRR(x, -s * 0.44, -s * 0.34, s * 0.88, s * 0.56, s * 0.14); x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-s * 0.2, s * 0.2); x.lineTo(-s * 0.26, s * 0.42); x.lineTo(-s * 0.02, s * 0.2); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#000'; for(const a of [-0.18, 0, 0.18]){ x.beginPath(); x.arc(a * s, -s * 0.06, s * 0.045, 0, Math.PI * 2); x.fill(); }
+  }],
+  mix: ['🎲 Mix', null]
+};
+const STK_KEYS = Object.keys(STK_ICONS).filter(k => k !== 'mix');
+let stkIcon = 'cateyes', stkBase = null;
+function stkIconCanvas(key, size){
+  const c = document.createElement('canvas'); c.width = c.height = Math.max(8, Math.round(size));
+  const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); STK_ICONS[key][1](x, c.width); return c;
+}
+/* white halo around a black drawing, so a sticker stays readable on a photo */
+function stkHalo(ic, pad){
+  const o = document.createElement('canvas'); o.width = ic.width + pad * 2; o.height = ic.height + pad * 2;
+  const sil = document.createElement('canvas'); sil.width = ic.width; sil.height = ic.height;
+  const sx = sil.getContext('2d'); sx.drawImage(ic, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#fff'; sx.fillRect(0, 0, sil.width, sil.height);
+  const x = o.getContext('2d');
+  for(let a = 0; a < 16; a++){ const t = a * Math.PI / 8; x.drawImage(sil, pad + Math.cos(t) * pad, pad + Math.sin(t) * pad); }
+  x.drawImage(ic, pad, pad); return o;
+}
+function stkFrame(x, w, h, kind){
+  x.save(); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  if(kind === 'line'){ x.lineWidth = 3; x.strokeRect(6, 6, w - 12, h - 12); }
+  else if(kind === 'double'){ x.lineWidth = 4; x.strokeRect(5, 5, w - 10, h - 10); x.lineWidth = 1.5; x.strokeRect(13, 13, w - 26, h - 26); }
+  else if(kind === 'rounded'){ x.lineWidth = 4; stkRR(x, 6, 6, w - 12, h - 12, 26); x.stroke(); }
+  else if(kind === 'dashed'){ x.lineWidth = 3; x.setLineDash([10, 7]); x.strokeRect(6, 6, w - 12, h - 12); x.setLineDash([]); x.font = '16px sans-serif'; x.fillStyle = '#fff'; x.fillRect(16, 0, 22, 14); x.fillStyle = '#000'; x.fillText('✂', 18, 13); }
+  else if(kind === 'scallop'){
+    const r = 8, st = 16;
+    for(let a = r; a < w; a += st){ x.beginPath(); x.arc(a, r, r, 0, Math.PI * 2); x.arc(a, h - r, r, 0, Math.PI * 2); x.fill(); }
+    for(let b = r; b < h; b += st){ x.beginPath(); x.arc(r, b, r, 0, Math.PI * 2); x.arc(w - r, b, r, 0, Math.PI * 2); x.fill(); }
+  }
+  else if(kind === 'dots'){ for(let a = 10; a < w - 4; a += 14){ x.beginPath(); x.arc(a, 8, 3, 0, Math.PI * 2); x.arc(a, h - 8, 3, 0, Math.PI * 2); x.fill(); } for(let b = 22; b < h - 14; b += 14){ x.beginPath(); x.arc(8, b, 3, 0, Math.PI * 2); x.arc(w - 8, b, 3, 0, Math.PI * 2); x.fill(); } }
+  else if(kind === 'hearts' || kind === 'stars' || kind === 'cats'){
+    const ic = stkIconCanvas(kind === 'hearts' ? 'heart' : kind === 'stars' ? 'star' : 'catface', 22);
+    for(let a = 2; a < w - 20; a += 26){ x.drawImage(ic, a, 2); x.drawImage(ic, a, h - 24); }
+    for(let b = 28; b < h - 46; b += 26){ x.drawImage(ic, 2, b); x.drawImage(ic, w - 24, b); }
+  }
+  else if(kind === 'film'){
+    x.fillRect(0, 0, 24, h); x.fillRect(w - 24, 0, 24, h); x.fillStyle = '#fff';
+    for(let b = 8; b < h - 10; b += 22){ stkRR(x, 7, b, 10, 12, 2); x.fill(); stkRR(x, w - 17, b, 10, 12, 2); x.fill(); }
+  }
+  else if(kind === 'stamp'){
+    x.fillRect(0, 0, w, 14); x.fillRect(0, h - 14, w, 14); x.fillRect(0, 0, 14, h); x.fillRect(w - 14, 0, 14, h);
+    x.fillStyle = '#fff';
+    for(let a = 8; a < w; a += 16){ x.beginPath(); x.arc(a, 0, 5, 0, Math.PI * 2); x.arc(a, h, 5, 0, Math.PI * 2); x.fill(); }
+    for(let b = 8; b < h; b += 16){ x.beginPath(); x.arc(0, b, 5, 0, Math.PI * 2); x.arc(w, b, 5, 0, Math.PI * 2); x.fill(); }
+  }
+  x.restore();
+}
+function stkPad(kind){ return kind === 'none' ? 14 : kind === 'film' ? 36 : (kind === 'hearts' || kind === 'stars' || kind === 'cats') ? 34 : 26; }
+/* remember the photo that was on screen before the Zine tab replaced it */
+function stkRememberPhoto(){
+  if(!src || src.mod === 'zine' || src.mod === 'optic' || !src.el || src.pano) return;
+  try{
+    const sw = src.el.videoWidth || src.el.naturalWidth || src.el.width || src.w, sh = src.el.videoHeight || src.el.naturalHeight || src.el.height || src.h;
+    if(!sw || !sh) return;
+    const k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement('canvas');
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(src.el, 0, 0, c.width, c.height);
+    stkBase = c;
+  }catch(_){}
+}
+function buildStickerCanvas(){
+  const kind = $('stkKind').value, frame = $('stkFrame').value, text = $('stkText').value.trim();
+  const n = +$('stkN').value || 6, size = (+$('stkSize').value || 70) / 100, pad = stkPad(frame);
+  const usePhoto = kind === 'sticker' && $('stkUsePhoto').checked && stkBase;
+  const c = document.createElement('canvas'); c.width = W;
+  const font = (px, b) => (b ? 'bold ' : '') + px + 'px Space Mono, Courier New, monospace';
+  const iconAt = i => stkIcon === 'mix' ? STK_KEYS[i % STK_KEYS.length] : stkIcon;
+  const inner = W - pad * 2;
+  let h;
+  if(usePhoto) h = Math.round(stkBase.height * W / stkBase.width);
+  else if(kind === 'sticker') h = Math.round(inner * size) + pad * 2 + (text ? 44 : 0);
+  else if(kind === 'sheet'){ h = pad * 2 + n * Math.round(inner / 4) + (text ? 40 : 0); }
+  else if(kind === 'todo' || kind === 'lined') h = pad * 2 + 56 + n * 38;
+  else if(kind === 'dots') h = pad * 2 + Math.max(4, n) * 32;
+  else if(kind === 'cal') h = pad * 2 + 74 + 6 * 46;
+  else if(kind === 'ticket') h = 230;
+  else if(kind === 'tag') h = 240;
+  else h = 200;
+  c.height = Math.max(80, h);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  if(usePhoto){
+    x.drawImage(stkBase, 0, 0, W, c.height);
+    const s = Math.round(W * size * 0.8), ic = stkHalo(stkIconCanvas(iconAt(0), s), Math.max(3, Math.round(s * 0.04)));
+    const px = (+$('stkX').value || 50) / 100, py = (+$('stkY').value || 50) / 100;
+    x.drawImage(ic, px * (W - ic.width), py * (c.height - ic.height));
+    if(text){ x.font = font(22, true); x.textAlign = 'center'; const tw = x.measureText(text).width + 24; x.fillStyle = '#fff'; x.fillRect(W / 2 - tw / 2, c.height - pad - 40, tw, 32); x.fillStyle = '#000'; x.fillText(text, W / 2, c.height - pad - 17); }
+  } else if(kind === 'sticker'){
+    const s = Math.round(inner * size); x.drawImage(stkIconCanvas(iconAt(0), s), (W - s) / 2, pad);
+    if(text){ x.font = font(24, true); x.textAlign = 'center'; x.fillText(text, W / 2, pad + s + 32); }
+  } else if(kind === 'sheet'){
+    let y = pad;
+    if(text){ x.font = font(22, true); x.textAlign = 'center'; x.fillText(text, W / 2, y + 26); y += 40; }
+    const cell = Math.round(inner / 4), s = Math.round(cell * 0.8);
+    for(let r = 0; r < n; r++) for(let k = 0; k < 4; k++){ x.drawImage(stkIconCanvas(iconAt(r * 4 + k), s), pad + k * cell + (cell - s) / 2, y + r * cell + (cell - s) / 2); }
+  } else if(kind === 'todo' || kind === 'lined'){
+    x.font = font(24, true); x.textAlign = 'left'; x.fillText(text || (kind === 'todo' ? 'TO DO' : 'NOTES'), pad + 6, pad + 32);
+    x.fillRect(pad + 6, pad + 42, inner - 12, 3);
+    for(let i = 0; i < n; i++){
+      const y = pad + 56 + i * 38 + 30;
+      if(kind === 'todo'){ x.lineWidth = 2.5; x.strokeRect(pad + 8, y - 20, 20, 20); x.fillRect(pad + 38, y, inner - 46, 1.5); }
+      else x.fillRect(pad + 6, y, inner - 12, 1.5);
+    }
+  } else if(kind === 'dots'){
+    if(text){ x.font = font(18, true); x.textAlign = 'center'; x.fillText(text, W / 2, pad + 6); }
+    for(let y = pad + 16; y < c.height - pad; y += 16) for(let a = pad + 8; a < W - pad; a += 16){ x.beginPath(); x.arc(a, y, 1.6, 0, Math.PI * 2); x.fill(); }
+  } else if(kind === 'cal'){
+    const d = new Date(), y0 = d.getFullYear(), m0 = d.getMonth(), first = (new Date(y0, m0, 1).getDay() + 6) % 7, days = new Date(y0, m0 + 1, 0).getDate();
+    const cw = inner / 7, top = pad + 74;
+    x.textAlign = 'center'; x.font = font(24, true);
+    x.fillText(text || d.toLocaleString('en', {month: 'long'}).toUpperCase() + ' ' + y0, W / 2, pad + 30);
+    x.font = font(14, true); ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((t, i) => x.fillText(t, pad + cw * i + cw / 2, pad + 60));
+    x.lineWidth = 1.2;
+    for(let i = 0; i < 42; i++){
+      const r = Math.floor(i / 7), k = i % 7, dn = i - first + 1;
+      x.strokeRect(pad + k * cw, top + r * 46, cw, 46);
+      if(dn >= 1 && dn <= days){ x.font = font(14, dn === d.getDate()); x.textAlign = 'left'; x.fillText(String(dn), pad + k * cw + 4, top + r * 46 + 16); if(dn === d.getDate()){ x.lineWidth = 3; x.strokeRect(pad + k * cw + 2, top + r * 46 + 2, cw - 4, 42); x.lineWidth = 1.2; } }
+    }
+  } else if(kind === 'ticket'){
+    x.textAlign = 'center'; x.font = font(16, true); x.fillText('★ FOTITAS ★', W / 2, pad + 24);
+    x.font = font(40, true); x.fillText(text || 'ADMIT ONE', W / 2, pad + 84, inner - 20);
+    x.setLineDash([8, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(pad, 150); x.lineTo(W - pad, 150); x.stroke(); x.setLineDash([]);
+    x.font = font(14, false); const sn = 'Nº ' + String(Math.floor(Math.random() * 900000) + 100000);
+    x.fillText(sn + ' · ' + new Date().toLocaleDateString(), W / 2, 182);
+    x.fillStyle = '#fff'; for(const b of [150]){ x.beginPath(); x.arc(0, b, 14, 0, Math.PI * 2); x.arc(W, b, 14, 0, Math.PI * 2); x.fill(); }
+  } else if(kind === 'tag'){
+    stkRR(x, pad, pad, inner, 74, 14); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = font(36, true); x.fillText('HELLO', W / 2, pad + 40); x.font = font(15, true); x.fillText('my name is', W / 2, pad + 64);
+    x.fillStyle = '#000'; x.font = font(text.length > 12 ? 28 : 40, true); x.fillText(text || '________', W / 2, pad + 140, inner - 12);
+  }
+  stkFrame(x, W, c.height, frame);
+  return c;
+}
+function stkRenderPicker(){
+  const g = $('stkIcons'); if(!g || g.dataset.ready) return; g.dataset.ready = '1';
+  Object.keys(STK_ICONS).forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.icon = k; b.title = STK_ICONS[k][0];
+    if(STK_ICONS[k][1]){ const cv = stkIconCanvas(k, 40); cv.style.cssText = 'width:30px;height:30px;display:block;margin:0 auto'; b.appendChild(cv); }
+    const t = document.createElement('span'); t.textContent = STK_ICONS[k][0]; b.appendChild(t);
+    b.classList.toggle('active', k === stkIcon); g.appendChild(b);
+  });
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button[data-icon]'); if(!b) return;
+    stkIcon = b.dataset.icon; g.querySelectorAll('button').forEach(o => o.classList.toggle('active', o === b));
+    updateZineLivePreview();
+  });
+}
+function stkSync(){
+  const kind = $('stkKind').value, photo = kind === 'sticker' && $('stkUsePhoto').checked;
+  $('stkPhotoRow').hidden = kind !== 'sticker';
+  $('stkPos').hidden = !photo;
+  $('stkPhotoInfo').textContent = stkBase ? 'Photo ready ('+stkBase.width+'×'+stkBase.height+')' : 'Load a photo first (Camera / Library), then come back here.';
+  $('stkSizeV').textContent = $('stkSize').value + '%'; $('stkNV').textContent = $('stkN').value;
+}
+
+stkRenderPicker();
+
 function updateZineLivePreview(){
   clearInterval(wiggleTimer);
+  stkRememberPhoto(); stkSync();
   let c, long = false;
-  if(activeZineSubTab === 'p3Type') c = buildZineSlipCanvas();
+  if(activeZineSubTab === 'p3Sticker') c = buildStickerCanvas();
+  else if(activeZineSubTab === 'p3Type') c = buildZineSlipCanvas();
   else if(activeZineSubTab === 'p3Cipher') c = buildCipherSlipCanvas();
   else { c = buildOpticArtCanvas(); long = opticLenCm() > 0; }
 
@@ -4403,7 +4753,8 @@ function updateZineLivePreview(){
   'opticPattern','opticOverlayText','opticTextMode','opticTextStyle','opticTextBlend',
   'opticTextX','opticTextY','opticTextZoom',
   'opticFreq','opticFreq2','opticOffX','opticOffY','opticTwist','opticWarp',
-  'opticPinch','opticFolds','opticPhase','opticPoster','opticLenCm','opticFit'
+  'opticPinch','opticFolds','opticPhase','opticPoster','opticLenCm','opticFit',
+  'stkKind','stkFrame','stkText','stkSize','stkN','stkUsePhoto','stkX','stkY'
 ].forEach(id => {
   $(id).addEventListener('input', updateZineLivePreview);
   $(id).addEventListener('change', updateZineLivePreview);
@@ -4444,10 +4795,10 @@ blank(); applyLook('portrait');
 /* ---------- Camera Roll: every item is a full snapshot (source image + all settings + module inputs) ---------- */
 const historyQueue = [];
 const ROLL_MAX = 30;
-const FORM_SKIP = new Set(['bleAll','bleDry','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
+const FORM_SKIP = new Set(['bleAll','bleDry','panoRes','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
   'heatBudget','heatSafe','scanSecs','scanDir','boothCount','boothDelay','weirdSweepDir','weirdPrint','weirdStep','weirdScanSpeed','weirdLineMs',
   'rngGhostOp','zoomSlider','panX','panY','panoLineMs','panoRest','panoRestEvery','weirdReverse']);
-const MOD_LABEL = {fresco:'Fresco', stereo:'3D', para:'Parallax', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless weird', beta:'Beta', scan:'Scan', booth:'Booth'};
+const MOD_LABEL = {fresco:'Mural', stereo:'3D', para:'Parallax', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless', beta:'Beta', scan:'Scan', booth:'Booth'};
 function collectForm(){
   const o = {};
   document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => {
@@ -4519,7 +4870,7 @@ async function loadRollItem(it){
   if(st.zine){
     activeZineSubTab = st.zine;
     $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === activeZineSubTab));
-    ['p3Type','p3Cipher','p3Optic'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
+    ['p3Type','p3Cipher','p3Optic','p3Sticker'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
   }
   opticParams(); $('inv').textContent = $('inten').value; $('cpv').textContent = $('coolPause').value + 's';
   lastSrcRef = src;
@@ -4593,7 +4944,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.2 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.3.3 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -5204,6 +5555,7 @@ async function makeSink(jobId, segRows){
           if(streamAbort) return;
           await m02xWrite(m02xBlock(m, w, y0, Math.min(255, h - y0), h));
         }
+        heatAdd(monoDots(m, 0, m.length));
         total += h;
       },
       async end(){ await m02xEndJob(total); }

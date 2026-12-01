@@ -2,6 +2,14 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.3.3 (simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| Picking an MXW01 didn't auto-select it (owner, Bluefy, V1.3.2) | `gatt` map was keyed by the raw UUID string; iOS can report 16-bit UUIDs short/upper-case, so `getC('ae30','ae03')` missed. Keys now go through `fullU()`; fallback to `catChars`/`m02xChar` and the name | Probable cause, not confirmed by a log |
+| Heat chip looked random | Showed an unverified MXW01 status byte as °C next to our estimate; Endless counted heat twice on non-M02X; Optical on M02X counted none | Chip = estimate only; byte in tooltip; heat counted once per path |
+| Off look dropped frame/caption/contrast | `drawOff()` skipped them | `offAdjust()` + colour branch of `composeWithFrame()` |
+| Many Mural photos made iPhone buggy | Frames kept up to 4096 px / 48 MP | SD mode (1280 px / 20 MP) default |
+
 ## V1.3.2 (simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|

@@ -12,4 +12,7 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-11-29 Face Blend vendors MediaPipe in `vendor/` (about 19 MB, no CDN).** Chosen because automatic face detection was requested; an exception to "no libraries". The store build must bundle it. Pending merge of PR #1.
 - **2026-11-30 The picker lists known printers only; the ALL chip lists everything.** Owner request. Filters = name prefixes of every implemented driver + printer-specific services (`AE30`, `AF30`, `18F0`, Niimbot). Generic UART UUIDs (`FFE0`, `FFF0`, `49535343`) are not used as filters, so random gadgets stay out. Stubs (Fichero, MakeID) are not in the filter. Supersedes the old "Bluefy always unfiltered" code (reason never recorded).
 - **2026-11-30 Main app auto-detects the model after connect; the dropdown is an override and no longer disconnects.**
+- **2026-11-30 Off look = no dither filter only.** Tone sliders, invert, frame and caption still apply (owner request).
+- **2026-11-30 Mural defaults to SD** (frames ≤ 1280 px, 20 MP) for iPhone memory; HD stays available. Internal ids stay `pano*`/`fresco` so old `.fotitas` files load.
+- **2026-11-30 Heat chip shows only our estimate;** printer-reported values stay in the tooltip until their meaning is verified.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.

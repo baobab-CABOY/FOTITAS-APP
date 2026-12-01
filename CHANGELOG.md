@@ -1,5 +1,14 @@
 # Changelog
 
+## V1.3.3 BETA (main app) 2026-11-30
+- **Bluetooth auto-select fix:** service/characteristic UUIDs are now normalised (iOS can report `AE30` short and upper-case, which made detection miss the MXW01). Detection also uses the legacy MXW01/M02X lookups and the device name as fallbacks, pre-selects the model from the name as soon as you pick, and logs a `Detect:` line with the evidence. Likely cause, unverified until a Bluefy log.
+- **Heat chip review:** shows only our estimate (`≈NN%`). The MXW01 status byte that was shown as °C (unverified meaning, stale, never updated on M02X) moved to the tooltip. Endless live print no longer counts heat twice on MXW01/GB0x/M110/Niimbot/ESC/POS; Optical and Endless now count it on M02X.
+- **Tabs:** Photomaton moved inside Capture & Source (bottom), Poster Strip inside Look & Frame (bottom). Order: Look & Frame, Mural, Double Exposure, Zine Maker, Endless, Stereoscopic 3D, Parallax, Beta Lab. Renames: Fresco → **Mural**, Endless Weird → **Endless**, Parallax & Stereo Cam → **Parallax**.
+- **Off look:** brightness, contrast, gamma, invert, frame and caption now apply (in colour). Strips still ignored.
+- **Mural HD / SD:** SD (default) keeps frames ≤ 1280 px and a 20 MP budget; HD keeps ≤ 4096 px / 48 MP. Switching to SD shrinks existing frames. Multi-photo loads free each decoded photo right away and stitch once at the end.
+- **Zine Maker:** opens on Optical. New **🐱 Stickers** sub-tab: 15 original drawings (cat eyes + mouth, cat face, heart, star, sparkle, sun, moon, cloud, flower, smiley, paw, bolt, music, crown, speech) + Mix; 12 frames; templates (sticker, sticker sheet, to-do, lined note, dot grid, month calendar, ticket, name tag); "put the sticker on my photo" with X/Y.
+- Test `tests/t14.js` (54 checks). Simulation only.
+
 ## Repo instructions 2026-11-30
 - `AGENTS.md`: new "Push access: check it FIRST" steps (attach with push rights, dry-run push, retry once, say NOT pushed plainly, never mirror docs ahead of the repo). Linked from `CONTRIBUTING.md`.
 
