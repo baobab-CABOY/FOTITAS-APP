@@ -1,6 +1,6 @@
 # FOTITAS roadmap
 
-Last updated 2026-12-01. Current: **V1.4.0 BETA** main app (Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-12-01. Current: **V1.4.1 BETA** main app (memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue).
 

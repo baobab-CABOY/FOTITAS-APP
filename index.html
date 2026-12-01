@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.4.0 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.4.1 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -215,7 +215,7 @@ input,select,textarea{
   border-radius:6px;padding:8px;height:32vh;overflow:auto;white-space:pre-wrap;word-break:break-all;
   -webkit-user-select:text;user-select:text;border:1px solid var(--line);
 }
-#log .err{color:var(--err)}#log .rx{color:var(--rx)}#log .tx{color:var(--tx)}#log .ok{font-weight:700}
+#log .err{color:var(--err)}#log .warn{color:#d97706;font-weight:600}#log .rx{color:var(--rx)}#log .tx{color:var(--tx)}#log .ok{font-weight:700}
 .label{
   font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
   color:var(--mut);margin:0 0 8px;
@@ -412,6 +412,12 @@ button.slot-x{
 .phase3-tabs{display:flex;gap:6px;margin-bottom:8px}
 .phase3-tabs button{min-height:34px;padding:6px 8px;font-size:12px}
 .phase3-tabs button.active{background:var(--fg);color:var(--bg)}
+.mem-modes button{flex:1}
+.mem-bar{height:8px;border:1px solid var(--fg);border-radius:4px;overflow:hidden;margin:6px 0 2px}
+.mem-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.mem-bar.full i{background:#d32f2f}
+.mem-txt{font-size:11px;color:var(--mut);margin:2px 0}
+.mem-warn{font-size:12px;color:#d32f2f;margin:4px 0;font-weight:600}
 .phase3-tabs{flex-wrap:wrap}
 .stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .stk-grid button{min-height:52px;padding:4px 2px;font-size:10.5px;line-height:1.1}
@@ -1783,12 +1789,12 @@ MY NAME IS</textarea>
 <!-- Clean Collapsible Console Card -->
 <div class="card">
   <button id="btnToggleConsole" type="button" class="console-toggle">
-    <span>⚙️ Advanced Console &amp; Debug Log</span>
+    <span>⚙️ Advanced &amp; Debug</span>
     <span id="consoleChev" style="color:var(--accent)">▸</span>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.4.0 BETA</p>
+      <p class="label">FOTITAS V1.4.1 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -1807,6 +1813,18 @@ MY NAME IS</textarea>
         <button type="button" data-theme="techbro"><i style="background:linear-gradient(135deg,#000 55%,#7c5cff 55%,#2fd4ff)"></i>Tech Bro</button>
         <button type="button" data-theme="retro80"><i style="background:linear-gradient(135deg,#050000 50%,#ff3b30 50%)"></i>1980 Computer</button>
       </div>
+    </div>
+    <div class="sub-box" id="memBox">
+      <p class="label">Memory limit (stability)</p>
+      <div class="phase3-tabs mem-modes" id="memModes" role="radiogroup" aria-label="Memory limit">
+        <button type="button" role="radio" data-mem="safe">🛡 Safe · 200 MB</button>
+        <button type="button" role="radio" data-mem="balanced" class="active">⚖️ Balanced · 400 MB</button>
+        <button type="button" role="radio" data-mem="off">⚠️ Off</button>
+      </div>
+      <div class="mem-bar" id="memBar"><i id="memFill"></i></div>
+      <p class="mem-txt" id="memTxt">…</p>
+      <p class="mem-warn" id="memWarn" hidden>⚠️ No limit. Loading many or very large photos can make the app slow, reload by itself or crash (iPhone first). Unsaved work can be lost.</p>
+      <p class="mem-txt">Counts everything kept in memory: the app, the photo on screen, every Roll item, Mural frames, 3D / double-exposure photos and previews. When full, big new photos are shrunk to fit or refused.</p>
     </div>
     <div class="sub-box">
       <p class="label">Diagnostics &amp; Calibration</p>
@@ -3834,7 +3852,9 @@ function updFrescoStatus(){
 function addPanoCanvas(cv, batch){
   const cw0 = cv.naturalWidth || cv.width, ch0 = cv.naturalHeight || cv.height, RS = frRes();
   FR_BUDGET = RS.budget;
-  const used = panoFrames.reduce((a, f) => a + f.width * f.height, 0), left = FR_BUDGET - used;
+  const used = panoFrames.reduce((a, f) => a + f.width * f.height, 0), memLeft = memRoom() / 4;
+  if(memLeft < 1.5e6){ memDenied('another Mural frame'); return false; }
+  const left = Math.min(FR_BUDGET - used, memLeft);
   if(left < 1.5e6){ log('Mural memory is full (' + Math.round(used / 1e6) + ' MP). Remove a frame first.', 'err'); return false; }
   /* near-native resolution; only the phone-safe ceiling (4096 px) and the shared memory budget limit it */
   const psc = Math.min(1, RS.max / Math.max(cw0, ch0), Math.sqrt(left / (cw0 * ch0)));
@@ -4002,10 +4022,22 @@ async function loadFile(f){
     if(lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(f);
     const im = new Image(); im.src = lastUrl; await im.decode();
+    /* memory limit: the old photo is freed unless the Roll keeps it */
+    let el = im, iw = im.naturalWidth, ih = im.naturalHeight;
+    const fit = memFitImage(iw, ih, memSkipSrc());
+    if(fit <= 0){ im.src = ''; memDenied('this photo ('+iw+'×'+ih+')'); return; }
+    if(fit < 1){
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(iw * fit)); c.height = Math.max(1, Math.round(ih * fit));
+      const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, c.width, c.height);
+      im.src = ''; el = c;
+      log('Memory limit ('+MEM_MODES[memMode].name+'): photo reduced from '+iw+'×'+ih+' to '+c.width+'×'+c.height+' to keep the app stable.', 'warn');
+      iw = c.width; ih = c.height;
+    }
     sidewaysBanner = false;
     
-    src = {el:im, w:im.naturalWidth, h:im.naturalHeight}; rot = 0; stopCam(); draw();
+    src = {el, w:iw, h:ih}; rot = 0; stopCam(); draw();
     log('Loaded '+src.w+'×'+src.h+' ('+Math.round(f.size/1024)+' KB)');
+    memRefresh();
   }catch(e){ log('Image load failed: '+errStr(e),'err'); }
 }
 
@@ -4388,6 +4420,7 @@ function rawCanvas(el, w, h){
 
 function setDexpSide(slot, el, w, h){
   const norm = rawCanvas(el, w, h);
+  if(!memAllow(norm.width * norm.height * 4, 'a double-exposure photo', [slot === 'A' ? dexpA : dexpB])) return;
   if(slot === 'A'){
     dexpA = norm;
     $('slotDexpA').classList.add('loaded');
@@ -5406,7 +5439,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.4.0 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.4.1 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -5434,6 +5467,7 @@ async function importRollFile(f){
     if(!d || d.magic !== 'FOTITAS-ROLL' || !Array.isArray(d.items)){ log('Import failed: this is not a FOTITAS roll file.', 'err'); return; }
     let n = 0;
     for(const o of d.items){
+      if(!memAllow(MEM_ITEM_EST, 'more Roll items (' + n + ' of ' + d.items.length + ' imported)')) break;
       $('info').textContent = 'Importing roll ' + (n + 1) + ' / ' + d.items.length + '…';
       const it = await deserializeItem(o); if(it){ historyQueue.push(it); n++; }
     }
@@ -6226,7 +6260,7 @@ async function acctLoad(rec){
   }
   const items = await idb('roll', 'readonly', s2 => s2.index('byName').getAll(rec.name));
   historyQueue.length = 0;
-  for(const o of (items || [])){ try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
+  for(const o of (items || [])){ if(!memAllow(MEM_ITEM_EST, 'the rest of your saved Roll')) break; try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
   historyQueue.sort((a, b) => b.t - a.t);
   renderHistory(); if(typeof schedule === 'function') schedule();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => log('Profile storage '+(ok ? 'marked persistent' : 'may be cleared by the browser if space runs low'), ok ? 'ok' : 'err')); }catch(_){}
@@ -6588,7 +6622,7 @@ async function commRender(){
     row.appendChild(like);
     if(p.gift){
       const imp = document.createElement('button'); imp.type = 'button'; imp.className = 'pill'; imp.textContent = '⤓ Add to my Roll';
-      imp.addEventListener('click', async () => { try{ const it = await deserializeItem(p.gift); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
+      imp.addEventListener('click', async () => { if(!memAllow(MEM_ITEM_EST, 'this gift')) return; try{ const it = await deserializeItem(p.gift); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
       row.appendChild(imp);
     }
     const rep = document.createElement('button'); rep.type = 'button'; rep.className = 'pill comm-report'; rep.textContent = '⚑ Report';
@@ -6780,6 +6814,75 @@ updEmptyArt(); setInterval(updEmptyArt, 300);
     if(lel === el && t - lt < 350){ reset(el); lt = 0; lel = null; } else { lt = t; lel = el; }
   });
 })();
+/* ====================== V1.4.1: memory limit (Advanced & Debug) ======================
+   Rough count of everything kept in memory (decoded pixels = w × h × 4 bytes, plus a fixed share for the app).
+   Safe / Balanced cap it so the app does not run out of memory and crash (iPhone first); Off = no cap, with a warning. */
+const MEM_MODES = {safe: {cap: 200e6, name: 'Safe'}, balanced: {cap: 400e6, name: 'Balanced'}, off: {cap: Infinity, name: 'Off'}};
+const MEM_APP_BASE = 40e6;   /* the app itself: code, UI, fonts, logo (estimate) */
+const MEM_ITEM_EST = 12e6;   /* typical imported Roll item (2600 px photo + thumb) */
+let memMode = 'balanced';
+try{ const m = localStorage.getItem('fotitaMemLimit'); if(MEM_MODES[m]) memMode = m; }catch(_){}
+function memUsed(skip){
+  const seen = new Set((skip || []).filter(Boolean)); let b = MEM_APP_BASE;
+  const add = o => {
+    if(!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+    if(ArrayBuffer.isView(o)){ b += o.byteLength; return; }
+    if('el' in o && !o.tagName){ add(o.el); (o.mips || []).forEach(add); return; }   /* a source {el, w, h, mips} */
+    const w = o.naturalWidth || o.videoWidth || o.width || 0, h = o.naturalHeight || o.videoHeight || o.height || 0;
+    if(typeof w === 'number' && typeof h === 'number' && w > 0 && h > 0) b += w * h * 4;
+  };
+  try{ document.querySelectorAll('canvas').forEach(add); }catch(_){}
+  add(src);
+  if(last && typeof last === 'object') for(const k in last){ const v = last[k]; if(v && typeof v === 'object') add(v); }
+  try{ panoFrames.forEach(add); }catch(_){}
+  for(const it of historyQueue){ add(it.src); (it.frames || []).forEach(add); if(it.mods) Object.values(it.mods).forEach(add); add(it.thumb); add(it.mono); }
+  [stereoL, stereoR, dexpA, dexpB, paraA, paraB].forEach(add);
+  try{ if(cutOriginal) add(cutOriginal.el); }catch(_){}
+  return b;
+}
+const memCap = () => MEM_MODES[memMode].cap;
+function memRoom(skip){ return memMode === 'off' ? Infinity : Math.max(0, memCap() - memUsed(skip)); }
+/* objects that a new photo replaces: the current source, unless a Roll item still holds it */
+function memSkipSrc(){ if(!src || historyQueue.some(it => it.src === src)) return []; return [src, src.el].concat(src.mips || []); }
+/* scale that lets a w×h photo fit (1 = as is, 0 = refuse: under ~800 px long side would be useless) */
+function memFitImage(w, h, skip){
+  const room = memRoom(skip), need = w * h * 4;
+  if(need <= room) return 1;
+  const k = Math.sqrt(room / need) * 0.95;
+  return k * Math.max(w, h) >= 800 ? k : 0;
+}
+function memDenied(what){
+  log('Memory limit (' + MEM_MODES[memMode].name + ', ' + Math.round(memCap() / 1e6) + ' MB) reached: ' + what + ' was not loaded. Clear some Roll items or Mural frames, or change the limit in ⚙️ Advanced & Debug.', 'err');
+  $('info').textContent = 'Memory full: clear some Roll items or Mural frames (or change the limit in Advanced & Debug).';
+  memRefresh();
+}
+function memAllow(bytes, what, skip){
+  if(memMode === 'off' || bytes <= memRoom(skip)) return true;
+  memDenied(what); return false;
+}
+function memRefresh(){
+  const used = memUsed(), cap = memCap(), off = memMode === 'off';
+  const pct = off ? 0 : Math.min(100, used / cap * 100);
+  $('memFill').style.width = (off ? Math.min(100, used / 1e9 * 100) : pct).toFixed(1) + '%';
+  $('memBar').classList.toggle('full', !off && pct >= 90);
+  $('memTxt').textContent = '≈ ' + Math.round(used / 1e6) + ' MB used' + (off ? ' · no limit' : ' of ' + Math.round(cap / 1e6) + ' MB (' + Math.round(pct) + ' %)')
+    + (!off && used > cap ? ' · over the limit: new photos are blocked until you free some space' : '');
+  $('memWarn').hidden = !off;
+  document.querySelectorAll('#memModes button').forEach(b => { const on = b.dataset.mem === memMode; b.classList.toggle('active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+}
+function setMemMode(m){
+  if(!MEM_MODES[m]) return;
+  memMode = m;
+  try{ localStorage.setItem('fotitaMemLimit', m); }catch(_){}
+  memRefresh();
+  if(m === 'off') log('Memory limit OFF: no cap on photos. Stability may be affected: the app can slow down, reload or crash.', 'warn');
+  else log('Memory limit: ' + MEM_MODES[m].name + ' (' + Math.round(memCap() / 1e6) + ' MB)', 'ok');
+}
+document.querySelectorAll('#memModes button').forEach(b => b.addEventListener('click', () => setMemMode(b.dataset.mem)));
+$('btnToggleConsole').addEventListener('click', () => { if(!$('advConsoleBody').hidden) memRefresh(); });
+setInterval(() => { if(!$('advConsoleBody').hidden) memRefresh(); }, 3000);
+memRefresh();
+
 </script>
 <script id="betaScript">
 /* ================= BETA LAB: experimental modules (own script, errors never touch the main app) ================= */

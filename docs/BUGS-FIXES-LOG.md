@@ -2,6 +2,11 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.4.1 (simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| Too many / too big photos could crash the app (owner, preventive) | Memory limit switch Safe 200 MB / Balanced 400 MB / Off in Advanced & Debug; new photos shrunk or refused when full | Estimate = pixels × 4; `t16`. Needs a Bluefy check with a full Roll + HD Mural |
+
 ## V1.3.4 (simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|

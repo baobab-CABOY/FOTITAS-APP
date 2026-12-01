@@ -71,7 +71,9 @@ Look (`lookBadge`, shows "Custom" when edited) · Stereo / 3D · Double exposure
 
 **Camera Roll:** Export (`btnRollExport`), Import (`btnRollImport`, `fRoll`), Clear, items with Load and ✕.
 
-**Advanced console:** 🎨 Styling (5 looks), version label, debug log, BLE tools.
+**Advanced & Debug** (`btnToggleConsole`, was "Advanced Console & Debug Log"): version label, 🎨 Styling, **Memory limit** (V1.4.1), diagnostics, debug log, BLE tools.
+
+**Memory limit** (V1.4.1, main app only): 3-way switch `#memModes` (`data-mem` = `safe` 200 MB · `balanced` 400 MB default · `off`), meter `memBar`/`memFill`/`memTxt`, warning `memWarn` (Off only). Saved in `localStorage.fotitaMemLimit`. `memUsed()` = 40 MB app share + w×h×4 of every unique canvas/image held (DOM canvases, `src` + mips, `last` buffers, `panoFrames`, all Roll items, stereo/dexp/para slots, `cutOriginal`). Gates: `loadFile` (shrinks via `memFitImage`, refuses under 800 px), `addPanoCanvas`, `setDexpSide`, Roll import, profile Roll restore, Community gift import (`memAllow`, 12 MB per item estimate). Never deletes anything already loaded.
 
 **Themes:** Zine (default, no attribute), Game Boy, Terminal, Vapor, Blueprint, via `html[data-theme=...]` CSS variables.
 

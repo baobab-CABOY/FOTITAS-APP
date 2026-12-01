@@ -23,6 +23,7 @@ Last updated 2026-12-01. Rule: a row changes only after a real print or a pasted
 - `t15` (V1.3.5): also the four collage palettes and Bluetooth left of Print.
 - `e2e_profile.py` (V1.3.7, real headless Chrome, 2026-12-01): create profile, settings + Roll auto-saved, restored after reload, sign out, wrong password refused, sign in again. Not yet tried in Bluefy (IndexedDB + crypto.subtle should exist there; unverified).
 - `e2e_v140.py` (V1.4.0, real headless Chrome + fake camera, 2026-12-01): help cards, Collage cut-out (34% kept on a test figure touching the bottom edge), community share / like / gift import / report / 1-pager, Selfomaton selfie + booth ×3, exit password. No printer, not Bluefy.
+- `t16` (V1.4.1, 2026-12-01): memory limit switch (Balanced default, Safe 200 MB, Off warning + saved), Roll and Mural counted, big photo shrunk, refused when full, Mural frame refused when full. Simulation only; real iPhone memory use not measured.
 - Simulation proves the code runs and the CRC matches known values. It does not prove any printer accepts the bytes.
 
 ## Face Blend (V1.4 BETA, branch `feat/face-blend`, PR #1)
@@ -32,6 +33,7 @@ Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on t
 Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.
 
 ## Open
+- V1.4.1 memory limit in Bluefy: does Balanced (400 MB) stop the crashes and does Safe feel too tight? The numbers are estimates (decoded pixels), not measured on the iPhone.
 - V1.4.0 in Bluefy: Selfomaton camera + print, Collage on real photos, Community posts saving (IndexedDB). Community is on-phone only until a server is chosen.
 - V1.3.7 profiles in Bluefy: does the Roll survive closing Bluefy and a day later? iOS may clear site storage after long non-use; keep exporting the Roll.
 - V1.3.4 temperature: MXW01 status byte 10 as °C is from public notes, unverified. Compare the chip with the printer after a long print. M02X sends no known temperature (the `1a 04 xx` notify meaning is unverified).

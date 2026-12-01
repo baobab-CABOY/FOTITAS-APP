@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.4.1 BETA (main app) 2026-12-01
+- **Memory limit (stability):** new 3-way switch in ⚙️ Advanced & Debug (panel renamed from "Advanced Console & Debug Log"). **Safe 200 MB** (highest stability) · **Balanced 400 MB** (default) · **Off** (no cap, red warning: the app can slow down, reload or crash). Saved on the device.
+- Counts everything kept in memory: a fixed 40 MB for the app, the photo on screen, every Roll item, Mural frames, 3D / double-exposure photos, Collage original, all canvases and previews (pixels × 4 bytes, an estimate). Live meter with %.
+- When full: a big new photo is shrunk to fit (logged), or refused if it would end up under 800 px; Mural frames are shrunk or refused; double-exposure photos, Roll import, saved-Roll restore and Community gifts stop with a clear message. Nothing already loaded is ever deleted.
+- Main app only (`multi/` unchanged). Tests: new `t16` (simulation). Not tried in Bluefy yet.
+
 ## V1.4.0 BETA (main app) 2026-12-01
 - **Name stays FOTITAS:** logo back to 7 cut-out letters (F ☮ T I T A S).
 - **Help:** a faded `?` beside every module name opens a card (what it does, a small example drawing, ideas). The `?` in the top bar turns help on / off (saved).
