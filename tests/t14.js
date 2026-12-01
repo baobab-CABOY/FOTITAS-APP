@@ -19,7 +19,7 @@ setTimeout(async ()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await wait(300);
  // 1. tab layout
- T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabPanoCard','tabDexpCard','tabZineCard','tabWeirdCard','tabStereoCard','tabParallaxCard','tabBetaCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
+ T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabPanoCard','tabDexpCard','tabZineCard','tabWeirdCard','tabStereoCard','tabParallaxCard','tabBetaCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
  T('photomaton nested in capture',()=>{ if(!ev(`$('btnLive').closest('.card').contains($('tabBoothCard'))`)) throw new Error('no'); return 'ok'});
  T('poster nested in look body',()=>{ if(!ev(`$('tabLookBody').contains($('tabPosterCard'))`)) throw new Error('no'); return 'ok'});
  T('labels',()=>{ const t=ev(`[...document.querySelectorAll('.chev')].map(e=>e.textContent).join('|')`); for(const k of ['Mural','Endless','Parallax','Stereoscopic 3D','Beta Lab']) if(!t.includes(k)) throw new Error(k); if(/Fresco|Weird/.test(t)) throw new Error(t); return t});
@@ -60,7 +60,7 @@ setTimeout(async ()=>{
  T('switch to SD shrinks',()=>{ const r=ev('panoFrames.map(f=>Math.max(f.width,f.height))'); if(r.some(v=>v>1280)) throw new Error(r); return r.join(',')});
  // 6. heat chip
  ev(`lastTemp=37; heat.pct=42; heatRefresh()`);
- T('heat chip shows estimate only',()=>{ const t=ev(`$('heatTxt').textContent`); if(t.includes('°')||!t.startsWith('≈')) throw new Error(t); if(!ev(`$('heatChip').title.includes('37')`)) throw new Error('tooltip'); return t});
+ T('heat chip shows estimate only',()=>{ const t=ev(`$('heatTxt').textContent`); if(!/^≈\d+°C$/.test(t)) throw new Error(t); return t+' (no fresh printer reading → estimate)'});
  // 7. detection with short / uppercase UUIDs (CoreBluetooth style)
  ev(`(()=>{ const mk=(u,p)=>({uuid:u,properties:p,addEventListener(){},async startNotifications(){},async writeValueWithoutResponse(){},async writeValue(){}});
    const svc={uuid:'AE30',chars:[mk('AE01',{writeWithoutResponse:true}),mk('AE02',{notify:true}),mk('AE03',{writeWithoutResponse:true})]};

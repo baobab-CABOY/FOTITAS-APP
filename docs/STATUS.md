@@ -19,6 +19,7 @@ Last updated 2026-11-30. Rule: a row changes only after a real print or a pasted
 - `t11`, `t12`: pass on `multi/index.html` (registry, slots, GB0x flow control, Niimbot, ESC/POS, dry run, width fit).
 - `t13`: pass on `index.html` V1.3.2 (2026-11-30): filtered picker, ALL chip, auto-detect for M02X, MXW01, GB0x, M110, Niimbot, ESC/POS, unknown and unnamed devices; a test print through each new driver; GB0x flow control; dry run; manual override.
 - `t14`: pass on `index.html` V1.3.3 (2026-11-30): tab order and nesting, Off look with frame/caption/contrast, 8 sticker kinds, 16 icons, 12 frames, sticker on photo, Mural SD/HD sizes, heat chip text, detection with short upper-case UUIDs.
+- `t15`: pass on `index.html` V1.3.4 (2026-12-01): SVG logo, Bluetooth next to Print, temperature chip colours and sources, poster gap skips (no white), SD enlarged pixels, tap-to-pick strip, Mod Store hide/show/persist, Zine Collage theme.
 - Simulation proves the code runs and the CRC matches known values. It does not prove any printer accepts the bytes.
 
 ## Face Blend (V1.4 BETA, branch `feat/face-blend`, PR #1)
@@ -28,6 +29,7 @@ Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on t
 Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.
 
 ## Open
+- V1.3.4 temperature: MXW01 status byte 10 as °C is from public notes, unverified. Compare the chip with the printer after a long print. M02X sends no known temperature (the `1a 04 xx` notify meaning is unverified).
 - V1.3.3: owner reported (V1.3.2, Bluefy) that the filter works but picking an MXW01 did not auto-select it. Fix shipped (UUID normalisation + fallbacks); confirm with the `Detect:` log line.
 - V1.3.2 filtered picker not yet tried in Bluefy: does the M02X and the C9 appear without ALL? If the C9 is missing, its advertised name is not in the list (paste the name from the log with ALL on).
 - What exactly "doesn't work" on the live Pages site (needs version label + debug log).

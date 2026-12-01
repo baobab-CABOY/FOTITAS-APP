@@ -1,5 +1,16 @@
 # Changelog
 
+## V1.3.4 BETA (main app) 2026-12-01
+- **Temperature chip rebuilt:** shows a head temperature in °C, colour coded blue (cool, < 35) · green (fine) · orange (warm, ≥ 50) · red (hot, ≥ 60). On MXW01 it uses the printer's own status reading (byte 10, polled every 30 s while idle; public notes say °C, unverified). With no reading (M02X and others) it shows an estimate marked `≈` from our heat model (22 °C idle → ~65 °C at 100 % budget, a guess). Thresholds are guesses.
+- **New logo:** minimal line wordmark, peace sign as the O, "print · share · together". Inline SVG replaces the 97 KB GIF.
+- **Poster Strip:** tap a strip on the preview to choose it; strip numbers sit next to the "Poster Strip" title; **HD** (each strip dithered sharp, as before) or **SD** (whole image dithered once, then enlarged and cut: big visible pixels). **Gap fix:** the gap now skips the 4 mm of image under each joint instead of printing white bands.
+- **Bluetooth button** moved next to Print (always on screen).
+- **Print button** redesigned: tomato-red paper cut-out, taped on, tilted, with a heavy offset shadow.
+- **Mod Store (BETA):** new card at the bottom: install / remove modules (hide only, nothing deleted), "Install all", "Minimal kit". Saved on the device.
+- **Zine Collage theme:** paper background, torn card edges, jagged buttons, typewriter / marker fonts, label-maker tabs, tape pieces.
+- **Version history:** every release now kept at `versions/` (open `…/FOTITAS-APP/versions/`). V1.3.1–V1.3.4 added.
+- Tests: `t15.js` (21 checks); `t4`, `t14` updated for the moved Bluetooth button, SVG logo and °C chip. Simulation only.
+
 ## V1.3.3 BETA (main app) 2026-11-30
 - **Bluetooth auto-select fix:** service/characteristic UUIDs are now normalised (iOS can report `AE30` short and upper-case, which made detection miss the MXW01). Detection also uses the legacy MXW01/M02X lookups and the device name as fallbacks, pre-selects the model from the name as soon as you pick, and logs a `Detect:` line with the evidence. Likely cause, unverified until a Bluefy log.
 - **Heat chip review:** shows only our estimate (`≈NN%`). The MXW01 status byte that was shown as °C (unverified meaning, stale, never updated on M02X) moved to the tooltip. Endless live print no longer counts heat twice on MXW01/GB0x/M110/Niimbot/ESC/POS; Optical and Endless now count it on M02X.

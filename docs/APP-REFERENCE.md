@@ -49,6 +49,8 @@ Key globals and functions:
 3. Camera | Library
 4. Rotate | Flip
 
+**V1.3.4:** Bluetooth button `btnConnect` sits in `.cta-row` next to `btnPrint`. Temperature: `headTemp()`, `heatRefresh()` (classes `heat-cool/ok/warm/hot`), `lastTemp`/`lastTempAt`, 30 s MXW01 status poll. Poster: `posterRes` (hd/sd), `posterOverview.gap`, `pickPosterStrip(i)`, click on `#view` picks a strip, `#stripBar` inside `.poster-head`. Mod Store: `MODS`, `modsApply()`, localStorage `fotitasModsOff`, card `#tabModCard`. Theme `collage` (`html[data-theme="collage"]`). Logo: inline `<svg id="emptyImg">`.
+
 **Tabs (V1.3.3 order):** Look & Frame (Poster Strip nested at the bottom, `.sub-tab`) · Mural (`tabPanoCard`, ids still `pano*`, quality `panoRes` sd/hd) · Double Exposure · Zine Maker (sub-tabs Optical (default), Stickers `p3Sticker`, Note, QR) · Endless (`tabWeirdCard`) · Stereoscopic 3D · Parallax · Beta Lab. Photomaton (`tabBoothCard`) sits nested at the bottom of Capture & Source.
 Stickers: `STK_ICONS`, `stkIconCanvas()`, `stkFrame()`, `buildStickerCanvas()`, `stkBase` (photo remembered before Zine replaced it). Off look: `offAdjust()` + `composeWithFrame(…, photoCv)`.
 

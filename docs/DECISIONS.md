@@ -15,4 +15,9 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-11-30 Off look = no dither filter only.** Tone sliders, invert, frame and caption still apply (owner request).
 - **2026-11-30 Mural defaults to SD** (frames ≤ 1280 px, 20 MP) for iPhone memory; HD stays available. Internal ids stay `pano*`/`fresco` so old `.fotitas` files load.
 - **2026-11-30 Heat chip shows only our estimate;** printer-reported values stay in the tooltip until their meaning is verified.
+- **2026-12-01 Temperature chip shows °C:** the printer's reading when one exists (MXW01, unverified meaning), else an estimate marked `≈`. Colours: blue < 35, green, orange ≥ 50, red ≥ 60 (guesses). Heat-safe pacing still uses the heat-budget %.
+- **2026-12-01 Poster gap = skip, not blank.** The image continues behind each 4 mm joint; strips are always printed edge to edge.
+- **2026-12-01 Mod Store hides, never deletes.** Hidden modules stay in the file; hiding Poster resets strips to 1 so it can't keep splitting prints invisibly.
+- **2026-12-01 Every release is kept under `versions/Vx.y.z/`** with a list page, so a broken build can be bypassed from the phone.
+- **2026-12-01 Print button is a red cut-out in every theme** (owner request); the collage theme tilts it further.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.

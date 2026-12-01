@@ -2,6 +2,13 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.3.4 (simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| Poster gap printed white bands (owner) | Gap blanked 32 columns at each joint. Now the poster is laid out N×384 + (N−1)×32 dots wide and each strip takes its own 384 columns, skipping the 32 under the joint | `t15` checks strip 2 has ink in its first 32 columns |
+| Temperature number looked random (owner) | Rebuilt: °C with source (printer vs `≈` estimate) and colour | MXW01 byte meaning still unverified |
+| Strip picker hard to reach | Numbers moved next to the title; tap on the preview selects | |
+
 ## V1.3.3 (simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|
