@@ -16,3 +16,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-11-30 Mural defaults to SD** (frames ≤ 1280 px, 20 MP) for iPhone memory; HD stays available. Internal ids stay `pano*`/`fresco` so old `.fotitas` files load.
 - **2026-11-30 Heat chip shows only our estimate;** printer-reported values stay in the tooltip until their meaning is verified.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.
+- **2026-11-30 Platform ambition and team-assisted founder role.** Owner selected a serious creative platform direction (not just a small indie utility) and prefers to lead creative/product direction while AI and a team/contractors handle much of execution. This is a strategic ambition, not approval to build every platform layer now; use the evidence gates in `PLATFORM-STRATEGY.md`.
