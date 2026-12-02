@@ -6,8 +6,6 @@
 - Added the canonical technical architecture and M1 platform-foundation acceptance criteria. Documentation only; no app code or runtime behaviour changed.
 - See `docs/TECHNICAL-ARCHITECTURE.md`.
 
-# Changelog
-
 ## V1.4.1 BETA (main app) 2026-12-01
 - **Memory limit (stability):** new 3-way switch in ⚙️ Advanced & Debug (panel renamed from "Advanced Console & Debug Log"). **Safe 200 MB** (highest stability) · **Balanced 400 MB** (default) · **Off** (no cap, red warning: the app can slow down, reload or crash). Saved on the device.
 - Counts everything kept in memory: a fixed 40 MB for the app, the photo on screen, every Roll item, Mural frames, 3D / double-exposure photos, Collage original, all canvases and previews (pixels × 4 bytes, an estimate). Live meter with %.
