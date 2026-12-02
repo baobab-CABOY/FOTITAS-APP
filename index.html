@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.4.1 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.5.0 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -722,6 +722,8 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px}
 .chkrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
 #dpCv{width:100%;display:block;border:2px solid var(--line);background:#fff;touch-action:none;border-radius:4px;margin-bottom:6px}
+.cloud-box{border-bottom:1px dashed currentColor;padding-bottom:8px;margin-bottom:8px}
+.cloud-box input{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -760,6 +762,20 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <h2 class="acct-title">FOTITAS</h2>
     <p class="bhint" id="acctLead">Sign in to keep your settings and your Roll on this phone.</p>
     <div id="acctForm">
+      <div id="cloudBox" class="cloud-box" hidden>
+        <p class="label">☁️ Sign in with email: your settings follow you to any device</p>
+        <div id="cloudStep1">
+          <input id="cloudEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off" maxlength="120">
+          <input id="cloudDisplay" type="text" placeholder="Name others see (new accounts)" maxlength="32" style="margin-top:6px">
+          <div class="row" style="margin-top:6px"><button type="button" id="btnCloudSend" class="pill">Send me a code</button></div>
+        </div>
+        <div id="cloudStep2" hidden>
+          <input id="cloudCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" maxlength="10">
+          <div class="row" style="margin-top:6px"><button type="button" id="btnCloudVerify" class="pill">Sign in</button><button type="button" id="btnCloudBack" class="pill">Back</button></div>
+        </div>
+        <p id="cloudMsg" class="bhint" style="min-height:1.2em"></p>
+        <p class="label" style="margin-top:8px">Or a profile on this phone only</p>
+      </div>
       <input id="acctName" type="text" placeholder="Name" autocomplete="username" maxlength="32" autocapitalize="off">
       <input id="acctPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="64" style="margin-top:6px">
       <label class="chk" style="margin-top:6px"><input type="checkbox" id="acctStay" checked> Keep me signed in</label>
@@ -771,8 +787,9 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <p class="bhint" id="acctInfo"></p>
       <div class="row"><button type="button" id="btnAcctSaveNow" class="pill">Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
       <div class="row" style="margin-top:6px"><button type="button" id="btnAcctDel" class="pill">Delete this profile</button></div>
+      <div class="row" id="cloudDelRow" style="margin-top:6px" hidden><button type="button" id="btnCloudDel" class="pill">Delete my cloud account</button></div>
     </div>
-    <p class="bhint" style="margin-top:10px">Stored only in this browser on this device (nothing is uploaded). The password keeps others out of the app here; it is not encryption. Use Roll → Export as a backup.</p>
+    <p class="bhint" id="acctFoot" style="margin-top:10px">Stored only in this browser on this device (nothing is uploaded). The password keeps others out of the app here; it is not encryption. Use Roll → Export as a backup.</p>
     <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
   </div>
 </div>
@@ -1794,7 +1811,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.4.1 BETA</p>
+      <p class="label">FOTITAS V1.5.0 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -5439,7 +5456,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.4.1 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.5.0 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -6591,6 +6608,8 @@ async function commRender(){
   const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
   $('commTools').hidden = g === 'ideas'; $('commNote').hidden = g === 'ideas'; $('commShareBox').hidden = true;
   $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
+  const cloudComm = COMM.store.name === 'cloud';
+  $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS. Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in with email (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).';
   if(g === 'ideas'){
     IDEAS.forEach((idea, i) => {
       const card = document.createElement('div'); card.className = 'card comm-card idea-card';
@@ -6618,17 +6637,22 @@ async function commRender(){
     card.appendChild(meta);
     const row = document.createElement('div'); row.className = 'row comm-actions';
     const like = document.createElement('button'); like.type = 'button'; like.className = 'pill' + (mine[p.id].liked ? ' active' : ''); like.textContent = '♥ ' + (p.likes || 0);
-    like.addEventListener('click', async () => { await COMM.store.like(p.id); commRender(); });
+    like.addEventListener('click', async () => { try{ await COMM.store.like(p.id); commRender(); }catch(e){ log('Like: '+errStr(e), 'err'); if(cloudComm && !CLOUD.user) acctShow(); } });
     row.appendChild(like);
-    if(p.gift){
+    if(p.gift || p.giftUrl){
       const imp = document.createElement('button'); imp.type = 'button'; imp.className = 'pill'; imp.textContent = '⤓ Add to my Roll';
-      imp.addEventListener('click', async () => { if(!memAllow(MEM_ITEM_EST, 'this gift')) return; try{ const it = await deserializeItem(p.gift); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
+      imp.addEventListener('click', async () => { if(!memAllow(MEM_ITEM_EST, 'this gift')) return; try{ const gdata = p.gift || await (await fetch(p.giftUrl)).json(); const it = await deserializeItem(gdata); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
       row.appendChild(imp);
     }
     const rep = document.createElement('button'); rep.type = 'button'; rep.className = 'pill comm-report'; rep.textContent = '⚑ Report';
-    rep.addEventListener('click', async () => { if(rep.dataset.armed){ await COMM.store.report(p.id, 'inappropriate'); log('Reported. It is hidden for you and sent for review when the server exists.', 'ok'); commRender(); } else { rep.dataset.armed = '1'; rep.textContent = 'Tap again: not OK?'; } });
+    rep.addEventListener('click', async () => { if(rep.dataset.armed){ try{ await COMM.store.report(p.id, 'inappropriate'); log(cloudComm ? 'Reported. Hidden for you; 3 reports hide it for everyone until reviewed.' : 'Reported. It is hidden for you and sent for review when the server exists.', 'ok'); commRender(); }catch(e){ log('Report: '+errStr(e), 'err'); if(cloudComm && !CLOUD.user) acctShow(); } } else { rep.dataset.armed = '1'; rep.textContent = 'Tap again: not OK?'; } });
     row.appendChild(rep);
-    if(ACCT.user && p.authorKey === ACCT.user.key){ const del = document.createElement('button'); del.type = 'button'; del.className = 'pill'; del.textContent = '🗑'; del.addEventListener('click', async () => { await COMM.store.remove(p.id); commRender(); }); row.appendChild(del); }
+    if(COMM.store.block && p.authorId && !(CLOUD.user && p.authorId === CLOUD.user.id)){
+      const blk = document.createElement('button'); blk.type = 'button'; blk.className = 'pill comm-report'; blk.textContent = '🚫 Block';
+      blk.addEventListener('click', async () => { if(blk.dataset.armed){ try{ await COMM.store.block(p.authorId); log('Blocked '+(p.author || 'that person')+': you will not see their posts.', 'ok'); commRender(); }catch(e){ log('Block: '+errStr(e), 'err'); if(!CLOUD.user) acctShow(); } } else { blk.dataset.armed = '1'; blk.textContent = 'Tap again: block '+(p.author || 'them')+'?'; } });
+      row.appendChild(blk);
+    }
+    if(ACCT.user && p.authorKey === ACCT.user.key){ const del = document.createElement('button'); del.type = 'button'; del.className = 'pill'; del.textContent = '🗑'; del.addEventListener('click', async () => { try{ await COMM.store.remove(p.id); }catch(e){ log('Delete post: '+errStr(e), 'err'); } commRender(); }); row.appendChild(del); }
     card.appendChild(row); list.appendChild(card);
   }
 }
@@ -6641,7 +6665,7 @@ function commSettingsText(){
 }
 function commOpenShare(){
   const g = COMM.gallery;
-  if(!ACCT.user){ log('Sign in (👤) to share with the community.', 'err'); acctShow(); return; }
+  if(!ACCT.user || (COMM.store.name === 'cloud' && !CLOUD.user)){ log(COMM.store.name === 'cloud' ? 'Sign in with email (👤) to share with the community.' : 'Sign in (👤) to share with the community.', 'err'); acctShow(); return; }
   $('commShareTitle').textContent = 'Share to ' + {art: 'Art', gift: 'Gifts', gathering: 'Gatherings'}[g];
   $('commGiftRow').hidden = g !== 'gift' && g !== 'art'; $('commAllowGift').checked = g === 'gift';
   $('commPhotoRow').hidden = g !== 'gathering'; $('commMsg').textContent = ''; $('commRules').checked = false; $('commCaption').value = '';
@@ -6666,8 +6690,9 @@ async function commPost(){
   }
   const p = {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gallery: g, author: ACCT.user.display, authorKey: ACCT.user.key,
     caption: $('commCaption').value.trim(), settings, image, gift, likes: 0, reports: 0, created: Date.now()};
-  try{ await COMM.store.post(p); log('Shared to '+g+(gift ? ' (importable)' : ''), 'ok'); $('commShareBox').hidden = true; commRender(); }
-  catch(e){ $('commMsg').textContent = 'Could not share: ' + errStr(e); }
+  $('btnCommPost').disabled = true; $('commMsg').textContent = COMM.store.name === 'cloud' ? 'Uploading…' : '';
+  try{ await COMM.store.post(p); $('btnCommPost').disabled = false; log('Shared to '+g+(gift ? ' (importable)' : ''), 'ok'); $('commShareBox').hidden = true; commRender(); }
+  catch(e){ $('btnCommPost').disabled = false; $('commMsg').textContent = 'Could not share: ' + errStr(e); }
 }
 function commOpen(){ $('commPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); commRender(); }
 function commClose(){ $('commPage').hidden = true; document.body.classList.remove('comm-open'); }
@@ -6686,6 +6711,216 @@ $('fCommPhoto').addEventListener('change', async e => {
   catch(_){ $('commMsg').textContent = 'Could not open that photo.'; }
   URL.revokeObjectURL(url); e.target.value = '';
 });
+
+/* ====================== V1.5.0: email sign-in (settings on every device) + Community on Supabase ======================
+   Owner approved Supabase on 2026-12-01. The key below is the PUBLIC (publishable) key: Row Level Security in
+   docs/supabase/schema.sql decides what it may do. Never put the service_role / secret key in this file.
+   Synced now: settings (look, form, theme, mods, printer model). The Roll stays on this device for now. */
+const CLOUD_CFG = {url: 'https://licbayemstksbuuetezs.supabase.co', key: 'sb_publishable__BCxZ4KgbPk1PBvx3Ydaqg_PuF53UKt', lib: 'vendor/supabase-2.120.0.js'};
+const CLOUD = {sb: null, user: null, loading: null, email: '', display: ''};
+const cloudOn = () => !!(CLOUD_CFG.url && CLOUD_CFG.key);
+function cloudLib(){
+  if(window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+  const tries = [CLOUD_CFG.lib, '../../' + CLOUD_CFG.lib];
+  return new Promise((res, rej) => {
+    const next = i => {
+      if(i >= tries.length){ rej(new Error('Could not load the cloud library (offline?)')); return; }
+      const s = document.createElement('script'); s.src = tries[i];
+      s.onload = () => (window.supabase && window.supabase.createClient) ? res(window.supabase) : next(i + 1);
+      s.onerror = () => { s.remove(); next(i + 1); };
+      document.head.appendChild(s);
+    };
+    next(0);
+  });
+}
+async function cloud(){
+  if(!cloudOn()) throw new Error('Cloud is not set up');
+  if(CLOUD.sb) return CLOUD.sb;
+  if(!CLOUD.loading) CLOUD.loading = cloudLib().then(lib => (CLOUD.sb = lib.createClient(CLOUD_CFG.url, CLOUD_CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'fotitaCloudAuth'}})));
+  try{ return await CLOUD.loading; }catch(e){ CLOUD.loading = null; throw e; }
+}
+function sbOk(r, okCodes){ if(r && r.error){ if(okCodes && okCodes.includes(r.error.code)) return null; throw new Error(r.error.message || String(r.error)); } return r ? r.data : null; }
+function dataUrlBlob(u){ const i = u.indexOf(','), type = (u.slice(5, i).split(';')[0]) || 'application/octet-stream', bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length); for(let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); return new Blob([a], {type}); }
+const cloudUuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
+const cloudMsg = t => { $('cloudMsg').textContent = t; };
+function cloudApply(st){
+  if(!st) return;
+  if(st.form) applyForm(st.form);
+  if(st.theme) setTheme(st.theme, true);
+  if(Array.isArray(st.modsOff)){ modsOff = st.modsOff.slice(); modsApply(); }
+  if(st.printerModel && printerById(st.printerModel)) $('printerModel').value = st.printerModel;
+  if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(st.form); }catch(_){} }
+  if(typeof schedule === 'function') schedule();
+}
+async function cloudPushSettings(){
+  if(!CLOUD.user) return;
+  const sb = await cloud();
+  sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data: acctSettings(), updated_at: new Date().toISOString()}));
+}
+/* link the signed-in Supabase user to a local profile 'cloud:<id>' (no password: the email code is the lock) */
+async function cloudStart(user, wantDisplay, quiet){
+  const sb = await cloud();
+  CLOUD.user = user; CLOUD.email = user.email || '';
+  const prof = sbOk(await sb.from('profiles').select('display').eq('user_id', user.id).maybeSingle());
+  let display = prof && prof.display;
+  if(!display){ display = (wantDisplay || CLOUD.email.split('@')[0] || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
+  CLOUD.display = display;
+  const key = 'cloud:' + user.id;
+  let rec = await acctGet(key); const fresh = !rec;
+  if(!rec) rec = {name: key, display, cloud: true, created: Date.now(), updated: 0, settings: acctSettings()};
+  rec.display = display; rec.cloud = true;
+  const row = sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle());
+  const rT = row ? Date.parse(row.updated_at) : 0, pulled = !!(row && rT > (rec.updated || 0));
+  if(pulled){ rec.settings = row.data; rec.updated = rT; }
+  await acctPut(rec);
+  if(!ACCT.user || ACCT.user.key !== key){
+    const keepRoll = fresh ? historyQueue.slice() : null;
+    await acctLoad(rec);
+    if(keepRoll && !historyQueue.length && keepRoll.length){ historyQueue.push(...keepRoll); renderHistory(); }
+  } else if(pulled){ cloudApply(rec.settings); }
+  ACCT.user.cloud = true;
+  if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
+  try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
+  if(!quiet) log('Signed in with email as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
+  acctInfo(); if(!$('commPage').hidden) commRender();
+}
+async function cloudSend(){
+  const email = $('cloudEmail').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ cloudMsg('Type your email.'); return; }
+  $('btnCloudSend').disabled = true; cloudMsg('Sending…');
+  try{
+    const sb = await cloud();
+    sbOk(await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true}}));
+    CLOUD.email = email; $('cloudStep1').hidden = true; $('cloudStep2').hidden = false; $('cloudCode').value = ''; $('cloudCode').focus();
+    cloudMsg('Code sent to ' + email + '. Check spam too. (If the email has a link instead, tap it in this same browser.)');
+  }catch(e){ cloudMsg('Could not send: ' + errStr(e)); log('Cloud sign-in: '+errStr(e), 'err'); }
+  $('btnCloudSend').disabled = false;
+}
+async function cloudVerify(){
+  const token = $('cloudCode').value.replace(/\D/g, '');
+  if(token.length < 6){ cloudMsg('Type the code from the email.'); return; }
+  $('btnCloudVerify').disabled = true; cloudMsg('Checking…');
+  try{
+    const sb = await cloud();
+    const d = sbOk(await sb.auth.verifyOtp({email: CLOUD.email, token, type: 'email'}));
+    const user = (d && d.user) || (d && d.session && d.session.user);
+    if(!user) throw new Error('No user returned');
+    await cloudStart(user, $('cloudDisplay').value.trim());
+    $('cloudStep2').hidden = true; $('cloudStep1').hidden = false; cloudMsg('');
+    $('acctOverlay').hidden = true;
+  }catch(e){ cloudMsg('Sign-in failed: ' + errStr(e)); log('Cloud sign-in: '+errStr(e), 'err'); }
+  $('btnCloudVerify').disabled = false;
+}
+async function cloudSignOut(){
+  if(!CLOUD.user) return;
+  try{ const sb = await cloud(); await sb.auth.signOut(); }catch(_){}
+  CLOUD.user = null; log('Signed out of your email account', 'ok');
+}
+async function cloudDeleteAccount(){
+  if(!CLOUD.user) return;
+  const sb = await cloud(), uid = CLOUD.user.id;
+  try{
+    const files = sbOk(await sb.storage.from('community').list(uid, {limit: 1000})) || [];
+    if(files.length) sbOk(await sb.storage.from('community').remove(files.map(f => uid + '/' + f.name)));
+  }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
+  sbOk(await sb.rpc('delete_me'));
+  const key = 'cloud:' + uid;
+  try{ await idb('profiles', 'readwrite', st => st.delete(key)); for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t])); }catch(_){}
+  try{ await sb.auth.signOut(); }catch(_){}
+  CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set();
+  try{ localStorage.removeItem('fotitaUser'); }catch(_){}
+  $('btnAccount').classList.remove('on');
+  log('Cloud account deleted (posts, likes, settings and images removed).', 'ok');
+  acctShow();
+}
+/* Community on the server: same interface as COMM_LOCAL + block() */
+const COMM_CLOUD = {
+  name: 'cloud', cache: {},
+  url(path){ return CLOUD.sb.storage.from('community').getPublicUrl(path).data.publicUrl; },
+  needUser(){ if(!CLOUD.user) throw new Error('Sign in with email (👤) first'); },
+  async list(g){
+    const sb = await cloud();
+    const rows = sbOk(await sb.from('posts').select('id,user_id,gallery,author,caption,settings,image_path,gift_path,likes,reports,created_at').eq('gallery', g).order('created_at', {ascending: false}).limit(60)) || [];
+    const liked = new Set(), reported = new Set(), blocked = new Set();
+    if(CLOUD.user){
+      const uid = CLOUD.user.id, ids = rows.map(r => r.id);
+      (sbOk(await sb.from('blocks').select('blocked').eq('user_id', uid)) || []).forEach(r => blocked.add(r.blocked));
+      if(ids.length){
+        (sbOk(await sb.from('likes').select('post_id').eq('user_id', uid).in('post_id', ids)) || []).forEach(r => liked.add(r.post_id));
+        (sbOk(await sb.from('reports').select('post_id').eq('user_id', uid).in('post_id', ids)) || []).forEach(r => reported.add(r.post_id));
+      }
+    }
+    this.cache = {};
+    return rows.filter(r => !blocked.has(r.user_id)).map(r => {
+      const p = {id: r.id, gallery: r.gallery, author: r.author, authorKey: 'cloud:' + r.user_id, authorId: r.user_id, caption: r.caption, settings: r.settings,
+        image: this.url(r.image_path), giftUrl: r.gift_path ? this.url(r.gift_path) : null, gift: null, likes: r.likes || 0, reports: 0,
+        created: Date.parse(r.created_at), paths: [r.image_path, r.gift_path].filter(Boolean)};
+      this.cache[r.id] = {post: p, liked: liked.has(r.id), reported: reported.has(r.id)};
+      return p;
+    });
+  },
+  async mine(id){ const c = this.cache[id]; return c ? {liked: c.liked, reported: c.reported} : {}; },
+  async get(id){ const c = this.cache[id]; return c ? c.post : null; },
+  async like(id){
+    this.needUser(); const sb = await cloud(), uid = CLOUD.user.id, c = this.cache[id] || {};
+    if(c.liked) sbOk(await sb.from('likes').delete().eq('post_id', id).eq('user_id', uid));
+    else sbOk(await sb.from('likes').insert({post_id: id, user_id: uid}), ['23505']);
+  },
+  async report(id, why){ this.needUser(); const sb = await cloud(); sbOk(await sb.from('reports').insert({post_id: id, user_id: CLOUD.user.id, reason: why || 'inappropriate'}), ['23505']); },
+  async block(authorId){ this.needUser(); const sb = await cloud(); sbOk(await sb.from('blocks').insert({user_id: CLOUD.user.id, blocked: authorId}), ['23505']); },
+  async remove(id){
+    this.needUser(); const sb = await cloud(), c = this.cache[id];
+    sbOk(await sb.from('posts').delete().eq('id', id));
+    if(c && c.post.paths.length){ try{ sbOk(await sb.storage.from('community').remove(c.post.paths)); }catch(e){ log('Post deleted; image cleanup failed: '+errStr(e), 'err'); } }
+  },
+  async post(p){
+    this.needUser(); const sb = await cloud(), uid = CLOUD.user.id, id = cloudUuid(), bucket = sb.storage.from('community');
+    const blob = dataUrlBlob(p.image), ext = blob.type === 'image/jpeg' ? 'jpg' : 'png', imgPath = uid + '/' + id + '.' + ext;
+    sbOk(await bucket.upload(imgPath, blob, {contentType: blob.type, upsert: false}));
+    let giftPath = null;
+    if(p.gift){
+      const gp = uid + '/' + id + '.fotitas.json';
+      try{ sbOk(await bucket.upload(gp, new Blob([JSON.stringify(p.gift)], {type: 'application/json'}), {contentType: 'application/json', upsert: false})); giftPath = gp; }
+      catch(e){ log('Gift file too big or refused, posting the picture only: '+errStr(e), 'err'); }
+    }
+    try{ sbOk(await sb.from('posts').insert({id, user_id: uid, gallery: p.gallery, author: (CLOUD.display || p.author || 'artist').slice(0, 32), caption: (p.caption || '').slice(0, 120), settings: (p.settings || '').slice(0, 300), image_path: imgPath, gift_path: giftPath})); }
+    catch(e){ try{ await bucket.remove([imgPath, giftPath].filter(Boolean)); }catch(_){} throw e; }
+  }
+};
+/* hook into the device profiles */
+{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings().catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
+{ const _load = acctLoad; acctLoad = async function(rec){ await _load.apply(this, arguments); if(rec && rec.cloud && ACCT.user) ACCT.user.cloud = true; }; }
+{ const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'Email account' + (CLOUD.email ? ' (' + CLOUD.email + ')' : '') + ': your settings sync to every device you sign in on. ' : 'Email account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
+{ const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudBox').hidden = !cloudOn(); $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user);
+  if(cloudOn()) $('acctFoot').textContent = 'Email sign-in keeps your settings on our server (Supabase) so they load on any device; community posts are public. A profile without email stays only in this browser (nothing uploaded). Your Roll stays on this device: use Roll → Export as a backup.'; }; }
+$('btnAccount').addEventListener('click', () => acctShow());
+$('btnAcctOut').addEventListener('click', () => { cloudSignOut(); });
+$('btnCloudSend').addEventListener('click', cloudSend);
+$('cloudEmail').addEventListener('keydown', e => { if(e.key === 'Enter') cloudSend(); });
+$('btnCloudVerify').addEventListener('click', cloudVerify);
+$('cloudCode').addEventListener('keydown', e => { if(e.key === 'Enter') cloudVerify(); });
+$('btnCloudBack').addEventListener('click', () => { $('cloudStep2').hidden = true; $('cloudStep1').hidden = false; cloudMsg(''); });
+let cloudDelArmed = 0;
+$('btnCloudDel').addEventListener('click', async () => {
+  if(Date.now() - cloudDelArmed > 5000){ cloudDelArmed = Date.now(); $('btnCloudDel').textContent = 'Tap again: delete account, posts and settings for good'; return; }
+  $('btnCloudDel').textContent = 'Delete my cloud account';
+  try{ await cloudDeleteAccount(); }catch(e){ log('Cloud: account delete failed: '+errStr(e), 'err'); }
+});
+if(cloudOn()){
+  COMM.store = COMM_CLOUD;
+  $('cloudBox').hidden = false;
+  /* resume: an existing Supabase session (also after tapping a magic link) */
+  setTimeout(async () => {
+    let remembered = null; try{ remembered = localStorage.getItem('fotitaUser'); }catch(_){}
+    let hasAuth = false; try{ hasAuth = !!localStorage.getItem('fotitaCloudAuth') || /access_token|code=/.test(location.hash + location.search); }catch(_){}
+    if(!hasAuth && !(remembered && remembered.startsWith('cloud:'))) return;
+    try{
+      const sb = await cloud(), d = sbOk(await sb.auth.getSession()), user = d && d.session && d.session.user;
+      if(user){ await cloudStart(user, '', true); log('Email account: '+CLOUD.display+' (settings synced)', 'ok'); }
+      else if(remembered && remembered.startsWith('cloud:')) log('Email sign-in expired: tap 👤 to sign in again. Your settings here are kept.', 'err');
+    }catch(e){ log('Cloud: '+errStr(e)+' (working offline with the settings on this device)', 'err'); }
+  }, 600);
+}
 
 /* ---------- Selfomaton: self-service photo booth (kiosk) ---------- */
 const SO = {on: false, stream: null, busy: false, coolUntil: 0, savedCaption: null, wake: null, timer: 0};

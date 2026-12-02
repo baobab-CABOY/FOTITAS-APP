@@ -17,3 +17,7 @@ Basis: Chrome 117+ supports Web Serial over Bluetooth RFCOMM on desktop and Chro
 3. **Capacitor wrap** (iOS + Android): camera permission, BLE permission strings, file share. Plugin: `@capacitor-community/bluetooth-le`.
 4. **Android Classic:** custom plugin, or Web Serial inside the wrapped view. **iOS Classic:** out; use the ESP32 bridge.
 5. **Store risks:** Apple may reject a thin web wrapper, so keep real native features (BLE, share, camera). Verify each driver on hardware before charging.
+
+## Accounts and user content (V1.5.0)
+- Email-code accounts on Supabase. Apple: in-app account deletion is present (`Delete my cloud account`); user-generated content has report, block and hiding; still needed before submission: terms + privacy policy pages and a way to contact the developer. If Google/Facebook sign-in is ever added, Sign in with Apple must be offered too.
+- The same Supabase project and `schema.sql` work from native iOS/Android SDKs; `vendor/` supabase-js would be replaced or kept inside the WebView.

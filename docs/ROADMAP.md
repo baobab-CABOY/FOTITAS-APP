@@ -1,11 +1,13 @@
 # FOTITAS roadmap
 
-Last updated 2026-12-01. Current: **V1.4.1 BETA** main app (memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-12-01. Current: **V1.5.0 BETA** main app (email sign-in with settings on every device + live Community on Supabase; V1.4.1 memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue).
 
-## Community (new, V1.4.0 preview)
-- OPEN (owner decision): pick a backend for real sharing (e.g. Supabase or Firebase: accounts, image storage, likes, reports, moderation queue), privacy page + terms, block user. Store rules require report + block for user content.
+## Accounts + Community (V1.5.0, Supabase, owner-approved 2026-12-01)
+- DONE (simulation only): email-code sign-in, settings sync, shared Art/Gifts/Gatherings, like, report (3 → hidden), block, delete post, delete account. Setup: `docs/supabase/SETUP.md`.
+- NEXT: owner runs `schema.sql` + email template; first real sign-in and post from Bluefy and from a second device.
+- THEN: Roll sync across devices (needs storage budget: 1 GB free), privacy page + terms (store requirement), owner moderation page in the app, Sign in with Apple/Google (if added, Apple also requires Sign in with Apple), own SMTP before launch, Pro plan ($25/month) before launch (free projects pause after a week idle).
 - Selfomaton will grow: more modes, print counter, guest gallery, QR to send the digital copy.
 
 ## Order of work

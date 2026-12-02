@@ -1,0 +1,68 @@
+// In-memory stand-in for supabase-js (only the calls FOTITAS uses). RLS is approximated: own rows via user_id.
+const db = {tables: {profiles: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, otp: {}, session: null, users: {'ana@test.ca': 'u1'}, deleted: [], n: 0};
+const uid = () => db.session && db.session.user.id;
+const err = (message, code) => ({data: null, error: {message, code}});
+db.addPost = p => { const r = Object.assign({id: 'id' + (++db.n), likes: 0, reports: 0, hidden: false, settings: '', gift_path: null, created_at: new Date(Date.now() - db.n * 1000).toISOString()}, p); db.tables.posts.push(r); return r; };
+db.report = (post_id, user_id) => { db.tables.reports.push({post_id, user_id}); const p = db.tables.posts.find(x => x.id === post_id); if(p){ p.reports++; p.hidden = p.reports >= 3; } };
+const keys = {profiles: ['user_id'], settings: ['user_id'], posts: ['id'], likes: ['post_id', 'user_id'], reports: ['post_id', 'user_id'], blocks: ['user_id', 'blocked']};
+function Q(t){
+  const f = []; let op = 'select', payload = null, single = false, order = null, lim = 0;
+  const q = {
+    select(){ return q; }, eq(c, v){ f.push(r => r[c] === v); return q; }, in(c, vs){ f.push(r => vs.includes(r[c])); return q; },
+    order(c, o){ order = [c, o && o.ascending === false]; return q; }, limit(n){ lim = n; return q; }, maybeSingle(){ single = true; return q; },
+    insert(o){ op = 'insert'; payload = o; return q; }, upsert(o){ op = 'upsert'; payload = o; return q; }, delete(){ op = 'delete'; return q; },
+    then(res, rej){ try{ res(run()); }catch(e){ rej(e); } }
+  };
+  function run(){
+    const T = db.tables[t], me = uid();
+    if(op === 'select'){
+      let rows = T.filter(r => f.every(fn => fn(r)));
+      if(t === 'posts') rows = rows.filter(r => !r.hidden || r.user_id === me);
+      if(['settings', 'likes', 'reports', 'blocks'].includes(t)) rows = rows.filter(r => r.user_id === me);
+      if(order) rows.sort((a, b) => (a[order[0]] < b[order[0]] ? -1 : 1) * (order[1] ? -1 : 1));
+      if(lim) rows = rows.slice(0, lim);
+      rows = JSON.parse(JSON.stringify(rows));
+      return {data: single ? (rows[0] || null) : rows, error: null};
+    }
+    if(!me) return err('not signed in', '42501');
+    if(op === 'delete'){
+      const gone = T.filter(r => f.every(fn => fn(r)) && r.user_id === me);
+      db.tables[t] = T.filter(r => !gone.includes(r));
+      if(t === 'likes') gone.forEach(l => { const p = db.tables.posts.find(x => x.id === l.post_id); if(p) p.likes = Math.max(0, p.likes - 1); });
+      if(t === 'posts') gone.forEach(p => ['likes', 'reports'].forEach(tt => { db.tables[tt] = db.tables[tt].filter(r => r.post_id !== p.id); }));
+      return {data: null, error: null};
+    }
+    const o = Object.assign({}, payload);
+    if(o.user_id !== me) return err('row-level security', '42501');
+    const k = keys[t], same = T.find(r => k.every(c => r[c] === o[c]));
+    if(same){ if(op === 'insert') return err('duplicate key', '23505'); Object.assign(same, o); return {data: null, error: null}; }
+    if(t === 'posts'){ if(o.likes || o.reports || o.hidden) return err('rls', '42501'); Object.assign(o, {likes: 0, reports: 0, hidden: false, created_at: new Date().toISOString()}); }
+    if(t === 'settings' && !o.updated_at) o.updated_at = new Date().toISOString();
+    T.push(o);
+    if(t === 'likes'){ const p = db.tables.posts.find(x => x.id === o.post_id); if(p) p.likes++; }
+    if(t === 'reports'){ const p = db.tables.posts.find(x => x.id === o.post_id); if(p){ p.reports++; p.hidden = p.reports >= 3; } }
+    return {data: null, error: null};
+  }
+  return q;
+}
+const client = {
+  auth: {
+    async signInWithOtp({email}){ db.otp[email] = '123456'; return {data: {}, error: null}; },
+    async verifyOtp({email, token}){
+      if(db.otp[email] !== token) return err('Token has expired or is invalid');
+      if(!db.users[email]) db.users[email] = 'u' + (Object.keys(db.users).length + 1);
+      db.session = {user: {id: db.users[email], email}}; return {data: {user: db.session.user, session: db.session}, error: null};
+    },
+    async getSession(){ return {data: {session: db.session}, error: null}; },
+    async signOut(){ db.session = null; return {error: null}; }
+  },
+  from: t => Q(t),
+  async rpc(name){ if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
+  storage: {from: b => ({
+    async upload(path, blob){ if(!uid() || path.split('/')[0] !== uid()) return err('rls', '42501'); if(db.files[path]) return err('exists', '23505'); db.files[path] = blob.size; return {data: {path}, error: null}; },
+    async list(dir){ return {data: Object.keys(db.files).filter(k => k.startsWith(dir + '/')).map(k => ({name: k.slice(dir.length + 1)})), error: null}; },
+    async remove(paths){ paths.forEach(p => { if(p.split('/')[0] === uid()) delete db.files[p]; }); return {data: [], error: null}; },
+    getPublicUrl(p){ return {data: {publicUrl: 'https://fake.supabase.co/storage/v1/object/public/' + b + '/' + p}}; }
+  })}
+};
+module.exports = {createClient: () => client, __db: db};
