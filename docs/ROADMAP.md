@@ -2,7 +2,25 @@
 
 Last updated 2026-12-01. Current: **V1.4.1 BETA** main app (memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
-Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue).
+Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue), `TECHNICAL-ARCHITECTURE.md` (approved cross-platform architecture and M1).
+
+## Platform architecture (owner-approved 2026-12-01)
+
+The long-term target is web + iOS + Android on React/TypeScript/Vite and Capacitor, with Supabase for accounts/data/storage, Stripe for web checkout, RevenueCat for mobile purchase state, and Resend for transactional email. The migration is gradual; local-first hybrid storage is mandatory; the core stays free for life with no subscription at launch. See `TECHNICAL-ARCHITECTURE.md` for boundaries, security and data design.
+
+**M1 — Platform foundation** is the first implementation milestone and can proceed as a separate, low-risk track alongside current printer verification. It must not modify the production `index.html` or `multi/index.html`.
+
+- Scaffold a separate Vite + React + TypeScript app.
+- Define versioned Profile, Settings, Roll and RollItem models and a storage repository interface.
+- Implement IndexedDB persistence for the new web app.
+- Prove .fotitas import/export compatibility and failure-safe migration with fixtures.
+- Add type-check/build/tests to CI and document local development.
+- Keep Supabase, real accounts, uploads, community backend, payments and native packaging out of M1.
+
+**M1 exit gate:** new app builds; local records survive reload; import/export round-trips supported .fotitas data; duplicate and failed imports are safe; existing production app is unchanged. Detailed acceptance criteria are in `TECHNICAL-ARCHITECTURE.md`.
+
+After M1: M2 accounts and optional cloud sync; M3 real community and moderation; M4 lifetime Pro entitlements; M5 native iOS/Android and printer transports; M6 creator/community platform growth. Each stage is gated by security, policy and real-device tests.
+
 
 ## Community (new, V1.4.0 preview)
 - OPEN (owner decision): pick a backend for real sharing (e.g. Supabase or Firebase: accounts, image storage, likes, reports, moderation queue), privacy page + terms, block user. Store rules require report + block for user content.
