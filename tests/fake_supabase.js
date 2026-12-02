@@ -1,10 +1,10 @@
 // In-memory stand-in for supabase-js (only the calls FOTITAS uses). RLS is approximated: own rows via user_id.
-const db = {tables: {profiles: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, otp: {}, session: null, users: {'ana@test.ca': 'u1'}, deleted: [], n: 0, hashes: {}};
+const db = {tables: {profiles: [], recovery: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, otp: {}, session: null, users: {'ana@users.baobab-caboy.github.io': 'u1'}, deleted: [], n: 0, hashes: {}, pw: {}, confirmOn: false};
 const uid = () => db.session && db.session.user.id;
 const err = (message, code) => ({data: null, error: {message, code}});
 db.addPost = p => { const r = Object.assign({id: 'id' + (++db.n), likes: 0, reports: 0, hidden: false, settings: '', gift_path: null, created_at: new Date(Date.now() - db.n * 1000).toISOString()}, p); db.tables.posts.push(r); return r; };
 db.report = (post_id, user_id) => { db.tables.reports.push({post_id, user_id}); const p = db.tables.posts.find(x => x.id === post_id); if(p){ p.reports++; p.hidden = p.reports >= 3; } };
-const keys = {profiles: ['user_id'], settings: ['user_id'], posts: ['id'], likes: ['post_id', 'user_id'], reports: ['post_id', 'user_id'], blocks: ['user_id', 'blocked']};
+const keys = {profiles: ['user_id'], recovery: ['user_id'], settings: ['user_id'], posts: ['id'], likes: ['post_id', 'user_id'], reports: ['post_id', 'user_id'], blocks: ['user_id', 'blocked']};
 function Q(t){
   const f = []; let op = 'select', payload = null, single = false, order = null, lim = 0;
   const q = {
@@ -18,7 +18,7 @@ function Q(t){
     if(op === 'select'){
       let rows = T.filter(r => f.every(fn => fn(r)));
       if(t === 'posts') rows = rows.filter(r => !r.hidden || r.user_id === me);
-      if(['settings', 'likes', 'reports', 'blocks'].includes(t)) rows = rows.filter(r => r.user_id === me);
+      if(['settings', 'likes', 'reports', 'blocks', 'recovery'].includes(t)) rows = rows.filter(r => r.user_id === me);
       if(order) rows.sort((a, b) => (a[order[0]] < b[order[0]] ? -1 : 1) * (order[1] ? -1 : 1));
       if(lim) rows = rows.slice(0, lim);
       rows = JSON.parse(JSON.stringify(rows));
@@ -47,6 +47,16 @@ function Q(t){
 }
 const client = {
   auth: {
+    async signUp({email, password, options}){
+      if(db.pw[email]) return err('User already registered');
+      if(db.confirmOn) { db.pw[email] = password; return {data: {user: {id: 'x'}, session: null}, error: null}; }
+      db.users[email] = db.users[email] || ('u' + (Object.keys(db.users).length + 1)); db.pw[email] = password;
+      db.session = {user: {id: db.users[email], email, user_metadata: (options && options.data) || {}}}; return {data: {user: db.session.user, session: db.session}, error: null};
+    },
+    async signInWithPassword({email, password}){
+      if(!db.pw[email] || db.pw[email] !== password) return err('Invalid login credentials');
+      db.session = {user: {id: db.users[email], email, user_metadata: {username: email.split('@')[0]}}}; return {data: {user: db.session.user, session: db.session}, error: null};
+    },
     async signInWithOtp({email}){ db.otp[email] = '123456'; db.hashes['h' + email.length + 'abc'] = email; return {data: {}, error: null}; },
     async verifyOtp({email, token, token_hash, type}){
       if(token_hash){ email = db.hashes[token_hash]; db.lastType = type; if(!email) return err('Token has expired or is invalid'); delete db.hashes[token_hash]; }

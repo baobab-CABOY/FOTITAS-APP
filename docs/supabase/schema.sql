@@ -141,3 +141,14 @@ grant insert, delete on public.posts to authenticated;
 grant select, insert, delete on public.likes, public.reports, public.blocks to authenticated;
 -- trigger helpers must not be callable from the API (Supabase security advisor)
 revoke execute on function public.likes_count(), public.posts_limit(), public.reports_count() from public, anon, authenticated;
+
+-- 10. Private recovery email (V1.5.2): only the account itself can read it; the owner sees it in the dashboard to help reset a password.
+create table if not exists public.recovery (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  email text not null check (char_length(email) between 3 and 200 and email like '%_@_%._%'),
+  updated_at timestamptz not null default now()
+);
+alter table public.recovery enable row level security;
+drop policy if exists "recovery own" on public.recovery;
+create policy "recovery own" on public.recovery for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.recovery to authenticated;

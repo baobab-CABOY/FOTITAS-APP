@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.5.2 BETA (main app) 2026-12-01
+- **FOTITAS account = username + password** (replaces email sign-in, which hit Supabase's built-in email rate limit and needed copying links). Create account → username (3–20: letters, numbers, . _ -, shown on your posts) + password (8+) + optional private recovery email. Sign in with the same on any device; settings follow you. Errors in plain words: taken username, wrong username or password.
+- **Forgot?** explains the reset: by hand for now (owner checks the recovery email). Automatic reset by email comes with custom SMTP.
+- Behind the scenes: the account's Supabase email is `<username>@users.baobab-caboy.github.io` and is never mailed. Requires **Confirm email OFF** in Supabase (owner setting); if it is on, the app says so.
+- New private table `recovery` (owner-only access). Tests: `t17` rewritten for accounts (36 checks). Simulation only.
+
 ## V1.5.1 BETA (main app) 2026-12-01
 - **Sign-in works with the default Supabase email:** the code box also accepts the **link** from the email (press and hold the link → Copy Link → paste). Needed because Supabase only lets you edit email templates (to show a 6-digit code) after setting up your own SMTP. Tapping the link is still discouraged on iPhone (opens Safari, not Bluefy).
 - Tests: `t17` +2 (link without token refused with a clear message; pasted magic link signs in via `token_hash`). Simulation only.

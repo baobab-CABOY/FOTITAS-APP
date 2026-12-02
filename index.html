@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.5.1 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.5.2 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -763,16 +763,11 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <p class="bhint" id="acctLead">Sign in to keep your settings and your Roll on this phone.</p>
     <div id="acctForm">
       <div id="cloudBox" class="cloud-box" hidden>
-        <p class="label">☁️ Sign in with email: your settings follow you to any device</p>
-        <div id="cloudStep1">
-          <input id="cloudEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="off" maxlength="120">
-          <input id="cloudDisplay" type="text" placeholder="Name others see (new accounts)" maxlength="32" style="margin-top:6px">
-          <div class="row" style="margin-top:6px"><button type="button" id="btnCloudSend" class="pill">Send me a code</button></div>
-        </div>
-        <div id="cloudStep2" hidden>
-          <input id="cloudCode" type="text" autocomplete="one-time-code" autocapitalize="off" placeholder="Code, or paste the link from the email" maxlength="2000">
-          <div class="row" style="margin-top:6px"><button type="button" id="btnCloudVerify" class="pill">Sign in</button><button type="button" id="btnCloudBack" class="pill">Back</button></div>
-        </div>
+        <p class="label">☁️ FOTITAS account: your settings follow you to any device</p>
+        <input id="cloudUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20">
+        <input id="cloudPass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" maxlength="72" style="margin-top:6px">
+        <input id="cloudRecovery" type="email" placeholder="Recovery email (optional, private)" autocomplete="email" autocapitalize="off" maxlength="200" style="margin-top:6px" hidden>
+        <div class="row" style="margin-top:6px"><button type="button" id="btnCloudIn" class="pill">Sign in</button><button type="button" id="btnCloudNew" class="pill">Create account</button><button type="button" id="btnCloudForgot" class="pill">Forgot?</button></div>
         <p id="cloudMsg" class="bhint" style="min-height:1.2em"></p>
         <p class="label" style="margin-top:8px">Or a profile on this phone only</p>
       </div>
@@ -1811,7 +1806,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.5.1 BETA</p>
+      <p class="label">FOTITAS V1.5.2 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -5456,7 +5451,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.5.1 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.5.2 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -6609,7 +6604,7 @@ async function commRender(){
   $('commTools').hidden = g === 'ideas'; $('commNote').hidden = g === 'ideas'; $('commShareBox').hidden = true;
   $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
   const cloudComm = COMM.store.name === 'cloud';
-  $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS. Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in with email (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).';
+  $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS. Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in to your FOTITAS account (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).';
   if(g === 'ideas'){
     IDEAS.forEach((idea, i) => {
       const card = document.createElement('div'); card.className = 'card comm-card idea-card';
@@ -6665,7 +6660,7 @@ function commSettingsText(){
 }
 function commOpenShare(){
   const g = COMM.gallery;
-  if(!ACCT.user || (COMM.store.name === 'cloud' && !CLOUD.user)){ log(COMM.store.name === 'cloud' ? 'Sign in with email (👤) to share with the community.' : 'Sign in (👤) to share with the community.', 'err'); acctShow(); return; }
+  if(!ACCT.user || (COMM.store.name === 'cloud' && !CLOUD.user)){ log(COMM.store.name === 'cloud' ? 'Sign in to your FOTITAS account (👤) to share with the community.' : 'Sign in (👤) to share with the community.', 'err'); acctShow(); return; }
   $('commShareTitle').textContent = 'Share to ' + {art: 'Art', gift: 'Gifts', gathering: 'Gatherings'}[g];
   $('commGiftRow').hidden = g !== 'gift' && g !== 'art'; $('commAllowGift').checked = g === 'gift';
   $('commPhotoRow').hidden = g !== 'gathering'; $('commMsg').textContent = ''; $('commRules').checked = false; $('commCaption').value = '';
@@ -6717,7 +6712,7 @@ $('fCommPhoto').addEventListener('change', async e => {
    docs/supabase/schema.sql decides what it may do. Never put the service_role / secret key in this file.
    Synced now: settings (look, form, theme, mods, printer model). The Roll stays on this device for now. */
 const CLOUD_CFG = {url: 'https://licbayemstksbuuetezs.supabase.co', key: 'sb_publishable__BCxZ4KgbPk1PBvx3Ydaqg_PuF53UKt', lib: 'vendor/supabase-2.120.0.js'};
-const CLOUD = {sb: null, user: null, loading: null, email: '', display: ''};
+const CLOUD = {sb: null, user: null, loading: null, username: '', display: ''};
 const cloudOn = () => !!(CLOUD_CFG.url && CLOUD_CFG.key);
 function cloudLib(){
   if(window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
@@ -6760,10 +6755,10 @@ async function cloudPushSettings(){
 /* link the signed-in Supabase user to a local profile 'cloud:<id>' (no password: the email code is the lock) */
 async function cloudStart(user, wantDisplay, quiet){
   const sb = await cloud();
-  CLOUD.user = user; CLOUD.email = user.email || '';
+  CLOUD.user = user; CLOUD.username = (user.user_metadata && user.user_metadata.username) || String(user.email || '').split('@')[0];
   const prof = sbOk(await sb.from('profiles').select('display').eq('user_id', user.id).maybeSingle());
   let display = prof && prof.display;
-  if(!display){ display = (wantDisplay || CLOUD.email.split('@')[0] || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
+  if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
   CLOUD.display = display;
   const key = 'cloud:' + user.id;
   let rec = await acctGet(key); const fresh = !rec;
@@ -6781,45 +6776,47 @@ async function cloudStart(user, wantDisplay, quiet){
   ACCT.user.cloud = true;
   if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
   try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
-  if(!quiet) log('Signed in with email as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
+  if(!quiet) log('Signed in as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
   acctInfo(); if(!$('commPage').hidden) commRender();
 }
-async function cloudSend(){
-  const email = $('cloudEmail').value.trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ cloudMsg('Type your email.'); return; }
-  $('btnCloudSend').disabled = true; cloudMsg('Sending…');
+/* V1.5.2: username + password. Supabase needs an email, so the account email is <username>@CLOUD_USER_DOMAIN
+   (never mailed: "Confirm email" must be OFF in Supabase). An optional real recovery email is kept private in public.recovery. */
+const CLOUD_USER_DOMAIN = 'users.baobab-caboy.github.io';
+const cloudUname = () => $('cloudUser').value.trim().toLowerCase();
+let cloudCreating = false;
+async function cloudAuth(create){
+  const u = cloudUname(), pass = $('cloudPass').value, rec = $('cloudRecovery').value.trim();
+  if(create && !cloudCreating){ cloudCreating = true; $('cloudRecovery').hidden = false; $('btnCloudNew').textContent = 'Create it'; cloudMsg('Choose a username (shown on your posts) and a password. Add an email only if you want help getting back in later.'); return; }
+  if(!/^[a-z0-9_.-]{3,20}$/.test(u)){ cloudMsg('Username: 3 to 20 letters, numbers, dots, dashes or _'); return; }
+  if(pass.length < 8){ cloudMsg('Password: 8 characters or more.'); return; }
+  if(create && rec && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec)){ cloudMsg('That recovery email looks wrong (or leave it empty).'); return; }
+  const b = create ? $('btnCloudNew') : $('btnCloudIn'); b.disabled = true; cloudMsg(create ? 'Creating…' : 'Signing in…');
   try{
-    const sb = await cloud();
-    sbOk(await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true}}));
-    CLOUD.email = email; $('cloudStep1').hidden = true; $('cloudStep2').hidden = false; $('cloudCode').value = ''; $('cloudCode').focus();
-    cloudMsg('Email sent to ' + email + ' (check spam). Type the code, or press and hold the link in the email → Copy Link → paste it here. Don\'t tap the link on iPhone: it opens Safari, not this app.');
-  }catch(e){ cloudMsg('Could not send: ' + errStr(e)); log('Cloud sign-in: '+errStr(e), 'err'); }
-  $('btnCloudSend').disabled = false;
-}
-async function cloudVerify(){
-  const raw = $('cloudCode').value.trim(); let params = null;
-  if(/^https?:\/\//i.test(raw)){
-    try{ const u = new URL(raw), th = u.searchParams.get('token') || u.searchParams.get('token_hash'); if(th) params = {token_hash: th, type: u.searchParams.get('type') || 'email'}; }catch(_){}
-    if(!params){ cloudMsg('That link has no sign-in code in it. Copy the link from the FOTITAS email (press and hold it → Copy Link).'); return; }
-  }
-  const token = raw.replace(/\D/g, '');
-  if(!params && token.length < 6){ cloudMsg('Type the code, or paste the link from the email.'); return; }
-  $('btnCloudVerify').disabled = true; cloudMsg('Checking…');
-  try{
-    const sb = await cloud();
-    const d = sbOk(await sb.auth.verifyOtp(params || {email: CLOUD.email, token, type: 'email'}));
+    const sb = await cloud(), email = u + '@' + CLOUD_USER_DOMAIN;
+    let d;
+    if(create){
+      const r = await sb.auth.signUp({email, password: pass, options: {data: {username: u}}});
+      if(r.error && /already|registered|exists/i.test(r.error.message)) throw new Error('That username is taken.');
+      d = sbOk(r);
+      if(!d || !d.session) throw new Error('Account made, but Supabase is waiting for an email confirmation. Owner: turn off "Confirm email" in Supabase → Authentication → Sign In / Providers → Email.');
+    } else {
+      const r = await sb.auth.signInWithPassword({email, password: pass});
+      if(r.error && /invalid login|credentials/i.test(r.error.message)) throw new Error('Wrong username or password.');
+      d = sbOk(r);
+    }
     const user = (d && d.user) || (d && d.session && d.session.user);
     if(!user) throw new Error('No user returned');
-    await cloudStart(user, $('cloudDisplay').value.trim());
-    $('cloudStep2').hidden = true; $('cloudStep1').hidden = false; cloudMsg('');
+    await cloudStart(user, u);
+    if(create && rec){ try{ sbOk(await sb.from('recovery').upsert({user_id: user.id, email: rec})); }catch(e){ log('Recovery email not saved: '+errStr(e), 'err'); } }
+    $('cloudPass').value = ''; $('cloudRecovery').value = ''; $('cloudRecovery').hidden = true; cloudCreating = false; $('btnCloudNew').textContent = 'Create account'; cloudMsg('');
     $('acctOverlay').hidden = true;
-  }catch(e){ cloudMsg('Sign-in failed: ' + errStr(e)); log('Cloud sign-in: '+errStr(e), 'err'); }
-  $('btnCloudVerify').disabled = false;
+  }catch(e){ cloudMsg(errStr(e).replace(/^Error:\s*/, '')); log('Account: '+errStr(e), 'err'); }
+  b.disabled = false;
 }
 async function cloudSignOut(){
   if(!CLOUD.user) return;
   try{ const sb = await cloud(); await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; log('Signed out of your email account', 'ok');
+  CLOUD.user = null; log('Signed out of your FOTITAS account', 'ok');
 }
 async function cloudDeleteAccount(){
   if(!CLOUD.user) return;
@@ -6842,7 +6839,7 @@ async function cloudDeleteAccount(){
 const COMM_CLOUD = {
   name: 'cloud', cache: {},
   url(path){ return CLOUD.sb.storage.from('community').getPublicUrl(path).data.publicUrl; },
-  needUser(){ if(!CLOUD.user) throw new Error('Sign in with email (👤) first'); },
+  needUser(){ if(!CLOUD.user) throw new Error('Sign in to your FOTITAS account (👤) first'); },
   async list(g){
     const sb = await cloud();
     const rows = sbOk(await sb.from('posts').select('id,user_id,gallery,author,caption,settings,image_path,gift_path,likes,reports,created_at').eq('gallery', g).order('created_at', {ascending: false}).limit(60)) || [];
@@ -6895,16 +6892,15 @@ const COMM_CLOUD = {
 /* hook into the device profiles */
 { const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings().catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
 { const _load = acctLoad; acctLoad = async function(rec){ await _load.apply(this, arguments); if(rec && rec.cloud && ACCT.user) ACCT.user.cloud = true; }; }
-{ const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'Email account' + (CLOUD.email ? ' (' + CLOUD.email + ')' : '') + ': your settings sync to every device you sign in on. ' : 'Email account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
+{ const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'FOTITAS account @' + CLOUD.username + ': your settings sync to every device you sign in on. ' : 'FOTITAS account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
 { const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudBox').hidden = !cloudOn(); $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user);
-  if(cloudOn()) $('acctFoot').textContent = 'Email sign-in keeps your settings on our server (Supabase) so they load on any device; community posts are public. A profile without email stays only in this browser (nothing uploaded). Your Roll stays on this device: use Roll → Export as a backup.'; }; }
+  if(cloudOn()) $('acctFoot').textContent = 'A FOTITAS account keeps your settings on our server (Supabase) so they load on any device; your username and community posts are public; the recovery email is private. A profile on this phone only stays in this browser (nothing uploaded). Your Roll stays on this device: use Roll → Export as a backup.'; }; }
 $('btnAccount').addEventListener('click', () => acctShow());
 $('btnAcctOut').addEventListener('click', () => { cloudSignOut(); });
-$('btnCloudSend').addEventListener('click', cloudSend);
-$('cloudEmail').addEventListener('keydown', e => { if(e.key === 'Enter') cloudSend(); });
-$('btnCloudVerify').addEventListener('click', cloudVerify);
-$('cloudCode').addEventListener('keydown', e => { if(e.key === 'Enter') cloudVerify(); });
-$('btnCloudBack').addEventListener('click', () => { $('cloudStep2').hidden = true; $('cloudStep1').hidden = false; cloudMsg(''); });
+$('btnCloudIn').addEventListener('click', () => cloudAuth(false));
+$('btnCloudNew').addEventListener('click', () => cloudAuth(true));
+$('cloudPass').addEventListener('keydown', e => { if(e.key === 'Enter') cloudAuth(cloudCreating); });
+$('btnCloudForgot').addEventListener('click', () => cloudMsg('Automatic reset by email is coming. For now, contact the FOTITAS team with your username and the recovery email you saved; we reset it by hand.'));
 let cloudDelArmed = 0;
 $('btnCloudDel').addEventListener('click', async () => {
   if(Date.now() - cloudDelArmed > 5000){ cloudDelArmed = Date.now(); $('btnCloudDel').textContent = 'Tap again: delete account, posts and settings for good'; return; }

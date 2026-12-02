@@ -1,5 +1,9 @@
 # FOTITAS cloud setup (Supabase), one time
 
+**Since V1.5.2 accounts are username + password.** Required: Authentication → Sign In / Providers → Email → **Confirm email OFF** (accounts use a never-mailed address `<username>@users.baobab-caboy.github.io`). Email sending is not used, so templates and SMTP are not needed for now.
+
+**Reset a password by hand:** check the person's recovery email in Table Editor → `recovery`, then in SQL Editor (or ask Claude via the Supabase connector): `update auth.users set encrypted_password = extensions.crypt('NEW-TEMP-PASSWORD', extensions.gen_salt('bf')) where email = 'username@users.baobab-caboy.github.io';` and send them the temporary password. Automatic reset needs custom SMTP + an Edge Function (later).
+
 Project: `https://licbayemstksbuuetezs.supabase.co` (free plan). The app holds only the **publishable** key (`sb_publishable_…`), which is public by design; the database rules in `schema.sql` decide what it can do. **Never** put the `service_role` / secret key in the app or the repo.
 
 ## Steps (owner, in the Supabase dashboard)
