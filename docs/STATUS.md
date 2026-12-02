@@ -34,7 +34,7 @@ Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on t
 Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.
 
 ## Open
-- V1.5.2 accounts: owner turns **Confirm email OFF**, then creates an account in Bluefy (unverified: whether Supabase accepts the `users.baobab-caboy.github.io` address; if it says the email is invalid, paste the message), then signs in from Bluefy, change a setting, sign in on the Mac and check it arrives; post to Art, like it from the second device, report/block with a second account.
+- V1.5.2 accounts: **owner reports it works (2026-12-02, Bluefy).** Server shows: 1 account with profile + recovery email, settings synced (last 06:54 UTC), 1 Art post with gift file (2 files in storage), 1 like. Still to try: a second account (report/block between people), account deletion, Roll sync (not built). from Bluefy, change a setting, sign in on the Mac and check it arrives; post to Art, like it from the second device, report/block with a second account.
 - V1.4.1 memory limit in Bluefy: does Balanced (400 MB) stop the crashes and does Safe feel too tight? The numbers are estimates (decoded pixels), not measured on the iPhone.
 - V1.4.0 in Bluefy: Selfomaton camera + print, Collage on real photos, Community posts saving (IndexedDB). Community is on-phone only until a server is chosen.
 - V1.3.7 profiles in Bluefy: does the Roll survive closing Bluefy and a day later? iOS may clear site storage after long non-use; keep exporting the Roll.
