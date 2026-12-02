@@ -5,7 +5,7 @@ Project: `https://licbayemstksbuuetezs.supabase.co` (free plan). The app holds o
 ## Steps (owner, in the Supabase dashboard)
 1. ~~SQL Editor → run `schema.sql`~~ **Done 2026-12-01 by Claude via the Supabase connector** (tables, RLS, triggers, bucket, grants). For a new project: SQL Editor → paste all of `docs/supabase/schema.sql` → Run (safe to re-run).
 2. **Authentication → Sign In / Providers → Email**: keep Email on. "Confirm email" can stay on.
-3. **Authentication → Emails → Templates**: in **Magic Link** *and* **Confirm signup**, add the code line, e.g. `<p>Your FOTITAS code: <b>{{ .Token }}</b></p>` (keep the link too). The app asks for this code, which works inside Bluefy. A tapped link opens Safari, not Bluefy.
+3. **Email templates: optional.** Supabase locks template editing until custom SMTP is set up (seen 2026-12-01). Since V1.5.1 the app accepts the **pasted link** from the default email, so nothing is needed now. Later, with SMTP (e.g. Resend), add `<p>Your FOTITAS code: <b>{{ .Token }}</b></p>` to **Magic Link** and **Confirm signup** so people can type a code instead.
 4. **Authentication → URL Configuration**: Site URL `https://baobab-caboy.github.io/FOTITAS-APP/`; add Redirect URLs `https://baobab-caboy.github.io/FOTITAS-APP/**`.
 5. Check: **Storage** shows a public bucket `community`; **Table Editor** shows `profiles settings posts likes reports blocks`.
 

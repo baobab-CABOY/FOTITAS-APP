@@ -36,3 +36,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-01 Synced: settings only (newest wins).** The Roll stays on the device for now (photos are large; free storage 1 GB).
 - **2026-12-01 Community posts are public to read without an account;** posting, liking, reporting and blocking need email sign-in. 3 reports hide a post until the owner reviews it. 30 posts/day per person. In-app account deletion included (App Store rule).
 - **2026-12-01 supabase-js is bundled in `vendor/` (no CDN)** and loaded only when cloud features are used; the printer app keeps working offline.
+- **2026-12-01 Sign-in also accepts the pasted email link** (`verifyOtp` with `token_hash`). Supabase locks template edits without custom SMTP, so the default email has a link, not a code. Typing a code stays supported for when SMTP is added.

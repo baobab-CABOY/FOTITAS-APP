@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.5.0 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.5.1 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -770,7 +770,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
           <div class="row" style="margin-top:6px"><button type="button" id="btnCloudSend" class="pill">Send me a code</button></div>
         </div>
         <div id="cloudStep2" hidden>
-          <input id="cloudCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" maxlength="10">
+          <input id="cloudCode" type="text" autocomplete="one-time-code" autocapitalize="off" placeholder="Code, or paste the link from the email" maxlength="2000">
           <div class="row" style="margin-top:6px"><button type="button" id="btnCloudVerify" class="pill">Sign in</button><button type="button" id="btnCloudBack" class="pill">Back</button></div>
         </div>
         <p id="cloudMsg" class="bhint" style="min-height:1.2em"></p>
@@ -1811,7 +1811,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.5.0 BETA</p>
+      <p class="label">FOTITAS V1.5.1 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -5456,7 +5456,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.5.0 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.5.1 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -6792,17 +6792,22 @@ async function cloudSend(){
     const sb = await cloud();
     sbOk(await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true}}));
     CLOUD.email = email; $('cloudStep1').hidden = true; $('cloudStep2').hidden = false; $('cloudCode').value = ''; $('cloudCode').focus();
-    cloudMsg('Code sent to ' + email + '. Check spam too. (If the email has a link instead, tap it in this same browser.)');
+    cloudMsg('Email sent to ' + email + ' (check spam). Type the code, or press and hold the link in the email → Copy Link → paste it here. Don\'t tap the link on iPhone: it opens Safari, not this app.');
   }catch(e){ cloudMsg('Could not send: ' + errStr(e)); log('Cloud sign-in: '+errStr(e), 'err'); }
   $('btnCloudSend').disabled = false;
 }
 async function cloudVerify(){
-  const token = $('cloudCode').value.replace(/\D/g, '');
-  if(token.length < 6){ cloudMsg('Type the code from the email.'); return; }
+  const raw = $('cloudCode').value.trim(); let params = null;
+  if(/^https?:\/\//i.test(raw)){
+    try{ const u = new URL(raw), th = u.searchParams.get('token') || u.searchParams.get('token_hash'); if(th) params = {token_hash: th, type: u.searchParams.get('type') || 'email'}; }catch(_){}
+    if(!params){ cloudMsg('That link has no sign-in code in it. Copy the link from the FOTITAS email (press and hold it → Copy Link).'); return; }
+  }
+  const token = raw.replace(/\D/g, '');
+  if(!params && token.length < 6){ cloudMsg('Type the code, or paste the link from the email.'); return; }
   $('btnCloudVerify').disabled = true; cloudMsg('Checking…');
   try{
     const sb = await cloud();
-    const d = sbOk(await sb.auth.verifyOtp({email: CLOUD.email, token, type: 'email'}));
+    const d = sbOk(await sb.auth.verifyOtp(params || {email: CLOUD.email, token, type: 'email'}));
     const user = (d && d.user) || (d && d.session && d.session.user);
     if(!user) throw new Error('No user returned');
     await cloudStart(user, $('cloudDisplay').value.trim());

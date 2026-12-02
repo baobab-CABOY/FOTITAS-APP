@@ -1,5 +1,5 @@
 // In-memory stand-in for supabase-js (only the calls FOTITAS uses). RLS is approximated: own rows via user_id.
-const db = {tables: {profiles: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, otp: {}, session: null, users: {'ana@test.ca': 'u1'}, deleted: [], n: 0};
+const db = {tables: {profiles: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, otp: {}, session: null, users: {'ana@test.ca': 'u1'}, deleted: [], n: 0, hashes: {}};
 const uid = () => db.session && db.session.user.id;
 const err = (message, code) => ({data: null, error: {message, code}});
 db.addPost = p => { const r = Object.assign({id: 'id' + (++db.n), likes: 0, reports: 0, hidden: false, settings: '', gift_path: null, created_at: new Date(Date.now() - db.n * 1000).toISOString()}, p); db.tables.posts.push(r); return r; };
@@ -47,9 +47,10 @@ function Q(t){
 }
 const client = {
   auth: {
-    async signInWithOtp({email}){ db.otp[email] = '123456'; return {data: {}, error: null}; },
-    async verifyOtp({email, token}){
-      if(db.otp[email] !== token) return err('Token has expired or is invalid');
+    async signInWithOtp({email}){ db.otp[email] = '123456'; db.hashes['h' + email.length + 'abc'] = email; return {data: {}, error: null}; },
+    async verifyOtp({email, token, token_hash, type}){
+      if(token_hash){ email = db.hashes[token_hash]; db.lastType = type; if(!email) return err('Token has expired or is invalid'); delete db.hashes[token_hash]; }
+      else if(db.otp[email] !== token) return err('Token has expired or is invalid');
       if(!db.users[email]) db.users[email] = 'u' + (Object.keys(db.users).length + 1);
       db.session = {user: {id: db.users[email], email}}; return {data: {user: db.session.user, session: db.session}, error: null};
     },

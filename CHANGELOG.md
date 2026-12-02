@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.5.1 BETA (main app) 2026-12-01
+- **Sign-in works with the default Supabase email:** the code box also accepts the **link** from the email (press and hold the link → Copy Link → paste). Needed because Supabase only lets you edit email templates (to show a 6-digit code) after setting up your own SMTP. Tapping the link is still discouraged on iPhone (opens Safari, not Bluefy).
+- Tests: `t17` +2 (link without token refused with a clear message; pasted magic link signs in via `token_hash`). Simulation only.
+
 ## V1.5.0 BETA (main app) 2026-12-01
 - **Sign in with email (☁️, on the 👤 card):** type your email → a code arrives → type it. Your settings (look, sliders, theme, Mod Store, printer model) save to your account and load on any phone or computer you sign in on (newest wins). Stays signed in. The Roll stays on each device for now. Name-and-password profiles on one phone still work.
 - **Community is live (server: Supabase):** Art, Gifts and Gatherings posts are shared with everyone. Like, report (3 reports hide a post until reviewed), **block** a person (new), delete your own post. Gifts upload the settings file so others can add it to their Roll. Reading needs no account; posting, liking, reporting and blocking need email sign-in. Limit 30 posts a day per person.

@@ -21,7 +21,7 @@ setTimeout(async ()=>{
  const F=w.supabase.__db;
  const lastLog=()=>ev(`$('log').lastChild.textContent`);
  await wait(900);
- await T('V1.5.0 label',()=>{ if(!ev(`document.title`).includes('V1.5.0')) throw new Error(ev('document.title')); });
+ await T('V1.5.x label',()=>{ if(!ev(`document.title`).includes('V1.5.')) throw new Error(ev('document.title')); });
  await T('cloud is configured, community uses the server',()=>{ const r=ev(`[cloudOn(), COMM.store.name]`); if(r.join()!=='true,cloud') throw new Error(r); });
  ev(`acctShow()`);
  await T('email box shown on the sign-in card',()=>{ if(ev(`$('cloudBox').hidden`)) throw new Error('hidden'); if(!/Supabase/.test(ev(`$('acctFoot').textContent`))) throw new Error('foot'); });
@@ -47,6 +47,12 @@ setTimeout(async ()=>{
  ev(`$('cloudEmail').value='ana@test.ca'; $('btnCloudSend').click()`); await wait(100);
  ev(`$('cloudCode').value='123456'; $('btnCloudVerify').click()`); await wait(300);
  await T('newer settings from the account are loaded on sign-in',()=>{ const t=ev(`document.documentElement.dataset.theme || localStorage.getItem('fotitasTheme')`); if(t!=='retro80') throw new Error(t); return t; });
+ ev(`$('btnAcctOut').click()`); await wait(200);
+ ev(`$('cloudEmail').value='ana@test.ca'; $('btnCloudSend').click()`); await wait(100);
+ ev(`$('cloudCode').value='https://licbayemstksbuuetezs.supabase.co/auth/v1/verify?type=magiclink&redirect_to=https://x'; $('btnCloudVerify').click()`); await wait(100);
+ await T('pasted link without token: clear message',()=>{ const m=ev(`$('cloudMsg').textContent`); if(!/no sign-in code/.test(m)||ev(`!!CLOUD.user`)) throw new Error(m); });
+ ev(`$('cloudCode').value='https://licbayemstksbuuetezs.supabase.co/auth/v1/verify?token=h11abc&type=magiclink&redirect_to=https%3A%2F%2Fbaobab-caboy.github.io%2FFOTITAS-APP%2F'; $('btnCloudVerify').click()`); await wait(300);
+ await T('pasted magic link signs in (token_hash)',()=>{ const r=[ev(`!!CLOUD.user`), F.lastType, ev(`$('acctOverlay').hidden`)]; if(!r[0]||r[1]!=='magiclink'||!r[2]) throw new Error(r); return r[1]; });
  // community
  await T('Art is empty',async ()=>{ const l=await w.eval(`COMM.store.list('art')`); if(l.length) throw new Error(l.length); });
  const png=ev(`(()=>{const c=document.createElement('canvas'); c.width=40; c.height=30; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(5,5,10,10); return c.toDataURL('image/png');})()`);

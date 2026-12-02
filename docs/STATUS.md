@@ -34,7 +34,7 @@ Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on t
 Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.
 
 ## Open
-- V1.5.0 cloud: (`schema.sql` applied) add `{{ .Token }}` to the email templates, then sign in from Bluefy, change a setting, sign in on the Mac and check it arrives; post to Art, like it from the second device, report/block with a second account.
+- V1.5.1 cloud: (`schema.sql` applied; templates locked without SMTP, so sign in by pasting the email link) set Site URL, then sign in from Bluefy, change a setting, sign in on the Mac and check it arrives; post to Art, like it from the second device, report/block with a second account.
 - V1.4.1 memory limit in Bluefy: does Balanced (400 MB) stop the crashes and does Safe feel too tight? The numbers are estimates (decoded pixels), not measured on the iPhone.
 - V1.4.0 in Bluefy: Selfomaton camera + print, Collage on real photos, Community posts saving (IndexedDB). Community is on-phone only until a server is chosen.
 - V1.3.7 profiles in Bluefy: does the Roll survive closing Bluefy and a day later? iOS may clear site storage after long non-use; keep exporting the Roll.
