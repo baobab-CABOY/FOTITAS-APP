@@ -17,3 +17,14 @@ Basis: Chrome 117+ supports Web Serial over Bluetooth RFCOMM on desktop and Chro
 3. **Capacitor wrap** (iOS + Android): camera permission, BLE permission strings, file share. Plugin: `@capacitor-community/bluetooth-le`.
 4. **Android Classic:** custom plugin, or Web Serial inside the wrapped view. **iOS Classic:** out; use the ESP32 bridge.
 5. **Store risks:** Apple may reject a thin web wrapper, so keep real native features (BLE, share, camera). Verify each driver on hardware before charging.
+
+## Approved app framework and migration path (2026-12-01)
+
+The owner approved a gradual migration to a shared React + TypeScript + Vite app packaged for iOS and Android with Capacitor. The current single-file web app remains operational during migration; do not replace it in one rewrite. See `TECHNICAL-ARCHITECTURE.md` for the complete stack and milestone plan.
+
+- Extract shared creative and printer logic only in small, tested slices.
+- Keep driver, transport and platform adapter separate. Drivers must not depend directly on Web Bluetooth or Capacitor APIs.
+- Use Web Bluetooth for supported web BLE workflows and a Capacitor BLE adapter for native BLE. BLE support does not imply Classic SPP support.
+- Classic SPP requires a separately verified native Android transport and/or the planned ESP32 bridge for iOS-compatible connectivity.
+- Native releases require meaningful native capabilities and real-device + real-printer verification; a web wrapper alone is insufficient.
+- M1 is web-only scaffolding and local persistence. Native packaging and native Bluetooth are explicitly out of scope until later milestones.
