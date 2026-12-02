@@ -1,5 +1,6 @@
 -- FOTITAS cloud (Supabase) schema, V1.5.0. Paste the whole file into Supabase → SQL Editor → Run. Safe to re-run.
 -- Everything is protected by Row Level Security: the public key in the app can only do what these policies allow.
+-- Applied to project licbayemstksbuuetezs on 2026-12-01 via the Supabase connector (migrations fotitas_v150_cloud, _revoke_trigger_fns, _grants).
 
 -- 1. Display names (shown on community posts; never the email)
 create table if not exists public.profiles (
@@ -130,3 +131,13 @@ create or replace function public.delete_me() returns void language sql security
 $$;
 revoke all on function public.delete_me() from public, anon;
 grant execute on function public.delete_me() to authenticated;
+
+-- 9. Table access for the app's roles (new Supabase projects do not grant these by default; without them every call is "permission denied")
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.posts to anon, authenticated;
+grant insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.settings to authenticated;
+grant insert, delete on public.posts to authenticated;
+grant select, insert, delete on public.likes, public.reports, public.blocks to authenticated;
+-- trigger helpers must not be callable from the API (Supabase security advisor)
+revoke execute on function public.likes_count(), public.posts_limit(), public.reports_count() from public, anon, authenticated;

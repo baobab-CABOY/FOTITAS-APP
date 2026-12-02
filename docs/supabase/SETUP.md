@@ -3,7 +3,7 @@
 Project: `https://licbayemstksbuuetezs.supabase.co` (free plan). The app holds only the **publishable** key (`sb_publishable_…`), which is public by design; the database rules in `schema.sql` decide what it can do. **Never** put the `service_role` / secret key in the app or the repo.
 
 ## Steps (owner, in the Supabase dashboard)
-1. **SQL Editor** → New query → paste all of `docs/supabase/schema.sql` → Run. It should say "Success". Re-running is safe.
+1. ~~SQL Editor → run `schema.sql`~~ **Done 2026-12-01 by Claude via the Supabase connector** (tables, RLS, triggers, bucket, grants). For a new project: SQL Editor → paste all of `docs/supabase/schema.sql` → Run (safe to re-run).
 2. **Authentication → Sign In / Providers → Email**: keep Email on. "Confirm email" can stay on.
 3. **Authentication → Emails → Templates**: in **Magic Link** *and* **Confirm signup**, add the code line, e.g. `<p>Your FOTITAS code: <b>{{ .Token }}</b></p>` (keep the link too). The app asks for this code, which works inside Bluefy. A tapped link opens Safari, not Bluefy.
 4. **Authentication → URL Configuration**: Site URL `https://baobab-caboy.github.io/FOTITAS-APP/`; add Redirect URLs `https://baobab-caboy.github.io/FOTITAS-APP/**`.

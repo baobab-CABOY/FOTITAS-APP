@@ -4,7 +4,7 @@
 - **Sign in with email (☁️, on the 👤 card):** type your email → a code arrives → type it. Your settings (look, sliders, theme, Mod Store, printer model) save to your account and load on any phone or computer you sign in on (newest wins). Stays signed in. The Roll stays on each device for now. Name-and-password profiles on one phone still work.
 - **Community is live (server: Supabase):** Art, Gifts and Gatherings posts are shared with everyone. Like, report (3 reports hide a post until reviewed), **block** a person (new), delete your own post. Gifts upload the settings file so others can add it to their Roll. Reading needs no account; posting, liking, reporting and blocking need email sign-in. Limit 30 posts a day per person.
 - **Delete my cloud account** (tap twice): removes the account, posts, likes, settings and uploaded images (App Store rule).
-- Setup: `docs/supabase/schema.sql` (database + security rules) and `docs/supabase/SETUP.md` (owner steps). Library bundled in `vendor/` (no CDN).
+- Setup: `docs/supabase/schema.sql` (database + security rules; applied to the live project 2026-12-01, with table grants added after a live test found them missing) and `docs/supabase/SETUP.md` (owner steps). Library bundled in `vendor/` (no CDN).
 - Tests: new `t17` (simulation with a fake Supabase server: sign-in, wrong code, settings up/down, post, like/unlike, report, block, delete post, signed-out limits, account deletion). The real server and Bluefy are not tested yet.
 
 ## V1.4.1 BETA (main app) 2026-12-01
