@@ -31,3 +31,8 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-01 Selfomaton requires a signed-in profile;** the profile password is the exit key.
 - **2026-12-01 Memory limit: Safe 200 MB / Balanced 400 MB (default) / Off.** Owner asked for a cap on everything loaded, for stability. 400 MB sits near the iPhone Safari/WebKit canvas ceiling seen in reports (~384 MB on recent devices, 224 MB on older), with photos (not all canvases) making up much of it; Safe leaves room for older iPhones. When full the app shrinks or refuses new pictures, never deletes existing ones. Off is allowed with a warning.
 - **Earlier:** dithering stays on the phone; the heat cap defaults to 70%; a file-input camera fallback always exists.
+
+- **2026-12-01 Gradual platform migration.** Keep the current single-file web app operational; introduce React + TypeScript + Vite and Capacitor alongside it, then migrate tested slices. No big-bang rewrite.
+- **2026-12-01 Hybrid, local-first storage.** Printing and creative work must work offline; local data remains the working copy. Cloud sync is optional, private by default, and explicit uploads/publication are separate actions.
+- **2026-12-01 Free core for life.** No subscription at launch. The initial paid offer may be a one-time lifetime Pro unlock and optional one-time creative packs; validate platform billing and cross-platform purchase rules before promising portability.
+- **2026-12-01 Approved target stack.** React + TypeScript + Vite, Capacitor, Supabase, Stripe (web), RevenueCat (mobile purchase state), Resend, GitHub Actions; Cloudflare R2 only if measured storage/egress costs justify it. Canonical detail: TECHNICAL-ARCHITECTURE.md.
