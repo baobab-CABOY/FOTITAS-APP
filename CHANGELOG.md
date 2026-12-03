@@ -144,3 +144,6 @@ Top bar redesign, FOTITAS logo, single Stop; Scan/Booth side by side, random sca
 
 ## V1
 First FOTITAS build (from Zinester build 25): heat model, fresco, poster, roll.
+
+## Research update — 2026-12-02
+- Identified the PM290C as a separate BLE pocket sticker-printer candidate from OEM Zhongshan Polono Electronic Technology. Recorded FCC radio evidence, Labelnize app family, 54 mm media, unknown GATT/protocol, and a distinction from the BLE + Classic PM290 sibling. No compatibility or sales-volume claim added; hardware remains untested.
