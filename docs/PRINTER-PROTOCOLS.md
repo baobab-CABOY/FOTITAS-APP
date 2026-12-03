@@ -152,7 +152,7 @@ No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/serv
 - Generic BLE receipt UUIDs: WebBluetoothCG printer demo; b4x.com BLE mini printer threads
 
 
-## 5. Newly identified family: Polono PM290C / PM290 (2026-12-02)
+## 8. Newly identified family: Polono PM290C / PM290 (2026-12-02)
 
 | Model | Radio evidence | FOTITAS status |
 |---|---|---|
