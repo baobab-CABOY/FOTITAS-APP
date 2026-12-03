@@ -114,3 +114,45 @@ Sources:
 - Google Play service fees: https://support.google.com/googleplay/android-developer/answer/11131145
 - Google Play registration: https://support.google.com/googleplay/android-developer/answer/6112435
 - Capacitor BLE plugin: https://github.com/capacitor-community/bluetooth-le
+
+
+## 9. Newly identified OEM family: PM290C / PM290 (2026-12-02)
+
+The PM290C is a relevant generic 54 mm adhesive-paper pocket printer and should be added to the candidate compatibility/test list. It is not currently in FOTITAS's verified printer list, and no model-level shipment or installed-base estimate was found.
+
+### What is evidenced
+
+- FCC ID 2BQIW-PM290C identifies Zhongshan Polono Electronic Technology Co., Ltd. as the original equipment grantee/manufacturer, with an application dated 2025-09-16. This is stronger identity evidence than the consumer-facing ETIKEZ / marketplace branding.
+- FCC test material identifies PM290C Bluetooth LE (LE 1M), 40 channels across 2402–2480 MHz. This confirms BLE radio support; it does not disclose GATT service/characteristic UUIDs or printer command protocol.
+- Product documentation and the Labelnize support site identify the PM290C as a Labelnize-app printer. Pair/connect from inside the app, not the phone's system Bluetooth settings.
+- Advertised media is approximately 54 mm wide adhesive thermal paper. Listings commonly bundle 3 rolls of around 3.2–3.5 m.
+- Monochrome direct thermal output; iOS and Android app support.
+- Retailer/manual specifications conflict on resolution (203 dpi vs 600 dpi claims). Treat resolution as unverified until measured or confirmed from an authoritative technical datasheet.
+- FCC filings identify a sibling PM290 from the same manufacturer. Its radio test material reports both BLE and Bluetooth Classic/EDR. Do not assume PM290 and PM290C share the same transport or firmware.
+- Labelnize's official support pages separately list PM290C, PM290, PM240C and PM240. These may form a wider OEM family worth sampling, but common protocol compatibility is not established.
+
+### FOTITAS assessment
+
+| Attribute | Current assessment |
+|---|---|
+| Market category | Pocket sticker / label / monochrome creative printer |
+| OEM | Zhongshan Polono Electronic Technology Co., Ltd. |
+| Retail names | ETIKEZ PM290C and generic marketplace/private-label listings; verify label on physical unit |
+| Media | Approx. 54 mm adhesive thermal roll |
+| Transport | BLE confirmed for PM290C |
+| GATT UUIDs | Not found in public material reviewed |
+| Command protocol | Unknown; do not assume ESC/POS, Phomemo, or cat-printer protocol |
+| FOTITAS driver | None identified |
+| Hardware status | Not owned/tested; unverified |
+| Market size | No reliable sales/installed-base estimate found |
+
+**Recommendation:** add one PM290C to the future hardware test pool if a low-cost unit is available. It is a useful test because BLE makes it potentially accessible from Bluefy and browser Web Bluetooth, while its protocol appears to be a distinct unknown. First capture its advertised services and characteristics, then compare a controlled print trace from Labelnize if practical. Do not add a driver based on model name alone.
+
+### Sources
+
+- FCC filing and exhibits: https://fccid.io/2BQIW-PM290C
+- FCC PM290C BLE test report: https://device.report/m/774ce12bf9a5cfd4b203113a6c2e017255d3007848f9c429da738262607337e9
+- Manufacturer app/support portal: https://labelnize.com/pages/support
+- Labelnize model troubleshooting: https://labelnize.com/pages/support-troublesshooting
+- Example Canadian listing and app instructions: https://www.bestbuy.ca/en-ca/product/sticker-printer-pm290c-portable-mini-printer-inkless-bluetooth-sticker-maker-with-3-rolls-paper-impresora-portatil-for-notes-journal-diy-gift-pink/19722135
+- PM290 sibling FCC filing: https://fccid.io/2BQIWPM290
