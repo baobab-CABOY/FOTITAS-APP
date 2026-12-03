@@ -77,3 +77,13 @@ Store port: see `STORE-PORT.md`.
 - One test per driver in `tests/` using fake BLE devices (as `t11.js`).
 - Log service/characteristic UUIDs and all bytes sent and received.
 - Do not claim support in the README until a unit has printed from the debug log.
+
+
+## V1.7.0 BETA — next feature branch (2026-12-03)
+
+Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this branch is reviewed and merged.
+
+- **Implemented in branch:** Profile theme selection; compact two-column module mode; distinct eight-page Zine Maker; per-page text/image composition; drag, zoom, auto-align, rotation and ten font presets; demo zine; individual PNG, 300 dpi A4-landscape imposition PNG, browser print-to-PDF, fold guide; per-page printer-stage hand-off; in-app reader; Community zine flipbook gifts.
+- **Next validation gate:** run `cd tests && npm test`; test on Bluefy/iPhone and desktop; print all eight individual pages; print the A4 master at 100% and verify page order/orientation after folding; test Community upload/download with an actual second account/device.
+- **Next product work:** persist zine projects and add import/export; refine font licensing/availability and typography; add a true booklet preview in the Community feed with accessibility controls; validate whether users want a duplex or one-sided production option; review the fold guide with a physical paper prototype.
+- Do not mark the zine workflow print-verified until the folded paper matches pages 1–8 and thermal output has been inspected.
