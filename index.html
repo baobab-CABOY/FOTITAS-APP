@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.0 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.1 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -754,18 +754,24 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 .z8-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .z8-toolbar button,.z8-toolbar .pill{font-size:11px;min-height:32px}
 .z8-layout{display:grid;grid-template-columns:minmax(84px,.72fr) minmax(0,2fr);gap:10px;align-items:start}
-.z8-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;position:sticky;top:8px}
-.z8-thumb{padding:3px!important;min-height:0!important;aspect-ratio:.707;background:#fff!important;color:#111!important;border:1px solid #999!important;box-shadow:none!important;font-size:10px!important;overflow:hidden;position:relative}
-.z8-thumb.active{outline:3px solid var(--accent2);outline-offset:1px}
-.z8-thumb canvas{width:100%;height:calc(100% - 15px);object-fit:contain;display:block}
+.z8-help{width:22px;min-height:22px!important;height:22px;padding:0!important;border-radius:50%!important;font-size:12px!important;line-height:1}
+.z8-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:3px;position:static;grid-column:1/-1}
+.z8-layout{display:flex;flex-direction:column;gap:8px}
+.z8-thumb{padding:0!important;margin:0!important;min-height:0!important;aspect-ratio:.707;background:#fff!important;color:#111!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:9px!important;overflow:hidden;position:relative}
+.z8-thumb.active{outline:2px solid var(--accent2);outline-offset:-2px}
+.z8-thumb canvas{width:100%;height:calc(100% - 13px);object-fit:contain;display:block}
 .z8-thumb span{display:block;font-weight:700;text-align:center}
-.z8-page-wrap{position:relative;margin:0 auto 8px;width:min(100%,300px);background:#fff;box-shadow:3px 4px 0 var(--line);border:1px solid var(--line);transform-origin:top center}
+.z8-page-wrap{position:relative;margin:0 auto 8px;width:min(100%,340px);background:#fff;box-shadow:none;border:0;transform-origin:top center;overflow:visible}
 #z8Preview{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
 #z8Preview:active{cursor:grabbing}
-.z8-drag-hint{position:absolute;bottom:5px;right:7px;color:#777;font-size:8px;pointer-events:none}
+.z8-drag-hint{position:absolute;bottom:5px;right:7px;color:#777;font-size:8px;pointer-events:none;background:#ffffffc9;padding:2px}
 .z8-zoom-row{display:flex;align-items:center;gap:5px;font-size:11px;margin:5px 0}
 .z8-zoom-row input{min-width:30px;flex:1}
 .z8-zoom-row button{padding:3px 6px;min-height:28px}
+.z8-layer-tools select{flex:1;min-width:90px;max-width:150px}
+.z8-image-controls{margin-top:2px}
+.z8-image-controls .sl,.z8-editor>.sl,.z8-editor .grid2 .sl{margin-top:3px}
+@media(max-width:520px){.z8-layout{display:flex;flex-direction:column;gap:8px}.z8-page-wrap{width:min(100%,340px)}.z8-pages{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.z8-toolbar button{flex:1 1 auto}}
 .z8-editor textarea{width:100%;min-height:70px}
 .z8-upload{display:inline-flex;align-items:center;cursor:pointer}
 .z8-export{border-top:1px dashed var(--line);margin-top:12px;padding-top:8px}
@@ -1568,10 +1574,11 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 <!-- 8-page cut-and-fold zine editor -->
 <div class="card tab-card z8-card" id="tabBookletCard">
   <button type="button" class="tab-toggle" data-target="tabBookletBody">
-    <span class="chev">📖 Zine Maker · 8 pages</span><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
+    <span class="chev">📖 Zine Maker</span><button type="button" class="z8-help" id="z8Help" aria-label="What does Zine Maker do?" title="Make an eight-page mini-book from one sheet: add photos and text, edit each layer, then export or print.">?</button><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
   </button>
   <div class="tab-body" id="tabBookletBody" hidden>
     <p class="bhint">Make a tiny book from one sheet of paper. Add pictures, write, drag your words into place, then export a folding sheet or print each page on your pocket printer.</p>
+    <p class="bhint" id="z8HelpText" hidden>Make an eight-page mini-book from one sheet of paper. Add up to four pictures per page, create several text boxes, move and edit each layer, then export the finished pages or folding sheet.</p>
     <div class="z8-toolbar">
       <button type="button" id="z8Demo" class="pill">✦ Load example zine</button>
       <button type="button" id="z8Read" class="pill">Read / flip pages</button>
@@ -1580,24 +1587,33 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
     <div class="z8-layout">
       <div class="z8-pages" id="z8Pages" aria-label="Eight zine pages"></div>
       <div class="z8-editor">
-        <div class="z8-page-wrap" id="z8PageWrap"><canvas id="z8Preview" width="600" height="848" aria-label="Selected zine page preview"></canvas><span class="z8-drag-hint">Drag the words to move them</span></div>
-        <div class="z8-zoom-row"><label for="z8Zoom">Zoom</label><input id="z8Zoom" type="range" min="60" max="160" value="100"><b id="z8ZoomVal">100%</b><button type="button" id="z8Auto" class="pill">Auto-align</button></div>
-        <label class="sl">Page text <textarea id="z8Text" rows="4" placeholder="Write a few lines…"></textarea></label>
+        <div class="z8-page-wrap" id="z8PageWrap"><canvas id="z8Preview" width="600" height="848" aria-label="Selected zine page composition"></canvas><span class="z8-drag-hint">Select a layer below, then drag it on the page</span></div>
+        <div class="z8-zoom-row"><label for="z8Zoom">Preview zoom</label><input id="z8Zoom" type="range" min="60" max="180" value="100"><b id="z8ZoomVal">100%</b><button type="button" id="z8Auto" class="pill">Auto-align</button></div>
+        <div class="z8-toolbar z8-layer-tools">
+          <label class="pill z8-upload">＋ Add up to 4 pictures<input id="z8Image" type="file" accept="image/*" multiple hidden></label>
+          <button type="button" id="z8AddText" class="pill">＋ Text box</button>
+          <select id="z8Layer" aria-label="Selected layer"><option value="text:0">Text 1</option></select>
+          <button type="button" id="z8RemoveLayer" class="pill">Remove layer</button>
+        </div>
+        <label class="sl">Selected text <textarea id="z8Text" rows="3" placeholder="Write a few lines…"></textarea></label>
         <div class="grid2">
           <label class="sl">Typeface
             <select id="z8Font">
-              <option value="typewriter">Typewriter</option><option value="dynamo">Dynamo</option><option value="hand">Handwritten</option><option value="steno">Stenographer</option><option value="wingdings">Wingdings / symbols</option><option value="impact">Impact</option><option value="georgia">Georgia</option><option value="comic">Comic hand</option><option value="marker">Marker</option><option value="sans">Clean sans</option>
+              <option value="typewriter">Typewriter</option><option value="dynamo">Dynamo · white on black</option><option value="hand">Handwritten</option><option value="steno">Stenographer · backed</option><option value="wingdings">Wingdings / symbols</option><option value="impact">Impact</option><option value="georgia">Georgia</option><option value="comic">Comic hand</option><option value="marker">Marker</option><option value="sans">Clean sans</option>
             </select>
           </label>
-          <label class="sl">Text size <input id="z8Size" type="range" min="18" max="64" value="34"></label>
-          <label class="sl">Text rotation <b id="z8TextRotVal">0°</b><input id="z8TextRot" type="range" min="-180" max="180" value="0"></label>
-          <label class="sl">Picture rotation <b id="z8ImgRotVal">0°</b><input id="z8ImgRot" type="range" min="-180" max="180" value="0"></label>
+          <label class="sl">Layer size <b id="z8SizeVal">34</b><input id="z8Size" type="range" min="12" max="90" value="34"></label>
+          <label class="sl">Layer rotation <b id="z8TextRotVal">0°</b><input id="z8TextRot" type="range" min="-180" max="180" value="0"></label>
         </div>
-        <div class="z8-toolbar">
-          <label class="pill z8-upload">＋ Add picture<input id="z8Image" type="file" accept="image/*" hidden></label>
-          <button type="button" id="z8RemoveImage" class="pill">Remove picture</button>
-          <button type="button" id="z8ClearText" class="pill">Clear text</button>
+        <div class="grid2 z8-image-controls">
+          <label class="sl">Image scale <b id="z8ImgScaleVal">100%</b><input id="z8ImgScale" type="range" min="20" max="240" value="100"></label>
+          <label class="sl">Image rotation <b id="z8ImgRotVal">0°</b><input id="z8ImgRot" type="range" min="-180" max="180" value="0"></label>
+          <label class="sl">Brightness <b id="z8BrightVal">100%</b><input id="z8Bright" type="range" min="0" max="200" value="100"></label>
+          <label class="sl">Contrast <b id="z8ContrastVal">100%</b><input id="z8Contrast" type="range" min="0" max="250" value="100"></label>
+          <label class="sl">Saturation <b id="z8SatVal">100%</b><input id="z8Sat" type="range" min="0" max="200" value="100"></label>
+          <label class="sl">Grayscale <b id="z8GrayVal">0%</b><input id="z8Gray" type="range" min="0" max="100" value="0"></label>
         </div>
+        <div class="z8-toolbar"><button type="button" id="z8ClearText" class="pill">Clear selected text</button><button type="button" id="z8ResetImage" class="pill">Reset image edits</button></div>
         <div class="z8-toolbar">
           <button type="button" id="z8PrintPage" class="pill">🖨 Prepare this page for printer</button>
           <button type="button" id="z8PagePNG" class="pill">↓ Page PNG</button>
@@ -8482,123 +8498,89 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
 
 </script>
 <script>
-/* V1.7.0 — eight-page mini-zine studio. All page artwork stays local in this tab. */
+/* V1.7.1 — eight-page mini-zine editor. Images and text are independent local layers. */
 (function(){
-  const $z = id => document.getElementById(id);
-  if(!$z('tabBookletCard')) return;
-  const W=600,H=848, FONT={
-    typewriter:'"Courier New", Courier, monospace',
-    dynamo:'Impact, "Arial Black", sans-serif',
-    hand:'"Bradley Hand", "Comic Sans MS", cursive',
-    steno:'"OCR A Std", "Courier New", monospace',
-    wingdings:'Wingdings, "Arial Unicode MS", sans-serif',
-    impact:'Impact, "Arial Black", sans-serif',
-    georgia:'Georgia, serif',comic:'"Comic Sans MS", cursive',
-    marker:'"Marker Felt", "Comic Sans MS", cursive',
-    sans:'Arial, Helvetica, sans-serif'
-  };
-  const makePage=(text='',font='typewriter',image=null)=>({text,font,size:34,textRot:0,imgRot:0,x:50,y:72,image,illustration:null});
-  let pages=Array.from({length:8},()=>makePage()),active=0,zoom=100,readPage=0,double=false,drag=null;
-  const preview=$z('z8Preview'),ctx=preview.getContext('2d');
-  const cache=new Map();
+  const $z=id=>document.getElementById(id);
+  if(!$z('tabBookletCard'))return;
+  const W=600,H=848,FONT={typewriter:'"Courier New",monospace',dynamo:'Impact,"Arial Black",sans-serif',hand:'"Bradley Hand","Comic Sans MS",cursive',steno:'"OCR A Std","Courier New",monospace',wingdings:'Wingdings,"Arial Unicode MS",sans-serif',impact:'Impact,"Arial Black",sans-serif',georgia:'Georgia,serif',comic:'"Comic Sans MS",cursive',marker:'"Marker Felt","Comic Sans MS",cursive',sans:'Arial,Helvetica,sans-serif'};
+  const makeText=(text='',font='typewriter')=>({text,font,size:34,x:50,y:65,rot:0});
+  const makePage=(text='',font='typewriter')=>({texts:[makeText(text,font)],images:[],illustration:null});
+  let pages=Array.from({length:8},()=>makePage()),active=0,zoom=100,readPage=0,double=false,drag=null,selected={type:'text',index:0};
+  const preview=$z('z8Preview');
   const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);};
+  function current(){const p=pages[active];if(selected.type==='image')return p.images[selected.index];return p.texts[selected.index];}
+  function ensurePage(p){if(!Array.isArray(p.texts)){p.texts=[makeText(p.text||'',p.font||'typewriter')];if(p.texts[0]){p.texts[0].size=p.size||34;p.texts[0].x=p.x||50;p.texts[0].y=p.y||65;p.texts[0].rot=p.textRot||0;}}if(!Array.isArray(p.images))p.images=[];return p;}
   function wrapLines(c,text,max){const out=[];String(text||'').split('\n').forEach(line=>{let part='';for(const word of line.split(' ')){const test=part?part+' '+word:word;if(part&&c.measureText(test).width>max){out.push(part);part=word;}else part=test;}out.push(part);});return out;}
   function demoArt(c,kind){
-    c.save();
-    if(kind==='forest'){
-      const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d8e7e1');g.addColorStop(.62,'#f4d8ad');g.addColorStop(1,'#f1eee5');c.fillStyle=g;c.fillRect(0,0,W,H);
-      c.fillStyle='#314c43';c.beginPath();c.moveTo(0,560);c.lineTo(170,260);c.lineTo(340,560);c.lineTo(480,330);c.lineTo(600,560);c.fill();
-      c.fillStyle='#627c65';c.beginPath();c.moveTo(0,690);c.lineTo(210,430);c.lineTo(430,690);c.lineTo(600,500);c.lineTo(600,848);c.lineTo(0,848);c.fill();
-      c.fillStyle='#f6e6b9';c.beginPath();c.arc(465,160,62,0,Math.PI*2);c.fill();
-    }else if(kind==='portrait'){
-      c.fillStyle='#e8b8a3';c.fillRect(0,0,W,H);c.fillStyle='#263c39';c.beginPath();c.ellipse(300,470,210,300,0,0,Math.PI*2);c.fill();
-      c.fillStyle='#d9a078';c.beginPath();c.ellipse(300,340,145,180,0,0,Math.PI*2);c.fill();
-      c.fillStyle='#241d1a';c.beginPath();c.arc(250,320,12,0,Math.PI*2);c.arc(350,320,12,0,Math.PI*2);c.fill();
-      c.strokeStyle='#713d38';c.lineWidth=8;c.beginPath();c.arc(300,380,45,.15,Math.PI-.15);c.stroke();
-      c.fillStyle='#302a26';c.beginPath();c.arc(300,245,150,Math.PI,Math.PI*2);c.fill();
-    }else if(kind==='moon'){
-      c.fillStyle='#171e2c';c.fillRect(0,0,W,H);c.fillStyle='#f0dcae';c.beginPath();c.arc(430,210,95,0,Math.PI*2);c.fill();
-      c.fillStyle='#171e2c';c.beginPath();c.arc(470,180,85,0,Math.PI*2);c.fill();
-      c.fillStyle='#e9e2d2';for(let i=0;i<36;i++){const x=(i*137)%W,y=(i*223)%H;c.fillRect(x,y,3,3);}
-      c.fillStyle='#3d5b57';c.beginPath();c.moveTo(0,650);c.lineTo(160,480);c.lineTo(300,650);c.lineTo(470,430);c.lineTo(600,640);c.lineTo(600,H);c.lineTo(0,H);c.fill();
-    }
-    c.restore();
+    c.save();if(kind==='forest'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d8e7e1');g.addColorStop(.62,'#f4d8ad');g.addColorStop(1,'#f1eee5');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#314c43';c.beginPath();c.moveTo(0,560);c.lineTo(170,260);c.lineTo(340,560);c.lineTo(480,330);c.lineTo(600,560);c.fill();c.fillStyle='#627c65';c.beginPath();c.moveTo(0,690);c.lineTo(210,430);c.lineTo(430,690);c.lineTo(600,500);c.lineTo(600,H);c.lineTo(0,H);c.fill();c.fillStyle='#f6e6b9';c.beginPath();c.arc(465,160,62,0,Math.PI*2);c.fill();}
+    else if(kind==='portrait'){c.fillStyle='#e8b8a3';c.fillRect(0,0,W,H);c.fillStyle='#263c39';c.beginPath();c.ellipse(300,470,210,300,0,0,Math.PI*2);c.fill();c.fillStyle='#d9a078';c.beginPath();c.ellipse(300,340,145,180,0,0,Math.PI*2);c.fill();c.fillStyle='#241d1a';c.beginPath();c.arc(250,320,12,0,Math.PI*2);c.arc(350,320,12,0,Math.PI*2);c.fill();c.strokeStyle='#713d38';c.lineWidth=8;c.beginPath();c.arc(300,380,45,.15,Math.PI-.15);c.stroke();c.fillStyle='#302a26';c.beginPath();c.arc(300,245,150,Math.PI,Math.PI*2);c.fill();}
+    else if(kind==='moon'){c.fillStyle='#171e2c';c.fillRect(0,0,W,H);c.fillStyle='#f0dcae';c.beginPath();c.arc(430,210,95,0,Math.PI*2);c.fill();c.fillStyle='#171e2c';c.beginPath();c.arc(470,180,85,0,Math.PI*2);c.fill();c.fillStyle='#e9e2d2';for(let i=0;i<36;i++){c.fillRect((i*137)%W,(i*223)%H,3,3);}c.fillStyle='#3d5b57';c.beginPath();c.moveTo(0,650);c.lineTo(160,480);c.lineTo(300,650);c.lineTo(470,430);c.lineTo(600,640);c.lineTo(600,H);c.lineTo(0,H);c.fill();}c.restore();
   }
   function drawPage(index,target,scale=1){
-    const p=pages[index],c=target.getContext('2d');target.width=Math.round(W*scale);target.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);
-    c.fillStyle='#fffdf7';c.fillRect(0,0,W,H);
-    c.strokeStyle='#e9e2d7';c.lineWidth=2;c.strokeRect(15,15,W-30,H-30);
-    if(p.image&&p.image.complete){
-      const im=p.image,fit=Math.min((W-70)/im.width,(H*.68)/im.height),iw=im.width*fit,ih=im.height*fit;
-      c.save();c.translate(W/2,300);c.rotate(p.imgRot*Math.PI/180);c.drawImage(im,-iw/2,-ih/2,iw,ih);c.restore();
-    }else if(p.illustration){demoArt(c,p.illustration);}
-    c.save();c.translate(W*p.x/100,H*p.y/100);c.rotate(p.textRot*Math.PI/180);
-    const fs=+p.size||34;c.fillStyle='#171512';c.textAlign='center';c.textBaseline='middle';c.font='700 '+fs+'px '+(FONT[p.font]||FONT.typewriter);
-    const lines=wrapLines(c,p.text,W-90),lh=fs*1.28,start=-(lines.length-1)*lh/2;
-    lines.forEach((line,i)=>c.fillText(line,0,start+i*lh,W-90));
-    c.restore();
-    c.fillStyle='#777';c.font='15px monospace';c.textAlign='right';c.fillText(String(index+1),W-32,H-30);
-    if(index===7){c.textAlign='left';c.font='11px monospace';c.fillText('made with fotitas',24,H-30);}
+    const p=ensurePage(pages[index]),c=target.getContext('2d');target.width=Math.round(W*scale);target.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);
+    c.fillStyle='#fffdf7';c.fillRect(0,0,W,H);c.strokeStyle='#e9e2d7';c.lineWidth=2;c.strokeRect(15,15,W-30,H-30);
+    if(p.illustration)demoArt(c,p.illustration);
+    p.images.forEach(im=>{if(!im.el||!im.el.complete)return;const w=im.w||330,h=im.h||w*im.el.height/im.el.width;c.save();c.translate(W*(im.x??50)/100,H*(im.y??38)/100);c.rotate((im.rot||0)*Math.PI/180);c.filter='brightness('+(im.bright??100)+'%) contrast('+(im.contrast??100)+'%) saturate('+(im.sat??100)+'%) grayscale('+(im.gray||0)+'%)';c.drawImage(im.el,-w*(im.scale||100)/200,-h*(im.scale||100)/200,w*(im.scale||100)/100,h*(im.scale||100)/100);c.restore();});
+    p.texts.forEach(t=>{c.save();c.translate(W*t.x/100,H*t.y/100);c.rotate((t.rot||0)*Math.PI/180);const fs=+t.size||34;c.textAlign='center';c.textBaseline='middle';c.font='700 '+fs+'px '+(FONT[t.font]||FONT.typewriter);const lines=wrapLines(c,t.text,W-90),lh=fs*1.28,start=-(lines.length-1)*lh/2;const backed=t.font==='dynamo'||t.font==='steno';if(backed){const widths=lines.map(line=>c.measureText(line).width),bw=Math.min(W-50,Math.max(40,...widths)+24),bh=lines.length*lh+16;c.fillStyle='#111';c.fillRect(-bw/2,start-lh/2-8,bw,bh);c.fillStyle='#fff';}else c.fillStyle='#171512';lines.forEach((line,i)=>c.fillText(line,0,start+i*lh,W-90));c.restore();});
+    c.fillStyle='#777';c.font='15px monospace';c.textAlign='right';c.fillText(String(index+1),W-32,H-30);if(index===7){c.textAlign='left';c.font='11px monospace';c.fillText('made with fotitas',24,H-30);}
+  }
+  function syncLayers(){
+    const p=ensurePage(pages[active]),sel=$z('z8Layer');sel.innerHTML='';
+    p.texts.forEach((t,i)=>{const o=document.createElement('option');o.value='text:'+i;o.textContent='Text '+(i+1);sel.appendChild(o);});
+    p.images.forEach((im,i)=>{const o=document.createElement('option');o.value='image:'+i;o.textContent='Picture '+(i+1);sel.appendChild(o);});
+    if(!current()){selected=p.texts.length?{type:'text',index:0}:p.images.length?{type:'image',index:0}:{type:'text',index:0};}
+    if(selected.type==='text'&&selected.index>=p.texts.length)selected={type:'text',index:Math.max(0,p.texts.length-1)};
+    if(selected.type==='image'&&selected.index>=p.images.length)selected=p.texts.length?{type:'text',index:0}:{type:'image',index:0};
+    sel.value=selected.type+':'+selected.index;
+    const layer=current(),isImage=selected.type==='image'&&layer;
+    $z('z8Text').disabled=!!isImage;$z('z8Font').disabled=!!isImage;$z('z8Size').disabled=!!isImage;$z('z8TextRot').disabled=!!isImage;
+    $z('z8Image').disabled=p.images.length>=4;
+    if(layer&&!isImage){$z('z8Text').value=layer.text;$z('z8Font').value=layer.font;$z('z8Size').value=layer.size;$z('z8TextRot').value=layer.rot||0;$z('z8SizeVal').textContent=layer.size;$z('z8TextRotVal').textContent=(layer.rot||0)+'°';}
+    if(isImage){[['z8ImgScale','scale',100],['z8ImgRot','rot',0],['z8Bright','bright',100],['z8Contrast','contrast',100],['z8Sat','sat',100],['z8Gray','gray',0]].forEach(([id,key,def])=>{$z(id).value=layer[key]??def;});}
+    const im=isImage?layer:{};$z('z8ImgScaleVal').textContent=(im.scale??100)+'%';$z('z8ImgRotVal').textContent=(im.rot??0)+'°';$z('z8BrightVal').textContent=(im.bright??100)+'%';$z('z8ContrastVal').textContent=(im.contrast??100)+'%';$z('z8SatVal').textContent=(im.sat??100)+'%';$z('z8GrayVal').textContent=(im.gray??0)+'%';
+    $z('z8RemoveLayer').disabled=!layer;$z('z8ResetImage').disabled=!isImage;
   }
   function sync(){
-    const p=pages[active];$z('z8Text').value=p.text;$z('z8Font').value=p.font;$z('z8Size').value=p.size;$z('z8TextRot').value=p.textRot;$z('z8ImgRot').value=p.imgRot;
-    $z('z8TextRotVal').textContent=p.textRot+'°';$z('z8ImgRotVal').textContent=p.imgRot+'°';
-    $z('z8Zoom').value=zoom;$z('z8ZoomVal').textContent=zoom+'%';
-    drawPage(active,preview);preview.style.width=zoom+'%';preview.style.maxWidth='none';
-    const thumbs=$z('z8Pages');thumbs.innerHTML='';
-    pages.forEach((pg,i)=>{const b=document.createElement('button');b.type='button';b.className='z8-thumb'+(i===active?' active':'');b.innerHTML='<canvas width="150" height="212"></canvas><span>PAGE '+(i+1)+'</span>';drawPage(i,b.querySelector('canvas'),.25);b.addEventListener('click',()=>{active=i;sync();});thumbs.appendChild(b);});
+    syncLayers();drawPage(active,preview);$z('z8Zoom').value=zoom;$z('z8ZoomVal').textContent=zoom+'%';$z('z8PageWrap').style.transform='scale('+(zoom/100)+')';
+    const thumbs=$z('z8Pages');thumbs.innerHTML='';pages.forEach((pg,i)=>{const b=document.createElement('button');b.type='button';b.className='z8-thumb'+(i===active?' active':'');b.innerHTML='<canvas width="150" height="212"></canvas><span>PAGE '+(i+1)+'</span>';drawPage(i,b.querySelector('canvas'),.25);b.addEventListener('click',()=>{active=i;selected={type:'text',index:0};sync();});thumbs.appendChild(b);});
   }
   function pageCanvas(i,scale=1){const c=document.createElement('canvas');drawPage(i,c,scale);return c;}
-  function sheetCanvas(){
-    const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-    const pw=c.width/4,ph=c.height/2,order=[4,3,2,1,5,6,7,0];
-    order.forEach((pi,k)=>{const col=k%4,row=Math.floor(k/4),pc=pageCanvas(pi,1.45),cx=col*pw+pw/2,cy=row*ph+ph/2;x.save();x.translate(cx,cy);if(row===0)x.rotate(Math.PI);x.drawImage(pc,-pw/2,-ph/2,pw,ph);x.restore();});
-    x.strokeStyle='#aaa';x.lineWidth=2;x.setLineDash([10,12]);for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*pw,0);x.lineTo(i*pw,c.height);x.stroke();}x.beginPath();x.moveTo(0,ph);x.lineTo(c.width,ph);x.stroke();x.setLineDash([]);x.strokeStyle='#d33';x.lineWidth=7;x.beginPath();x.moveTo(pw,ph);x.lineTo(pw*3,ph);x.stroke();return c;
-  }
-  function demo(){
-    pages=[
-      makePage('SMALL WORLDS\nA field guide to\nnoticing things','dynamo'),
-      makePage('the trees keep\nall our secrets\n\nlisten slowly','hand',null),
-      makePage('SOMEWHERE\nBETWEEN HERE\nAND THE MOON','typewriter'),
-      makePage('A portrait is a\nsmall agreement\nto be seen.','hand'),
-      makePage('walk until the\ncity becomes\na forest','steno'),
-      makePage('WE ARE MADE OF\nWEATHER & MEMORY','impact'),
-      makePage('keep a little\nroom for wonder','georgia'),
-      makePage('MAKE THINGS\nSHARE THEM\n\nGO TO A ZINE FAIR','typewriter')
-    ];
-    pages[1].illustration='forest';pages[3].illustration='portrait';pages[5].illustration='moon';pages[7].text+='\n✦';active=0;sync();
-  }
-  function setCurrent(){const p=pages[active];p.text=$z('z8Text').value;p.font=$z('z8Font').value;p.size=+$z('z8Size').value;p.textRot=+$z('z8TextRot').value;p.imgRot=+$z('z8ImgRot').value;sync();}
-  ['z8Text','z8Font','z8Size','z8TextRot','z8ImgRot'].forEach(id=>$z(id).addEventListener('input',setCurrent));
-  $z('z8Zoom').addEventListener('input',e=>{zoom=+e.target.value;$z('z8ZoomVal').textContent=zoom+'%';preview.style.width=zoom+'%';});
-  $z('z8Auto').addEventListener('click',()=>{const p=pages[active];p.x=50;p.y=p.image||p.illustration?83:50;p.textRot=0;$z('z8TextRot').value=0;sync();});
-  $z('z8Image').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{pages[active].image=im;pages[active].illustration=null;sync();};im.src=r.result;};r.readAsDataURL(file);e.target.value='';});
-  $z('z8RemoveImage').addEventListener('click',()=>{pages[active].image=null;pages[active].illustration=null;sync();});
-  $z('z8ClearText').addEventListener('click',()=>{$z('z8Text').value='';setCurrent();});
-  preview.addEventListener('pointerdown',e=>{const r=preview.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,px:pages[active].x,py:pages[active].y,rect:r};preview.setPointerCapture(e.pointerId);});
-  preview.addEventListener('pointermove',e=>{if(!drag)return;const p=pages[active];p.x=Math.max(5,Math.min(95,drag.px+(e.clientX-drag.x)/drag.rect.width*100));p.y=Math.max(5,Math.min(95,drag.py+(e.clientY-drag.y)/drag.rect.height*100));drawPage(active,preview);});
+  function sheetCanvas(){const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const pw=c.width/4,ph=c.height/2,order=[4,3,2,1,5,6,7,0];order.forEach((pi,k)=>{const col=k%4,row=Math.floor(k/4),pc=pageCanvas(pi,1.45),cx=col*pw+pw/2,cy=row*ph+ph/2;x.save();x.translate(cx,cy);if(row===0)x.rotate(Math.PI);x.drawImage(pc,-pw/2,-ph/2,pw,ph);x.restore();});x.strokeStyle='#aaa';x.lineWidth=2;x.setLineDash([10,12]);for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*pw,0);x.lineTo(i*pw,c.height);x.stroke();}x.beginPath();x.moveTo(0,ph);x.lineTo(c.width,ph);x.stroke();x.setLineDash([]);x.strokeStyle='#d33';x.lineWidth=7;x.beginPath();x.moveTo(pw,ph);x.lineTo(pw*3,ph);x.stroke();return c;}
+  function demo(){pages=[makePage('SMALL WORLDS\nA field guide to\nnoticing things','dynamo'),makePage('the trees keep\nall our secrets\n\nlisten slowly','hand'),makePage('SOMEWHERE\nBETWEEN HERE\nAND THE MOON','typewriter'),makePage('A portrait is a\nsmall agreement\nto be seen.','hand'),makePage('walk until the\ncity becomes\na forest','steno'),makePage('WE ARE MADE OF\nWEATHER & MEMORY','impact'),makePage('keep a little\nroom for wonder','georgia'),makePage('MAKE THINGS\nSHARE THEM\n\nGO TO A ZINE FAIR','typewriter')];pages[1].illustration='forest';pages[3].illustration='portrait';pages[5].illustration='moon';pages[7].texts[0].text+='\n✦';active=0;selected={type:'text',index:0};sync();}
+  function setCurrent(){const p=current();if(!p||selected.type!=='text')return;p.text=$z('z8Text').value;p.font=$z('z8Font').value;p.size=+$z('z8Size').value;p.rot=+$z('z8TextRot').value;sync();}
+  ['z8Text','z8Font','z8Size','z8TextRot'].forEach(id=>$z(id).addEventListener('input',setCurrent));
+  $z('z8Layer').addEventListener('change',e=>{const [type,index]=e.target.value.split(':');selected={type,index:+index};sync();});
+  $z('z8AddText').addEventListener('click',()=>{const p=ensurePage(pages[active]);if(p.texts.length>=8)return;const t=makeText('New text','typewriter');t.y=50+p.texts.length*5;p.texts.push(t);selected={type:'text',index:p.texts.length-1};sync();$z('z8Text').focus();});
+  $z('z8RemoveLayer').addEventListener('click',()=>{const p=pages[active];if(selected.type==='image')p.images.splice(selected.index,1);else p.texts.splice(selected.index,1);selected={type:'text',index:0};sync();});
+  $z('z8Zoom').addEventListener('input',e=>{zoom=+e.target.value;$z('z8ZoomVal').textContent=zoom+'%';$z('z8PageWrap').style.transform='scale('+(zoom/100)+')';});
+  $z('z8Auto').addEventListener('click',()=>{const p=ensurePage(pages[active]);p.texts.forEach((t,i)=>{t.x=50;t.y=62+i*8;t.rot=0;});p.images.forEach((im,i)=>{im.x=50;im.y=30+i*10;im.rot=0;});sync();});
+  $z('z8Image').addEventListener('change',e=>{const files=Array.from(e.target.files||[]),p=ensurePage(pages[active]),room=4-p.images.length;files.slice(0,room).forEach(file=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=360,h=w*im.height/im.width;p.images.push({el:im,x:50,y:38+p.images.length*8,w,h,scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0});selected={type:'image',index:p.images.length-1};sync();};im.src=r.result;};r.readAsDataURL(file);});e.target.value='';});
+  function updateImage(key,value,label){const im=current();if(!im||selected.type!=='image')return;im[key]=+value;$z(label).textContent=(key==='rot'?value+'°':value+'%');drawPage(active,preview);$z('z8Pages').querySelectorAll('canvas').forEach((c,i)=>drawPage(i,c,.25));}
+  [['z8ImgScale','scale','z8ImgScaleVal'],['z8ImgRot','rot','z8ImgRotVal'],['z8Bright','bright','z8BrightVal'],['z8Contrast','contrast','z8ContrastVal'],['z8Sat','sat','z8SatVal'],['z8Gray','gray','z8GrayVal']].forEach(([id,key,label])=>$z(id).addEventListener('input',e=>updateImage(key,e.target.value,label)));
+  $z('z8ResetImage').addEventListener('click',()=>{const im=current();if(!im||selected.type!=='image')return;Object.assign(im,{scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0});sync();});
+  $z('z8ClearText').addEventListener('click',()=>{if(selected.type==='text'&&current()){$z('z8Text').value='';setCurrent();}});
+  preview.addEventListener('pointerdown',e=>{const r=preview.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,p=ensurePage(pages[active]);let best=null,dist=Infinity;
+    if(selected.type==='image'&&p.images[selected.index]){const im=p.images[selected.index],d=Math.hypot(x-W*im.x/100,y-H*im.y/100);best={type:'image',index:selected.index};dist=d;}
+    if(selected.type==='text'&&p.texts[selected.index]){const t=p.texts[selected.index],d=Math.hypot(x-W*t.x/100,y-H*t.y/100);if(d<dist){best={type:'text',index:selected.index};dist=d;}}
+    if(!best||dist>Math.max(W,H)*.65)return;drag={x:e.clientX,y:e.clientY,layer:best,px:current().x,py:current().y,rect:r};preview.setPointerCapture(e.pointerId);});
+  preview.addEventListener('pointermove',e=>{if(!drag)return;const p=pages[active][drag.layer.type==='image'?'images':'texts'][drag.layer.index];p.x=Math.max(3,Math.min(97,drag.px+(e.clientX-drag.x)/drag.rect.width*100));p.y=Math.max(3,Math.min(97,drag.py+(e.clientY-drag.y)/drag.rect.height*100));drawPage(active,preview);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>preview.addEventListener(ev,()=>{if(drag){drag=null;sync();}}));
   $z('z8PrintPage').addEventListener('click',()=>{const c=pageCanvas(active,1);sidewaysBanner=false;src={el:c,w:c.width,h:c.height,mod:'zine-page'};rot=0;draw();scrollToStage();});
   $z('z8PagePNG').addEventListener('click',()=>pageCanvas(active,2).toBlob(b=>download(b,'fotitas-zine-page-'+(active+1)+'.png'),'image/png'));
   $z('z8SheetPNG').addEventListener('click',()=>sheetCanvas().toBlob(b=>download(b,'fotitas-8-page-zine-folding-sheet-300dpi.png'),'image/png'));
   $z('z8PDF').addEventListener('click',()=>{const c=sheetCanvas(),url=c.toDataURL('image/png'),w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save the zine as PDF.');return;}w.document.write('<!doctype html><html><head><title>FOTITAS 8-page zine</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;width:297mm;height:210mm}img{width:297mm;height:210mm;object-fit:contain;display:block}</style></head><body><img src="'+url+'"><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');w.document.close();});
-  function readSync(){
-    const view=$z('z8ReadView'),book=$z('z8Book');view.hidden=false;book.classList.toggle('single',!double);book.innerHTML='';
-    const indexes=double?[readPage,Math.min(7,readPage+1)]:[readPage];
-    indexes.forEach(i=>{const wrap=document.createElement('div');wrap.className='z8-read-page';const c=pageCanvas(i,.38);wrap.appendChild(c);book.appendChild(wrap);});
-    $z('z8ReadCount').textContent=double?'Pages '+(readPage+1)+'–'+Math.min(8,readPage+2)+' / 8':'Page '+(readPage+1)+' / 8';
-    $z('z8Prev').disabled=readPage===0;$z('z8Next').disabled=readPage>=(double?6:7);
-  }
+  function readSync(){const view=$z('z8ReadView'),book=$z('z8Book');view.hidden=false;book.classList.toggle('single',!double);book.innerHTML='';const indexes=double?[readPage,Math.min(7,readPage+1)]:[readPage];indexes.forEach(i=>{const wrap=document.createElement('div');wrap.className='z8-read-page';wrap.appendChild(pageCanvas(i,.38));book.appendChild(wrap);});$z('z8ReadCount').textContent=double?'Pages '+(readPage+1)+'–'+Math.min(8,readPage+2)+' / 8':'Page '+(readPage+1)+' / 8';$z('z8Prev').disabled=readPage===0;$z('z8Next').disabled=readPage>=(double?6:7);}
   $z('z8Read').addEventListener('click',()=>{readPage=active;readSync();$z('z8ReadView').scrollIntoView({behavior:'smooth',block:'nearest'});});
   $z('z8Double').addEventListener('click',()=>{double=!double;$z('z8Double').textContent='Double pages: '+(double?'ON':'OFF');readSync();});
   $z('z8Prev').addEventListener('click',()=>{readPage=Math.max(0,readPage-(double?2:1));readSync();});
   $z('z8Next').addEventListener('click',()=>{readPage=Math.min(double?6:7,readPage+(double?2:1));readSync();});
-  $z('z8Share').addEventListener('click',()=>{if(typeof COMM==='undefined'){alert('Community is not ready yet.');return;}const draft={kind:'fotitas-zine',version:1,title:pages[0].text.split('\\n')[0]||'A tiny zine',pages:pages.map((p,i)=>pageCanvas(i,.7).toDataURL('image/jpeg',.78))};COMM.zineDraft=draft;COMM.gallery='art';document.querySelectorAll('#commTabs [data-g]').forEach(b=>b.classList.toggle('active',b.dataset.g==='art'));commOpen();commOpenShare();});
+  $z('z8Share').addEventListener('click',()=>{if(typeof COMM==='undefined'){alert('Community is not ready yet.');return;}const draft={kind:'fotitas-zine',version:1,title:pages[0].texts[0]?.text.split('\n')[0]||'A tiny zine',pages:pages.map((p,i)=>pageCanvas(i,.7).toDataURL('image/jpeg',.78))};COMM.zineDraft=draft;COMM.gallery='art';document.querySelectorAll('#commTabs [data-g]').forEach(b=>b.classList.toggle('active',b.dataset.g==='art'));commOpen();commOpenShare();});
   $z('z8Guide').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=384;c.height=720;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 23px monospace';x.fillText('MAKE A MINI ZINE',18,38);x.font='15px monospace';const lines=['ONE SHEET · EIGHT PAGES','','1. Print one-sided, A4','   landscape, Actual size.','','2. Fold long way; crease;','   open flat.','','3. Fold short way; crease;','   open flat.','','4. Fold each short end to','   the centre like two doors;','   crease and open.','','5. Fold short way again.','   Cut from folded edge to','   halfway across the sheet,','   through middle panels only.','','6. Unfold. Fold long way;','   push ends together so the','   slit opens into a diamond.','','7. Collapse into a little book.','   Page 1 is the cover; 8 the back.','','Photocopy a stack, trade with','friends, or take it to a zine fair.','','made with fotitas'];let y=78;x.font='14px monospace';lines.forEach(t=>{x.fillText(t,18,y);y+=22;});x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(8,8,368,704);src={el:c,w:c.width,h:c.height,mod:'zine-guide'};rot=0;sidewaysBanner=false;draw();scrollToStage();});
   $z('z8Demo').addEventListener('click',demo);
-  document.querySelector('[data-target="tabBookletBody"]').addEventListener('click',()=>{if(!$z('tabBookletBody').hidden&&!pages.some(p=>p.text||p.image||p.illustration))demo();});
-  demo();
-})();
+  document.querySelector('[data-target="tabBookletBody"]').addEventListener('click',()=>{if(!$z('tabBookletBody').hidden&&!pages.some(p=>p.texts.some(t=>t.text)||p.images.length||p.illustration))demo();});
+  $z('z8Help').addEventListener('click',()=>{const hint=$z('z8HelpText');if(hint)hint.hidden=!hint.hidden;});
+  pages.forEach(ensurePage);demo();
+})();;
 </script>
 
 </body>
