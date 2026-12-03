@@ -782,7 +782,7 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 @media(max-width:520px){.z8-layout{grid-template-columns:72px minmax(0,1fr);gap:7px}.z8-page-wrap{width:min(100%,250px)}.z8-toolbar button{flex:1 1 auto}.z8-pages{gap:4px}}
 @media print{.z8-print-sheet{width:100%;height:auto;page-break-after:always}}
 
-.comm-zine-edge{padding:8px 10px 8px 14px;background:linear-gradient(90deg,#777 0,#ddd 4px,#fff 8px,#aaa 11px,#fff 16px);border:1px solid #777;box-shadow:inset 3px 0 4px #777,3px 3px 0 var(--line);margin-bottom:8px}.comm-zine-spread{display:flex;justify-content:center;gap:2px;background:#fff}.comm-zine-leaf{display:block;width:50%;height:auto;max-height:320px;object-fit:contain;box-shadow:0 0 0 1px #ddd}.comm-zine-nav{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:6px 0}.comm-zine-nav button{min-height:28px;padding:3px 8px;font-size:10px}.comm-zine-nav span{font-size:10px;color:var(--mut)}@media(orientation:landscape){.comm-zine-edge{max-width:620px;margin-left:auto;margin-right:auto}.comm-zine-leaf{max-height:260px}}
+.comm-zine-edge{padding:8px 10px 8px 14px;background:linear-gradient(90deg,#777 0,#ddd 4px,#fff 8px,#aaa 11px,#fff 16px);border:1px solid #777;box-shadow:inset 3px 0 4px #777,3px 3px 0 var(--line);margin-bottom:8px}.comm-zine-spread{display:flex;justify-content:center;gap:2px;background:#fff}.comm-zine-leaf{display:block;width:50%;height:auto;max-height:320px;object-fit:contain;box-shadow:0 0 0 1px #ddd}.comm-zine-spread:has(:only-child) .comm-zine-leaf{width:72%}.comm-zine-nav{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:6px 0}.comm-zine-nav button{min-height:28px;padding:3px 8px;font-size:10px}.comm-zine-nav span{font-size:10px;color:var(--mut)}@media(orientation:landscape){.comm-zine-edge{max-width:620px;margin-left:auto;margin-right:auto}.comm-zine-leaf{max-height:260px}}
 </style>
 </head>
 <body>
@@ -7312,6 +7312,7 @@ async function commRender(){
   posts.sort($('commSort').value === 'new' ? (a, b) => b.created - a.created : (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created);
   if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = g === 'gift' ? 'No gifts yet. Share a print and allow importing.' : g === 'gathering' ? 'No gathering photos yet. Share a photo of a party where FOTITAS was there.' : 'No art yet. Make something and tap ＋ Share.'; list.appendChild(e); }
   for(const p of posts){
+    if(!p.gift && p.giftUrl && String(p.settings||'').startsWith('8-page zine')){try{p.gift=await (await fetch(p.giftUrl)).json();}catch(e){log('Could not load the zine pages: '+errStr(e),'err');}}
     const card = document.createElement('div'); card.className = 'card comm-card';
     const isZine = !!(p.gift && p.gift.kind === 'fotitas-zine' && Array.isArray(p.gift.pages) && p.gift.pages.length === 8);
     const img = document.createElement('img'); img.src = isZine ? p.gift.pages[0] : p.image; img.alt = p.caption || p.gallery; img.className = 'comm-img';
@@ -7334,7 +7335,7 @@ async function commRender(){
     const like = document.createElement('button'); like.type = 'button'; like.className = 'pill' + (mine[p.id].liked ? ' active' : ''); like.textContent = '♥ ' + (p.likes || 0);
     like.addEventListener('click', async () => { try{ await COMM.store.like(p.id); commRender(); }catch(e){ log('Like: '+errStr(e), 'err'); if(cloudComm && !CLOUD.user) acctShow(); } });
     row.appendChild(like);
-    if(p.gift || p.giftUrl){
+    if((p.gift || p.giftUrl) && !isZine){
       const imp = document.createElement('button'); imp.type = 'button'; imp.className = 'pill'; imp.textContent = '⤓ Add to my Roll';
       imp.addEventListener('click', async () => { if(!memAllow(MEM_ITEM_EST, 'this gift')) return; try{ const gdata = p.gift || await (await fetch(p.giftUrl)).json(); const it = await deserializeItem(gdata); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
       row.appendChild(imp);
@@ -7368,7 +7369,7 @@ function commOpenShare(){
   if(g !== 'gathering'){
     if(COMM.zineDraft && COMM.zineDraft.kind === 'fotitas-zine'){
       const im=document.createElement('img');im.className='comm-img';im.src=COMM.zineDraft.pages[0];im.alt='Zine cover';$('commSharePreview').appendChild(im);
-      $('commCaption').value=COMM.zineDraft.title;$('commAllowGift').checked=true;$('commGiftRow').querySelector('span')?.replaceChildren(document.createTextNode('Let everyone flip through all 8 pages'));
+      $('commCaption').value=COMM.zineDraft.title;$('commAllowGift').checked=true;$('commGiftRow').lastChild.textContent=' Let everyone flip through all 8 pages';
     }else if(!last){ $('commMsg').textContent = 'Make something first, then come back to share it.'; }
     else { const c = monoToCanvas(last); c.className = 'comm-img'; $('commSharePreview').appendChild(c); }
   }
