@@ -41,3 +41,9 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-03 Help placement (owner request, V1.6.0).** The tab ? sits right after the tab name and is switched in the Profile card; the top ? is the "How FOTITAS works" card (steps, ethos, Reset).
 - **2026-12-03 Zoom never crops a Mural or the 3D card (owner request, V1.6.0).** Zoom there only looks closer; the 3D card has its own zoom that crops both eyes identically.
 - **2026-12-03 Recommended dither for 3D = Stucki.** Error diffusion follows the picture (matching texture in both eyes); Stucki keeps the most detail at 384 dots. Fixed-grid modes (Bayer, halftone, lines) are discouraged for 3D because the grid reads as a flat plane. Reasoning, not yet confirmed by a printed comparison.
+
+- **2026-12-03 Styling belongs in Profile (V1.7.0 branch).** Theme selection is a personal app preference, not a diagnostic tool; Advanced & Debug should stay focused on diagnostics and printer controls.
+- **2026-12-03 Compact mode is optional (V1.7.0 branch).** The default remains the existing vertical module list; compact mode shows two module cards across and visually de-emphasises inactive cards while a module is open.
+- **2026-12-03 Keep the existing Zine Studio and add a separate 8-page Zine Maker (V1.7.0 branch).** The optical/sticker/note/QR tools remain available; the booklet editor is a distinct publishing workflow.
+- **2026-12-03 First booklet export is a single-sided A4-landscape master (V1.7.0 branch).** Use the classic 8-panel imposition order top row 5–4–3–2 rotated 180°, bottom row 6–7–8–1 upright. A physical fold test is required before calling it print-verified.
+- **2026-12-03 Community zines use the existing gift attachment path (V1.7.0 branch).** The post cover is page 1; the gift payload contains eight compressed page images and renders as a faux-edge flipbook. Ordinary photo-gift import must not treat a zine payload as a Roll photo.

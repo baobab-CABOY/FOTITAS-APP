@@ -1,3 +1,13 @@
+## V1.7.1 BETA — Zine Maker editor refinement (2026-12-03)
+- Simplified the Zine Maker title and added a contextual question-mark explanation.
+- Reworked the editor around one live composition canvas, with four-by-two page thumbnails and square corners.
+- Fixed preview zoom by scaling the preview wrapper rather than changing canvas width.
+- Added up to four independently movable image layers and multiple text boxes per page.
+- Added per-image scale, rotation, brightness, contrast, saturation, grayscale, invert and sepia controls, plus independent edited-image PNG export.
+- Page, folding-sheet, PDF, reader, Community and printer-page exports all render image effects.
+- Added Dynamo and Stenographer white-on-black backing treatments.
+- Editor state remains local and session-based; project persistence and real Bluefy/print validation remain outstanding.
+
 # Changelog
 
 
@@ -167,3 +177,15 @@ First FOTITAS build (from Zinester build 25): heat model, fresco, poster, roll.
 
 ## Research update — 2026-12-02
 - Identified the PM290C as a separate BLE pocket sticker-printer candidate from OEM Zhongshan Polono Electronic Technology. Recorded FCC radio evidence, Labelnize app family, 54 mm media, unknown GATT/protocol, and a distinction from the BLE + Classic PM290 sibling. No compatibility or sales-volume claim added; hardware remains untested.
+
+
+## V1.7.0 BETA — feature branch (2026-12-03)
+
+- Moved theme selection from Advanced & Debug into the Profile overlay; preserved existing theme names and persistence.
+- Added a Profile compact-mode preference: two module cards across, expanded active module, muted inactive modules.
+- Renamed the existing Optical / Stickers / Note / QR tab to **Zine Studio** and added a separate eight-page mini-zine editor.
+- Added a demo zine, per-page text and picture editing, draggable text, ten typeface styles with system fallbacks, zoom, auto-align and independent text / image rotation.
+- Added individual page PNG export, 3508×2480 A4-landscape folding-sheet PNG, browser print-to-PDF, one-page thermal fold guide and a page-at-a-time route into the existing printer stage.
+- Added an in-app page-flip reader and Community zine gifts with faux book edges, swipe navigation and single / double-page reading.
+- Added `tests/t19.js` static regression checks and included it in `npm test`.
+- **Verification:** GitHub Actions inline-script syntax check passed for the feature branch. The jsdom regression suite, Bluefy/iPhone behaviour, real printer output, fold imposition and PDF print output still require testing. Not merged or deployed.

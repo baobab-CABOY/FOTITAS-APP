@@ -127,3 +127,30 @@ See `docs/MULTI.md` and `docs/PRINTER-PROTOCOLS.md`, `docs/ROADMAP.md` in the re
 - **Mural:** `#panoExp` default 0. Per-frame `f._ax` (along, fraction of base, changes overlap) and `f._cx` (cross). `frescoLayout()` returns `cross` and trims to the shared band. Layers carry `seam` (`#panoSeam`: feather / smooth / hard) and `vig` (`#panoVig`, lens edge fix) used in `composeFresco`. `autoAlignMural()` (`#btnPanoAlign`), `nudgeFrame(i, da, dc)`, `#btnPanoStraight`.
 - **Collage:** `cutAutoMask(el, sens, 320)`, `cutChamfer()`, `cutMorph()`. `cutoutCanvas(el, {tol 0–100, thick, shift, smooth, edit, …})` returns `{canvas, found, pieces, mask, w, h}`. Edits `cutEdits = {w, h, paint (0/1 add/2 erase), lasso}` at print size; `cutLast`; UI `#cutEditBox #cutTools #cutBrush #cutEditCv #btnCutEditClear`; `cutEditSync()`. New sliders `#cutShift #cutSmooth`.
 - **Stereo:** `normStereo(el,w,h,keepAspect)` (480–1600 px); `setStereoSide(side, el, w, h, {keepAspect, noBuild})`. Import: `#stereoImportType` (auto / sbs / cross / ou), `#btnStereoImport`, `#fStereoSBS`, `importStereoFile()`, `stereoSplit()`, `stereoTrim()`, `mpoSplit()`. Zoom: `#stZoom #stPanX #stPanY` applied as one window to both aligned eyes; constants scale with `fw/480`. Card sets `src.stereoCard`. `#btnStereoDither` sets Stucki.
+
+
+## V1.7.0 BETA feature branch — Profile, compact modules and 8-page Zine Maker
+
+Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merged into `main`.
+
+- **Profile styling:** `#btnStyling` and `#stylePanel` now live inside `#acctOverlay`; the Advanced & Debug drawer no longer owns theme selection. Existing `setTheme()` and theme persistence are retained.
+- **Compact mode:** Profile checkbox `#prefCompact` toggles `body.compact-mode`; preference key `fotitasCompactMode`. Module cards display two across, expand when opened, and inactive cards are visually muted while one is open.
+- **Existing Zine Studio:** the original Optical / Stickers / Note / QR module is renamed **Zine Studio**; its existing IDs and behaviour are retained.
+- **New 8-page editor:** `#tabBookletCard` / `#tabBookletBody`. Eight page records are held in memory for the current session. `#z8Pages` selects a page; `#z8Preview` renders it; `#z8Text`, `#z8Font`, `#z8Size`, `#z8TextRot`, `#z8ImgRot`, `#z8Image`, `#z8Zoom` and `#z8Auto` edit the selected page. Pointer dragging moves the text block. Font labels include Typewriter, Dynamo, Handwritten, Stenographer, Wingdings / symbols, Impact, Georgia, Comic hand, Marker and Clean sans; device availability varies and CSS fallback stacks are used.
+- **Demo:** `#z8Demo` loads an eight-page example with poems, illustrated scenery, a portrait and night-sky artwork.
+- **Print / export:** `#z8PrintPage` puts the selected page on the existing main stage as `src.mod='zine-page'`; the existing Print workflow remains responsible for sending it to the connected printer. `#z8PagePNG` exports one page; `#z8SheetPNG` exports a 3508×2480 px A4-landscape imposition sheet; `#z8PDF` opens the browser print dialog with an A4-landscape sheet (choose Save as PDF). The top row is rotated 180° and the order is `[5,4,3,2] / [6,7,8,1]`. This is a single-sided master sheet, not a duplex booklet.
+- **Fold guide:** `#z8Guide` builds a thermal-printable one-page guide and loads it onto the main stage.
+- **Reader and Community:** `#z8Read` opens an in-app reader with single/double-page mode. `#z8Share` prepares an eight-page `fotitas-zine` gift and opens the existing Community Art composer. Community posts with this gift render as a book with a faux page edge, swipe navigation and a double-page toggle. Cloud Community fetches the JSON gift file before rendering. Zine gifts are not imported into Roll as ordinary photo gifts.
+- **Limitations / follow-up:** the editor state is session-only (not yet saved as a reusable project); page layouts and paper fold instructions need hands-on print/fold validation; typeface names use local system fonts and may fall back; browser PDF output depends on the user's print dialog. No physical printer test or Bluefy test is claimed.
+
+
+## V1.7.1 BETA — eight-page Zine Maker editor
+- The Zine Maker header has a question-mark help affordance explaining the one-sheet / eight-page mini-book workflow.
+- Eight page thumbnails display in a four-column × two-row grid with square corners and no decorative rounded image frames.
+- The selected page is the live composition canvas. Preview zoom magnifies the canvas wrapper rather than changing canvas width, so it does not alter the artwork's coordinate system.
+- Each page supports up to four imported image layers and up to eight text layers. Select a layer from the layer picker, then drag it directly on the page. Image and text position, size, and rotation are stored on their own layer.
+- Image layers have independent scale, rotation, brightness, contrast, saturation, and grayscale settings. The same renderer is used by page PNG, folding-sheet PNG, PDF, reader, Community gift, and printer-page exports. Save selected image exports one image layer with its current filters and transforms as a PNG.
+- Dynamo and Stenographer text use white lettering on a black backing.
+- Image processing stays local in the browser; imported originals and per-layer settings are retained in the current editor session. Persistent project save/reopen remains future work.
+
+- Additional independent image looks: invert and sepia, alongside brightness, contrast, saturation and grayscale. Each filter is included in both the page renderer and the selected-image PNG export.
