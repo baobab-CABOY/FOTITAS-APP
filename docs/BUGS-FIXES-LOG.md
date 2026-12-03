@@ -128,3 +128,16 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 - **CI syntax check always failed** (greedy regex across two `<script>` blocks). Fixed in `.github/workflows/check.yml`.
 - **`tests/e2e_v140.py` stops at the Community step** (Page.fill timeout), also on the V1.5.2 build before these changes: Community now talks to the real server since V1.5.0. Help part updated for V1.6.0; Community part still to rewrite.
 - Not yet checked on the phone: live filter speed/heat in Bluefy, HD export memory on iPhone (24 MP cap), Collage hand fixes with a finger (page must not scroll), MPO import from i3DSteroid, Canvas sliders feel.
+
+
+## V1.7.1 BETA — Zine Maker editor refinement (2026-12-03)
+| Owner observation / request | Change | Verification / remaining |
+|---|---|---|
+| Title redundantly said “8 pages”; explanation was missing | Header now reads “Zine Maker” with an adjacent question-mark help control and expandable explanation | DOM regression check added; touch check pending |
+| Image editor felt separate from the page | A single composition canvas is the page editor; layer selection and manipulation happen on that page | Browser/device interaction check pending |
+| Zoom behaved strangely | Zoom scales the preview wrapper, not the canvas width; drag deltas use transformed preview bounds | Regression check added; Bluefy touch validation pending |
+| Pictures could not be moved like text | Image and text layers are selectable and draggable on the same canvas | Regression check added; pointer/touch validation pending |
+| Eight page previews needed a cleaner layout | Four columns × two rows; square corners and no rounded image frames | DOM/CSS regression check added |
+| One page needed richer composition and per-image editing | Up to four image layers and eight text layers per page; independent brightness, contrast, saturation, grayscale, scale and rotation per image; edited single-image PNG export | Regression check added; export visual comparison pending |
+| Font treatments requested | Dynamo and Stenographer now render white text on a black backing | Rendering check pending |
+| Exports must match the edited page | Page, sheet, PDF, reader, Community and printer-page outputs use the same page renderer with image filters applied | Export consistency and physical print checks pending |
