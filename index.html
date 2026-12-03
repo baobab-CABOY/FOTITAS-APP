@@ -6883,9 +6883,9 @@ async function acctDelete(){
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on'); acctShow();
 }
-  $z('prefCompact').checked = localStorage.getItem('fotitasCompactMode') === '1';
-  document.body.classList.toggle('compact-mode', $z('prefCompact').checked);
-  $z('prefCompact').addEventListener('change', e => { document.body.classList.toggle('compact-mode', e.target.checked); try{localStorage.setItem('fotitasCompactMode',e.target.checked?'1':'0');}catch(_){} });
+  $('prefCompact').checked = localStorage.getItem('fotitasCompactMode') === '1';
+  document.body.classList.toggle('compact-mode', $('prefCompact').checked);
+  $('prefCompact').addEventListener('change', e => { document.body.classList.toggle('compact-mode', e.target.checked); try{localStorage.setItem('fotitasCompactMode',e.target.checked?'1':'0');}catch(_){} });
 $('btnAccount').addEventListener('click', acctShow);
 $('btnAcctIn').addEventListener('click', () => acctSignIn(false));
 $('btnAcctNew').addEventListener('click', () => acctSignIn(true));
