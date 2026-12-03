@@ -1,6 +1,19 @@
 # Changelog
 
 
+## V1.6.0 BETA (main app) 2026-12-03
+- **Logo:** no more white paper. The cut-out letters, tape, peace sign, sparkles and a winking printer use the theme colours, so the logo changes with every theme. Letters pop in; reduced-motion respected.
+- **Canvas (stage):** new ⬚ Canvas button under the stage. When ON, the ← → slider sets the width kept and the ↑ ↓ slider the height kept (crop each side, 15–100 %); the picture re-fits as you go. OFF = the sliders move the crop again. Kept in Roll items. Not used for Mural, the 3D card or long sideways prints.
+- **Live filter:** ◐ Live filter shows the current look (dither mode, brightness, contrast, gamma, threshold, invert) on the live camera, at printer width (384 px, ~8 fps). Off look = plain video. Remembered on the device.
+- **Reset:** ↺ Reset under the stage (tap twice) and in the top ? card. Clears the picture and every module (Mural frames, 3D eyes, double exposure, collage), closes all tabs, puts every module control and the look back to default. Keeps theme, profile, Roll, memory limit, help setting and the printer connection.
+- **Help:** the ? of each tab now sits right after the tab name. They are switched on / off in 👤 Profile ("Show the ? help next to each tab"). The top ? now opens **How FOTITAS works**: 5 steps, the ethos, and a Reset button.
+- **Export:** ↓ Export opens a choice: 🖨 Printer size (384 px, as before) or ✨ HD (same crop and look rendered at the photo's own resolution, up to 3200 px across / 24 MP; frame and caption scale with it). Printing is unchanged.
+- **Mural:** zoom only looks closer, never crops, also with a single photo (bug: one-photo murals were cropped). Exposure match starts at 0 %. Four new tools: ✨ Auto-align (matches each photo to the previous one on edge maps: overlap + up/down shift), hand nudges ↑ ↓ ‹ › under every photo (+ ↺ Straighten), Join style (Soft fade / Extra smooth / Clean cut), Lens edge fix (brightens dark photo corners). Nudges kept in Roll items (`st.fo`).
+- **Collage:** new edge finder: light blur, Sobel edges stop the background flood, background colours from the top/left/right edges, holes filled, specks removed, smooth contour. "Find edges" is now 0–100 (default 30) and usable over its whole range. New **Edge in / out** (−24…+24 px) and **Smooth edge**. New **✏️ Fix the edge by hand**: ＋ Paint in, − Erase, ◯ Draw around (your own edge), brush size, ↺ Clear fixes, on a preview where the kept part is bright and the cut line pink.
+- **Stereoscopic 3D:** 📥 Import a 3D photo: side-by-side parallel (L | R), cross-eyed (R | L), over/under, or MPO (Auto). Plain borders trimmed, pair fitted to the 3D card, alignment from the source app kept (Auto-Align can redo it). Eyes now kept up to 1600 px (was 480). New 3D zoom + move sliders: both eyes cropped by the same window so depth stays right; the main zoom only looks closer at the card. Dither tip: **Stucki** (button sets it), avoid Bayer / halftone / lines for 3D.
+- CI syntax check fixed (it glued two `<script>` blocks together and always failed); now checks every block of `index.html` and `multi/index.html`.
+- Tests: new `t18` (30 checks, jsdom), added to `npm test`; new `tests/e2e_v160.py` (real headless Chrome + fake camera, screenshots). Full suite passes. Simulation / desktop Chrome only: not tried in Bluefy, not printed.
+
 ## Printer software ecosystem research — 2026-12-02
 - Identified existing multi-printer apps (RawBT on Android; PrintHand on iOS/Android) and reusable libraries for browser ESC/POS, BLE ESC/POS/TSPL, and native Android ESC/POS.
 - Recommendation: reuse standard command-language encoders; retain FOTITAS's own image pipeline and transport abstraction; write device-family adapters only for proprietary protocols. Documented the iOS Safari Web Bluetooth limitation and Bluefy/native/ESP32 implications.

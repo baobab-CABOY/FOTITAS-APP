@@ -14,9 +14,11 @@ async def main():
         # help
         await pg.evaluate("document.querySelector('#tabCollageCard .qhelp').click()"); await pg.wait_for_timeout(200)
         pass; print('help title:', await pg.evaluate("$('helpTitle').textContent"))
-        await pg.click('#btnHelpClose'); await pg.click('#btnHelpToggle')
+        await pg.click('#btnHelpClose')
+        # V1.6.0: tab ? is switched in the Profile card (top ? = How FOTITAS works)
+        await pg.evaluate("$('prefHelp').checked=false; $('prefHelp').dispatchEvent(new Event('change'))")
         print('help off hides ?:', await pg.evaluate("getComputedStyle(document.querySelector('.qhelp')).display"))
-        await pg.click('#btnHelpToggle')
+        await pg.evaluate("$('prefHelp').checked=true; $('prefHelp').dispatchEvent(new Event('change'))")
         # collage on synthetic subject
         await pg.evaluate("""(()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');x.fillStyle='#d9e4ec';x.fillRect(0,0,800,1000);
           x.fillStyle='#7a4a2a';x.beginPath();x.arc(400,330,130,0,7);x.fill();x.fillStyle='#2d4f7a';x.beginPath();x.ellipse(400,800,260,300,0,0,7);x.fill();src={el:c,w:800,h:1000};draw();})()""")

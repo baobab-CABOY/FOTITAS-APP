@@ -5,4 +5,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -c "import re;open('a.js','w').write(re.search(r'<script>(.*)</script>',open('index.html').read(),re.S).group(1))" && node --check a.js
+      # every inline <script> block is checked on its own (the old greedy regex glued two blocks together and always failed)
+      - run: |
+          for f in index.html multi/index.html; do
+            python3 -c "import re,sys;[open('blk%d.js'%i,'w').write(b) for i,b in enumerate(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',open(sys.argv[1]).read(),re.S))]" "$f"
+            for b in blk*.js; do node --check "$b"; done
+            rm -f blk*.js
+          done

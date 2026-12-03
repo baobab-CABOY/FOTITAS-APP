@@ -120,3 +120,11 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 6. Photomaton tab: Scan, Booth, Strip ×3, Strip ×4, Strip from library.
 7. ASCII live while pinching/zooming with the zoom slider.
 8. Time smear: record 5 s, try the 6 effects without recording again.
+
+## 2026-12-03 · V1.6.0
+- **Mural zoom cropped a one-photo mural.** Cause: a single frame is a plain source (`mod: 'fresco'`, no `pano` flag), so `cropRect()` cropped. Fix: `viewOnlyZoom()` also covers `mod === 'fresco'` and the 3D card. Test: `t18` "single-frame Mural: zoom only looks closer".
+- **Top ? "not working" (owner).** It only switched the tab ? on/off, with no visible feedback. Now it opens "How FOTITAS works" (+ Reset); the switch moved to the Profile card.
+- **Collage "Find edges" too aggressive (owner: only the lowest setting barely usable).** Cause: the flood went from pixel to pixel with a step tolerance of ~0.7 × the slider value, so it crept through soft edges into the subject. Fix: new finder (blur, Sobel edge stop, tighter step, morphology). Test: `t18` finds 25 % ± 1 on a synthetic subject at 0, 30, 60 and 100. Real photos not tried yet.
+- **CI syntax check always failed** (greedy regex across two `<script>` blocks). Fixed in `.github/workflows/check.yml`.
+- **`tests/e2e_v140.py` stops at the Community step** (Page.fill timeout), also on the V1.5.2 build before these changes: Community now talks to the real server since V1.5.0. Help part updated for V1.6.0; Community part still to rewrite.
+- Not yet checked on the phone: live filter speed/heat in Bluefy, HD export memory on iPhone (24 MP cap), Collage hand fixes with a finger (page must not scroll), MPO import from i3DSteroid, Canvas sliders feel.
