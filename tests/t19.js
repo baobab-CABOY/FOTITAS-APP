@@ -1,0 +1,22 @@
+const fs = require('fs');
+const assert = require('assert');
+const {JSDOM} = require('jsdom');
+const file = process.argv[2] || '../index.html';
+const html = fs.readFileSync(file, 'utf8');
+const dom = new JSDOM(html);
+const d = dom.window.document;
+let passed = 0;
+function check(ok, label){ assert.ok(ok, label); passed++; }
+const profile = d.querySelector('#acctOverlay');
+check(!!profile && !!profile.querySelector('#btnStyling') && !!profile.querySelector('#stylePanel'), 'Styling lives in Profile');
+check(!d.querySelector('#advConsoleBody #btnStyling'), 'Styling is absent from Advanced & Debug');
+check(!!profile.querySelector('#prefCompact'), 'Compact mode is a Profile preference');
+check(!!d.querySelector('#tabBookletCard #tabBookletBody'), 'Eight-page Zine Maker tab exists');
+check(d.querySelectorAll('#tabBookletCard #z8Pages').length === 1, 'Eight-page editor has a page navigator');
+check(['z8Text','z8Font','z8Image','z8Zoom','z8Auto','z8TextRot','z8ImgRot'].every(id => !!d.getElementById(id)), 'Text, image, zoom, alignment and rotation controls exist');
+check(['z8PagePNG','z8SheetPNG','z8PDF','z8PrintPage','z8Guide','z8Share'].every(id => !!d.getElementById(id)), 'Print and export actions exist');
+check(html.includes('made with fotitas'), 'Last page includes the FOTITAS imprint');
+check(html.includes('order=[4,3,2,1,5,6,7,0]'), 'Classic 8-page imposition order is explicit');
+check(html.includes('comm-zine-edge') && html.includes('Double pages: OFF'), 'Community zines have a book edge and spread toggle');
+check(html.includes('fotitasCompactMode'), 'Compact preference persists locally');
+console.log('t19: ' + passed + '/' + passed + ' passed');
