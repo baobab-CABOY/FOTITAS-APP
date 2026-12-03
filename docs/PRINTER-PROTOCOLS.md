@@ -171,3 +171,39 @@ Candidate investigation steps:
 5. Real-print verify before changing docs/STATUS.md or claiming support.
 
 Sources: https://fccid.io/2BQIW-PM290C ; https://device.report/m/774ce12bf9a5cfd4b203113a6c2e017255d3007848f9c429da738262607337e9 ; https://labelnize.com/pages/support ; https://fccid.io/2BQIWPM290
+
+## 9. Existing printer software and reusable protocol libraries (2026-12-02)
+
+**Key finding: reuse the ecosystem instead of implementing every print language from scratch.** Existing apps demonstrate broad support for common command sets, and open-source libraries can supply encoders/transports. They do not automatically unlock every proprietary pocket printer: device-specific BLE GATT access, packet framing, acknowledgements and pacing may still need a small adapter/reverse-engineering effort.
+
+### Existing apps (compatibility references, not code dependencies)
+
+- **RawBT (Android):** generic raw-print service for Bluetooth, USB (where supported), Ethernet/Wi-Fi; documents graphics commands such as GS v 0, Epson ESC * 33, Star commands, and explicitly mentions Paperang, Peripage and cat/Panda photo printers. Strong practical test/reference app, but its model/command support does not prove FOTITAS can send the same bytes over BLE or on iOS. https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter
+- **PrintHand (Android + iOS):** broad mobile printing app claiming support for thousands of models over Wi-Fi, Bluetooth and USB, using standard protocols and model support lists. Useful for checking whether a printer is already supported by a general-purpose app; not a reusable open protocol implementation. https://m.printhand.com/faq.php?lang=en
+- **Labelnize:** PM290C's vendor app ecosystem; currently the documented route for the PM290C. It is a model-family app, not evidence of a public protocol. https://labelnize.com/pages/support
+
+### Reusable code (shortlist)
+
+| Project | What it gives FOTITAS | Limitation / fit |
+|---|---|---|
+| [escpos-web-print](https://github.com/hamzaabamboo/escpos-web-print) | Small browser-side ESC/POS raster encoder + paced Web Bluetooth/Web Serial/WebUSB output; canvas to 1-bit raster | Best lightweight web prototype for standard ESC/POS; does not solve proprietary BLE protocols; verify maintenance/licence before adoption |
+| [ble-pos-printer](https://github.com/Ashurali/pos-printer) | Browser BLE manager with ESC/POS + TSPL modes, device profiles, auto-detect wizard and chunked writes | Interesting transport/profile reference; verify package maturity, licence and real-device coverage before depending on it |
+| [DantSu/ESCPOS-ThermalPrinter-Android](https://github.com/DantSu/ESCPOS-ThermalPrinter-Android) | Established Android ESC/POS library for Bluetooth, TCP and USB; MIT; tested printer list | Native Android only; good future Android adapter, not a cross-platform core |
+| [Mini Print Studio](https://github.com/shubhambelbase/mini-print-studio) | Existing local-first web + Python backend for iPrint SC03h family; includes a reverse-engineered proprietary BLE protocol and ESC/POS/TSPL components | Valuable example of a printer-family adapter and protocol documentation; desktop/local backend architecture, not directly an iOS Bluefy solution |
+| [bt-printer-js](https://github.com/bbarreto/bt-printer-js) | Browser-oriented BLE ESC/POS package with image/text/barcode/QR building and status features | Standard ESC/POS scope; assess source, licence and tested device coverage before adoption |
+
+### Platform constraint
+
+Web Bluetooth is BLE GATT only and has limited browser availability. Native Safari on iOS does not support Web Bluetooth; FOTITAS's current iPhone route relies on Bluefy. Android native code can additionally access Bluetooth Classic SPP; the planned ESP32 bridge remains the most portable way to reach Classic-only printers from iPhone/web. A future native iOS/Android app can provide platform-specific transports behind the same driver interface.
+
+### Recommended FOTITAS architecture
+
+1. **Keep one internal print-image pipeline:** render and dither the creative output once into a canonical monochrome bitmap (or richer canonical raster when needed).
+2. **Reuse encoders by command language:** ESC/POS first; evaluate TSPL, ZPL/CPCL and StarPRNT only when product scope/hardware justifies them. Do not treat these languages as interchangeable.
+3. **Keep transports separate:** Web BLE, native BLE, Android Classic SPP, USB/LAN and ESP32 bridge each implement the transport contract; drivers do not call platform APIs directly.
+4. **Add thin device-family adapters only where needed:** proprietary Phomemo, Niimbot, MXW01, Cat/GB0x, Paperang, Peripage and PM290C protocols remain their own families unless packet captures prove compatibility.
+5. **Maintain evidence-based device profiles:** model aliases, transport, service/characteristic UUIDs, print language, raster width, bit order, chunk size, pacing, flow control, status support and verification state. Auto-detection must allow manual override.
+
+**Priority:** prototype escpos-web-print against a known BLE ESC/POS unit, compare with FOTITAS's current ESC/POS driver, then decide whether to reuse its encoder/transport or only its test ideas. In parallel, test RawBT/PrintHand as end-user compatibility references. Do not add dependencies to the single-file web app until a measured benefit is clear. No library/app in this shortlist has been tested with FOTITAS hardware in this research pass.
+
+Sources: https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter ; https://m.printhand.com/faq.php?lang=en ; https://github.com/hamzaabamboo/escpos-web-print ; https://github.com/Ashurali/pos-printer ; https://github.com/DantSu/ESCPOS-ThermalPrinter-Android ; https://github.com/shubhambelbase/mini-print-studio ; https://github.com/bbarreto/bt-printer-js ; https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API ; https://caniuse.com/web-bluetooth
