@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-01. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-03. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -25,6 +25,8 @@ Last updated 2026-12-01. Rule: a row changes only after a real print or a pasted
 - `e2e_v140.py` (V1.4.0, real headless Chrome + fake camera, 2026-12-01): help cards, Collage cut-out (34% kept on a test figure touching the bottom edge), community share / like / gift import / report / 1-pager, Selfomaton selfie + booth ×3, exit password. No printer, not Bluefy. Since V1.5.0 its Community steps would hit the real server (`COMM_CLOUD`); needs updating before rerun.
 - `t16` (V1.4.1, 2026-12-01): memory limit switch (Balanced default, Safe 200 MB, Off warning + saved), Roll and Mural counted, big photo shrunk, refused when full, Mural frame refused when full. Simulation only; real iPhone memory use not measured.
 - `t17` (V1.5.2: rewritten for username + password, 36/36; V1.5.0 first version, 2026-12-01, jsdom + fake Supabase + fake IndexedDB): 30/30. Email code sign-in, wrong code refused, settings uploaded / changes synced / newer account settings loaded on sign-in, post (image + gift file), feed, like/unlike, report, block, delete post, signed-out limits, account deletion. **Not tested against the real Supabase project** (this workspace cannot reach it) **nor in Bluefy.** The database part is now applied to the real project (2026-12-01) and checked there with a rolled-back SQL test as fake signed-in users: settings upsert ✓, others' settings invisible ✓, fake like counts / posting as someone else / editing counters / deleting others' posts / anonymous posting all refused ✓, like trigger ✓, 3 reports hide ✓ (author still sees it, anonymous doesn't) ✓, `delete_me` removes user + posts + settings ✓. Found and fixed: the new project gave the app roles no table access (added grants). Security advisor: only the intended `delete_me` warning left. Not yet checked: real email sign-in, storage upload from the app, Bluefy.
+- `t18` (V1.6.0, 2026-12-03, jsdom): 30/30. Logo colours, ? placement + About + profile switch, Canvas width/height, HD export (+ frame), export menu, live filter pixels, Mural exposure 0 / one-photo view-only zoom / auto-align (overlap found within 2 px) / nudge band / join style + lens fix, Collage at 4 sensitivities + edge in/out + hand fixes, 3D side-by-side split + border trim, MPO split, 1600 px eyes, 3D zoom, Stucki tip, Reset. Full `npm test` passes.
+- `e2e_v160.py` (V1.6.0, real headless Chrome 390×800 + fake camera): no page errors; logo in 4 themes, ? 14 px after the name, live filter shown, Canvas 384×588, HD 627×960, Collage editor, Reset. **Not Bluefy, no printer.**
 - Simulation proves the code runs and the CRC matches known values. It does not prove any printer accepts the bytes.
 
 ## Face Blend (V1.4 BETA, branch `feat/face-blend`, PR #1)
@@ -34,6 +36,7 @@ Tested in headless desktop Chrome only (10/10 checks). Not tested in Bluefy on t
 Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear and the rest of the checklist in `BUGS-FIXES-LOG.md`. iOS limit on concurrent BLE connections is unknown.
 
 ## Open
+- V1.6.0 in Bluefy: live filter speed (phone warmth), HD export of a 12 MP photo (memory), Collage finger editing, i3DSteroid side-by-side + MPO import, Mural auto-align on real handheld photos, a Stucki 3D card printed and viewed.
 - V1.5.2 accounts: **owner reports it works (2026-12-02, Bluefy).** Server shows: 1 account with profile + recovery email, settings synced (last 06:54 UTC), 1 Art post with gift file (2 files in storage), 1 like. Still to try: a second account (report/block between people), account deletion, Roll sync (not built). from Bluefy, change a setting, sign in on the Mac and check it arrives; post to Art, like it from the second device, report/block with a second account.
 - V1.4.1 memory limit in Bluefy: does Balanced (400 MB) stop the crashes and does Safe feel too tight? The numbers are estimates (decoded pixels), not measured on the iPhone.
 - V1.4.0 in Bluefy: Selfomaton camera + print, Collage on real photos, Community posts saving (IndexedDB). Community is on-phone only until a server is chosen.

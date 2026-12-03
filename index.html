@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.5.2 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.6.0 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -251,6 +251,15 @@ input,select,textarea{
 .pan-x{display:flex;align-items:center;gap:6px;padding:2px 6px;background:#0b0a09;border:1.5px solid var(--line);border-radius:4px;color:#e5dec9;font-size:11px;font-weight:700}
 .pan-x input[type=range]{margin:0;height:18px;flex:1 1 auto}
 .pan-x input:disabled,.pan-rail input:disabled{opacity:.35}
+/* V1.6.0 stage tools: Canvas crop, live filter, reset */
+.stage-tools{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.export-menu{display:flex;gap:6px;margin:6px 0}
+.export-menu button{flex:1 1 0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:13px;padding:6px 8px;min-height:44px}
+.export-menu small{font-size:10.5px;font-weight:400;opacity:.75;margin-top:2px;text-transform:none;letter-spacing:0}
+.stage-tools button{flex:1 1 0;min-height:32px;padding:4px 6px;font-size:12px}
+.stage-tools button.on{background:var(--accent);color:#fff}
+.canvas-on .pan-x,.canvas-on .pan-rail{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#liveFxCv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;image-rendering:pixelated;z-index:2}
 .stage .paper-sheet,.stage #slitCv{margin:auto}
 
 .paper-sheet{
@@ -453,6 +462,14 @@ button.slot-x{
 body.help-off .qhelp{display:none}
 .help-tog{font-weight:900}
 .help-tog.on{background:var(--fg);color:var(--bg)}
+/* V1.6.0: the ? sits right after the tab name; the green dot goes to the far right */
+.tab-toggle{justify-content:flex-start}
+.tab-toggle > .tab-dot{margin-left:auto}
+.tab-toggle .qhelp{margin-left:6px}
+.about-steps{margin:4px 0 8px;padding-left:20px}
+.about-steps li{margin:3px 0}
+.about-ethos{border-left:3px solid var(--accent);padding:4px 0 4px 10px;margin:8px 0;font-style:italic}
+.pref-row{border-top:1px dashed currentColor;margin-top:10px;padding-top:8px}
 .help-box{position:relative;max-height:86vh;overflow:auto}
 .help-x{position:absolute;top:8px;right:8px;min-height:32px;min-width:32px;padding:0}
 .help-title{margin:0 36px 8px 0;font-size:19px}
@@ -708,10 +725,12 @@ html[data-theme="blueprint"] body{background-image:linear-gradient(rgba(255,255,
 html[data-theme="blueprint"] .card,html[data-theme="blueprint"] .stage-card{border-style:dashed}
 html[data-theme="blueprint"] *{border-radius:3px!important}
 html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle span{border-radius:999px!important}
-#emptyArt{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:#000;pointer-events:none}
+/* V1.6.0 logo: no paper, follows the theme colours (CSS vars inside the inline SVG) */
+#emptyArt{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--fg) 13%,transparent) 1px,transparent 1.4px);background-size:14px 14px}
 #emptyArt[hidden]{display:none}
-#emptyPaper{background:#fff;aspect-ratio:16 / 9;height:92%;max-width:96%;display:flex;box-shadow:0 0 0 1px #2a2622}
-#emptyImg{width:100%;height:100%;object-fit:contain;display:block}
+#emptyPaper{background:transparent;aspect-ratio:16 / 9;height:96%;max-width:98%;display:flex}
+#emptyImg{width:100%;height:100%;object-fit:contain;display:block;overflow:visible}
 .beta-card{background:linear-gradient(135deg, color-mix(in srgb, #f59e0b 8%, var(--card)), var(--card))}
 .bpanel[hidden]{display:none}
 .bhint{font-size:11.5px;color:var(--mut);margin:8px 0 6px}
@@ -721,6 +740,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 .bthumb button{position:absolute;top:-6px;right:-6px;width:18px;height:18px;min-height:0;padding:0;border-radius:50%;font-size:10px;line-height:1}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px}
 .chkrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+#cutEditCv{width:100%;display:block;border:2px solid var(--line);border-radius:4px;touch-action:none;background:#000;margin-top:6px;cursor:crosshair}
 #dpCv{width:100%;display:block;border:2px solid var(--line);background:#fff;touch-action:none;border-radius:4px;margin-bottom:6px}
 .cloud-box{border-bottom:1px dashed currentColor;padding-bottom:8px;margin-bottom:8px}
 .cloud-box input{width:100%;box-sizing:border-box}
@@ -742,7 +762,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
     <button id="btnCommunity" type="button" class="micro" title="Community" aria-label="Community">👥</button>
-    <button id="btnHelpToggle" type="button" class="micro help-tog on" title="Help on/off" aria-label="Help">?</button>
+    <button id="btnHelpToggle" type="button" class="micro help-tog on" title="How FOTITAS works" aria-label="How FOTITAS works">?</button>
   </div>
 
   <div class="telem-group">
@@ -785,6 +805,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <div class="row" id="cloudDelRow" style="margin-top:6px" hidden><button type="button" id="btnCloudDel" class="pill">Delete my cloud account</button></div>
     </div>
     <p class="bhint" id="acctFoot" style="margin-top:10px">Stored only in this browser on this device (nothing is uploaded). The password keeps others out of the app here; it is not encryption. Use Roll → Export as a backup.</p>
+    <div class="pref-row"><label class="chk" style="margin-top:0"><input type="checkbox" id="prefHelp" checked> Show the <b>?</b> help next to each tab</label></div>
     <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
   </div>
 </div>
@@ -799,6 +820,25 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <p id="helpWhat"></p>
     <p class="label" style="margin:8px 0 2px">Ideas</p>
     <ul id="helpIdeas" class="help-ideas"></ul>
+  </div>
+</div>
+
+<div id="aboutOverlay" class="acct-overlay" hidden>
+  <div class="acct-box card help-box">
+    <button type="button" class="help-x" id="btnAboutClose" aria-label="Close">✕</button>
+    <h2 class="help-title">How FOTITAS works</h2>
+    <ol class="about-steps">
+      <li><b>Get a picture</b>: Live, 📷 Camera or 🖼 Library (or a module like Mural, Collage, 3D).</li>
+      <li><b>Make it yours</b>: pick a Look, crop with zoom or ⬚ Canvas, open a module tab.</li>
+      <li><b>Connect</b> the printer with the blue Bluetooth button.</li>
+      <li><b>Print</b>. What you see on the stage is exactly what prints.</li>
+      <li><b>Keep it</b>: ↓ Roll saves it in the app, ↓ Export saves an image (printer size or HD).</li>
+    </ol>
+    <p class="label" style="margin:8px 0 2px">Ethos</p>
+    <p class="about-ethos">Tiny printer, big play. FOTITAS is for zines, stickers, strips and weird experiments, made by hand and shared with people around you. Your photos stay on your phone. Try things, break things, print things.</p>
+    <p class="bhint">Want the little <b>?</b> next to each tab? Turn it on or off in 👤 Profile.</p>
+    <div class="row" style="margin-top:8px"><button type="button" id="btnAboutReset" class="pill">↺ Reset the app</button></div>
+    <p class="bhint">Reset clears the picture, closes every tab and puts all settings back to normal. Your theme, profile and Roll stay.</p>
   </div>
 </div>
 
@@ -869,6 +909,10 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <button id="btnSave" class="save-cta" disabled title="Export PNG image">↓ Export</button>
       <button id="btnMasterStop" class="master-stop-btn" title="Stop active print / stream / scanner" aria-label="Stop">■</button>
     </div>
+    <div id="exportMenu" class="export-menu" hidden>
+      <button type="button" id="btnExportSD">🖨 Printer size<small>384 px wide, exactly what prints</small></button>
+      <button type="button" id="btnExportHD">✨ HD<small>full resolution, same look (for screens, big prints)</small></button>
+    </div>
 
     <div class="stage-row">
       <div class="zoom-rail pan-rail" title="Crop: move up / down (active when zoomed)">
@@ -880,6 +924,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <div class="stage centered" id="stageBox">
         <div id="vidWrap" hidden>
           <video id="vid" playsinline muted autoplay></video>
+          <canvas id="liveFxCv" width="384" height="288" hidden></canvas>
           <img id="ghostOverlay" alt="" hidden>
           <div id="cropGuide" hidden>
             <div class="crop-shade"></div>
@@ -894,7 +939,41 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
         <div class="paper-sheet" id="paperSheet">
           <canvas id="view" width="384" height="240"></canvas>
         </div>
-        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>.zl{font:700 46px/1 "American Typewriter","Courier Prime","Courier New",Courier,monospace;fill:#111}.zl.w{fill:#fffdf6}.zp{fill:none;stroke:#111;stroke-width:4.2;stroke-linecap:round}.zt{font:400 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3.6px;fill:#555}.zg>*{opacity:0;animation:zin .45s ease-out forwards}.zg>*:nth-child(2){animation-delay:.08s}.zg>*:nth-child(3){animation-delay:.16s}.zg>*:nth-child(4){animation-delay:.24s}.zg>*:nth-child(5){animation-delay:.32s}.zg>*:nth-child(6){animation-delay:.4s}.zg>*:nth-child(7){animation-delay:.48s}.zg>*:nth-child(8){animation-delay:.6s}@keyframes zin{to{opacity:1}}@media (prefers-reduced-motion:reduce){.zg>*{animation:none;opacity:1}}</style><g class="zg"><g transform="rotate(-4 66 91)"><rect x="47" y="64" width="38" height="52" fill="#111"/><text class="zl w" x="66" y="106" text-anchor="middle">F</text></g><g transform="rotate(3 108 90)"><circle cx="108" cy="90" r="19" fill="#fffdf6" class="zp"/><path class="zp" d="M108 71V109M108 90L94.6 103.4M108 90L121.4 103.4"/></g><g transform="rotate(-2 150 92)"><text class="zl" x="150" y="109" text-anchor="middle">T</text></g><g transform="rotate(5 192 90)"><rect x="175" y="65" width="34" height="50" fill="#fffdf6" stroke="#111" stroke-width="2.2"/><text class="zl" x="192" y="105" text-anchor="middle">I</text></g><g transform="rotate(-3 234 92)"><text class="zl" x="234" y="109" text-anchor="middle">T</text></g><g transform="rotate(4 276 91)"><rect x="257" y="64" width="38" height="52" fill="#111"/><text class="zl w" x="276" y="106" text-anchor="middle">A</text></g><g transform="rotate(-5 318 90)"><rect x="301" y="65" width="34" height="50" fill="#fffdf6" stroke="#111" stroke-width="2.2"/><text class="zl" x="318" y="105" text-anchor="middle">S</text></g><g><path d="M150 140H234" stroke="#111" stroke-width="1.4" stroke-dasharray="5 4"/><text class="zt" x="192" y="162" text-anchor="middle">PRINT · SHARE · TOGETHER</text></g></g></svg></div></div>
+        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>
+#emptyImg .lgL{font-weight:700;font-size:44px;text-anchor:middle}
+#emptyImg .lgT{font:700 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3px;fill:var(--fg);text-anchor:middle}
+#emptyImg .lgS{fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#emptyImg .lgTape{fill:var(--warn);opacity:.55}
+#emptyImg .lgP>g{transform-box:fill-box;transform-origin:center;animation:lgPop .5s cubic-bezier(.3,1.6,.5,1) both}
+#emptyImg .lgP>g:nth-child(2){animation-delay:.07s}#emptyImg .lgP>g:nth-child(3){animation-delay:.14s}#emptyImg .lgP>g:nth-child(4){animation-delay:.21s}
+#emptyImg .lgP>g:nth-child(5){animation-delay:.28s}#emptyImg .lgP>g:nth-child(6){animation-delay:.35s}#emptyImg .lgP>g:nth-child(7){animation-delay:.42s}
+#emptyImg .lgPeace{transform-box:fill-box;transform-origin:center;animation:lgSpin 6s ease-in-out 1s infinite}
+#emptyImg .lgSpark{transform-box:fill-box;transform-origin:center;animation:lgTw 1.8s ease-in-out infinite}
+#emptyImg .lgWink{transform-box:fill-box;transform-origin:center;animation:lgBlink 4s steps(1) infinite}
+#emptyImg .lgBob{animation:lgBob 2.4s ease-in-out infinite}
+@keyframes lgPop{from{opacity:0;transform:scale(.2) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes lgSpin{0%,80%{transform:none}90%{transform:rotate(25deg)}100%{transform:none}}
+@keyframes lgTw{0%,100%{transform:scale(1)}50%{transform:scale(.55) rotate(30deg)}}
+@keyframes lgBlink{0%,90%{transform:none}92%,97%{transform:scaleY(.1)}}
+@keyframes lgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#emptyImg *{animation:none!important}}
+</style>
+<g class="lgP">
+<g transform="rotate(-7 52 86)"><rect x="31" y="58" width="42" height="56" rx="2" fill="var(--accent)"/><text class="lgL" x="52" y="103" fill="var(--card)" style="font-family:Impact,'Arial Black',sans-serif">F</text><rect class="lgTape" x="40" y="52" width="24" height="9" transform="rotate(8 52 56)"/></g>
+<g transform="rotate(5 96 84)"><circle cx="96" cy="84" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><g class="lgPeace"><circle cx="96" cy="84" r="14" fill="none" stroke="var(--accent2)" stroke-width="4"/><path d="M96 70V98M96 84L86 94M96 84L106 94" fill="none" stroke="var(--accent2)" stroke-width="4" stroke-linecap="round"/></g></g>
+<g transform="rotate(-3 140 88)"><rect x="121" y="61" width="38" height="54" fill="var(--fg)"/><text class="lgL" x="140" y="105" fill="var(--bg)" style="font-family:Georgia,'Times New Roman',serif;font-style:italic">T</text></g>
+<g transform="rotate(8 180 86)"><rect x="164" y="60" width="32" height="52" fill="var(--card)" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="lgL" x="180" y="102" fill="var(--fg)" style="font-family:'Marker Felt','Chalkboard SE','Comic Sans MS',cursive">I</text></g>
+<g transform="rotate(-6 220 87)"><rect x="200" y="62" width="40" height="52" rx="10" fill="var(--accent2)"/><text class="lgL" x="220" y="104" fill="var(--card)" style="font-family:'American Typewriter','Courier Prime','Courier New',Courier,monospace">T</text></g>
+<g transform="rotate(4 263 85)"><path d="M243 60L285 63 281 114 241 110Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2.2"/><text class="lgL" x="263" y="104" fill="var(--accent)" style="font-family:Impact,'Arial Black',sans-serif">A</text><rect class="lgTape" x="268" y="56" width="22" height="9" transform="rotate(-14 279 60)"/></g>
+<g transform="rotate(-9 309 88)"><rect x="290" y="62" width="38" height="52" fill="var(--fg)"/><text class="lgL" x="309" y="104" fill="var(--warn)" style="font-family:Georgia,serif;font-weight:900">S</text></g>
+</g>
+<path class="lgS lgSpark" d="M350 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" style="fill:var(--warn)" stroke-width="1.6"/>
+<path class="lgS lgSpark" style="animation-delay:.9s" d="M22 132l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" style="fill:var(--accent)" stroke-width="1.2"/>
+<path class="lgS" d="M60 150c14-10 26 10 40 0s26 10 40 0 26 10 40 0" stroke="var(--accent)" stroke-width="3"/>
+<g transform="rotate(-2 230 158)"><path d="M196 144l70 2 2 26-74-2 3-6-3-5 3-6z" fill="var(--card)" stroke="var(--fg)" stroke-width="1.6"/><text class="lgT" x="232" y="163">PRINT · SHARE ·</text></g>
+<text class="lgT" x="232" y="190" transform="rotate(3 232 186)" style="font-size:13px;fill:var(--accent)">together ♥</text>
+<g class="lgBob"><g transform="translate(318 140) rotate(6)"><rect x="0" y="10" width="44" height="30" rx="7" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><rect x="8" y="2" width="28" height="11" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/><path d="M8 40h28v18l-5-3-5 3-4-3-5 3-4-3-5 3z" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/><circle cx="15" cy="23" r="3" fill="var(--fg)"/><path class="lgWink" d="M26 23h7" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/><path d="M17 31q5 4 10 0" class="lgS" stroke-width="2"/><circle cx="10" cy="29" r="2.4" fill="var(--accent)" opacity=".6"/><circle cx="35" cy="29" r="2.4" fill="var(--accent)" opacity=".6"/></g></g>
+</svg></div></div>
         <div id="flashOverlay"></div>
       </div>
       <div id="burnBox" class="burn-box" hidden></div>
@@ -909,6 +988,11 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
         <span>－</span>
         <span id="zoomVal" class="zoom-pct">100%</span>
       </div>
+    </div>
+    <div class="stage-tools">
+      <button type="button" id="btnCanvas" title="Canvas: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)">⬚ Canvas</button>
+      <button type="button" id="btnLiveFx" title="Show the look (filter) on the live camera">◐ Live filter</button>
+      <button type="button" id="btnReset" title="Back to a fresh start (keeps your theme, profile and Roll)">↺ Reset</button>
     </div>
     <p id="info">No photo yet · 0.5mm side margin · Black out-of-paper stage.</p>
   </div>
@@ -1108,7 +1192,7 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
   </button>
   <div class="tab-body" id="tabPanoBody" hidden>
     <p style="font-size:11.5px;color:var(--mut);margin:0 0 8px">
-      Add as many photos as you like (camera or library). They stitch automatically, in this order. Zoom and arrows only help you look closer, they never change the fresco.
+      Add as many photos as you like (camera or library). They stitch automatically, in this order. Zoom and arrows only help you look closer, they never crop the mural.
     </p>
     <div class="row">
       <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff">📷 Snap Frame</button>
@@ -1146,9 +1230,23 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <label class="sl">Overlap &amp; Feather Blend <b id="povOverlap">25%</b>
       <input id="panoOverlap" type="range" min="5" max="60" value="25">
     </label>
-    <label class="sl">Exposure match (aligns each photo's lightness) <b id="povExp">70%</b>
-      <input id="panoExp" type="range" min="0" max="100" value="70">
+    <label class="sl">Exposure match (aligns each photo's lightness) <b id="povExp">0%</b>
+      <input id="panoExp" type="range" min="0" max="100" value="0">
     </label>
+    <p class="label" style="margin-top:10px">Fine-tune the joins</p>
+    <div class="row">
+      <button type="button" id="btnPanoAlign" title="Finds how each photo lines up with the one before it">✨ Auto-align</button>
+      <button type="button" id="btnPanoStraight" style="flex:0 0 auto" title="Forget all alignment nudges">↺ Straighten</button>
+    </div>
+    <p class="bhint" style="margin:4px 0 0">Or nudge a photo by hand with ↑ ↓ ‹ › under it.</p>
+    <div class="grid2">
+      <label class="sl">Join style
+        <select id="panoSeam"><option value="feather" selected>Soft fade</option><option value="smooth">Extra smooth</option><option value="hard">Clean cut</option></select>
+      </label>
+      <label class="sl">Lens edge fix <b id="povVig">0%</b>
+        <input id="panoVig" type="range" min="0" max="100" value="0">
+      </label>
+    </div>
   </div>
 </div>
 
@@ -1417,7 +1515,9 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     <div class="row"><button type="button" id="btnCutout" class="pill">✂️ Cut out my photo</button><button type="button" id="btnCutUndo" class="pill">↺ Original</button></div>
     <div class="grid2">
       <label class="sl">Outline <b id="cutThickV">14 px</b><input id="cutThick" type="range" min="4" max="40" value="14"></label>
-      <label class="sl">Find edges <b id="cutTolV">38</b><input id="cutTol" type="range" min="10" max="90" value="38"></label>
+      <label class="sl">Find edges <b id="cutTolV">30</b><input id="cutTol" type="range" min="0" max="100" value="30" title="Low = gentle (keeps more of the subject). High = removes more background."></label>
+      <label class="sl">Edge in / out <b id="cutShiftV">0 px</b><input id="cutShift" type="range" min="-24" max="24" value="0" title="Shrink (left) or grow (right) the cut-out edge"></label>
+      <label class="sl">Smooth edge <b id="cutSmoothV">2</b><input id="cutSmooth" type="range" min="0" max="6" value="2"></label>
       <label class="sl">Outline colour<select id="cutColor"><option value="black" selected>Black</option><option value="white">White</option></select></label>
       <label class="sl">Around it<select id="cutBg"><option value="white" selected>White paper</option><option value="keep">Keep the photo</option></select></label>
     </div>
@@ -1432,6 +1532,18 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
     </div>
     <label class="sl">How many <b id="cutNV">6</b><input id="cutN" type="range" min="0" max="14" value="6"></label>
     <p id="cutInfo" class="bhint"></p>
+    <div id="cutEditBox" hidden>
+      <p class="label" style="margin-top:8px">✏️ Fix the edge by hand</p>
+      <div id="cutTools" class="cut-expr">
+        <button type="button" data-tool="add" class="active">＋ Paint in</button>
+        <button type="button" data-tool="erase">－ Erase</button>
+        <button type="button" data-tool="lasso">◯ Draw around</button>
+        <button type="button" id="btnCutEditClear">↺ Clear fixes</button>
+      </div>
+      <label class="sl">Brush <b id="cutBrushV">18 px</b><input id="cutBrush" type="range" min="4" max="60" value="18"></label>
+      <canvas id="cutEditCv" width="384" height="288"></canvas>
+      <p class="bhint">Bright = kept, faded = cut away. Paint in what was missed, erase what should go, or draw one line all around the subject to set the edge yourself.</p>
+    </div>
   </div>
 </div>
 
@@ -1532,6 +1644,29 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
       <label class="sl" style="margin-top:4px">Stereo Window <b id="swv">0px</b>
         <input id="stereoWindow" type="range" min="-24" max="24" value="0">
       </label>
+    </div>
+    <p class="label" style="margin-top:10px">📥 Import a 3D photo</p>
+    <div class="row">
+      <select id="stereoImportType" aria-label="3D photo type" style="flex:1 1 auto">
+        <option value="auto" selected>Auto (MPO, or side by side L | R)</option>
+        <option value="sbs">Side by side · parallel (L | R)</option>
+        <option value="cross">Side by side · cross-eyed (R | L)</option>
+        <option value="ou">Over / under (L on top)</option>
+      </select>
+      <button type="button" id="btnStereoImport" style="flex:0 0 auto">📥 Import</button>
+    </div>
+    <p class="bhint" style="margin:4px 0 0">For pairs from i3DSteroid and similar apps: one side-by-side image (or an .mpo file). Borders are trimmed and it is fitted to the 3D card. Pick cross-eyed if the left and right look swapped.</p>
+    <input id="fStereoSBS" type="file" accept="image/*,.mpo,.MPO" hidden>
+    <p class="label" style="margin-top:10px">🔍 Zoom into the 3D picture</p>
+    <div class="grid2">
+      <label class="sl" style="margin-top:0">Zoom <b id="stZoomV">100%</b><input id="stZoom" type="range" min="100" max="300" value="100"></label>
+      <label class="sl" style="margin-top:0">← Move → <b id="stPanXV">0</b><input id="stPanX" type="range" min="-100" max="100" value="0"></label>
+      <label class="sl">↑ Move ↓ <b id="stPanYV">0</b><input id="stPanY" type="range" min="-100" max="100" value="0"></label>
+    </div>
+    <p class="bhint" style="margin:4px 0 0">Both eyes are cropped by exactly the same window, so the 3D depth stays right. The main zoom only looks closer at the card, it never cuts it.</p>
+    <div class="stereo-tip">
+      <p class="bhint" style="margin:8px 0 4px"><b>Best dither for 3D: Stucki.</b> It keeps the finest detail at 384 dots, and its dots follow the picture, so both eyes see matching texture. Avoid Bayer, halftone and lines: their fixed grid looks like a flat screen in front of the 3D.</p>
+      <button type="button" id="btnStereoDither" class="pill">Use Stucki for 3D</button>
     </div>
   </div>
 </div>
@@ -1806,7 +1941,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.5.2 BETA</p>
+      <p class="label">FOTITAS V1.6.0 BETA</p>
       <button id="btnStyling" type="button">🎨 Styling</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
@@ -2344,6 +2479,13 @@ let src = null, rot = 0, mirror = false, facing = 'environment', stream = null, 
 let slitActive = false, slitRaf = 0, slitPos = 0, slitAccum = null, slitDirOsc = 1, scanMode = 'once';
 let posterStrips = [], activeStripIdx = 0, selectedStrips = 1, sidewaysBanner = false;
 let currentZoom = 100, cropCx = 0.5, cropCy = 0.5, lastSrcRef = null, lastArgs = null, nextSrcMod = null;
+/* V1.6.0 Canvas: canvasW / canvasH = share of the (zoomed) frame kept across / down. 1 = whole. */
+let canvasMode = false, canvasW = 1, canvasH = 1;
+const CANVAS_MIN = 0.15;
+/* Mural, single-frame mural and the 3D card: zoom only looks closer, it never crops the print */
+function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.stereoCard)); }
+function canvasAllowed(){ return !!src && !viewOnlyZoom() && !sidewaysBanner; }
+function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}; }
 let currentLookKey = 'portrait', lookCustom = false;
 function updTabDots(){
   const m = (src && src.mod) || '';
@@ -2352,11 +2494,11 @@ function updTabDots(){
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
 
-function lockY(){ return sidewaysBanner && !(src && src.pano); }
+function lockY(){ return sidewaysBanner && !viewOnlyZoom(); }
 function clampCrop(){
-  const h = 0.5 / (currentZoom / 100);
-  cropCx = Math.min(1 - h, Math.max(h, cropCx));
-  cropCy = lockY() ? 0.5 : Math.min(1 - h, Math.max(h, cropCy));
+  const z = currentZoom / 100, f = cvF(), hx = 0.5 * f.w / z, hy = 0.5 * f.h / z;
+  cropCx = Math.min(1 - hx, Math.max(hx, cropCx));
+  cropCy = lockY() ? 0.5 : Math.min(1 - hy, Math.max(hy, cropCy));
 }
 function stageW(){ const b = $('stageBox'); return Math.max(80, (b ? b.clientWidth : 340) - 10); }
 function stageMaxH(){ return Math.max(140, Math.round(window.innerHeight * 0.38) - 8); }
@@ -2370,18 +2512,29 @@ function fitView(){
 }
 function applyZoom(){
   clampCrop();
-  const z = currentZoom / 100, h = 0.5 / z, en = currentZoom > 100;
+  const z = currentZoom / 100, f = cvF(), hx = 0.5 * f.w / z, hy = 0.5 * f.h / z;
   $('zoomVal').textContent = Math.round(currentZoom) + '%';
-  $('panX').disabled = !en;
-  $('panY').disabled = !en || lockY();   /* long images: zoom shortens the length, full height stays */
-  $('panX').value = en ? Math.round((cropCx - h) / (1 - 2*h) * 1000) : 500;
-  $('panY').value = (en && !lockY()) ? Math.round((cropCy - h) / (1 - 2*h) * 1000) : 500;
+  const cv = canvasMode && canvasAllowed();
+  const sc = document.querySelector('.stage-card'); if(sc) sc.classList.toggle('canvas-on', cv);
+  if($('btnCanvas')){ $('btnCanvas').classList.toggle('on', canvasMode); $('btnCanvas').textContent = canvasMode ? '⬚ Canvas ON' : '⬚ Canvas'; }
+  if(cv){
+    /* Canvas: X slider = width kept (right end = full), Y slider = height kept (top = full) */
+    $('panX').disabled = false; $('panY').disabled = false;
+    $('panX').value = Math.round((canvasW - CANVAS_MIN) / (1 - CANVAS_MIN) * 1000);
+    $('panY').value = Math.round((1 - canvasH) / (1 - CANVAS_MIN) * 1000);
+  } else {
+    const enX = hx < 0.4999, enY = hy < 0.4999 && !lockY();
+    $('panX').disabled = !enX;
+    $('panY').disabled = !enY;   /* long images: zoom shortens the length, full height stays */
+    $('panX').value = enX ? Math.round((cropCx - hx) / (1 - 2*hx) * 1000) : 500;
+    $('panY').value = enY ? Math.round((cropCy - hy) / (1 - 2*hy) * 1000) : 500;
+  }
   $('stageBox').classList.add('centered');
   fitView();
 }
 let zraf = 0;
 function zoomChanged(){
-  if(src && src.pano && lastArgs){
+  if(viewOnlyZoom() && lastArgs){
     cancelAnimationFrame(zraf);
     zraf = requestAnimationFrame(() => renderBitmapToView(lastArgs[0], lastArgs[1], lastArgs[2], lastArgs[3]));
   } else schedule();
@@ -2391,12 +2544,20 @@ $('zoomSlider').addEventListener('input', e => {
   applyZoom(); zoomChanged();
 });
 $('panX').addEventListener('input', e => {
-  const h = 0.5 / (currentZoom / 100);
+  if(canvasMode && canvasAllowed()){ canvasW = CANVAS_MIN + (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
+  const h = 0.5 * cvF().w / (currentZoom / 100);
   cropCx = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
 });
 $('panY').addEventListener('input', e => {
-  const h = 0.5 / (currentZoom / 100);
+  if(canvasMode && canvasAllowed()){ canvasH = 1 - (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
+  const h = 0.5 * cvF().h / (currentZoom / 100);
   cropCy = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
+});
+$('btnCanvas').addEventListener('click', () => {
+  canvasMode = !canvasMode;
+  if(canvasMode && src && !canvasAllowed()) log('Canvas: not for Mural, the 3D card or long sideways prints (zoom only looks closer there).', 'err');
+  else log(canvasMode ? 'Canvas ON: ← → = width, ↑ ↓ = height. Tap again to move the crop instead.' : 'Canvas OFF: sliders move the crop again (the new size is kept).', 'ok');
+  applyZoom();
 });
 window.addEventListener('resize', fitView);
 
@@ -2585,7 +2746,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   const outW = targetW;
   const innerW = Math.max(16, outW - padSide * 2);
   const innerH = Math.round(ph * (innerW / pw));
-  const outH = Math.min(photoCv ? Math.round(3600 * Math.max(1, scaleFactor)) : 3600, padTop + innerH + padBot);
+  const outH = Math.min(Math.round(3600 * Math.max(1, scaleFactor)), padTop + innerH + padBot);   /* HD export scales the cap too; print (scale 1) unchanged */
 
   const fc = document.createElement('canvas');
   fc.width = outW; fc.height = outH;
@@ -2693,7 +2854,7 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
     else fctx.strokeRect(activeStripIdx * st + 1.5, 1.5, sw - 3, vh - 3);
   }
   /* Preview: halve step by step (box-like averaging) so downscaled dither stays smooth, never a noisy skip-sample */
-  if(src && src.pano && currentZoom > 100){
+  if(viewOnlyZoom() && currentZoom > 100){
     /* Fresco view zoom: show a window of the finished print (crisp dots), the print itself is untouched */
     const z = currentZoom / 100, cw = Math.max(1, Math.round(vw / z)), ch = Math.max(1, Math.round(vh / z));
     const sx = Math.round(Math.min(vw - cw, Math.max(0, cropCx * vw - cw / 2))), sy = Math.round(Math.min(vh - ch, Math.max(0, cropCy * vh - ch / 2)));
@@ -2719,7 +2880,7 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
   updPrint();
   updTabDots();
   $('info').textContent = imgObj.w+' × '+imgObj.h+' px · '+Math.round(imgObj.h/8)+' mm · 0.5mm margin'
-    + (disp ? ' · sideways' : '') + (currentZoom > 100 ? (src && src.pano ? ' · view ' : ' · crop ')+Math.round(currentZoom)+'%' : '') + (tagNote ? ' · '+tagNote : '');
+    + (disp ? ' · sideways' : '') + (currentZoom > 100 ? (viewOnlyZoom() ? ' · view ' : ' · crop ')+Math.round(currentZoom)+'%' : '') + (canvasAllowed() && (canvasW < 0.999 || canvasH < 0.999) ? ' · canvas '+Math.round(canvasW*100)+'×'+Math.round(canvasH*100)+'%' : '') + (tagNote ? ' · '+tagNote : '');
 }
 
 /* ---- Source access: mip chain keeps the original at full resolution and avoids aliasing when downscaling ---- */
@@ -2741,9 +2902,9 @@ function srcMip(level){
 function viewDims(){ const o = rot % 2 === 1; return {vw: o ? src.h : src.w, vh: o ? src.w : src.h}; }
 function cropRect(){
   const {vw, vh} = viewDims(), z = currentZoom / 100;
-  if(src && src.pano) return {x: 0, y: 0, w: vw, h: vh};   /* Fresco: zoom is view-only, the print is always the whole fresco */
+  if(viewOnlyZoom()) return {x: 0, y: 0, w: vw, h: vh};   /* Mural / 3D card: zoom is view-only, the print is always the whole image */
   if(sidewaysBanner){ const cw = vw / z; return {x: cropCx * vw - cw/2, y: 0, w: cw, h: vh}; }
-  const cw = vw / z, ch = vh / z;
+  const f = cvF(), cw = vw / z * f.w, ch = vh / z * f.h;
   return {x: cropCx * vw - cw/2, y: cropCy * vh - ch/2, w: cw, h: ch};
 }
 
@@ -3019,7 +3180,7 @@ function draw(){
   syncSoftSliderVisibility();
   if(!src) return;
   if(src !== lastSrcRef){
-    if(!src.keepView){ currentZoom = 100; cropCx = 0.5; cropCy = 0.5; }
+    if(!src.keepView){ currentZoom = 100; cropCx = 0.5; cropCy = 0.5; canvasW = canvasH = 1; }
     lastSrcRef = src;
   }
   clampCrop();
@@ -3032,10 +3193,38 @@ function draw(){
 }
 
 /* ---------- Export PNG & Save to Roll ---------- */
-function exportCurrentImage(){
+/* V1.6.0 HD export: the same crop and look, rendered at the photo's own resolution (up to 3200 px across, 24 MP).
+   Frame / caption scale with it. Printing is unchanged (always 384 px). */
+function renderHD(){
+  if(!src || $('mode').value === 'off' || betaFx) return null;
+  const R = cropRect(), extra = sidewaysBanner;
+  const across = extra ? R.h : R.w, along = extra ? R.w : R.h;
+  let HW = Math.max(W, Math.min(3200, Math.round(across)));
+  let hh = Math.max(8, Math.round(along * HW / across));
+  if(HW * hh > 24e6){ const k = Math.sqrt(24e6 / (HW * hh)); HW = Math.max(W, Math.round(HW * k)); hh = Math.max(8, Math.round(hh * k)); }
+  const g = computeGrayForSize(HW, hh, R);
+  let mono = ditherGrayToMono(g, HW, hh, $('mode').value, +$('th').value, +$('sf').value, 0, HW / W), w = HW, h = hh;
+  if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()){
+    const f = composeWithFrame(mono, HW, hh, HW); mono = f.mono; w = f.w; h = f.h;   /* frame applies invert */
+  } else if($('invert').checked) for(let i = 0; i < mono.length; i++) mono[i] ^= 1;
+  return {mono, w, h};
+}
+function exportCurrentImage(hd){
   if(!last) return;
-  let sc;
-  if(last.color){ sc = last.color; }
+  let sc, tag = '';
+  if(hd === true){
+    let r = null;
+    try{ r = renderHD(); }catch(e){ log('HD export failed: '+errStr(e)+'. Exporting printer size.', 'err'); }
+    if(r && r.w > last.w){
+      sc = document.createElement('canvas'); sc.width = r.w; sc.height = r.h;
+      const x = sc.getContext('2d'), id = x.createImageData(r.w, r.h);
+      for(let i = 0, j = 0; i < r.mono.length; i++, j += 4){ const v = r.mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; }
+      x.putImageData(id, 0, 0); tag = '-HD';
+    }
+    else if(!last.color) log('HD: this image has no bigger original (or uses Off / a live effect). Exporting printer size.', 'ok');
+  }
+  if(sc){ /* HD canvas ready */ }
+  else if(last.color){ sc = last.color; }
   else {
     sc = document.createElement('canvas');
     sc.width = last.w; sc.height = last.h;
@@ -3048,7 +3237,7 @@ function exportCurrentImage(){
   }
   sc.toBlob(async blob => {
     if(!blob) return;
-    const fname = `fotitas-${Date.now()}.png`;
+    const fname = `fotitas${tag}-${Date.now()}.png`;
     const file = new File([blob], fname, {type: 'image/png'});
     if(navigator.canShare && navigator.canShare({files: [file]})){
       try{
@@ -3070,7 +3259,9 @@ function exportCurrentImage(){
     log('Exported PNG ('+sc.width+'×'+sc.height+')','ok');
   }, 'image/png');
 }
-$('btnSave').addEventListener('click', exportCurrentImage);
+$('btnSave').addEventListener('click', () => { if(!last) return; $('exportMenu').hidden = !$('exportMenu').hidden; });
+$('btnExportSD').addEventListener('click', () => { $('exportMenu').hidden = true; exportCurrentImage(false); });
+$('btnExportHD').addEventListener('click', () => { $('exportMenu').hidden = true; exportCurrentImage(true); });
 
 $('btnSaveRoll').addEventListener('click', () => {
   if(!last) return;
@@ -3142,6 +3333,7 @@ function stopCam(){
   setLiveCountdown(null);
   if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
   vid.srcObject = null; vidWrap.hidden = true; slitCv.hidden = true; $('paperSheet').hidden = false;
+  $('liveFxCv').hidden = true; cancelAnimationFrame(liveFxRaf);
   $('ghostOverlay').hidden = true;
   $('cropGuide').hidden = true;
   $('btnShot').hidden = true;
@@ -3184,6 +3376,7 @@ async function startCam(forSlit, showLandscapeGuide){
     if(!forSlit){
       vidWrap.hidden = false; slitCv.hidden = true; $('paperSheet').hidden = true;
       $('btnShot').hidden = false; $('btnLive').textContent = 'Stop';
+      liveFxStart();
     }
     log('Camera on ('+facing+'): '+vid.videoWidth+'×'+vid.videoHeight,'ok');
     return true;
@@ -3790,6 +3983,7 @@ function renderPanoFrames(){
   const exp = +$('panoExp').value;
   $('povOverlap').textContent = ov + '%';
   $('povExp').textContent = exp + '%';
+  $('povVig').textContent = $('panoVig').value + '%';
   updFrescoStatus();
 
   const box = $('panoFrameList');
@@ -3815,9 +4009,59 @@ function renderPanoFrames(){
     row.appendChild(mk('◀', 'Move earlier', () => moveFrame(i, -1), i === 0));
     row.appendChild(mk('▶', 'Move later', () => moveFrame(i, 1), i === panoFrames.length - 1));
     row.appendChild(mk('✕', 'Remove this frame', () => removeFrame(i)));
-    cell.appendChild(th); cell.appendChild(lab); cell.appendChild(row);
+    const row2 = document.createElement('div'); row2.style.cssText = 'display:flex;gap:2px';
+    const horiz = $('panoDir').value === 'horizontal';
+    /* cross = up/down for a horizontal mural (left/right for vertical); along = more / less overlap */
+    row2.appendChild(mk(horiz ? '↑' : '←', 'Nudge this photo', () => nudgeFrame(i, 0, -0.01)));
+    row2.appendChild(mk(horiz ? '↓' : '→', 'Nudge this photo', () => nudgeFrame(i, 0, 0.01)));
+    row2.appendChild(mk('‹', 'More overlap with the previous photo', () => nudgeFrame(i, -0.01, 0), i === 0));
+    row2.appendChild(mk('›', 'Less overlap with the previous photo', () => nudgeFrame(i, 0.01, 0), i === 0));
+    cell.appendChild(th); cell.appendChild(lab); cell.appendChild(row); cell.appendChild(row2);
     box.appendChild(cell);
   });
+}
+function nudgeFrame(i, da, dc){
+  const f = panoFrames[i]; if(!f) return;
+  f._ax = Math.max(-0.5, Math.min(0.5, (f._ax || 0) + da)); f._cx = Math.max(-0.3, Math.min(0.3, (f._cx || 0) + dc));
+  stitchSoon();
+}
+/* Auto-align: each photo against the previous one, on small edge maps (robust to exposure), searching overlap and cross shift */
+function autoAlignMural(){
+  const n = panoFrames.length; if(n < 2){ log('Auto-align needs 2 photos or more.', 'err'); return; }
+  const horiz = $('panoDir').value === 'horizontal', ovPct = (+$('panoOverlap').value || 25) / 100;
+  const B = 120, base = horiz ? panoFrames[0].height : panoFrames[0].width;
+  const edges = f => {
+    const w = horiz ? Math.max(8, Math.round(B * f.width / f.height)) : B, h = horiz ? B : Math.max(8, Math.round(B * f.height / f.width));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(f, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h), e = new Float32Array(w * h);
+    for(let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = 0.299 * d[j] + 0.587 * d[j+1] + 0.114 * d[j+2];
+    for(let y = 1; y < h - 1; y++) for(let xx = 1; xx < w - 1; xx++){ const i = y * w + xx; e[i] = Math.abs(g[i+1] - g[i-1]) + Math.abs(g[i+w] - g[i-w]); }
+    return {w, h, e, len: horiz ? w : h};
+  };
+  const at = (E, a, c) => horiz ? E.e[c * E.w + a] : E.e[a * E.w + c];
+  let prev = edges(panoFrames[0]); panoFrames[0]._ax = 0; panoFrames[0]._cx = panoFrames[0]._cx || 0;
+  let found = 0;
+  for(let i = 1; i < n; i++){
+    const cur = edges(panoFrames[i]);
+    const step = Math.max(2, Math.round(prev.len * (1 - ovPct)));
+    let best = Infinity, bA = 0, bC = 0;
+    const RA = Math.round(B * 0.18), RC = Math.round(B * 0.1);
+    for(let da = -RA; da <= RA; da++){
+      const off = step + da; if(off < 4 || off > prev.len - 6) continue;
+      for(let dc = -RC; dc <= RC; dc++){
+        let sum = 0, cnt = 0;
+        for(let a = off; a < prev.len; a += 2){ const a2 = a - off; if(a2 >= cur.len) break;
+          for(let c = 2; c < B - 2; c += 2){ const c2 = c - dc; if(c2 < 1 || c2 >= B - 1) continue; sum += Math.abs(at(prev, a, c) - at(cur, a2, c2)); cnt++; } }
+        if(cnt < 60) continue;
+        const sc = sum / cnt; if(sc < best){ best = sc; bA = da; bC = dc; }
+      }
+    }
+    if(best < Infinity){ found++; panoFrames[i]._ax = bA / B; panoFrames[i]._cx = (panoFrames[i-1]._cx || 0) + bC / B; }
+    prev = cur;
+  }
+  renderPanoFrames(); stitchPanorama(false, true);
+  log(`Mural auto-align: ${found} of ${n - 1} joins matched. Nudge by hand if one looks off.`, found ? 'ok' : 'err');
 }
 function moveFrame(i, dir){
   const j = i + dir;
@@ -3845,12 +4089,15 @@ function frescoLayout(frames, horiz, ovPct){
     : {w: base, h: Math.max(40, Math.round(base * f.height / f.width))});
   const pos = []; let cur = 0, tot = 0;
   dims.forEach((d, i) => {
-    if(i > 0){ const p = dims[i-1]; cur += Math.max(20, Math.round((horiz ? p.w : p.h) * (1 - ovPct))); }
+    if(i > 0){ const p = dims[i-1]; cur += Math.max(20, Math.round((horiz ? p.w : p.h) * (1 - ovPct) + (frames[i]._ax || 0) * base)); }
     pos.push(cur); tot = Math.max(tot, cur + (horiz ? d.w : d.h));
   });
-  const pw = horiz ? tot : base, ph = horiz ? base : tot;
+  /* V1.6.0 cross nudges: keep only the band every photo covers (no white edges) */
+  const offs = frames.map(f => Math.round((f._cx || 0) * base)), oMax = Math.max(...offs), oMin = Math.min(...offs);
+  const cross = offs.map(o => o - oMax), band = Math.max(40, base - (oMax - oMin));
+  const pw = horiz ? tot : band, ph = horiz ? band : tot;
   const rows = Math.round(Math.max(pw, ph) / Math.min(pw, ph) * 384);   /* printed length in rows (384 px wide) */
-  return {base, dims, pos, tot, pw, ph, rows, cm: rows / 80};
+  return {base, dims, pos, cross, tot, pw, ph, rows, cm: rows / 80};
 }
 function updFrescoStatus(){
   const el = $('panoBadge'); if(!el) return;
@@ -3918,19 +4165,29 @@ function composeFresco(box, k){
     tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = 'high';
     tc.drawImage(L.img, dx - ix0, dy - iy0, dw, dh);
     const needAdj = Math.abs(L.a - 1) > 0.002 || Math.abs(L.b) > 0.2;
-    const ovPx = L.ov * kk;
-    if(needAdj || ovPx > 1){
+    const ovPx = L.ov * kk, vig = L.vig || 0, seam = L.seam || 'feather';
+    if(needAdj || ovPx > 1 || vig > 0){
       const id = tc.getImageData(0, 0, tw, th), d = id.data;
       for(let y = 0; y < th; y++){
         for(let x = 0; x < tw; x++){
           const j = (y * tw + x) * 4;
+          if(vig > 0){
+            /* lens edge fix: brighten towards the corners of each photo (phone lenses darken them) */
+            const lx = (ix0 + x + 0.5 - dx) / dw - 0.5, ly = (iy0 + y + 0.5 - dy) / dh - 0.5, gk = 1 + vig * 0.9 * (lx * lx + ly * ly) * 2;
+            d[j] = Math.min(255, d[j] * gk); d[j+1] = Math.min(255, d[j+1] * gk); d[j+2] = Math.min(255, d[j+2] * gk);
+          }
           if(needAdj){
             const r = d[j] * L.a + L.b, g = d[j+1] * L.a + L.b, b = d[j+2] * L.a + L.b;
             d[j] = r < 0 ? 0 : r > 255 ? 255 : r; d[j+1] = g < 0 ? 0 : g > 255 ? 255 : g; d[j+2] = b < 0 ? 0 : b > 255 ? 255 : b;
           }
           if(ovPx > 1){
             const u = L.horiz ? (ix0 + x + 0.5 - dx) : (iy0 + y + 0.5 - dy);
-            if(u < ovPx) d[j+3] = Math.max(0, Math.min(255, Math.round(255 * u / ovPx)));
+            if(u < ovPx){
+              let t = u / ovPx;
+              if(seam === 'smooth') t = t * t * (3 - 2 * t);
+              else if(seam === 'hard') t = t < 0.5 ? 0 : 1;
+              d[j+3] = Math.max(0, Math.min(255, Math.round(255 * t)));
+            }
           }
         }
       }
@@ -3956,7 +4213,8 @@ function stitchPanorama(andScroll, quiet){
   const ovPct = (+$('panoOverlap').value || 25) / 100;
   const st = Math.max(0, Math.min(1, (+$('panoExp').value || 0) / 100));
   const lay = frescoLayout(panoFrames, horiz, ovPct);
-  const {dims, pos, pw, ph} = lay;
+  const {dims, pos, cross, pw, ph} = lay;
+  const seam = $('panoSeam').value, vig = (+$('panoVig').value || 0) / 100;
 
   /* Exposure match: pull each frame's mean lightness (and a bit of its contrast) toward the group average. */
   const stats = panoFrames.map(frameStats);
@@ -3967,7 +4225,7 @@ function stitchPanorama(andScroll, quiet){
     const a = g, b = q.mean * (1 - g) + (mt - q.mean) * st;
     const prevLen = i > 0 ? (horiz ? dims[i-1].w : dims[i-1].h) : 0;
     const ov = i > 0 ? Math.max(0, prevLen + pos[i-1] - pos[i]) : 0;
-    return {img: f, x: horiz ? pos[i] : 0, y: horiz ? 0 : pos[i], w: dims[i].w, h: dims[i].h, ov, horiz, a, b};
+    return {img: f, x: horiz ? pos[i] : cross[i], y: horiz ? cross[i] : pos[i], w: dims[i].w, h: dims[i].h, ov, horiz, a, b, seam, vig};
   });
 
   const wasPano = !!(src && src.pano);
@@ -4022,7 +4280,9 @@ $('btnPanoClear').addEventListener('click', () => {
   $('info').textContent = 'Mural cleared.';
   log('Mural frames and image cleared.', 'ok');
 });
-['panoDir','panoOverlap','panoExp'].forEach(id => {
+$('btnPanoAlign').addEventListener('click', autoAlignMural);
+$('btnPanoStraight').addEventListener('click', () => { panoFrames.forEach(f => { f._ax = 0; f._cx = 0; }); renderPanoFrames(); if(panoFrames.length) stitchPanorama(false, true); log('Mural alignment reset.', 'ok'); });
+['panoDir','panoOverlap','panoExp','panoSeam','panoVig'].forEach(id => {
   $(id).addEventListener('input', () => { renderPanoFrames(); if(panoFrames.length >= 1) stitchSoon(); });
   $(id).addEventListener('change', () => { renderPanoFrames(); if(panoFrames.length >= 1) stitchSoon(); });
 });
@@ -4135,6 +4395,15 @@ function drawThumb(canvasId, imgCanvas){
   ctx.drawImage(imgCanvas, (cv.width - dw)/2, (cv.height - dh)/2, dw, dh);
 }
 
+/* V1.6.0: 3D eyes keep up to 1600 px (was 480) so zoom stays sharp; imported pairs keep their own shape */
+function normStereo(el, w, h, keepAspect){
+  let sx = 0, sy = 0, sw = w, sh = h;
+  if(!keepAspect && h > w){ sh = Math.round(w * 0.75); sy = Math.max(0, Math.round((h - sh) / 2)); }
+  const tw = Math.max(480, Math.min(1600, sw)), c = document.createElement('canvas');
+  c.width = tw; c.height = Math.max(120, Math.round(tw * sh / sw));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
 function normalizeLandscapeCanvas(el, w, h){
   let sx = 0, sy = 0, sw = w, sh = h;
   if(h > w){
@@ -4149,8 +4418,9 @@ function normalizeLandscapeCanvas(el, w, h){
 }
 
 /* ---------- Stereoscopic 3D Engine ---------- */
-function setStereoSide(side, el, w, h){
-  const norm = normalizeLandscapeCanvas(el, w, h);
+function setStereoSide(side, el, w, h, opt){
+  opt = opt || {};
+  const norm = normStereo(el, w, h, !!opt.keepAspect);
   if(side === 'L'){
     stereoL = norm;
     $('slotL').classList.add('loaded');
@@ -4163,6 +4433,7 @@ function setStereoSide(side, el, w, h){
     log('Stereo Right eye set');
   }
   syncDualSlotLiveVideos();
+  if(opt.noBuild) return;
   if(stereoL && stereoR) autoAlignAndComposeStereo(true);
 }
 
@@ -4312,20 +4583,30 @@ function autoAlignAndComposeStereo(recompute = true){
   const winShift = +$('stereoWindow').value || 0;
   $('swv').textContent = winShift + 'px';
 
-  const fw = stereoL.width, fh = stereoL.height;
-  const cropX = Math.min(72, Math.abs(lastAlign.dx) + Math.abs(winShift) + 12);
-  const cropY = Math.min(54, Math.abs(lastAlign.dy) + 10);
-  const cw = fw - cropX * 2, ch = fh - cropY * 2;
+  if(stereoR.width !== stereoL.width || stereoR.height !== stereoL.height){
+    /* eyes from different sources: bring R to L's size so pixels match */
+    const c = document.createElement('canvas'); c.width = stereoL.width; c.height = stereoL.height;
+    c.getContext('2d').drawImage(stereoR, 0, 0, c.width, c.height); stereoR = c;
+  }
+  const fw = stereoL.width, fh = stereoL.height, kS = fw / 480, ws = Math.round(winShift * kS);
+  const cropX = Math.min(Math.round(72 * kS), Math.abs(lastAlign.dx) + Math.abs(ws) + Math.round(12 * kS));
+  const cropY = Math.min(Math.round(54 * kS), Math.abs(lastAlign.dy) + Math.round(10 * kS));
+  const z = Math.max(1, (+$('stZoom').value || 100) / 100), pxo = (+$('stPanX').value || 0) / 100, pyo = (+$('stPanY').value || 0) / 100;
+  $('stZoomV').textContent = Math.round(z * 100) + '%'; $('stPanXV').textContent = $('stPanX').value; $('stPanYV').textContent = $('stPanY').value;
+  const cw0 = fw - cropX * 2, ch0 = fh - cropY * 2;
+  /* zoom window: same size and same place in both (already aligned) eyes */
+  const cw = Math.max(16, Math.round(cw0 / z)), ch = Math.max(16, Math.round(ch0 / z));
+  const zx = Math.round((cw0 - cw) / 2 * (1 + pxo)), zy = Math.round((ch0 - ch) / 2 * (1 + pyo));
 
   const rectL = document.createElement('canvas'); rectL.width = cw; rectL.height = ch;
-  rectL.getContext('2d').drawImage(stereoL, cropX, cropY, cw, ch, 0, 0, cw, ch);
+  rectL.getContext('2d').drawImage(stereoL, cropX + zx, cropY + zy, cw, ch, 0, 0, cw, ch);
 
   const rectR = document.createElement('canvas'); rectR.width = cw; rectR.height = ch;
   const rctx = rectR.getContext('2d');
   rctx.save();
   rctx.translate(cw/2, ch/2);
   rctx.rotate(lastAlign.rotDeg * Math.PI / 180);
-  rctx.drawImage(stereoR, cropX + lastAlign.dx + winShift, cropY + lastAlign.dy, cw, ch, -cw/2, -ch/2, cw, ch);
+  rctx.drawImage(stereoR, cropX + zx + lastAlign.dx + ws, cropY + zy + lastAlign.dy, cw, ch, -cw/2, -ch/2, cw, ch);
   rctx.restore();
 
   const mode = $('stereoMode').value;
@@ -4379,9 +4660,69 @@ function autoAlignAndComposeStereo(recompute = true){
   r2.drawImage(card, -cardW / 2, -cardH / 2);
 
   sidewaysBanner = false; 
-  src = {el: rotCard, w: rotCard.width, h: rotCard.height, mod: smod};
+  src = {el: rotCard, w: rotCard.width, h: rotCard.height, mod: smod, stereoCard: true};
   rot = 0; stopCam(); draw();
 }
+
+/* ---------- V1.6.0 import a 3D photo (i3DSteroid & co): side-by-side, cross-eyed, over/under or MPO ---------- */
+function stereoTrim(c){
+  /* trim plain borders (white / black frames, gaps) while a row or column is nearly one colour; max 15 % per side */
+  const w = c.width, h = c.height, d = c.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, w, h).data;
+  const lum = i => 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+  const flatRow = y => { let s = 0, q = 0, n = 0; for(let x = 0; x < w; x += 2){ const v = lum((y * w + x) * 4); s += v; q += v * v; n++; } return q / n - (s / n) * (s / n) < 30; };
+  const flatCol = x => { let s = 0, q = 0, n = 0; for(let y = 0; y < h; y += 2){ const v = lum((y * w + x) * 4); s += v; q += v * v; n++; } return q / n - (s / n) * (s / n) < 30; };
+  let t = 0, b = h - 1, l = 0, r = w - 1; const mh = h * 0.15, mw = w * 0.15;
+  while(t < mh && flatRow(t)) t++; while(h - 1 - b < mh && flatRow(b)) b--;
+  while(l < mw && flatCol(l)) l++; while(w - 1 - r < mw && flatCol(r)) r--;
+  if(!t && !l && b === h - 1 && r === w - 1) return c;
+  const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1;
+  o.getContext('2d').drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height); return o;
+}
+function stereoSplit(im, type){
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, ou = type === 'ou';
+  const hw = ou ? w : Math.floor(w / 2), hh = ou ? Math.floor(h / 2) : h;
+  const half = (x, y) => { const c = document.createElement('canvas'); c.width = hw; c.height = hh; c.getContext('2d').drawImage(im, x, y, hw, hh, 0, 0, hw, hh); return stereoTrim(c); };
+  const a = half(0, 0), b = ou ? half(0, hh) : half(w - hw, 0);
+  return type === 'cross' ? [b, a] : [a, b];
+}
+/* MPO = several JPEGs in one file: find each JPEG start (FFD8 FF) after the first image */
+function mpoSplit(buf){
+  const u = new Uint8Array(buf), starts = [0];
+  for(let i = 4; i < u.length - 3; i++) if(u[i] === 0xFF && u[i+1] === 0xD8 && u[i+2] === 0xFF && (u[i+3] === 0xE1 || u[i+3] === 0xE0 || u[i+3] === 0xDB) && u[i-2] === 0xFF && u[i-1] === 0xD9) starts.push(i);
+  if(starts.length < 2) return null;
+  return [new Blob([u.slice(starts[0], starts[1])], {type: 'image/jpeg'}), new Blob([u.slice(starts[1], starts[2] || u.length)], {type: 'image/jpeg'})];
+}
+async function stereoBlobImg(b){ const url = URL.createObjectURL(b); const im = new Image(); im.src = url; try{ await im.decode(); } finally { URL.revokeObjectURL(url); } return im; }
+async function importStereoFile(f){
+  let type = $('stereoImportType').value, pair = null;
+  try{
+    if(type === 'auto' && f.size < 60e6){
+      const parts = mpoSplit(await f.arrayBuffer());
+      if(parts){ pair = [await stereoBlobImg(parts[0]), await stereoBlobImg(parts[1])]; log('3D import: MPO with 2 images', 'ok'); }
+    }
+    if(!pair){
+      const im = await stereoBlobImg(f), w = im.naturalWidth, h = im.naturalHeight;
+      if(type === 'auto') type = h > w * 1.25 ? 'ou' : 'sbs';
+      if(type !== 'ou' && w < h * 0.9) log('3D import: this looks like one normal photo, not a side-by-side pair. Splitting it anyway.', 'err');
+      pair = stereoSplit(im, type);
+      log('3D import: '+(type === 'cross' ? 'cross-eyed (R | L)' : type === 'ou' ? 'over / under' : 'side by side (L | R)')+' '+w+'×'+h, 'ok');
+    }
+  }catch(e){ log('3D import failed: '+errStr(e), 'err'); return; }
+  const g = c => [c, c.naturalWidth || c.width, c.naturalHeight || c.height];
+  setStereoSide('L', ...g(pair[0]), {keepAspect: true, noBuild: true});
+  setStereoSide('R', ...g(pair[1]), {keepAspect: true, noBuild: true});
+  /* the app that made the pair already aligned it: keep that, Auto-Align can still re-do it */
+  lastAlign = {dx: 0, dy: 0, rotDeg: 0, dispPct: 0};
+  $('stereoMetrics').textContent = 'Imported pair';
+  autoAlignAndComposeStereo(false); scrollToStage();
+}
+$('btnStereoImport').addEventListener('click', () => $('fStereoSBS').click());
+$('fStereoSBS').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) importStereoFile(f); });
+['stZoom','stPanX','stPanY'].forEach(id => $(id).addEventListener('input', () => { if(stereoL && stereoR) autoAlignAndComposeStereo(false); else { $('stZoomV').textContent = $('stZoom').value + '%'; $('stPanXV').textContent = $('stPanX').value; $('stPanYV').textContent = $('stPanY').value; } }));
+$('btnStereoDither').addEventListener('click', () => {
+  $('mode').value = 'stucki'; syncSoftSliderVisibility(); refreshLookBadge(); schedule();
+  log('Dither set to Stucki (best detail for 3D).', 'ok');
+});
 
 $('btnSnapL').addEventListener('click', () => captureStereoSlot('L'));
 $('btnSnapR').addEventListener('click', () => captureStereoSlot('R'));
@@ -4393,12 +4734,12 @@ $('btnLoadR').addEventListener('click', () => $('fStereoR').click());
 $('fStereoL').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
-  setStereoSide('L', im, im.naturalWidth, im.naturalHeight);
+  setStereoSide('L', im, im.naturalWidth, im.naturalHeight, {keepAspect: true});
 });
 $('fStereoR').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
-  setStereoSide('R', im, im.naturalWidth, im.naturalHeight);
+  setStereoSide('R', im, im.naturalWidth, im.naturalHeight, {keepAspect: true});
 });
 $('btnStereoChaCha').addEventListener('click', runAutoStereo);
 $('btnStereoAlign').addEventListener('click', () => { autoAlignAndComposeStereo(true); scrollToStage(); });
@@ -5302,7 +5643,7 @@ blank(); applyLook('portrait');
 /* ---------- Camera Roll: every item is a full snapshot (source image + all settings + module inputs) ---------- */
 const historyQueue = [];
 const ROLL_MAX = 30;
-const FORM_SKIP = new Set(['bleAll','bleDry','panoRes','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
+const FORM_SKIP = new Set(['prefHelp','bleAll','bleDry','panoRes','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
   'heatBudget','heatSafe','scanSecs','scanDir','boothCount','boothDelay','weirdSweepDir','weirdPrint','weirdStep','weirdScanSpeed','weirdLineMs',
   'rngGhostOp','zoomSlider','panX','panY','panoLineMs','panoRest','panoRestEvery','weirdReverse']);
 const MOD_LABEL = {fresco:'Mural', stereo:'3D', para:'Parallax', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless', beta:'Beta', scan:'Scan', booth:'Booth'};
@@ -5330,12 +5671,12 @@ function snapshotState(){
   if(!last) return null;
   const it = {
     t: Date.now(), ts: new Date().toTimeString().slice(0, 5), form: collectForm(),
-    st: {rot, mirror, zoom: currentZoom, cx: cropCx, cy: cropCy, side: sidewaysBanner, strips: selectedStrips, active: activeStripIdx,
+    st: {rot, mirror, zoom: currentZoom, cx: cropCx, cy: cropCy, cvw: canvasW, cvh: canvasH, side: sidewaysBanner, strips: selectedStrips, active: activeStripIdx,
          gap: posterGap, look: currentLookKey, custom: lookCustom, zine: activeZineSubTab},
     w: last.w, h: last.h, kind: 'bitmap', src: null, frames: null, mods: null, mono: null, thumb: makeThumb()
   };
   const m = src && src.mod;
-  if(src && m === 'fresco' && panoFrames.length){ it.kind = 'fresco'; it.frames = panoFrames.slice(); }
+  if(src && m === 'fresco' && panoFrames.length){ it.kind = 'fresco'; it.frames = panoFrames.slice(); if(it.st) it.st.fo = panoFrames.map(f => [f._ax || 0, f._cx || 0]); }
   else if(src){ it.kind = 'image'; it.src = src; }
   else it.mono = new Uint8Array(last.mono);
   if(m === 'stereo' || m === 'para'){ if(stereoL && stereoR) it.mods = {stereoL, stereoR}; }
@@ -5365,7 +5706,7 @@ async function loadRollItem(it){
     if(it.mods.stereoL){ stereoL = it.mods.stereoL; stereoR = it.mods.stereoR; $('slotL').classList.add('loaded'); $('slotR').classList.add('loaded'); drawThumb('cvStereoL', stereoL); drawThumb('cvStereoR', stereoR); }
     if(it.mods.dexpA){ dexpA = it.mods.dexpA; dexpB = it.mods.dexpB; $('slotDexpA').classList.add('loaded'); $('slotDexpB').classList.add('loaded'); drawThumbContain('cvDexpA', dexpA); drawThumbContain('cvDexpB', dexpB); }
   }
-  if(it.kind === 'fresco'){ panoFrames = it.frames.slice(); renderPanoFrames(); stitchPanorama(false, true); }
+  if(it.kind === 'fresco'){ panoFrames = it.frames.slice(); (st.fo || []).forEach((o, i) => { if(panoFrames[i]){ panoFrames[i]._ax = o[0]; panoFrames[i]._cx = o[1]; } }); renderPanoFrames(); stitchPanorama(false, true); }
   else { src = it.src; }
   rot = st.rot; mirror = !!st.mirror; sidewaysBanner = !!st.side;
   selectedStrips = st.strips || 1; activeStripIdx = st.active || 0;
@@ -5373,6 +5714,7 @@ async function loadRollItem(it){
   $('btnPosterGap').textContent = '▯ Gap: ' + (posterGap ? 'ON (skip 4 mm/joint)' : 'OFF'); $('btnPosterGap').classList.toggle('active', posterGap);
   $('stripChoiceBar').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.strips === selectedStrips));
   currentZoom = st.zoom || 100; cropCx = st.cx == null ? .5 : st.cx; cropCy = st.cy == null ? .5 : st.cy;
+  canvasW = st.cvw || 1; canvasH = st.cvh || 1;
   currentLookKey = st.look || 'portrait'; lookCustom = !!st.custom; setLookUI();
   if(st.zine){
     activeZineSubTab = st.zine;
@@ -5451,7 +5793,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.5.2 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.6.0 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -6029,6 +6371,103 @@ function masterStop(){
 }
 $('btnMasterStop').addEventListener('click', masterStop);
 
+/* ---------- V1.6.0 Live filter: the current look (mode, brightness, contrast, gamma, threshold, invert) on the live camera ----------
+   Printer-width preview (384 px wide), throttled to ~8 fps so phones stay cool. Nothing is printed or stored. */
+let liveFx = false, liveFxRaf = 0, liveFxT = 0;
+try{ liveFx = localStorage.getItem('fotitaLiveFx') === 'on'; }catch(_){}
+function liveFxSync(){ const b = $('btnLiveFx'); if(b){ b.classList.toggle('on', liveFx); b.textContent = liveFx ? '◐ Filter ON' : '◐ Live filter'; } }
+function liveFxStart(){
+  cancelAnimationFrame(liveFxRaf);
+  const cv = $('liveFxCv');
+  if(!liveFx || !stream || vidWrap.hidden){ cv.hidden = true; return; }
+  try{ cv.style.objectFit = getComputedStyle(vid).objectFit || 'cover'; }catch(_){}
+  cv.style.transform = vid.style.transform || 'none';
+  liveFxT = 0; liveFxRaf = requestAnimationFrame(liveFxTick);
+}
+function liveFxTick(t){
+  const cv = $('liveFxCv');
+  if(!liveFx || !stream || vidWrap.hidden){ cv.hidden = true; return; }
+  liveFxRaf = requestAnimationFrame(liveFxTick);
+  if(t - liveFxT < 120 || !vid.videoWidth) return;
+  liveFxT = t;
+  if($('mode').value === 'off'){ cv.hidden = true; return; }   /* Off look = no filter: plain video */
+  const w = W, h = Math.max(8, Math.round(vid.videoHeight * W / vid.videoWidth));
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const x = cv.getContext('2d', {willReadFrequently: true});
+  x.imageSmoothingEnabled = true; x.drawImage(vid, 0, 0, w, h);
+  const id = x.getImageData(0, 0, w, h), d = id.data, lum = new Float32Array(w * h);
+  for(let i = 0, j = 0; i < lum.length; i++, j += 4) lum[i] = 0.299 * d[j] + 0.587 * d[j+1] + 0.114 * d[j+2];
+  const m = lumToMono(lum, w, h, 0);
+  for(let i = 0, j = 0; i < m.length; i++, j += 4){ const v = m[i] ? 17 : 255; d[j] = d[j+1] = d[j+2] = v; d[j+3] = 255; }
+  x.putImageData(id, 0, 0);
+  cv.hidden = false;
+}
+$('btnLiveFx').addEventListener('click', () => {
+  liveFx = !liveFx; try{ localStorage.setItem('fotitaLiveFx', liveFx ? 'on' : 'off'); }catch(_){}
+  liveFxSync(); liveFxStart();
+  log(liveFx ? 'Live filter ON: the live camera shows the look (tap Live to start the camera).' : 'Live filter OFF', 'ok');
+});
+liveFxSync();
+
+/* ---------- V1.6.0 Reset: back to a fresh start. Keeps theme, profile, Roll, memory limit and printer connection. ---------- */
+function appReset(){
+  try{ masterStop(); }catch(_){}
+  try{ if(typeof soStop === 'function' && typeof SO !== 'undefined' && SO.on) soStop(); }catch(_){}
+  try{ const bs = $('btnBetaStop'); if(bs) bs.click(); }catch(_){}
+  try{ stopCam(); }catch(_){}
+  clearInterval(wiggleTimer); wiggleTimer = null; clearTimeout(stitchTimer);
+  betaFx = null;
+  /* close every tab */
+  document.querySelectorAll('.tab-toggle[data-target]').forEach(btn => {
+    const t = $(btn.dataset.target); if(t) t.hidden = true;
+    const c = btn.closest('.tab-card'); if(c) c.classList.remove('open');
+  });
+  stereoTabOpen = false; dexpTabOpen = false;
+  try{ stopDualSlotLive(); }catch(_){}
+  /* every module control back to its default (not Advanced & Debug, profile, community) */
+  const keep = el => FORM_SKIP.has(el.id) || el.closest('#advConsoleBody, #acctOverlay, #commPage, #kiosk');
+  document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+    if(el.type === 'file' || keep(el)) return;
+    if(el.tagName === 'SELECT'){ let i = [...el.options].findIndex(o => o.defaultSelected); el.selectedIndex = i < 0 ? 0 : i; }
+    else if(el.type === 'checkbox' || el.type === 'radio') el.checked = el.defaultChecked;
+    else el.value = el.defaultValue;
+  });
+  applyLook('portrait');
+  const quiet = new Set(['stereoWindow','stZoom','stPanX','stPanY','dexpMix','dexpThresh','dexpAX','dexpAY','dexpAZ','dexpBX','dexpBY','dexpBZ']);
+  document.querySelectorAll('input[type=range][id]').forEach(el => { if(!keep(el) && !quiet.has(el.id)) try{ el.dispatchEvent(new Event('input', {bubbles: true})); }catch(_){} });
+  try{ $('btnPosterGap').textContent = '▯ Gap: OFF'; $('btnPosterGap').classList.remove('active'); $('stripChoiceBar').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.strips === 1)); $('stripBar').hidden = true; }catch(_){}
+  try{ renderPanoFrames(); }catch(_){}
+  /* clear every picture the modules hold (after the controls: some of them rebuild a picture) */
+  clearTimeout(cutRun.t); clearTimeout(stitchTimer); clearInterval(wiggleTimer); wiggleTimer = null;
+  src = null; last = null; lastSrcRef = null; lastArgs = null; posterStrips = []; posterOverview = null;
+  panoFrames = []; stereoL = stereoR = null; dexpA = dexpB = null; cutOriginal = null; cutEdits = null;
+  ['slotL','slotR','slotDexpA','slotDexpB'].forEach(id => { const e = $(id); if(e) e.classList.remove('loaded'); });
+  try{ drawThumb('cvStereoL', null); drawThumb('cvStereoR', null); drawThumbContain('cvDexpA', null); drawThumbContain('cvDexpB', null); }catch(_){}
+  $('ghostOverlay').hidden = true;
+  /* view */
+  rot = 0; mirror = false; sidewaysBanner = false; selectedStrips = 1; activeStripIdx = 0; posterGap = false;
+  currentZoom = 100; cropCx = cropCy = 0.5; canvasMode = false; canvasW = canvasH = 1;
+  $('zoomSlider').value = 100;
+  $('cutInfo').textContent = '';
+  try{ cutEditSync(); }catch(_){}
+  /* empty stage */
+  blank(); last = null; updBurn(); updPrint(); updTabDots();
+  document.querySelectorAll('.tab-dot').forEach(d => d.classList.remove('on'));
+  $('info').textContent = 'Fresh start. Take or load a photo.';
+  $('aboutOverlay').hidden = true;
+  try{ acctSettingsSoon(); }catch(_){}
+  try{ updEmptyArt(); }catch(_){}
+  try{ window.scrollTo(0, 0); }catch(_){}
+  log('Reset: fresh start (theme, profile and Roll kept).', 'ok');
+}
+let resetArm = 0;
+$('btnReset').addEventListener('click', () => {
+  const b = $('btnReset');
+  if(Date.now() - resetArm > 2500){ resetArm = Date.now(); b.textContent = '↺ Tap again'; setTimeout(() => { b.textContent = '↺ Reset'; }, 2500); return; }
+  resetArm = 0; b.textContent = '↺ Reset'; appReset();
+});
+$('btnAboutReset').addEventListener('click', appReset);
+
 function lumToMono(lum, w, h, yOff){
   const br = +$('br').value * 2.55, ct = +$('ct').value * 2.55, gm = +$('gm').value, t = +$('th').value;
   const cf = (259 * (ct + 255)) / (255 * (259 - ct));
@@ -6406,8 +6845,7 @@ const HELP = {
 let helpOn = true; try{ helpOn = localStorage.getItem('fotitaHelp') !== 'off'; }catch(_){}
 function helpApply(){
   document.body.classList.toggle('help-off', !helpOn);
-  $('btnHelpToggle').classList.toggle('on', helpOn);
-  $('btnHelpToggle').title = helpOn ? 'Help is ON: tap ? next to a module' : 'Help is OFF';
+  if($('prefHelp')) $('prefHelp').checked = helpOn;
 }
 function helpOpen(id){
   const h = HELP[id]; if(!h) return;
@@ -6422,7 +6860,11 @@ Object.keys(HELP).forEach(id => {
   q.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); helpOpen(id); });
   const chev = tg.querySelector('.chev'); chev.after(q);
 });
-$('btnHelpToggle').addEventListener('click', () => { helpOn = !helpOn; try{ localStorage.setItem('fotitaHelp', helpOn ? 'on' : 'off'); }catch(_){} helpApply(); log('Help '+(helpOn ? 'on' : 'off'), 'ok'); });
+/* V1.6.0: the top ? opens "How FOTITAS works" (+ Reset); the per-tab ? are switched on / off in the Profile card */
+$('btnHelpToggle').addEventListener('click', () => { $('aboutOverlay').hidden = false; });
+$('btnAboutClose').addEventListener('click', () => { $('aboutOverlay').hidden = true; });
+$('aboutOverlay').addEventListener('click', e => { if(e.target === $('aboutOverlay')) $('aboutOverlay').hidden = true; });
+$('prefHelp').addEventListener('change', () => { helpOn = $('prefHelp').checked; try{ localStorage.setItem('fotitaHelp', helpOn ? 'on' : 'off'); }catch(_){} helpApply(); log('Tab help '+(helpOn ? 'on' : 'off'), 'ok'); });
 $('btnHelpClose').addEventListener('click', () => { $('helpOverlay').hidden = true; });
 $('helpOverlay').addEventListener('click', e => { if(e.target === $('helpOverlay')) $('helpOverlay').hidden = true; });
 helpApply();
@@ -6447,64 +6889,123 @@ STK_ICONS.peace = ['Peace', (x, s) => {
 }];
 
 /* ---------- Collage: subject cut-out with a thick outline (no AI model: background = colours touching the border) ---------- */
-let cutOriginal = null, cutExprSel = ['heart'];
-function cutoutCanvas(el, opt){
-  opt = opt || {};
-  const tol = opt.tol || 38, thick = opt.thick || 14, outW = opt.outW || W;
-  /* 1. small working copy */
+let cutOriginal = null, cutExprSel = ['heart'], cutEdits = null, cutLast = null, cutTool = 'add';
+/* Chamfer distance to the nearest "on" pixel (0 on it). */
+function cutChamfer(on, w, h){
+  const INF = 1e9, dist = new Float32Array(w * h), a = 1, b2 = 1.414;
+  for(let i = 0; i < w * h; i++) dist[i] = on[i] ? 0 : INF;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const i = y * w + x; let v = dist[i];
+    if(x > 0) v = Math.min(v, dist[i-1] + a); if(y > 0){ v = Math.min(v, dist[i-w] + a); if(x > 0) v = Math.min(v, dist[i-w-1] + b2); if(x < w - 1) v = Math.min(v, dist[i-w+1] + b2); } dist[i] = v; }
+  for(let y = h - 1; y >= 0; y--) for(let x = w - 1; x >= 0; x--){ const i = y * w + x; let v = dist[i];
+    if(x < w - 1) v = Math.min(v, dist[i+1] + a); if(y < h - 1){ v = Math.min(v, dist[i+w] + a); if(x < w - 1) v = Math.min(v, dist[i+w+1] + b2); if(x > 0) v = Math.min(v, dist[i+w-1] + b2); } dist[i] = v; }
+  return dist;
+}
+/* 3×3 binary erode / dilate, n passes */
+function cutMorph(m, w, h, n, grow){
+  let cur = m;
+  for(let k = 0; k < n; k++){
+    const nx = new Uint8Array(w * h);
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+      let v = grow ? 0 : 1;
+      for(let dy = -1; dy <= 1 && (grow ? !v : v); dy++) for(let dx = -1; dx <= 1; dx++){
+        const xx = x + dx, yy = y + dy, q = (xx < 0 || yy < 0 || xx >= w || yy >= h) ? (grow ? 0 : cur[y * w + x]) : cur[yy * w + xx];
+        if(grow && q){ v = 1; break; } if(!grow && !q){ v = 0; break; }
+      }
+      nx[y * w + x] = v;
+    }
+    cur = nx;
+  }
+  return cur;
+}
+/* V1.6.0 subject finder (no AI): background colours come from the top / left / right edges; the background is flooded
+   from those edges but stops at strong edges (Sobel) and at colours far from the background. Then holes are filled,
+   specks removed, the edge smoothed. "Find edges" 0 = gentle … 100 = strong. */
+function cutAutoMask(el, sens, ww){
   const sw = el.videoWidth || el.naturalWidth || el.width, sh = el.videoHeight || el.naturalHeight || el.height;
-  const ww = 240, wh = Math.max(16, Math.round(sh * ww / sw));
+  const wh = Math.max(16, Math.round(sh * ww / sw)), N = ww * wh;
   const wc = document.createElement('canvas'); wc.width = ww; wc.height = wh;
-  const wx = wc.getContext('2d', {willReadFrequently: true}); wx.drawImage(el, 0, 0, ww, wh);
-  const d = wx.getImageData(0, 0, ww, wh).data, N = ww * wh;
-  /* 2. background colours = clusters of the border pixels */
-  const bins = new Map(), border = [];
-  /* top, left and right edges only: people and objects are often cut off by the bottom edge */
+  const wx = wc.getContext('2d', {willReadFrequently: true}); wx.imageSmoothingQuality = 'high'; wx.drawImage(el, 0, 0, ww, wh);
+  const raw = wx.getImageData(0, 0, ww, wh).data;
+  /* light 3×3 blur: camera noise must not look like edges */
+  const d = new Float32Array(N * 3);
+  for(let y = 0; y < wh; y++) for(let x = 0; x < ww; x++){
+    let r = 0, g = 0, b = 0, n = 0;
+    for(let dy = -1; dy <= 1; dy++){ const yy = y + dy; if(yy < 0 || yy >= wh) continue;
+      for(let dx = -1; dx <= 1; dx++){ const xx = x + dx; if(xx < 0 || xx >= ww) continue; const j = (yy * ww + xx) * 4; r += raw[j]; g += raw[j+1]; b += raw[j+2]; n++; } }
+    const i = (y * ww + x) * 3; d[i] = r / n; d[i+1] = g / n; d[i+2] = b / n;
+  }
+  const L = new Float32Array(N); for(let i = 0; i < N; i++) L[i] = 0.299 * d[i*3] + 0.587 * d[i*3+1] + 0.114 * d[i*3+2];
+  const G = new Float32Array(N);
+  for(let y = 1; y < wh - 1; y++) for(let x = 1; x < ww - 1; x++){
+    const i = y * ww + x;
+    const gx = (L[i-ww+1] + 2 * L[i+1] + L[i+ww+1]) - (L[i-ww-1] + 2 * L[i-1] + L[i+ww-1]);
+    const gy = (L[i+ww-1] + 2 * L[i+ww] + L[i+ww+1]) - (L[i-ww-1] + 2 * L[i-ww] + L[i-ww+1]);
+    G[i] = Math.sqrt(gx * gx + gy * gy) / 4;
+  }
+  const border = [];
   for(let x = 0; x < ww; x++) border.push(x);
   for(let y = 1; y < wh; y++){ border.push(y * ww, y * ww + ww - 1); }
-  for(const i of border){ const k = (d[i*4] >> 5) << 6 | (d[i*4+1] >> 5) << 3 | (d[i*4+2] >> 5); const b = bins.get(k) || [0, 0, 0, 0]; b[0] += d[i*4]; b[1] += d[i*4+1]; b[2] += d[i*4+2]; b[3]++; bins.set(k, b); }
-  const bg = [...bins.values()].filter(b => b[3] >= border.length * 0.03).map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]);
-  const t2 = tol * tol * 3;
-  const isBg = i => { const r = d[i*4], g = d[i*4+1], b = d[i*4+2]; for(const c of bg){ const dr = r - c[0], dg = g - c[1], db = b - c[2]; if(dr*dr + dg*dg + db*db < t2) return true; } return false; };
-  /* 3. flood from the border through background-like pixels (edges stop it) */
+  const bins = new Map();
+  for(const i of border){ const k = (d[i*3] >> 5) << 6 | (d[i*3+1] >> 5) << 3 | (d[i*3+2] >> 5); const q = bins.get(k) || [0, 0, 0, 0]; q[0] += d[i*3]; q[1] += d[i*3+1]; q[2] += d[i*3+2]; q[3]++; bins.set(k, q); }
+  const bg = [...bins.values()].filter(q => q[3] >= border.length * 0.03).map(q => [q[0] / q[3], q[1] / q[3], q[2] / q[3]]);
+  const s = Math.max(0, Math.min(100, sens)) / 100;
+  const tc = 10 + s * 50, tc2 = tc * tc, step2 = Math.pow(4 + s * 10, 2), edgeStop = 70 - s * 45;
+  const cd2 = (i, c) => { const dr = d[i*3] - c[0], dg = d[i*3+1] - c[1], db = d[i*3+2] - c[2]; return 2 * dr * dr + 4 * dg * dg + 3 * db * db; };
+  const isBg = i => { for(const c of bg) if(cd2(i, c) < tc2 * 3) return true; return false; };
   const back = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
   for(const i of border) if(!back[i] && isBg(i)){ back[i] = 1; q[qt++] = i; }
   while(qh < qt){
     const i = q[qh++], x = i % ww, y = (i / ww) | 0;
     const nb = [x > 0 ? i - 1 : -1, x < ww - 1 ? i + 1 : -1, y > 0 ? i - ww : -1, y < wh - 1 ? i + ww : -1];
-    for(const n of nb) if(n >= 0 && !back[n]){
-      const dr = d[n*4] - d[i*4], dg = d[n*4+1] - d[i*4+1], db = d[n*4+2] - d[i*4+2];
-      if(dr*dr + dg*dg + db*db < t2 * 0.5 || isBg(n)){ back[n] = 1; q[qt++] = n; }
+    for(const n of nb) if(n >= 0 && !back[n] && G[n] < edgeStop){
+      const dr = d[n*3] - d[i*3], dg = d[n*3+1] - d[i*3+1], db = d[n*3+2] - d[i*3+2];
+      if((dr*dr + dg*dg + db*db < step2 && isBg(n)) || dr*dr + dg*dg + db*db < step2 * 0.25){ back[n] = 1; q[qt++] = n; }
     }
   }
-  /* 4. keep the biggest piece of foreground (+ pieces at least 15% of it) */
+  /* biggest piece of foreground (+ pieces at least 15% of it); holes are foreground by construction */
+  let fgm = new Uint8Array(N); for(let i = 0; i < N; i++) fgm[i] = back[i] ? 0 : 1;
+  fgm = cutMorph(cutMorph(fgm, ww, wh, 1, false), ww, wh, 1, true);   /* remove 1-px specks and spurs */
   const lab = new Int32Array(N).fill(-1), sizes = [];
-  for(let i = 0; i < N; i++) if(!back[i] && lab[i] < 0){
-    const L = sizes.length; let n = 0; qh = qt = 0; q[qt++] = i; lab[i] = L;
+  for(let i = 0; i < N; i++) if(fgm[i] && lab[i] < 0){
+    const Lb = sizes.length; let n = 0; qh = qt = 0; q[qt++] = i; lab[i] = Lb;
     while(qh < qt){ const j = q[qh++], x = j % ww, y = (j / ww) | 0; n++;
-      for(const k of [x > 0 ? j - 1 : -1, x < ww - 1 ? j + 1 : -1, y > 0 ? j - ww : -1, y < wh - 1 ? j + ww : -1]) if(k >= 0 && !back[k] && lab[k] < 0){ lab[k] = L; q[qt++] = k; } }
+      for(const k of [x > 0 ? j - 1 : -1, x < ww - 1 ? j + 1 : -1, y > 0 ? j - ww : -1, y < wh - 1 ? j + ww : -1]) if(k >= 0 && fgm[k] && lab[k] < 0){ lab[k] = Lb; q[qt++] = k; } }
     sizes.push(n);
   }
   const big = Math.max(0, ...sizes), keep = sizes.map(n => n >= big * 0.15 && n > N * 0.002);
-  const mask = new Uint8Array(N); let fg = 0;
-  for(let i = 0; i < N; i++) if(lab[i] >= 0 && keep[lab[i]]){ mask[i] = 1; fg++; }
-  /* 5. output size + upscaled, smoothed mask */
-  const oh = Math.round(sh * outW / sw), mc = document.createElement('canvas'); mc.width = ww; mc.height = wh;
-  const mx = mc.getContext('2d'), mid = mx.createImageData(ww, wh);
-  for(let i = 0; i < N; i++){ mid.data[i*4+3] = mask[i] ? 255 : 0; }
-  mx.putImageData(mid, 0, 0);
-  const big2 = document.createElement('canvas'); big2.width = outW; big2.height = oh;
-  const bx = big2.getContext('2d', {willReadFrequently: true}); bx.imageSmoothingEnabled = true; bx.drawImage(mc, 0, 0, outW, oh);
-  const ma = bx.getImageData(0, 0, outW, oh).data, M = outW * oh, om = new Uint8Array(M);
-  for(let i = 0; i < M; i++) om[i] = ma[i*4+3] > 127 ? 1 : 0;
+  const mask = new Uint8Array(N);
+  for(let i = 0; i < N; i++) if(lab[i] >= 0 && keep[lab[i]]) mask[i] = 1;
+  return {mask: cutMorph(cutMorph(mask, ww, wh, 2, true), ww, wh, 2, false), ww, wh, pieces: keep.filter(Boolean).length};   /* close: fill small notches */
+}
+function cutoutCanvas(el, opt){
+  opt = opt || {};
+  const thick = opt.thick || 14, outW = opt.outW || W, shift = Math.round(opt.shift || 0), smooth = opt.smooth == null ? 2 : opt.smooth;
+  const sw = el.videoWidth || el.naturalWidth || el.width, sh = el.videoHeight || el.naturalHeight || el.height;
+  const oh = Math.round(sh * outW / sw), M = outW * oh;
+  let om, pieces = 1;
+  const E = opt.edit && opt.edit.w === outW && opt.edit.h === oh ? opt.edit : null;
+  if(E && E.lasso){ om = E.lasso.slice(); }
+  else {
+    const A = cutAutoMask(el, opt.tol == null ? 30 : opt.tol, 320); pieces = A.pieces;
+    /* upscale with a soft edge, then threshold: smooth contour at print size */
+    const mc = document.createElement('canvas'); mc.width = A.ww; mc.height = A.wh;
+    const mx = mc.getContext('2d'), mid = mx.createImageData(A.ww, A.wh);
+    for(let i = 0; i < A.mask.length; i++){ mid.data[i*4+3] = A.mask[i] ? 255 : 0; }
+    mx.putImageData(mid, 0, 0);
+    const big2 = document.createElement('canvas'); big2.width = outW; big2.height = oh;
+    const bx = big2.getContext('2d', {willReadFrequently: true}); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
+    if(smooth > 0 && 'filter' in bx) bx.filter = 'blur(' + smooth + 'px)';
+    bx.drawImage(mc, 0, 0, outW, oh); bx.filter = 'none';
+    const ma = bx.getImageData(0, 0, outW, oh).data; om = new Uint8Array(M);
+    for(let i = 0; i < M; i++) om[i] = ma[i*4+3] > 127 ? 1 : 0;
+  }
+  if(E && E.paint) for(let i = 0; i < M; i++){ const v = E.paint[i]; if(v === 1) om[i] = 1; else if(v === 2) om[i] = 0; }
+  if(shift > 0){ const dO = cutChamfer(om, outW, oh); for(let i = 0; i < M; i++) if(dO[i] <= shift) om[i] = 1; }
+  else if(shift < 0){ const inv = new Uint8Array(M); for(let i = 0; i < M; i++) inv[i] = om[i] ? 0 : 1; const dI = cutChamfer(inv, outW, oh); for(let i = 0; i < M; i++) if(dI[i] <= -shift) om[i] = 0; }
+  let fg = 0; for(let i = 0; i < M; i++) fg += om[i];
+  const N = M;
   /* 6. distance from the subject (chamfer) → outline ring */
-  const INF = 1e9, dist = new Float32Array(M);
-  for(let i = 0; i < M; i++) dist[i] = om[i] ? 0 : INF;
-  const a = 1, b2 = 1.414;
-  for(let y = 0; y < oh; y++) for(let x = 0; x < outW; x++){ const i = y * outW + x; let v = dist[i];
-    if(x > 0) v = Math.min(v, dist[i-1] + a); if(y > 0){ v = Math.min(v, dist[i-outW] + a); if(x > 0) v = Math.min(v, dist[i-outW-1] + b2); if(x < outW - 1) v = Math.min(v, dist[i-outW+1] + b2); } dist[i] = v; }
-  for(let y = oh - 1; y >= 0; y--) for(let x = outW - 1; x >= 0; x--){ const i = y * outW + x; let v = dist[i];
-    if(x < outW - 1) v = Math.min(v, dist[i+1] + a); if(y < oh - 1){ v = Math.min(v, dist[i+outW] + a); if(x < outW - 1) v = Math.min(v, dist[i+outW+1] + b2); if(x > 0) v = Math.min(v, dist[i+outW-1] + b2); } dist[i] = v; }
+  const dist = cutChamfer(om, outW, oh);
   /* 7. compose */
   const out = document.createElement('canvas'); out.width = outW; out.height = oh;
   const ox = out.getContext('2d', {willReadFrequently: true});
@@ -6530,23 +7031,27 @@ function cutoutCanvas(el, opt){
       ox.save(); ox.translate(px, py); ox.rotate((k % 2 ? 1 : -1) * 0.25); ox.drawImage(ic, -ic.width / 2, -ic.height / 2); ox.restore(); placed++;
     }
   }
-  return {canvas: out, found: fg / N, pieces: keep.filter(Boolean).length};
+  return {canvas: out, found: fg / N, pieces, mask: om, w: outW, h: oh};
 }
-function cutOpts(){ return {tol: +$('cutTol').value, thick: +$('cutThick').value, color: $('cutColor').value, bg: $('cutBg').value, expr: cutExprSel.slice(), n: +$('cutN').value}; }
+function cutOpts(){ return {tol: +$('cutTol').value, thick: +$('cutThick').value, color: $('cutColor').value, bg: $('cutBg').value, expr: cutExprSel.slice(), n: +$('cutN').value,
+  shift: +$('cutShift').value, smooth: +$('cutSmooth').value, edit: cutEdits}; }
 function cutRun(){
   const base = cutOriginal || (src && src.el ? src : null);
   if(!base || !base.el){ $('cutInfo').textContent = 'Load a photo first (Camera or Library).'; return; }
   if(!cutOriginal) cutOriginal = {el: fitCanvas(base.el, 1600)};
   const r = cutoutCanvas(cutOriginal.el, cutOpts());
+  cutLast = r;
   src = {el: r.canvas, w: r.canvas.width, h: r.canvas.height, mod: 'collage'};
-  $('cutInfo').textContent = r.found < 0.02 ? 'Nothing found: raise "Find edges" or use a plainer background.' : r.found > 0.92 ? 'Background not found: lower "Find edges" or use a plainer background.' : 'Cut-out ready: '+Math.round(r.found * 100)+'% of the photo kept. Adjust and it redraws.';
+  cutEditSync();
+  $('cutInfo').textContent = r.found < 0.02 ? 'Nothing found: lower "Find edges", or draw around it by hand below.' : r.found > 0.92 ? 'Background not found: raise "Find edges", or draw around it by hand below.' : 'Cut-out ready: '+Math.round(r.found * 100)+'% of the photo kept. Adjust and it redraws.';
   $('dotCollage').classList.add('on');
   schedule();
 }
-$('btnCutout').addEventListener('click', () => { if(!src || src.mod !== 'collage') cutOriginal = null; cutRun(); });
-$('btnCutUndo').addEventListener('click', () => { if(cutOriginal){ src = {el: cutOriginal.el, w: cutOriginal.el.width, h: cutOriginal.el.height}; cutOriginal = null; $('dotCollage').classList.remove('on'); schedule(); } });
-['cutThick', 'cutTol', 'cutColor', 'cutBg', 'cutN'].forEach(id => $(id).addEventListener('input', () => {
+$('btnCutout').addEventListener('click', () => { if(!src || src.mod !== 'collage'){ cutOriginal = null; cutEdits = null; } cutRun(); });
+$('btnCutUndo').addEventListener('click', () => { if(cutOriginal){ src = {el: cutOriginal.el, w: cutOriginal.el.width, h: cutOriginal.el.height}; cutOriginal = null; cutEdits = null; cutLast = null; cutEditSync(); $('dotCollage').classList.remove('on'); schedule(); } });
+['cutThick', 'cutTol', 'cutColor', 'cutBg', 'cutN', 'cutShift', 'cutSmooth'].forEach(id => $(id).addEventListener('input', () => {
   $('cutThickV').textContent = $('cutThick').value + ' px'; $('cutTolV').textContent = $('cutTol').value; $('cutNV').textContent = $('cutN').value;
+  $('cutShiftV').textContent = (+$('cutShift').value > 0 ? '+' : '') + $('cutShift').value + ' px'; $('cutSmoothV').textContent = $('cutSmooth').value;
   if(src && src.mod === 'collage' && cutOriginal){ clearTimeout(cutRun.t); cutRun.t = setTimeout(cutRun, 120); }
 }));
 $('cutExpr').addEventListener('click', e => {
@@ -6554,6 +7059,76 @@ $('cutExpr').addEventListener('click', e => {
   b.classList.toggle('active'); cutExprSel = [...$('cutExpr').querySelectorAll('.active')].map(x => x.dataset.e);
   if(src && src.mod === 'collage' && cutOriginal) cutRun();
 });
+/* V1.6.0 hand fixes: paint in / erase / draw around. Stored at print size (384 px wide) on top of the automatic edge. */
+function cutEditSync(){
+  const box = $('cutEditBox'); if(!box) return;
+  if(!cutOriginal || !cutLast){ box.hidden = true; return; }
+  box.hidden = false;
+  const cv = $('cutEditCv'), w = cutLast.w, h = cutLast.h;
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const x = cv.getContext('2d', {willReadFrequently: true});
+  x.drawImage(cutOriginal.el, 0, 0, w, h);
+  const id = x.getImageData(0, 0, w, h), d = id.data, m = cutLast.mask;
+  for(let i = 0, j = 0; i < m.length; i++, j += 4){
+    if(m[i]){
+      /* edge pixels in accent pink so the cut line is easy to see */
+      const xx = i % w, edge = (xx > 0 && !m[i-1]) || (xx < w - 1 && !m[i+1]) || (i >= w && !m[i-w]) || (i + w < m.length && !m[i+w]);
+      if(edge){ d[j] = 255; d[j+1] = 40; d[j+2] = 160; }
+    } else { d[j] = d[j] * 0.3 + 70; d[j+1] = d[j+1] * 0.3 + 70; d[j+2] = d[j+2] * 0.3 + 90; }
+  }
+  x.putImageData(id, 0, 0);
+}
+function cutEnsureEdits(){
+  if(!cutLast) return null;
+  if(!cutEdits || cutEdits.w !== cutLast.w || cutEdits.h !== cutLast.h) cutEdits = {w: cutLast.w, h: cutLast.h, paint: new Uint8Array(cutLast.w * cutLast.h), lasso: null};
+  return cutEdits;
+}
+(function(){
+  const cv = $('cutEditCv'); let drawing = false, pts = [], lastP = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height}; };
+  const dab = (p) => {
+    const E = cutEnsureEdits(); if(!E) return;
+    const rad = (+$('cutBrush').value || 18) / 2, v = cutTool === 'erase' ? 2 : 1, x = cv.getContext('2d');
+    for(let yy = Math.max(0, Math.floor(p.y - rad)); yy <= Math.min(E.h - 1, Math.ceil(p.y + rad)); yy++)
+      for(let xx = Math.max(0, Math.floor(p.x - rad)); xx <= Math.min(E.w - 1, Math.ceil(p.x + rad)); xx++)
+        if((xx - p.x) * (xx - p.x) + (yy - p.y) * (yy - p.y) <= rad * rad) E.paint[yy * E.w + xx] = v;
+    x.fillStyle = v === 1 ? 'rgba(255,40,160,.45)' : 'rgba(20,20,40,.7)'; x.beginPath(); x.arc(p.x, p.y, rad, 0, Math.PI * 2); x.fill();
+  };
+  const line = (a, b) => { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3)); for(let k = 1; k <= n; k++) dab({x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n}); };
+  cv.addEventListener('pointerdown', e => {
+    if(!cutLast) return; e.preventDefault(); drawing = true; try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    const p = pos(e); lastP = p; pts = [p];
+    if(cutTool !== 'lasso') dab(p);
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drawing) return; e.preventDefault(); const p = pos(e);
+    if(cutTool === 'lasso'){ const x = cv.getContext('2d'); x.strokeStyle = '#ff28a0'; x.lineWidth = 3; x.beginPath(); x.moveTo(lastP.x, lastP.y); x.lineTo(p.x, p.y); x.stroke(); pts.push(p); }
+    else line(lastP, p);
+    lastP = p;
+  });
+  const end = () => {
+    if(!drawing) return; drawing = false;
+    if(cutTool === 'lasso'){
+      if(pts.length > 8){
+        const E = cutEnsureEdits(), c = document.createElement('canvas'); c.width = E.w; c.height = E.h;
+        const x = c.getContext('2d'); x.fillStyle = '#000'; x.beginPath(); x.moveTo(pts[0].x, pts[0].y); pts.forEach(p => x.lineTo(p.x, p.y)); x.closePath(); x.fill();
+        const a = x.getImageData(0, 0, E.w, E.h).data; E.lasso = new Uint8Array(E.w * E.h);
+        for(let i = 0; i < E.lasso.length; i++) E.lasso[i] = a[i*4+3] > 127 ? 1 : 0;
+        E.paint.fill(0);
+        log('Collage: your own edge is set. Paint in / Erase to fine-tune, Clear fixes to go back to automatic.', 'ok');
+      }
+      pts = [];
+    }
+    cutRun();
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  $('cutTools').addEventListener('click', e => {
+    const b = e.target.closest('[data-tool]'); if(!b) return;
+    cutTool = b.dataset.tool; $('cutTools').querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('active', x === b));
+  });
+  $('btnCutEditClear').addEventListener('click', () => { cutEdits = null; if(cutOriginal) cutRun(); log('Collage: hand fixes cleared.', 'ok'); });
+  $('cutBrush').addEventListener('input', () => { $('cutBrushV').textContent = $('cutBrush').value + ' px'; });
+})();
 MOD_LABEL.collage = 'Collage'; MOD_LABEL.selfomaton = 'Selfomaton';
 
 /* ---------- Community: Art, Gifts, Gatherings, Ideas ----------
@@ -6988,7 +7563,7 @@ async function soGo(){
     const mode = $('soMode').value; let c;
     if(mode === 'booth3' || mode === 'booth4') c = await soStrip(mode === 'booth3' ? 3 : 4);
     else if(mode === 'scan') c = await soScan();
-    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width)})).canvas; }
+    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width), edit: null})).canvas; }
     src = {el: c, w: c.width, h: c.height, mod: 'selfomaton'}; cancelAnimationFrame(raf); draw();
     if($('soShowResult').checked && last){ $('kResult').src = monoToCanvas(last).toDataURL('image/png'); $('kResult').hidden = false; }
     if(printerReady()){ soStatus('Printing…', false); await doPrint(last); }
