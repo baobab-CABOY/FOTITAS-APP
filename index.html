@@ -1613,7 +1613,7 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
           <label class="sl">Saturation <b id="z8SatVal">100%</b><input id="z8Sat" type="range" min="0" max="200" value="100"></label>
           <label class="sl">Grayscale <b id="z8GrayVal">0%</b><input id="z8Gray" type="range" min="0" max="100" value="0"></label>
         </div>
-        <div class="z8-toolbar"><button type="button" id="z8ClearText" class="pill">Clear selected text</button><button type="button" id="z8ResetImage" class="pill">Reset image edits</button></div>
+        <div class="z8-toolbar"><button type="button" id="z8ClearText" class="pill">Clear selected text</button><button type="button" id="z8ResetImage" class="pill">Reset image edits</button><button type="button" id="z8ImagePNG" class="pill">↓ Save selected image</button></div>
         <div class="z8-toolbar">
           <button type="button" id="z8PrintPage" class="pill">🖨 Prepare this page for printer</button>
           <button type="button" id="z8PagePNG" class="pill">↓ Page PNG</button>
@@ -8558,6 +8558,7 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   function updateImage(key,value,label){const im=current();if(!im||selected.type!=='image')return;im[key]=+value;$z(label).textContent=(key==='rot'?value+'°':value+'%');drawPage(active,preview);$z('z8Pages').querySelectorAll('canvas').forEach((c,i)=>drawPage(i,c,.25));}
   [['z8ImgScale','scale','z8ImgScaleVal'],['z8ImgRot','rot','z8ImgRotVal'],['z8Bright','bright','z8BrightVal'],['z8Contrast','contrast','z8ContrastVal'],['z8Sat','sat','z8SatVal'],['z8Gray','gray','z8GrayVal']].forEach(([id,key,label])=>$z(id).addEventListener('input',e=>updateImage(key,e.target.value,label)));
   $z('z8ResetImage').addEventListener('click',()=>{const im=current();if(!im||selected.type!=='image')return;Object.assign(im,{scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0});sync();});
+  $z('z8ImagePNG').addEventListener('click',()=>{const im=current();if(!im||selected.type!=='image'||!im.el)return;const w=im.el.naturalWidth||im.el.width,h=im.el.naturalHeight||im.el.height,scale=(im.scale||100)/100,angle=(im.rot||0)*Math.PI/180,bw=Math.ceil(Math.abs(w*scale*Math.cos(angle))+Math.abs(h*scale*Math.sin(angle))),bh=Math.ceil(Math.abs(w*scale*Math.sin(angle))+Math.abs(h*scale*Math.cos(angle))),c=document.createElement('canvas');c.width=bw;c.height=bh;const x=c.getContext('2d');x.filter='brightness('+(im.bright??100)+'%) contrast('+(im.contrast??100)+'%) saturate('+(im.sat??100)+'%) grayscale('+(im.gray||0)+'%)';x.translate(bw/2,bh/2);x.rotate(angle);x.drawImage(im.el,-w*scale/2,-h*scale/2,w*scale,h*scale);c.toBlob(b=>{if(b)download(b,'fotitas-zine-image-'+(selected.index+1)+'-edited.png');},'image/png');});
   $z('z8ClearText').addEventListener('click',()=>{if(selected.type==='text'&&current()){$z('z8Text').value='';setCurrent();}});
   preview.addEventListener('pointerdown',e=>{const r=preview.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,p=ensurePage(pages[active]);let best=null,dist=Infinity;
     if(selected.type==='image'&&p.images[selected.index]){const im=p.images[selected.index],d=Math.hypot(x-W*im.x/100,y-H*im.y/100);best={type:'image',index:selected.index};dist=d;}
