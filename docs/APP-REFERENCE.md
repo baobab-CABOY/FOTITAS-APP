@@ -152,3 +152,5 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Image layers have independent scale, rotation, brightness, contrast, saturation, and grayscale settings. The same renderer is used by page PNG, folding-sheet PNG, PDF, reader, Community gift, and printer-page exports. Save selected image exports one image layer with its current filters and transforms as a PNG.
 - Dynamo and Stenographer text use white lettering on a black backing.
 - Image processing stays local in the browser; imported originals and per-layer settings are retained in the current editor session. Persistent project save/reopen remains future work.
+
+- Additional independent image looks: invert and sepia, alongside brightness, contrast, saturation and grayscale. Each filter is included in both the page renderer and the selected-image PNG export.
