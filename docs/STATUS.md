@@ -59,3 +59,10 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Added `tests/t19.js` and wired it into `tests/package.json`; **not executed in this session**.
 - Not tested: Bluefy/iPhone touch interactions, memory use with eight large images, actual thermal page output, A4 imposition/fold correctness, PDF print dialog, real Community cloud upload / retrieval, landscape phone reading.
 - Editor pages are currently session-only; save/reopen projects and robust multi-page archive export remain open.
+
+
+## Zine Maker V1.7.1 BETA (feature branch only; not hardware-verified)
+- Implemented in PR #7 branch: contextual question-mark help; four-by-two square-corner page navigator; wrapper-based preview zoom; up to four imported image layers and eight text layers per page; draggable selected layers; per-image scale, rotation, brightness, contrast, saturation and grayscale; independent filtered image PNG export; Dynamo and Stenographer white-on-black backing; common filtered page renderer for page, sheet, PDF, reader, Community and printer-stage outputs.
+- Regression assertions were added to tests/t19.js. They have **not yet been run** in this session. GitHub Actions syntax/CI status must be checked after the branch updates.
+- Not verified: iPhone / Bluefy touch dragging and zoom; memory behaviour with four large photos per page; visual filter parity across every export; physical thermal page output; A4 folding alignment.
+- Zine draft persistence is still session-only; page/image layer settings are retained while the current editor remains open.
