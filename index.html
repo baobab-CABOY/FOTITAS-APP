@@ -8538,7 +8538,7 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
     if(layer&&!isImage){$z('z8Text').value=layer.text;$z('z8Font').value=layer.font;$z('z8Size').value=layer.size;$z('z8TextRot').value=layer.rot||0;$z('z8SizeVal').textContent=layer.size;$z('z8TextRotVal').textContent=(layer.rot||0)+'°';}
     if(isImage){[['z8ImgScale','scale',100],['z8ImgRot','rot',0],['z8Bright','bright',100],['z8Contrast','contrast',100],['z8Sat','sat',100],['z8Gray','gray',0]].forEach(([id,key,def])=>{$z(id).value=layer[key]??def;});}
     const im=isImage?layer:{};$z('z8ImgScaleVal').textContent=(im.scale??100)+'%';$z('z8ImgRotVal').textContent=(im.rot??0)+'°';$z('z8BrightVal').textContent=(im.bright??100)+'%';$z('z8ContrastVal').textContent=(im.contrast??100)+'%';$z('z8SatVal').textContent=(im.sat??100)+'%';$z('z8GrayVal').textContent=(im.gray??0)+'%';
-    $z('z8RemoveLayer').disabled=!layer;$z('z8ResetImage').disabled=!isImage;
+    $z('z8RemoveLayer').disabled=!layer;$z('z8ResetImage').disabled=!isImage;$z('z8ImagePNG').disabled=!isImage;
   }
   function sync(){
     syncLayers();drawPage(active,preview);$z('z8Zoom').value=zoom;$z('z8ZoomVal').textContent=zoom+'%';$z('z8PageWrap').style.transform='scale('+(zoom/100)+')';
