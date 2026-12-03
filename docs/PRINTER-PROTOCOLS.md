@@ -150,3 +150,24 @@ No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/serv
 - Star: star-m.jp StarPRNT SDK pages (SM-L200/L300 BLE)
 - Epson: ePOS SDK model lists (BLE on TM-P20II etc.), TM-m30II technical reference
 - Generic BLE receipt UUIDs: WebBluetoothCG printer demo; b4x.com BLE mini printer threads
+
+
+## 5. Newly identified family: Polono PM290C / PM290 (2026-12-02)
+
+| Model | Radio evidence | FOTITAS status |
+|---|---|---|
+| PM290C | FCC test report identifies Bluetooth LE 1M; GATT UUIDs not published in reviewed material | Not implemented; not hardware-tested |
+| PM290 | Separate FCC filing from same OEM; RF test material reports BLE and Bluetooth Classic/EDR | Not implemented; do not assume same transport as PM290C |
+
+OEM: Zhongshan Polono Electronic Technology Co., Ltd. Consumer listings include ETIKEZ and generic/private-label branding. The Labelnize support portal lists PM290C, PM290, PM240C and PM240 as separate models.
+
+PM290C is a 54 mm adhesive thermal-paper printer in product listings. Its vendor/app ecosystem is Labelnize. Public sources reviewed do not disclose its GATT service/characteristic UUIDs or print command framing. Do not classify it as Phomemo ESC/POS, Niimbot, MXW01, or generic ESC/POS without packet evidence.
+
+Candidate investigation steps:
+1. Capture BLE advertisements and GATT services/characteristics from the physical PM290C.
+2. Record manufacturer/app version and exact device label; retail listing names alone are not enough.
+3. Capture a Labelnize print session (connection, writes, notifications) and compare with a controlled FOTITAS test.
+4. Determine raster width, bit order, row framing, acknowledgements, chunk size and pacing from observed traffic.
+5. Real-print verify before changing docs/STATUS.md or claiming support.
+
+Sources: https://fccid.io/2BQIW-PM290C ; https://device.report/m/774ce12bf9a5cfd4b203113a6c2e017255d3007848f9c429da738262607337e9 ; https://labelnize.com/pages/support ; https://fccid.io/2BQIWPM290
