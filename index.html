@@ -1574,7 +1574,7 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 <!-- 8-page cut-and-fold zine editor -->
 <div class="card tab-card z8-card" id="tabBookletCard">
   <button type="button" class="tab-toggle" data-target="tabBookletBody">
-    <span class="chev">📖 Zine Maker</span><button type="button" class="z8-help" id="z8Help" aria-label="What does Zine Maker do?" title="Make an eight-page mini-book from one sheet: add photos and text, edit each layer, then export or print.">?</button><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
+    <span class="chev">📖 Zine Maker</span><span class="z8-help" id="z8Help" role="button" tabindex="0" aria-label="What does Zine Maker do?" title="Make an eight-page mini-book from one sheet: add photos and text, edit each layer, then export or print.">?</span><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
   </button>
   <div class="tab-body" id="tabBookletBody" hidden>
     <p class="bhint">Make a tiny book from one sheet of paper. Add pictures, write, drag your words into place, then export a folding sheet or print each page on your pocket printer.</p>
@@ -8578,7 +8578,7 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   $z('z8Guide').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=384;c.height=720;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 23px monospace';x.fillText('MAKE A MINI ZINE',18,38);x.font='15px monospace';const lines=['ONE SHEET · EIGHT PAGES','','1. Print one-sided, A4','   landscape, Actual size.','','2. Fold long way; crease;','   open flat.','','3. Fold short way; crease;','   open flat.','','4. Fold each short end to','   the centre like two doors;','   crease and open.','','5. Fold short way again.','   Cut from folded edge to','   halfway across the sheet,','   through middle panels only.','','6. Unfold. Fold long way;','   push ends together so the','   slit opens into a diamond.','','7. Collapse into a little book.','   Page 1 is the cover; 8 the back.','','Photocopy a stack, trade with','friends, or take it to a zine fair.','','made with fotitas'];let y=78;x.font='14px monospace';lines.forEach(t=>{x.fillText(t,18,y);y+=22;});x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(8,8,368,704);src={el:c,w:c.width,h:c.height,mod:'zine-guide'};rot=0;sidewaysBanner=false;draw();scrollToStage();});
   $z('z8Demo').addEventListener('click',demo);
   document.querySelector('[data-target="tabBookletBody"]').addEventListener('click',()=>{if(!$z('tabBookletBody').hidden&&!pages.some(p=>p.texts.some(t=>t.text)||p.images.length||p.illustration))demo();});
-  $z('z8Help').addEventListener('click',()=>{const hint=$z('z8HelpText');if(hint)hint.hidden=!hint.hidden;});
+  const help=$z('z8Help');if(help){const toggleHelp=e=>{e.stopPropagation();const hint=$z('z8HelpText');if(hint)hint.hidden=!hint.hidden;};help.addEventListener('click',toggleHelp);help.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleHelp(e);}});}
   pages.forEach(ensurePage);demo();
 })();;
 </script>
