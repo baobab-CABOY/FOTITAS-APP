@@ -89,6 +89,7 @@ Existing owner-reported units first; purchase only to cover distinct protocol fa
 | 4 | Phomemo M110 | m110 | US$25–40 estimate | Adjacent label family and Phomemo header variation |
 | 5 | Niimbot D11 or D110 | niimbot | US$20–30 estimate | Major label family; D11 width and D110 volume signal |
 | 6 | GOOJPRT PT-210 / confirmed BLE 58mm unit | escpos | US$20–30 estimate | Generic receipt printer family; confirm BLE, not Classic-only |
+| 7 | PM290C (Polono OEM / Labelnize) | new protocol investigation | TBD | BLE confirmed; distinct unknown protocol; 54 mm adhesive media |
 
 Prices are rough shopping budgets, not live Canadian delivered quotes. The six-family coverage is a test strategy, not a proven percentage of all printers. Peripage and Paperang should wait until a Classic-Bluetooth bridge/native transport is available.
 
