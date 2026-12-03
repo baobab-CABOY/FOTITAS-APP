@@ -1,3 +1,13 @@
+## V1.7.1 BETA — Zine Maker editor refinement (2026-12-03)
+- Simplified the Zine Maker title and added a contextual question-mark explanation.
+- Reworked the editor around one live composition canvas, with four-by-two page thumbnails and square corners.
+- Fixed preview zoom by scaling the preview wrapper rather than changing canvas width.
+- Added up to four independently movable image layers and multiple text boxes per page.
+- Added per-image scale, rotation, brightness, contrast, saturation and grayscale controls, plus independent edited-image PNG export.
+- Page, folding-sheet, PDF, reader, Community and printer-page exports all render image effects.
+- Added Dynamo and Stenographer white-on-black backing treatments.
+- Editor state remains local and session-based; project persistence and real Bluefy/print validation remain outstanding.
+
 # Changelog
 
 
