@@ -66,3 +66,6 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Regression assertions were added to tests/t19.js. They have **not yet been run** in this session. GitHub Actions syntax/CI status must be checked after the branch updates.
 - Not verified: iPhone / Bluefy touch dragging and zoom; memory behaviour with four large photos per page; visual filter parity across every export; physical thermal page output; A4 folding alignment.
 - Zine draft persistence is still session-only; page/image layer settings are retained while the current editor remains open.
+
+- Latest GitHub Actions syntax check: **passed** on commit 66457e1349e2d3d7c7780dd95989b9abc6f37572 (run 47156179613). This validates inline JavaScript syntax only; it does not execute the jsdom suite or browser interactions.
+- The jsdom suite including the expanded t19 assertions remains **not run** in this session. The current environment could inspect and update GitHub directly but did not provide a local repository checkout / npm test runtime.
