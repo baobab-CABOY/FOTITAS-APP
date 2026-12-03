@@ -17,6 +17,8 @@ check(['z8Text','z8Font','z8Image','z8Zoom','z8Auto','z8TextRot','z8ImgRot'].eve
 check(['z8PagePNG','z8SheetPNG','z8PDF','z8PrintPage','z8Guide','z8Share'].every(id => !!d.getElementById(id)), 'Print and export actions exist');
 check(html.includes('made with fotitas'), 'Last page includes the FOTITAS imprint');
 check(html.includes('order=[4,3,2,1,5,6,7,0]'), 'Classic 8-page imposition order is explicit');
+check(html.includes("strokeStyle='#d33'"), 'Folding sheet marks the centre cut');
+check(html.includes("Fold each short end in to meet the centre crease"), 'Fold guide includes the classic one-sheet fold sequence');
 check(html.includes('comm-zine-edge') && html.includes('Double pages: OFF'), 'Community zines have a book edge and spread toggle');
 check(html.includes('fotitasCompactMode'), 'Compact preference persists locally');
 console.log('t19: ' + passed + '/' + passed + ' passed');
