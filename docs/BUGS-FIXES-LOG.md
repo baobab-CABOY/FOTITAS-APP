@@ -141,3 +141,5 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 | One page needed richer composition and per-image editing | Up to four image layers and eight text layers per page; independent brightness, contrast, saturation, grayscale, scale and rotation per image; edited single-image PNG export | Regression check added; export visual comparison pending |
 | Font treatments requested | Dynamo and Stenographer now render white text on a black backing | Rendering check pending |
 | Exports must match the edited page | Page, sheet, PDF, reader, Community and printer-page outputs use the same page renderer with image filters applied | Export consistency and physical print checks pending |
+
+- Follow-up: added invert and sepia to the per-image filter set; both are rendered into page exports and the standalone edited-image PNG. The filter controls are disabled unless an image layer is selected.
