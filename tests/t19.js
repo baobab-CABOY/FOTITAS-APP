@@ -15,7 +15,7 @@ check(!!d.querySelector('#tabBookletCard #tabBookletBody'), 'Eight-page Zine Mak
 check(d.querySelectorAll('#tabBookletCard #z8Pages').length === 1, 'Eight-page editor has a page navigator');
 check(['z8Text','z8Font','z8Image','z8Zoom','z8Auto','z8TextRot','z8ImgRot'].every(id => !!d.getElementById(id)), 'Text, image, zoom, alignment and rotation controls exist');
 check(['z8PagePNG','z8SheetPNG','z8PDF','z8PrintPage','z8Guide','z8Share'].every(id => !!d.getElementById(id)), 'Print and export actions exist');
-check(['z8Help','z8HelpText','z8AddText','z8Layer','z8Bright','z8Contrast','z8Sat','z8Gray','z8ImgScale','z8ImagePNG'].every(id => !!d.getElementById(id)), 'Zine help, multi-layer editing, filters and image export exist');
+check(['z8Help','z8HelpText','z8AddText','z8Layer','z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia','z8ImgScale','z8ImagePNG'].every(id => !!d.getElementById(id)), 'Zine help, multi-layer editing, filters and image export exist');
 check(d.getElementById('z8Image').hasAttribute('multiple'), 'Multiple image imports are enabled');
 check(html.includes('slice(0,room)'), 'Image import is capped at four per page');
 check(html.includes("style.transform='scale('+(zoom/100)+')'"), 'Preview zoom uses magnification rather than canvas width');
