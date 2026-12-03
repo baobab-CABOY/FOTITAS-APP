@@ -1,5 +1,12 @@
 # Changelog
 
+
+## Printer software ecosystem research — 2026-12-02
+- Identified existing multi-printer apps (RawBT on Android; PrintHand on iOS/Android) and reusable libraries for browser ESC/POS, BLE ESC/POS/TSPL, and native Android ESC/POS.
+- Recommendation: reuse standard command-language encoders; retain FOTITAS's own image pipeline and transport abstraction; write device-family adapters only for proprietary protocols. Documented the iOS Safari Web Bluetooth limitation and Bluefy/native/ESP32 implications.
+- Added PM290C evidence and a focused library/app shortlist to docs/PRINTER-PROTOCOLS.md and docs/MARKET-AND-TEST-PRINTERS.md. No code or compatibility claims changed; no hardware tests performed.
+
+
 ## V1.5.2 BETA (main app) 2026-12-01
 - **FOTITAS account = username + password** (replaces email sign-in, which hit Supabase's built-in email rate limit and needed copying links). Create account → username (3–20: letters, numbers, . _ -, shown on your posts) + password (8+) + optional private recovery email. Sign in with the same on any device; settings follow you. Errors in plain words: taken username, wrong username or password.
 - **Forgot?** explains the reset: by hand for now (owner checks the recovery email). Automatic reset by email comes with custom SMTP.
