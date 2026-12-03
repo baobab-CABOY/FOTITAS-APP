@@ -1,5 +1,11 @@
 # Changelog
 
+## Research update — 2026-12-02
+- Added a sourced deep dive on global mini Bluetooth thermal printer families, separating pocket photo/creative printers from narrow label makers.
+- Added explicit active-installed-base ranges and confidence levels for Paperang, Phomemo M02/T02, PeriPage A6/A9, generic cat printers and adjacent NIIMBOT/Phomemo label families. These are planning estimates, not audited shipment counts.
+- Recorded public evidence anchors and the limitations of brand-wide sales claims, reseller claims and marketplace listing counters in `docs/MARKET-AND-TEST-PRINTERS.md`.
+
+
 ## V1.5.2 BETA (main app) 2026-12-01
 - **FOTITAS account = username + password** (replaces email sign-in, which hit Supabase's built-in email rate limit and needed copying links). Create account → username (3–20: letters, numbers, . _ -, shown on your posts) + password (8+) + optional private recovery email. Sign in with the same on any device; settings follow you. Errors in plain words: taken username, wrong username or password.
 - **Forgot?** explains the reset: by hand for now (owner checks the recovery email). Automatic reset by email comes with custom SMTP.
