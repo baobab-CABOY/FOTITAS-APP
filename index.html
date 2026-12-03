@@ -782,6 +782,7 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 @media(max-width:520px){.z8-layout{grid-template-columns:72px minmax(0,1fr);gap:7px}.z8-page-wrap{width:min(100%,250px)}.z8-toolbar button{flex:1 1 auto}.z8-pages{gap:4px}}
 @media print{.z8-print-sheet{width:100%;height:auto;page-break-after:always}}
 
+.comm-zine-edge{padding:8px 10px 8px 14px;background:linear-gradient(90deg,#777 0,#ddd 4px,#fff 8px,#aaa 11px,#fff 16px);border:1px solid #777;box-shadow:inset 3px 0 4px #777,3px 3px 0 var(--line);margin-bottom:8px}.comm-zine-spread{display:flex;justify-content:center;gap:2px;background:#fff}.comm-zine-leaf{display:block;width:50%;height:auto;max-height:320px;object-fit:contain;box-shadow:0 0 0 1px #ddd}.comm-zine-nav{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:6px 0}.comm-zine-nav button{min-height:28px;padding:3px 8px;font-size:10px}.comm-zine-nav span{font-size:10px;color:var(--mut)}@media(orientation:landscape){.comm-zine-edge{max-width:620px;margin-left:auto;margin-right:auto}.comm-zine-leaf{max-height:260px}}
 </style>
 </head>
 <body>
@@ -1609,7 +1610,8 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
       <div class="z8-toolbar">
         <button type="button" id="z8SheetPNG" class="pill">↓ Folding-sheet PNG · 300 dpi</button>
         <button type="button" id="z8PDF" class="pill">Print / Save as PDF</button>
-        <button type="button" id="z8Share" class="pill">Share digital zine</button>
+        <button type="button" id="z8Share" class="pill">👥 Share to Community</button>
+        <button type="button" id="z8Guide" class="pill">Print the fold guide</button>
       </div>
       <div id="z8ReadView" class="z8-reader" hidden>
         <div class="z8-book-edge"><div class="z8-book" id="z8Book"></div></div>
@@ -7311,7 +7313,17 @@ async function commRender(){
   if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = g === 'gift' ? 'No gifts yet. Share a print and allow importing.' : g === 'gathering' ? 'No gathering photos yet. Share a photo of a party where FOTITAS was there.' : 'No art yet. Make something and tap ＋ Share.'; list.appendChild(e); }
   for(const p of posts){
     const card = document.createElement('div'); card.className = 'card comm-card';
-    const img = document.createElement('img'); img.src = p.image; img.alt = p.caption || p.gallery; img.className = 'comm-img'; card.appendChild(img);
+    const isZine = !!(p.gift && p.gift.kind === 'fotitas-zine' && Array.isArray(p.gift.pages) && p.gift.pages.length === 8);
+    const img = document.createElement('img'); img.src = isZine ? p.gift.pages[0] : p.image; img.alt = p.caption || p.gallery; img.className = 'comm-img';
+    if(isZine){
+      const edge=document.createElement('div');edge.className='comm-zine-edge';const spread=document.createElement('div');spread.className='comm-zine-spread';spread.appendChild(img);edge.appendChild(spread);card.appendChild(edge);
+      const nav=document.createElement('div');nav.className='comm-zine-nav';const prev=document.createElement('button');prev.type='button';prev.className='pill';prev.textContent='←';const next=document.createElement('button');next.type='button';next.className='pill';next.textContent='→';const count=document.createElement('span');count.textContent='1 / 8';let page=0,wide=false;
+      const paint=()=>{spread.innerHTML='';const indexes=wide?[page,Math.min(7,page+1)]:[page];indexes.forEach(i=>{const im=document.createElement('img');im.src=p.gift.pages[i];im.alt='Zine page '+(i+1);im.className='comm-zine-leaf';spread.appendChild(im);});count.textContent=wide?'Pages '+(page+1)+'–'+Math.min(8,page+2)+' / 8':'Page '+(page+1)+' / 8';prev.disabled=page===0;next.disabled=page>=(wide?6:7);};
+      prev.addEventListener('click',()=>{page=Math.max(0,page-(wide?2:1));paint();});next.addEventListener('click',()=>{page=Math.min(wide?6:7,page+(wide?2:1));paint();});
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='pill';toggle.textContent='Double pages: OFF';toggle.addEventListener('click',()=>{wide=!wide;toggle.textContent='Double pages: '+(wide?'ON':'OFF');paint();});
+      nav.append(prev,count,next,toggle);card.appendChild(nav);
+      let sx=0;edge.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;},{passive:true});edge.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35){page=Math.max(0,Math.min(wide?6:7,page+(dx<0?(wide?2:1):-(wide?2:1))));paint();}},{passive:true});paint();
+    }else card.appendChild(img);
     const meta = document.createElement('div'); meta.className = 'comm-meta';
     meta.innerHTML = '<b></b><span class="comm-by"></span><span class="comm-settings"></span>';
     meta.querySelector('b').textContent = p.caption || '';
@@ -7354,7 +7366,10 @@ function commOpenShare(){
   $('commPhotoRow').hidden = g !== 'gathering'; $('commMsg').textContent = ''; $('commRules').checked = false; $('commCaption').value = '';
   COMM.photo = null; $('commSharePreview').innerHTML = '';
   if(g !== 'gathering'){
-    if(!last){ $('commMsg').textContent = 'Make something first, then come back to share it.'; }
+    if(COMM.zineDraft && COMM.zineDraft.kind === 'fotitas-zine'){
+      const im=document.createElement('img');im.className='comm-img';im.src=COMM.zineDraft.pages[0];im.alt='Zine cover';$('commSharePreview').appendChild(im);
+      $('commCaption').value=COMM.zineDraft.title;$('commAllowGift').checked=true;$('commGiftRow').querySelector('span')?.replaceChildren(document.createTextNode('Let everyone flip through all 8 pages'));
+    }else if(!last){ $('commMsg').textContent = 'Make something first, then come back to share it.'; }
     else { const c = monoToCanvas(last); c.className = 'comm-img'; $('commSharePreview').appendChild(c); }
   }
   $('commShareBox').hidden = false;
@@ -7363,7 +7378,9 @@ async function commPost(){
   const g = COMM.gallery;
   if(!$('commRules').checked){ $('commMsg').textContent = 'Please confirm you may share it.'; return; }
   let image, gift = null, settings = '';
-  if(g === 'gathering'){
+  if(COMM.zineDraft && COMM.zineDraft.kind === 'fotitas-zine' && g !== 'gathering'){
+    image=COMM.zineDraft.pages[0];gift=COMM.zineDraft;settings='8-page zine · flip to read';
+  }else if(g === 'gathering'){
     if(!COMM.photo){ $('commMsg').textContent = 'Choose a photo first.'; return; }
     image = fitCanvas(COMM.photo, 1024).toDataURL('image/jpeg', 0.82); settings = 'Gathering photo';
   } else {
@@ -7374,7 +7391,7 @@ async function commPost(){
   const p = {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gallery: g, author: ACCT.user.display, authorKey: ACCT.user.key,
     caption: $('commCaption').value.trim(), settings, image, gift, likes: 0, reports: 0, created: Date.now()};
   $('btnCommPost').disabled = true; $('commMsg').textContent = COMM.store.name === 'cloud' ? 'Uploading…' : '';
-  try{ await COMM.store.post(p); $('btnCommPost').disabled = false; log('Shared to '+g+(gift ? ' (importable)' : ''), 'ok'); $('commShareBox').hidden = true; commRender(); }
+  try{ await COMM.store.post(p); $('btnCommPost').disabled = false; log('Shared to '+g+(gift ? ' (importable)' : ''), 'ok'); COMM.zineDraft=null; $('commShareBox').hidden = true; commRender(); }
   catch(e){ $('btnCommPost').disabled = false; $('commMsg').textContent = 'Could not share: ' + errStr(e); }
 }
 function commOpen(){ $('commPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); commRender(); }
@@ -8575,7 +8592,8 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   $z('z8Double').addEventListener('click',()=>{double=!double;$z('z8Double').textContent='Double pages: '+(double?'ON':'OFF');readSync();});
   $z('z8Prev').addEventListener('click',()=>{readPage=Math.max(0,readPage-(double?2:1));readSync();});
   $z('z8Next').addEventListener('click',()=>{readPage=Math.min(double?6:7,readPage+(double?2:1));readSync();});
-  $z('z8Share').addEventListener('click',async()=>{const c=sheetCanvas(),data=c.toDataURL('image/png');const html='<!doctype html><meta charset="utf-8"><title>My FOTITAS zine</title><style>body{margin:0;background:#ddd;display:grid;place-items:center;min-height:100vh}img{width:min(100%,1100px);box-shadow:0 5px 24px #555}</style><img src="'+data+'">';const file=new File([html],'my-fotitas-zine.html',{type:'text/html'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({title:'My tiny zine made with FOTITAS',files:[file]});return;}catch(e){if(e.name==='AbortError')return;}}download(new Blob([html],{type:'text/html'}),'my-fotitas-zine.html');});
+  $z('z8Share').addEventListener('click',()=>{if(typeof COMM==='undefined'){alert('Community is not ready yet.');return;}const draft={kind:'fotitas-zine',version:1,title:pages[0].text.split('\\n')[0]||'A tiny zine',pages:pages.map((p,i)=>pageCanvas(i,.7).toDataURL('image/jpeg',.78))};COMM.zineDraft=draft;COMM.gallery='art';document.querySelectorAll('#commTabs [data-g]').forEach(b=>b.classList.toggle('active',b.dataset.g==='art'));commOpen();commOpenShare();});
+  $z('z8Guide').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=384;c.height=720;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 23px monospace';x.fillText('MAKE A MINI ZINE',18,38);x.font='15px monospace';const lines=['ONE SHEET · EIGHT PAGES','','1. Print the folding sheet','   on A4 landscape, 100%.','','2. Fold in half lengthwise;','   open. Fold crosswise; open.','','3. Fold short edges together.','   You have 8 rectangles.','','4. With it folded, cut the','   centre slit halfway along','   the middle crease.','','5. Open, fold lengthwise,','   push the ends together.','   The slit opens into a diamond.','','6. Bring the ends together','   into a cross, then fold the','   pages around into a book.','','7. Check page order. Then','   photocopy a little stack,','   trade with friends, or take','   it to a zine fair.','','made with fotitas'];let y=78;x.font='14px monospace';lines.forEach(t=>{x.fillText(t,18,y);y+=22;});x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(8,8,368,704);src={el:c,w:c.width,h:c.height,mod:'zine-guide'};rot=0;sidewaysBanner=false;draw();scrollToStage();});
   $z('z8Demo').addEventListener('click',demo);
   document.querySelector('[data-target="tabBookletBody"]').addEventListener('click',()=>{if(!$z('tabBookletBody').hidden&&!pages.some(p=>p.text||p.image||p.illustration))demo();});
   demo();
