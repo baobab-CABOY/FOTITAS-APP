@@ -1620,12 +1620,12 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
       <div class="z8-fold">
         <h3>Fold your zine · one sheet, eight pages</h3>
         <ol>
-          <li>Print the folding-sheet PNG or PDF on one side of A4 paper, landscape, at 100% scale.</li>
-          <li>Fold the sheet in half lengthwise, then open it. Fold it in half crosswise, then open it.</li>
-          <li>Fold it in half the other way so the short edges meet. You now have eight rectangles.</li>
-          <li>With the sheet folded in half, cut the centre slit along the middle crease between the two inner panels (halfway only).</li>
-          <li>Open the sheet, fold lengthwise again, and push the two ends toward each other. The slit opens into a diamond; bring the ends together to form a cross.</li>
-          <li>Fold the pages around each other into a little book. Check the page numbers before photocopying a stack.</li>
+          <li>Print one-sided on A4 landscape at 100% / Actual size. Do not use “Fit to page”.</li>
+          <li>Fold in half the long way (top edge to bottom edge), crease, then open it flat.</li>
+          <li>Fold in half the short way (left edge to right edge), crease, then open it flat.</li>
+          <li>Fold each short end in to meet the centre crease, like two doors. Crease, then open the sheet: you should see four columns and two rows.</li>
+          <li>Fold in half the short way again. Cut along the centre line from the folded edge, stopping halfway across the folded sheet — the cut crosses only the two middle panels.</li>
+          <li>Unfold. Fold in half the long way again and push the two ends toward each other; the slit opens into a diamond / cross. Collapse it flat into a little book, with page 1 on the cover and page 8 at the back.</li>
         </ol>
         <p class="bhint">Old-school tip: take your master to a photocopy shop, make a little stack, trade copies with friends, and bring a few to a zine fair. Please share FOTITAS with the next zinester. ✦</p>
       </div>
@@ -8553,7 +8553,7 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
     const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     const pw=c.width/4,ph=c.height/2,order=[4,3,2,1,5,6,7,0];
     order.forEach((pi,k)=>{const col=k%4,row=Math.floor(k/4),pc=pageCanvas(pi,1.45),cx=col*pw+pw/2,cy=row*ph+ph/2;x.save();x.translate(cx,cy);if(row===0)x.rotate(Math.PI);x.drawImage(pc,-pw/2,-ph/2,pw,ph);x.restore();});
-    x.strokeStyle='#aaa';x.lineWidth=2;x.setLineDash([10,12]);for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*pw,0);x.lineTo(i*pw,c.height);x.stroke();}x.beginPath();x.moveTo(0,ph);x.lineTo(c.width,ph);x.stroke();x.setLineDash([]);return c;
+    x.strokeStyle='#aaa';x.lineWidth=2;x.setLineDash([10,12]);for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*pw,0);x.lineTo(i*pw,c.height);x.stroke();}x.beginPath();x.moveTo(0,ph);x.lineTo(c.width,ph);x.stroke();x.setLineDash([]);x.strokeStyle='#d33';x.lineWidth=7;x.beginPath();x.moveTo(pw,ph);x.lineTo(pw*3,ph);x.stroke();return c;
   }
   function demo(){
     pages=[
@@ -8594,7 +8594,7 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   $z('z8Prev').addEventListener('click',()=>{readPage=Math.max(0,readPage-(double?2:1));readSync();});
   $z('z8Next').addEventListener('click',()=>{readPage=Math.min(double?6:7,readPage+(double?2:1));readSync();});
   $z('z8Share').addEventListener('click',()=>{if(typeof COMM==='undefined'){alert('Community is not ready yet.');return;}const draft={kind:'fotitas-zine',version:1,title:pages[0].text.split('\\n')[0]||'A tiny zine',pages:pages.map((p,i)=>pageCanvas(i,.7).toDataURL('image/jpeg',.78))};COMM.zineDraft=draft;COMM.gallery='art';document.querySelectorAll('#commTabs [data-g]').forEach(b=>b.classList.toggle('active',b.dataset.g==='art'));commOpen();commOpenShare();});
-  $z('z8Guide').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=384;c.height=720;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 23px monospace';x.fillText('MAKE A MINI ZINE',18,38);x.font='15px monospace';const lines=['ONE SHEET · EIGHT PAGES','','1. Print the folding sheet','   on A4 landscape, 100%.','','2. Fold in half lengthwise;','   open. Fold crosswise; open.','','3. Fold short edges together.','   You have 8 rectangles.','','4. With it folded, cut the','   centre slit halfway along','   the middle crease.','','5. Open, fold lengthwise,','   push the ends together.','   The slit opens into a diamond.','','6. Bring the ends together','   into a cross, then fold the','   pages around into a book.','','7. Check page order. Then','   photocopy a little stack,','   trade with friends, or take','   it to a zine fair.','','made with fotitas'];let y=78;x.font='14px monospace';lines.forEach(t=>{x.fillText(t,18,y);y+=22;});x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(8,8,368,704);src={el:c,w:c.width,h:c.height,mod:'zine-guide'};rot=0;sidewaysBanner=false;draw();scrollToStage();});
+  $z('z8Guide').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=384;c.height=720;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 23px monospace';x.fillText('MAKE A MINI ZINE',18,38);x.font='15px monospace';const lines=['ONE SHEET · EIGHT PAGES','','1. Print one-sided, A4','   landscape, Actual size.','','2. Fold long way; crease;','   open flat.','','3. Fold short way; crease;','   open flat.','','4. Fold each short end to','   the centre like two doors;','   crease and open.','','5. Fold short way again.','   Cut from folded edge to','   halfway across the sheet,','   through middle panels only.','','6. Unfold. Fold long way;','   push ends together so the','   slit opens into a diamond.','','7. Collapse into a little book.','   Page 1 is the cover; 8 the back.','','Photocopy a stack, trade with','friends, or take it to a zine fair.','','made with fotitas'];let y=78;x.font='14px monospace';lines.forEach(t=>{x.fillText(t,18,y);y+=22;});x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(8,8,368,704);src={el:c,w:c.width,h:c.height,mod:'zine-guide'};rot=0;sidewaysBanner=false;draw();scrollToStage();});
   $z('z8Demo').addEventListener('click',demo);
   document.querySelector('[data-target="tabBookletBody"]').addEventListener('click',()=>{if(!$z('tabBookletBody').hidden&&!pages.some(p=>p.text||p.image||p.illustration))demo();});
   demo();
