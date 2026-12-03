@@ -142,3 +142,13 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - **Fold guide:** `#z8Guide` builds a thermal-printable one-page guide and loads it onto the main stage.
 - **Reader and Community:** `#z8Read` opens an in-app reader with single/double-page mode. `#z8Share` prepares an eight-page `fotitas-zine` gift and opens the existing Community Art composer. Community posts with this gift render as a book with a faux page edge, swipe navigation and a double-page toggle. Cloud Community fetches the JSON gift file before rendering. Zine gifts are not imported into Roll as ordinary photo gifts.
 - **Limitations / follow-up:** the editor state is session-only (not yet saved as a reusable project); page layouts and paper fold instructions need hands-on print/fold validation; typeface names use local system fonts and may fall back; browser PDF output depends on the user's print dialog. No physical printer test or Bluefy test is claimed.
+
+
+## V1.7.1 BETA — eight-page Zine Maker editor
+- The Zine Maker header has a question-mark help affordance explaining the one-sheet / eight-page mini-book workflow.
+- Eight page thumbnails display in a four-column × two-row grid with square corners and no decorative rounded image frames.
+- The selected page is the live composition canvas. Preview zoom magnifies the canvas wrapper rather than changing canvas width, so it does not alter the artwork's coordinate system.
+- Each page supports up to four imported image layers and up to eight text layers. Select a layer from the layer picker, then drag it directly on the page. Image and text position, size, and rotation are stored on their own layer.
+- Image layers have independent scale, rotation, brightness, contrast, saturation, and grayscale settings. The same renderer is used by page PNG, folding-sheet PNG, PDF, reader, Community gift, and printer-page exports. Save selected image exports one image layer with its current filters and transforms as a PNG.
+- Dynamo and Stenographer text use white lettering on a black backing.
+- Image processing stays local in the browser; imported originals and per-layer settings are retained in the current editor session. Persistent project save/reopen remains future work.
