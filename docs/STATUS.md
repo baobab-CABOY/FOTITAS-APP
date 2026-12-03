@@ -55,7 +55,7 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 
 - Implemented: Profile theme selector; Profile compact-mode preference; existing Zine Studio rename; new eight-page editor with demo content, page text, image import, drag-to-position, ten font presets/fallbacks, zoom, auto-align, text/image rotation, individual PNG, A4-landscape 300 dpi imposition PNG, browser print-to-PDF, printable fold guide, page-at-a-time printer-stage hand-off, local flipbook reader and Community zine gift rendering.
 - Community cloud posts store the eight compressed page images in the existing JSON gift object / gift file. This has not yet been tested against the live Supabase service or its storage limits.
-- GitHub Actions `check` workflow: inline JavaScript syntax check passed on the latest branch head `e1db4cef377677b3046a39d5b5e2cec9e94b3872` (2026-12-03). Draft PR #7 is open. The workflow checks syntax only; it does not execute `npm test`.
+- GitHub Actions `check` workflow: inline JavaScript syntax check passed on application commit `991aefa3bbca788c7ee371c4de795ea553853818` and subsequent branch commits, including `e1db4cef377677b3046a39d5b5e2cec9e94b3872` (2026-12-03). Draft PR #7 is open. The workflow checks syntax only; it does not execute `npm test`.
 - Added `tests/t19.js` and wired it into `tests/package.json`; **not executed in this session**.
 - Not tested: Bluefy/iPhone touch interactions, memory use with eight large images, actual thermal page output, A4 imposition/fold correctness, PDF print dialog, real Community cloud upload / retrieval, landscape phone reading.
 - Editor pages are currently session-only; save/reopen projects and robust multi-page archive export remain open.
