@@ -157,3 +157,17 @@ The PM290C is a relevant generic 54 mm adhesive-paper pocket printer and should 
 - Labelnize model troubleshooting: https://labelnize.com/pages/support-troublesshooting
 - Example Canadian listing and app instructions: https://www.bestbuy.ca/en-ca/product/sticker-printer-pm290c-portable-mini-printer-inkless-bluetooth-sticker-maker-with-3-rolls-paper-impresora-portatil-for-notes-journal-diy-gift-pink/19722135
 - PM290 sibling FCC filing: https://fccid.io/2BQIWPM290
+
+## 10. Existing printer apps and reusable software (2026-12-02)
+
+A potentially large shortcut: FOTITAS does not need to write every printer command set from scratch. Existing apps cover many standard printers, while open-source projects provide reusable encoders and transport examples. The remaining hard part is often device-specific Bluetooth access and proprietary packet framing—not image dithering or the common print language.
+
+- **RawBT (Android):** generic raw-print service over Bluetooth, USB and Wi-Fi/Ethernet; supports common raster commands (GS v 0, Epson ESC * and Star commands) and lists Paperang, Peripage and cat/Panda photo printers. Good real-world compatibility reference; not a cross-platform SDK. https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter
+- **PrintHand (iOS + Android):** broad mobile print app claiming thousands of supported models over standard protocols and Bluetooth/Wi-Fi/USB. Check its supported-device list for candidate models; its implementation is not an open library. https://m.printhand.com/faq.php?lang=en
+- **Reusable libraries:** escpos-web-print (browser ESC/POS raster + BLE/Serial/USB), ble-pos-printer (browser BLE ESC/POS + TSPL + profiles), DantSu's MIT Android ESC/POS library, and bt-printer-js (browser BLE ESC/POS). Mini Print Studio is a useful example of documenting and implementing a proprietary BLE family alongside ESC/POS/TSPL. Links and limitations are in docs/PRINTER-PROTOCOLS.md §9.
+
+**Strategic implication:** reuse standard encoders; keep FOTITAS's creative bitmap pipeline; implement transport adapters and proprietary device profiles only where required. RawBT/PrintHand support is not proof of FOTITAS compatibility. PM290C remains unknown until its GATT services and print traffic are captured and a real print succeeds.
+
+**iPhone caveat:** native iOS Safari does not provide Web Bluetooth. Current browser printing depends on Bluefy; native iOS/Android ports need platform BLE APIs, while Classic SPP on iPhone still points toward the ESP32 bridge. Do not assume a generic web BLE library alone solves the cross-platform requirement.
+
+Sources: https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter ; https://m.printhand.com/faq.php?lang=en ; https://github.com/hamzaabamboo/escpos-web-print ; https://github.com/Ashurali/pos-printer ; https://github.com/DantSu/ESCPOS-ThermalPrinter-Android ; https://github.com/shubhambelbase/mini-print-studio ; https://github.com/bbarreto/bt-printer-js ; https://caniuse.com/web-bluetooth
