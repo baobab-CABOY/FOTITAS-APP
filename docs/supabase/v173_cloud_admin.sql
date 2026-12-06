@@ -1,5 +1,6 @@
 -- FOTITAS V1.7.3: personal Cloud + Admin / moderator tools. Additive only (nothing existing is dropped). Safe to re-run.
--- NOT YET APPLIED (2026-12-06): the connector asked the owner to confirm and got no answer. Apply as migration fotitas_v173_cloud_admin to project licbayemstksbuuetezs.
+-- Applied to project licbayemstksbuuetezs on 2026-12-06 (owner approved) as migrations fotitas_v173_cloud_admin + fotitas_v173_admin_accounts_fix.
+-- Checked: a non-admin is refused admin_accounts() and admin_ban(); bapou (only admin) sees all accounts.
 
 -- 11. Admins. Nobody can add themselves from the app: rows are added here (SQL editor / migration) only.
 create table if not exists public.admins (
@@ -98,12 +99,12 @@ create or replace function public.admin_accounts() returns table (
 begin
   if not public.is_admin() then raise exception 'Admins only'; end if;
   return query
-  select u.id, coalesce(p.display, split_part(u.email, '@', 1)), u.created_at, u.last_sign_in_at,
+  select u.id, coalesce(p.display, split_part(u.email, '@', 1))::text, u.created_at, u.last_sign_in_at,
     (select count(*) from public.posts x where x.user_id = u.id),
     (select count(*) from public.posts x where x.user_id = u.id and x.created_at > now() - interval '1 day'),
     (select count(*) from public.posts x where x.user_id = u.id and x.created_at > now() - interval '7 days'),
     (select count(*) from public.posts x where x.user_id = u.id and x.created_at > now() - interval '30 days'),
-    (select coalesce(sum((o.metadata->>'size')::bigint), 0) from storage.objects o where o.bucket_id in ('cloud', 'community') and (storage.foldername(o.name))[1] = u.id::text),
+    (select coalesce(sum((o.metadata->>'size')::bigint), 0)::bigint from storage.objects o where o.bucket_id in ('cloud', 'community') and (storage.foldername(o.name))[1] = u.id::text),
     exists (select 1 from public.bans b where b.user_id = u.id),
     exists (select 1 from public.admins a where a.user_id = u.id)
   from auth.users u left join public.profiles p on p.user_id = u.id;
@@ -118,7 +119,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('cloud', 'cloud', false, 10485760, array['image/png', 'image/jpeg'])
 on conflict (id) do update set public = false, file_size_limit = 10485760, allowed_mime_types = array['image/png', 'image/jpeg'];
 create or replace function public.cloud_used() returns bigint language sql stable security definer set search_path = public, storage as $$
-  select coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects where bucket_id = 'cloud' and (storage.foldername(name))[1] = auth.uid()::text;
+  select coalesce(sum((metadata->>'size')::bigint), 0)::bigint from storage.objects where bucket_id = 'cloud' and (storage.foldername(name))[1] = auth.uid()::text;
 $$;   -- only your own usage
 revoke all on function public.cloud_used() from public, anon;
 grant execute on function public.cloud_used() to authenticated;
