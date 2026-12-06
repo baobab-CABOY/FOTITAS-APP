@@ -189,3 +189,10 @@ First FOTITAS build (from Zinester build 25): heat model, fresco, poster, roll.
 - Added an in-app page-flip reader and Community zine gifts with faux book edges, swipe navigation and single / double-page reading.
 - Added `tests/t19.js` static regression checks and included it in `npm test`.
 - **Verification:** GitHub Actions inline-script syntax check passed for the feature branch. The jsdom regression suite, Bluefy/iPhone behaviour, real printer output, fold imposition and PDF print output still require testing. Not merged or deployed.
+
+
+## V1.7.1 BETA follow-up — 2026-12-05
+- Compact two-column module navigation is now enabled by default; users can still turn it off in Profile. Expanded modules use the full row.
+- Zine Maker now uses the same shared contextual `?` help as other modules, including the Profile preference that hides all module help.
+- Replaced decorative SVG wordmark letter fonts with a consistent Arial/Helvetica system stack to avoid platform-dependent font substitutions on iPhone/Bluefy.
+- Added regression assertions for the shared help system, compact default and mobile-safe SVG font stack. Phone rendering still needs owner verification.
