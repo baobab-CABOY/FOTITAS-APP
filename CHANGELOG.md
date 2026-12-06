@@ -1,3 +1,11 @@
+## V1.7.3 BETA — owner review, batch 3: Zine Maker (2026-12-06, Claude)
+- **Edit on the main stage:** while Zine Maker is open, the page you are working on replaces the photo at the top. **Page size** slider under it (20–85 % of the screen height) trades page size against room for the controls. **🖼 Photo** shows your photo again; "📖 Back to the zine page" returns.
+- **🍳 Cook** (next to Print, only while Zine Maker is open): the current photo with its look, dither, frame and caption (up to 1200 px wide) becomes a new picture layer on the page. Use any filter in the app, then cook it into the zine.
+- **Print in page view** prints the page you see; the photo underneath stays as it was.
+- **Layer order:** ▲ Forward / ▼ Back for the selected picture or text; one stacking order for both. The layer list shows the top layer first.
+- **Move pages:** ◀ Move page / Move page ▶ swaps the selected page with its neighbour.
+- Scan button renamed Scanline everywhere.
+
 ## V1.7.3 BETA — owner review, batch 2: Sticker module (2026-12-06, Claude)
 - **Zine Studio → 🏷 Sticker**, five tabs: **🧭 Useful · 🐱 Cute · 🏷 Label · ◼ QR · ★ Favorites**.
 - **Useful** (new, 32, 4 × 8): arrows ↑ → ↓ ←, turn back, warning, danger/high voltage, hot, fragile, this side up, do not touch, no entry, exit, recycle, trash, Wi-Fi, charging, low battery, medicine, keep cold, food, water, time, home, mail, phone, key, private (lock), cut here, done ✓, no ✗, info. "Add text" works on all of them.

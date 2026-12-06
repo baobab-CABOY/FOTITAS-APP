@@ -174,3 +174,9 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Label: `lblText lblFont lblStyle lblAlign lblDir lblSize lblH lblCols lblRows`, `#lblSugg`; `buildLabelCanvas()` (8 px/mm, auto-fit `lblFit`). Old `zineTitle/zineBody` and `buildZineSlipCanvas` removed.
 - Favorites: localStorage `fotitasStickerFavs` (≤60, PNG thumbs), `FAV_IDS` per tab.
 - `#tabOpticCard` / `#tabOpticBody` holds `#p3Optic`; opening it or editing it sets `activeZineSubTab = 'p3Optic'`; `dotOptic`.
+
+### V1.7.3 Zine Maker
+- `#z8StageHost` (in `.stage-col`) receives `#z8PageWrap` and `.z8-zoom-row` while the card is open (`window.z8Mode(on)`, `body.z8-on`; `body.z8-photo` = photo view, `#z8BackToPage`). `--z8h` = Page size in vh (`z8Zoom` 20–85, default 45).
+- Layers carry `z`; `stack(p)`, `topZ(p)`, `moveLayer(±1)` (`z8LayerUp/Down`). Pages: `movePage(±1)` (`z8PageLeft/Right`).
+- `#btnCook` → `cookCanvas()` (main scope; `renderHD(1200)` or the printer-size render) → `window.z8Cook(canvas)` adds an image layer (`cooked:true`). Max 4 pictures per page.
+- Print capture handler: in page view prints `window.z8PageCanvas()` and restores `src`, crop and rotation.

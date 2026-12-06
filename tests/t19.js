@@ -29,7 +29,8 @@ check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Sticker'") 
 check(html.includes("tabZineCard: {t: 'Sticker'") && html.includes("tabOpticCard: {t: 'Optical'"), 'Sticker and Optical have their own help');
 check(d.getElementById('z8Image').hasAttribute('multiple'), 'Multiple image imports are enabled');
 check(html.includes('slice(0,room)'), 'Image import is capped at four per page');
-check(html.includes("style.transform='scale('+(zoom/100)+')'"), 'Preview zoom uses magnification rather than canvas width');
+check(html.includes("setProperty('--z8h',zoom+'vh')") && d.getElementById('z8StageHost'), 'Zine Maker page is edited on the main stage; Page size sets its height (canvas resolution unchanged)');
+check(d.getElementById('btnCook') && d.getElementById('z8LayerUp') && d.getElementById('z8LayerDown') && d.getElementById('z8PageLeft') && d.getElementById('z8PageRight'), 'Cook, layer order and page move controls exist');
 check(html.includes('repeat(4,minmax(0,1fr))') && html.includes('border-radius:0!important'), 'Page thumbnails use a square-corner four-by-two grid');
 check(html.includes("t.font==='dynamo'||t.font==='steno'"), 'Dynamo and Stenographer use white text on black backing');
 check(html.includes('made with fotitas'), 'Last page includes the FOTITAS imprint');
