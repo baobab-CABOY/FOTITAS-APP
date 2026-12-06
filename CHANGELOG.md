@@ -1,3 +1,12 @@
+## V1.7.3 BETA — owner review, batch 2: Sticker module (2026-12-06, Claude)
+- **Zine Studio → 🏷 Sticker**, five tabs: **🧭 Useful · 🐱 Cute · 🏷 Label · ◼ QR · ★ Favorites**.
+- **Useful** (new, 32, 4 × 8): arrows ↑ → ↓ ←, turn back, warning, danger/high voltage, hot, fragile, this side up, do not touch, no entry, exit, recycle, trash, Wi-Fi, charging, low battery, medicine, keep cold, food, water, time, home, mail, phone, key, private (lock), cut here, done ✓, no ✗, info. "Add text" works on all of them.
+- **Cute** (was Stickers): 32 (was 15), 4 × 8: added peace (was defined but never shown in the picker), bunny, bear, panda, frog, ghost, mushroom, cactus, strawberry, cherries, ice cream, donut, rice ball, bow, butterfly, planet, rainbow. Music and Speech redrawn (stems / bubble tail).
+- **🎲 Mix** is its own button: each tap = a new random mix from the current set (one sticker or a whole sheet). Before, Mix on a single sticker always showed the first icon.
+- **Label** (was Note): one line, default "make art, not war". 10 fonts, 7 styles (border, rounded, double, white on black, cut line, tag with hole, text only), align, horizontal / vertical, text size (auto-shrinks to fit), label height 6–60 mm, grid up to 4 across × 12 down. 16 ideas: WARNING, DANGER, PILLS, EXPIRY DATE, I love you !, OPENED ON, LEFTOVERS, PRIVATE, RETURN TO, FRAGILE, HANDMADE WITH ♥, SPICY, FREE HUGS…
+- **★ Favorites:** "☆ Add to favorites" in Useful / Cute / Label / QR keeps the setup with a thumbnail (this device, up to 60). Tap to reuse, ✕ to remove.
+- **🌀 Optical** is its own module (Mod Store entry, help card, dot).
+
 ## V1.7.3 BETA — owner review, batch 1 (2026-12-06, Claude)
 - **Stop (■)** also ends the live camera.
 - **Live = shutter:** while Live is on, the big Print button turns red and reads **Take photo**; the old TAKE PHOTO button is gone.

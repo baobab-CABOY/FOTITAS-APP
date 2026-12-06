@@ -438,6 +438,12 @@ button.slot-x{
 .stk-grid button{min-height:52px;padding:4px 2px;font-size:10.5px;line-height:1.1}
 .stk-grid button canvas{background:#fff;border-radius:4px}
 .stk-grid button.active{outline:3px solid var(--fg);outline-offset:-3px}
+#stkMix.active{background:var(--fg);color:var(--bg)}
+.lbl-sugg{display:flex;flex-wrap:wrap;gap:5px}.lbl-sugg .pill{font-size:11px;padding:4px 8px;min-height:28px}
+#lblText{width:100%;resize:vertical;font:inherit}
+.fav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fav-item{position:relative}.fav-item>button:first-child{width:100%;padding:3px;min-height:60px;background:#fff}.fav-item img{width:100%;display:block}
+.fav-x{position:absolute;top:-4px;right:-4px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;font-size:11px;line-height:1}
 
 .zine-helper-bar{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
 .zine-helper-bar button{flex:0 0 auto;min-height:28px;padding:2px 8px;font-size:11px;border-radius:4px}
@@ -1402,42 +1408,41 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
 <!-- Tab 5: Zine Maker Studio -->
 <div class="card tab-card" id="tabZineCard">
   <button type="button" class="tab-toggle" data-target="tabZineBody">
-    <span class="chev">✦ Zine Studio</span>
+    <span class="chev">🏷 Sticker</span>
     <span class="tab-dot" id="dotZine" style="--dotc:#ec4899"></span><span id="zineModeBadge" hidden></span>
   </button>
   <div class="tab-body" id="tabZineBody" hidden>
     <div class="phase3-tabs" id="p3Tabs">
-      <button type="button" class="active" data-tab="p3Optic">🌀 Optical</button>
-      <button type="button" class="toggle-btn" data-tab="p3Sticker">🐱 Stickers</button>
-      <button type="button" class="toggle-btn" data-tab="p3Type">✍ Note</button>
+      <button type="button" class="active" data-tab="p3Sticker" data-set="useful">🧭 Useful</button>
+      <button type="button" class="toggle-btn" data-tab="p3Sticker" data-set="cute">🐱 Cute</button>
+      <button type="button" class="toggle-btn" data-tab="p3Type">🏷 Label</button>
       <button type="button" class="toggle-btn" data-tab="p3Cipher">◼ QR</button>
+      <button type="button" class="toggle-btn" data-tab="p3Fav">★ Favorites</button>
     </div>
 
-    <!-- Sub-tab 1: Zine Type / Manifesto Card -->
+    <!-- V1.7.3 Label (was Note): one line by default, label sheets in a grid -->
     <div id="p3Type" hidden>
-      <input id="zineTitle" placeholder="Headline (e.g. NORMAL AIN'T REAL)" maxlength="32">
-      <textarea id="zineBody" rows="4" placeholder="Type a poem, manifesto, prompt, or intention slip to render onto 58mm thermal paper…"></textarea>
-
-      <div class="zine-helper-bar">
-        <button type="button" id="btnZineDate">+ Date/Time</button>
-        <button type="button" id="btnZineClear" style="background:color-mix(in srgb, var(--danger) 15%, var(--bg));color:var(--danger)">Clear</button>
-      </div>
-
+      <label class="sl" style="margin-top:0" for="lblText">Text</label>
+      <textarea id="lblText" rows="1" maxlength="160">make art, not war</textarea>
+      <p class="label" style="margin-top:8px">Ideas</p>
+      <div class="lbl-sugg" id="lblSugg"></div>
       <div class="grid2" style="margin-top:6px">
-        <label class="sl" style="margin-top:0">Font Size
-          <select id="zineFontSize">
-            <option value="14">Small (14px)</option>
-            <option value="17" selected>Medium (17px Bold)</option>
-            <option value="21">Large (21px Heavy)</option>
-            <option value="26">Huge (26px Headline)</option>
-          </select>
+        <label class="sl" style="margin-top:0">Font
+          <select id="lblFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select>
         </label>
-        <label class="sl" style="margin-top:0">Alignment
-          <select id="zineAlign">
-            <option value="left">Align: Editorial Left</option>
-            <option value="center">Align: Centered Broadside</option>
-          </select>
+        <label class="sl" style="margin-top:0">Style
+          <select id="lblStyle"><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
         </label>
+        <label class="sl">Align
+          <select id="lblAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select>
+        </label>
+        <label class="sl">Direction
+          <select id="lblDir"><option value="h" selected>Horizontal</option><option value="v">Vertical (spines, jars)</option></select>
+        </label>
+        <label class="sl">Text size <b id="lblSizeV">28</b><input id="lblSize" type="range" min="10" max="90" value="28"></label>
+        <label class="sl">Label height <b id="lblHV">14 mm</b><input id="lblH" type="range" min="6" max="60" value="14"></label>
+        <label class="sl">Across <b id="lblColsV">1</b><input id="lblCols" type="range" min="1" max="4" value="1"></label>
+        <label class="sl">Down <b id="lblRowsV">1</b><input id="lblRows" type="range" min="1" max="12" value="1"></label>
       </div>
     </div>
 
@@ -1455,7 +1460,7 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
 
     <!-- Sub-tab 3: Optical Generator -->
     <!-- Sub-tab: Stickers, frames and templates -->
-    <div id="p3Sticker" hidden>
+    <div id="p3Sticker">
       <div class="grid2">
         <label class="sl" style="margin-top:0">Make
           <select id="stkKind">
@@ -1486,8 +1491,9 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
           </select>
         </label>
       </div>
+      <div class="row" style="margin-top:8px"><button type="button" id="stkMix" class="pill" title="A random mix from this set (tap again for a new mix)">🎲 Mix</button></div>
       <div class="stk-grid" id="stkIcons"></div>
-      <input id="stkText" placeholder="Caption / title (optional)" maxlength="40" style="margin-top:6px">
+      <input id="stkText" placeholder="Add text (optional)" maxlength="40" style="margin-top:6px">
       <div class="grid2">
         <label class="sl">Size <b id="stkSizeV">70%</b><input id="stkSize" type="range" min="20" max="100" value="70"></label>
         <label class="sl">Rows / lines <b id="stkNV">6</b><input id="stkN" type="range" min="1" max="20" value="6"></label>
@@ -1502,6 +1508,21 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
       </div>
     </div>
 
+    <div id="p3Fav" hidden>
+      <p id="favEmpty" class="bhint">Nothing here yet. Tap ☆ Add to favorites in Useful, Cute, Label or QR.</p>
+      <div class="fav-grid" id="favGrid"></div>
+    </div>
+    <div class="row" id="favBar" style="margin-top:8px"><button type="button" id="btnFavAdd" class="pill">☆ Add to favorites</button></div>
+  </div>
+</div>
+
+<!-- V1.7.3: Optical has its own module (was a Zine Studio sub-tab) -->
+<div class="card tab-card" id="tabOpticCard">
+  <button type="button" class="tab-toggle" data-target="tabOpticBody">
+    <span class="chev">🌀 Optical</span>
+    <span class="tab-dot" id="dotOptic" style="--dotc:#6366f1"></span>
+  </button>
+  <div class="tab-body" id="tabOpticBody" hidden>
     <div id="p3Optic">
       <div class="optic-len">
         <div class="grid2">
@@ -2228,8 +2249,10 @@ document.querySelectorAll('.tab-toggle').forEach(btn => {
     else stopDualSlotLive();
 
     if(btn.dataset.target === 'tabZineBody' && willOpen){
-      updateZineLivePreview();
+      if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab();
+      if(activeZineSubTab !== 'p3Fav') updateZineLivePreview();
     }
+    if(btn.dataset.target === 'tabOpticBody' && willOpen){ activeZineSubTab = 'p3Optic'; updateZineLivePreview(); }
   });
 });
 
@@ -2626,7 +2649,7 @@ function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}
 let currentLookKey = 'portrait', lookCustom = false;
 function updTabDots(){
   const m = (src && src.mod) || '';
-  const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotZine: m === 'zine' || m === 'optic',
+  const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotZine: m === 'zine', dotOptic: m === 'optic',
     dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPara: m === 'para', dotPano: m === 'fresco', dotBeta: m === 'beta', dotBooth: m === 'booth' || m === 'scan'};
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
@@ -5076,28 +5099,17 @@ $('btnDexpSwap').addEventListener('click', () => {
 });
 
 /* ---------- Zine Maker Studio Logic ---------- */
-let activeZineSubTab = 'p3Optic';
+let activeZineSubTab = 'p3Sticker';
 $('p3Tabs').addEventListener('click', e => {
   const btn = e.target.closest('button[data-tab]');
   if(!btn) return;
-  activeZineSubTab = btn.dataset.tab;
-  $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-  ['p3Type','p3Cipher','p3Optic','p3Sticker'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
-  updateZineLivePreview();
+  zineShowTab(btn.dataset.tab, btn.dataset.set);
 });
+/* Optical lives in its own card now: editing it makes it the active generator; editing the Sticker card switches back */
+function stickerTab(){ const b = $('p3Tabs').querySelector('button.active'); return b && b.dataset.tab !== 'p3Fav' ? b.dataset.tab : 'p3Sticker'; }
+$('p3Optic').addEventListener('input', () => { activeZineSubTab = 'p3Optic'; }, true);
+$('tabZineBody').addEventListener('input', () => { if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }, true);
 
-$('btnZineDate').addEventListener('click', () => {
-  const ta = $('zineBody');
-  const d = new Date();
-  const stamp = `\n— ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}\n`;
-  ta.value += stamp;
-  updateZineLivePreview();
-});
-$('btnZineClear').addEventListener('click', () => {
-  $('zineTitle').value = '';
-  $('zineBody').value = '';
-  updateZineLivePreview();
-});
 
 function wrapCanvasText(ctx, text, maxW){
   const lines = [];
@@ -5115,46 +5127,7 @@ function wrapCanvasText(ctx, text, maxW){
   return lines;
 }
 
-function buildZineSlipCanvas(){
-  const title = $('zineTitle').value.trim();
-  const body = $('zineBody').value.trim() || 'NORMAL AIN\'T REAL\n— 58MM EDITION';
-  const align = $('zineAlign').value;
-  const fontSize = +$('zineFontSize').value || 17;
-
-  const c = document.createElement('canvas'); c.width = W;
-  const ctx = c.getContext('2d');
-  ctx.font = `bold ${fontSize}px Space Mono, Courier New, monospace`;
-
-  const bodyLines = wrapCanvasText(ctx, body, W - 36);
-  const titleH = title ? 48 : 0;
-  const lineHeight = Math.round(fontSize * 1.35);
-  const h = Math.max(160, 40 + titleH + bodyLines.length * lineHeight);
-  c.height = h;
-
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, h);
-  ctx.fillStyle = '#000'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5;
-  ctx.strokeRect(8, 8, W - 16, h - 16);
-
-  let y = 24;
-  if(title){
-    ctx.font = 'bold 20px Space Mono, Courier New, monospace';
-    ctx.textAlign = align === 'center' ? 'center' : 'left';
-    ctx.fillText(title, align === 'center' ? W/2 : 20, y + 16);
-    ctx.fillRect(20, y + 26, W - 40, 2);
-    y += 48;
-  }
-
-  ctx.font = `bold ${fontSize}px Space Mono, Courier New, monospace`;
-  ctx.textAlign = align === 'center' ? 'center' : 'left';
-  const x = align === 'center' ? W/2 : 20;
-
-  bodyLines.forEach(line => {
-    ctx.fillText(line, x, y + Math.round(fontSize * 0.85));
-    y += lineHeight;
-  });
-
-  return c;
-}
+/* V1.7.3: the old Note slip (buildZineSlipCanvas) was replaced by buildLabelCanvas */
 
 function drawQrFinder(ctx, ox, oy, cell){
   for(let r = 0; r < 7; r++){
@@ -5579,8 +5552,234 @@ const STK_ICONS = {
   }],
   mix: ['🎲 Mix', null]
 };
-const STK_KEYS = Object.keys(STK_ICONS).filter(k => k !== 'mix');
-let stkIcon = 'cateyes', stkBase = null;
+/* ---------- V1.7.3 Sticker module: Cute (32) and Useful (32) sets. Original vector drawings, black ink, origin = centre of an s × s box. ---------- */
+function sk(x, s, w){ x.strokeStyle = '#000'; x.fillStyle = '#000'; x.lineWidth = s * (w || 0.05); x.lineCap = 'round'; x.lineJoin = 'round'; }
+function skC(x, cx, cy, r, mode){ x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); if(mode === 'w'){ const f = x.fillStyle; x.fillStyle = '#fff'; x.fill(); x.fillStyle = f; x.stroke(); } else if(mode) x.fill(); else x.stroke(); }
+function skE(x, cx, cy, rx, ry, rot, mode){ x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2); if(mode === 'w'){ const f = x.fillStyle; x.fillStyle = '#fff'; x.fill(); x.fillStyle = f; x.stroke(); } else if(mode) x.fill(); else x.stroke(); }
+function skP(x, s, pts, mode){ x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a * s, b * s) : x.moveTo(a * s, b * s)); x.closePath(); if(mode === 'w'){ const f = x.fillStyle; x.fillStyle = '#fff'; x.fill(); x.fillStyle = f; x.stroke(); } else if(mode) x.fill(); else x.stroke(); }
+function skL(x, s, a, b, c, d){ x.beginPath(); x.moveTo(a * s, b * s); x.lineTo(c * s, d * s); x.stroke(); }
+/* kawaii face: two dot eyes, tiny smile, optional blush */
+function skFace(x, s, cy, k, blush){
+  k = k || 1; const e = s * 0.035 * k;
+  x.fillStyle = '#000'; skC(x, -s * 0.09 * k, s * cy, e, 1); skC(x, s * 0.09 * k, s * cy, e, 1);
+  x.lineWidth = s * 0.03; x.beginPath(); x.arc(0, s * (cy + 0.02 * k), s * 0.035 * k, 0.1 * Math.PI, 0.9 * Math.PI); x.stroke();
+  if(blush){ x.lineWidth = s * 0.02; for(const k2 of [-1, 1]) for(const d of [-0.02, 0.02]) skL(x, s, k2 * 0.16 * k + d - 0.01, cy + 0.05 * k, k2 * 0.16 * k + d + 0.01, cy + 0.03 * k); }
+}
+function skArrowUp(x, s){ sk(x, s); skP(x, s, [[0, -0.44], [0.32, -0.08], [0.12, -0.08], [0.12, 0.42], [-0.12, 0.42], [-0.12, -0.08], [-0.32, -0.08]], 1); }
+const STK_NEW = {
+  peace: ['Peace', (x, s) => {
+    sk(x, s, 0.07); skC(x, 0, 0, s * 0.4);
+    x.beginPath(); x.moveTo(0, -s * 0.4); x.lineTo(0, s * 0.4); x.moveTo(0, 0); x.lineTo(-s * 0.28, s * 0.28); x.moveTo(0, 0); x.lineTo(s * 0.28, s * 0.28); x.stroke();
+  }],
+  note: ['Music', (x, s) => {
+    sk(x, s, 0.05);
+    for(const a of [-0.2, 0.2]){ skE(x, a * s - s * 0.07, s * 0.27, s * 0.1, s * 0.075, -0.45, 1); skL(x, s, a + 0.025, 0.26, a + 0.025, -0.28 + (a > 0 ? -0.06 : 0)); }
+    skP(x, s, [[-0.2, -0.31], [0.25, -0.4], [0.25, -0.29], [-0.2, -0.2]], 1);
+  }],
+  bubble: ['Speech', (x, s) => {
+    sk(x, s, 0.05); const l = -0.43, r = 0.43, t = -0.34, b = 0.16, q = 0.14;
+    x.beginPath(); x.moveTo((l + q) * s, t * s); x.lineTo((r - q) * s, t * s); x.arcTo(r * s, t * s, r * s, (t + q) * s, q * s);
+    x.lineTo(r * s, (b - q) * s); x.arcTo(r * s, b * s, (r - q) * s, b * s, q * s);
+    x.lineTo(-0.04 * s, b * s); x.lineTo(-0.26 * s, 0.42 * s); x.lineTo(-0.2 * s, b * s);
+    x.lineTo((l + q) * s, b * s); x.arcTo(l * s, b * s, l * s, (b - q) * s, q * s); x.lineTo(l * s, (t + q) * s); x.arcTo(l * s, t * s, (l + q) * s, t * s, q * s);
+    x.closePath(); x.stroke();
+    for(const a of [-0.18, 0, 0.18]) skC(x, a * s, -0.09 * s, s * 0.045, 1);
+  }],
+  bunny: ['Bunny', (x, s) => {
+    sk(x, s); skE(x, -s * 0.12, -s * 0.22, s * 0.07, s * 0.2, -0.15, 'w'); skE(x, s * 0.12, -s * 0.22, s * 0.07, s * 0.2, 0.15, 'w');
+    skE(x, 0, s * 0.14, s * 0.3, s * 0.25, 0, 'w'); skFace(x, s, 0.13, 1.1, true);
+  }],
+  bear: ['Bear', (x, s) => {
+    sk(x, s); skC(x, -s * 0.25, -s * 0.2, s * 0.11, 'w'); skC(x, s * 0.25, -s * 0.2, s * 0.11, 'w');
+    skC(x, 0, s * 0.05, s * 0.33, 'w'); skE(x, 0, s * 0.15, s * 0.12, s * 0.09, 0, 'w');
+    skE(x, 0, s * 0.11, s * 0.04, s * 0.03, 0, 1); skC(x, -s * 0.12, -s * 0.02, s * 0.035, 1); skC(x, s * 0.12, -s * 0.02, s * 0.035, 1);
+  }],
+  panda: ['Panda', (x, s) => {
+    sk(x, s); skC(x, -s * 0.25, -s * 0.21, s * 0.11, 1); skC(x, s * 0.25, -s * 0.21, s * 0.11, 1);
+    skC(x, 0, s * 0.05, s * 0.33, 'w');
+    for(const k of [-1, 1]){ skE(x, k * s * 0.13, 0, s * 0.08, s * 0.1, k * 0.5, 1); x.fillStyle = '#fff'; skC(x, k * s * 0.12, -s * 0.01, s * 0.025, 1); x.fillStyle = '#000'; }
+    skE(x, 0, s * 0.13, s * 0.04, s * 0.03, 0, 1); x.lineWidth = s * 0.03; x.beginPath(); x.arc(0, s * 0.17, s * 0.04, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
+  }],
+  frog: ['Frog', (x, s) => {
+    sk(x, s); skC(x, -s * 0.2, -s * 0.14, s * 0.12, 'w'); skC(x, s * 0.2, -s * 0.14, s * 0.12, 'w');
+    skE(x, 0, s * 0.1, s * 0.4, s * 0.25, 0, 'w'); skC(x, -s * 0.2, -s * 0.14, s * 0.12, 'w'); skC(x, s * 0.2, -s * 0.14, s * 0.12, 'w');
+    skC(x, -s * 0.2, -s * 0.13, s * 0.05, 1); skC(x, s * 0.2, -s * 0.13, s * 0.05, 1);
+    x.beginPath(); x.arc(0, s * 0.02, s * 0.2, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke();
+  }],
+  ghost: ['Ghost', (x, s) => {
+    sk(x, s); x.beginPath(); x.arc(0, -s * 0.08, s * 0.3, Math.PI, 0); x.lineTo(s * 0.3, s * 0.36);
+    for(let i = 0; i < 3; i++){ const a = 0.3 - i * 0.2; x.quadraticCurveTo((a - 0.05) * s, s * 0.26, (a - 0.1) * s, s * 0.36); x.quadraticCurveTo((a - 0.15) * s, s * 0.46, (a - 0.2) * s, s * 0.36); }
+    x.closePath(); x.stroke(); skE(x, -s * 0.1, -s * 0.06, s * 0.035, s * 0.055, 0, 1); skE(x, s * 0.1, -s * 0.06, s * 0.035, s * 0.055, 0, 1);
+    skE(x, 0, s * 0.08, s * 0.04, s * 0.05, 0);
+  }],
+  mushroom: ['Mushroom', (x, s) => {
+    sk(x, s); stkRR(x, -s * 0.15, -s * 0.02, s * 0.3, s * 0.42, s * 0.1); x.stroke();
+    x.beginPath(); x.ellipse(0, -s * 0.02, s * 0.42, s * 0.34, 0, Math.PI, 0); x.closePath(); x.fill();
+    x.fillStyle = '#fff'; skC(x, -s * 0.2, -s * 0.14, s * 0.06, 1); skC(x, s * 0.05, -s * 0.24, s * 0.07, 1); skC(x, s * 0.24, -s * 0.1, s * 0.05, 1); x.fillStyle = '#000';
+    skFace(x, s, 0.16, 0.8);
+  }],
+  strawberry: ['Strawberry', (x, s) => {
+    sk(x, s); x.beginPath(); x.moveTo(0, s * 0.42); x.bezierCurveTo(-s * 0.42, s * 0.1, -s * 0.36, -s * 0.24, 0, -s * 0.2); x.bezierCurveTo(s * 0.36, -s * 0.24, s * 0.42, s * 0.1, 0, s * 0.42); x.stroke();
+    for(const [a, b] of [[-0.16, -0.06], [0, -0.04], [0.16, -0.06], [-0.1, 0.08], [0.1, 0.08], [0, 0.2], [-0.2, 0.06], [0.2, 0.06]]) skE(x, a * s, b * s, s * 0.016, s * 0.03, 0, 1);
+    skP(x, s, [[0, -0.2], [-0.2, -0.3], [-0.06, -0.26], [0, -0.38], [0.06, -0.26], [0.2, -0.3]], 1);
+  }],
+  cherries: ['Cherries', (x, s) => {
+    sk(x, s); x.beginPath(); x.moveTo(-s * 0.15, s * 0.12); x.quadraticCurveTo(-s * 0.08, -s * 0.2, s * 0.06, -s * 0.36); x.moveTo(s * 0.17, s * 0.16); x.quadraticCurveTo(s * 0.12, -s * 0.12, s * 0.06, -s * 0.36); x.stroke();
+    skE(x, s * 0.16, -s * 0.33, s * 0.12, s * 0.05, -0.4, 1); skC(x, -s * 0.16, s * 0.24, s * 0.15, 1); skC(x, s * 0.18, s * 0.27, s * 0.15, 1);
+    x.fillStyle = '#fff'; skE(x, -s * 0.21, s * 0.19, s * 0.03, s * 0.05, 0.5, 1); skE(x, s * 0.13, s * 0.22, s * 0.03, s * 0.05, 0.5, 1);
+  }],
+  rainbow: ['Rainbow', (x, s) => {
+    sk(x, s, 0.07); for(const r of [0.38, 0.27, 0.16]){ x.beginPath(); x.arc(0, s * 0.18, s * r, Math.PI, 0); x.stroke(); }
+    x.lineWidth = s * 0.045; for(const k of [-1, 1]){ for(const [a, b, r] of [[-0.08, 0, 0.07], [0.02, -0.04, 0.08], [0.1, 0.01, 0.06]]) skC(x, k * 0.3 * s + a * s, s * 0.22 + b * s, s * r, 'w'); }
+  }],
+  icecream: ['Ice cream', (x, s) => {
+    sk(x, s); skP(x, s, [[-0.2, 0.0], [0.2, 0.0], [0, 0.44]]);
+    x.lineWidth = s * 0.025; skL(x, s, -0.12, 0.04, 0.06, 0.28); skL(x, s, 0.12, 0.04, -0.06, 0.28); x.lineWidth = s * 0.05;
+    x.beginPath(); x.moveTo(-s * 0.24, 0); x.arc(0, -s * 0.12, s * 0.24, Math.PI * 0.85, Math.PI * 0.15); x.lineTo(s * 0.24, 0); x.quadraticCurveTo(s * 0.12, s * 0.08, s * 0.06, 0); x.quadraticCurveTo(-s * 0.06, s * 0.1, -s * 0.24, 0); x.fillStyle = '#fff'; x.fill(); x.stroke();
+    x.fillStyle = '#000'; skC(x, s * 0.02, -s * 0.38, s * 0.05, 1); skFace(x, s, -0.12, 0.8);
+  }],
+  donut: ['Donut', (x, s) => {
+    sk(x, s); skC(x, 0, 0, s * 0.4);
+    x.beginPath(); for(let i = 0; i <= 24; i++){ const a = i * Math.PI / 12, r = s * (0.32 + (i % 2 ? 0.03 : 0)); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill();
+    skC(x, 0, 0, s * 0.12, 'w'); x.strokeStyle = '#fff'; x.lineWidth = s * 0.03;
+    for(let i = 0; i < 9; i++){ const a = i * 0.7, r = s * (0.2 + (i % 3) * 0.035); x.beginPath(); x.moveTo(Math.cos(a) * r, Math.sin(a) * r); x.lineTo(Math.cos(a + 0.15) * (r + s * 0.03), Math.sin(a + 0.15) * (r + s * 0.03)); x.stroke(); }
+  }],
+  bow: ['Bow', (x, s) => {
+    sk(x, s); skP(x, s, [[0, 0], [-0.42, -0.24], [-0.42, 0.22]], 1); skP(x, s, [[0, 0], [0.42, -0.24], [0.42, 0.22]], 1);
+    skP(x, s, [[-0.04, 0.04], [-0.2, 0.42], [-0.08, 0.36], [0, 0.44], [0.02, 0.06]], 1); skP(x, s, [[0.04, 0.04], [0.2, 0.42], [0.08, 0.36], [0, 0.44]], 1);
+    skC(x, 0, 0, s * 0.09, 'w');
+  }],
+  butterfly: ['Butterfly', (x, s) => {
+    sk(x, s, 0.045); skE(x, -s * 0.2, -s * 0.13, s * 0.18, s * 0.16, -0.3, 'w'); skE(x, s * 0.2, -s * 0.13, s * 0.18, s * 0.16, 0.3, 'w');
+    skE(x, -s * 0.15, s * 0.16, s * 0.12, s * 0.12, 0.4, 'w'); skE(x, s * 0.15, s * 0.16, s * 0.12, s * 0.12, -0.4, 'w');
+    skC(x, -s * 0.2, -s * 0.13, s * 0.06, 1); skC(x, s * 0.2, -s * 0.13, s * 0.06, 1);
+    skE(x, 0, 0.02 * s, s * 0.04, s * 0.26, 0, 1); x.beginPath(); x.moveTo(0, -s * 0.22); x.quadraticCurveTo(-s * 0.06, -s * 0.36, -s * 0.13, -s * 0.4); x.moveTo(0, -s * 0.22); x.quadraticCurveTo(s * 0.06, -s * 0.36, s * 0.13, -s * 0.4); x.stroke();
+  }],
+  cactus: ['Cactus', (x, s) => {
+    sk(x, s); skP(x, s, [[-0.2, 0.22], [0.2, 0.22], [0.15, 0.44], [-0.15, 0.44]], 'w');
+    x.beginPath(); x.moveTo(-s * 0.1, s * 0.22); x.lineTo(-s * 0.1, -s * 0.28); x.arc(0, -s * 0.28, s * 0.1, Math.PI, 0); x.lineTo(s * 0.1, s * 0.22);
+    x.moveTo(-s * 0.1, s * 0.02); x.lineTo(-s * 0.24, s * 0.02); x.arc(-s * 0.24, -s * 0.06, s * 0.08, Math.PI / 2, Math.PI); x.lineTo(-s * 0.32, -s * 0.14);
+    x.moveTo(s * 0.1, -s * 0.06); x.lineTo(s * 0.24, -s * 0.06); x.arc(s * 0.24, -s * 0.14, s * 0.08, Math.PI / 2, 0, true); x.lineTo(s * 0.32, -s * 0.22); x.stroke();
+    skFace(x, s, -0.12, 0.6);
+  }],
+  planet: ['Planet', (x, s) => {
+    sk(x, s, 0.045); x.beginPath(); x.ellipse(0, 0, s * 0.46, s * 0.12, -0.35, Math.PI, Math.PI * 2); x.stroke();
+    skC(x, 0, 0, s * 0.26, 'w'); x.beginPath(); x.ellipse(0, 0, s * 0.46, s * 0.12, -0.35, 0, Math.PI); x.stroke(); skFace(x, s, -0.04, 0.9, true);
+  }],
+  onigiri: ['Rice ball', (x, s) => {
+    sk(x, s); x.beginPath(); x.moveTo(0, -s * 0.38); x.quadraticCurveTo(s * 0.08, -s * 0.38, s * 0.38, s * 0.24); x.quadraticCurveTo(s * 0.42, s * 0.36, s * 0.3, s * 0.36);
+    x.lineTo(-s * 0.3, s * 0.36); x.quadraticCurveTo(-s * 0.42, s * 0.36, -s * 0.38, s * 0.24); x.quadraticCurveTo(-s * 0.08, -s * 0.38, 0, -s * 0.38); x.stroke();
+    x.fillRect(-s * 0.14, s * 0.14, s * 0.28, s * 0.22); skFace(x, s, -0.02, 0.85, true);
+  }],
+  /* ----- Useful ----- */
+  uUp: ['Up', (x, s) => skArrowUp(x, s)],
+  uRight: ['Right', (x, s) => { x.rotate(Math.PI / 2); skArrowUp(x, s); }],
+  uDown: ['Down', (x, s) => { x.rotate(Math.PI); skArrowUp(x, s); }],
+  uLeft: ['Left', (x, s) => { x.rotate(-Math.PI / 2); skArrowUp(x, s); }],
+  uBack: ['Turn back', (x, s) => {
+    sk(x, s, 0.1); x.lineCap = 'butt'; x.beginPath(); x.moveTo(s * 0.26, s * 0.4); x.lineTo(s * 0.26, -s * 0.04); x.arc(0, -s * 0.04, s * 0.26, 0, Math.PI, true); x.lineTo(-s * 0.26, s * 0.1); x.stroke();
+    skP(x, s, [[-0.44, 0.06], [-0.08, 0.06], [-0.26, 0.38]], 1);
+  }],
+  uWarning: ['Warning', (x, s) => {
+    sk(x, s, 0.07); skP(x, s, [[0, -0.4], [0.44, 0.36], [-0.44, 0.36]]);
+    stkRR(x, -s * 0.045, -s * 0.18, s * 0.09, s * 0.32, s * 0.04); x.fill(); skC(x, 0, s * 0.25, s * 0.05, 1);
+  }],
+  uVoltage: ['Danger', (x, s) => {
+    sk(x, s, 0.07); skP(x, s, [[0, -0.42], [0.46, 0.38], [-0.46, 0.38]], 1); x.fillStyle = '#fff';
+    skP(x, s, [[0.06, -0.2], [-0.12, 0.08], [0.0, 0.08], [-0.06, 0.3], [0.13, 0.0], [0.01, 0.0]], 1);
+  }],
+  uHot: ['Hot', (x, s) => {
+    sk(x, s, 0.06); x.beginPath(); x.moveTo(-s * 0.32, s * 0.02); x.lineTo(s * 0.32, s * 0.02); x.quadraticCurveTo(s * 0.3, s * 0.4, 0, s * 0.4); x.quadraticCurveTo(-s * 0.3, s * 0.4, -s * 0.32, s * 0.02); x.fill();
+    for(const a of [-0.16, 0, 0.16]){ x.beginPath(); x.moveTo(a * s, -s * 0.06); x.bezierCurveTo((a - 0.08) * s, -s * 0.16, (a + 0.08) * s, -s * 0.26, a * s, -s * 0.4); x.stroke(); }
+  }],
+  uFragile: ['Fragile', (x, s) => {
+    sk(x, s, 0.06); x.beginPath(); x.moveTo(-s * 0.22, -s * 0.42); x.lineTo(s * 0.22, -s * 0.42); x.quadraticCurveTo(s * 0.24, s * 0.02, 0, s * 0.04); x.quadraticCurveTo(-s * 0.24, s * 0.02, -s * 0.22, -s * 0.42); x.stroke();
+    skL(x, s, 0, 0.04, 0, 0.38); skL(x, s, -0.18, 0.4, 0.18, 0.4);
+    x.lineWidth = s * 0.035; x.beginPath(); x.moveTo(-s * 0.04, -s * 0.42); x.lineTo(s * 0.04, -s * 0.3); x.lineTo(-s * 0.03, -s * 0.22); x.lineTo(s * 0.05, -s * 0.12); x.stroke();
+  }],
+  uSideUp: ['This side up', (x, s) => {
+    sk(x, s, 0.07); for(const a of [-0.18, 0.18]){ skL(x, s, a, 0.24, a, -0.3); skL(x, s, a - 0.12, -0.18, a, -0.32); skL(x, s, a + 0.12, -0.18, a, -0.32); }
+    skL(x, s, -0.38, 0.38, 0.38, 0.38);
+  }],
+  uNoTouch: ['Do not touch', (x, s) => {
+    sk(x, s, 0.045); stkRR(x, -s * 0.17, -s * 0.02, s * 0.32, s * 0.3, s * 0.1); x.stroke();
+    for(const [a, h] of [[-0.15, 0.26], [-0.06, 0.32], [0.03, 0.3], [0.11, 0.24]]){ stkRR(x, a * s, -h * s, s * 0.07, h * s + s * 0.04, s * 0.035); x.fillStyle = '#fff'; x.fill(); x.stroke(); }
+    x.fillStyle = '#000'; x.beginPath(); x.ellipse(-s * 0.2, s * 0.06, s * 0.05, s * 0.11, 0.6, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.stroke(); x.fillStyle = '#000';
+    x.lineWidth = s * 0.07; skC(x, 0, 0, s * 0.44); skL(x, s, -0.31, -0.31, 0.31, 0.31);
+  }],
+  uNoEntry: ['No entry', (x, s) => { sk(x, s); skC(x, 0, 0, s * 0.44, 1); x.fillStyle = '#fff'; stkRR(x, -s * 0.3, -s * 0.08, s * 0.6, s * 0.16, s * 0.03); x.fill(); }],
+  uExit: ['Exit', (x, s) => {
+    sk(x, s, 0.06); x.beginPath(); x.moveTo(s * 0.05, -s * 0.26); x.lineTo(s * 0.05, -s * 0.4); x.lineTo(-s * 0.38, -s * 0.4); x.lineTo(-s * 0.38, s * 0.4); x.lineTo(s * 0.05, s * 0.4); x.lineTo(s * 0.05, s * 0.26); x.stroke();
+    skL(x, s, -0.16, 0, 0.3, 0); skP(x, s, [[0.44, 0], [0.24, -0.14], [0.24, 0.14]], 1);
+  }],
+  uRecycle: ['Recycle', (x, s) => {
+    sk(x, s, 0.08); x.lineCap = 'butt';
+    for(let i = 0; i < 3; i++){ x.save(); x.rotate(i * Math.PI * 2 / 3); x.beginPath(); x.arc(0, 0, s * 0.32, -Math.PI * 0.45, Math.PI * 0.05); x.stroke();
+      const a = Math.PI * 0.05, cx = Math.cos(a) * s * 0.32, cy = Math.sin(a) * s * 0.32;
+      x.translate(cx, cy); x.rotate(a + Math.PI / 2); skP(x, s, [[0.12, 0], [-0.04, -0.12], [-0.04, 0.12]], 1); x.restore(); }
+  }],
+  uTrash: ['Trash', (x, s) => {
+    sk(x, s, 0.055); skL(x, s, -0.34, -0.26, 0.34, -0.26); x.beginPath(); x.moveTo(-s * 0.1, -s * 0.26); x.lineTo(-s * 0.08, -s * 0.38); x.lineTo(s * 0.08, -s * 0.38); x.lineTo(s * 0.1, -s * 0.26); x.stroke();
+    skP(x, s, [[-0.26, -0.2], [0.26, -0.2], [0.21, 0.42], [-0.21, 0.42]]); for(const a of [-0.1, 0, 0.1]) skL(x, s, a, -0.1, a, 0.32);
+  }],
+  uWifi: ['Wi-Fi', (x, s) => { sk(x, s, 0.075); for(const r of [0.44, 0.3, 0.16]){ x.beginPath(); x.arc(0, s * 0.3, s * r, -Math.PI * 0.78, -Math.PI * 0.22); x.stroke(); } skC(x, 0, s * 0.3, s * 0.06, 1); }],
+  uPlug: ['Charging', (x, s) => {
+    sk(x, s, 0.06); stkRR(x, -s * 0.2, -s * 0.18, s * 0.4, s * 0.3, s * 0.06); x.fill(); x.lineWidth = s * 0.07; skL(x, s, -0.09, -0.2, -0.09, -0.4); skL(x, s, 0.09, -0.2, 0.09, -0.4);
+    x.lineWidth = s * 0.06; x.beginPath(); x.moveTo(0, s * 0.12); x.quadraticCurveTo(0, s * 0.3, s * 0.2, s * 0.3); x.quadraticCurveTo(s * 0.38, s * 0.3, s * 0.38, s * 0.44); x.stroke();
+  }],
+  uBattery: ['Low battery', (x, s) => {
+    sk(x, s, 0.055); stkRR(x, -s * 0.4, -s * 0.2, s * 0.72, s * 0.4, s * 0.06); x.stroke(); x.fillRect(s * 0.32, -s * 0.09, s * 0.08, s * 0.18);
+    x.fillRect(-s * 0.32, -s * 0.12, s * 0.12, s * 0.24); x.font = 'bold ' + Math.round(s * 0.2) + 'px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('!', s * 0.05, s * 0.08);
+  }],
+  uPill: ['Medicine', (x, s) => {
+    sk(x, s, 0.05); x.save(); x.rotate(-Math.PI / 4); stkRR(x, -s * 0.36, -s * 0.13, s * 0.72, s * 0.26, s * 0.13); x.stroke();
+    x.beginPath(); x.moveTo(0, -s * 0.13); x.lineTo(-s * 0.23, -s * 0.13); x.arc(-s * 0.23, 0, s * 0.13, -Math.PI / 2, Math.PI / 2, true); x.lineTo(0, s * 0.13); x.closePath(); x.fill(); x.restore();
+    skC(x, s * 0.26, s * 0.27, s * 0.12); skL(x, s, 0.18, 0.35, 0.34, 0.19);
+  }],
+  uSnow: ['Keep cold', (x, s) => {
+    sk(x, s, 0.055); for(let i = 0; i < 3; i++){ x.save(); x.rotate(i * Math.PI / 3); skL(x, s, 0, -0.42, 0, 0.42);
+      for(const k of [-1, 1]){ skL(x, s, 0, k * 0.28, -0.1, k * 0.38); skL(x, s, 0, k * 0.28, 0.1, k * 0.38); } x.restore(); }
+  }],
+  uFood: ['Food', (x, s) => {
+    sk(x, s, 0.05); skL(x, s, -0.16, -0.4, -0.16, 0.42); for(const a of [-0.26, -0.06]) skL(x, s, a, -0.4, a, -0.18);
+    x.beginPath(); x.moveTo(-s * 0.26, -s * 0.18); x.quadraticCurveTo(-s * 0.16, -s * 0.06, -s * 0.06, -s * 0.18); x.stroke();
+    x.beginPath(); x.moveTo(s * 0.18, s * 0.42); x.lineTo(s * 0.18, -s * 0.4); x.quadraticCurveTo(s * 0.34, -s * 0.3, s * 0.3, s * 0.02); x.lineTo(s * 0.18, s * 0.04); x.fill(); x.stroke();
+  }],
+  uDrop: ['Water', (x, s) => {
+    sk(x, s); x.beginPath(); x.moveTo(0, -s * 0.42); x.bezierCurveTo(s * 0.1, -s * 0.22, s * 0.32, -s * 0.02, s * 0.32, s * 0.14); x.arc(0, s * 0.14, s * 0.32, 0, Math.PI); x.bezierCurveTo(-s * 0.32, -s * 0.02, -s * 0.1, -s * 0.22, 0, -s * 0.42); x.fill();
+    x.strokeStyle = '#fff'; x.lineWidth = s * 0.05; x.beginPath(); x.arc(0, s * 0.14, s * 0.2, Math.PI * 0.6, Math.PI * 0.95); x.stroke();
+  }],
+  uClock: ['Time', (x, s) => { sk(x, s, 0.06); skC(x, 0, 0, s * 0.42); skL(x, s, 0, 0, 0, -0.26); skL(x, s, 0, 0, 0.18, 0.1); for(let i = 0; i < 12; i++){ const a = i * Math.PI / 6; skC(x, Math.cos(a) * s * 0.34, Math.sin(a) * s * 0.34, s * 0.018, 1); } }],
+  uHome: ['Home', (x, s) => {
+    sk(x, s, 0.06); skP(x, s, [[0, -0.42], [0.42, -0.04], [0.3, -0.04], [0.3, 0.4], [-0.3, 0.4], [-0.3, -0.04], [-0.42, -0.04]]);
+    stkRR(x, -s * 0.08, s * 0.12, s * 0.16, s * 0.28, s * 0.03); x.fill();
+  }],
+  uMail: ['Mail', (x, s) => { sk(x, s, 0.055); x.strokeRect(-s * 0.42, -s * 0.28, s * 0.84, s * 0.56); x.beginPath(); x.moveTo(-s * 0.42, -s * 0.28); x.lineTo(0, s * 0.06); x.lineTo(s * 0.42, -s * 0.28); x.stroke(); }],
+  uPhone: ['Phone', (x, s) => { sk(x, s, 0.055); stkRR(x, -s * 0.22, -s * 0.42, s * 0.44, s * 0.84, s * 0.08); x.stroke(); skL(x, s, -0.06, -0.33, 0.06, -0.33); skC(x, 0, s * 0.32, s * 0.035, 1); x.fillRect(-s * 0.15, -s * 0.26, s * 0.3, s * 0.48); }],
+  uKey: ['Key', (x, s) => {
+    sk(x, s, 0.07); skC(x, -s * 0.24, 0, s * 0.16); skC(x, -s * 0.24, 0, s * 0.05, 1); skL(x, s, -0.08, 0, 0.42, 0); skL(x, s, 0.3, 0, 0.3, 0.14); skL(x, s, 0.18, 0, 0.18, 0.11);
+  }],
+  uLock: ['Private', (x, s) => {
+    sk(x, s, 0.07); x.beginPath(); x.moveTo(-s * 0.18, -s * 0.04); x.lineTo(-s * 0.18, -s * 0.18); x.arc(0, -s * 0.18, s * 0.18, Math.PI, 0); x.lineTo(s * 0.18, -s * 0.04); x.stroke();
+    stkRR(x, -s * 0.3, -s * 0.06, s * 0.6, s * 0.46, s * 0.06); x.fill(); x.fillStyle = '#fff'; skC(x, 0, s * 0.11, s * 0.06, 1); x.fillRect(-s * 0.025, s * 0.12, s * 0.05, s * 0.14);
+  }],
+  uCut: ['Cut here', (x, s) => {
+    sk(x, s, 0.05); skC(x, -s * 0.3, -s * 0.16, s * 0.1); skC(x, -s * 0.3, s * 0.16, s * 0.1); skL(x, s, -0.22, -0.1, 0.08, 0.1); skL(x, s, -0.22, 0.1, 0.08, -0.1);
+    x.setLineDash([s * 0.05, s * 0.05]); x.lineWidth = s * 0.035; skL(x, s, 0.1, 0, 0.44, 0); x.setLineDash([]);
+  }],
+  uCheck: ['Done', (x, s) => { sk(x, s, 0.11); x.beginPath(); x.moveTo(-s * 0.36, 0); x.lineTo(-s * 0.1, s * 0.28); x.lineTo(s * 0.38, -s * 0.3); x.stroke(); }],
+  uCross: ['No', (x, s) => { sk(x, s, 0.11); skL(x, s, -0.32, -0.32, 0.32, 0.32); skL(x, s, 0.32, -0.32, -0.32, 0.32); }],
+  uInfo: ['Info', (x, s) => { sk(x, s, 0.06); skC(x, 0, 0, s * 0.42); skC(x, 0, -s * 0.2, s * 0.055, 1); stkRR(x, -s * 0.045, -s * 0.08, s * 0.09, s * 0.32, s * 0.03); x.fill(); }]
+};
+Object.assign(STK_ICONS, STK_NEW); delete STK_ICONS.mix;
+const STK_SETS = {
+  cute: ['cateyes', 'catface', 'heart', 'star', 'sparkle', 'peace', 'smile', 'flower', 'sun', 'moon', 'cloud', 'rainbow', 'bunny', 'bear', 'panda', 'frog',
+         'ghost', 'paw', 'mushroom', 'cactus', 'strawberry', 'cherries', 'icecream', 'donut', 'onigiri', 'bow', 'butterfly', 'planet', 'note', 'bubble', 'crown', 'bolt'],
+  useful: ['uUp', 'uRight', 'uDown', 'uLeft', 'uBack', 'uWarning', 'uVoltage', 'uHot', 'uFragile', 'uSideUp', 'uNoTouch', 'uNoEntry', 'uExit', 'uRecycle', 'uTrash', 'uWifi',
+           'uPlug', 'uBattery', 'uPill', 'uSnow', 'uFood', 'uDrop', 'uClock', 'uHome', 'uMail', 'uPhone', 'uKey', 'uLock', 'uCut', 'uCheck', 'uCross', 'uInfo']
+};
+
+let stkIcon = 'uUp', stkBase = null;
 function stkIconCanvas(key, size){
   const c = document.createElement('canvas'); c.width = c.height = Math.max(8, Math.round(size));
   const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); STK_ICONS[key][1](x, c.width); return c;
@@ -5641,7 +5840,7 @@ function buildStickerCanvas(){
   const usePhoto = kind === 'sticker' && $('stkUsePhoto').checked && stkBase;
   const c = document.createElement('canvas'); c.width = W;
   const font = (px, b) => (b ? 'bold ' : '') + px + 'px Space Mono, Courier New, monospace';
-  const iconAt = i => stkIcon === 'mix' ? STK_KEYS[i % STK_KEYS.length] : stkIcon;
+  const iconAt = stkIconAtFn();
   const inner = W - pad * 2;
   let h;
   if(usePhoto) h = Math.round(stkBase.height * W / stkBase.width);
@@ -5707,20 +5906,6 @@ function buildStickerCanvas(){
   stkFrame(x, W, c.height, frame);
   return c;
 }
-function stkRenderPicker(){
-  const g = $('stkIcons'); if(!g || g.dataset.ready) return; g.dataset.ready = '1';
-  Object.keys(STK_ICONS).forEach(k => {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.icon = k; b.title = STK_ICONS[k][0];
-    if(STK_ICONS[k][1]){ const cv = stkIconCanvas(k, 40); cv.style.cssText = 'width:30px;height:30px;display:block;margin:0 auto'; b.appendChild(cv); }
-    const t = document.createElement('span'); t.textContent = STK_ICONS[k][0]; b.appendChild(t);
-    b.classList.toggle('active', k === stkIcon); g.appendChild(b);
-  });
-  g.addEventListener('click', e => {
-    const b = e.target.closest('button[data-icon]'); if(!b) return;
-    stkIcon = b.dataset.icon; g.querySelectorAll('button').forEach(o => o.classList.toggle('active', o === b));
-    updateZineLivePreview();
-  });
-}
 function stkSync(){
   const kind = $('stkKind').value, photo = kind === 'sticker' && $('stkUsePhoto').checked;
   $('stkPhotoRow').hidden = kind !== 'sticker';
@@ -5729,6 +5914,130 @@ function stkSync(){
   $('stkSizeV').textContent = $('stkSize').value + '%'; $('stkNV').textContent = $('stkN').value;
 }
 
+
+/* ---------- V1.7.3 Sticker module: sets, Mix, Label sheets, Favorites ---------- */
+let stkSet = 'useful', stkMix = false, stkMixSeed = 1;
+function stkRand(seed){ let t = seed >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
+function stkSetKeys(){ return STK_SETS[stkSet] || STK_SETS.cute; }
+function stkIconAtFn(){
+  if(!stkMix) return () => stkIcon;
+  const keys = stkSetKeys(), rnd = stkRand(stkMixSeed), pick = [];
+  return i => { while(pick.length <= i) pick.push(keys[Math.floor(rnd() * keys.length)]); return pick[i]; };
+}
+function stkRenderPicker(){
+  const g = $('stkIcons'); if(!g) return;
+  g.innerHTML = ''; g.dataset.set = stkSet;
+  stkSetKeys().forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.icon = k; b.title = STK_ICONS[k][0];
+    const cv = stkIconCanvas(k, 40); cv.style.cssText = 'width:30px;height:30px;display:block;margin:0 auto'; b.appendChild(cv);
+    const t = document.createElement('span'); t.textContent = STK_ICONS[k][0]; b.appendChild(t);
+    b.classList.toggle('active', !stkMix && k === stkIcon); g.appendChild(b);
+  });
+  $('stkMix').classList.toggle('active', stkMix);
+}
+$('stkIcons').addEventListener('click', e => {
+  const b = e.target.closest('button[data-icon]'); if(!b) return;
+  stkIcon = b.dataset.icon; stkMix = false;
+  $('stkIcons').querySelectorAll('button').forEach(o => o.classList.toggle('active', o === b)); $('stkMix').classList.remove('active');
+  updateZineLivePreview();
+});
+$('stkMix').addEventListener('click', () => {   /* each tap = a new random mix from this set */
+  stkMix = true; stkMixSeed = (Math.random() * 1e9) | 0;
+  $('stkIcons').querySelectorAll('button').forEach(o => o.classList.remove('active')); $('stkMix').classList.add('active');
+  updateZineLivePreview();
+});
+
+/* Label: one line by default, label sheets in a grid (owner V1.7.3 review) */
+const LBL_FONTS = {mono: 'bold {s}px "Space Mono","Courier New",monospace', typewriter: 'bold {s}px "American Typewriter","Courier New",monospace', impact: '{s}px Impact,"Arial Black",sans-serif',
+  sans: 'bold {s}px Arial,Helvetica,sans-serif', georgia: 'italic bold {s}px Georgia,serif', marker: 'bold {s}px "Marker Felt","Comic Sans MS",cursive', hand: '{s}px "Bradley Hand","Comic Sans MS",cursive',
+  comic: 'bold {s}px "Comic Sans MS",cursive', stencil: 'bold {s}px "Stencil","Arial Black",sans-serif', round: 'bold {s}px "Arial Rounded MT Bold","Arial Rounded MT",Arial,sans-serif'};
+const LBL_SUGG = ['make art, not war', 'WARNING', 'DANGER', 'PILLS\nmorning · noon · night', 'EXPIRY DATE: __ / __ / __', 'I love you !', 'OPENED ON: __ / __', 'LEFTOVERS\ndo not eat ♥',
+  'PRIVATE · knock first', 'RETURN TO: ____________', 'FRAGILE · handle with care', 'HANDMADE WITH ♥', 'SPICY !!', 'FREE HUGS', 'THIS IS NOT A DRILL', 'water me on Sundays'];
+function lblFit(x, lines, fontKey, size, maxW, maxH){
+  let s = size;
+  for(; s > 6; s--){ x.font = (LBL_FONTS[fontKey] || LBL_FONTS.mono).replace('{s}', s); const w = Math.max(...lines.map(l => x.measureText(l).width)); if(w <= maxW && lines.length * s * 1.18 <= maxH) break; }
+  return s;
+}
+function buildLabelCanvas(){
+  const text = ($('lblText').value || '').replace(/\s+$/, '') || ' ';
+  const lines = text.split('\n'), cols = +$('lblCols').value || 1, rows = +$('lblRows').value || 1;
+  const vert = $('lblDir').value === 'v', style = $('lblStyle').value, align = $('lblAlign').value, font = $('lblFont').value;
+  const gap = cols > 1 || rows > 1 ? 8 : 0, lw = Math.floor((W - gap * (cols - 1)) / cols), lh = Math.max(40, Math.round((+$('lblH').value || 14) * 8));
+  const c = document.createElement('canvas'); c.width = W; c.height = rows * lh + gap * (rows - 1);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  for(let r = 0; r < rows; r++) for(let k = 0; k < cols; k++){
+    const ox = k * (lw + gap), oy = r * (lh + gap), pad = style === 'plain' ? 4 : 10;
+    x.save(); x.translate(ox, oy); x.fillStyle = '#000'; x.strokeStyle = '#000';
+    if(style === 'border'){ x.lineWidth = 3; x.strokeRect(2, 2, lw - 4, lh - 4); }
+    else if(style === 'double'){ x.lineWidth = 3; x.strokeRect(2, 2, lw - 4, lh - 4); x.lineWidth = 1.2; x.strokeRect(7, 7, lw - 14, lh - 14); }
+    else if(style === 'rounded'){ x.lineWidth = 3; stkRR(x, 2, 2, lw - 4, lh - 4, Math.min(18, lh / 3)); x.stroke(); }
+    else if(style === 'banner'){ stkRR(x, 1, 1, lw - 2, lh - 2, 6); x.fill(); }
+    else if(style === 'cut'){ x.lineWidth = 2; x.setLineDash([8, 6]); x.strokeRect(1, 1, lw - 2, lh - 2); x.setLineDash([]); }
+    else if(style === 'tag'){ x.lineWidth = 3; x.beginPath(); x.moveTo(lh * 0.35, 2); x.lineTo(lw - 2, 2); x.lineTo(lw - 2, lh - 2); x.lineTo(lh * 0.35, lh - 2); x.lineTo(2, lh / 2); x.closePath(); x.stroke(); x.beginPath(); x.arc(lh * 0.3, lh / 2, Math.min(7, lh / 8), 0, Math.PI * 2); x.stroke(); }
+    const tagPad = style === 'tag' ? lh * 0.45 : 0;
+    const bw = (vert ? lh : lw) - pad * 2 - tagPad, bh = (vert ? lw : lh) - pad * 2;
+    const s = lblFit(x, lines, font, +$('lblSize').value || 28, bw, bh);
+    x.fillStyle = style === 'banner' ? '#fff' : '#000'; x.textBaseline = 'middle';
+    x.translate(tagPad + (lw - tagPad) / 2, lh / 2); if(vert) x.rotate(-Math.PI / 2);
+    x.textAlign = align; const ax = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 : 0;
+    lines.forEach((l, i) => x.fillText(l, ax, (i - (lines.length - 1) / 2) * s * 1.18));
+    x.restore();
+  }
+  return c;
+}
+(function lblInit(){
+  const box = $('lblSugg');
+  LBL_SUGG.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = t.replace('\n', ' · '); b.dataset.t = t; box.appendChild(b); });
+  box.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if(!b) return; $('lblText').value = b.dataset.t; lblRows(); updateZineLivePreview(); });
+  const lblRows = () => { $('lblText').rows = Math.min(5, Math.max(1, $('lblText').value.split('\n').length)); };
+  $('lblText').addEventListener('input', lblRows);
+  const vals = () => { $('lblSizeV').textContent = $('lblSize').value; $('lblColsV').textContent = $('lblCols').value; $('lblRowsV').textContent = $('lblRows').value; $('lblHV').textContent = $('lblH').value + ' mm'; };
+  ['lblSize', 'lblCols', 'lblRows', 'lblH'].forEach(id => $(id).addEventListener('input', vals)); vals();
+})();
+
+/* Favorites: any Useful / Cute / Label / QR setup, kept on this device */
+const FAV_KEY = 'fotitasStickerFavs', FAV_IDS = {p3Sticker: ['stkKind', 'stkFrame', 'stkText', 'stkSize', 'stkN'], p3Type: ['lblText', 'lblFont', 'lblStyle', 'lblAlign', 'lblSize', 'lblCols', 'lblRows', 'lblH', 'lblDir'], p3Cipher: ['cipherInput', 'cipherStyle']};
+function favLoad(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY) || '[]') || []; }catch(_){ return []; } }
+function favSave(a){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(a)); return true; }catch(_){ log('Favorites: this device is out of space.', 'err'); return false; } }
+function favAdd(){
+  const tab = activeZineSubTab; if(!FAV_IDS[tab]) return;
+  const v = {}; FAV_IDS[tab].forEach(id => v[id] = $(id).value);
+  const c = tab === 'p3Sticker' ? buildStickerCanvas() : tab === 'p3Type' ? buildLabelCanvas() : buildCipherSlipCanvas();
+  const k = Math.min(1, 120 / c.width), t = document.createElement('canvas'); t.width = Math.round(c.width * k); t.height = Math.max(1, Math.round(Math.min(c.height, c.width * 1.6) * k));
+  t.getContext('2d').drawImage(c, 0, 0, c.width, Math.min(c.height, c.width * 1.6), 0, 0, t.width, t.height);
+  const a = favLoad(); a.unshift({tab, set: stkSet, icon: stkIcon, mix: stkMix ? stkMixSeed : 0, v, thumb: t.toDataURL('image/png'), t: Date.now()});
+  if(favSave(a.slice(0, 60))){ log('★ Saved to favorites.', 'ok'); $('btnFavAdd').textContent = '★ Saved'; setTimeout(() => { $('btnFavAdd').textContent = '☆ Add to favorites'; }, 1200); }
+}
+function favRender(){
+  const g = $('favGrid'), a = favLoad(); g.innerHTML = '';
+  $('favEmpty').hidden = a.length > 0;
+  a.forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'fav-item';
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.title = 'Use this one';
+    const im = new Image(); im.src = f.thumb; im.alt = ''; b.appendChild(im);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'fav-x'; x.dataset.del = i; x.textContent = '✕'; x.title = 'Remove';
+    d.appendChild(b); d.appendChild(x); g.appendChild(d);
+  });
+}
+function zineShowTab(tab, set){
+  activeZineSubTab = tab;
+  if(set){ stkSet = set; }
+  $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab && (!b.dataset.set || b.dataset.set === stkSet)));
+  ['p3Type', 'p3Cipher', 'p3Sticker', 'p3Fav'].forEach(id => $(id).hidden = (id !== tab));
+  $('favBar').hidden = tab === 'p3Fav';
+  if(tab === 'p3Sticker' && $('stkIcons').dataset.set !== stkSet){ if(!stkMix && !stkSetKeys().includes(stkIcon)) stkIcon = stkSetKeys()[0]; stkRenderPicker(); }
+  if(tab === 'p3Fav') favRender(); else updateZineLivePreview();
+}
+$('favGrid').addEventListener('click', e => {
+  const a = favLoad(), del = e.target.closest('[data-del]');
+  if(del){ a.splice(+del.dataset.del, 1); favSave(a); favRender(); return; }
+  const b = e.target.closest('button[data-i]'); if(!b) return;
+  const f = a[+b.dataset.i]; if(!f) return;
+  Object.keys(f.v || {}).forEach(id => { if($(id)) $(id).value = f.v[id]; });
+  if(f.tab === 'p3Sticker'){ stkSet = f.set || 'cute'; stkIcon = f.icon; stkMix = !!f.mix; stkMixSeed = f.mix || 1; $('stkIcons').dataset.set = ''; }
+  zineShowTab(f.tab, f.tab === 'p3Sticker' ? stkSet : null);
+});
+$('btnFavAdd').addEventListener('click', favAdd);
 stkRenderPicker();
 
 function updateZineLivePreview(){
@@ -5736,7 +6045,7 @@ function updateZineLivePreview(){
   stkRememberPhoto(); stkSync();
   let c, long = false;
   if(activeZineSubTab === 'p3Sticker') c = buildStickerCanvas();
-  else if(activeZineSubTab === 'p3Type') c = buildZineSlipCanvas();
+  else if(activeZineSubTab === 'p3Type') c = buildLabelCanvas();
   else if(activeZineSubTab === 'p3Cipher') c = buildCipherSlipCanvas();
   else { c = buildOpticArtCanvas(); long = opticLenCm() > 0; }
 
@@ -5749,7 +6058,7 @@ function updateZineLivePreview(){
 }
 
 [
-  'zineTitle','zineBody','zineAlign','zineFontSize',
+  'lblText','lblFont','lblStyle','lblAlign','lblDir','lblSize','lblH','lblCols','lblRows',
   'cipherInput','cipherStyle',
   'opticPattern','opticOverlayText','opticTextMode','opticTextStyle','opticTextBlend',
   'opticTextX','opticTextY','opticTextZoom',
@@ -5881,9 +6190,11 @@ async function loadRollItem(it){
   canvasW = st.cvw || 1; canvasH = st.cvh || 1;
   currentLookKey = st.look || 'portrait'; lookCustom = !!st.custom; setLookUI();
   if(st.zine){
-    activeZineSubTab = st.zine;
-    $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === activeZineSubTab));
-    ['p3Type','p3Cipher','p3Optic','p3Sticker'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
+    activeZineSubTab = st.zine === 'p3Fav' ? 'p3Sticker' : st.zine;
+    if(activeZineSubTab !== 'p3Optic'){
+      $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === activeZineSubTab && (!b.dataset.set || b.dataset.set === stkSet)));
+      ['p3Type','p3Cipher','p3Sticker','p3Fav'].forEach(id => $(id).hidden = (id !== activeZineSubTab));
+    }
   }
   opticParams(); $('inv').textContent = $('inten').value; $('cpv').textContent = $('coolPause').value + 's';
   lastSrcRef = src;
@@ -6774,7 +7085,8 @@ const MODS = [
   {id: 'tabPosterCard',   icon: '🧱', name: 'Poster Strip',     desc: 'Big posters from several strips'},
   {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print'},
   {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos'},
-  {id: 'tabZineCard',     icon: '✦',  name: 'Zine Studio',      desc: 'Optical, stickers, notes, QR'},
+  {id: 'tabZineCard',     icon: '🏷', name: 'Sticker',          desc: 'Useful, cute, labels, QR, favorites'},
+  {id: 'tabOpticCard',    icon: '🌀', name: 'Optical',          desc: 'Op-art patterns and long strips'},
   {id: 'tabBookletCard',  icon: '📖', name: 'Zine Maker',       desc: '8-page mini-book from one sheet'},
   {id: 'tabCollageCard',  icon: '✂️', name: 'Collage',          desc: 'Cut out a subject with a thick outline'},
   {id: 'tabWeirdCard',    icon: '〰', name: 'Endless',          desc: 'Endless live scanner'},
@@ -6989,7 +7301,10 @@ const HELP = {
   tabDexpCard: {t: 'Double Exposure', what: 'Blends two photos into one, like old film shot twice: a face filled with trees, a city inside a silhouette.',
     pic: HSVG('<circle cx="80" cy="55" r="34"/><circle cx="120" cy="55" r="34"/><path d="M100 30v50"/>'),
     ideas: ['Profile portrait + a forest.', 'Two friends blended into one face.', 'Your hand + the sky.']},
-  tabZineCard: {t: 'Zine Studio', what: 'Paper goodies: optical art, stickers with frames, notes, to-do lists, calendars, tickets, name tags and QR codes.',
+  tabOpticCard: {t: 'Optical', what: 'Op-art generator: moiré rings, spirals, waves and more. Set a paper length to print one long continuous strip.',
+    pic: HSVG('<circle cx="100" cy="55" r="40"/><circle cx="100" cy="55" r="28"/><circle cx="100" cy="55" r="16"/><circle cx="108" cy="50" r="40"/>'),
+    ideas: ['A 3 m spiral strip as a party streamer.', 'Moiré rings behind a word.', 'Kaleidoscope folds for a hypnotic poster.']},
+  tabZineCard: {t: 'Sticker', what: 'Useful signs (arrows, warnings, medicine, cold food…), cute drawings, labels in any size or grid, QR codes. Keep the ones you like in ★ Favorites.',
     pic: HSVG('<path d="M30 20h60v70H30z"/><path d="M40 35h40M40 47h40M40 59h28"/><path d="M130 30c8-14 30-4 22 10l-11 14-11-14c-8-14 14-24 22-10" fill="#111"/><rect x="118" y="66" width="56" height="26" stroke-dasharray="5 4"/>'),
     ideas: ['Cat-eye stickers for everyone at a party.', 'Print a to-do list each morning.', 'Tickets for a pretend show with kids.']},
   tabBookletCard: {t: 'Zine Maker', what: 'Make an eight-page mini-book from one sheet of paper. Add up to four pictures per page, create several text boxes, move and edit each layer, then export the finished pages or folding sheet.',
@@ -7057,11 +7372,6 @@ function fitCanvas(el, maxSide){
   c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, 0, 0, c.width, c.height); return c;
 }
-STK_ICONS.peace = ['Peace', (x, s) => {
-  x.strokeStyle = '#000'; x.lineWidth = s * 0.07; x.lineCap = 'round';
-  x.beginPath(); x.arc(0, 0, s * 0.4, 0, Math.PI * 2); x.stroke();
-  x.beginPath(); x.moveTo(0, -s * 0.4); x.lineTo(0, s * 0.4); x.moveTo(0, 0); x.lineTo(-s * 0.28, s * 0.28); x.moveTo(0, 0); x.lineTo(s * 0.28, s * 0.28); x.stroke();
-}];
 
 /* ---------- Collage: subject cut-out with a thick outline (no AI model: background = colours touching the border) ---------- */
 let cutOriginal = null, cutExprSel = ['heart'], cutEdits = null, cutLast = null, cutTool = 'add';

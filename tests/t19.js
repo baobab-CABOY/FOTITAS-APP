@@ -23,10 +23,10 @@ check(d.querySelectorAll('#emptyImg .lgP > g[transform] > g.lgIn').length === 7,
 check(!/#emptyImg \.lgP>g\{[^}]*animation/.test(html), 'Logo animation never sets transform on a tilted SVG group');
 check(d.querySelectorAll('#emptyImg text[textLength]').length === 2, 'Logo tagline widths are fixed so phone fonts cannot overflow the ribbon');
 const grid = d.getElementById('tabGrid');
-check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 12 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 12 module tabs sit in one grid; sub-tabs are never grid items');
+check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 13 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 13 module tabs sit in one grid; sub-tabs are never grid items');
 check(html.includes('body.compact-mode #tabGrid{display:grid'), 'Compact mode uses a real 2-column grid');
-check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Zine Studio'"), 'Mod Store lists Zine Maker and Zine Studio separately');
-check(html.includes("tabZineCard: {t: 'Zine Studio'"), 'Zine Studio help has its own title');
+check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Sticker'") && html.includes("id: 'tabOpticCard'"), 'Mod Store lists Sticker, Optical and Zine Maker separately');
+check(html.includes("tabZineCard: {t: 'Sticker'") && html.includes("tabOpticCard: {t: 'Optical'"), 'Sticker and Optical have their own help');
 check(d.getElementById('z8Image').hasAttribute('multiple'), 'Multiple image imports are enabled');
 check(html.includes('slice(0,room)'), 'Image import is capped at four per page');
 check(html.includes("style.transform='scale('+(zoom/100)+')'"), 'Preview zoom uses magnification rather than canvas width');

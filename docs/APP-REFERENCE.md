@@ -167,3 +167,10 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `PER_PICTURE` / `acctForm()` keep caption, frame, stampOpt, stCap out of account settings.
 - `renderHD()` returns `{mono}` (full-res dither) or `{color}` (Off look). `isTouchDevice()` gates `navigator.share`.
 - Double exposure: `btnCurDexpA/B` → `dexpFromCurrent(slot)` (crop, colour, ≤1600 px).
+
+### V1.7.3 Sticker / Optical
+- `#tabZineCard` = Sticker. Tabs `#p3Tabs` buttons `data-tab` (`p3Sticker` with `data-set` useful|cute, `p3Type` Label, `p3Cipher` QR, `p3Fav`). `zineShowTab(tab, set)` switches. Shared `#favBar` / `#btnFavAdd`.
+- Icons: `STK_ICONS` (+ `STK_NEW`), sets `STK_SETS.cute` / `.useful` (32 each). `stkSet`, `stkIcon`, `stkMix` + `stkMixSeed` (seeded PRNG via `stkRand`), `stkIconAtFn()`, `stkRenderPicker()`.
+- Label: `lblText lblFont lblStyle lblAlign lblDir lblSize lblH lblCols lblRows`, `#lblSugg`; `buildLabelCanvas()` (8 px/mm, auto-fit `lblFit`). Old `zineTitle/zineBody` and `buildZineSlipCanvas` removed.
+- Favorites: localStorage `fotitasStickerFavs` (≤60, PNG thumbs), `FAV_IDS` per tab.
+- `#tabOpticCard` / `#tabOpticBody` holds `#p3Optic`; opening it or editing it sets `activeZineSubTab = 'p3Optic'`; `dotOptic`.

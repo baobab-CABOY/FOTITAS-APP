@@ -19,7 +19,7 @@ setTimeout(async ()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await wait(300);
  // 1. tab layout
- T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabPanoCard','tabDexpCard','tabZineCard','tabBookletCard','tabCollageCard','tabWeirdCard','tabStereoCard','tabParallaxCard','tabBetaCard','tabSelfoCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
+ T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabPanoCard','tabDexpCard','tabZineCard','tabOpticCard','tabBookletCard','tabCollageCard','tabWeirdCard','tabStereoCard','tabParallaxCard','tabBetaCard','tabSelfoCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
  T('photomaton nested in capture',()=>{ if(!ev(`$('btnLive').closest('.card').contains($('tabBoothCard'))`)) throw new Error('no'); return 'ok'});
  T('poster nested in look body',()=>{ if(!ev(`$('tabLookBody').contains($('tabPosterCard'))`)) throw new Error('no'); return 'ok'});
  T('labels',()=>{ const t=ev(`[...document.querySelectorAll('.chev')].map(e=>e.textContent).join('|')`); for(const k of ['Mural','Endless','Parallax','Stereoscopic 3D','Beta Lab']) if(!t.includes(k)) throw new Error(k); if(/Fresco|Weird/.test(t)) throw new Error(t); return t});
@@ -27,7 +27,7 @@ setTimeout(async ()=>{
  ev(`document.querySelector('[data-target=tabLookBody]').click(); document.querySelector('[data-target=tabPosterBody]').click()`);
  T('nested toggle',()=>{ if(ev(`$('tabLookBody').hidden`)||ev(`$('tabPosterBody').hidden`)) throw new Error('hidden'); return 'ok'});
  // 2. zine defaults to optical
- T('zine starts optical',()=>{ if(ev(`activeZineSubTab`)!=='p3Optic'||ev(`$('p3Optic').hidden`)||!ev(`$('p3Type').hidden`)) throw new Error('not optic'); return ev(`$('p3Tabs').querySelector('button').textContent`)});
+ T('sticker starts on Useful; Optical is its own card',()=>{ if(ev(`activeZineSubTab`)!=='p3Sticker'||ev(`stkSet`)!=='useful'||!ev(`$('p3Type').hidden`)||!ev(`$('tabOpticBody').contains($('p3Optic'))`)) throw new Error('bad'); return ev(`$('p3Tabs').querySelector('button').textContent`)});
  // 3. Off look keeps frame, caption, contrast
  ev(`(()=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,800,0);g.addColorStop(0,'#c33');g.addColorStop(1,'#39c');x.fillStyle=g;x.fillRect(0,0,800,600);window.PH=c;src={el:c,w:800,h:600};draw();})()`);
  await wait(50);
