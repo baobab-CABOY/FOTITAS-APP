@@ -754,7 +754,7 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 .z8-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .z8-toolbar button,.z8-toolbar .pill{font-size:11px;min-height:32px}
 .z8-layout{display:grid;grid-template-columns:minmax(84px,.72fr) minmax(0,2fr);gap:10px;align-items:start}
-.z8-help{width:22px;min-height:22px!important;height:22px;padding:0!important;border-radius:50%!important;font-size:12px!important;line-height:1}
+/* Zine Maker uses the shared .qhelp control like every other module. */
 .z8-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:3px;position:static;grid-column:1/-1}
 .z8-layout{display:flex;flex-direction:column;gap:8px}
 .z8-thumb{padding:0!important;margin:0!important;min-height:0!important;aspect-ratio:.707;background:#fff!important;color:#111!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:9px!important;overflow:hidden;position:relative}
@@ -1007,7 +1007,7 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
           <canvas id="view" width="384" height="240"></canvas>
         </div>
         <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>
-#emptyImg .lgL{font-weight:700;font-size:44px;text-anchor:middle}
+#emptyImg .lgL{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:44px;text-anchor:middle}
 #emptyImg .lgT{font:700 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3px;fill:var(--fg);text-anchor:middle}
 #emptyImg .lgS{fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #emptyImg .lgTape{fill:var(--warn);opacity:.55}
@@ -1026,13 +1026,13 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 @media (prefers-reduced-motion:reduce){#emptyImg *{animation:none!important}}
 </style>
 <g class="lgP">
-<g transform="rotate(-7 52 86)"><rect x="31" y="58" width="42" height="56" rx="2" fill="var(--accent)"/><text class="lgL" x="52" y="103" fill="var(--card)" style="font-family:Impact,'Arial Black',sans-serif">F</text><rect class="lgTape" x="40" y="52" width="24" height="9" transform="rotate(8 52 56)"/></g>
+<g transform="rotate(-7 52 86)"><rect x="31" y="58" width="42" height="56" rx="2" fill="var(--accent)"/><text class="lgL" x="52" y="103" fill="var(--card)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">F</text><rect class="lgTape" x="40" y="52" width="24" height="9" transform="rotate(8 52 56)"/></g>
 <g transform="rotate(5 96 84)"><circle cx="96" cy="84" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><g class="lgPeace"><circle cx="96" cy="84" r="14" fill="none" stroke="var(--accent2)" stroke-width="4"/><path d="M96 70V98M96 84L86 94M96 84L106 94" fill="none" stroke="var(--accent2)" stroke-width="4" stroke-linecap="round"/></g></g>
-<g transform="rotate(-3 140 88)"><rect x="121" y="61" width="38" height="54" fill="var(--fg)"/><text class="lgL" x="140" y="105" fill="var(--bg)" style="font-family:Georgia,'Times New Roman',serif;font-style:italic">T</text></g>
-<g transform="rotate(8 180 86)"><rect x="164" y="60" width="32" height="52" fill="var(--card)" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="lgL" x="180" y="102" fill="var(--fg)" style="font-family:'Marker Felt','Chalkboard SE','Comic Sans MS',cursive">I</text></g>
-<g transform="rotate(-6 220 87)"><rect x="200" y="62" width="40" height="52" rx="10" fill="var(--accent2)"/><text class="lgL" x="220" y="104" fill="var(--card)" style="font-family:'American Typewriter','Courier Prime','Courier New',Courier,monospace">T</text></g>
-<g transform="rotate(4 263 85)"><path d="M243 60L285 63 281 114 241 110Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2.2"/><text class="lgL" x="263" y="104" fill="var(--accent)" style="font-family:Impact,'Arial Black',sans-serif">A</text><rect class="lgTape" x="268" y="56" width="22" height="9" transform="rotate(-14 279 60)"/></g>
-<g transform="rotate(-9 309 88)"><rect x="290" y="62" width="38" height="52" fill="var(--fg)"/><text class="lgL" x="309" y="104" fill="var(--warn)" style="font-family:Georgia,serif;font-weight:900">S</text></g>
+<g transform="rotate(-3 140 88)"><rect x="121" y="61" width="38" height="54" fill="var(--fg)"/><text class="lgL" x="140" y="105" fill="var(--bg)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">T</text></g>
+<g transform="rotate(8 180 86)"><rect x="164" y="60" width="32" height="52" fill="var(--card)" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="lgL" x="180" y="102" fill="var(--fg)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">I</text></g>
+<g transform="rotate(-6 220 87)"><rect x="200" y="62" width="40" height="52" rx="10" fill="var(--accent2)"/><text class="lgL" x="220" y="104" fill="var(--card)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">T</text></g>
+<g transform="rotate(4 263 85)"><path d="M243 60L285 63 281 114 241 110Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2.2"/><text class="lgL" x="263" y="104" fill="var(--accent)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">A</text><rect class="lgTape" x="268" y="56" width="22" height="9" transform="rotate(-14 279 60)"/></g>
+<g transform="rotate(-9 309 88)"><rect x="290" y="62" width="38" height="52" fill="var(--fg)"/><text class="lgL" x="309" y="104" fill="var(--warn)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">S</text></g>
 </g>
 <path class="lgS lgSpark" d="M350 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" style="fill:var(--warn)" stroke-width="1.6"/>
 <path class="lgS lgSpark" style="animation-delay:.9s" d="M22 132l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" style="fill:var(--accent)" stroke-width="1.2"/>
@@ -1574,11 +1574,10 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 <!-- 8-page cut-and-fold zine editor -->
 <div class="card tab-card z8-card" id="tabBookletCard">
   <button type="button" class="tab-toggle" data-target="tabBookletBody">
-    <span class="chev">📖 Zine Maker</span><span class="z8-help" id="z8Help" role="button" tabindex="0" aria-label="What does Zine Maker do?" title="Make an eight-page mini-book from one sheet: add photos and text, edit each layer, then export or print.">?</span><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
+    <span class="chev">📖 Zine Maker</span><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
   </button>
   <div class="tab-body" id="tabBookletBody" hidden>
     <p class="bhint">Make a tiny book from one sheet of paper. Add pictures, write, drag your words into place, then export a folding sheet or print each page on your pocket printer.</p>
-    <p class="bhint" id="z8HelpText" hidden>Make an eight-page mini-book from one sheet of paper. Add up to four pictures per page, create several text boxes, move and edit each layer, then export the finished pages or folding sheet.</p>
     <div class="z8-toolbar">
       <button type="button" id="z8Demo" class="pill">✦ Load example zine</button>
       <button type="button" id="z8Read" class="pill">Read / flip pages</button>
@@ -6903,7 +6902,7 @@ async function acctDelete(){
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on'); acctShow();
 }
-  $('prefCompact').checked = localStorage.getItem('fotitasCompactMode') === '1';
+  $('prefCompact').checked = localStorage.getItem('fotitasCompactMode') !== '0';
   document.body.classList.toggle('compact-mode', $('prefCompact').checked);
   $('prefCompact').addEventListener('change', e => { document.body.classList.toggle('compact-mode', e.target.checked); try{localStorage.setItem('fotitasCompactMode',e.target.checked?'1':'0');}catch(_){} });
 $('btnAccount').addEventListener('click', acctShow);
@@ -6953,6 +6952,9 @@ const HELP = {
   tabZineCard: {t: 'Zine Maker', what: 'Paper goodies: optical art, stickers with frames, notes, to-do lists, calendars, tickets, name tags and QR codes.',
     pic: HSVG('<path d="M30 20h60v70H30z"/><path d="M40 35h40M40 47h40M40 59h28"/><path d="M130 30c8-14 30-4 22 10l-11 14-11-14c-8-14 14-24 22-10" fill="#111"/><rect x="118" y="66" width="56" height="26" stroke-dasharray="5 4"/>'),
     ideas: ['Cat-eye stickers for everyone at a party.', 'Print a to-do list each morning.', 'Tickets for a pretend show with kids.']},
+  tabBookletCard: {t: 'Zine Maker', what: 'Make an eight-page mini-book from one sheet of paper. Add up to four pictures per page, create several text boxes, move and edit each layer, then export the finished pages or folding sheet.',
+    pic: HSVG('<path d="M35 18h55v74H35zM110 18h55v74h-55z"/><path d="M46 34h32M46 47h32M46 60h22M121 34h32M121 47h32M121 60h22"/><path d="M100 18v74" stroke-dasharray="3 4"/>'),
+    ideas: ['Start with Load example zine, then replace the pictures and words.', 'Move each image and text layer directly on the page.', 'Export the folding sheet to make a tiny eight-page book.']},
   tabCollageCard: {t: 'Collage', what: 'Finds the person, animal or object in your photo and gives it a thick outline, so it is easy to cut out with scissors. Add hearts, peace signs or stars around it.',
     pic: HSVG('<path d="M100 18c18 0 26 14 24 28 14 6 18 26 14 50H62c-4-24 0-44 14-50-2-14 6-28 24-28z" stroke-width="7"/><path d="M40 30c4-7 15-2 11 5l-5 7-6-7c-4-7 6-12 10-5" fill="#111" stroke="none"/><circle cx="160" cy="32" r="10"/><path d="M160 22v20M160 32l-7 7M160 32l7 7"/>'),
     ideas: ['Collage day: everyone brings images, cut them out, glue together.', 'White outline + keep the photo = sticker look.', 'Cut out your pet and make a sticker sheet.']},
@@ -8581,7 +8583,6 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   $z('z8Guide').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=384;c.height=720;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='bold 23px monospace';x.fillText('MAKE A MINI ZINE',18,38);x.font='15px monospace';const lines=['ONE SHEET · EIGHT PAGES','','1. Print one-sided, A4','   landscape, Actual size.','','2. Fold long way; crease;','   open flat.','','3. Fold short way; crease;','   open flat.','','4. Fold each short end to','   the centre like two doors;','   crease and open.','','5. Fold short way again.','   Cut from folded edge to','   halfway across the sheet,','   through middle panels only.','','6. Unfold. Fold long way;','   push ends together so the','   slit opens into a diamond.','','7. Collapse into a little book.','   Page 1 is the cover; 8 the back.','','Photocopy a stack, trade with','friends, or take it to a zine fair.','','made with fotitas'];let y=78;x.font='14px monospace';lines.forEach(t=>{x.fillText(t,18,y);y+=22;});x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(8,8,368,704);src={el:c,w:c.width,h:c.height,mod:'zine-guide'};rot=0;sidewaysBanner=false;draw();scrollToStage();});
   $z('z8Demo').addEventListener('click',demo);
   document.querySelector('[data-target="tabBookletBody"]').addEventListener('click',()=>{if(!$z('tabBookletBody').hidden&&!pages.some(p=>p.texts.some(t=>t.text)||p.images.length||p.illustration))demo();});
-  const help=$z('z8Help');if(help){const toggleHelp=e=>{e.stopPropagation();const hint=$z('z8HelpText');if(hint)hint.hidden=!hint.hidden;};help.addEventListener('click',toggleHelp);help.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleHelp(e);}});}
   pages.forEach(ensurePage);demo();
 })();;
 </script>
