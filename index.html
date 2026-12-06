@@ -502,7 +502,12 @@ body.comm-open{overflow:hidden}
 .comm-head{display:flex;align-items:center;gap:8px}
 .comm-title{flex:1;margin:0;font-size:20px}
 .comm-who{font:600 11px/1.2 monospace;color:var(--mut)}
-.comm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 6px}
+.comm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:10px 0 6px}
+.cloud-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cloud-meter{height:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 10px}.cloud-meter i{display:block;height:100%;width:calc(var(--p,0) * 100%);background:var(--accent)}
+.adm-hidden{outline:3px dashed #e11d48}.adm-hidden .comm-img{opacity:.45}.adm-ban{display:grid;gap:6px;margin-top:8px}.adm-ban textarea,.adm-ban input{width:100%;font:inherit}.adm-sub{display:grid;gap:8px;margin-top:8px}
+#commAdminTab{background:#111;color:#fff}
+.ban-notice{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}.ban-notice .card{max-width:420px}
 .comm-tabs button{min-height:40px;padding:4px 2px;font-size:12px}
 .comm-tabs button.active{background:var(--fg);color:var(--bg)}
 .comm-note{font-size:11.5px;color:var(--mut);margin:4px 0 6px}
@@ -839,6 +844,7 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
     <button id="btnCommunity" type="button" class="micro" title="Community" aria-label="Community">👥</button>
+    <button id="btnCloud" type="button" class="micro" title="My cloud: your saved images" aria-label="My cloud">☁</button>
     <button id="btnHelpToggle" type="button" class="micro help-tog on" title="How FOTITAS works" aria-label="How FOTITAS works">?</button>
   </div>
 
@@ -941,6 +947,18 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   </div>
 </div>
 
+<div id="cloudPage" class="comm-page" hidden>
+  <div class="comm-head">
+    <button type="button" id="btnCloudBack" class="pill">← Back</button>
+    <h2 class="comm-title">☁ My cloud</h2>
+  </div>
+  <p id="cloudUse" class="comm-note"></p>
+  <div id="cloudMeter" class="cloud-meter"><i></i></div>
+  <div id="cloudList" class="comm-list cloud-list"></div>
+</div>
+<div id="banNotice" class="ban-notice" hidden role="alertdialog" aria-labelledby="banTitle">
+  <div class="card"><p class="label" id="banTitle">⛔ Message from the FOTITAS team</p><p id="banMsg"></p><button type="button" id="btnBanOk" class="pill">OK</button></div>
+</div>
 <div id="commPage" class="comm-page" hidden>
   <div class="comm-head">
     <button type="button" id="btnCommBack" class="pill">← Back</button>
@@ -952,6 +970,16 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <button type="button" data-g="gift">🎁 Gifts</button>
     <button type="button" data-g="gathering">🎉 Gatherings</button>
     <button type="button" data-g="ideas">💡 Ideas</button>
+    <button type="button" data-g="admin" id="commAdminTab" hidden>🛡 ADMIN</button>
+  </div>
+  <div id="adminPanel" hidden>
+    <div class="comm-tabs adm-tabs" id="adminTabs">
+      <button type="button" data-a="review" class="active">🆕 Review</button>
+      <button type="button" data-a="flag">⚑ Flag</button>
+      <button type="button" data-a="accounts">👥 Accounts</button>
+    </div>
+    <div class="row" id="admSortRow" hidden><select id="admSort" aria-label="Sort accounts"><option value="new">Newest</option><option value="old">Oldest</option><option value="big">Largest (storage)</option><option value="d1">Most active · 24 h</option><option value="d7">Most active · week</option><option value="d30">Most active · month</option></select></div>
+    <div id="adminBody" class="comm-list"></div>
   </div>
   <p id="commNote" class="comm-note">Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).</p>
   <div id="commTools" class="comm-tools">
@@ -1012,6 +1040,7 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <div id="exportMenu" class="export-menu" hidden>
       <button type="button" id="btnExportSD">🖨 Printer size<small>384 px wide, exactly what prints</small></button>
       <button type="button" id="btnExportHD">✨ HD<small>full resolution, same look (for screens, big prints)</small></button>
+      <button type="button" id="btnExportCloud">☁ Save to my cloud<small>keep this final image in your account (any device)</small></button>
     </div>
 
     <div class="stage-row">
@@ -3492,6 +3521,10 @@ function renderHD(maxW){
 function isTouchDevice(){ try{ return matchMedia('(pointer:coarse)').matches; }catch(_){ return false; } }
 function exportCurrentImage(hd){
   if(!last) return;
+  const {sc, tag} = exportCanvas(hd);
+  exportBlob(sc, tag);
+}
+function exportCanvas(hd){
   let sc, tag = '';
   if(hd === true){
     let r = null;
@@ -3517,6 +3550,9 @@ function exportCurrentImage(hd){
     }
     sc.getContext('2d').putImageData(id, 0, 0);
   }
+  return {sc, tag};
+}
+function exportBlob(sc, tag){
   sc.toBlob(async blob => {
     if(!blob) return;
     const fname = `fotitas${tag}-${Date.now()}.png`;
@@ -7065,7 +7101,7 @@ function appReset(){
   stereoTabOpen = false; dexpTabOpen = false;
   try{ stopDualSlotLive(); }catch(_){}
   /* every module control back to its default (not Advanced & Debug, profile, community) */
-  const keep = el => FORM_SKIP.has(el.id) || el.closest('#advConsoleBody, #acctOverlay, #commPage, #kiosk');
+  const keep = el => FORM_SKIP.has(el.id) || el.closest('#advConsoleBody, #acctOverlay, #commPage, #cloudPage, #kiosk');
   document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
     if(el.type === 'file' || keep(el)) return;
     if(el.tagName === 'SELECT'){ let i = [...el.options].findIndex(o => o.defaultSelected); el.selectedIndex = i < 0 ? 0 : i; }
@@ -7834,6 +7870,8 @@ function ideaOnePager(idea){
 }
 async function commRender(){
   const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
+  $('adminPanel').hidden = g !== 'admin'; list.hidden = g === 'admin';
+  if(g === 'admin'){ $('commTools').hidden = true; $('commNote').hidden = true; $('commShareBox').hidden = true; return adminRender(); }
   $('commTools').hidden = g === 'ideas'; $('commNote').hidden = g === 'ideas'; $('commShareBox').hidden = true;
   $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
   const cloudComm = COMM.store.name === 'cloud';
@@ -8001,6 +8039,160 @@ async function cloudPushSettings(){
   const sb = await cloud();
   sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data: acctSettings(), updated_at: new Date().toISOString()}));
 }
+/* ====================== V1.7.3: ☁ My cloud (final images only) + 🛡 Admin (moderation) ====================== */
+const CLOUD_LIMIT = 50 * 1024 * 1024;
+function mb(n){ return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
+function blobToCanvas(blob){ return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); res(c); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not open the image')); }; im.src = u; }); }
+function armed(btn, label, fn){ btn.addEventListener('click', async () => { if(!btn.dataset.armed){ btn.dataset.armed = '1'; const t = btn.textContent; btn.textContent = label; setTimeout(() => { delete btn.dataset.armed; btn.textContent = t; }, 2500); return; } delete btn.dataset.armed; await fn(); }); }
+function pillBtn(txt, cls){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (cls ? ' ' + cls : ''); b.textContent = txt; return b; }
+
+/* ---------- My cloud ---------- */
+async function cloudSaveCurrent(){
+  if(!last){ log('Cloud: make something first.', 'err'); return; }
+  if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return; }
+  const {sc} = exportCanvas(false);
+  const blob = await new Promise(r => sc.toBlob(r, 'image/png'));
+  if(!blob){ log('Cloud: could not make the image.', 'err'); return; }
+  try{
+    const sb = await cloud(), path = CLOUD.user.id + '/' + Date.now().toString(36) + '.png';
+    if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + blob.size > CLOUD_LIMIT){ log('Cloud is full (' + mb(used) + ' of 50 MB). Delete something first.', 'err'); return; } }
+    sbOk(await sb.storage.from('cloud').upload(path, blob, {contentType: 'image/png', upsert: false}));
+    log('☁ Saved to your cloud (' + sc.width + '×' + sc.height + ', ' + mb(blob.size) + ').', 'ok');
+    if(!$('cloudPage').hidden) cloudRender();
+  }catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your cloud is full (50 MB).' : errStr(e)), 'err'); }
+}
+async function cloudRender(){
+  const list = $('cloudList'); list.innerHTML = '';
+  if(!CLOUD.user){ $('cloudUse').textContent = 'Sign in to your FOTITAS account (👤) to keep your images here.'; return; }
+  $('cloudUse').textContent = 'Loading…';
+  try{
+    const sb = await cloud(), uid = CLOUD.user.id;
+    const files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 1000, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
+    const used = files.reduce((s, f) => s + ((f.metadata && f.metadata.size) || 0), 0);
+    $('cloudUse').textContent = files.length + ' image' + (files.length === 1 ? '' : 's') + ' · ' + mb(used) + (CLOUD.admin ? ' · admin: no limit' : ' of 50 MB');
+    $('cloudMeter').style.setProperty('--p', CLOUD.admin ? 0 : Math.min(1, used / CLOUD_LIMIT));
+    if(!files.length){ list.innerHTML = '<p class="bhint">Nothing here yet. Export (box with ↑) → ☁ Save to my cloud.</p>'; return; }
+    const paths = files.map(f => uid + '/' + f.name);
+    const signed = sbOk(await sb.storage.from('cloud').createSignedUrls(paths, 3600)) || [];
+    files.forEach((f, i) => {
+      const url = signed[i] && signed[i].signedUrl, path = paths[i];
+      const card = document.createElement('div'); card.className = 'card comm-card cloud-card';
+      const img = document.createElement('img'); img.className = 'comm-img'; img.alt = 'Saved image'; if(url) img.src = url; card.appendChild(img);
+      const meta = document.createElement('p'); meta.className = 'bhint'; meta.textContent = new Date(f.created_at).toLocaleString() + ' · ' + mb((f.metadata && f.metadata.size) || 0); card.appendChild(meta);
+      const row = document.createElement('div'); row.className = 'row comm-actions';
+      const toRoll = pillBtn('→ Roll'); toRoll.addEventListener('click', async () => {
+        try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const c = await blobToCanvas(b);
+          if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); if(last) saveToHistory(last);
+          log('☁ → Roll: added (and on the stage).', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
+        try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path])); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      row.append(toRoll, dl, del); card.appendChild(row); list.appendChild(card);
+    });
+  }catch(e){ $('cloudUse').textContent = 'Could not load your cloud: ' + errStr(e); }
+}
+function cloudOpen(){ if(!$('commPage').hidden) commClose(); $('cloudPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); cloudRender(); }
+function cloudClose(){ $('cloudPage').hidden = true; document.body.classList.remove('comm-open'); }
+$('btnCloud').addEventListener('click', cloudOpen);
+$('btnCloudBack').addEventListener('click', cloudClose);
+$('btnExportCloud').addEventListener('click', () => { $('exportMenu').hidden = true; cloudSaveCurrent(); });
+
+/* ---------- Ban notice + admin check at sign-in ---------- */
+async function cloudRoles(){
+  CLOUD.admin = false; $('commAdminTab').hidden = true;
+  if(!CLOUD.user) return;
+  try{
+    const sb = await cloud();
+    CLOUD.admin = !!sbOk(await sb.rpc('is_admin'));
+    $('commAdminTab').hidden = !CLOUD.admin;
+    const ban = sbOk(await sb.from('bans').select('message,reason,created_at').eq('user_id', CLOUD.user.id).maybeSingle());
+    if(ban){ $('banMsg').textContent = ban.message || 'An admin has stopped this account from posting to the Community.'; $('banNotice').hidden = false; }
+  }catch(e){ log('Account roles: ' + errStr(e), 'err'); }
+}
+$('btnBanOk').addEventListener('click', () => { $('banNotice').hidden = true; });
+
+/* ---------- Admin ---------- */
+const ADM = {tab: 'review', sort: 'new', open: null};
+function admUrl(p){ return p ? CLOUD.sb.storage.from('community').getPublicUrl(p).data.publicUrl : ''; }
+function admPostCard(p, reasons, redraw){
+  const card = document.createElement('div'); card.className = 'card comm-card adm-card' + (p.hidden ? ' adm-hidden' : '');
+  const img = document.createElement('img'); img.className = 'comm-img'; img.loading = 'lazy'; img.alt = p.caption || p.gallery; img.src = admUrl(p.image_path); card.appendChild(img);
+  const meta = document.createElement('div'); meta.className = 'comm-meta';
+  const t = document.createElement('b'); t.textContent = p.caption || '(no caption)'; meta.appendChild(t);
+  const by = document.createElement('span'); by.className = 'comm-by'; by.textContent = p.author + ' · ' + p.gallery + ' · ' + new Date(p.created_at).toLocaleString(); meta.appendChild(by);
+  const st = document.createElement('span'); st.className = 'comm-settings'; st.textContent = '♥ ' + p.likes + ' · ⚑ ' + p.reports + (p.hidden ? ' · HIDDEN' : '') + (reasons && reasons.length ? ' · reasons: ' + reasons.join(', ') : ''); meta.appendChild(st);
+  card.appendChild(meta);
+  const row = document.createElement('div'); row.className = 'row comm-actions';
+  const sb = CLOUD.sb;
+  if(p.reports > 0 || p.hidden){ const u = pillBtn('✓ Unflag'); u.title = 'Clear reports and show it again'; u.addEventListener('click', async () => { try{ sbOk(await sb.rpc('admin_unflag', {p: p.id})); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(u); }
+  const h = pillBtn(p.hidden ? '👁 Show' : '🙈 Hide'); h.addEventListener('click', async () => { try{ sbOk(await sb.rpc('admin_hide', {p: p.id, h: !p.hidden})); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(h);
+  const d = pillBtn('🗑 Delete', 'comm-report'); armed(d, 'Delete for good?', async () => {
+    try{ const paths = sbOk(await sb.rpc('admin_delete_post', {p: p.id})); const list = String(paths || '').split(',').filter(Boolean);
+      if(list.length){ try{ sbOk(await sb.storage.from('community').remove(list)); }catch(e){ log('Admin: post deleted, file cleanup failed: ' + errStr(e), 'err'); } }
+      redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(d);
+  const b = pillBtn('⛔ Ban ' + p.author, 'comm-report'); b.addEventListener('click', () => admBanForm(card, p.user_id, p.author, redraw)); row.appendChild(b);
+  card.appendChild(row); return card;
+}
+function admBanForm(card, uid, name, redraw){
+  if(card.querySelector('.adm-ban')) return;
+  const f = document.createElement('div'); f.className = 'adm-ban';
+  f.innerHTML = '<p class="label"></p><input class="adm-why" maxlength="300" placeholder="Reason (only admins see it)"><textarea class="adm-msg" rows="2" maxlength="500" placeholder="Message they will see when they sign in"></textarea><div class="row"></div>';
+  f.querySelector('.label').textContent = 'Ban ' + name + ' from posting';
+  f.querySelector('.adm-msg').value = 'Your account can no longer post to the FOTITAS Community because a post broke the rules. Contact the team if you think this is a mistake.';
+  const go = pillBtn('⛔ Ban', 'comm-report'), no = pillBtn('Cancel');
+  go.addEventListener('click', async () => { try{ sbOk(await CLOUD.sb.rpc('admin_ban', {u: uid, why: f.querySelector('.adm-why').value, msg: f.querySelector('.adm-msg').value})); log('Banned ' + name + '.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
+  no.addEventListener('click', () => f.remove());
+  f.querySelector('.row').append(go, no); card.appendChild(f);
+}
+async function admPosts(filter){
+  const sb = await cloud();
+  let q = sb.from('posts').select('id,user_id,gallery,author,caption,image_path,gift_path,likes,reports,hidden,created_at').order('created_at', {ascending: false}).limit(80);
+  if(filter === 'flag') q = q.or('reports.gt.0,hidden.eq.true');
+  if(filter && filter.user) q = q.eq('user_id', filter.user);
+  return sbOk(await q) || [];
+}
+async function adminRender(){
+  const box = $('adminBody'); box.innerHTML = '<p class="bhint">Loading…</p>';
+  $('adminTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.a === ADM.tab));
+  $('admSortRow').hidden = ADM.tab !== 'accounts';
+  try{
+    if(!CLOUD.admin) throw new Error('Admins only');
+    const redraw = () => adminRender();
+    if(ADM.tab === 'review' || ADM.tab === 'flag'){
+      const posts = await admPosts(ADM.tab === 'flag' ? 'flag' : null); box.innerHTML = '';
+      let reasons = {};
+      if(ADM.tab === 'flag' && posts.length){ (sbOk(await CLOUD.sb.from('reports').select('post_id,reason').in('post_id', posts.map(p => p.id))) || []).forEach(r => (reasons[r.post_id] = reasons[r.post_id] || []).push(r.reason)); }
+      if(!posts.length){ box.innerHTML = '<p class="bhint">' + (ADM.tab === 'flag' ? 'Nothing flagged. 🎉' : 'No posts yet.') + '</p>'; return; }
+      posts.forEach(p => box.appendChild(admPostCard(p, reasons[p.id], redraw)));
+      return;
+    }
+    const rows = sbOk(await CLOUD.sb.rpc('admin_accounts')) || []; box.innerHTML = '';
+    const k = {new: (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at), old: (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at),
+      big: (a, b) => b.cloud_bytes - a.cloud_bytes, d1: (a, b) => b.posts_24h - a.posts_24h, d7: (a, b) => b.posts_7d - a.posts_7d, d30: (a, b) => b.posts_30d - a.posts_30d}[ADM.sort];
+    rows.sort(k).forEach(a => {
+      const card = document.createElement('div'); card.className = 'card comm-card adm-acct';
+      const h = document.createElement('p'); h.className = 'label'; h.textContent = a.display + (a.is_admin ? ' 🛡' : '') + (a.banned ? ' ⛔ banned' : ''); card.appendChild(h);
+      const m = document.createElement('p'); m.className = 'bhint';
+      m.textContent = 'Joined ' + new Date(a.created_at).toLocaleDateString() + ' · last seen ' + (a.last_sign_in_at ? new Date(a.last_sign_in_at).toLocaleDateString() : '—') +
+        ' · ' + a.posts + ' posts (24 h ' + a.posts_24h + ', week ' + a.posts_7d + ', month ' + a.posts_30d + ') · storage ' + mb(a.cloud_bytes);
+      card.appendChild(m);
+      const row = document.createElement('div'); row.className = 'row comm-actions';
+      const see = pillBtn(ADM.open === a.user_id ? 'Hide posts' : 'See posts'); see.addEventListener('click', () => { ADM.open = ADM.open === a.user_id ? null : a.user_id; adminRender(); }); row.appendChild(see);
+      if(!a.is_admin){
+        if(a.banned){ const u = pillBtn('Unban'); u.addEventListener('click', async () => { try{ sbOk(await CLOUD.sb.rpc('admin_unban', {u: a.user_id})); adminRender(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(u); }
+        else { const b = pillBtn('⛔ Ban', 'comm-report'); b.addEventListener('click', () => admBanForm(card, a.user_id, a.display, redraw)); row.appendChild(b); }
+      }
+      card.appendChild(row); box.appendChild(card);
+      if(ADM.open === a.user_id){
+        const sub = document.createElement('div'); sub.className = 'adm-sub'; sub.textContent = 'Loading posts…'; card.appendChild(sub);
+        admPosts({user: a.user_id}).then(ps => { sub.textContent = ps.length ? '' : 'No posts.'; ps.forEach(p => sub.appendChild(admPostCard(p, null, redraw))); }).catch(e => { sub.textContent = errStr(e); });
+      }
+    });
+  }catch(e){ box.innerHTML = ''; const p = document.createElement('p'); p.className = 'bhint'; p.textContent = 'Admin: ' + errStr(e); box.appendChild(p); }
+}
+$('adminTabs').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if(!b) return; ADM.tab = b.dataset.a; ADM.open = null; adminRender(); });
+$('admSort').addEventListener('change', () => { ADM.sort = $('admSort').value; adminRender(); });
+
 /* link the signed-in Supabase user to a local profile 'cloud:<id>' (no password: the email code is the lock) */
 async function cloudStart(user, wantDisplay, quiet){
   const sb = await cloud();
@@ -8026,6 +8218,7 @@ async function cloudStart(user, wantDisplay, quiet){
   if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
   try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
   if(!quiet) log('Signed in as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
+  await cloudRoles();
   acctInfo(); if(!$('commPage').hidden) commRender();
 }
 /* V1.5.2: username + password. Supabase needs an email, so the account email is <username>@CLOUD_USER_DOMAIN
@@ -8065,7 +8258,8 @@ async function cloudAuth(create){
 async function cloudSignOut(){
   if(!CLOUD.user) return;
   try{ const sb = await cloud(); await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; log('Signed out of your FOTITAS account', 'ok');
+  CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
+  log('Signed out of your FOTITAS account', 'ok');
 }
 async function cloudDeleteAccount(){
   if(!CLOUD.user) return;

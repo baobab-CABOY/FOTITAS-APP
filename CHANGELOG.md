@@ -1,3 +1,12 @@
+## V1.7.3 BETA — round 2, batch A: ☁ Cloud + 🛡 Admin (2026-12-06, Claude)
+- **☁ My cloud** (top bar, next to 👥): your saved final images (signed in). Each: **→ Roll** (also puts it on the stage), **↓** download, **🗑** delete (tap twice). Usage bar, 50 MB each; admins have no limit. Private: only you can see your folder.
+- **Export → ☁ Save to my cloud** stores the final printer-size image (not the layers).
+- **🛡 ADMIN** tab in Community, only for admins (first admin: bapou):
+  - **Review:** newest 80 posts from every gallery, hidden ones included.
+  - **Flag:** reported or hidden posts with the reasons. ✓ Unflag (clears reports, shows it again), 🙈 Hide / 👁 Show, 🗑 Delete (post + image files), ⛔ Ban (reason for admins + message the person sees when they sign in).
+  - **Accounts:** name, joined, last seen, posts (24 h / week / month), storage. Sort: newest, oldest, largest, most active 24 h / week / month. See posts (same actions), Ban / Unban. No emails shown.
+- A banned account cannot post to the Community and sees the admin's message when it signs in.
+
 ## V1.7.3 BETA — owner review, batch 5: Pixel Art + Kid mode (2026-12-06, Claude)
 - **👾 Pixel Art** (new mod). Inspired by what people like in dotpict / Pixaki / Piskel (simple grid, pixel pencil, dither brush, mirror), kept minimal:
   - **From my photo** (crop as on the stage) with a filter: Clean blocks, Dithered (retro, Bayer 4×4) or Bold contrast. Or **New blank**.

@@ -189,3 +189,9 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 ### V1.7.3 Pixel Art / Kid mode
 - `#tabPixelCard`: state `PX` {cols, rows, d: Int16Array palette indexes, col, tool, mirror, grid, undo, redo, base}. `PX_PAL` (bw, gameboy, pico8, pastel, cga; index 0 = paper). `pxFromPhoto()` keeps `PX.base` (cropped photo ≤640 px); `pxStage()` renders nearest-neighbour at W/cols dots per pixel → `src.mod = 'pixel'`; `pxSync()` after each stroke. Controls `pxCols pxFilter pxColor pxPal pxZoom`, tools in `#pxTools`.
 - `#tabKidCard`: `kidStart()` saves Selfomaton fields (`SO.kidKeep`), sets selfie / camera / 3 s / wait, adds `.kiosk.kid`, calls `soStart()`; `SO.kid`, `SO.kidNoPrint`; `soTick` drives `--kp` (ring) and emoji status; `soStop()` → `kidEnd()` restores.
+
+### V1.7.3 Cloud / Admin (app side)
+- Top bar `#btnCloud` → `#cloudPage` (`cloudOpen`, `cloudRender`, `#cloudUse`, `#cloudMeter`, `#cloudList`). Storage bucket `cloud`, path `<uid>/<base36 time>.png`, signed URLs (1 h). `cloudSaveCurrent()` from `#btnExportCloud` (uses `exportCanvas(false)`; checks `cloud_used` first, the storage policy enforces 50 MB).
+- `exportCurrentImage(hd)` = `exportCanvas(hd)` + `exportBlob(sc, tag)`.
+- `cloudRoles()` after sign-in: `CLOUD.admin` from rpc `is_admin`, `#commAdminTab`; ban row → `#banNotice`.
+- Community gallery `admin` → `#adminPanel` (`#adminTabs` review | flag | accounts, `#admSort`), `adminRender()`, `admPostCard()`, `admBanForm()`; RPCs `admin_unflag`, `admin_hide`, `admin_delete_post` (returns file paths to remove), `admin_ban`, `admin_unban`, `admin_accounts`.
