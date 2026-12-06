@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.1 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.2 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -746,10 +746,13 @@ html[data-theme="blueprint"] .tab-dot,html[data-theme="blueprint"] .chip-toggle 
 .cloud-box input{width:100%;box-sizing:border-box}
  
 /* V1.7.0: compact module browser */
-body.compact-mode .tab-card{display:inline-block;vertical-align:top;width:calc(50% - 5px);margin-right:5px}
-body.compact-mode .tab-card.open{width:calc(100% - 2px)}
-body.compact-mode:has(.tab-card.open) .tab-card:not(.open){opacity:.48;filter:grayscale(.55)}
-body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11px}
+/* V1.7.2: a real 2-column grid (the V1.7.1 inline-block version wrapped to one tab per row on phones) */
+body.compact-mode #tabGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;grid-auto-flow:row dense;align-items:start}
+body.compact-mode #tabGrid>.tab-card{margin-right:0;min-width:0}
+body.compact-mode #tabGrid>.tab-card.open{grid-column:1/-1}
+body.compact-mode #tabGrid>.tab-card .tab-toggle{min-height:46px;padding:8px 6px 8px 9px;font-size:11px;gap:4px}
+body.compact-mode #tabGrid>.tab-card .tab-toggle .chev{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
 .z8-card{background:linear-gradient(135deg,color-mix(in srgb,#e65a32 7%,var(--card)),var(--card))}
 .z8-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .z8-toolbar button,.z8-toolbar .pill{font-size:11px;min-height:32px}
@@ -1007,13 +1010,15 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
           <canvas id="view" width="384" height="240"></canvas>
         </div>
         <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>
-#emptyImg .lgL{font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:44px;text-anchor:middle}
+#emptyImg .lgL{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:44px;text-anchor:middle}
 #emptyImg .lgT{font:700 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3px;fill:var(--fg);text-anchor:middle}
 #emptyImg .lgS{fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #emptyImg .lgTape{fill:var(--warn);opacity:.55}
-#emptyImg .lgP>g{transform-box:fill-box;transform-origin:center;animation:lgPop .5s cubic-bezier(.3,1.6,.5,1) both}
-#emptyImg .lgP>g:nth-child(2){animation-delay:.07s}#emptyImg .lgP>g:nth-child(3){animation-delay:.14s}#emptyImg .lgP>g:nth-child(4){animation-delay:.21s}
-#emptyImg .lgP>g:nth-child(5){animation-delay:.28s}#emptyImg .lgP>g:nth-child(6){animation-delay:.35s}#emptyImg .lgP>g:nth-child(7){animation-delay:.42s}
+/* V1.7.2: the tilt (SVG transform attribute on .lgP>g) and the pop-in (CSS transform on the inner .lgIn) are on separate
+   elements. On the same element Safari/iOS re-centred the tilt and scattered the letters; Chrome dropped the tilt. */
+#emptyImg .lgIn{transform-box:fill-box;transform-origin:center;animation:lgPop .5s cubic-bezier(.3,1.6,.5,1) both}
+#emptyImg .lgP>g:nth-child(2) .lgIn{animation-delay:.07s}#emptyImg .lgP>g:nth-child(3) .lgIn{animation-delay:.14s}#emptyImg .lgP>g:nth-child(4) .lgIn{animation-delay:.21s}
+#emptyImg .lgP>g:nth-child(5) .lgIn{animation-delay:.28s}#emptyImg .lgP>g:nth-child(6) .lgIn{animation-delay:.35s}#emptyImg .lgP>g:nth-child(7) .lgIn{animation-delay:.42s}
 #emptyImg .lgPeace{transform-box:fill-box;transform-origin:center;animation:lgSpin 6s ease-in-out 1s infinite}
 #emptyImg .lgSpark{transform-box:fill-box;transform-origin:center;animation:lgTw 1.8s ease-in-out infinite}
 #emptyImg .lgWink{transform-box:fill-box;transform-origin:center;animation:lgBlink 4s steps(1) infinite}
@@ -1026,19 +1031,19 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 @media (prefers-reduced-motion:reduce){#emptyImg *{animation:none!important}}
 </style>
 <g class="lgP">
-<g transform="rotate(-7 52 86)"><rect x="31" y="58" width="42" height="56" rx="2" fill="var(--accent)"/><text class="lgL" x="52" y="103" fill="var(--card)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">F</text><rect class="lgTape" x="40" y="52" width="24" height="9" transform="rotate(8 52 56)"/></g>
-<g transform="rotate(5 96 84)"><circle cx="96" cy="84" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><g class="lgPeace"><circle cx="96" cy="84" r="14" fill="none" stroke="var(--accent2)" stroke-width="4"/><path d="M96 70V98M96 84L86 94M96 84L106 94" fill="none" stroke="var(--accent2)" stroke-width="4" stroke-linecap="round"/></g></g>
-<g transform="rotate(-3 140 88)"><rect x="121" y="61" width="38" height="54" fill="var(--fg)"/><text class="lgL" x="140" y="105" fill="var(--bg)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">T</text></g>
-<g transform="rotate(8 180 86)"><rect x="164" y="60" width="32" height="52" fill="var(--card)" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="lgL" x="180" y="102" fill="var(--fg)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">I</text></g>
-<g transform="rotate(-6 220 87)"><rect x="200" y="62" width="40" height="52" rx="10" fill="var(--accent2)"/><text class="lgL" x="220" y="104" fill="var(--card)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">T</text></g>
-<g transform="rotate(4 263 85)"><path d="M243 60L285 63 281 114 241 110Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2.2"/><text class="lgL" x="263" y="104" fill="var(--accent)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">A</text><rect class="lgTape" x="268" y="56" width="22" height="9" transform="rotate(-14 279 60)"/></g>
-<g transform="rotate(-9 309 88)"><rect x="290" y="62" width="38" height="52" fill="var(--fg)"/><text class="lgL" x="309" y="104" fill="var(--warn)" style="font-family:Arial,Helvetica,sans-serif;font-weight:900">S</text></g>
+<g transform="rotate(-7 52 86)"><g class="lgIn"><rect x="31" y="58" width="42" height="56" rx="2" fill="var(--accent)"/><text class="lgL" x="52" y="103" fill="var(--card)" style="font-family:Impact,'Arial Black',sans-serif">F</text><rect class="lgTape" x="40" y="52" width="24" height="9" transform="rotate(8 52 56)"/></g></g>
+<g transform="rotate(5 96 84)"><g class="lgIn"><circle cx="96" cy="84" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><g class="lgPeace"><circle cx="96" cy="84" r="14" fill="none" stroke="var(--accent2)" stroke-width="4"/><path d="M96 70V98M96 84L86 94M96 84L106 94" fill="none" stroke="var(--accent2)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+<g transform="rotate(-3 140 88)"><g class="lgIn"><rect x="121" y="61" width="38" height="54" fill="var(--fg)"/><text class="lgL" x="140" y="105" fill="var(--bg)" style="font-family:Georgia,'Times New Roman',serif;font-style:italic">T</text></g></g>
+<g transform="rotate(8 180 86)"><g class="lgIn"><rect x="164" y="60" width="32" height="52" fill="var(--card)" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="lgL" x="180" y="102" fill="var(--fg)" style="font-family:'Marker Felt','Chalkboard SE','Comic Sans MS',cursive">I</text></g></g>
+<g transform="rotate(-6 220 87)"><g class="lgIn"><rect x="200" y="62" width="40" height="52" rx="10" fill="var(--accent2)"/><text class="lgL" x="220" y="104" fill="var(--card)" style="font-family:'American Typewriter','Courier Prime','Courier New',Courier,monospace">T</text></g></g>
+<g transform="rotate(4 263 85)"><g class="lgIn"><path d="M243 60L285 63 281 114 241 110Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2.2"/><text class="lgL" x="263" y="104" fill="var(--accent)" style="font-family:Impact,'Arial Black',sans-serif">A</text><rect class="lgTape" x="268" y="56" width="22" height="9" transform="rotate(-14 279 60)"/></g></g>
+<g transform="rotate(-9 309 88)"><g class="lgIn"><rect x="290" y="62" width="38" height="52" fill="var(--fg)"/><text class="lgL" x="309" y="104" fill="var(--warn)" style="font-family:Georgia,serif;font-weight:900">S</text></g></g>
 </g>
 <path class="lgS lgSpark" d="M350 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" style="fill:var(--warn)" stroke-width="1.6"/>
 <path class="lgS lgSpark" style="animation-delay:.9s" d="M22 132l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" style="fill:var(--accent)" stroke-width="1.2"/>
 <path class="lgS" d="M60 150c14-10 26 10 40 0s26 10 40 0 26 10 40 0" stroke="var(--accent)" stroke-width="3"/>
-<g transform="rotate(-2 230 158)"><path d="M196 144l70 2 2 26-74-2 3-6-3-5 3-6z" fill="var(--card)" stroke="var(--fg)" stroke-width="1.6"/><text class="lgT" x="232" y="163">PRINT · SHARE ·</text></g>
-<text class="lgT" x="232" y="190" transform="rotate(3 232 186)" style="font-size:13px;fill:var(--accent)">together ♥</text>
+<g transform="rotate(-2 247 158)"><path d="M188 144l118 2 2 26-122-2 3-6-3-5 3-6z" fill="var(--card)" stroke="var(--fg)" stroke-width="1.6"/><text class="lgT" x="248" y="163" textLength="104" lengthAdjust="spacingAndGlyphs">PRINT · SHARE ·</text></g>
+<text class="lgT" x="248" y="190" transform="rotate(3 248 186)" textLength="96" lengthAdjust="spacingAndGlyphs" style="font-size:13px;fill:var(--accent)">together ♥</text>
 <g class="lgBob"><g transform="translate(318 140) rotate(6)"><rect x="0" y="10" width="44" height="30" rx="7" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><rect x="8" y="2" width="28" height="11" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/><path d="M8 40h28v18l-5-3-5 3-4-3-5 3-4-3-5 3z" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/><circle cx="15" cy="23" r="3" fill="var(--fg)"/><path class="lgWink" d="M26 23h7" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/><path d="M17 31q5 4 10 0" class="lgS" stroke-width="2"/><circle cx="10" cy="29" r="2.4" fill="var(--accent)" opacity=".6"/><circle cx="35" cy="29" r="2.4" fill="var(--accent)" opacity=".6"/></g></g>
 </svg></div></div>
         <div id="flashOverlay"></div>
@@ -1128,6 +1133,8 @@ body.compact-mode .tab-card .tab-toggle{min-height:42px;padding:8px;font-size:11
 </div>
 </div>
 
+<!-- V1.7.2: all module tabs live in one grid so compact mode can sit them side by side -->
+<div id="tabGrid">
 <!-- Tab 1: Look & Frame -->
 <div class="card tab-card" id="tabLookCard">
   <button type="button" class="tab-toggle" data-target="tabLookBody">
@@ -2064,6 +2071,7 @@ MY NAME IS</textarea>
     <div class="row" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button></div>
   </div>
 </div>
+</div><!-- /#tabGrid -->
 
 <!-- Camera Roll / Reprint Queue -->
 <div class="card">
@@ -2087,7 +2095,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.6.0 BETA</p>
+      <p class="label">FOTITAS V1.7.2 BETA</p>
 
     </div>
     <div class="sub-box" id="memBox">
@@ -5922,7 +5930,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.6.0 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.7.2 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -6738,7 +6746,8 @@ const MODS = [
   {id: 'tabPosterCard',   icon: '🧱', name: 'Poster Strip',     desc: 'Big posters from several strips'},
   {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print'},
   {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos'},
-  {id: 'tabZineCard',     icon: '✦',  name: 'Zine Maker',       desc: 'Optical, stickers, notes, QR'},
+  {id: 'tabZineCard',     icon: '✦',  name: 'Zine Studio',      desc: 'Optical, stickers, notes, QR'},
+  {id: 'tabBookletCard',  icon: '📖', name: 'Zine Maker',       desc: '8-page mini-book from one sheet'},
   {id: 'tabCollageCard',  icon: '✂️', name: 'Collage',          desc: 'Cut out a subject with a thick outline'},
   {id: 'tabWeirdCard',    icon: '〰', name: 'Endless',          desc: 'Endless live scanner'},
   {id: 'tabStereoCard',   icon: '👓', name: 'Stereoscopic 3D',  desc: '3D card from two shots'},
@@ -6949,7 +6958,7 @@ const HELP = {
   tabDexpCard: {t: 'Double Exposure', what: 'Blends two photos into one, like old film shot twice: a face filled with trees, a city inside a silhouette.',
     pic: HSVG('<circle cx="80" cy="55" r="34"/><circle cx="120" cy="55" r="34"/><path d="M100 30v50"/>'),
     ideas: ['Profile portrait + a forest.', 'Two friends blended into one face.', 'Your hand + the sky.']},
-  tabZineCard: {t: 'Zine Maker', what: 'Paper goodies: optical art, stickers with frames, notes, to-do lists, calendars, tickets, name tags and QR codes.',
+  tabZineCard: {t: 'Zine Studio', what: 'Paper goodies: optical art, stickers with frames, notes, to-do lists, calendars, tickets, name tags and QR codes.',
     pic: HSVG('<path d="M30 20h60v70H30z"/><path d="M40 35h40M40 47h40M40 59h28"/><path d="M130 30c8-14 30-4 22 10l-11 14-11-14c-8-14 14-24 22-10" fill="#111"/><rect x="118" y="66" width="56" height="26" stroke-dasharray="5 4"/>'),
     ideas: ['Cat-eye stickers for everyone at a party.', 'Print a to-do list each morning.', 'Tickets for a pretend show with kids.']},
   tabBookletCard: {t: 'Zine Maker', what: 'Make an eight-page mini-book from one sheet of paper. Add up to four pictures per page, create several text boxes, move and edit each layer, then export the finished pages or folding sheet.',

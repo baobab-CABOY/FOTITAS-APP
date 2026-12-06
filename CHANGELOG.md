@@ -1,3 +1,10 @@
+## V1.7.2 BETA — fixes on the Zine Maker branch (2026-12-05, Claude)
+- **Tabs side by side (really):** the V1.7.1 compact mode made each tab half-width but they still wrapped one per row on phones (inline-block + page padding). All 12 module tabs now sit in one `#tabGrid` 2-column grid; an open tab spans both columns. The Photomaton sub-tab is no longer shrunk.
+- **FOTITAS logo on iPhone:** real cause found. Each letter card's tilt (SVG `transform` attribute) and its pop-in animation (CSS `transform`) were on the same element: Safari re-centred the tilt and scattered the cards (also on any device with Reduce Motion on); Chrome silently dropped the tilt. Tilt and animation are now on separate elements. The V1.7.1 switch to all-Arial letters is reverted, so the cut-out mix of typefaces is back.
+- **Logo tagline:** "PRINT · SHARE ·" ran past its paper ribbon (even in Chrome). Ribbon lengthened; tagline and "together ♥" have fixed widths, so wider phone fonts can't overflow.
+- **Zine Maker vs Zine Studio:** the new Zine Maker was missing from the Mod Store; the old module was still called "Zine Maker" in the Mod Store and its help card. Now listed as two modules: Zine Studio (✦) and Zine Maker (📖).
+- Tests: `t14` tab order includes the new tab, `t17` version check no longer hard-codes V1.5, `t19` +6 checks. Full `npm test` passes. Headless Chrome (390 px phone + desktop) checks: tabs 2 per row, all 12 `?` identical and hidden by the Profile switch, Zine Maker 4-picture cap, per-picture filters, page/sheet/image downloads, no page errors. Not checked in Bluefy / real iPhone, not printed.
+
 ## V1.7.1 BETA — Zine Maker editor refinement (2026-12-03)
 - Simplified the Zine Maker title and added a contextual question-mark explanation.
 - Reworked the editor around one live composition canvas, with four-by-two page thumbnails and square corners.

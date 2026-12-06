@@ -21,7 +21,7 @@ setTimeout(async ()=>{
  const F=w.supabase.__db;
  const lastLog=()=>ev(`$('log').lastChild.textContent`);
  await wait(900);
- await T('V1.5.x label',()=>{ if(!ev(`document.title`).includes('V1.5.')) throw new Error(ev('document.title')); });
+ await T('version label',()=>{ if(!/V1\.\d+\.\d+ BETA/.test(ev(`document.title`))) throw new Error(ev('document.title')); });
  await T('cloud is configured, community uses the server',()=>{ const r=ev(`[cloudOn(), COMM.store.name]`); if(r.join()!=='true,cloud') throw new Error(r); });
  ev(`acctShow()`);
  await T('account box shown on the sign-in card',()=>{ if(ev(`$('cloudBox').hidden`)) throw new Error('hidden'); if(!/username and community posts are public/.test(ev(`$('acctFoot').textContent`))) throw new Error('foot'); });

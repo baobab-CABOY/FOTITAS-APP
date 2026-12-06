@@ -92,3 +92,8 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 ## 2026-12-05 · UI follow-up
 - Compact module navigation now defaults to two columns (with an expanded module spanning both columns); the Profile preference can still turn compact mode off.
 - Zine Maker now shares the common contextual-help behaviour. Next validation: check the help preference and tab layout on Bluefy/iPhone, and confirm the FOTITAS wordmark is legible on the phone.
+
+## 2026-12-05 · V1.7.2 BETA (branch)
+- Fixed for real: side-by-side tabs (grid), iPhone logo scatter (tilt vs animation), tagline overflow, Mod Store entry for Zine Maker.
+- Before merging to main: owner checks the beta on iPhone/Bluefy (tabs, logo, Zine Maker images), one zine page printed on the M02X.
+- Then: save/reopen zine projects; zoom that stays on screen on phones.

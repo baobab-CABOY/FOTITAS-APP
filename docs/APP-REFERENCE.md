@@ -154,3 +154,9 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Image processing stays local in the browser; imported originals and per-layer settings are retained in the current editor session. Persistent project save/reopen remains future work.
 
 - Additional independent image looks: invert and sepia, alongside brightness, contrast, saturation and grayscale. Each filter is included in both the page renderer and the selected-image PNG export.
+
+## V1.7.2 BETA — layout and logo structure
+- **`#tabGrid`** wraps the 12 module cards (`tabLookCard` … `tabModCard`). `body.compact-mode #tabGrid` = 2-column CSS grid (`grid-auto-flow:row dense`), `.tab-card.open` spans both columns. Compact rules target `#tabGrid>.tab-card` only, so nested `.sub-tab` cards (Poster, Photomaton) are untouched.
+- **Logo letters:** `.lgP > g[transform="rotate(...)"] > g.lgIn`. The outer group holds the tilt (SVG attribute), `.lgIn` holds the `lgPop` animation. Never put a CSS transform/animation on an element that has an SVG `transform` attribute.
+- Logo tagline texts use `textLength` + `lengthAdjust="spacingAndGlyphs"`.
+- Mod Store `MODS`: `tabZineCard` = Zine Studio (✦), `tabBookletCard` = Zine Maker (📖). Version label `V1.7.2 BETA` in `<title>`, Advanced & Debug, Roll export.

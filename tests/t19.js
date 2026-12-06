@@ -19,7 +19,14 @@ check(['z8AddText','z8Layer','z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert'
 check(html.includes("tabBookletCard: {t: 'Zine Maker'"), 'Zine Maker help uses the shared module-help system');
 check(!html.includes('id="z8Help"') && !html.includes('id="z8HelpText"'), 'Zine Maker has no separate help toggle or hint');
 check(html.includes("localStorage.getItem('fotitasCompactMode') !== '0'"), 'Compact two-column navigation is enabled by default');
-check(html.includes('font-family:Arial,Helvetica,sans-serif;font-weight:900'), 'SVG logo uses mobile-safe system fonts');
+check(d.querySelectorAll('#emptyImg .lgP > g[transform] > g.lgIn').length === 7, 'Logo tilt and pop-in animation are on separate elements (iOS scatter fix)');
+check(!/#emptyImg \.lgP>g\{[^}]*animation/.test(html), 'Logo animation never sets transform on a tilted SVG group');
+check(d.querySelectorAll('#emptyImg text[textLength]').length === 2, 'Logo tagline widths are fixed so phone fonts cannot overflow the ribbon');
+const grid = d.getElementById('tabGrid');
+check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 12 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 12 module tabs sit in one grid; sub-tabs are never grid items');
+check(html.includes('body.compact-mode #tabGrid{display:grid'), 'Compact mode uses a real 2-column grid');
+check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Zine Studio'"), 'Mod Store lists Zine Maker and Zine Studio separately');
+check(html.includes("tabZineCard: {t: 'Zine Studio'"), 'Zine Studio help has its own title');
 check(d.getElementById('z8Image').hasAttribute('multiple'), 'Multiple image imports are enabled');
 check(html.includes('slice(0,room)'), 'Image import is capped at four per page');
 check(html.includes("style.transform='scale('+(zoom/100)+')'"), 'Preview zoom uses magnification rather than canvas width');

@@ -47,3 +47,6 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-03 Keep the existing Zine Studio and add a separate 8-page Zine Maker (V1.7.0 branch).** The optical/sticker/note/QR tools remain available; the booklet editor is a distinct publishing workflow.
 - **2026-12-03 First booklet export is a single-sided A4-landscape master (V1.7.0 branch).** Use the classic 8-panel imposition order top row 5–4–3–2 rotated 180°, bottom row 6–7–8–1 upright. A physical fold test is required before calling it print-verified.
 - **2026-12-03 Community zines use the existing gift attachment path (V1.7.0 branch).** The post cover is page 1; the gift payload contains eight compressed page images and renders as a faux-edge flipbook. Ordinary photo-gift import must not treat a zine payload as a Roll photo.
+
+- **2026-12-05 Compact mode is on by default (V1.7.1/1.7.2 branch, owner: "the idea is to save space by putting them side by side").** Supersedes the 2026-12-03 "Compact mode is optional" default; the Profile switch can still turn it off.
+- **2026-12-05 Keep the logo's mixed cut-out typefaces.** The iPhone problem was the tilt/animation transform clash, not the fonts; the V1.7.1 all-Arial change is reverted.

@@ -74,3 +74,9 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 ## 2026-12-05 · V1.7.1 BETA follow-up (feature branch)
 - Updated `index.html`: compact two-column module navigation is now the default unless the user has explicitly saved compact mode off; expanded cards take the full row. Zine Maker help now uses the shared `HELP` / `.qhelp` implementation and respects the global help visibility preference. Decorative SVG logo letters use Arial / Helvetica system fonts rather than platform-specific font names.
 - Updated `tests/t19.js` with source-level regression assertions for these changes. The suite has **not yet been executed** in this session; CI status is pending. No Bluefy/iPhone visual check has been performed, so the logo rendering fix remains awaiting owner confirmation.
+
+## 2026-12-05 · V1.7.2 BETA (feature branch `feat/8-page-zine-profile-compact-ui`, Claude)
+- Full `npm test`: **pass** (exit 0; t19 29/29). The two `ERR` lines in t18 (jsdom `scrollTo`, null read) are also present on main V1.6.0: harness noise, not new.
+- Headless Chrome (Playwright), 390×844 touch + 1100×900: no page errors; tabs 2 per row; 12 identical `?`, Profile switch hides them; Zine Maker opens, 8 thumbs in 2 rows, 5 pictures → 4 kept and Add disabled, filters stay per picture, drag runs, Page PNG / Folding-sheet PNG / image PNG download. Logo identical with and without reduced motion.
+- **Not tested:** Bluefy/Safari on a real iPhone (WebKit could not be installed here), PDF print dialog, Community share upload, thermal print of a zine page, physical fold.
+- Known, not fixed: preview zoom above ~150 % on a phone pushes the page past the screen edge (scales from the centre).
