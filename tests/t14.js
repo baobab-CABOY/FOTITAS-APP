@@ -41,14 +41,15 @@ setTimeout(async ()=>{
  // 4. stickers
  ev(`$('p3Tabs').querySelector('[data-tab=p3Sticker]').click()`); await wait(30);
  T('sticker icons listed',()=>ev(`$('stkIcons').children.length`));
+ T('three icon sets of 32',()=>{ const r=ev(`['useful','cute','words'].map(k=>STK_SETS[k].length)`); if(r.join()!=='32,32,32') throw new Error(r); return r.join(' ')});
  const kinds=['sticker','sheet','todo','lined','dots','cal','ticket','tag'];
- for(const k of kinds){ ev(`$('stkKind').value='${k}'; $('stkKind').dispatchEvent(new Event('change'))`); await wait(10);
+ for(const k of kinds){ if(k==='sticker'||k==='sheet') ev(`zineShowTab('p3Sticker','icons'); $('stkN').value=${k==='sticker'?1:3}; $('stkN').dispatchEvent(new Event('input'))`); else ev(`zineShowTab('p3Sticker','useful'); $('stkN').value=6; $('stkKind').value='${k}'; $('stkKind').dispatchEvent(new Event('change'))`); await wait(10);
    T('kind '+k,()=>{ const r=ev(`[src.mod, src.w, src.h, last && last.mono.reduce((a,b)=>a+b,0)]`); if(r[0]!=='zine'||r[1]!==384||r[2]<80||!r[3]) throw new Error(r); return r[1]+'×'+r[2]+' ink '+r[3]}); }
  const icons=ev(`Object.keys(STK_ICONS)`);
- for(const k of icons){ T('icon '+k,()=>{ ev(`stkIcon='${k}'; $('stkKind').value='sticker'`); const c=ev(`buildStickerCanvas()`); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<d.length;i+=4) if(d[i]<100) n++; if(n<200) throw new Error('ink '+n); return n+' black px'}); }
- for(const f of ['none','line','double','rounded','dashed','scallop','dots','hearts','stars','cats','film','stamp']){ T('frame '+f,()=>{ ev(`$('stkFrame').value='${f}'; stkIcon='heart'`); const c=ev('buildStickerCanvas()'); return c.width+'×'+c.height }); }
+ for(const k of icons){ T('icon '+k,()=>{ ev(`stkIcon='${k}'; stkMode='icons'; $('stkN').value=1`); const c=ev(`buildStickerCanvas()`); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<d.length;i+=4) if(d[i]<100) n++; if(n<200) throw new Error('ink '+n); return n+' black px'}); }
+ for(const f of ['none','line','double','rounded','dashed','scallop','dots','hearts','stars','cats','film','stamp']){ T('frame '+f,()=>{ ev(`stkMode='useful'; $('stkKind').value='todo'; $('stkFrame').value='${f}'`); const c=ev('buildStickerCanvas()'); return c.width+'×'+c.height }); }
  // sticker on photo
- ev(`src={el:PH,w:800,h:600}; stkBase=null; $('stkKind').value='sticker'; $('stkFrame').value='none'; $('stkUsePhoto').checked=true; stkIcon='cateyes'; updateZineLivePreview()`); await wait(20);
+ ev(`src={el:PH,w:800,h:600}; stkBase=null; stkMode='icons'; $('stkN').value=1; $('stkFrame').value='none'; $('stkUsePhoto').checked=true; stkIcon='cateyes'; updateZineLivePreview()`); await wait(20);
  T('sticker on photo',()=>{ const r=ev('[src.w,src.h,!!stkBase]'); if(r[1]!==288||!r[2]) throw new Error(r); return r.join(' ')});
  ev(`$('stkUsePhoto').checked=false`);
  // 5. mural SD/HD

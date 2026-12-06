@@ -448,6 +448,7 @@ button.slot-x{
 .stk-grid button{min-height:52px;padding:4px 2px;font-size:10.5px;line-height:1.1}
 .stk-grid button canvas{background:#fff;border-radius:4px}
 .stk-grid button.active{outline:3px solid var(--fg);outline-offset:-3px}
+.stk-sets{margin-top:8px}.stk-sets button.active{background:var(--fg);color:var(--bg)}
 #stkMix.active{background:var(--fg);color:var(--bg)}
 .lbl-sugg{display:flex;flex-wrap:wrap;gap:5px}.lbl-sugg .pill{font-size:11px;padding:4px 8px;min-height:28px}
 #lblText{width:100%;resize:vertical;font:inherit}
@@ -1514,8 +1515,8 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   </button>
   <div class="tab-body" id="tabZineBody" hidden>
     <div class="phase3-tabs" id="p3Tabs">
-      <button type="button" class="active" data-tab="p3Sticker" data-set="useful">🧭 Useful</button>
-      <button type="button" class="toggle-btn" data-tab="p3Sticker" data-set="cute">🐱 Cute</button>
+      <button type="button" class="active" data-tab="p3Sticker" data-mode="useful">🧭 Useful</button>
+      <button type="button" class="toggle-btn" data-tab="p3Sticker" data-mode="icons">🔣 Icons</button>
       <button type="button" class="toggle-btn" data-tab="p3Type">🏷 Label</button>
       <button type="button" class="toggle-btn" data-tab="p3Cipher">◼ QR</button>
       <button type="button" class="toggle-btn" data-tab="p3Fav">★ Favorites</button>
@@ -1563,11 +1564,9 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <!-- Sub-tab: Stickers, frames and templates -->
     <div id="p3Sticker">
       <div class="grid2">
-        <label class="sl" style="margin-top:0">Make
+        <label class="sl" style="margin-top:0" id="stkKindRow">Make
           <select id="stkKind">
-            <option value="sticker" selected>Sticker (one big)</option>
-            <option value="sheet">Sticker sheet</option>
-            <option value="todo">To-do list</option>
+            <option value="todo" selected>To-do list</option>
             <option value="lined">Lined note</option>
             <option value="dots">Dot grid paper</option>
             <option value="cal">Month calendar</option>
@@ -1575,7 +1574,7 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
             <option value="tag">"Hello my name is"</option>
           </select>
         </label>
-        <label class="sl" style="margin-top:0">Frame
+        <label class="sl" style="margin-top:0" id="stkFrameRow">Frame
           <select id="stkFrame">
             <option value="none">No frame</option>
             <option value="line">Thin line</option>
@@ -1592,12 +1591,15 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
           </select>
         </label>
       </div>
+      <div id="stkIconsBox">
+      <div class="phase3-tabs stk-sets" id="stkSets"><button type="button" data-set="useful" class="active">🧭 Functional</button><button type="button" data-set="cute">🐱 Cute</button><button type="button" data-set="words">💬 Words</button></div>
       <div class="row" style="margin-top:8px"><button type="button" id="stkMix" class="pill" title="A random mix from this set (tap again for a new mix)">🎲 Mix</button></div>
       <div class="stk-grid" id="stkIcons"></div>
+      </div>
       <input id="stkText" placeholder="Add text (optional)" maxlength="40" style="margin-top:6px">
       <div class="grid2">
-        <label class="sl">Size <b id="stkSizeV">70%</b><input id="stkSize" type="range" min="20" max="100" value="70"></label>
-        <label class="sl">Rows / lines <b id="stkNV">6</b><input id="stkN" type="range" min="1" max="20" value="6"></label>
+        <label class="sl" id="stkSizeRow">Size <b id="stkSizeV">70%</b><input id="stkSize" type="range" min="20" max="100" value="70"></label>
+        <label class="sl"><span id="stkNLabel">Rows / lines</span> <b id="stkNV">6</b><input id="stkN" type="range" min="1" max="20" value="6"></label>
       </div>
       <div id="stkPhotoRow">
         <label class="chk"><input type="checkbox" id="stkUsePhoto"> Put the sticker on my photo</label>
@@ -5341,8 +5343,9 @@ let activeZineSubTab = 'p3Sticker';
 $('p3Tabs').addEventListener('click', e => {
   const btn = e.target.closest('button[data-tab]');
   if(!btn) return;
-  zineShowTab(btn.dataset.tab, btn.dataset.set);
+  zineShowTab(btn.dataset.tab, btn.dataset.mode);
 });
+$('stkSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b) return; stkSet = b.dataset.set; stkMix = false; if(!stkSetKeys().includes(stkIcon)) stkIcon = stkSetKeys()[0]; zineShowTab('p3Sticker', 'icons'); });
 /* Optical lives in its own card now: editing it makes it the active generator; editing the Sticker card switches back */
 function stickerTab(){ const b = $('p3Tabs').querySelector('button.active'); return b && b.dataset.tab !== 'p3Fav' ? b.dataset.tab : 'p3Sticker'; }
 $('p3Optic').addEventListener('input', () => { activeZineSubTab = 'p3Optic'; }, true);
@@ -6010,9 +6013,22 @@ const STK_NEW = {
   uInfo: ['Info', (x, s) => { sk(x, s, 0.06); skC(x, 0, 0, s * 0.42); skC(x, 0, -s * 0.2, s * 0.055, 1); stkRR(x, -s * 0.045, -s * 0.08, s * 0.09, s * 0.32, s * 0.03); x.fill(); }]
 };
 Object.assign(STK_ICONS, STK_NEW); delete STK_ICONS.mix;
+/* V1.7.3 Words set: 32 word stickers in four styles (burst, badge, speech bubble, stamp) */
+const STK_WORDS = ['WOW', 'YES!', 'NO', 'OK', 'LOL', 'OMG', 'YAY!', 'BOO!', 'HI!', 'BYE', 'THX', 'XOXO', 'POW!', 'BAM!', 'ZZZ', 'SHH', 'LOVE', 'MINE', 'NEW', 'SALE', 'FREE', 'DONE', 'TO DO', 'URGENT', 'TOP', 'SOLD', 'ART', 'ZINE', 'HELLO', 'PEACE', 'CUTE', 'RAD'];
+STK_WORDS.forEach((wd, i) => {
+  STK_ICONS['w' + i] = [wd, (x, s) => {
+    const st = i % 4, fit = (max, px) => { for(; px > 8; px--){ x.font = '900 ' + px + 'px "Arial Black", Impact, Arial, sans-serif'; if(x.measureText(wd).width <= max) break; } return px; };
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.fillStyle = '#000'; x.strokeStyle = '#000';
+    if(st === 0){ x.beginPath(); for(let k = 0; k < 28; k++){ const r = s * (k % 2 ? 0.34 : 0.47), a = k * Math.PI / 14; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.fillStyle = '#fff'; fit(s * 0.6, Math.round(s * 0.26)); x.fillText(wd, 0, s * 0.01); }
+    else if(st === 1){ stkRR(x, -s * 0.46, -s * 0.22, s * 0.92, s * 0.44, s * 0.1); x.fill(); x.fillStyle = '#fff'; fit(s * 0.8, Math.round(s * 0.3)); x.fillText(wd, 0, s * 0.01); }
+    else if(st === 2){ x.lineWidth = s * 0.05; stkRR(x, -s * 0.44, -s * 0.3, s * 0.88, s * 0.5, s * 0.12); x.fillStyle = '#fff'; x.fill(); x.stroke(); x.beginPath(); x.moveTo(-s * 0.18, s * 0.2); x.lineTo(-s * 0.3, s * 0.42); x.lineTo(-s * 0.02, s * 0.2); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.fillRect(-s * 0.17, s * 0.15, s * 0.14, s * 0.04); x.fillStyle = '#000'; fit(s * 0.76, Math.round(s * 0.26)); x.fillText(wd, 0, -s * 0.05); }
+    else { x.lineWidth = s * 0.05; x.beginPath(); x.arc(0, 0, s * 0.44, 0, Math.PI * 2); x.stroke(); x.lineWidth = s * 0.02; x.beginPath(); x.arc(0, 0, s * 0.37, 0, Math.PI * 2); x.stroke(); fit(s * 0.6, Math.round(s * 0.24)); x.fillText(wd, 0, s * 0.01); for(const k of [-1, 1]){ x.beginPath(); x.arc(k * s * 0.3, -s * 0.0, s * 0.018, 0, 7); } }
+  }];
+});
 const STK_SETS = {
   cute: ['cateyes', 'catface', 'heart', 'star', 'sparkle', 'peace', 'smile', 'flower', 'sun', 'moon', 'cloud', 'rainbow', 'bunny', 'bear', 'panda', 'frog',
          'ghost', 'paw', 'mushroom', 'cactus', 'strawberry', 'cherries', 'icecream', 'donut', 'onigiri', 'bow', 'butterfly', 'planet', 'note', 'bubble', 'crown', 'bolt'],
+  words: STK_WORDS.map((_, i) => 'w' + i),
   useful: ['uUp', 'uRight', 'uDown', 'uLeft', 'uBack', 'uWarning', 'uVoltage', 'uHot', 'uFragile', 'uSideUp', 'uNoTouch', 'uNoEntry', 'uExit', 'uRecycle', 'uTrash', 'uWifi',
            'uPlug', 'uBattery', 'uPill', 'uSnow', 'uFood', 'uDrop', 'uClock', 'uHome', 'uMail', 'uPhone', 'uKey', 'uLock', 'uCut', 'uCheck', 'uCross', 'uInfo']
 };
@@ -6072,8 +6088,12 @@ function stkRememberPhoto(){
     stkBase = c;
   }catch(_){}
 }
+/* V1.7.3: Icons = one big sticker (1 row) or a sheet, no Make / Frame; Useful = the templates */
+let stkMode = 'useful';
+function stkKindEff(){ return stkMode === 'icons' ? (+$('stkN').value > 1 ? 'sheet' : 'sticker') : $('stkKind').value; }
+function stkFrameEff(){ return stkMode === 'icons' ? 'none' : $('stkFrame').value; }
 function buildStickerCanvas(){
-  const kind = $('stkKind').value, frame = $('stkFrame').value, text = $('stkText').value.trim();
+  const kind = stkKindEff(), frame = stkFrameEff(), text = $('stkText').value.trim();
   const n = +$('stkN').value || 6, size = (+$('stkSize').value || 70) / 100, pad = stkPad(frame);
   const usePhoto = kind === 'sticker' && $('stkUsePhoto').checked && stkBase;
   const c = document.createElement('canvas'); c.width = W;
@@ -6145,7 +6165,9 @@ function buildStickerCanvas(){
   return c;
 }
 function stkSync(){
-  const kind = $('stkKind').value, photo = kind === 'sticker' && $('stkUsePhoto').checked;
+  const icons = stkMode === 'icons', kind = stkKindEff(), photo = kind === 'sticker' && $('stkUsePhoto').checked;
+  $('stkKindRow').hidden = icons; $('stkFrameRow').hidden = icons; $('stkIconsBox').hidden = !icons; $('stkSizeRow').hidden = !icons;
+  $('stkNLabel').textContent = icons ? 'Rows (1 = one big sticker)' : 'Rows / lines';
   $('stkPhotoRow').hidden = kind !== 'sticker';
   $('stkPos').hidden = !photo;
   $('stkPhotoInfo').textContent = stkBase ? 'Photo ready ('+stkBase.width+'×'+stkBase.height+')' : 'Load a photo first (Camera / Library), then come back here.';
@@ -6243,7 +6265,7 @@ function favAdd(){
   const c = tab === 'p3Sticker' ? buildStickerCanvas() : tab === 'p3Type' ? buildLabelCanvas() : buildCipherSlipCanvas();
   const k = Math.min(1, 120 / c.width), t = document.createElement('canvas'); t.width = Math.round(c.width * k); t.height = Math.max(1, Math.round(Math.min(c.height, c.width * 1.6) * k));
   t.getContext('2d').drawImage(c, 0, 0, c.width, Math.min(c.height, c.width * 1.6), 0, 0, t.width, t.height);
-  const a = favLoad(); a.unshift({tab, set: stkSet, icon: stkIcon, mix: stkMix ? stkMixSeed : 0, v, thumb: t.toDataURL('image/png'), t: Date.now()});
+  const a = favLoad(); a.unshift({tab, mode: stkMode, set: stkSet, icon: stkIcon, mix: stkMix ? stkMixSeed : 0, v, thumb: t.toDataURL('image/png'), t: Date.now()});
   if(favSave(a.slice(0, 60))){ log('★ Saved to favorites.', 'ok'); $('btnFavAdd').textContent = '★ Saved'; setTimeout(() => { $('btnFavAdd').textContent = '☆ Add to favorites'; }, 1200); }
 }
 function favRender(){
@@ -6257,10 +6279,12 @@ function favRender(){
     d.appendChild(b); d.appendChild(x); g.appendChild(d);
   });
 }
-function zineShowTab(tab, set){
+function zineShowTab(tab, mode){
   activeZineSubTab = tab;
-  if(set){ stkSet = set; }
-  $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab && (!b.dataset.set || b.dataset.set === stkSet)));
+  if(mode){ stkMode = mode; if(mode === 'icons' && +$('stkN').value > 4) $('stkN').value = 1; if(mode === 'useful' && +$('stkN').value < 3) $('stkN').value = 6; }
+  $('p3Tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab && (!b.dataset.mode || b.dataset.mode === stkMode)));
+  $('stkSets').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.set === stkSet));
+  if(tab === 'p3Sticker') stkSync();
   ['p3Type', 'p3Cipher', 'p3Sticker', 'p3Fav'].forEach(id => $(id).hidden = (id !== tab));
   $('favBar').hidden = tab === 'p3Fav';
   if(tab === 'p3Sticker' && $('stkIcons').dataset.set !== stkSet){ if(!stkMix && !stkSetKeys().includes(stkIcon)) stkIcon = stkSetKeys()[0]; stkRenderPicker(); }
@@ -6272,8 +6296,8 @@ $('favGrid').addEventListener('click', e => {
   const b = e.target.closest('button[data-i]'); if(!b) return;
   const f = a[+b.dataset.i]; if(!f) return;
   Object.keys(f.v || {}).forEach(id => { if($(id)) $(id).value = f.v[id]; });
-  if(f.tab === 'p3Sticker'){ stkSet = f.set || 'cute'; stkIcon = f.icon; stkMix = !!f.mix; stkMixSeed = f.mix || 1; $('stkIcons').dataset.set = ''; }
-  zineShowTab(f.tab, f.tab === 'p3Sticker' ? stkSet : null);
+  if(f.tab === 'p3Sticker'){ stkMode = f.mode || (['sticker', 'sheet'].includes(f.v && f.v.stkKind) ? 'icons' : 'useful'); if(f.v && ['sticker', 'sheet'].includes(f.v.stkKind)){ f.v.stkN = f.v.stkKind === 'sticker' ? 1 : f.v.stkN; delete f.v.stkKind; } stkSet = f.set || 'cute'; stkIcon = f.icon; stkMix = !!f.mix; stkMixSeed = f.mix || 1; $('stkIcons').dataset.set = ''; }
+  zineShowTab(f.tab, f.tab === 'p3Sticker' ? stkMode : null);
 });
 $('btnFavAdd').addEventListener('click', favAdd);
 stkRenderPicker();

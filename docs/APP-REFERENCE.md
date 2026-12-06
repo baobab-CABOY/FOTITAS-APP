@@ -207,3 +207,6 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `z8Auto` cycles `alignStep` (x = 50, then y = 50) on the selected layer.
 - `isDemo` + `clearDemo()` (on add picture / text / cook). `demo()` builds the CC0 how-to zine with `iconLayer(key, x, y, size, rot)` from `stkIconCanvas`.
 - Cooked layers: `cooked:true`, cover-fit to 600×848, listed as "Cooked n".
+
+### V1.7.3 Sticker round 2
+- `stkMode` 'useful' | 'icons' (tab buttons `data-mode`); `stkKindEff()` (icons: `stkN` 1 → sticker, >1 → sheet), `stkFrameEff()` (icons: none). `#stkSets` (`data-set` useful | cute | words). `STK_WORDS` → keys `w0…w31`, `STK_SETS.words`. Favorites store `mode`.

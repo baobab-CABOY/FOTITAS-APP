@@ -1,3 +1,9 @@
+## V1.7.3 BETA — round 2, batch D: Sticker (2026-12-06, Claude)
+- Tabs: **🧭 Useful · 🔣 Icons · 🏷 Label · ◼ QR · ★ Favorites**.
+- **Useful** = the practical templates: to-do list, lined note, dot grid, month calendar, ticket, "Hello my name is", with frames.
+- **Icons** (was Cute) has three sets, 32 each, 4 × 8: **Functional** (the signs that were in Useful), **Cute**, and new **Words** (WOW, YES!, NO, OK, LOL, OMG, YAY!, BOO!, HI!, BYE, THX, XOXO, POW!, BAM!, ZZZ, SHH, LOVE, MINE, NEW, SALE, FREE, DONE, TO DO, URGENT, TOP, SOLD, ART, ZINE, HELLO, PEACE, CUTE, RAD) in burst, badge, speech-bubble and stamp styles. No Make / Frame here: **Rows = 1** gives one big sticker, more rows give a sheet. Mix, text and "on my photo" still work.
+- Old favorites still open (sticker / sheet favorites move to Icons).
+
 ## V1.7.3 BETA — round 2, batch C: Zine Maker (2026-12-06, Claude)
 - **⇔ Centre** (was Auto-align, which moved every layer): 1st tap centres the selected layer left-right, 2nd tap top-bottom; twice = dead centre.
 - **Cook** makes a layer named **Cooked** that fills the whole page.
