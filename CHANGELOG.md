@@ -1,3 +1,9 @@
+## V1.7.3 BETA — owner review, batch 4: Look & Frame (2026-12-06, Claude)
+- Three tabs side by side: **🎨 Look · 🖼 Frame · 🧱 Strip**.
+- **Look:** new **〰 Scanlines** preset next to 💖 Cutest; sliders two per row; Invert next to Shader. **ASCII** is centred (letters were drawn from the left edge and narrower than their cells) and gets **letter size** (5–24) and **spacing** (0–8).
+- **Frame:** "Text" label above the text box. Instant Film and Cinema Stub text is centred in its text area (was 12 px from the bottom). New text **font** (10), **align** and **size** (8–40); the text strip grows with the size.
+- **Strip** (was Poster Strip): cuts the print only while its tab is open. Switching to Look / Frame or tapping Strip again turns it off and keeps the settings; opening it again brings them back.
+
 ## V1.7.3 BETA — owner review, batch 3: Zine Maker (2026-12-06, Claude)
 - **Edit on the main stage:** while Zine Maker is open, the page you are working on replaces the photo at the top. **Page size** slider under it (20–85 % of the screen height) trades page size against room for the controls. **🖼 Photo** shows your photo again; "📖 Back to the zine page" returns.
 - **🍳 Cook** (next to Print, only while Zine Maker is open): the current photo with its look, dither, frame and caption (up to 1200 px wide) becomes a new picture layer on the page. Use any filter in the app, then cook it into the zine.

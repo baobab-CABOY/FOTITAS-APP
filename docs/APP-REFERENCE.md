@@ -180,3 +180,8 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Layers carry `z`; `stack(p)`, `topZ(p)`, `moveLayer(±1)` (`z8LayerUp/Down`). Pages: `movePage(±1)` (`z8PageLeft/Right`).
 - `#btnCook` → `cookCanvas()` (main scope; `renderHD(1200)` or the printer-size render) → `window.z8Cook(canvas)` adds an image layer (`cooked:true`). Max 4 pictures per page.
 - Print capture handler: in page view prints `window.z8PageCanvas()` and restores `src`, crop and rotation.
+
+### V1.7.3 Look & Frame
+- `#lfTabs` (`data-lf` lfLook | lfFrame | lfStrip), `lfShow(id)`. Strip: `stripSaved` holds {n, gap, act} while suspended (`stripSuspend` / `stripResume`); `lfStripRestore()` after a Roll item restore. `#tabPosterCard` is no longer a tab card (no toggle); `#lfStripBtn` hides with the Mod Store.
+- Look: `LOOKS.lines`, `#asciiOpts` (`asciiSize`, `asciiGap`, `asciiSync()`), ASCII cells centred (`ox`, `oy`).
+- Frame: `frameFont` (LBL_FONTS keys), `frameAlign`, `frameSize`; `composeWithFrame` centres text in the text area.

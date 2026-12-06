@@ -434,6 +434,8 @@ button.slot-x{
 .mem-txt{font-size:11px;color:var(--mut);margin:2px 0}
 .mem-warn{font-size:12px;color:#d32f2f;margin:4px 0;font-weight:600}
 .phase3-tabs{flex-wrap:wrap}
+.lf-tabs{display:grid;grid-template-columns:repeat(3,1fr)}.lf-tabs button{min-width:0}
+.lf-sliders .sl{margin-top:4px}
 .stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .stk-grid button{min-height:52px;padding:4px 2px;font-size:10.5px;line-height:1.1}
 .stk-grid button canvas{background:#fff;border-radius:4px}
@@ -1157,19 +1159,26 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <span id="lookBadge" class="poster-badge">High-Key Portrait</span>
   </button>
   <div class="tab-body" id="tabLookBody" hidden>
+    <!-- V1.7.3: Look · Frame · Strip, side by side. Strip only cuts while its tab is open. -->
+    <div class="phase3-tabs lf-tabs" id="lfTabs">
+      <button type="button" class="active" data-lf="lfLook">🎨 Look</button>
+      <button type="button" data-lf="lfFrame">🖼 Frame</button>
+      <button type="button" data-lf="lfStrip" id="lfStripBtn">🧱 Strip</button>
+    </div>
+    <div id="lfLook">
     <p id="offNote" class="pano-status" hidden>Filters OFF: the photo keeps its original colors and resolution. Brightness, contrast, gamma, invert, frame and caption still apply; strips are ignored. Save exports the colour result. Print uses a basic dither.</p>
     <div class="presets" id="presetBar">
       <button type="button" class="pill" data-look="natural">Natural</button>
       <button type="button" class="pill active" data-look="portrait">High-Key Portrait</button>
       <button type="button" class="pill cool-pill" data-look="cutest">💖 Cutest</button>
+      <button type="button" class="pill" data-look="lines">〰 Scanlines</button>
       <button type="button" class="pill" data-look="gameboy">Game Boy</button>
       <button type="button" class="pill" data-look="halftone">Halftone</button>
       <button type="button" class="pill" data-look="ascii">ASCII</button>
       <button type="button" class="pill" data-look="blueprint">Blueprint</button>
       <button type="button" class="pill" data-look="off" title="No filter at all: original colors and resolution (for Save / Export)">⊘ Off</button>
     </div>
-
-    <div class="grid2" style="margin-top:6px">
+      <div class="grid2" style="margin-top:6px">
       <label class="sl" style="margin-top:4px">Shader
         <select id="mode" aria-label="Render mode">
           <option value="atk">Atkinson (crisp contrast)</option>
@@ -1184,6 +1193,22 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
           <option value="off">Off · no filter, original colors</option>
         </select>
       </label>
+        <label class="sl" style="margin-top:4px">&nbsp;<input id="invert" type="checkbox" style="width:auto"> Invert black &amp; white</label>
+      </div>
+      <div class="grid2" id="asciiOpts" hidden>
+        <label class="sl">ASCII letter size <b id="asciiSizeV">8</b><input id="asciiSize" type="range" min="5" max="24" value="8"></label>
+        <label class="sl">ASCII spacing <b id="asciiGapV">0</b><input id="asciiGap" type="range" min="0" max="8" value="0"></label>
+      </div>
+      <div class="grid2 lf-sliders">
+      <label class="sl">Brightness <b id="brv"></b><input id="br" type="range" min="-100" max="100" value="0"></label>
+      <label class="sl">Contrast <b id="ctv"></b><input id="ct" type="range" min="-100" max="100" value="0"></label>
+      <label class="sl">Gamma <b id="gmv"></b><input id="gm" type="range" min="0.5" max="2.5" step="0.05" value="1.22"></label>
+      <label class="sl">Threshold <b id="thv"></b><input id="th" type="range" min="0" max="255" value="136"></label>
+      <label class="sl" id="softRow">Softness (soft threshold) <b id="sfv"></b><input id="sf" type="range" min="0" max="100" value="60"></label>
+      </div>
+    </div>
+    <div id="lfFrame" hidden>
+      <div class="grid2">
       <label class="sl" style="margin-top:4px">Frame
         <select id="frame">
           <option value="none" selected>Borderless Full Bleed</option>
@@ -1192,38 +1217,31 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
           <option value="film">35mm Sprocket Strip</option>
         </select>
       </label>
-    </div>
-
-    <div class="grid2">
-      <input id="caption" placeholder="Caption (Polaroid / borderless)" maxlength="42">
+        <label class="sl" style="margin-top:4px">Date stamp
       <select id="stampOpt">
         <option value="none" selected>No date stamp</option>
         <option value="date">Date (YYYY.MM.DD)</option>
         <option value="datetime">Date + Time</option>
         <option value="sign">Caption only</option>
       </select>
+        </label>
+      </div>
+      <label class="sl" for="caption">Text</label>
+      <input id="caption" placeholder="Your text (shows in the frame)" maxlength="42">
+      <div class="grid3" style="margin-top:4px">
+        <label class="sl">Font<select id="frameFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select></label>
+        <label class="sl">Align<select id="frameAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select></label>
+        <label class="sl">Size <b id="frameSizeV">13</b><input id="frameSize" type="range" min="8" max="40" value="13"></label>
+      </div>
     </div>
-
-    <label class="sl" style="margin-top:8px"><input id="invert" type="checkbox" style="width:auto"> Invert black &amp; white</label>
-
-    <details style="margin-top:8px" open><summary style="font-size:12.5px;font-weight:700;cursor:pointer">Tone &amp; Dither Sliders</summary>
-      <label class="sl">Brightness <b id="brv"></b><input id="br" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">Contrast <b id="ctv"></b><input id="ct" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">Gamma <b id="gmv"></b><input id="gm" type="range" min="0.5" max="2.5" step="0.05" value="1.22"></label>
-      <label class="sl">Threshold <b id="thv"></b><input id="th" type="range" min="0" max="255" value="136"></label>
-      <label class="sl" id="softRow">Softness (soft threshold) <b id="sfv"></b><input id="sf" type="range" min="0" max="100" value="60"></label>
-    </details>
-
+    <div id="lfStrip" hidden>
 <!-- Tab 4: Poster Strip (Up to 10 Strips, Vertical/Horizontal, Scaling Resolution, 30s Cool-Off Guidance) -->
-<div class="card tab-card poster-card sub-tab" id="tabPosterCard">
+<div class="poster-card" id="tabPosterCard">
   <div class="poster-head">
-    <button type="button" class="tab-toggle" data-target="tabPosterBody">
-      <span class="chev">🧱 Poster Strip</span>
-      <span class="tab-dot" id="dotPoster" style="--dotc:#2563eb"></span><span id="posterDims" hidden></span>
-    </button>
+    <span class="tab-dot" id="dotPoster" style="--dotc:#2563eb" hidden></span><span id="posterDims" hidden></span>
     <div id="stripBar" class="strip-tabs" hidden></div>
   </div>
-  <div class="tab-body" id="tabPosterBody" hidden>
+  <div id="tabPosterBody">
     <p class="label" style="margin-bottom:4px">Number of Strips (1 – 10)</p>
     <div class="strip-pills" id="stripChoiceBar">
       <button type="button" class="strip-choice active" data-strips="1">1<span>58mm</span></button>
@@ -1270,6 +1288,7 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <p class="bhint">Tip: tap a strip on the preview to pick the one you print.</p>
   </div>
 </div>
+    </div>
   </div>
 </div>
 
@@ -2854,24 +2873,27 @@ function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
   }
 
   if(mode === 'ascii'){
-    const cw = 6, ch = 8, cols = Math.floor(w / cw), rows = Math.floor(h / ch);
+    /* V1.7.3: letter size + spacing; each letter centred in its cell and the grid centred (was drawn from the left = off centre) */
+    const fs = Math.max(4, +(($('asciiSize') || {}).value || 8)), gp = Math.max(0, +(($('asciiGap') || {}).value || 0));
+    const cw = Math.max(3, Math.round(fs * 0.75) + gp), ch = fs + gp, cols = Math.floor(w / cw), rows = Math.floor(h / ch);
+    const ox = Math.floor((w - cols * cw) / 2), oy = Math.floor((h - rows * ch) / 2);
     const ac = document.createElement('canvas'); ac.width = w; ac.height = h;
     const ctx = ac.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#000'; ctx.font = 'bold 8px monospace'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#000'; ctx.font = 'bold ' + fs + 'px monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     for(let r = 0; r < rows; r++){
       let line = '';
       for(let c = 0; c < cols; c++){
         let sum = 0, cnt = 0;
         for(let dy = 0; dy < ch; dy++) for(let dx = 0; dx < cw; dx++){
-          const sx = c*cw + dx, sy = r*ch + dy;
+          const sx = ox + c*cw + dx, sy = oy + r*ch + dy;
           if(sx < w && sy < h){ sum += g[sy*w + sx]; cnt++; }
         }
         const lum = Math.max(0, Math.min(255, (sum / cnt) + (128 - t)));
         const idx = Math.min(ASCII_RAMP.length - 1, Math.floor((1 - lum / 255) * ASCII_RAMP.length));
-        line += ASCII_RAMP[idx];
+        const chr = ASCII_RAMP[idx];
+        if(chr !== ' ') ctx.fillText(chr, ox + c * cw + cw / 2, oy + r * ch + ch / 2);
       }
-      ctx.fillText(line, 0, r * ch);
     }
     const d = ctx.getImageData(0, 0, w, h).data;
     for(let i = 0; i < w*h; i++) mono[i] = d[i*4] < 160 ? 1 : 0;
@@ -2909,10 +2931,11 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   const scaleFactor = targetW / W;
 
   let padTop = 0, padSide = 0, padBot = 0;
-  if(frame === 'polaroid'){ padTop = 18; padSide = 18; padBot = 54; }
-  else if(frame === 'ticket'){ padTop = 26; padSide = 22; padBot = 40; }
-  else if(frame === 'film'){ padTop = 14; padSide = 32; padBot = 28; }
-  else if(stamp){ padBot = 26; }
+  const tsz = Math.max(8, +(($('frameSize') || {}).value || 13));   /* V1.7.3 text size; the text strip grows with it */
+  if(frame === 'polaroid'){ padTop = 18; padSide = 18; padBot = Math.max(54, Math.round(tsz * 2.6)); }
+  else if(frame === 'ticket'){ padTop = 26; padSide = 22; padBot = Math.max(40, Math.round(tsz * 2.2 + 12)); }
+  else if(frame === 'film'){ padTop = 14; padSide = 32; padBot = Math.max(28, Math.round(tsz * 1.9)); }
+  else if(stamp){ padBot = Math.max(26, Math.round(tsz * 2)); }
 
   padTop = Math.round(padTop * scaleFactor);
   padSide = Math.round(padSide * scaleFactor);
@@ -2977,10 +3000,18 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   const displayLabel = stamp || cap || '';
   if(displayLabel){
     ctx.fillStyle = frame === 'film' ? '#fff' : '#000';
-    ctx.font = `bold ${Math.max(11, Math.round(13 * scaleFactor))}px monospace`;
-    ctx.textAlign = frame === 'none' ? 'right' : 'center';
-    if(frame === 'none') ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor);
-    else ctx.fillText(displayLabel, outW / 2, outH - 12 * scaleFactor);
+    const fk = ($('frameFont') || {}).value || 'mono', px = Math.max(8, Math.round(tsz * scaleFactor));
+    ctx.font = (typeof LBL_FONTS !== 'undefined' && fk !== 'mono' && LBL_FONTS[fk]) ? LBL_FONTS[fk].replace('{s}', px) : 'bold ' + px + 'px monospace';
+    const al = ($('frameAlign') || {}).value || 'center';
+    /* V1.7.3: vertically centred in the frame's text area (was 12 px above the bottom edge = too low) */
+    let top = outH - padBot, bot = outH;
+    if(frame === 'ticket'){ top = outH - padBot + 8 * scaleFactor; bot = outH - 10 * scaleFactor; }
+    else if(frame === 'polaroid'){ bot = outH - Math.max(5, Math.round(6 * scaleFactor)); }
+    ctx.textBaseline = 'middle'; ctx.textAlign = frame === 'none' && !padBot ? 'right' : al;
+    const m = (frame === 'film' ? 34 : frame === 'none' ? 10 : 24) * scaleFactor;
+    const tx = ctx.textAlign === 'left' ? m : ctx.textAlign === 'right' ? outW - m : outW / 2;
+    if(frame === 'none' && !padBot){ ctx.textBaseline = 'alphabetic'; ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor, outW - 20 * scaleFactor); }
+    else ctx.fillText(displayLabel, tx, (top + bot) / 2, outW - m * 2);
   }
   if(photoCv) return {canvas: fc};
 
@@ -3459,12 +3490,13 @@ $('btnSaveRoll').addEventListener('click', () => {
 /* ---------- Presets (Cutest replaces Cool giveaway; Xerox removed; Natural & Game Boy tuned) ---------- */
 const LOOK_NAMES = {
   natural:'Natural', portrait:'High-Key Portrait', cutest:'💖 Cutest',
-  gameboy:'Game Boy', halftone:'Halftone', ascii:'ASCII', blueprint:'Blueprint', off:'Off'
+  gameboy:'Game Boy', halftone:'Halftone', ascii:'ASCII', blueprint:'Blueprint', off:'Off', lines:'〰 Scanlines'
 };
 const LOOKS = {
   natural:   {mode:'atk',      br:0,   ct:0,   gm:1.0,  th:132, inv:false, inten:85, coolPause:0},
   portrait:  {mode:'fs',       br:0,   ct:0,   gm:1.22, th:136, inv:false, inten:82, coolPause:0},
   cutest:    {mode:'stucki',   br:0,   ct:0,   gm:0.7,  th:134, inv:false, inten:76, coolPause:1},
+  lines:     {mode:'lines',    br:8,   ct:15,  gm:1.0,  th:128, inv:false, inten:86, coolPause:0},
   gameboy:   {mode:'gameboy',  br:0,   ct:0,   gm:1.0,  th:128, inv:false, inten:88, coolPause:0},
   halftone:  {mode:'halftone', br:14,  ct:12,  gm:1.05, th:130, inv:false, inten:88, coolPause:0},
   ascii:     {mode:'ascii',    br:15,  ct:20,  gm:1.1,  th:128, inv:false, inten:92, coolPause:0},
@@ -3473,6 +3505,7 @@ const LOOKS = {
 };
 
 function setLookUI(){
+  if(typeof asciiSync === 'function' && $('asciiOpts')) asciiSync();
   document.querySelectorAll('#presetBar .pill').forEach(b => b.classList.toggle('active', !lookCustom && b.dataset.look === currentLookKey));
   if($('lookBadge')) $('lookBadge').textContent = lookCustom ? 'Custom' : (LOOK_NAMES[currentLookKey] || currentLookKey);
 }
@@ -6110,6 +6143,23 @@ $('stripChoiceBar').addEventListener('click', e => {
   scrollToStage();
 });
 $('posterScaleMode').addEventListener('change', schedule);
+/* V1.7.3 Look & Frame tabs. Strip cuts only while its tab is open; leaving it keeps the settings for next time. */
+let stripSaved = {n: 1, gap: false, act: 0};
+function stripSuspend(){ if(stripSaved) return; stripSaved = {n: selectedStrips, gap: posterGap, act: activeStripIdx}; selectedStrips = 1; posterGap = false; activeStripIdx = 0; }
+function stripResume(){ if(!stripSaved) return; selectedStrips = stripSaved.n; posterGap = stripSaved.gap; activeStripIdx = stripSaved.act; stripSaved = null; }
+function lfShow(id){
+  const same = !$(id).hidden && id === 'lfStrip';
+  ['lfLook', 'lfFrame', 'lfStrip'].forEach(k => $(k).hidden = (k !== id) || same);
+  $('lfTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.lf === id && !same));
+  if(id === 'lfStrip' && !same) stripResume(); else stripSuspend();
+  $('dotPoster').hidden = !!stripSaved;
+  schedule();
+}
+$('lfTabs').addEventListener('click', e => { const b = e.target.closest('button[data-lf]'); if(b) lfShow(b.dataset.lf); });
+function lfStripRestore(){ if(selectedStrips > 1 || posterGap){ stripSaved = null; ['lfLook', 'lfFrame', 'lfStrip'].forEach(k => $(k).hidden = k !== 'lfStrip'); $('lfTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.lf === 'lfStrip')); } }
+function asciiSync(){ $('asciiOpts').hidden = $('mode').value !== 'ascii'; $('asciiSizeV').textContent = $('asciiSize').value; $('asciiGapV').textContent = $('asciiGap').value; $('frameSizeV').textContent = $('frameSize').value; }
+['asciiSize', 'asciiGap', 'frameSize', 'frameFont', 'frameAlign'].forEach(id => $(id).addEventListener('input', () => { asciiSync(); schedule(); }));
+$('mode').addEventListener('change', asciiSync); asciiSync();
 $('posterRes').addEventListener('change', schedule);
 $('btnPosterGap').addEventListener('click', () => {
   posterGap = !posterGap;
@@ -6198,7 +6248,7 @@ async function loadRollItem(it){
   else { src = it.src; }
   rot = st.rot; mirror = !!st.mirror; sidewaysBanner = !!st.side;
   selectedStrips = st.strips || 1; activeStripIdx = st.active || 0;
-  posterGap = !!st.gap;
+  posterGap = !!st.gap; stripSaved = {n: 1, gap: false, act: 0}; lfStripRestore();
   $('btnPosterGap').textContent = '▯ Gap: ' + (posterGap ? 'ON (skip 4 mm/joint)' : 'OFF'); $('btnPosterGap').classList.toggle('active', posterGap);
   $('stripChoiceBar').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.strips === selectedStrips));
   currentZoom = st.zoom || 100; cropCx = st.cx == null ? .5 : st.cx; cropCy = st.cy == null ? .5 : st.cy;
@@ -7128,7 +7178,7 @@ $('stylePanel').addEventListener('click', e => { const b = e.target.closest('but
 /* ---------- Mod Store (BETA, V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
 const MODS = [
   {id: 'tabBoothCard',    icon: '📸', name: 'Photomaton',       desc: 'Scan, booth and photo strips'},
-  {id: 'tabPosterCard',   icon: '🧱', name: 'Poster Strip',     desc: 'Big posters from several strips'},
+  {id: 'tabPosterCard',   icon: '🧱', name: 'Strip',     desc: 'Big posters from several strips'},
   {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print'},
   {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos'},
   {id: 'tabZineCard',     icon: '🏷', name: 'Sticker',          desc: 'Useful, cute, labels, QR, favorites'},
@@ -7146,6 +7196,7 @@ let modsOff = [];
 try{ modsOff = JSON.parse(localStorage.getItem('fotitasModsOff') || '[]') || []; }catch(_){ modsOff = []; }
 function modsApply(){
   MODS.forEach(m => { const el = $(m.id); if(el) el.hidden = modsOff.includes(m.id); });
+  if($('lfStripBtn')) $('lfStripBtn').hidden = modsOff.includes('tabPosterCard');
   if(modsOff.includes('tabPosterCard') && selectedStrips > 1){   /* a hidden poster must not keep splitting prints */
     const b = $('stripChoiceBar').querySelector('[data-strips="1"]'); if(b) b.click();
   }

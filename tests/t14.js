@@ -24,8 +24,8 @@ setTimeout(async ()=>{
  T('poster nested in look body',()=>{ if(!ev(`$('tabLookBody').contains($('tabPosterCard'))`)) throw new Error('no'); return 'ok'});
  T('labels',()=>{ const t=ev(`[...document.querySelectorAll('.chev')].map(e=>e.textContent).join('|')`); for(const k of ['Mural','Endless','Parallax','Stereoscopic 3D','Beta Lab']) if(!t.includes(k)) throw new Error(k); if(/Fresco|Weird/.test(t)) throw new Error(t); return t});
  // nested toggle opens sub-tab only
- ev(`document.querySelector('[data-target=tabLookBody]').click(); document.querySelector('[data-target=tabPosterBody]').click()`);
- T('nested toggle',()=>{ if(ev(`$('tabLookBody').hidden`)||ev(`$('tabPosterBody').hidden`)) throw new Error('hidden'); return 'ok'});
+ ev(`document.querySelector('[data-target=tabLookBody]').click(); document.querySelector('#lfTabs [data-lf=lfStrip]').click()`);
+ T('Look / Frame / Strip tabs',()=>{ if(ev(`$('tabLookBody').hidden`)||ev(`$('lfStrip').hidden`)||!ev(`$('lfLook').hidden`)) throw new Error('hidden'); ev(`document.querySelector('#lfTabs [data-lf=lfLook]').click()`); return 'ok'});
  // 2. zine defaults to optical
  T('sticker starts on Useful; Optical is its own card',()=>{ if(ev(`activeZineSubTab`)!=='p3Sticker'||ev(`stkSet`)!=='useful'||!ev(`$('p3Type').hidden`)||!ev(`$('tabOpticBody').contains($('p3Optic'))`)) throw new Error('bad'); return ev(`$('p3Tabs').querySelector('button').textContent`)});
  // 3. Off look keeps frame, caption, contrast
