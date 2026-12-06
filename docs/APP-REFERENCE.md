@@ -195,3 +195,9 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `exportCurrentImage(hd)` = `exportCanvas(hd)` + `exportBlob(sc, tag)`.
 - `cloudRoles()` after sign-in: `CLOUD.admin` from rpc `is_admin`, `#commAdminTab`; ban row → `#banNotice`.
 - Community gallery `admin` → `#adminPanel` (`#adminTabs` review | flag | accounts, `#admSort`), `adminRender()`, `admPostCard()`, `admBanForm()`; RPCs `admin_unflag`, `admin_hide`, `admin_delete_post` (returns file paths to remove), `admin_ban`, `admin_unban`, `admin_accounts`.
+
+### V1.7.3 round 2 layout
+- `#lfGrid` (3 columns, above `#tabGrid`): `tabLookCard`/`tabLookBody`, `tabFrameCard`/`tabFrameBody`, `tabStripCard`/`tabStripBody` (holds `#tabPosterCard`). `stripCardSync()` on the Strip toggle. `lfTabs`/`lfShow` removed. `tabPosterCard` no longer in `MODS`.
+- `#tabGrid` compact grid: `grid-auto-flow: row` (no dense).
+- Capture: `btnScanMenu` / `btnBoothMenu` → `capPanel()` shows `#scanPanel` (`btnScan` = Start) / `#boothPanel` (`btnBooth` = Start). `btnSelfie` hidden; `#btnFlipLive` in the action row, shown by `body.live-on` (set in `liveShutterSync`).
+- Frame: `frame` values + simple thick rounded double dots stamp receipt comic circle hearts stars tape torn → `drawFrameDeco()`; `frameThick`, `framePos` (bottom | top).

@@ -1,3 +1,10 @@
+## V1.7.3 BETA — round 2, batch B: tabs, Capture, Look / Frame / Strip (2026-12-06, Claude)
+- **?** sits right after each module title (the dot moved to the right edge).
+- **Tab order never changes:** opening a tab no longer pulls a tab from below into the empty space (grid without back-fill); the space next to it stays blank.
+- **Capture:** the flip-camera button is bigger and sits next to **Take photo**, only while Live is on. **〰 Scanline** and **📸 Photobooth** each open their own options with a ▶ Start button (no more shared options tab).
+- **🎨 Look · 🖼 Frame · 🧱 Strip** are three independent tabs at the top, side by side (not mods; Strip left the Mod Store). Strip cuts only while its tab is open.
+- **Frame:** 13 new frames: thin border, bold border, rounded corners, double line, dotted, postage stamp, receipt (zigzag), comic panel, round badge, hearts, stars, washi tape corners, torn paper. New **Border** thickness (1–30) and **Text goes** below / above. Frame dot lights when a frame or text is on.
+
 ## V1.7.3 BETA — round 2, batch A: ☁ Cloud + 🛡 Admin (2026-12-06, Claude)
 - **☁ My cloud** (top bar, next to 👥): your saved final images (signed in). Each: **→ Roll** (also puts it on the stage), **↓** download, **🗑** delete (tap twice). Usage bar, 50 MB each; admins have no limit. Private: only you can see your folder.
 - **Export → ☁ Save to my cloud** stores the final printer-size image (not the layers).

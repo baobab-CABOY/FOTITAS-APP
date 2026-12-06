@@ -23,7 +23,7 @@ setTimeout(async ()=>{
  const click=id=>ev(`$('${id}').click()`);
  const photo=()=>{ev(`src={el:mk(800,600,'x'),w:800,h:600};rot=0;draw()`)};
  T('photomaton tab',()=>ev(`(()=>{const b=$('tabBoothBody');return ['btnScan','btnBooth','scanSecs','scanDir','boothCount','boothDelay','stTheme','btnStLib'].map(i=>b.contains($(i))).join()+' dot='+!!$('dotBooth')+' capture-has-scan='+$('btnLive').closest('.card').contains($('btnScan'))+' modes='+[...$('boothCount').options].map(o=>o.value).join('|')+' betaStrip='+!!document.querySelector('[data-bm=strip]')})()`));
- T('open photomaton',()=>{ev(`document.querySelector('[data-target=tabBoothBody]').click()`);return ev(`!$('tabBoothBody').hidden`)});
+ T('open photomaton',()=>{ if(ev(`!!document.getElementById('btnBoothMenu')`)){ ev(`document.getElementById('btnBoothMenu').click()`); return ev(`!document.getElementById('boothPanel').hidden`); } ev(`document.querySelector('[data-target=tabBoothBody]').click()`); return ev(`!document.getElementById('tabBoothBody').hidden`)});
  // dblclick reset
  T('dblclick slider',()=>{ev(`$('br').value=35;$('br').dispatchEvent(new Event('input',{bubbles:true}))`);ev(`$('br').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);return 'br='+ev(`$('br').value+' label='+$('brv').textContent`)});
  T('dblclick select',()=>{ev(`$('boothDelay').value='3'`);ev(`$('boothDelay').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))`);return 'boothDelay='+ev(`$('boothDelay').value`)});
