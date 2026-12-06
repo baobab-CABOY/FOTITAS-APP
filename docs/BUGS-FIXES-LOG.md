@@ -143,3 +143,11 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 | Exports must match the edited page | Page, sheet, PDF, reader, Community and printer-page outputs use the same page renderer with image filters applied | Export consistency and physical print checks pending |
 
 - Follow-up: added invert and sepia to the per-image filter set; both are rendered into page exports and the standalone edited-image PNG. The filter controls are disabled unless an image layer is selected.
+
+
+## 2026-12-05 · V1.7.1 BETA follow-up
+| Owner observation | Diagnosis | Change | Verification / remaining |
+|---|---|---|---|
+| Module tabs stacked vertically despite compact navigation being available | Compact mode was opt-in and defaulted off for users without a saved preference | Compact two-column mode now defaults on; explicit saved `0` still disables it; an expanded module spans the full row | Static regression assertion added; check layout at desktop and narrow phone widths |
+| Zine Maker `?` looked and behaved differently and did not hide with other help controls | It was a bespoke button that toggled an inline hint, outside the shared `HELP` / `.qhelp` system | Added Zine Maker to shared contextual help and removed its custom toggle / hint | Static regression assertion added; confirm tap and Profile “Show the ? help” preference on iPhone |
+| FOTITAS decorative letters rendered differently on Chrome and phone | SVG letterforms depended on platform-specific fonts (Impact, Marker Felt, American Typewriter, Georgia) | Standardised SVG letters on Arial / Helvetica system fonts | Static source assertion added; visual confirmation on Bluefy/iPhone still required |
