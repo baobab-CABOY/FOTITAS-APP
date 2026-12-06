@@ -87,3 +87,8 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 - **Next validation gate:** run `cd tests && npm test`; test on Bluefy/iPhone and desktop; print all eight individual pages; print the A4 master at 100% and verify page order/orientation after folding; test Community upload/download with an actual second account/device.
 - **Next product work:** persist zine projects and add import/export; refine font licensing/availability and typography; add a true booklet preview in the Community feed with accessibility controls; validate whether users want a duplex or one-sided production option; review the fold guide with a physical paper prototype.
 - Do not mark the zine workflow print-verified until the folded paper matches pages 1–8 and thermal output has been inspected.
+
+
+## 2026-12-05 · UI follow-up
+- Compact module navigation now defaults to two columns (with an expanded module spanning both columns); the Profile preference can still turn compact mode off.
+- Zine Maker now shares the common contextual-help behaviour. Next validation: check the help preference and tab layout on Bluefy/iPhone, and confirm the FOTITAS wordmark is legible on the phone.
