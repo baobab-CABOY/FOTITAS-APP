@@ -1,3 +1,14 @@
+## V1.7.3 BETA — owner review, batch 1 (2026-12-06, Claude)
+- **Stop (■)** also ends the live camera.
+- **Live = shutter:** while Live is on, the big Print button turns red and reads **Take photo**; the old TAKE PHOTO button is gone.
+- **Roll / Export** are icons: tray with a down arrow (save to Roll), box with an up arrow (export / share).
+- **Under the stage:** ⬚ **Crop** (was Canvas) · ◐ Live filter · ↻ rotate · ⇄ mirror · ↺ Reset. Rotate / mirror moved here from Capture.
+- **Capture** (was Capture & Source): Live · flip-camera icon · Library on one line; **〰 Scanline** and **📸 Photobooth** buttons below; their settings in "⚙ Scanline & Photobooth options". The 📷 Camera (system camera) button is hidden.
+- **Fresh start is blank:** caption, frame, stamp and booth caption are no longer saved in account settings (they stay with each Roll item).
+- **HD export fixed:** was blank white (printer dots scaled by a fractional factor → NaN reads). HD now dithers every pixel of the full-size image (up to 3200 px / 24 MP); the Off look exports the full-size colour crop.
+- **Computer export:** downloads one file directly (the share sheet is only used on touch devices). Same for Roll export.
+- **Double Exposure:** ▣ **Current** button between Snap and File puts the stage picture (as cropped) into slot A or B.
+
 ## V1.7.2 BETA — fixes on the Zine Maker branch (2026-12-05, Claude)
 - **Tabs side by side (really):** the V1.7.1 compact mode made each tab half-width but they still wrapped one per row on phones (inline-block + page padding). All 12 module tabs now sit in one `#tabGrid` 2-column grid; an open tab spans both columns. The Photomaton sub-tab is no longer shrunk.
 - **FOTITAS logo on iPhone:** real cause found. Each letter card's tilt (SVG `transform` attribute) and its pop-in animation (CSS `transform`) were on the same element: Safari re-centred the tilt and scattered the cards (also on any device with Reduce Motion on); Chrome silently dropped the tilt. Tilt and animation are now on separate elements. The V1.7.1 switch to all-Arial letters is reverted, so the cut-out mix of typefaces is back.

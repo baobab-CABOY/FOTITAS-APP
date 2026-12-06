@@ -160,3 +160,11 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 | Tagline overlapped its ribbon | 15 chars at 3 px letter-spacing ≈ 130 px on a 74 px ribbon; American Typewriter on iOS is wider still | Ribbon 118 px; `textLength` + `lengthAdjust="spacingAndGlyphs"` on both tagline texts | Visual check in Chrome with a forced wide font |
 | (found) New Zine Maker missing from Mod Store; old module also named Zine Maker in Mod Store + help | `MODS` / `HELP` not updated in V1.7.0 | Added `tabBookletCard` to `MODS`; old one named Zine Studio in `MODS` and `HELP` | `t19` |
 | Zine Maker `?` | V1.7.1 fix (shared `.qhelp`) was correct | none | Chrome: same size/opacity on all 12 tabs, opens the Zine Maker card without toggling the tab, hidden when Profile help is off |
+
+## 2026-12-06 · V1.7.3 BETA batch 1 (Claude)
+| Owner report | Diagnosis | Fix | Check |
+|---|---|---|---|
+| HD export blank white / nothing / not bigger | `renderHD` called `ditherGrayToMono(..., dotScale = HW/384)`, e.g. 7.81: the block average read `g[fractional]` = undefined → NaN → all 0. Off look and live effects silently fell back to printer size | dotScale rounded; HD dithers at full resolution (dotScale 1) per owner; Off = full-size colour crop; clear log message for live effects | Headless Chrome, 3000×2000 photo: fs 16 % ink, atk 9 %, halftone 16 %, Off colour 3000×2000 |
+| Computer export gives two pictures + "copy" | `navigator.share` with files also exists on desktop Chrome (share sheet) | Share only when `(pointer:coarse)`; computers download | Desktop: 1 download |
+| Old text + frame back on every start | `acctSettings()` saved the whole form (caption, frame) and login re-applied it | `PER_PICTURE` fields stripped on save and on load (`acctForm`) | `acctSettings().form` has no caption / frame |
+| Stop didn't stop Live | `masterStop` ignored the camera | calls `stopCam()` when the live view is up | Fake camera: stream off |

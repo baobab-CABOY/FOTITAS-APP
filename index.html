@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.2 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.3 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -258,6 +258,12 @@ input,select,textarea{
 .export-menu small{font-size:10.5px;font-weight:400;opacity:.75;margin-top:2px;text-transform:none;letter-spacing:0}
 .stage-tools button{flex:1 1 0;min-height:32px;padding:4px 6px;font-size:12px}
 .stage-tools button.on{background:var(--accent);color:#fff}
+.stage-tools button.icon-only{flex:0 0 40px}
+/* V1.7.3 */
+.icon-cta{display:inline-flex;align-items:center;justify-content:center}
+#btnShot{display:none!important}
+#btnPrint.live-shot{background:#e11d48;color:#fff}
+.cap-row{flex-wrap:nowrap}.cap-row>button{flex:1 1 0;min-width:0}.cap-row>button.icon-only{flex:0 0 48px}
 .canvas-on .pan-x,.canvas-on .pan-rail{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 #liveFxCv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;image-rendering:pixelated;z-index:2}
 .stage .paper-sheet,.stage #slitCv{margin:auto}
@@ -899,7 +905,7 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
     <h2 class="help-title">How FOTITAS works</h2>
     <ol class="about-steps">
       <li><b>Get a picture</b>: Live, 📷 Camera or 🖼 Library (or a module like Mural, Collage, 3D).</li>
-      <li><b>Make it yours</b>: pick a Look, crop with zoom or ⬚ Canvas, open a module tab.</li>
+      <li><b>Make it yours</b>: pick a Look, crop with zoom or ⬚ Crop, open a module tab.</li>
       <li><b>Connect</b> the printer with the blue Bluetooth button.</li>
       <li><b>Print</b>. What you see on the stage is exactly what prints.</li>
       <li><b>Keep it</b>: ↓ Roll saves it in the app, ↓ Export saves an image (printer size or HD).</li>
@@ -975,8 +981,8 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
       <button id="btnPrint" class="zinester-print" disabled>
         <span class="star-edge">✦</span><span>Print</span><span class="star-edge">★</span>
       </button>
-      <button id="btnSaveRoll" class="roll-cta" disabled title="Save current image to Roll">↓ Roll</button>
-      <button id="btnSave" class="save-cta" disabled title="Export PNG image">↓ Export</button>
+      <button id="btnSaveRoll" class="roll-cta icon-cta" disabled title="Save to Roll" aria-label="Save to Roll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></button>
+      <button id="btnSave" class="save-cta icon-cta" disabled title="Export / share" aria-label="Export / share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M8 11H5v10h14V11h-3"/></svg></button>
       <button id="btnMasterStop" class="master-stop-btn" title="Stop active print / stream / scanner" aria-label="Stop">■</button>
     </div>
     <div id="exportMenu" class="export-menu" hidden>
@@ -1062,8 +1068,10 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
       </div>
     </div>
     <div class="stage-tools">
-      <button type="button" id="btnCanvas" title="Canvas: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)">⬚ Canvas</button>
+      <button type="button" id="btnCanvas" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)">⬚ Crop</button>
       <button type="button" id="btnLiveFx" title="Show the look (filter) on the live camera">◐ Live filter</button>
+      <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
+      <button id="btnFlip" class="icon-only" title="Mirror horizontal" aria-label="Mirror horizontal">⇄</button>
       <button type="button" id="btnReset" title="Back to a fresh start (keeps your theme, profile and Roll)">↺ Reset</button>
     </div>
     <p id="info">No photo yet · 0.5mm side margin · Black out-of-paper stage.</p>
@@ -1072,21 +1080,18 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
 
 <!-- Capture & Source Controls -->
 <div class="card">
-  <p class="label">Capture &amp; Source</p>
-  <div class="row">
+  <p class="label">Capture</p>
+  <!-- V1.7.3: Live · flip camera · Library on one line. While Live is on, the big Print button takes the photo. -->
+  <div class="row cap-row">
     <button id="btnLive">Live</button>
-    <button id="btnSelfie" title="Switch Front / Back Camera" aria-label="Switch Front / Back Camera">🤳</button>
-    <button id="btnShot" class="shutter-cta" hidden>● TAKE PHOTO</button>
-  </div>
-
-  <div class="row" style="margin-top:8px">
-    <button id="btnCam">📷 Camera</button>
+    <button id="btnSelfie" class="icon-only" title="Flip camera (front / back)" aria-label="Flip camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 14a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.6h-1.6"/><path d="M9.5 16.5v-1.6h1.6"/></svg></button>
     <button id="btnLib">🖼 Library</button>
+    <button id="btnShot" class="shutter-cta" hidden>● TAKE PHOTO</button>
+    <button id="btnCam" hidden>📷 Camera</button>
   </div>
-
-  <div class="row" style="margin-top:8px">
-    <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
-    <button id="btnFlip" class="icon-only" title="Mirror horizontal" aria-label="Mirror horizontal">⇄</button>
+  <div class="row cap-row" style="margin-top:8px">
+    <button id="btnScan" title="Scanline: builds the image over time from the live camera. Tap again to capture early.">〰 Scanline</button>
+    <button id="btnBooth" type="button" title="Photobooth: several timed shots (starts in Selfie)">📸 Photobooth</button>
   </div>
 
   <input id="fCam" type="file" accept="image/*" capture="environment" hidden>
@@ -1099,17 +1104,10 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
 <!-- Photomaton: Scan + Booth + themed strips -->
 <div class="card tab-card booth-card sub-tab" id="tabBoothCard">
   <button type="button" class="tab-toggle" data-target="tabBoothBody">
-    <span class="chev">📸 Photomaton</span>
+    <span class="chev">⚙ Scanline &amp; Photobooth options</span>
     <span class="tab-dot" id="dotBooth"></span>
   </button>
   <div class="tab-body" id="tabBoothBody" hidden>
-  <div class="row" style="margin-top:8px">
-    <button id="btnScan" title="Scan: builds the image over time from the live camera. Tap again to capture early.">〰 Scan</button>
-    <button id="btnBooth" type="button" title="Multi-shot Photomaton Booth (starts in Selfie)">
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="2" y="2" width="16" height="16" rx="2"/><line x1="9" y1="2" x2="9" y2="18"/><path d="M5 4 V16"/><circle cx="13.5" cy="7.5" r="2"/><path d="M10.8 14.5 C10.8 12.6 16.2 12.6 16.2 14.5"/></svg>
-      Booth
-    </button>
-  </div>
   <div class="opt-row">
     <div class="opt-pair">
       <select id="scanSecs" aria-label="Scan time" title="Scan time (1 – 30 s)"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="5" selected>5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="9">9 s</option><option value="10">10 s</option><option value="11">11 s</option><option value="12">12 s</option><option value="13">13 s</option><option value="14">14 s</option><option value="15">15 s</option><option value="16">16 s</option><option value="17">17 s</option><option value="18">18 s</option><option value="19">19 s</option><option value="20">20 s</option><option value="21">21 s</option><option value="22">22 s</option><option value="23">23 s</option><option value="24">24 s</option><option value="25">25 s</option><option value="26">26 s</option><option value="27">27 s</option><option value="28">28 s</option><option value="29">29 s</option><option value="30">30 s</option></select>
@@ -1343,6 +1341,7 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
         </div>
         <div class="stereo-slot-btns">
           <button type="button" id="btnSnapDexpA">📷 Snap A</button>
+          <button type="button" id="btnCurDexpA" title="Use the picture on the stage">▣ Current</button>
           <button type="button" id="btnLoadDexpA">🖼 File</button>
         </div>
       </div>
@@ -1357,6 +1356,7 @@ body.compact-mode #tabGrid>.tab-card .tab-toggle .qhelp{margin-left:auto}
         </div>
         <div class="stereo-slot-btns">
           <button type="button" id="btnSnapDexpB">📷 Snap B</button>
+          <button type="button" id="btnCurDexpB" title="Use the picture on the stage">▣ Current</button>
           <button type="button" id="btnLoadDexpB">🖼 File</button>
         </div>
       </div>
@@ -2095,7 +2095,7 @@ MY NAME IS</textarea>
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.2 BETA</p>
+      <p class="label">FOTITAS V1.7.3 BETA</p>
 
     </div>
     <div class="sub-box" id="memBox">
@@ -2653,7 +2653,7 @@ function applyZoom(){
   $('zoomVal').textContent = Math.round(currentZoom) + '%';
   const cv = canvasMode && canvasAllowed();
   const sc = document.querySelector('.stage-card'); if(sc) sc.classList.toggle('canvas-on', cv);
-  if($('btnCanvas')){ $('btnCanvas').classList.toggle('on', canvasMode); $('btnCanvas').textContent = canvasMode ? '⬚ Canvas ON' : '⬚ Canvas'; }
+  if($('btnCanvas')){ $('btnCanvas').classList.toggle('on', canvasMode); $('btnCanvas').textContent = canvasMode ? '⬚ Crop ON' : '⬚ Crop'; }
   if(cv){
     /* Canvas: X slider = width kept (right end = full), Y slider = height kept (top = full) */
     $('panX').disabled = false; $('panY').disabled = false;
@@ -2692,8 +2692,8 @@ $('panY').addEventListener('input', e => {
 });
 $('btnCanvas').addEventListener('click', () => {
   canvasMode = !canvasMode;
-  if(canvasMode && src && !canvasAllowed()) log('Canvas: not for Mural, the 3D card or long sideways prints (zoom only looks closer there).', 'err');
-  else log(canvasMode ? 'Canvas ON: ← → = width, ↑ ↓ = height. Tap again to move the crop instead.' : 'Canvas OFF: sliders move the crop again (the new size is kept).', 'ok');
+  if(canvasMode && src && !canvasAllowed()) log('Crop: not for Mural, the 3D card or long sideways prints (zoom only looks closer there).', 'err');
+  else log(canvasMode ? 'Crop ON: ← → = width, ↑ ↓ = height. Tap again to move the crop instead.' : 'Crop OFF: sliders move the crop again (the new size is kept).', 'ok');
   applyZoom();
 });
 window.addEventListener('resize', fitView);
@@ -2731,7 +2731,7 @@ function getStampText(){
 function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
   if(mode === 'off') mode = 'fs';   /* Off look has no dither of its own; print fallback */
   yOff = yOff || 0;
-  dotScale = Math.max(1, dotScale || 1);
+  dotScale = Math.max(1, Math.round(dotScale || 1));   /* V1.7.3: whole dots only (fractional = NaN reads) */
   const mono = new Uint8Array(w * h);
 
   if(dotScale > 1){
@@ -3333,32 +3333,40 @@ function draw(){
 /* V1.6.0 HD export: the same crop and look, rendered at the photo's own resolution (up to 3200 px across, 24 MP).
    Frame / caption scale with it. Printing is unchanged (always 384 px). */
 function renderHD(){
-  if(!src || $('mode').value === 'off' || betaFx) return null;
+  if(!src || betaFx) return null;
   const R = cropRect(), extra = sidewaysBanner;
   const across = extra ? R.h : R.w, along = extra ? R.w : R.h;
   let HW = Math.max(W, Math.min(3200, Math.round(across)));
   let hh = Math.max(8, Math.round(along * HW / across));
   if(HW * hh > 24e6){ const k = Math.sqrt(24e6 / (HW * hh)); HW = Math.max(W, Math.round(HW * k)); hh = Math.max(8, Math.round(hh * k)); }
+  if($('mode').value === 'off'){   /* Off look: the colour crop at full size, with frame / caption */
+    let cv = drawRegionColor(HW, hh, R);
+    if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas || cv;
+    return {color: cv, w: cv.width, h: cv.height};
+  }
   const g = computeGrayForSize(HW, hh, R);
-  let mono = ditherGrayToMono(g, HW, hh, $('mode').value, +$('th').value, +$('sf').value, 0, HW / W), w = HW, h = hh;
+  /* V1.7.3: dither every pixel of the big image (was: printer-sized dots blown up by a fractional factor = blank white) */
+  let mono = ditherGrayToMono(g, HW, hh, $('mode').value, +$('th').value, +$('sf').value, 0, 1), w = HW, h = hh;
   if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()){
     const f = composeWithFrame(mono, HW, hh, HW); mono = f.mono; w = f.w; h = f.h;   /* frame applies invert */
   } else if($('invert').checked) for(let i = 0; i < mono.length; i++) mono[i] ^= 1;
   return {mono, w, h};
 }
+function isTouchDevice(){ try{ return matchMedia('(pointer:coarse)').matches; }catch(_){ return false; } }
 function exportCurrentImage(hd){
   if(!last) return;
   let sc, tag = '';
   if(hd === true){
     let r = null;
     try{ r = renderHD(); }catch(e){ log('HD export failed: '+errStr(e)+'. Exporting printer size.', 'err'); }
-    if(r && r.w > last.w){
+    if(r && r.color && r.w > last.w){ sc = r.color; tag = '-HD'; }
+    else if(r && r.mono && r.w > last.w){
       sc = document.createElement('canvas'); sc.width = r.w; sc.height = r.h;
       const x = sc.getContext('2d'), id = x.createImageData(r.w, r.h);
       for(let i = 0, j = 0; i < r.mono.length; i++, j += 4){ const v = r.mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; }
       x.putImageData(id, 0, 0); tag = '-HD';
     }
-    else if(!last.color) log('HD: this image has no bigger original (or uses Off / a live effect). Exporting printer size.', 'ok');
+    else log(betaFx ? 'HD: live effects export at printer size.' : 'HD: the original is not bigger than the print. Exporting printer size.', 'ok');
   }
   if(sc){ /* HD canvas ready */ }
   else if(last.color){ sc = last.color; }
@@ -3376,7 +3384,7 @@ function exportCurrentImage(hd){
     if(!blob) return;
     const fname = `fotitas${tag}-${Date.now()}.png`;
     const file = new File([blob], fname, {type: 'image/png'});
-    if(navigator.canShare && navigator.canShare({files: [file]})){
+    if(isTouchDevice() && navigator.canShare && navigator.canShare({files: [file]})){   /* V1.7.3: computers just download */
       try{
         await navigator.share({files: [file], title: 'FOTITAS'});
         log('Exported / Shared PNG ('+sc.width+'×'+sc.height+')','ok');
@@ -5035,6 +5043,15 @@ $('btnSnapDexpB').addEventListener('click', () => captureDexpSlot('B'));
 $('btnClearDexpA').addEventListener('click', () => clearDexpSlot('A'));
 $('btnClearDexpB').addEventListener('click', () => clearDexpSlot('B'));
 $('btnLoadDexpA').addEventListener('click', () => $('fDexpA').click());
+/* V1.7.3: take the picture on the stage (as cropped, original colours) into slot A or B */
+function dexpFromCurrent(slot){
+  if(!src || src.pano){ log('Double exposure: no picture on the stage yet.', 'err'); return; }
+  const R = cropRect(), k = Math.min(1, 1600 / Math.max(R.w, R.h));
+  const cv = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R);
+  setDexpSide(slot, cv, cv.width, cv.height);
+}
+$('btnCurDexpA').addEventListener('click', () => dexpFromCurrent('A'));
+$('btnCurDexpB').addEventListener('click', () => dexpFromCurrent('B'));
 $('btnLoadDexpB').addEventListener('click', () => $('fDexpB').click());
 $('fDexpA').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
@@ -5748,6 +5765,16 @@ function updateZineLivePreview(){
 $('btnLive').addEventListener('click', () => stream && !slitActive ? stopCam() : startCam(false, false));
 $('btnSelfie').addEventListener('click', toggleSelfie);
 $('btnShot').addEventListener('click', shot);
+/* V1.7.3: while Live is on, the big Print button becomes TAKE PHOTO (btnShot stays hidden by CSS; its hidden flag = live state) */
+const PRINT_HTML = $('btnPrint').innerHTML;
+function liveShutterSync(){
+  const live = !$('btnShot').hidden, b = $('btnPrint');
+  b.classList.toggle('live-shot', live);
+  b.innerHTML = live ? '<span class="star-edge">●</span><span>Take photo</span><span class="star-edge">●</span>' : PRINT_HTML;
+  if(live) b.disabled = false; else updPrint();
+}
+new MutationObserver(liveShutterSync).observe($('btnShot'), {attributes: true, attributeFilter: ['hidden']});
+$('btnPrint').addEventListener('click', e => { if(!$('btnShot').hidden){ e.stopImmediatePropagation(); shot(); } }, true);
 $('btnBooth').addEventListener('click', runPhotoBooth);
 $('stripChoiceBar').addEventListener('click', e => {
   const btn = e.target.closest('button[data-strips]');
@@ -5930,7 +5957,7 @@ async function deserializeItem(o){
 async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
-    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.7.2 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
+    const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS V1.7.3 BETA","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
     for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
       parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
@@ -5941,7 +5968,7 @@ async function exportRoll(){
     const d = new Date(), p2 = n => String(n).padStart(2, '0');
     const fname = `fotitas-roll-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.fotitas`;
     const file = new File([blob], fname, {type: 'application/octet-stream'});
-    if(navigator.canShare && navigator.canShare({files: [file]})){
+    if(isTouchDevice() && navigator.canShare && navigator.canShare({files: [file]})){   /* V1.7.3: computers just download */
       try{ await navigator.share({files: [file], title: 'FOTITAS roll'}); log('Roll exported ('+historyQueue.length+' items, '+Math.round(blob.size/1024)+' KB)','ok'); return; }
       catch(e){ if(e && e.name === 'AbortError') return; }
     }
@@ -6390,7 +6417,7 @@ function updPrint(){
   const connected = !!(dev && dev.gatt && dev.gatt.connected);
   const driverReady = modelReady(model);
   const bleOk = connected && driverReady && !printing && !isPrintingSessionActive && !overheated;
-  $('btnPrint').disabled = !bleOk || !last;
+  $('btnPrint').disabled = $('btnShot').hidden ? (!bleOk || !last) : false;
   $('btnSave').disabled = !last;
   $('btnSaveRoll').disabled = !last;
   $('btnTest').disabled = !bleOk;
@@ -6496,6 +6523,7 @@ function sessionClose(){
 }
 
 function masterStop(){
+  if(stream && !slitActive && !vidWrap.hidden){ try{ stopCam(); }catch(_){} }   /* V1.7.3: Stop ends the live view too */
   streamAbort = true;
   opticAbort = true;
   if(typeof weirdStream !== 'undefined' && weirdStream) weirdStream.stop = true;
@@ -6810,9 +6838,12 @@ async function acctHash(pass, salt){
   return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
 }
 const acctKey = n => String(n || '').trim().toLowerCase();
+/* V1.7.3: text and frame belong to one picture (kept in its Roll item), not to the account: a fresh start is blank */
+const PER_PICTURE = ['caption', 'frame', 'stampOpt', 'stCap'];
+function acctForm(f){ f = Object.assign({}, f || {}); PER_PICTURE.forEach(k => delete f[k]); return f; }
 function acctSettings(){
   let theme = 'zine'; try{ theme = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){}
-  return {form: collectForm(), theme, modsOff: modsOff.slice(), printerModel: $('printerModel').value, look: currentLookKey};
+  return {form: acctForm(collectForm()), theme, modsOff: modsOff.slice(), printerModel: $('printerModel').value, look: currentLookKey};
 }
 async function acctSaveSettings(){
   if(!ACCT.user) return;
@@ -6841,11 +6872,11 @@ async function acctLoad(rec){
   ACCT.user = {key: rec.name, display: rec.display || rec.name}; ACCT.saved = new Set();
   const st = rec.settings;
   if(st){
-    if(st.form) applyForm(st.form);
+    if(st.form) applyForm(acctForm(st.form));
     if(st.theme) setTheme(st.theme, true);
     if(Array.isArray(st.modsOff)){ modsOff = st.modsOff.slice(); modsApply(); }
     if(st.printerModel && printerById(st.printerModel)) $('printerModel').value = st.printerModel;
-    if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(st.form); }catch(_){} }
+    if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(acctForm(st.form)); }catch(_){} }
   }
   const items = await idb('roll', 'readonly', s2 => s2.index('byName').getAll(rec.name));
   historyQueue.length = 0;
@@ -7475,11 +7506,11 @@ const cloudUuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxx
 const cloudMsg = t => { $('cloudMsg').textContent = t; };
 function cloudApply(st){
   if(!st) return;
-  if(st.form) applyForm(st.form);
+  if(st.form) applyForm(acctForm(st.form));
   if(st.theme) setTheme(st.theme, true);
   if(Array.isArray(st.modsOff)){ modsOff = st.modsOff.slice(); modsApply(); }
   if(st.printerModel && printerById(st.printerModel)) $('printerModel').value = st.printerModel;
-  if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(st.form); }catch(_){} }
+  if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(acctForm(st.form)); }catch(_){} }
   if(typeof schedule === 'function') schedule();
 }
 async function cloudPushSettings(){

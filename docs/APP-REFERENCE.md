@@ -160,3 +160,10 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - **Logo letters:** `.lgP > g[transform="rotate(...)"] > g.lgIn`. The outer group holds the tilt (SVG attribute), `.lgIn` holds the `lgPop` animation. Never put a CSS transform/animation on an element that has an SVG `transform` attribute.
 - Logo tagline texts use `textLength` + `lengthAdjust="spacingAndGlyphs"`.
 - Mod Store `MODS`: `tabZineCard` = Zine Studio (✦), `tabBookletCard` = Zine Maker (📖). Version label `V1.7.2 BETA` in `<title>`, Advanced & Debug, Roll export.
+
+## V1.7.3 BETA
+- Stage tools: `btnCanvas` (label "Crop", ids unchanged), `btnLiveFx`, `btnRot`, `btnFlip`, `btnReset`.
+- Capture card: `btnLive`, `btnSelfie` (flip icon), `btnLib`; `btnScan`, `btnBooth`; `btnCam` and `btnShot` kept but hidden. `liveShutterSync()` watches `btnShot.hidden` (= live state) and turns `btnPrint` into Take photo (`.live-shot`); a capture-phase click handler calls `shot()`.
+- `PER_PICTURE` / `acctForm()` keep caption, frame, stampOpt, stCap out of account settings.
+- `renderHD()` returns `{mono}` (full-res dither) or `{color}` (Off look). `isTouchDevice()` gates `navigator.share`.
+- Double exposure: `btnCurDexpA/B` → `dexpFromCurrent(slot)` (crop, colour, ≤1600 px).
