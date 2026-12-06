@@ -1,3 +1,11 @@
+## V1.7.3 BETA — round 2, batch C: Zine Maker (2026-12-06, Claude)
+- **⇔ Centre** (was Auto-align, which moved every layer): 1st tap centres the selected layer left-right, 2nd tap top-bottom; twice = dead centre.
+- **Cook** makes a layer named **Cooked** that fills the whole page.
+- **Any text** can have **▮ Backing** (box behind it) and **◐ Invert** (white text). Dynamo / Stenographer are now plain typefaces; old zines keep their black boxes.
+- One **Size** and one **Rotate** slider for both text (font size) and pictures (scale 20–300 %).
+- The example zine disappears as soon as you add a picture, a text box or cook a photo.
+- **New example zine:** "Make a zine", an 8-page how-to (find your thing, gather, print small, cut & stick, fold, copy & share), written for FOTITAS and free to use (CC0), illustrated with the app's own sticker drawings.
+
 ## V1.7.3 BETA — round 2, batch B: tabs, Capture, Look / Frame / Strip (2026-12-06, Claude)
 - **?** sits right after each module title (the dot moved to the right edge).
 - **Tab order never changes:** opening a tab no longer pulls a tab from below into the empty space (grid without back-fill); the space next to it stays blank.

@@ -201,3 +201,9 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `#tabGrid` compact grid: `grid-auto-flow: row` (no dense).
 - Capture: `btnScanMenu` / `btnBoothMenu` → `capPanel()` shows `#scanPanel` (`btnScan` = Start) / `#boothPanel` (`btnBooth` = Start). `btnSelfie` hidden; `#btnFlipLive` in the action row, shown by `body.live-on` (set in `liveShutterSync`).
 - Frame: `frame` values + simple thick rounded double dots stamp receipt comic circle hearts stars tape torn → `drawFrameDeco()`; `frameThick`, `framePos` (bottom | top).
+
+### V1.7.3 Zine Maker round 2
+- Text layers: `back`, `inv` (default from font for old dynamo/steno). Buttons `z8Back`, `z8Inv`. Unified `z8Size` (text size 12–90 or image scale 20–300) and `z8Rot`; removed `z8TextRot`, `z8ImgScale`, `z8ImgRot`.
+- `z8Auto` cycles `alignStep` (x = 50, then y = 50) on the selected layer.
+- `isDemo` + `clearDemo()` (on add picture / text / cook). `demo()` builds the CC0 how-to zine with `iconLayer(key, x, y, size, rot)` from `stkIconCanvas`.
+- Cooked layers: `cooked:true`, cover-fit to 600×848, listed as "Cooked n".

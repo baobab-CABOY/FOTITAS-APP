@@ -1717,7 +1717,7 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
       <div class="z8-toolbar z8-page-move"><button type="button" id="z8PageLeft" class="pill" title="Swap this page with the one before">◀ Move page</button><button type="button" id="z8PageRight" class="pill" title="Swap this page with the one after">Move page ▶</button></div></div>
       <div class="z8-editor">
         <div class="z8-page-wrap" id="z8PageWrap"><canvas id="z8Preview" width="600" height="848" aria-label="Selected zine page composition"></canvas><span class="z8-drag-hint">Select a layer below, then drag it on the page</span></div>
-        <div class="z8-zoom-row"><label for="z8Zoom">Page size</label><input id="z8Zoom" type="range" min="20" max="85" value="45"><b id="z8ZoomVal">45%</b><button type="button" id="z8Auto" class="pill">Auto-align</button><button type="button" id="z8ViewPhoto" class="pill" title="Look at your photo (to change its look before you Cook it)">🖼 Photo</button></div>
+        <div class="z8-zoom-row"><label for="z8Zoom">Page size</label><input id="z8Zoom" type="range" min="20" max="85" value="45"><b id="z8ZoomVal">45%</b><button type="button" id="z8Auto" class="pill" title="1st tap: centre left-right · 2nd tap: centre top-bottom">⇔ Centre</button><button type="button" id="z8ViewPhoto" class="pill" title="Look at your photo (to change its look before you Cook it)">🖼 Photo</button></div>
         <div class="z8-toolbar z8-layer-tools">
           <label class="pill z8-upload">＋ Add up to 4 pictures<input id="z8Image" type="file" accept="image/*" multiple hidden></label>
           <button type="button" id="z8AddText" class="pill">＋ Text box</button>
@@ -1730,15 +1730,16 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
         <div class="grid2">
           <label class="sl">Typeface
             <select id="z8Font">
-              <option value="typewriter">Typewriter</option><option value="dynamo">Dynamo · white on black</option><option value="hand">Handwritten</option><option value="steno">Stenographer · backed</option><option value="wingdings">Wingdings / symbols</option><option value="impact">Impact</option><option value="georgia">Georgia</option><option value="comic">Comic hand</option><option value="marker">Marker</option><option value="sans">Clean sans</option>
+              <option value="typewriter">Typewriter</option><option value="dynamo">Dynamo (bold)</option><option value="hand">Handwritten</option><option value="steno">Stenographer</option><option value="wingdings">Wingdings / symbols</option><option value="impact">Impact</option><option value="georgia">Georgia</option><option value="comic">Comic hand</option><option value="marker">Marker</option><option value="sans">Clean sans</option>
             </select>
           </label>
-          <label class="sl">Layer size <b id="z8SizeVal">34</b><input id="z8Size" type="range" min="12" max="90" value="34"></label>
-          <label class="sl">Layer rotation <b id="z8TextRotVal">0°</b><input id="z8TextRot" type="range" min="-180" max="180" value="0"></label>
+          <div class="row z8-text-toggles"><button type="button" id="z8Back" class="pill" title="A solid box behind the text">▮ Backing: OFF</button><button type="button" id="z8Inv" class="pill" title="White text instead of black">◐ Invert: OFF</button></div>
+        </div>
+        <div class="grid2">
+          <label class="sl">Size <b id="z8SizeVal">34</b><input id="z8Size" type="range" min="12" max="90" value="34"></label>
+          <label class="sl">Rotate <b id="z8RotVal">0°</b><input id="z8Rot" type="range" min="-180" max="180" value="0"></label>
         </div>
         <div class="grid2 z8-image-controls">
-          <label class="sl">Image scale <b id="z8ImgScaleVal">100%</b><input id="z8ImgScale" type="range" min="20" max="240" value="100"></label>
-          <label class="sl">Image rotation <b id="z8ImgRotVal">0°</b><input id="z8ImgRot" type="range" min="-180" max="180" value="0"></label>
           <label class="sl">Brightness <b id="z8BrightVal">100%</b><input id="z8Bright" type="range" min="0" max="200" value="100"></label>
           <label class="sl">Contrast <b id="z8ContrastVal">100%</b><input id="z8Contrast" type="range" min="0" max="250" value="100"></label>
           <label class="sl">Saturation <b id="z8SatVal">100%</b><input id="z8Sat" type="range" min="0" max="200" value="100"></label>
@@ -9443,7 +9444,8 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   const $z=id=>document.getElementById(id);
   if(!$z('tabBookletCard'))return;
   const W=600,H=848,FONT={typewriter:'"Courier New",monospace',dynamo:'Impact,"Arial Black",sans-serif',hand:'"Bradley Hand","Comic Sans MS",cursive',steno:'"OCR A Std","Courier New",monospace',wingdings:'Wingdings,"Arial Unicode MS",sans-serif',impact:'Impact,"Arial Black",sans-serif',georgia:'Georgia,serif',comic:'"Comic Sans MS",cursive',marker:'"Marker Felt","Comic Sans MS",cursive',sans:'Arial,Helvetica,sans-serif'};
-  const makeText=(text='',font='typewriter')=>({text,font,size:34,x:50,y:65,rot:0});
+  const makeText=(text='',font='typewriter')=>({text,font,size:34,x:50,y:65,rot:0,back:false,inv:false});
+  let isDemo=false,alignStep=0;
   const makePage=(text='',font='typewriter')=>({texts:[makeText(text,font)],images:[],illustration:null});
   let pages=Array.from({length:8},()=>makePage()),active=0,zoom=45,readPage=0,double=false,drag=null,selected={type:'text',index:0};
   const preview=$z('z8Preview');
@@ -9462,23 +9464,25 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
     if(p.illustration)demoArt(c,p.illustration);
     const L=[...p.images.map((l,i)=>({t:'image',l,z:l.z??i})),...p.texts.map((l,i)=>({t:'text',l,z:l.z??(10+i)}))].sort((a,b)=>a.z-b.z);
     L.forEach(({t:kind,l})=>{if(kind==='image'){const im=l;if(!im.el||!im.el.complete)return;const w=im.w||330,h=im.h||w*im.el.height/im.el.width;c.save();c.translate(W*(im.x??50)/100,H*(im.y??38)/100);c.rotate((im.rot||0)*Math.PI/180);c.filter='brightness('+(im.bright??100)+'%) contrast('+(im.contrast??100)+'%) saturate('+(im.sat??100)+'%) grayscale('+(im.gray||0)+'%) invert('+(im.invert||0)+'%) sepia('+(im.sepia||0)+'%)';c.drawImage(im.el,-w*(im.scale||100)/200,-h*(im.scale||100)/200,w*(im.scale||100)/100,h*(im.scale||100)/100);c.restore();return;}
-    const t=l;c.save();c.translate(W*t.x/100,H*t.y/100);c.rotate((t.rot||0)*Math.PI/180);const fs=+t.size||34;c.textAlign='center';c.textBaseline='middle';c.font='700 '+fs+'px '+(FONT[t.font]||FONT.typewriter);const lines=wrapLines(c,t.text,W-90),lh=fs*1.28,start=-(lines.length-1)*lh/2;const backed=t.font==='dynamo'||t.font==='steno';if(backed){const widths=lines.map(line=>c.measureText(line).width),bw=Math.min(W-50,Math.max(40,...widths)+24),bh=lines.length*lh+16;c.fillStyle='#111';c.fillRect(-bw/2,start-lh/2-8,bw,bh);c.fillStyle='#fff';}else c.fillStyle='#171512';lines.forEach((line,i)=>c.fillText(line,0,start+i*lh,W-90));c.restore();});
+    const t=l;c.save();c.translate(W*t.x/100,H*t.y/100);c.rotate((t.rot||0)*Math.PI/180);const fs=+t.size||34;c.textAlign='center';c.textBaseline='middle';c.font='700 '+fs+'px '+(FONT[t.font]||FONT.typewriter);const lines=wrapLines(c,t.text,W-90),lh=fs*1.28,start=-(lines.length-1)*lh/2;const backed=t.back??(t.font==='dynamo'||t.font==='steno'),inv=t.inv??backed,ink=inv?'#fff':'#171512';if(backed){const widths=lines.map(line=>c.measureText(line).width),bw=Math.min(W-50,Math.max(40,...widths)+24),bh=lines.length*lh+16;c.fillStyle=inv?'#111':'#fff';c.fillRect(-bw/2,start-lh/2-8,bw,bh);if(!inv){c.strokeStyle='#111';c.lineWidth=3;c.strokeRect(-bw/2,start-lh/2-8,bw,bh);}}c.fillStyle=ink;lines.forEach((line,i)=>c.fillText(line,0,start+i*lh,W-90));c.restore();});
     c.fillStyle='#777';c.font='15px monospace';c.textAlign='right';c.fillText(String(index+1),W-32,H-30);if(index===7){c.textAlign='left';c.font='11px monospace';c.fillText('made with fotitas',24,H-30);}
   }
   function syncLayers(){
     const p=ensurePage(pages[active]),sel=$z('z8Layer');sel.innerHTML='';
-    stack(p).slice().reverse().forEach((L,k)=>{const o=document.createElement('option');o.value=L.t+':'+L.i;o.textContent=(L.t==='text'?'Text ':'Picture ')+(L.i+1)+(k===0?' · top':'');sel.appendChild(o);});
+    stack(p).slice().reverse().forEach((L,k)=>{const o=document.createElement('option');o.value=L.t+':'+L.i;o.textContent=(L.t==='text'?'Text ':L.l.cooked?'Cooked ':'Picture ')+(L.i+1)+(k===0?' · top':'');sel.appendChild(o);});
     if(!current()){selected=p.texts.length?{type:'text',index:0}:p.images.length?{type:'image',index:0}:{type:'text',index:0};}
     if(selected.type==='text'&&selected.index>=p.texts.length)selected={type:'text',index:Math.max(0,p.texts.length-1)};
     if(selected.type==='image'&&selected.index>=p.images.length)selected=p.texts.length?{type:'text',index:0}:{type:'image',index:0};
     sel.value=selected.type+':'+selected.index;
     const layer=current(),isImage=selected.type==='image'&&layer;
-    $z('z8Text').disabled=!!isImage;$z('z8Font').disabled=!!isImage;$z('z8Size').disabled=!!isImage;$z('z8TextRot').disabled=!!isImage;
+    $z('z8Text').disabled=!!isImage;$z('z8Font').disabled=!!isImage;$z('z8Back').disabled=!!isImage;$z('z8Inv').disabled=!!isImage;$z('z8Size').disabled=!layer;$z('z8Rot').disabled=!layer;
+    if(isImage){$z('z8Size').min=20;$z('z8Size').max=300;}else{$z('z8Size').min=12;$z('z8Size').max=90;}
     $z('z8Image').disabled=p.images.length>=4;
-    if(layer&&!isImage){$z('z8Text').value=layer.text;$z('z8Font').value=layer.font;$z('z8Size').value=layer.size;$z('z8TextRot').value=layer.rot||0;$z('z8SizeVal').textContent=layer.size;$z('z8TextRotVal').textContent=(layer.rot||0)+'°';}
-    if(isImage){[['z8ImgScale','scale',100],['z8ImgRot','rot',0],['z8Bright','bright',100],['z8Contrast','contrast',100],['z8Sat','sat',100],['z8Gray','gray',0],['z8Invert','invert',0],['z8Sepia','sepia',0]].forEach(([id,key,def])=>{$z(id).value=layer[key]??def;});}
-    const im=isImage?layer:{};$z('z8ImgScaleVal').textContent=(im.scale??100)+'%';$z('z8ImgRotVal').textContent=(im.rot??0)+'°';$z('z8BrightVal').textContent=(im.bright??100)+'%';$z('z8ContrastVal').textContent=(im.contrast??100)+'%';$z('z8SatVal').textContent=(im.sat??100)+'%';$z('z8GrayVal').textContent=(im.gray??0)+'%';$z('z8InvertVal').textContent=(im.invert??0)+'%';$z('z8SepiaVal').textContent=(im.sepia??0)+'%';
-    $z('z8RemoveLayer').disabled=!layer;$z('z8ResetImage').disabled=!isImage;$z('z8ImagePNG').disabled=!isImage;['z8ImgScale','z8ImgRot','z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia'].forEach(id=>$z(id).disabled=!isImage);
+    if(layer&&!isImage){const bk=layer.back??(layer.font==='dynamo'||layer.font==='steno'),iv=layer.inv??bk;$z('z8Text').value=layer.text;$z('z8Font').value=layer.font;$z('z8Size').value=layer.size;$z('z8SizeVal').textContent=layer.size;$z('z8Back').textContent='▮ Backing: '+(bk?'ON':'OFF');$z('z8Back').classList.toggle('active',bk);$z('z8Inv').textContent='◐ Invert: '+(iv?'ON':'OFF');$z('z8Inv').classList.toggle('active',iv);}
+    if(layer){$z('z8Rot').value=layer.rot||0;$z('z8RotVal').textContent=(layer.rot||0)+'°';if(isImage){$z('z8Size').value=layer.scale??100;$z('z8SizeVal').textContent=(layer.scale??100)+'%';}}
+    if(isImage){[['z8Bright','bright',100],['z8Contrast','contrast',100],['z8Sat','sat',100],['z8Gray','gray',0],['z8Invert','invert',0],['z8Sepia','sepia',0]].forEach(([id,key,def])=>{$z(id).value=layer[key]??def;});}
+    const im=isImage?layer:{};$z('z8BrightVal').textContent=(im.bright??100)+'%';$z('z8ContrastVal').textContent=(im.contrast??100)+'%';$z('z8SatVal').textContent=(im.sat??100)+'%';$z('z8GrayVal').textContent=(im.gray??0)+'%';$z('z8InvertVal').textContent=(im.invert??0)+'%';$z('z8SepiaVal').textContent=(im.sepia??0)+'%';
+    $z('z8RemoveLayer').disabled=!layer;$z('z8ResetImage').disabled=!isImage;$z('z8ImagePNG').disabled=!isImage;['z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia'].forEach(id=>$z(id).disabled=!isImage);
   }
   function sync(){
     syncLayers();drawPage(active,preview);$z('z8Zoom').value=zoom;$z('z8ZoomVal').textContent=zoom+'%';document.body.style.setProperty('--z8h',zoom+'vh');$z('z8PageLeft').disabled=active===0;$z('z8PageRight').disabled=active===7;
@@ -9486,18 +9490,43 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
   }
   function pageCanvas(i,scale=1){const c=document.createElement('canvas');drawPage(i,c,scale);return c;}
   function sheetCanvas(){const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const pw=c.width/4,ph=c.height/2,order=[4,3,2,1,5,6,7,0];order.forEach((pi,k)=>{const col=k%4,row=Math.floor(k/4),pc=pageCanvas(pi,1.45),cx=col*pw+pw/2,cy=row*ph+ph/2;x.save();x.translate(cx,cy);if(row===0)x.rotate(Math.PI);x.drawImage(pc,-pw/2,-ph/2,pw,ph);x.restore();});x.strokeStyle='#aaa';x.lineWidth=2;x.setLineDash([10,12]);for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*pw,0);x.lineTo(i*pw,c.height);x.stroke();}x.beginPath();x.moveTo(0,ph);x.lineTo(c.width,ph);x.stroke();x.setLineDash([]);x.strokeStyle='#d33';x.lineWidth=7;x.beginPath();x.moveTo(pw,ph);x.lineTo(pw*3,ph);x.stroke();return c;}
-  function demo(){pages=[makePage('SMALL WORLDS\nA field guide to\nnoticing things','dynamo'),makePage('the trees keep\nall our secrets\n\nlisten slowly','hand'),makePage('SOMEWHERE\nBETWEEN HERE\nAND THE MOON','typewriter'),makePage('A portrait is a\nsmall agreement\nto be seen.','hand'),makePage('walk until the\ncity becomes\na forest','steno'),makePage('WE ARE MADE OF\nWEATHER & MEMORY','impact'),makePage('keep a little\nroom for wonder','georgia'),makePage('MAKE THINGS\nSHARE THEM\n\nGO TO A ZINE FAIR','typewriter')];pages[1].illustration='forest';pages[3].illustration='portrait';pages[5].illustration='moon';pages[7].texts[0].text+='\n✦';active=0;selected={type:'text',index:0};sync();}
-  function setCurrent(){const p=current();if(!p||selected.type!=='text')return;p.text=$z('z8Text').value;p.font=$z('z8Font').value;p.size=+$z('z8Size').value;p.rot=+$z('z8TextRot').value;sync();}
-  ['z8Text','z8Font','z8Size','z8TextRot'].forEach(id=>$z(id).addEventListener('input',setCurrent));
+  /* V1.7.3 example zine: an original "how to make a zine" guide (text by FOTITAS, free to use, CC0), illustrated with the app's own sticker drawings */
+  function iconLayer(k,x,y,size,rot){const c=(typeof stkIconCanvas==='function'&&typeof STK_ICONS!=='undefined'&&STK_ICONS[k])?stkIconCanvas(k,240):null;if(!c)return null;const im=new Image();im.onload=()=>sync();im.src=c.toDataURL('image/png');return {el:im,x,y,w:size,h:size,scale:100,rot:rot||0,bright:100,contrast:100,sat:100,gray:0,z:0};}
+  function demo(){
+    const T=(text,font,x,y,size,o)=>Object.assign(makeText(text,font),{x,y,size,z:5},o||{});
+    const P=(texts,icons)=>({texts,images:icons.filter(Boolean).map((im,i)=>Object.assign(im,{z:i})),illustration:null});
+    pages=[
+      P([T('MAKE\nA ZINE','impact',50,36,86,{back:true,inv:true,rot:-3}),T('a tiny guide\nin eight pages','typewriter',50,64,30),T('vol. 1 · free to copy','typewriter',50,88,20)],[iconLayer('sparkle',80,14,120,12),iconLayer('star',18,80,90,-15)]),
+      P([T('1.','impact',18,12,70),T('FIND\nYOUR THING','impact',50,30,48,{back:true,inv:true}),T('something you love,\nnotice every day,\nor can\'t stop\nthinking about.','typewriter',50,62,28)],[iconLayer('heart',76,86,120,8)]),
+      P([T('2.','impact',18,12,70),T('GATHER','marker',55,13,54),T('photos · doodles\nreceipts · leaves\nnotes · weird scans\nticket stubs','hand',50,45,32)],[iconLayer('flower',25,82,110,-10),iconLayer('mushroom',72,80,120,6)]),
+      P([T('3.','impact',18,12,70),T('PRINT\nIT SMALL','impact',50,30,48,{back:true,inv:true}),T('thermal paper loves\nhigh contrast.\nbright light,\nbold shapes.','typewriter',50,63,27)],[iconLayer('cateyes',50,88,150,0)]),
+      P([T('4.','impact',18,12,70),T('CUT &\nSTICK','marker',55,22,56),T('no rules.\ncrooked is cute.\ntape is a\ndesign choice.','hand',50,58,32,{rot:-2})],[iconLayer('uCut',50,86,130,-8)]),
+      P([T('5.','impact',18,12,70),T('FOLD','impact',55,14,62,{back:true,inv:true}),T('one sheet of paper\nbecomes eight pages.\n(tap "Print the fold\nguide" below)','typewriter',50,48,26)],[iconLayer('bow',30,82,110,-6),iconLayer('uSideUp',72,82,110,0)]),
+      P([T('6.','impact',18,12,70),T('COPY &\nSHARE','impact',55,22,50),T('trade one.\ngive one away.\nleave one on a bus.','hand',50,55,32)],[iconLayer('bubble',28,84,120,-6),iconLayer('uMail',74,84,110,8)]),
+      P([T('MADE\nBY YOU','impact',50,30,64,{back:true,inv:true,rot:2}),T('zines are\nsmall freedoms.\nnow make yours:\nadd a picture to start.','typewriter',50,63,26)],[iconLayer('smile',50,88,110,0)])
+    ];
+    isDemo=true;active=0;selected={type:'text',index:0};sync();}
+  function setCurrent(){const p=current();if(!p||selected.type!=='text')return;p.text=$z('z8Text').value;p.font=$z('z8Font').value;sync();}
+  ['z8Text','z8Font'].forEach(id=>$z(id).addEventListener('input',setCurrent));
+  /* V1.7.3: one Size and one Rotate for text and pictures */
+  $z('z8Size').addEventListener('input',e=>{const l=current();if(!l)return;const v=+e.target.value;if(selected.type==='image'){l.scale=v;$z('z8SizeVal').textContent=v+'%';}else{l.size=v;$z('z8SizeVal').textContent=v;}drawPage(active,preview);});
+  $z('z8Rot').addEventListener('input',e=>{const l=current();if(!l)return;l.rot=+e.target.value;$z('z8RotVal').textContent=l.rot+'°';drawPage(active,preview);});
+  ['z8Size','z8Rot'].forEach(id=>$z(id).addEventListener('change',()=>sync()));
+  $z('z8Back').addEventListener('click',()=>{const t=current();if(!t||selected.type!=='text')return;const bk=t.back??(t.font==='dynamo'||t.font==='steno');t.inv=t.inv??bk;t.back=!bk;sync();});
+  $z('z8Inv').addEventListener('click',()=>{const t=current();if(!t||selected.type!=='text')return;const bk=t.back??(t.font==='dynamo'||t.font==='steno');t.back=bk;t.inv=!(t.inv??bk);sync();});
+  /* V1.7.3: the example disappears as soon as you add your own picture or text */
+  function clearDemo(){if(!isDemo)return;isDemo=false;pages=Array.from({length:8},()=>({texts:[],images:[],illustration:null}));active=0;selected={type:'text',index:0};}
   $z('z8Layer').addEventListener('change',e=>{const [type,index]=e.target.value.split(':');selected={type,index:+index};sync();});
-  $z('z8AddText').addEventListener('click',()=>{const p=ensurePage(pages[active]);if(p.texts.length>=8)return;const t=makeText('New text','typewriter');t.y=50+p.texts.length*5;t.z=topZ(p);p.texts.push(t);selected={type:'text',index:p.texts.length-1};sync();$z('z8Text').focus();});
+  $z('z8AddText').addEventListener('click',()=>{clearDemo();const p=ensurePage(pages[active]);if(p.texts.length>=8)return;const t=makeText('New text','typewriter');t.y=50+p.texts.length*5;t.z=topZ(p);p.texts.push(t);selected={type:'text',index:p.texts.length-1};sync();$z('z8Text').focus();});
   $z('z8RemoveLayer').addEventListener('click',()=>{const p=pages[active];if(selected.type==='image')p.images.splice(selected.index,1);else p.texts.splice(selected.index,1);selected={type:'text',index:0};sync();});
   $z('z8Zoom').addEventListener('input',e=>{zoom=+e.target.value;$z('z8ZoomVal').textContent=zoom+'%';document.body.style.setProperty('--z8h',zoom+'vh');});
-  $z('z8Auto').addEventListener('click',()=>{const p=ensurePage(pages[active]);p.texts.forEach((t,i)=>{t.x=50;t.y=62+i*8;t.rot=0;});p.images.forEach((im,i)=>{im.x=50;im.y=30+i*10;im.rot=0;});sync();});
-  $z('z8Image').addEventListener('change',e=>{const files=Array.from(e.target.files||[]),p=ensurePage(pages[active]),room=4-p.images.length;files.slice(0,room).forEach(file=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=360,h=w*im.height/im.width;p.images.push({el:im,x:50,y:38+p.images.length*8,w,h,scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,z:topZ(p)});selected={type:'image',index:p.images.length-1};sync();};im.src=r.result;};r.readAsDataURL(file);});e.target.value='';});
+  /* V1.7.3: 1st tap centres the selected layer left-right, 2nd tap top-bottom (twice = dead centre) */
+  $z('z8Auto').addEventListener('click',()=>{const l=current();if(!l)return;if(alignStep===0)l.x=50;else l.y=50;alignStep=1-alignStep;$z('z8Auto').textContent=alignStep?'⇕ Centre':'⇔ Centre';sync();});
+  $z('z8Layer').addEventListener('change',()=>{alignStep=0;$z('z8Auto').textContent='⇔ Centre';});
+  $z('z8Image').addEventListener('change',e=>{clearDemo();const files=Array.from(e.target.files||[]),p=ensurePage(pages[active]),room=4-p.images.length;files.slice(0,room).forEach(file=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=360,h=w*im.height/im.width;p.images.push({el:im,x:50,y:38+p.images.length*8,w,h,scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,z:topZ(p)});selected={type:'image',index:p.images.length-1};sync();};im.src=r.result;};r.readAsDataURL(file);});e.target.value='';});
   function updateImage(key,value,label){const im=current();if(!im||selected.type!=='image')return;im[key]=+value;$z(label).textContent=(key==='rot'?value+'°':value+'%');drawPage(active,preview);$z('z8Pages').querySelectorAll('canvas').forEach((c,i)=>drawPage(i,c,.25));}
-  [['z8ImgScale','scale','z8ImgScaleVal'],['z8ImgRot','rot','z8ImgRotVal'],['z8Bright','bright','z8BrightVal'],['z8Contrast','contrast','z8ContrastVal'],['z8Sat','sat','z8SatVal'],['z8Gray','gray','z8GrayVal'],['z8Invert','invert','z8InvertVal'],['z8Sepia','sepia','z8SepiaVal']].forEach(([id,key,label])=>$z(id).addEventListener('input',e=>updateImage(key,e.target.value,label)));
-  $z('z8ResetImage').addEventListener('click',()=>{const im=current();if(!im||selected.type!=='image')return;Object.assign(im,{scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,invert:0,sepia:0});sync();});
+  [['z8Bright','bright','z8BrightVal'],['z8Contrast','contrast','z8ContrastVal'],['z8Sat','sat','z8SatVal'],['z8Gray','gray','z8GrayVal'],['z8Invert','invert','z8InvertVal'],['z8Sepia','sepia','z8SepiaVal']].forEach(([id,key,label])=>$z(id).addEventListener('input',e=>updateImage(key,e.target.value,label)));
+  $z('z8ResetImage').addEventListener('click',()=>{const im=current();if(!im||selected.type!=='image')return;Object.assign(im,{scale:im.cooked?im.scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,invert:0,sepia:0});sync();});
   $z('z8ImagePNG').addEventListener('click',()=>{const im=current();if(!im||selected.type!=='image'||!im.el)return;const w=im.el.naturalWidth||im.el.width,h=im.el.naturalHeight||im.el.height,scale=(im.scale||100)/100,angle=(im.rot||0)*Math.PI/180,bw=Math.ceil(Math.abs(w*scale*Math.cos(angle))+Math.abs(h*scale*Math.sin(angle))),bh=Math.ceil(Math.abs(w*scale*Math.sin(angle))+Math.abs(h*scale*Math.cos(angle))),c=document.createElement('canvas');c.width=bw;c.height=bh;const x=c.getContext('2d');x.filter='brightness('+(im.bright??100)+'%) contrast('+(im.contrast??100)+'%) saturate('+(im.sat??100)+'%) grayscale('+(im.gray||0)+'%) invert('+(im.invert||0)+'%) sepia('+(im.sepia||0)+'%)';x.translate(bw/2,bh/2);x.rotate(angle);x.drawImage(im.el,-w*scale/2,-h*scale/2,w*scale,h*scale);c.toBlob(b=>{if(b)download(b,'fotitas-zine-image-'+(selected.index+1)+'-edited.png');},'image/png');});
   $z('z8ClearText').addEventListener('click',()=>{if(selected.type==='text'&&current()){$z('z8Text').value='';setCurrent();}});
   preview.addEventListener('pointerdown',e=>{const r=preview.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,p=ensurePage(pages[active]);let best=null,dist=Infinity;
@@ -9538,9 +9567,9 @@ window.__beta = {B, QR, SM, smRender, stickerSheet, receipt, photoStrip, smear, 
     if(ph){const b=document.createElement('button');b.type='button';b.id='z8BackToPage';b.className='pill';b.textContent='📖 Back to the zine page';b.addEventListener('click',()=>{document.body.classList.remove('z8-photo');b.remove();});b.style.cssText='width:100%;margin-top:6px';document.querySelector('.stage-tools').insertAdjacentElement('afterend',b);}
     else{const b=$z('z8BackToPage');if(b)b.remove();}});
   window.z8PageCanvas=()=>pageCanvas(active,1);
-  window.z8Cook=cv=>{const p=ensurePage(pages[active]);if(p.images.length>=4){log('Cook: this page already has 4 pictures. Remove one first.','err');return;}
-    const im=new Image();im.onload=()=>{const w=360,h=w*im.height/im.width;p.images.push({el:im,x:50,y:40,w,h,scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,z:topZ(p),cooked:true});selected={type:'image',index:p.images.length-1};
-      document.body.classList.remove('z8-photo');const b=$z('z8BackToPage');if(b)b.remove();sync();log('🍳 Cooked: your photo is now Picture '+p.images.length+' on page '+(active+1)+'.','ok');};
+  window.z8Cook=cv=>{clearDemo();const p=ensurePage(pages[active]);if(p.images.length>=4){log('Cook: this page already has 4 pictures. Remove one first.','err');return;}
+    const im=new Image();im.onload=()=>{const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;p.images.push({el:im,x:50,y:50,w,h,scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,z:topZ(p),cooked:true});selected={type:'image',index:p.images.length-1};
+      document.body.classList.remove('z8-photo');const b=$z('z8BackToPage');if(b)b.remove();sync();log('🍳 Cooked: your photo fills page '+(active+1)+' (layer "Cooked '+p.images.length+'").','ok');};
     im.src=cv.toDataURL('image/png');};
   pages.forEach(ensurePage);demo();
 })();;

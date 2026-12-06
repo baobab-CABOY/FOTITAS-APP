@@ -13,9 +13,9 @@ check(!d.querySelector('#advConsoleBody #btnStyling'), 'Styling is absent from A
 check(!!profile.querySelector('#prefCompact'), 'Compact mode is a Profile preference');
 check(!!d.querySelector('#tabBookletCard #tabBookletBody'), 'Eight-page Zine Maker tab exists');
 check(d.querySelectorAll('#tabBookletCard #z8Pages').length === 1, 'Eight-page editor has a page navigator');
-check(['z8Text','z8Font','z8Image','z8Zoom','z8Auto','z8TextRot','z8ImgRot'].every(id => !!d.getElementById(id)), 'Text, image, zoom, alignment and rotation controls exist');
+check(['z8Text','z8Font','z8Image','z8Zoom','z8Auto','z8Rot','z8Size','z8Back','z8Inv'].every(id => !!d.getElementById(id)), 'Text, image, zoom, alignment and rotation controls exist');
 check(['z8PagePNG','z8SheetPNG','z8PDF','z8PrintPage','z8Guide','z8Share'].every(id => !!d.getElementById(id)), 'Print and export actions exist');
-check(['z8AddText','z8Layer','z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia','z8ImgScale','z8ImagePNG'].every(id => !!d.getElementById(id)), 'Zine multi-layer editing, filters and image export exist');
+check(['z8AddText','z8Layer','z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia','z8ImagePNG'].every(id => !!d.getElementById(id)), 'Zine multi-layer editing, filters and image export exist');
 check(html.includes("tabBookletCard: {t: 'Zine Maker'"), 'Zine Maker help uses the shared module-help system');
 check(!html.includes('id="z8Help"') && !html.includes('id="z8HelpText"'), 'Zine Maker has no separate help toggle or hint');
 check(html.includes("localStorage.getItem('fotitasCompactMode') !== '0'"), 'Compact two-column navigation is enabled by default');
