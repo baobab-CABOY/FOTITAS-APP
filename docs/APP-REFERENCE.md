@@ -210,3 +210,8 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 
 ### V1.7.3 Sticker round 2
 - `stkMode` 'useful' | 'icons' (tab buttons `data-mode`); `stkKindEff()` (icons: `stkN` 1 → sticker, >1 → sheet), `stkFrameEff()` (icons: none). `#stkSets` (`data-set` useful | cute | words). `STK_WORDS` → keys `w0…w31`, `STK_SETS.words`. Favorites store `mode`.
+
+### V1.7.3 Pixel Art round 2
+- `#pxOn` (label `.px-switch`) → `pxPower(on)`: moves `#pxWrap` + `#pxViewRow` into `#pxStageHost` (`body.px-on` hides the normal stage), saves `PX.prevSrc` / `PX.prevLook`, `applyLook('off')`; off restores both.
+- `pxSize` (vh, `--pxh`), `pxMag` (1–8×), tool `pan`. `pxModeBW` / `pxModeCol` drive hidden `#pxColor` (`pxSetColour`). `PX_PAL` index 0 = lightest (paper); `pxDarkest()` default ink.
+- Import: `pxBr`, `pxCt`; filters clean | dither | fs | noise | poster | outline | bold; `pxCols` up to 384. `pxCanvasOut()` → `src.mod = 'pixel'`.

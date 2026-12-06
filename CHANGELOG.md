@@ -1,3 +1,11 @@
+## V1.7.3 BETA — round 2, batch E: Pixel Art (2026-12-06, Claude)
+- **On / off switch** for the whole module. On: the stage becomes the pixel canvas (the only viewer) and the look goes **Off** so no second filter runs on your pixels. Off: your photo and your look come back.
+- **Size** (how much of the screen the canvas takes) and **Zoom** (1–8×, scroll or ✋ Move to look around) under the canvas. The old "Zoom (dot size)" is gone.
+- Big **◐ Black & white | 🎨 Colour** switch. 11 colour palettes from the Lospec community favourites: PICO-8, Sweetie 16, Endesga 32, Game Boy, 2-bit grey, Ice cream GB, CGA, Oil 6, Nyx 8, SLSO 8, Pastel. Changing mode or palette re-imports the photo.
+- **Brightness** and **Contrast** for the import (helps dark photos with every filter). 3 new import filters + 1: Smooth dither (Floyd–Steinberg), Grainy (noise), Posterize, Outline (edges only), on top of Clean, Dithered and Bold.
+- **Pixels across** up to 128, 192 and 384 (every printer dot).
+- Every tool has a label under its icon, and the ? explains each: Pencil, Eraser, Fill, Dither, Pick, Move (new), Mirror, Grid, Undo, Redo.
+
 ## V1.7.3 BETA — round 2, batch D: Sticker (2026-12-06, Claude)
 - Tabs: **🧭 Useful · 🔣 Icons · 🏷 Label · ◼ QR · ★ Favorites**.
 - **Useful** = the practical templates: to-do list, lined note, dot grid, month calendar, ticket, "Hello my name is", with frames.
