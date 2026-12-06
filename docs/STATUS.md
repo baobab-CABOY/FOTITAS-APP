@@ -69,3 +69,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 
 - Latest GitHub Actions syntax check: **passed** on commit 66457e1349e2d3d7c7780dd95989b9abc6f37572 (run 47156179613). This validates inline JavaScript syntax only; it does not execute the jsdom suite or browser interactions.
 - The jsdom suite including the expanded t19 assertions remains **not run** in this session. The current environment could inspect and update GitHub directly but did not provide a local repository checkout / npm test runtime.
+
+
+## 2026-12-05 · V1.7.1 BETA follow-up (feature branch)
+- Updated `index.html`: compact two-column module navigation is now the default unless the user has explicitly saved compact mode off; expanded cards take the full row. Zine Maker help now uses the shared `HELP` / `.qhelp` implementation and respects the global help visibility preference. Decorative SVG logo letters use Arial / Helvetica system fonts rather than platform-specific font names.
+- Updated `tests/t19.js` with source-level regression assertions for these changes. The suite has **not yet been executed** in this session; CI status is pending. No Bluefy/iPhone visual check has been performed, so the logo rendering fix remains awaiting owner confirmation.
