@@ -97,3 +97,8 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 - Fixed for real: side-by-side tabs (grid), iPhone logo scatter (tilt vs animation), tagline overflow, Mod Store entry for Zine Maker.
 - Before merging to main: owner checks the beta on iPhone/Bluefy (tabs, logo, Zine Maker images), one zine page printed on the M02X.
 - Then: save/reopen zine projects; zoom that stays on screen on phones.
+
+## 2026-12-06 · V1.7.3 owner review
+- Batches 1–5 done on the branch (see CHANGELOG).
+- **Next:** apply `docs/supabase/v173_cloud_admin.sql` (owner confirms), then build ☁ Cloud (top bar next to Community; "Save to my cloud" in Export; send to Roll; 50 MB each, admins unlimited) and the Community **ADMIN** tab (Review · Flag · Accounts; unflag, hide, delete, ban + message at sign-in; first admin "bapou").
+- Then: owner tests on iPhone / Bluefy, then merge to main.

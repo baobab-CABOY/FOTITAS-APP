@@ -80,3 +80,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Headless Chrome (Playwright), 390×844 touch + 1100×900: no page errors; tabs 2 per row; 12 identical `?`, Profile switch hides them; Zine Maker opens, 8 thumbs in 2 rows, 5 pictures → 4 kept and Add disabled, filters stay per picture, drag runs, Page PNG / Folding-sheet PNG / image PNG download. Logo identical with and without reduced motion.
 - **Not tested:** Bluefy/Safari on a real iPhone (WebKit could not be installed here), PDF print dialog, Community share upload, thermal print of a zine page, physical fold.
 - Known, not fixed: preview zoom above ~150 % on a phone pushes the page past the screen edge (scales from the centre).
+
+## 2026-12-06 · V1.7.3 BETA (feature branch, Claude) — owner review batches 1–5
+- Done on `feat/8-page-zine-profile-compact-ui`: batch 1 (live shutter, Stop, icons, Crop, Capture, HD export, desktop export, blank start, Double Exposure Current), 2 (Sticker: Useful / Cute / Label / QR / Favorites; Optical module), 3 (Zine Maker on stage, Cook, layer order, move pages), 4 (Look / Frame / Strip tabs), 5 (Pixel Art, Kid mode).
+- Tests: full `npm test` passes (t19 32/32). Headless Chrome 390 px + 1100 px checks per batch (fake camera, no page errors). HD export checked on a 3000×2000 photo. **Not checked:** Bluefy / real iPhone, real printing, Kid mode with a real printer.
+- Batch 6 (Cloud + Admin): database script written (`docs/supabase/v173_cloud_admin.sql`, additive). **Not applied**: the Supabase connector asked for confirmation and got no answer. App screens for Cloud / Admin not built yet (they need the tables first).

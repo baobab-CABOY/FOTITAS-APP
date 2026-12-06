@@ -50,3 +50,5 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 
 - **2026-12-05 Compact mode is on by default (V1.7.1/1.7.2 branch, owner: "the idea is to save space by putting them side by side").** Supersedes the 2026-12-03 "Compact mode is optional" default; the Profile switch can still turn it off.
 - **2026-12-05 Keep the logo's mixed cut-out typefaces.** The iPhone problem was the tilt/animation transform clash, not the fonts; the V1.7.1 all-Arial change is reverted.
+
+- **2026-12-06 Cloud + Admin design (proposed, V1.7.3 branch).** Cloud = private Supabase bucket `cloud`, one folder per user, 50 MB each (admins unlimited), only the final image is stored. Admins live in table `admins` (only addable by SQL, never from the app); admin actions go through `admin_*` security-definer functions that check `is_admin()`. Bans stop Community posting and carry a message shown at sign-in. Account list shows no emails.
