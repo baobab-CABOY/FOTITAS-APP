@@ -434,6 +434,12 @@ button.slot-x{
 .mem-txt{font-size:11px;color:var(--mut);margin:2px 0}
 .mem-warn{font-size:12px;color:#d32f2f;margin:4px 0;font-weight:600}
 .phase3-tabs{flex-wrap:wrap}
+.px-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.px-tools button{flex:1 0 34px;min-height:36px;padding:2px;font-size:16px}.px-tools button.active{background:var(--fg);color:var(--bg)}
+.px-pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.px-pal button{width:28px;height:28px;min-height:0;padding:0;border-radius:6px;border:2px solid var(--line)}.px-pal button.active{outline:3px solid var(--accent);outline-offset:1px}
+.px-wrap{max-height:62vh;overflow:auto;margin-top:6px;border:2px solid var(--line);background:#fff;touch-action:none}.px-wrap canvas{display:block;image-rendering:pixelated;touch-action:none}
+.kiosk.kid .k-go{width:min(64vw,330px);height:auto;aspect-ratio:1;flex:none;min-height:0;padding:0;border-radius:50%;font-size:min(24vw,130px);letter-spacing:0;border:8px solid #fff;background:conic-gradient(#ffd166 calc(var(--kp,1) * 360deg),#ef476f 0)}
+.kiosk.kid .k-go:disabled{opacity:1;filter:saturate(.75)}
+.kiosk.kid .k-status{font-size:46px}.kiosk.kid .k-count{font-size:240px}.kiosk.kid .k-exit{opacity:.3}
 .lf-tabs{display:grid;grid-template-columns:repeat(3,1fr)}.lf-tabs button{min-width:0}
 .lf-sliders .sl{margin-top:4px}
 .stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
@@ -1754,6 +1760,49 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   </div>
 </div>
 
+<!-- V1.7.3 Pixel Art mod -->
+<div class="card tab-card" id="tabPixelCard">
+  <button type="button" class="tab-toggle" data-target="tabPixelBody">
+    <span class="chev">👾 Pixel Art</span>
+    <span class="tab-dot" id="dotPixel" style="--dotc:#10b981"></span>
+  </button>
+  <div class="tab-body" id="tabPixelBody" hidden>
+    <p class="bhint">Draw pixel by pixel, or turn your photo into pixel art. Zoom in to fix any pixel, then print.</p>
+    <div class="grid2">
+      <label class="sl" style="margin-top:0">Pixels across
+        <select id="pxCols"><option value="16">16 · chunky</option><option value="24">24</option><option value="32" selected>32</option><option value="48">48</option><option value="64">64</option><option value="96">96 · fine</option></select>
+      </label>
+      <label class="sl" style="margin-top:0">Photo filter
+        <select id="pxFilter"><option value="clean">Clean blocks</option><option value="dither" selected>Dithered (retro)</option><option value="bold">Bold contrast</option></select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:6px;align-items:center">
+      <label class="chk" style="margin:0"><input type="checkbox" id="pxColor"> Colour</label>
+      <span id="pxPalRow" hidden><select id="pxPal" aria-label="Palette"><option value="pico8" selected>Retro 16 (PICO-8)</option><option value="gameboy">Game Boy 4</option><option value="pastel">Pastel 8</option><option value="cga">CGA 4</option></select></span>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button type="button" id="pxFromPhoto">📷 From my photo</button>
+      <button type="button" id="pxNew">⬜ New blank</button>
+    </div>
+    <div class="px-tools" id="pxTools">
+      <button type="button" data-tool="pen" title="Pencil">✏️</button>
+      <button type="button" data-tool="eraser" title="Eraser">⌫</button>
+      <button type="button" data-tool="fill" title="Fill">🪣</button>
+      <button type="button" data-tool="dither" title="Dither brush (every other pixel)">▦</button>
+      <button type="button" data-tool="pick" title="Pick a colour from the drawing">💧</button>
+      <button type="button" id="pxMirror" title="Mirror drawing (left = right)">⇋</button>
+      <button type="button" id="pxGrid" title="Grid">#</button>
+      <button type="button" id="pxUndo" title="Undo">↶</button>
+      <button type="button" id="pxRedo" title="Redo">↷</button>
+    </div>
+    <div class="px-pal" id="pxPalette"></div>
+    <label class="sl">Zoom (dot size) <b id="pxZoomV">10</b><input id="pxZoom" type="range" min="4" max="40" value="10"></label>
+    <div class="px-wrap"><canvas id="pxCv" width="320" height="320"></canvas></div>
+    <p id="pxInfo" class="bhint"></p>
+    <div class="row"><button type="button" id="pxToStage" class="pill">🖨 Put it on the stage to print</button><button type="button" id="pxClear" class="pill">Clear</button></div>
+  </div>
+</div>
+
 <!-- Tab 6: Endless Weird (endless image built line by line, optional live print) -->
 <div class="card tab-card weird-card" id="tabWeirdCard">
   <button type="button" class="tab-toggle" data-target="tabWeirdBody">
@@ -2110,6 +2159,25 @@ MY NAME IS</textarea>
     <label class="chk"><input type="checkbox" id="soNoPrinterOk"> Allow photos with no printer connected (preview only)</label>
     <button type="button" id="btnSoReady" class="pill so-ready">✅ Ready: start the Selfomaton</button>
     <p id="soMsg" class="bhint"></p>
+  </div>
+</div>
+
+<!-- V1.7.3 Kid mode: the Selfomaton for little ones -->
+<div class="card tab-card" id="tabKidCard">
+  <button type="button" class="tab-toggle" data-target="tabKidBody">
+    <span class="chev">🧸 Kid mode</span>
+    <span class="tab-dot" id="dotKid"></span>
+  </button>
+  <div class="tab-body" id="tabKidBody" hidden>
+    <p class="bhint">A camera a three-year-old can use: one giant button, a big 3-2-1, the photo prints, then a wait shown on screen before the next one. Nothing else to tap. Leaving needs your password (sign in first).</p>
+    <div class="grid2">
+      <label class="sl" style="margin-top:0">Camera<select id="kidCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select></label>
+      <label class="sl" style="margin-top:0">Look<select id="kidLook"><option value="cutest" selected>💖 Cutest</option><option value="portrait">Bright</option><option value="halftone">Comic dots</option><option value="lines">Scanlines</option><option value="">Keep current</option></select></label>
+      <label class="sl">Wait between photos <b id="kidWaitV">20 s</b><input id="kidWait" type="range" min="5" max="120" step="5" value="20"></label>
+      <label class="chk" style="margin-top:22px"><input type="checkbox" id="kidPrint" checked> Print each photo</label>
+    </div>
+    <button type="button" id="btnKidStart" class="pill so-ready">🧸 Start Kid mode</button>
+    <p id="kidMsg" class="bhint"></p>
   </div>
 </div>
 
@@ -2683,7 +2751,7 @@ function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}
 let currentLookKey = 'portrait', lookCustom = false;
 function updTabDots(){
   const m = (src && src.mod) || '';
-  const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotZine: m === 'zine', dotOptic: m === 'optic',
+  const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotZine: m === 'zine', dotOptic: m === 'optic', dotPixel: m === 'pixel',
     dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPara: m === 'para', dotPano: m === 'fresco', dotBeta: m === 'beta', dotBooth: m === 'booth' || m === 'scan'};
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
@@ -7189,7 +7257,9 @@ const MODS = [
   {id: 'tabStereoCard',   icon: '👓', name: 'Stereoscopic 3D',  desc: '3D card from two shots'},
   {id: 'tabParallaxCard', icon: '📸', name: 'Parallax',         desc: 'Wiggle / parallax camera'},
   {id: 'tabBetaCard',     icon: '🧪', name: 'Beta Lab',         desc: 'Experiments in progress'},
-  {id: 'tabSelfoCard',    icon: '🤳', name: 'Selfomaton',       desc: 'Self-service photo booth for parties'}
+  {id: 'tabSelfoCard',    icon: '🤳', name: 'Selfomaton',       desc: 'Self-service photo booth for parties'},
+  {id: 'tabPixelCard',    icon: '👾', name: 'Pixel Art',        desc: 'Draw pixel by pixel, or pixelate a photo'},
+  {id: 'tabKidCard',      icon: '🧸', name: 'Kid mode',         desc: 'One giant button for little ones'}
 ];
 const MOD_MIN = ['tabZineCard', 'tabBoothCard'];
 let modsOff = [];
@@ -7398,6 +7468,12 @@ const HELP = {
   tabDexpCard: {t: 'Double Exposure', what: 'Blends two photos into one, like old film shot twice: a face filled with trees, a city inside a silhouette.',
     pic: HSVG('<circle cx="80" cy="55" r="34"/><circle cx="120" cy="55" r="34"/><path d="M100 30v50"/>'),
     ideas: ['Profile portrait + a forest.', 'Two friends blended into one face.', 'Your hand + the sky.']},
+  tabPixelCard: {t: 'Pixel Art', what: 'Make pixel art: start from your photo (clean, dithered or bold) or a blank grid, then zoom in and fix every pixel with pencil, fill, dither brush and mirror. Black & white or colour palettes.',
+    pic: HSVG('<path d="M60 30h20v20H60zM80 30h20v20H80zM120 30h20v20h-20zM100 50h20v20h-20zM60 70h20v20H60zM140 70h20v20h-20zM80 90h60v20H80z" fill="#111"/>'),
+    ideas: ['A 16-pixel portrait of your cat.', 'Game Boy palette selfie.', 'Mirror mode: draw half a creature, get a whole one.']},
+  tabKidCard: {t: 'Kid mode', what: 'A full-screen camera for small children: one giant button, a big countdown, the photo prints, then a timer before the next one. Leaving needs your password.',
+    pic: HSVG('<circle cx="100" cy="55" r="38"/><circle cx="100" cy="55" r="18" fill="#111"/><path d="M70 20l10 10M130 20l-10 10"/>'),
+    ideas: ['A birthday party photo corner run by the kids.', 'Rainy-day self-portraits.', 'Each kid prints one face for a family wall.']},
   tabOpticCard: {t: 'Optical', what: 'Op-art generator: moiré rings, spirals, waves and more. Set a paper length to print one long continuous strip.',
     pic: HSVG('<circle cx="100" cy="55" r="40"/><circle cx="100" cy="55" r="28"/><circle cx="100" cy="55" r="16"/><circle cx="108" cy="50" r="40"/>'),
     ideas: ['A 3 m spiral strip as a party streamer.', 'Moiré rings behind a word.', 'Kaleidoscope folds for a hypnotic poster.']},
@@ -8122,8 +8198,9 @@ function soStatus(t, ready){ $('kStatus').textContent = t; $('btnKGo').disabled 
 function soTick(){
   if(!SO.on || SO.busy) return;
   const left = Math.ceil((SO.coolUntil - Date.now()) / 1000);
-  if(left > 0){ soStatus('Next photo in ' + left + ' s', false); $('btnKGo').textContent = left + ''; }
-  else if($('btnKGo').disabled){ $('btnKGo').textContent = 'PRINT ME'; soStatus('Tap the button to take your photo', true); }
+  if(SO.kid) $('btnKGo').style.setProperty('--kp', left > 0 ? Math.max(0, 1 - left / (+$('soCool').value || 1)) : 1);
+  if(left > 0){ soStatus(SO.kid ? '⏳' : 'Next photo in ' + left + ' s', false); $('btnKGo').textContent = left + ''; }
+  else if($('btnKGo').disabled){ $('btnKGo').textContent = SO.kid ? '📸' : 'PRINT ME'; soStatus(SO.kid ? '👆' : 'Tap the button to take your photo', true); }
 }
 async function soCountdown(n){ const c = $('kCount'); for(let i = n; i > 0; i--){ c.textContent = i; c.hidden = false; await sleep(1000); } c.textContent = '📸'; await sleep(250); c.hidden = true; }
 function soFrame(){
@@ -8164,7 +8241,7 @@ async function soGo(){
     else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width), edit: null})).canvas; }
     src = {el: c, w: c.width, h: c.height, mod: 'selfomaton'}; cancelAnimationFrame(raf); draw();
     if($('soShowResult').checked && last){ $('kResult').src = monoToCanvas(last).toDataURL('image/png'); $('kResult').hidden = false; }
-    if(printerReady()){ soStatus('Printing…', false); await doPrint(last); }
+    if(printerReady() && !SO.kidNoPrint){ soStatus(SO.kid ? '🖨️' : 'Printing…', false); await doPrint(last); }
     else soStatus('Saved (no printer connected)', false);
     if($('soShowResult').checked) await sleep(4000);
     $('kResult').hidden = true;
@@ -8177,7 +8254,9 @@ function soStop(){
   if(SO.stream){ SO.stream.getTracks().forEach(t => t.stop()); SO.stream = null; }
   try{ if(SO.wake) SO.wake.release(); }catch(_){} SO.wake = null;
   if(SO.savedCaption != null){ $('caption').value = SO.savedCaption; SO.savedCaption = null; }
-  $('kiosk').hidden = true; document.body.classList.remove('kiosk-on'); schedule();
+  $('kiosk').hidden = true; document.body.classList.remove('kiosk-on');
+  if(typeof kidEnd === 'function') kidEnd();
+  schedule();
   log('Selfomaton stopped', 'ok');
 }
 $('btnSoReady').addEventListener('click', soStart);
@@ -8193,6 +8272,134 @@ async function soUnlock(){
 }
 $('btnKUnlock').addEventListener('click', soUnlock);
 $('kLockPass').addEventListener('keydown', e => { if(e.key === 'Enter') soUnlock(); });
+/* ---------- V1.7.3 Pixel Art mod: draw pixel by pixel, or turn a photo into pixel art (minimal, dotpict-style) ---------- */
+const PX_PAL = {
+  bw: ['#ffffff', '#000000'],
+  gameboy: ['#e0f8d0', '#88c070', '#346856', '#081820'],
+  pico8: ['#fff1e8', '#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'],
+  pastel: ['#ffffff', '#2b2b2b', '#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff', '#d7baff'],
+  cga: ['#ffffff', '#000000', '#55ffff', '#ff55ff']
+};
+const PX = {cols: 32, rows: 32, d: new Int16Array(32 * 32), col: 1, tool: 'pen', mirror: false, grid: true, undo: [], redo: [], drawing: false, last: null};
+function pxPal(){ return $('pxColor').checked ? (PX_PAL[$('pxPal').value] || PX_PAL.pico8) : PX_PAL.bw; }
+function pxHex(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function pxNearest(r, g, b, pal){ let best = 0, bd = 1e9; pal.forEach((h, i) => { const [R, G, B] = pxHex(h), d = (r - R) ** 2 * 0.3 + (g - G) ** 2 * 0.59 + (b - B) ** 2 * 0.11; if(d < bd){ bd = d; best = i; } }); return best; }
+function pxPush(){ PX.undo.push(PX.d.slice()); if(PX.undo.length > 40) PX.undo.shift(); PX.redo = []; }
+function pxRender(){
+  const z = +$('pxZoom').value, cv = $('pxCv'), pal = pxPal();
+  cv.width = PX.cols * z; cv.height = PX.rows * z;
+  const x = cv.getContext('2d');
+  for(let i = 0; i < PX.d.length; i++){ x.fillStyle = pal[PX.d[i]] || pal[0]; x.fillRect((i % PX.cols) * z, Math.floor(i / PX.cols) * z, z, z); }
+  if(PX.grid && z >= 6){
+    x.strokeStyle = 'rgba(0,0,0,.14)'; x.lineWidth = 1; x.beginPath();
+    for(let c = 1; c < PX.cols; c++){ x.moveTo(c * z + .5, 0); x.lineTo(c * z + .5, cv.height); }
+    for(let r = 1; r < PX.rows; r++){ x.moveTo(0, r * z + .5); x.lineTo(cv.width, r * z + .5); }
+    x.stroke();
+    if(PX.mirror){ x.strokeStyle = 'rgba(230,40,90,.6)'; x.beginPath(); x.moveTo(cv.width / 2, 0); x.lineTo(cv.width / 2, cv.height); x.stroke(); }
+  }
+  $('pxInfo').textContent = PX.cols + ' × ' + PX.rows + ' pixels · prints ' + (W / PX.cols) + ' dots each';
+}
+function pxSwatches(){
+  const box = $('pxPalette'), pal = pxPal(); box.innerHTML = '';
+  if(PX.col >= pal.length) PX.col = 1;
+  pal.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.style.background = h; b.title = h; b.classList.toggle('active', i === PX.col); box.appendChild(b); });
+  $('pxPalRow').hidden = !$('pxColor').checked;
+}
+function pxStage(scroll){
+  const pal = pxPal(), k = Math.max(1, Math.floor(W / PX.cols)), c = document.createElement('canvas');
+  c.width = PX.cols * k; c.height = PX.rows * k;
+  const x = c.getContext('2d');
+  for(let i = 0; i < PX.d.length; i++){ x.fillStyle = pal[PX.d[i]] || pal[0]; x.fillRect((i % PX.cols) * k, Math.floor(i / PX.cols) * k, k, k); }
+  if(stream) stopCam();
+  sidewaysBanner = false; rot = 0; mirror = false;
+  src = {el: c, w: c.width, h: c.height, mod: 'pixel'}; draw(); updTabDots();
+  if(scroll) scrollToStage();
+}
+function pxSync(){ if(src && src.mod === 'pixel') pxStage(false); }
+function pxNew(cols, rows){ PX.cols = cols; PX.rows = rows; PX.d = new Int16Array(cols * rows); PX.undo = []; PX.redo = []; pxRender(); }
+function pxFromPhoto(){
+  /* keep a copy of the photo (as cropped): the pixel art replaces it on the stage, and From my photo must work again */
+  if(src && src.mod !== 'pixel' && !src.pano){ const R = cropRect(), k = Math.min(1, 640 / Math.max(R.w, R.h)); PX.base = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R); }
+  const base = PX.base;
+  if(!base){ log('Pixel Art: load or take a photo first.', 'err'); return; }
+  pxPush();
+  const cols = +$('pxCols').value, rows = Math.max(4, Math.min(cols * 3, Math.round(cols * base.height / base.width)));
+  const cv = document.createElement('canvas'); cv.width = cols; cv.height = rows;
+  { const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(base, 0, 0, cols, rows); }
+  const d = cv.getContext('2d').getImageData(0, 0, cols, rows).data, pal = pxPal(), f = $('pxFilter').value;
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  PX.cols = cols; PX.rows = rows; PX.d = new Int16Array(cols * rows);
+  for(let i = 0; i < cols * rows; i++){
+    let r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    if(f === 'bold'){ const k = 1.6; r = (r - 128) * k + 128; g = (g - 128) * k + 128; b = (b - 128) * k + 128; }
+    if(f === 'dither'){ const o = (BY[(Math.floor(i / cols) % 4) * 4 + (i % cols) % 4] / 16 - 0.47) * (pal.length > 2 ? 64 : 200); r += o; g += o; b += o; }
+    PX.d[i] = pal.length === 2 ? ((0.299 * r + 0.587 * g + 0.114 * b) < 128 ? 1 : 0) : pxNearest(r, g, b, pal);
+  }
+  pxRender(); pxStage(true);
+}
+function pxCell(e){ const r = $('pxCv').getBoundingClientRect(); const c = Math.floor((e.clientX - r.left) / r.width * PX.cols), w = Math.floor((e.clientY - r.top) / r.height * PX.rows); return (c < 0 || w < 0 || c >= PX.cols || w >= PX.rows) ? null : [c, w]; }
+function pxPaint(c, r){
+  const put = (cc, rr) => {
+    if(PX.tool === 'dither' && (cc + rr) % 2) return;
+    PX.d[rr * PX.cols + cc] = PX.tool === 'eraser' ? 0 : PX.col;
+  };
+  put(c, r); if(PX.mirror) put(PX.cols - 1 - c, r);
+}
+function pxLine(a, b){ let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let er = dx + dy;
+  for(;;){ pxPaint(x0, y0); if(x0 === x1 && y0 === y1) break; const e2 = 2 * er; if(e2 >= dy){ er += dy; x0 += sx; } if(e2 <= dx){ er += dx; y0 += sy; } } }
+function pxFill(c, r){
+  const t = PX.d[r * PX.cols + c], v = PX.col; if(t === v) return;
+  const st = [[c, r]];
+  while(st.length){ const [a, b] = st.pop(); if(a < 0 || b < 0 || a >= PX.cols || b >= PX.rows || PX.d[b * PX.cols + a] !== t) continue; PX.d[b * PX.cols + a] = v; st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+}
+$('pxCv').addEventListener('pointerdown', e => {
+  const p = pxCell(e); if(!p) return; e.preventDefault();
+  if(PX.tool === 'pick'){ PX.col = PX.d[p[1] * PX.cols + p[0]]; PX.tool = 'pen'; pxTools(); pxSwatches(); return; }
+  pxPush();
+  if(PX.tool === 'fill'){ pxFill(p[0], p[1]); if(PX.mirror) pxFill(PX.cols - 1 - p[0], p[1]); pxRender(); pxSync(); return; }
+  PX.drawing = true; PX.last = p; pxPaint(p[0], p[1]); pxRender();
+  try{ $('pxCv').setPointerCapture(e.pointerId); }catch(_){}
+});
+$('pxCv').addEventListener('pointermove', e => { if(!PX.drawing) return; const p = pxCell(e); if(!p) return; pxLine(PX.last, p); PX.last = p; pxRender(); });
+['pointerup', 'pointercancel'].forEach(ev => $('pxCv').addEventListener(ev, () => { if(PX.drawing){ PX.drawing = false; pxSync(); } }));
+function pxTools(){ $('pxTools').querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === PX.tool)); $('pxMirror').classList.toggle('active', PX.mirror); $('pxGrid').classList.toggle('active', PX.grid); }
+$('pxTools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if(b){ PX.tool = b.dataset.tool; pxTools(); } });
+$('pxMirror').addEventListener('click', () => { PX.mirror = !PX.mirror; pxTools(); pxRender(); });
+$('pxGrid').addEventListener('click', () => { PX.grid = !PX.grid; pxTools(); pxRender(); });
+$('pxUndo').addEventListener('click', () => { if(!PX.undo.length) return; PX.redo.push(PX.d.slice()); PX.d = PX.undo.pop(); pxRender(); pxSync(); });
+$('pxRedo').addEventListener('click', () => { if(!PX.redo.length) return; PX.undo.push(PX.d.slice()); PX.d = PX.redo.pop(); pxRender(); pxSync(); });
+$('pxPalette').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(!b) return; PX.col = +b.dataset.i; if(PX.tool === 'eraser' || PX.tool === 'pick') PX.tool = 'pen'; pxTools(); pxSwatches(); });
+$('pxColor').addEventListener('change', () => { PX.d = PX.d.map(v => v >= pxPal().length ? 1 : v); pxSwatches(); pxRender(); pxSync(); });
+$('pxPal').addEventListener('change', () => { pxSwatches(); pxRender(); pxSync(); });
+$('pxZoom').addEventListener('input', () => { $('pxZoomV').textContent = $('pxZoom').value; pxRender(); });
+$('pxNew').addEventListener('click', () => { const n = +$('pxCols').value; pxNew(n, n); pxSync(); });
+$('pxFromPhoto').addEventListener('click', pxFromPhoto);
+$('pxToStage').addEventListener('click', () => pxStage(true));
+$('pxClear').addEventListener('click', () => { pxPush(); PX.d.fill(0); pxRender(); pxSync(); });
+pxSwatches(); pxTools(); pxRender();
+
+/* ---------- V1.7.3 Kid mode: the Selfomaton, made for a three-year-old ---------- */
+SO.kid = false;
+function kidStart(){
+  const keep = {}; ['soMode', 'soCam', 'soCount', 'soCool', 'soTitle'].forEach(id => keep[id] = $(id).value); keep.show = $('soShowResult').checked; keep.noPr = $('soNoPrinterOk').checked;
+  SO.kidKeep = keep;
+  $('soMode').value = 'selfie'; $('soCam').value = $('kidCam').value; $('soCount').value = 3; $('soCool').value = $('kidWait').value; $('soTitle').value = '';
+  $('soShowResult').checked = true; $('soNoPrinterOk').checked = !$('kidPrint').checked || $('soNoPrinterOk').checked;
+  if($('kidLook').value && LOOKS[$('kidLook').value]) applyLook($('kidLook').value);
+  SO.kid = true; SO.kidNoPrint = !$('kidPrint').checked; $('kiosk').classList.add('kid');
+  $('btnKGo').textContent = '📸';
+  soStart().then(() => {
+    if(!SO.on){ kidEnd(); $('kidMsg').textContent = $('soMsg').textContent; return; }
+    soStatus('👆', true);
+  });
+}
+function kidEnd(){
+  if(!SO.kid) return;
+  SO.kid = false; $('kiosk').classList.remove('kid'); $('btnKGo').textContent = 'PRINT ME';
+  const k = SO.kidKeep; if(k){ ['soMode', 'soCam', 'soCount', 'soCool', 'soTitle'].forEach(id => $(id).value = k[id]); $('soShowResult').checked = k.show; $('soNoPrinterOk').checked = k.noPr; soSync(); }
+}
+$('btnKidStart').addEventListener('click', kidStart);
+$('kidWait').addEventListener('input', () => { $('kidWaitV').textContent = $('kidWait').value + ' s'; });
 
 updTabDots();
 /* ---------- Empty-stage art: shown when nothing is loaded, live or scanning ---------- */

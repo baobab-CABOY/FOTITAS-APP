@@ -23,13 +23,15 @@ check(d.querySelectorAll('#emptyImg .lgP > g[transform] > g.lgIn').length === 7,
 check(!/#emptyImg \.lgP>g\{[^}]*animation/.test(html), 'Logo animation never sets transform on a tilted SVG group');
 check(d.querySelectorAll('#emptyImg text[textLength]').length === 2, 'Logo tagline widths are fixed so phone fonts cannot overflow the ribbon');
 const grid = d.getElementById('tabGrid');
-check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 13 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 13 module tabs sit in one grid; sub-tabs are never grid items');
+check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 15 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 15 module tabs sit in one grid; sub-tabs are never grid items');
 check(html.includes('body.compact-mode #tabGrid{display:grid'), 'Compact mode uses a real 2-column grid');
 check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Sticker'") && html.includes("id: 'tabOpticCard'"), 'Mod Store lists Sticker, Optical and Zine Maker separately');
 check(html.includes("tabZineCard: {t: 'Sticker'") && html.includes("tabOpticCard: {t: 'Optical'"), 'Sticker and Optical have their own help');
 check(d.getElementById('z8Image').hasAttribute('multiple'), 'Multiple image imports are enabled');
 check(html.includes('slice(0,room)'), 'Image import is capped at four per page');
 check(html.includes("setProperty('--z8h',zoom+'vh')") && d.getElementById('z8StageHost'), 'Zine Maker page is edited on the main stage; Page size sets its height (canvas resolution unchanged)');
+check(d.getElementById('tabPixelCard') && d.getElementById('pxCv') && html.includes('function pxFromPhoto'), 'Pixel Art mod: editor + from-photo');
+check(d.getElementById('tabKidCard') && html.includes('function kidStart') && html.includes('SO.kidNoPrint'), 'Kid mode reuses the Selfomaton lock');
 check(d.getElementById('btnCook') && d.getElementById('z8LayerUp') && d.getElementById('z8LayerDown') && d.getElementById('z8PageLeft') && d.getElementById('z8PageRight'), 'Cook, layer order and page move controls exist');
 check(html.includes('repeat(4,minmax(0,1fr))') && html.includes('border-radius:0!important'), 'Page thumbnails use a square-corner four-by-two grid');
 check(html.includes("t.font==='dynamo'||t.font==='steno'"), 'Dynamo and Stenographer use white text on black backing');

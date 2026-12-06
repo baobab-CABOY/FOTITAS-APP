@@ -185,3 +185,7 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `#lfTabs` (`data-lf` lfLook | lfFrame | lfStrip), `lfShow(id)`. Strip: `stripSaved` holds {n, gap, act} while suspended (`stripSuspend` / `stripResume`); `lfStripRestore()` after a Roll item restore. `#tabPosterCard` is no longer a tab card (no toggle); `#lfStripBtn` hides with the Mod Store.
 - Look: `LOOKS.lines`, `#asciiOpts` (`asciiSize`, `asciiGap`, `asciiSync()`), ASCII cells centred (`ox`, `oy`).
 - Frame: `frameFont` (LBL_FONTS keys), `frameAlign`, `frameSize`; `composeWithFrame` centres text in the text area.
+
+### V1.7.3 Pixel Art / Kid mode
+- `#tabPixelCard`: state `PX` {cols, rows, d: Int16Array palette indexes, col, tool, mirror, grid, undo, redo, base}. `PX_PAL` (bw, gameboy, pico8, pastel, cga; index 0 = paper). `pxFromPhoto()` keeps `PX.base` (cropped photo ≤640 px); `pxStage()` renders nearest-neighbour at W/cols dots per pixel → `src.mod = 'pixel'`; `pxSync()` after each stroke. Controls `pxCols pxFilter pxColor pxPal pxZoom`, tools in `#pxTools`.
+- `#tabKidCard`: `kidStart()` saves Selfomaton fields (`SO.kidKeep`), sets selfie / camera / 3 s / wait, adds `.kiosk.kid`, calls `soStart()`; `SO.kid`, `SO.kidNoPrint`; `soTick` drives `--kp` (ring) and emoji status; `soStop()` → `kidEnd()` restores.

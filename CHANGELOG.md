@@ -1,3 +1,12 @@
+## V1.7.3 BETA — owner review, batch 5: Pixel Art + Kid mode (2026-12-06, Claude)
+- **👾 Pixel Art** (new mod). Inspired by what people like in dotpict / Pixaki / Piskel (simple grid, pixel pencil, dither brush, mirror), kept minimal:
+  - **From my photo** (crop as on the stage) with a filter: Clean blocks, Dithered (retro, Bayer 4×4) or Bold contrast. Or **New blank**.
+  - **Pixels across:** 16 · 24 · 32 · 48 · 64 · 96 (each pixel prints as 24 … 4 dots).
+  - **Black & white** by default; **Colour** switch with palettes Retro 16 (PICO-8), Game Boy 4, Pastel 8, CGA 4.
+  - Tools: ✏️ pencil (draws continuous lines), ⌫ eraser, 🪣 fill, ▦ dither brush, 💧 pick colour, ⇋ mirror (left = right), # grid, ↶ undo / ↷ redo (40 steps). **Zoom** 4–40 to fix single pixels.
+  - Every stroke updates the stage, so Print / Export / Roll work as usual.
+- **🧸 Kid mode** (new mod): the Selfomaton made for a toddler. Full screen, one giant round 📸 button, big 3-2-1, the photo prints, then a **wait timer (default 20 s)** shown as a big number with a filling ring. Choose camera, look (Cutest / Bright / Comic dots / Scanlines) and whether to print. Leaving needs the profile password, like the Selfomaton. Your Selfomaton settings come back afterwards.
+
 ## V1.7.3 BETA — owner review, batch 4: Look & Frame (2026-12-06, Claude)
 - Three tabs side by side: **🎨 Look · 🖼 Frame · 🧱 Strip**.
 - **Look:** new **〰 Scanlines** preset next to 💖 Cutest; sliders two per row; Invert next to Shader. **ASCII** is centred (letters were drawn from the left edge and narrower than their cells) and gets **letter size** (5–24) and **spacing** (0–8).
