@@ -525,6 +525,16 @@ body.comm-open{overflow:hidden}
 .comm-tools{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .comm-tools select{flex:1}
 .comm-list{display:grid;gap:10px}
+.comm-view-small{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.comm-view-small .comm-card{padding:4px}.comm-view-small .comm-meta,.comm-view-small .comm-zine-nav{display:none}.comm-view-small .comm-actions{gap:2px}.comm-view-small .comm-actions .pill{font-size:10px;padding:2px 5px;min-height:24px}.comm-view-small .comm-actions .pill:not(:first-child){display:none}
+.comm-view-small #commMore,.comm-view-small>p{grid-column:1/-1}
+.comm-why{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-size:12px}
+.comm-author{text-decoration:underline;cursor:pointer}
+.linkish{background:none;border:0;padding:0;min-height:0;text-decoration:underline;font:inherit;color:inherit;cursor:pointer}
+.agree-card{max-width:520px;max-height:86vh;overflow:auto}.agree-list{padding-left:18px;font-size:13px;line-height:1.4}.agree-list li{margin-bottom:6px}
+.museum{position:fixed;inset:0;z-index:500;background:#0d0d0d;display:flex;align-items:center;justify-content:center}
+.museum img{max-width:100vw;max-height:100vh;object-fit:contain;opacity:0;transition:opacity 1.2s ease;image-rendering:pixelated;background:#fff}.museum img.in{opacity:1}
+.mus-cap{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#eee;font-size:14px;text-shadow:0 1px 3px #000;margin:0;padding:0 16px}
+.mus-bar{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;opacity:0;transition:opacity .3s}.mus-bar.show{opacity:1}.mus-bar button{min-width:48px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.88);color:#111;border:0;font-size:20px}
 .comm-card{padding:10px}
 .comm-img{width:100%;height:auto;display:block;background:#fff;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px}
 .comm-meta{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px}
@@ -971,6 +981,27 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   <div id="cloudMeter" class="cloud-meter"><i></i></div>
   <div id="cloudList" class="comm-list cloud-list"></div>
 </div>
+<div id="museum" class="museum" hidden>
+  <img id="musImg" alt="">
+  <p id="musCap" class="mus-cap"></p>
+  <div id="musBar" class="mus-bar"><button type="button" id="musPrev" aria-label="Previous">‹</button><button type="button" id="musPlay" aria-label="Play or pause">❚❚</button><button type="button" id="musNext" aria-label="Next">›</button><button type="button" id="musExit" aria-label="Leave the museum">✕</button></div>
+</div>
+<div id="agreeBox" class="ban-notice" hidden role="dialog" aria-labelledby="agreeTitle">
+  <div class="card agree-card">
+    <p class="label" id="agreeTitle">📜 Before you share (agreement v1)</p>
+    <ol class="agree-list">
+      <li><b>It's yours to share.</b> You made it, or you have the right to share it.</li>
+      <li><b>People said yes.</b> Everyone you can recognise in it agreed to be shared. For a child, a parent or guardian agreed. You take full responsibility for this.</li>
+      <li><b>Nothing private.</b> No addresses, ID cards, licence plates, screens with personal data, or anything that could put someone at risk.</li>
+      <li><b>Free for everyone.</b> You give your shared picture and its caption to the public domain under <b>CC0 1.0</b>: anyone may copy, change and use them, for any purpose, without asking or paying. Copies people already made cannot be called back, even if you delete your post.</li>
+      <li><b>The collection stays with FOTITAS.</b> The pictures are free, but the Community as a whole (the database) belongs to FOTITAS: no scraping or bulk downloading. FOTITAS may show, sort and use the posts to run and promote the app.</li>
+      <li><b>Be kind.</b> No nudity, sexual content, hate, harassment, violence, spam or anything illegal. Admins may remove posts, send warnings and close accounts.</li>
+      <li><b>Age.</b> You are 13 or older, or a parent or guardian helps you.</li>
+    </ol>
+    <label class="chk"><input type="checkbox" id="agreeChk"> I have read it and I agree</label>
+    <div class="row"><button type="button" id="btnAgree" class="pill" disabled>I agree</button><button type="button" id="btnAgreeNo" class="pill">Not now</button></div>
+  </div>
+</div>
 <div id="banNotice" class="ban-notice" hidden role="alertdialog" aria-labelledby="banTitle">
   <div class="card"><p class="label" id="banTitle">⛔ Message from the FOTITAS team</p><p id="banMsg"></p><button type="button" id="btnBanOk" class="pill">OK</button></div>
 </div>
@@ -982,9 +1013,10 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   </div>
   <div class="comm-tabs" id="commTabs">
     <button type="button" data-g="art" class="active">🎨 Art</button>
-    <button type="button" data-g="gift">🎁 Gifts</button>
-    <button type="button" data-g="gathering">🎉 Gatherings</button>
+    <button type="button" data-g="museum">🏛 Museum</button>
     <button type="button" data-g="ideas">💡 Ideas</button>
+    <button type="button" data-g="favs">★ Favorites</button>
+    <button type="button" data-g="vote">🗳 Vote</button>
     <button type="button" data-g="admin" id="commAdminTab" hidden>🛡 ADMIN</button>
   </div>
   <div id="adminPanel" hidden>
@@ -993,24 +1025,33 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
       <button type="button" data-a="flag">⚑ Flag</button>
       <button type="button" data-a="accounts">👥 Accounts</button>
     </div>
-    <div class="row" id="admSortRow" hidden><select id="admSort" aria-label="Sort accounts"><option value="new">Newest</option><option value="old">Oldest</option><option value="big">Largest (storage)</option><option value="d1">Most active · 24 h</option><option value="d7">Most active · week</option><option value="d30">Most active · month</option></select></div>
+    <div class="row" id="admSortRow" hidden><select id="admSort" aria-label="Sort accounts"><option value="new">Newest</option><option value="reports">Most reported</option><option value="old">Oldest</option><option value="big">Largest (storage)</option><option value="d1">Most active · 24 h</option><option value="d7">Most active · week</option><option value="d30">Most active · month</option></select></div>
     <div id="adminBody" class="comm-list"></div>
   </div>
   <p id="commNote" class="comm-note">Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).</p>
   <div id="commTools" class="comm-tools">
     <button type="button" id="btnCommShare" class="pill">＋ Share</button>
-    <select id="commSort"><option value="top">Most liked</option><option value="new">Newest</option></select>
+    <select id="commSort" aria-label="Order"><option value="top">Most liked</option><option value="new">Newest</option></select>
+    <select id="commView" aria-label="View"><option value="small">▦ Small</option><option value="large">▢ Large</option><option value="infinite">∞ Infinite scroll</option></select>
   </div>
+  <div id="museumPanel" class="card comm-card" hidden>
+    <p class="label">🏛 Museum</p>
+    <p class="bhint">Full screen, one picture after another: turn this screen into a tiny museum. Tap the screen for the controls.</p>
+    <div class="grid2">
+      <label class="sl">Change every<select id="musSpeed"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="60">1 min</option></select></label>
+      <label class="sl">Order<select id="musOrder"><option value="new">Newest</option><option value="liked">Most liked</option><option value="random">Shuffle</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="musInfo" checked> Show the title and the name</label>
+    <button type="button" id="btnMuseum" class="pill cap-start">▶ Start the museum</button>
+  </div>
+  <div id="votePanel" hidden></div>
   <div id="commShareBox" class="card comm-share" hidden>
     <p class="label" id="commShareTitle">Share to Art</p>
     <div id="commSharePreview" class="comm-prev"></div>
     <input id="commCaption" type="text" maxlength="120" placeholder="Say something about it (optional)">
-    <label class="chk" id="commGiftRow"><input type="checkbox" id="commAllowGift" checked> Let others import it to their Roll (settings included)</label>
-    <div id="commPhotoRow" hidden>
-      <button type="button" id="btnCommPickPhoto" class="pill">📷 Choose a photo of your gathering</button>
-      <input id="fCommPhoto" type="file" accept="image/*" hidden>
-    </div>
-    <label class="chk"><input type="checkbox" id="commRules"> It's mine to share, and everyone in it is OK with it</label>
+    <p class="bhint" id="commModsLine"></p>
+    <label class="chk"><input type="checkbox" id="commRules"> It's mine to share, and everyone in it said OK</label>
+    <p class="bhint">Shared pictures are public domain (CC0). <button type="button" id="btnAgreeRead" class="linkish">Read the agreement</button> · 10 shares a day.</p>
     <div class="row"><button type="button" id="btnCommPost" class="pill">Post</button><button type="button" id="btnCommCancel" class="pill">Cancel</button></div>
     <p id="commMsg" class="bhint"></p>
   </div>
@@ -7964,7 +8005,10 @@ const COMM_LOCAL = {
   name: 'local',
   db(){ return new Promise((res, rej) => { const r = indexedDB.open('fotita-community', 1); r.onupgradeneeded = () => { r.result.createObjectStore('posts', {keyPath: 'id'}); r.result.createObjectStore('mine', {keyPath: 'id'}); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async tx(store, mode, fn){ const d = await this.db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && 'readyState' in q ? q.result : q); t.onerror = () => rej(t.error); }); },
-  async list(g){ const all = await this.tx('posts', 'readonly', s => s.getAll()); return (all || []).filter(p => p.gallery === g); },
+  async list(g, o){ o = o || {}; let all = (await this.tx('posts', 'readonly', s => s.getAll()) || []).filter(p => p.gallery === 'art' || p.gallery === 'gift');
+    if(o.fav){ const keep = []; for(const p of all){ const m = await this.mine(p.id) || {}; if(m.liked) keep.push(p); } all = keep; }
+    all.sort(o.sort === 'top' ? (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created : (a, b) => b.created - a.created);
+    return all.slice(o.offset || 0, (o.offset || 0) + (o.limit || 24)); },
   post(p){ return this.tx('posts', 'readwrite', s => s.put(p)); },
   async get(id){ return this.tx('posts', 'readonly', s => s.get(id)); },
   async mine(id){ return this.tx('mine', 'readonly', s => s.get(id)); },
@@ -7974,11 +8018,23 @@ const COMM_LOCAL = {
   async remove(id){ return this.tx('posts', 'readwrite', s => s.delete(id)); }
 };
 const COMM = {store: COMM_LOCAL, gallery: 'art', share: null, photo: null};
+/* V1.7.3: a classic word filter for names and public profile text (not perfect; reports and admins do the rest) */
+const BAD_WORDS = ['fuck', 'shit', 'cunt', 'bitch', 'whore', 'slut', 'nigg', 'fag', 'retard', 'rape', 'nazi', 'hitler', 'porn', 'dick', 'pussy', 'cock', 'kike', 'spic', 'chink', 'tranny', 'sex', 'nude', 'kill', 'putain', 'salope', 'connard', 'encule', 'pute', 'merde'];
+function badWords(t){ const x = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0@]/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/[4]/g, 'a').replace(/[5$]/g, 's').replace(/[^a-z]/g, ''); return BAD_WORDS.some(w => x.includes(w)); }
 const IDEAS = [
   {t: 'Party photomaton', s: 'A booth guests run themselves.', steps: ['Open 🤳 Selfomaton, pick "Booth strip ×3".', 'Type the party name as caption.', 'Wait between prints: 20 s.', 'Tap Ready. Guests tap PRINT ME.', 'Stick the strips on a wall as a guest book.'], need: 'Phone on a stand, printer, 2 paper rolls'},
   {t: 'Kids gathering', s: 'Stickers and cut-outs for small artists.', steps: ['Selfomaton in "Cut-out sticker" mode.', 'Each kid takes a photo.', 'Cut along the thick outline.', 'Glue on paper, draw a world around it.', 'Print cat-eye stickers from Zine Maker for everyone.'], need: 'Scissors, glue sticks, paper, crayons'},
   {t: 'Portrait gifts', s: 'Photograph people, give them the print.', steps: ['Look: High-key portrait, Polaroid frame.', 'Ask before you shoot.', 'Write their name as the caption.', 'Print and hand it over.', 'Share to Gifts (if they agree).'], need: 'A bag for the printer, spare paper'},
   {t: 'Mandala together', s: 'One round artwork made by everyone.', steps: ['Draw a big circle on a table sheet.', 'Everyone prints a small detail (a hand, an eye, a leaf).', 'Arrange the prints in rings from the centre.', 'Repeat the same image around each ring.', 'Photograph the result: share to Gatherings.'], need: 'Big paper, tape, a centre object'},
+  {t: 'Photowalk', s: 'Walk slowly, print as you go, leave a trail of pictures.', steps: ['Pick a route of about 1 hour with friends.', 'Every 10 minutes, everyone takes one photo.', 'Print on the spot and tape the print where it was taken, or keep them in a little book.', 'At the end, lay all the prints out in walking order.'], need: 'Charged phone and printer, a roll of paper, tape.'},
+  {t: 'Crops', s: 'Crop hard on one picture and see what appears.', steps: ['Take one busy photo (a market, a messy desk, a crowd).', 'Use ⬚ Crop to zoom into tiny corners: 5 different crops.', 'Print all 5 side by side with the full photo.', 'Ask people to guess where each crop comes from.'], need: 'One detailed photo, curiosity.'},
+  {t: 'Cheap macro', s: 'A magnifying glass (or your glasses) on the camera = macro lens.', steps: ['Hold a magnifying glass or reading glasses in front of the phone lens.', 'Get very close to a leaf, a fabric, an eye, a coin.', 'Move slowly until it is sharp, then take the photo.', 'Print with a high-contrast look: tiny worlds become huge.'], need: 'A magnifying glass or glasses, steady hands.'},
+  {t: 'Festival gifting', s: 'Give strangers a little print at a festival or gathering.', steps: ['Ask: "Can I take your portrait and give you the print?"', 'Use a frame with the event name and date.', 'Print and hand it over right away.', 'Never post someone\'s face without their OK.'], need: 'Printer, extra paper rolls, a smile.'},
+  {t: 'Texture hunt', s: 'Collect 12 textures and make a sample sheet.', steps: ['Photograph bark, brick, fabric, water, rust, skin of fruit…', 'Use the same look for all of them.', 'Make a sticker sheet or a 12-picture collage.', 'Swap sheets with friends.'], need: 'A neighbourhood, 30 minutes.'},
+  {t: 'Postcard chain', s: 'Mail a print, ask the next person to add one and pass it on.', steps: ['Print a picture and glue it on a card.', 'Write: "add a print and send me on".', 'Mail it to a friend in another city.', 'After 5 stops, it comes back to you.'], need: 'Cards, stamps, patient friends.'},
+  {t: 'Print swap', s: 'Everyone brings prints, everyone leaves with someone else\'s.', steps: ['Ask each person to bring 5 small prints.', 'Lay them all on a table.', 'Take turns picking one that is not yours.', 'Sign the back of each print.'], need: 'A table, a group, prints.'},
+  {t: 'Golden-hour silhouettes', s: 'Strong backlight makes perfect thermal shapes.', steps: ['Go out 30 minutes before sunset.', 'Put people or objects between you and the sun.', 'Use a high-contrast look (Bold, Halftone).', 'Print a series of 6 silhouettes as a strip.'], need: 'Sunset, a clear horizon.'},
+  {t: 'One-minute portraits', s: 'A portrait studio where every portrait takes one minute.', steps: ['Set a chair and a plain wall.', 'Kitchen timer: 1 minute per person, no retakes.', 'Print immediately, write the name and time on it.', 'Hang them in a line: the day\'s visitors.'], need: 'A chair, a wall, a timer.'},
   {t: 'Collage day', s: 'Bring images you love, print, cut, glue.', steps: ['Ask people to bring photos on their phones.', 'Library → Collage → Cut out.', 'Print with a thick outline.', 'Cut, mix, glue on one shared board.', 'Make a zine with the leftovers.'], need: 'Scissors, glue, a board or a notebook'}
 ];
 function ideaOnePager(idea){
@@ -8001,71 +8057,6 @@ function ideaOnePager(idea){
   y += 30; x.textAlign = 'center'; x.font = mono(13, false); x.fillText('Print · share · together', W / 2, y);
   const out = document.createElement('canvas'); out.width = W; out.height = y + 20; out.getContext('2d').drawImage(c, 0, 0); return out;
 }
-async function commRender(){
-  const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
-  $('adminPanel').hidden = g !== 'admin'; list.hidden = g === 'admin';
-  if(g === 'admin'){ $('commTools').hidden = true; $('commNote').hidden = true; $('commShareBox').hidden = true; return adminRender(); }
-  $('commTools').hidden = g === 'ideas'; $('commNote').hidden = g === 'ideas'; $('commShareBox').hidden = true;
-  $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
-  const cloudComm = COMM.store.name === 'cloud';
-  $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS. Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in to your FOTITAS account (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).';
-  if(g === 'ideas'){
-    IDEAS.forEach((idea, i) => {
-      const card = document.createElement('div'); card.className = 'card comm-card idea-card';
-      card.innerHTML = '<p class="label">'+idea.t+'</p><p>'+idea.s+'</p><ol>'+idea.steps.map(s => '<li>'+s+'</li>').join('')+'</ol><p class="bhint">You need: '+idea.need+'</p>';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = '🖨 Print the 1-pager';
-      b.addEventListener('click', () => { const c = ideaOnePager(idea); src = {el: c, w: c.width, h: c.height, mod: 'zine'}; commClose(); schedule(); log('1-pager ready: '+idea.t+'. Tap Print.', 'ok'); });
-      card.appendChild(b); list.appendChild(card);
-    });
-    return;
-  }
-  let posts = [];
-  try{ posts = await COMM.store.list(g); }catch(e){ list.textContent = 'Community unavailable: '+errStr(e); return; }
-  const mine = {}; for(const p of posts){ try{ mine[p.id] = await COMM.store.mine(p.id) || {}; }catch(_){ mine[p.id] = {}; } }
-  posts = posts.filter(p => !mine[p.id].reported && (p.reports || 0) < 3);
-  posts.sort($('commSort').value === 'new' ? (a, b) => b.created - a.created : (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created);
-  if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = g === 'gift' ? 'No gifts yet. Share a print and allow importing.' : g === 'gathering' ? 'No gathering photos yet. Share a photo of a party where FOTITAS was there.' : 'No art yet. Make something and tap ＋ Share.'; list.appendChild(e); }
-  for(const p of posts){
-    if(!p.gift && p.giftUrl && String(p.settings||'').startsWith('8-page zine')){try{p.gift=await (await fetch(p.giftUrl)).json();}catch(e){log('Could not load the zine pages: '+errStr(e),'err');}}
-    const card = document.createElement('div'); card.className = 'card comm-card';
-    const isZine = !!(p.gift && p.gift.kind === 'fotitas-zine' && Array.isArray(p.gift.pages) && p.gift.pages.length === 8);
-    const img = document.createElement('img'); img.src = isZine ? p.gift.pages[0] : p.image; img.alt = p.caption || p.gallery; img.className = 'comm-img';
-    if(isZine){
-      const edge=document.createElement('div');edge.className='comm-zine-edge';const spread=document.createElement('div');spread.className='comm-zine-spread';spread.appendChild(img);edge.appendChild(spread);card.appendChild(edge);
-      const nav=document.createElement('div');nav.className='comm-zine-nav';const prev=document.createElement('button');prev.type='button';prev.className='pill';prev.textContent='←';const next=document.createElement('button');next.type='button';next.className='pill';next.textContent='→';const count=document.createElement('span');count.textContent='1 / 8';let page=0,wide=false;
-      const paint=()=>{spread.innerHTML='';const indexes=wide?[page,Math.min(7,page+1)]:[page];indexes.forEach(i=>{const im=document.createElement('img');im.src=p.gift.pages[i];im.alt='Zine page '+(i+1);im.className='comm-zine-leaf';spread.appendChild(im);});count.textContent=wide?'Pages '+(page+1)+'–'+Math.min(8,page+2)+' / 8':'Page '+(page+1)+' / 8';prev.disabled=page===0;next.disabled=page>=(wide?6:7);};
-      prev.addEventListener('click',()=>{page=Math.max(0,page-(wide?2:1));paint();});next.addEventListener('click',()=>{page=Math.min(wide?6:7,page+(wide?2:1));paint();});
-      const toggle=document.createElement('button');toggle.type='button';toggle.className='pill';toggle.textContent='Double pages: OFF';toggle.addEventListener('click',()=>{wide=!wide;toggle.textContent='Double pages: '+(wide?'ON':'OFF');paint();});
-      nav.append(prev,count,next,toggle);card.appendChild(nav);
-      let sx=0;edge.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;},{passive:true});edge.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35){page=Math.max(0,Math.min(wide?6:7,page+(dx<0?(wide?2:1):-(wide?2:1))));paint();}},{passive:true});paint();
-    }else card.appendChild(img);
-    const meta = document.createElement('div'); meta.className = 'comm-meta';
-    meta.innerHTML = '<b></b><span class="comm-by"></span><span class="comm-settings"></span>';
-    meta.querySelector('b').textContent = p.caption || '';
-    meta.querySelector('.comm-by').textContent = 'by ' + (p.author || 'someone') + ' · ' + new Date(p.created).toLocaleDateString();
-    meta.querySelector('.comm-settings').textContent = p.settings || '';
-    card.appendChild(meta);
-    const row = document.createElement('div'); row.className = 'row comm-actions';
-    const like = document.createElement('button'); like.type = 'button'; like.className = 'pill' + (mine[p.id].liked ? ' active' : ''); like.textContent = '♥ ' + (p.likes || 0);
-    like.addEventListener('click', async () => { try{ await COMM.store.like(p.id); commRender(); }catch(e){ log('Like: '+errStr(e), 'err'); if(cloudComm && !CLOUD.user) acctShow(); } });
-    row.appendChild(like);
-    if((p.gift || p.giftUrl) && !isZine){
-      const imp = document.createElement('button'); imp.type = 'button'; imp.className = 'pill'; imp.textContent = '⤓ Add to my Roll';
-      imp.addEventListener('click', async () => { if(!memAllow(MEM_ITEM_EST, 'this gift')) return; try{ const gdata = p.gift || await (await fetch(p.giftUrl)).json(); const it = await deserializeItem(gdata); it.t = Date.now(); it.label = '🎁 ' + (it.label || 'Gift'); historyQueue.unshift(it); while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('Gift added to your Roll: '+(p.caption || p.id), 'ok'); imp.textContent = '✓ In your Roll'; imp.disabled = true; }catch(e){ log('Gift import failed: '+errStr(e), 'err'); } });
-      row.appendChild(imp);
-    }
-    const rep = document.createElement('button'); rep.type = 'button'; rep.className = 'pill comm-report'; rep.textContent = '⚑ Report';
-    rep.addEventListener('click', async () => { if(rep.dataset.armed){ try{ await COMM.store.report(p.id, 'inappropriate'); log(cloudComm ? 'Reported. Hidden for you; 3 reports hide it for everyone until reviewed.' : 'Reported. It is hidden for you and sent for review when the server exists.', 'ok'); commRender(); }catch(e){ log('Report: '+errStr(e), 'err'); if(cloudComm && !CLOUD.user) acctShow(); } } else { rep.dataset.armed = '1'; rep.textContent = 'Tap again: not OK?'; } });
-    row.appendChild(rep);
-    if(COMM.store.block && p.authorId && !(CLOUD.user && p.authorId === CLOUD.user.id)){
-      const blk = document.createElement('button'); blk.type = 'button'; blk.className = 'pill comm-report'; blk.textContent = '🚫 Block';
-      blk.addEventListener('click', async () => { if(blk.dataset.armed){ try{ await COMM.store.block(p.authorId); log('Blocked '+(p.author || 'that person')+': you will not see their posts.', 'ok'); commRender(); }catch(e){ log('Block: '+errStr(e), 'err'); if(!CLOUD.user) acctShow(); } } else { blk.dataset.armed = '1'; blk.textContent = 'Tap again: block '+(p.author || 'them')+'?'; } });
-      row.appendChild(blk);
-    }
-    if(ACCT.user && p.authorKey === ACCT.user.key){ const del = document.createElement('button'); del.type = 'button'; del.className = 'pill'; del.textContent = '🗑'; del.addEventListener('click', async () => { try{ await COMM.store.remove(p.id); }catch(e){ log('Delete post: '+errStr(e), 'err'); } commRender(); }); row.appendChild(del); }
-    card.appendChild(row); list.appendChild(card);
-  }
-}
 function commSettingsText(){
   const f = collectForm(), look = (typeof LOOK_NAMES !== 'undefined' && LOOK_NAMES[currentLookKey]) || currentLookKey || 'custom';
   const bits = ['Mode: ' + ((src && MOD_LABEL[src.mod]) || 'Photo'), 'Look: ' + look];
@@ -8073,17 +8064,18 @@ function commSettingsText(){
   if(f.frame && f.frame !== 'none') bits.push('Frame ' + f.frame); if(selectedStrips > 1) bits.push('Poster ×' + selectedStrips);
   return bits.join(' · ');
 }
-function commOpenShare(){
-  const g = COMM.gallery;
+async function commOpenShare(){
+  const g = COMM.gallery = 'art';
   if(!ACCT.user || (COMM.store.name === 'cloud' && !CLOUD.user)){ log(COMM.store.name === 'cloud' ? 'Sign in to your FOTITAS account (👤) to share with the community.' : 'Sign in (👤) to share with the community.', 'err'); acctShow(); return; }
-  $('commShareTitle').textContent = 'Share to ' + {art: 'Art', gift: 'Gifts', gathering: 'Gatherings'}[g];
-  $('commGiftRow').hidden = g !== 'gift' && g !== 'art'; $('commAllowGift').checked = g === 'gift';
-  $('commPhotoRow').hidden = g !== 'gathering'; $('commMsg').textContent = ''; $('commRules').checked = false; $('commCaption').value = '';
+  if(!(await agreeHas()) && !(await agreeAsk())){ log('Sharing needs the agreement. Nothing was shared.', 'warn'); return; }
+  $('commShareTitle').textContent = 'Share to Art';
+  $('commMsg').textContent = ''; $('commRules').checked = false; $('commCaption').value = '';
+  COMM.mods = activeModNames(); $('commModsLine').textContent = COMM.mods ? 'Made with ' + COMM.mods + ' · ' + commDate(Date.now()) : commDate(Date.now());
   COMM.photo = null; $('commSharePreview').innerHTML = '';
-  if(g !== 'gathering'){
+  {
     if(COMM.zineDraft && COMM.zineDraft.kind === 'fotitas-zine'){
       const im=document.createElement('img');im.className='comm-img';im.src=COMM.zineDraft.pages[0];im.alt='Zine cover';$('commSharePreview').appendChild(im);
-      $('commCaption').value=COMM.zineDraft.title;$('commAllowGift').checked=true;$('commGiftRow').lastChild.textContent=' Let everyone flip through all 8 pages';
+      $('commCaption').value=COMM.zineDraft.title;
     }else if(!last){ $('commMsg').textContent = 'Make something first, then come back to share it.'; }
     else { const c = monoToCanvas(last); c.className = 'comm-img'; $('commSharePreview').appendChild(c); }
   }
@@ -8095,18 +8087,15 @@ async function commPost(){
   let image, gift = null, settings = '';
   if(COMM.zineDraft && COMM.zineDraft.kind === 'fotitas-zine' && g !== 'gathering'){
     image=COMM.zineDraft.pages[0];gift=COMM.zineDraft;settings='8-page zine · flip to read';
-  }else if(g === 'gathering'){
-    if(!COMM.photo){ $('commMsg').textContent = 'Choose a photo first.'; return; }
-    image = fitCanvas(COMM.photo, 1024).toDataURL('image/jpeg', 0.82); settings = 'Gathering photo';
   } else {
     if(!last){ $('commMsg').textContent = 'Nothing to share yet.'; return; }
     const c = monoToCanvas(last); image = (c.height > 2400 ? fitCanvas(c, 2400) : c).toDataURL('image/png'); settings = commSettingsText();
-    if($('commAllowGift').checked){ const it = snapshotState(); if(it){ try{ gift = await serializeItem(it); }catch(_){ gift = null; } } }
+    /* V1.7.3: the final picture only; the original photo and settings are never uploaded */
   }
   const p = {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gallery: g, author: ACCT.user.display, authorKey: ACCT.user.key,
-    caption: $('commCaption').value.trim(), settings, image, gift, likes: 0, reports: 0, created: Date.now()};
+    caption: $('commCaption').value.trim(), settings, mods: COMM.mods || '', image, gift, likes: 0, reports: 0, created: Date.now()};
   $('btnCommPost').disabled = true; $('commMsg').textContent = COMM.store.name === 'cloud' ? 'Uploading…' : '';
-  try{ await COMM.store.post(p); $('btnCommPost').disabled = false; log('Shared to '+g+(gift ? ' (importable)' : ''), 'ok'); COMM.zineDraft=null; $('commShareBox').hidden = true; commRender(); }
+  try{ await COMM.store.post(p); $('btnCommPost').disabled = false; log('Shared to Art.', 'ok'); COMM.zineDraft=null; $('commShareBox').hidden = true; commRender(); }
   catch(e){ $('btnCommPost').disabled = false; $('commMsg').textContent = 'Could not share: ' + errStr(e); }
 }
 function commOpen(){ $('commPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); commRender(); }
@@ -8115,17 +8104,187 @@ $('btnCommunity').addEventListener('click', commOpen);
 $('btnCommBack').addEventListener('click', commClose);
 $('commTabs').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; COMM.gallery = b.dataset.g; $('commTabs').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); commRender(); });
 $('commSort').addEventListener('change', commRender);
+/* ====================== V1.7.3 (Dec 7): Community 2 — Art · Museum · Ideas · Favorites · Vote ====================== */
+const COMM_PAGE = 24;
+COMM.view = (() => { try{ return localStorage.getItem('fotitasCommView') || 'large'; }catch(_){ return 'large'; } })();
+COMM.items = []; COMM.offset = 0; COMM.done = false; COMM.loading = false;
+function commDate(t){ try{ return new Date(t).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}); }catch(_){ return ''; } }
+function activeModNames(){
+  const out = [];
+  document.querySelectorAll('#lfGrid>.tab-card, #tabGrid>.tab-card').forEach(c => {
+    const d = c.querySelector('.tab-toggle .tab-dot'); if(!d || !d.classList.contains('on') || c.hidden) return;
+    const t = (c.querySelector('.chev') || {}).textContent || ''; out.push(t.replace(/[\p{Extended_Pictographic}️]/gu, '').trim());
+  });
+  const look = (typeof LOOK_NAMES !== 'undefined' && LOOK_NAMES[currentLookKey]) || '';
+  if(look && currentLookKey !== 'off') out.unshift('Look: ' + look);
+  if(src && src.mod && typeof MOD_LABEL !== 'undefined' && MOD_LABEL[src.mod] && !out.includes(MOD_LABEL[src.mod])) out.push(MOD_LABEL[src.mod]);
+  return out.filter(Boolean).join(' · ').slice(0, 200);
+}
+/* Add to my Roll = the final picture only (never the settings or the original photo underneath) */
+async function commToRoll(url){
+  if(!memAllow(MEM_ITEM_EST, 'this picture')) return;
+  const b = await (await fetch(url)).blob(), c = await blobToCanvas(b);
+  if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'community'}; rot = 0; mirror = false; draw(); if(last) saveToHistory(last);
+  log('Added to your Roll (the final picture only).', 'ok');
+}
+function commReportPicker(row, p, done){
+  if(row.querySelector('.comm-why')) return;
+  const box = document.createElement('div'); box.className = 'comm-why';
+  const lab = document.createElement('span'); lab.textContent = 'Why?'; box.appendChild(lab);
+  [['spam', 'Spam'], ['nudity', 'Nudity'], ['hate', 'Hate'], ['other', 'Other']].forEach(([k, t]) => {
+    const b = pillBtn(t, 'comm-report'); b.addEventListener('click', async () => { try{ await COMM.store.report(p.id, k); done(); }catch(e){ log('Report: ' + errStr(e), 'err'); } }); box.appendChild(b);
+  });
+  const x = pillBtn('✕'); x.addEventListener('click', () => box.remove()); box.appendChild(x);
+  row.after(box);
+}
+function commCard(p, mine){
+  const cloudComm = COMM.store.name === 'cloud';
+  const card = document.createElement('div'); card.className = 'card comm-card'; card.dataset.id = p.id;
+  const isZine = !!(p.gift && p.gift.kind === 'fotitas-zine' && Array.isArray(p.gift.pages) && p.gift.pages.length === 8);
+  const img = document.createElement('img'); img.loading = 'lazy'; img.src = isZine ? p.gift.pages[0] : p.image; img.alt = p.caption || 'Community picture'; img.className = 'comm-img';
+  if(isZine){
+    let page = 0; const nav = document.createElement('div'); nav.className = 'comm-zine-nav';
+    const prev = pillBtn('←'), next = pillBtn('→'), count = document.createElement('span');
+    const paint = () => { img.src = p.gift.pages[page]; count.textContent = (page + 1) + ' / 8'; };
+    prev.addEventListener('click', () => { page = Math.max(0, page - 1); paint(); }); next.addEventListener('click', () => { page = Math.min(7, page + 1); paint(); });
+    card.appendChild(img); nav.append(prev, count, next); card.appendChild(nav); paint();
+  } else card.appendChild(img);
+  const meta = document.createElement('div'); meta.className = 'comm-meta';
+  meta.innerHTML = '<b></b><span class="comm-by"></span><span class="comm-settings"></span>';
+  meta.querySelector('b').textContent = p.caption || '';
+  const by = meta.querySelector('.comm-by'); by.textContent = 'by ' + (p.author || 'someone') + ' · ' + commDate(p.created);
+  if(p.authorId && typeof profileOpen === 'function'){ by.classList.add('comm-author'); by.addEventListener('click', () => profileOpen(p.authorId)); }
+  meta.querySelector('.comm-settings').textContent = p.mods ? 'Made with ' + p.mods : (p.settings || '');
+  card.appendChild(meta);
+  const row = document.createElement('div'); row.className = 'row comm-actions';
+  /* like: update in place (no reload, the list never jumps) */
+  const like = pillBtn('♥ ' + (p.likes || 0)); like.classList.toggle('active', !!mine.liked);
+  like.addEventListener('click', async () => {
+    if(like.disabled) return; like.disabled = true;
+    try{ await COMM.store.like(p.id); mine.liked = !mine.liked; p.likes = Math.max(0, (p.likes || 0) + (mine.liked ? 1 : -1));
+      if(COMM.store.cache && COMM.store.cache[p.id]) COMM.store.cache[p.id].liked = mine.liked;
+      like.textContent = '♥ ' + p.likes; like.classList.toggle('active', mine.liked); }
+    catch(e){ log('Like: ' + errStr(e), 'err'); if(cloudComm && !CLOUD.user) acctShow(); }
+    like.disabled = false;
+  });
+  row.appendChild(like);
+  if(!isZine && p.image){ const imp = pillBtn('⤓ Roll'); imp.title = 'Add the final picture to my Roll'; imp.addEventListener('click', () => commToRoll(p.image).catch(e => log('Roll: ' + errStr(e), 'err'))); row.appendChild(imp); }
+  const own = (ACCT.user && p.authorKey === ACCT.user.key) || (CLOUD.user && p.authorId === CLOUD.user.id);
+  if(!own){
+    const rep = pillBtn('⚑', 'comm-report'); rep.title = 'Report';
+    rep.addEventListener('click', () => commReportPicker(row, p, () => { card.remove(); log(cloudComm ? 'Reported. Hidden for you; reports go to the admins.' : 'Reported and hidden for you.', 'ok'); }));
+    row.appendChild(rep);
+    if(COMM.store.block && p.authorId){ const blk = pillBtn('🚫', 'comm-report'); blk.title = 'Block this person';
+      armed(blk, 'Block?', async () => { try{ await COMM.store.block(p.authorId); log('Blocked ' + (p.author || 'that person') + ': you will not see their posts.', 'ok'); commRender(); }catch(e){ log('Block: ' + errStr(e), 'err'); } }); row.appendChild(blk); }
+  } else {
+    if(COMM.store.setGallery){ const gal = pillBtn(p.inGallery ? '★ In my gallery' : '☆ To my gallery'); gal.addEventListener('click', async () => { try{ await COMM.store.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; gal.textContent = p.inGallery ? '★ In my gallery' : '☆ To my gallery'; }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); row.appendChild(gal); }
+    const del = pillBtn('🗑'); del.title = 'Delete my post'; armed(del, 'Delete?', async () => { try{ await COMM.store.remove(p.id); card.remove(); }catch(e){ log('Delete: ' + errStr(e), 'err'); } }); row.appendChild(del);
+  }
+  card.appendChild(row);
+  return card;
+}
+async function commLoadMore(){
+  if(COMM.loading || COMM.done) return; COMM.loading = true;
+  const list = $('commList'), g = COMM.gallery;
+  try{
+    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value});
+    COMM.offset += page.length; if(page.length < COMM_PAGE) COMM.done = true;
+    for(const p of page){
+      let m = {}; try{ m = await COMM.store.mine(p.id) || {}; }catch(_){}
+      if(m.reported || (p.reports || 0) >= 3) continue;
+      list.insertBefore(commCard(p, m), $('commMore'));
+    }
+    if(!list.querySelector('.comm-card')){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = g === 'favs' ? 'Nothing here yet: tap ♥ on pictures you love.' : 'Nothing here yet. Be the first: make something and tap ＋ Share.'; list.insertBefore(e, $('commMore')); }
+  }catch(e){ const t = document.createElement('p'); t.className = 'bhint'; t.textContent = 'Community unavailable: ' + errStr(e); list.insertBefore(t, $('commMore')); COMM.done = true; }
+  $('commMore').hidden = COMM.done || COMM.view === 'infinite'; COMM.loading = false;
+}
+let commIO = null;
+async function commRender(){
+  const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
+  ['adminPanel', 'votePanel', 'museumPanel'].forEach(id => $(id).hidden = true);
+  $('commShareBox').hidden = true; list.hidden = false;
+  $('commTabs').querySelectorAll('[data-g]').forEach(b => b.classList.toggle('active', b.dataset.g === g));
+  $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
+  const cloudComm = COMM.store.name === 'cloud', feed = g === 'art' || g === 'favs';
+  $('commTools').hidden = !feed; $('commNote').hidden = g === 'ideas' || g === 'admin';
+  $('btnCommShare').hidden = g !== 'art';
+  $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS (public domain, CC0). Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only.';
+  if(g === 'admin'){ list.hidden = true; $('adminPanel').hidden = false; return adminRender(); }
+  if(g === 'vote'){ list.hidden = true; $('votePanel').hidden = false; if(typeof voteRender === 'function') voteRender(); return; }
+  if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; return; }
+  if(g === 'ideas'){
+    IDEAS.forEach(idea => {
+      const card = document.createElement('div'); card.className = 'card comm-card idea-card';
+      card.innerHTML = '<p class="label"></p><p class="idea-s"></p><ol></ol><p class="bhint"></p>';
+      card.querySelector('.label').textContent = idea.t; card.querySelector('.idea-s').textContent = idea.s; card.querySelector('.bhint').textContent = 'You need: ' + idea.need;
+      idea.steps.forEach(st => { const li = document.createElement('li'); li.textContent = st; card.querySelector('ol').appendChild(li); });
+      const b = pillBtn('🖨 Print the 1-pager');
+      b.addEventListener('click', () => { const c = ideaOnePager(idea); src = {el: c, w: c.width, h: c.height, mod: 'zine'}; commClose(); schedule(); log('1-pager ready: ' + idea.t + '. Tap Print.', 'ok'); });
+      card.appendChild(b); list.appendChild(card);
+    });
+    return;
+  }
+  list.className = 'comm-list comm-view-' + COMM.view;
+  COMM.offset = 0; COMM.done = false; COMM.loading = false;
+  const more = pillBtn('Show more'); more.id = 'commMore'; more.hidden = true; more.addEventListener('click', commLoadMore); list.appendChild(more);
+  if(commIO) commIO.disconnect();
+  if(COMM.view === 'infinite' && 'IntersectionObserver' in window){ commIO = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)) commLoadMore(); }, {rootMargin: '600px'}); commIO.observe(more); more.hidden = false; more.style.visibility = 'hidden'; }
+  await commLoadMore();
+}
+$('commView').value = COMM.view;
+$('commView').addEventListener('change', () => { COMM.view = $('commView').value; try{ localStorage.setItem('fotitasCommView', COMM.view); }catch(_){} commRender(); });
+
+/* ---------- Museum: full screen, one picture every few seconds ---------- */
+const MUS = {items: [], i: 0, t: 0, playing: true, hideT: 0};
+async function museumStart(){
+  try{ MUS.items = (await COMM.store.list('art', {offset: 0, limit: 120, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).filter(p => !(p.reports >= 3) && p.image); }
+  catch(e){ log('Museum: ' + errStr(e), 'err'); return; }
+  if(!MUS.items.length){ log('Museum: no pictures yet.', 'err'); return; }
+  if($('musOrder').value === 'random') MUS.items.sort(() => Math.random() - 0.5);
+  MUS.i = 0; MUS.playing = true; $('museum').hidden = false; document.body.classList.add('museum-on');
+  try{ const el = $('museum'); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }catch(_){}
+  museumShow(); museumBar();
+}
+function museumShow(){
+  const p = MUS.items[MUS.i]; if(!p) return;
+  const im = $('musImg'); im.classList.remove('in');
+  const n = new Image(); n.onload = () => { im.src = n.src; requestAnimationFrame(() => im.classList.add('in')); }; n.src = p.image;
+  $('musCap').hidden = !$('musInfo').checked; $('musCap').textContent = (p.caption ? '“' + p.caption + '” · ' : '') + (p.author || '') + ' · ' + commDate(p.created);
+  clearTimeout(MUS.t); if(MUS.playing) MUS.t = setTimeout(() => { MUS.i = (MUS.i + 1) % MUS.items.length; museumShow(); }, (+$('musSpeed').value || 5) * 1000);
+  $('musPlay').textContent = MUS.playing ? '❚❚' : '▶';
+}
+function museumBar(){ $('musBar').classList.add('show'); clearTimeout(MUS.hideT); MUS.hideT = setTimeout(() => $('musBar').classList.remove('show'), 3000); }
+function museumStop(){ clearTimeout(MUS.t); $('museum').hidden = true; document.body.classList.remove('museum-on'); try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(_){} }
+$('btnMuseum').addEventListener('click', museumStart);
+$('museum').addEventListener('pointerdown', museumBar);
+$('musPrev').addEventListener('click', () => { MUS.i = (MUS.i - 1 + MUS.items.length) % MUS.items.length; museumShow(); });
+$('musNext').addEventListener('click', () => { MUS.i = (MUS.i + 1) % MUS.items.length; museumShow(); });
+$('musPlay').addEventListener('click', () => { MUS.playing = !MUS.playing; museumShow(); });
+$('musExit').addEventListener('click', museumStop);
+document.addEventListener('keydown', e => { if(!$('museum').hidden){ if(e.key === 'Escape') museumStop(); if(e.key === 'ArrowRight') $('musNext').click(); if(e.key === 'ArrowLeft') $('musPrev').click(); } });
+
+/* ---------- Sharing agreement (v1), asked once before the first post ---------- */
+const AGREE_V = 'v1';
+function agreeKey(){ return 'fotitasAgree:' + AGREE_V + ':' + ((CLOUD.user && CLOUD.user.id) || (ACCT.user && ACCT.user.key) || 'guest'); }
+async function agreeHas(){
+  try{ if(localStorage.getItem(agreeKey())) return true; }catch(_){}
+  if(COMM.store.name === 'cloud' && CLOUD.user){ try{ const sb = await cloud(); const r = sbOk(await sb.from('agreements').select('version').eq('user_id', CLOUD.user.id).maybeSingle()); if(r && r.version === AGREE_V){ try{ localStorage.setItem(agreeKey(), '1'); }catch(_){} return true; } }catch(_){} }
+  return false;
+}
+function agreeAsk(){ return new Promise(res => {
+  $('agreeChk').checked = false; $('btnAgree').disabled = true; $('agreeBox').hidden = false;
+  const done = async ok => { $('agreeBox').hidden = true; $('btnAgree').onclick = $('btnAgreeNo').onclick = null;
+    if(ok){ try{ localStorage.setItem(agreeKey(), '1'); }catch(_){}
+      if(COMM.store.name === 'cloud' && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('agreements').upsert({user_id: CLOUD.user.id, version: AGREE_V, accepted_at: new Date().toISOString()})); }catch(e){ log('Agreement saved on this device (server: ' + errStr(e) + ')', 'warn'); } } }
+    res(ok); };
+  $('btnAgree').onclick = () => done(true); $('btnAgreeNo').onclick = () => done(false);
+}); }
+$('agreeChk').addEventListener('change', () => { $('btnAgree').disabled = !$('agreeChk').checked; });
+$('btnAgreeRead').addEventListener('click', () => { $('agreeChk').checked = false; $('btnAgree').disabled = true; $('agreeBox').hidden = false; $('btnAgree').onclick = $('btnAgreeNo').onclick = () => { $('agreeBox').hidden = true; }; });
+
 $('btnCommShare').addEventListener('click', commOpenShare);
 $('btnCommCancel').addEventListener('click', () => { $('commShareBox').hidden = true; });
 $('btnCommPost').addEventListener('click', commPost);
-$('btnCommPickPhoto').addEventListener('click', () => $('fCommPhoto').click());
-$('fCommPhoto').addEventListener('change', async e => {
-  const f = e.target.files && e.target.files[0]; if(!f) return;
-  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
-  try{ await im.decode(); COMM.photo = fitCanvas(im, 1600); const c = fitCanvas(COMM.photo, 600); c.className = 'comm-img'; $('commSharePreview').innerHTML = ''; $('commSharePreview').appendChild(c); }
-  catch(_){ $('commMsg').textContent = 'Could not open that photo.'; }
-  URL.revokeObjectURL(url); e.target.value = '';
-});
 
 /* ====================== V1.5.0: email sign-in (settings on every device) + Community on Supabase ======================
    Owner approved Supabase on 2026-12-01. The key below is the PUBLIC (publishable) key: Row Level Security in
@@ -8240,6 +8399,9 @@ async function cloudRoles(){
     $('commAdminTab').hidden = !CLOUD.admin;
     const ban = sbOk(await sb.from('bans').select('message,reason,created_at').eq('user_id', CLOUD.user.id).maybeSingle());
     if(ban){ $('banMsg').textContent = ban.message || 'An admin has stopped this account from posting to the Community.'; $('banNotice').hidden = false; }
+    try{ const w = sbOk(await sb.from('warnings').select('id,message').eq('user_id', CLOUD.user.id).eq('seen', false));
+      if(w && w.length){ $('banTitle').textContent = '⚠ Warning from the FOTITAS team'; $('banMsg').textContent = w.map(x => x.message).join('\n\n'); $('banNotice').hidden = false;
+        await sb.from('warnings').update({seen: true}).in('id', w.map(x => x.id)); } }catch(_){}
   }catch(e){ log('Account roles: ' + errStr(e), 'err'); }
 }
 $('btnBanOk').addEventListener('click', () => { $('banNotice').hidden = true; });
@@ -8257,32 +8419,38 @@ function admPostCard(p, reasons, redraw){
   card.appendChild(meta);
   const row = document.createElement('div'); row.className = 'row comm-actions';
   const sb = CLOUD.sb;
-  if(p.reports > 0 || p.hidden){ const u = pillBtn('✓ Unflag'); u.title = 'Clear reports and show it again'; u.addEventListener('click', async () => { try{ sbOk(await sb.rpc('admin_unflag', {p: p.id})); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(u); }
+  if(p.reports > 0 || p.hidden){ const u = pillBtn('✓ Unreport'); u.title = 'Clear the reports and put it back live'; u.addEventListener('click', async () => { try{ sbOk(await sb.rpc('admin_unflag', {p: p.id})); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(u); }
   const h = pillBtn(p.hidden ? '👁 Show' : '🙈 Hide'); h.addEventListener('click', async () => { try{ sbOk(await sb.rpc('admin_hide', {p: p.id, h: !p.hidden})); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(h);
-  const d = pillBtn('🗑 Delete', 'comm-report'); armed(d, 'Delete for good?', async () => {
-    try{ const paths = sbOk(await sb.rpc('admin_delete_post', {p: p.id})); const list = String(paths || '').split(',').filter(Boolean);
+  const d = pillBtn('🗑 Delete + warn', 'comm-report'); d.title = 'Delete the picture and send its author a warning'; armed(d, 'Delete + warn?', async () => {
+    try{ let r = await sb.rpc('admin_delete_warn', {p: p.id, msg: 'One of your posts was removed because it broke the community rules (' + ((reasons && reasons[0]) || 'reported') + ').'});
+      if(r.error && /admin_delete_warn|function/i.test(r.error.message || '')) r = await sb.rpc('admin_delete_post', {p: p.id});
+      const paths = sbOk(r); const list = String(paths || '').split(',').filter(Boolean);
       if(list.length){ try{ sbOk(await sb.storage.from('community').remove(list)); }catch(e){ log('Admin: post deleted, file cleanup failed: ' + errStr(e), 'err'); } }
       redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(d);
-  const b = pillBtn('⛔ Ban ' + p.author, 'comm-report'); b.addEventListener('click', () => admBanForm(card, p.user_id, p.author, redraw)); row.appendChild(b);
+  if(!(CLOUD.user && p.user_id === CLOUD.user.id)){ const b = pillBtn('⛔ Ban ' + p.author, 'comm-report'); b.addEventListener('click', () => admBanForm(card, p.user_id, p.author, redraw)); row.appendChild(b); }
   card.appendChild(row); return card;
 }
 function admBanForm(card, uid, name, redraw){
   if(card.querySelector('.adm-ban')) return;
   const f = document.createElement('div'); f.className = 'adm-ban';
-  f.innerHTML = '<p class="label"></p><input class="adm-why" maxlength="300" placeholder="Reason (only admins see it)"><textarea class="adm-msg" rows="2" maxlength="500" placeholder="Message they will see when they sign in"></textarea><div class="row"></div>';
-  f.querySelector('.label').textContent = 'Ban ' + name + ' from posting';
+  f.innerHTML = '<p class="label"></p><p class="bhint">Banning deletes the account and every picture it shared. It cannot be undone. Admins cannot be banned.</p><div class="row"></div>';
+  f.querySelector('.label').textContent = '⛔ Ban ' + name + '?';
   f.querySelector('.adm-msg').value = 'Your account can no longer post to the FOTITAS Community because a post broke the rules. Contact the team if you think this is a mistake.';
-  const go = pillBtn('⛔ Ban', 'comm-report'), no = pillBtn('Cancel');
-  go.addEventListener('click', async () => { try{ sbOk(await CLOUD.sb.rpc('admin_ban', {u: uid, why: f.querySelector('.adm-why').value, msg: f.querySelector('.adm-msg').value})); log('Banned ' + name + '.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
+  const go = pillBtn('⛔ Yes, ban', 'comm-report'), no = pillBtn('Cancel');
+  /* asked twice: this form, then "Tap again" on the button */
+  armed(go, 'Tap again: delete ' + name + ' for good', async () => {
+    try{ const paths = String(sbOk(await CLOUD.sb.rpc('admin_ban_delete', {u: uid})) || '').split(',').filter(Boolean);
+      if(paths.length){ try{ sbOk(await CLOUD.sb.storage.from('community').remove(paths)); }catch(e){ log('Admin: account deleted, file cleanup failed: ' + errStr(e), 'err'); } }
+      log('Banned: ' + name + ' and their pictures are deleted.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
   no.addEventListener('click', () => f.remove());
   f.querySelector('.row').append(go, no); card.appendChild(f);
 }
 async function admPosts(filter){
   const sb = await cloud();
-  let q = sb.from('posts').select('id,user_id,gallery,author,caption,image_path,gift_path,likes,reports,hidden,created_at').order('created_at', {ascending: false}).limit(80);
-  if(filter === 'flag') q = q.or('reports.gt.0,hidden.eq.true');
+  let q = sb.from('posts').select('id,user_id,gallery,author,caption,image_path,gift_path,likes,reports,hidden,created_at');
+  if(filter === 'flag') q = q.or('reports.gt.0,hidden.eq.true').order('reports', {ascending: false});
   if(filter && filter.user) q = q.eq('user_id', filter.user);
-  return sbOk(await q) || [];
+  return sbOk(await q.order('created_at', {ascending: false}).limit(80)) || [];
 }
 async function adminRender(){
   const box = $('adminBody'); box.innerHTML = '<p class="bhint">Loading…</p>';
@@ -8300,20 +8468,20 @@ async function adminRender(){
       return;
     }
     const rows = sbOk(await CLOUD.sb.rpc('admin_accounts')) || []; box.innerHTML = '';
-    const k = {new: (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at), old: (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at),
+    const k = {reports: (a, b) => ((b.post_reports || 0) + (b.account_reports || 0)) - ((a.post_reports || 0) + (a.account_reports || 0)), new: (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at), old: (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at),
       big: (a, b) => b.cloud_bytes - a.cloud_bytes, d1: (a, b) => b.posts_24h - a.posts_24h, d7: (a, b) => b.posts_7d - a.posts_7d, d30: (a, b) => b.posts_30d - a.posts_30d}[ADM.sort];
     rows.sort(k).forEach(a => {
       const card = document.createElement('div'); card.className = 'card comm-card adm-acct';
       const h = document.createElement('p'); h.className = 'label'; h.textContent = a.display + (a.is_admin ? ' 🛡' : '') + (a.banned ? ' ⛔ banned' : ''); card.appendChild(h);
       const m = document.createElement('p'); m.className = 'bhint';
       m.textContent = 'Joined ' + new Date(a.created_at).toLocaleDateString() + ' · last seen ' + (a.last_sign_in_at ? new Date(a.last_sign_in_at).toLocaleDateString() : '—') +
-        ' · ' + a.posts + ' posts (24 h ' + a.posts_24h + ', week ' + a.posts_7d + ', month ' + a.posts_30d + ') · storage ' + mb(a.cloud_bytes);
+        ' · ' + a.posts + ' posts (24 h ' + a.posts_24h + ', week ' + a.posts_7d + ', month ' + a.posts_30d + ') · storage ' + mb(a.cloud_bytes) +
+        (a.warnings != null ? ' · ⚠ ' + a.warnings + ' warnings · ⚑ ' + (a.post_reports || 0) + ' post reports · 👤⚑ ' + (a.account_reports || 0) + ' account reports' : '');
       card.appendChild(m);
       const row = document.createElement('div'); row.className = 'row comm-actions';
       const see = pillBtn(ADM.open === a.user_id ? 'Hide posts' : 'See posts'); see.addEventListener('click', () => { ADM.open = ADM.open === a.user_id ? null : a.user_id; adminRender(); }); row.appendChild(see);
       if(!a.is_admin){
-        if(a.banned){ const u = pillBtn('Unban'); u.addEventListener('click', async () => { try{ sbOk(await CLOUD.sb.rpc('admin_unban', {u: a.user_id})); adminRender(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } }); row.appendChild(u); }
-        else { const b = pillBtn('⛔ Ban', 'comm-report'); b.addEventListener('click', () => admBanForm(card, a.user_id, a.display, redraw)); row.appendChild(b); }
+        const b = pillBtn('⛔ Ban', 'comm-report'); b.addEventListener('click', () => admBanForm(card, a.user_id, a.display, redraw)); row.appendChild(b);
       }
       card.appendChild(row); box.appendChild(card);
       if(ADM.open === a.user_id){
@@ -8370,6 +8538,8 @@ async function cloudAuth(create){
     const sb = await cloud(), email = u + '@' + CLOUD_USER_DOMAIN;
     let d;
     if(create){
+      if(badWords(u)) throw new Error('Please choose another username.');
+      try{ const bn = (await sb.from('banned_names').select('display').eq('display', u.toLowerCase()).maybeSingle()).data; if(bn) throw new Error('That username cannot be used.'); }catch(e){ if(/cannot be used/.test(e.message)) throw e; }
       const r = await sb.auth.signUp({email, password: pass, options: {data: {username: u}}});
       if(r.error && /already|registered|exists/i.test(r.error.message)) throw new Error('That username is taken.');
       d = sbOk(r);
@@ -8416,9 +8586,18 @@ const COMM_CLOUD = {
   name: 'cloud', cache: {},
   url(path){ return CLOUD.sb.storage.from('community').getPublicUrl(path).data.publicUrl; },
   needUser(){ if(!CLOUD.user) throw new Error('Sign in to your FOTITAS account (👤) first'); },
-  async list(g){
-    const sb = await cloud();
-    const rows = sbOk(await sb.from('posts').select('id,user_id,gallery,author,caption,settings,image_path,gift_path,likes,reports,created_at').eq('gallery', g).order('created_at', {ascending: false}).limit(60)) || [];
+  cols: 'id,user_id,gallery,author,caption,settings,image_path,gift_path,likes,reports,created_at,mods,in_gallery',
+  async query(build){
+    const sb = await cloud(); let r = await build(sb.from('posts').select(this.cols));
+    if(r.error && /mods|in_gallery/.test(r.error.message || '')){ this.cols = this.cols.replace(',mods,in_gallery', ''); r = await build(sb.from('posts').select(this.cols)); }
+    return sbOk(r) || [];
+  },
+  async list(g, o){
+    o = o || {}; const sb = await cloud(), off = o.offset || 0, lim = o.limit || 24;
+    let ids = null;
+    if(o.fav){ this.needUser(); ids = (sbOk(await sb.from('likes').select('post_id').eq('user_id', CLOUD.user.id)) || []).map(r => r.post_id); if(!ids.length) return []; }
+    const rows = await this.query(q => { q = o.user ? q.eq('user_id', o.user) : q.in('gallery', ['art', 'gift']); if(ids) q = q.in('id', ids); if(o.gallery) q = q.eq('in_gallery', true);
+      if(o.sort === 'top') q = q.order('likes', {ascending: false}); return q.order('created_at', {ascending: false}).range(off, off + lim - 1); });
     const liked = new Set(), reported = new Set(), blocked = new Set();
     if(CLOUD.user){
       const uid = CLOUD.user.id, ids = rows.map(r => r.id);
@@ -8431,7 +8610,8 @@ const COMM_CLOUD = {
     this.cache = {};
     return rows.filter(r => !blocked.has(r.user_id)).map(r => {
       const p = {id: r.id, gallery: r.gallery, author: r.author, authorKey: 'cloud:' + r.user_id, authorId: r.user_id, caption: r.caption, settings: r.settings,
-        image: this.url(r.image_path), giftUrl: r.gift_path ? this.url(r.gift_path) : null, gift: null, likes: r.likes || 0, reports: 0,
+        image: this.url(r.image_path), giftUrl: r.gift_path && String(r.settings || '').startsWith('8-page zine') ? this.url(r.gift_path) : null, gift: null, likes: r.likes || 0, reports: 0,
+        mods: r.mods || '', inGallery: !!r.in_gallery,
         created: Date.parse(r.created_at), paths: [r.image_path, r.gift_path].filter(Boolean)};
       this.cache[r.id] = {post: p, liked: liked.has(r.id), reported: reported.has(r.id)};
       return p;
@@ -8444,7 +8624,8 @@ const COMM_CLOUD = {
     if(c.liked) sbOk(await sb.from('likes').delete().eq('post_id', id).eq('user_id', uid));
     else sbOk(await sb.from('likes').insert({post_id: id, user_id: uid}), ['23505']);
   },
-  async report(id, why){ this.needUser(); const sb = await cloud(); sbOk(await sb.from('reports').insert({post_id: id, user_id: CLOUD.user.id, reason: why || 'inappropriate'}), ['23505']); },
+  async report(id, why){ this.needUser(); const sb = await cloud(); sbOk(await sb.from('reports').insert({post_id: id, user_id: CLOUD.user.id, reason: why || 'other'}), ['23505']); if(this.cache[id]) this.cache[id].reported = true; },
+  async setGallery(id, on){ this.needUser(); const sb = await cloud(); sbOk(await sb.from('posts').update({in_gallery: !!on}).eq('id', id).eq('user_id', CLOUD.user.id)); },
   async block(authorId){ this.needUser(); const sb = await cloud(); sbOk(await sb.from('blocks').insert({user_id: CLOUD.user.id, blocked: authorId}), ['23505']); },
   async remove(id){
     this.needUser(); const sb = await cloud(), c = this.cache[id];
@@ -8461,7 +8642,12 @@ const COMM_CLOUD = {
       try{ sbOk(await bucket.upload(gp, new Blob([JSON.stringify(p.gift)], {type: 'application/json'}), {contentType: 'application/json', upsert: false})); giftPath = gp; }
       catch(e){ log('Gift file too big or refused, posting the picture only: '+errStr(e), 'err'); }
     }
-    try{ sbOk(await sb.from('posts').insert({id, user_id: uid, gallery: p.gallery, author: (CLOUD.display || p.author || 'artist').slice(0, 32), caption: (p.caption || '').slice(0, 120), settings: (p.settings || '').slice(0, 300), image_path: imgPath, gift_path: giftPath})); }
+    try{
+      const row = {id, user_id: uid, gallery: 'art', author: (CLOUD.display || p.author || 'artist').slice(0, 32), caption: (p.caption || '').slice(0, 120), settings: (p.settings || '').slice(0, 300), image_path: imgPath, gift_path: giftPath, mods: (p.mods || '').slice(0, 200)};
+      let r = await sb.from('posts').insert(row);
+      if(r.error && /mods/.test(r.error.message || '')){ delete row.mods; r = await sb.from('posts').insert(row); }   /* server not updated yet */
+      sbOk(r);
+    }
     catch(e){ try{ await bucket.remove([imgPath, giftPath].filter(Boolean)); }catch(_){} throw e; }
   }
 };
