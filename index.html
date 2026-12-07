@@ -527,6 +527,13 @@ body.comm-open{overflow:hidden}
 .comm-list{display:grid;gap:10px}
 .comm-view-small{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.comm-view-small .comm-card{padding:4px}.comm-view-small .comm-meta,.comm-view-small .comm-zine-nav{display:none}.comm-view-small .comm-actions{gap:2px}.comm-view-small .comm-actions .pill{font-size:10px;padding:2px 5px;min-height:24px}.comm-view-small .comm-actions .pill:not(:first-child){display:none}
 .comm-view-small #commMore,.comm-view-small>p{grid-column:1/-1}
+.acct-sec{margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--line)}.acct-sec textarea,.acct-sec input{width:100%}
+.chal-card{border:2px solid var(--fg);border-radius:12px;padding:8px;margin-top:6px}.chal-card.done{opacity:.55}.chal-card p{margin:2px 0}
+.prof-head h3{margin:0 0 4px}.prof-tier{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--fg);color:var(--bg);margin-left:6px;vertical-align:middle}
+.prof-head.tier-member{box-shadow:0 0 0 4px #a855f7 inset}.prof-head.tier-contributor{box-shadow:0 0 0 4px #f59e0b inset;background-image:repeating-linear-gradient(45deg,transparent 0 10px,rgba(245,158,11,.08) 10px 20px)}.prof-head.tier-team{box-shadow:0 0 0 4px #10b981 inset}
+.prof-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0;text-align:center;font-size:11px}.prof-stats b{display:block;font-size:14px}
+.saved-list{flex-wrap:wrap}.sug-cat{font-size:11px;font-weight:800}
+.poll-opt{display:block;width:100%;text-align:left;margin:4px 0;background:linear-gradient(90deg,var(--accent) var(--p,0%),transparent var(--p,0%));border:2px solid var(--fg);border-radius:10px;padding:8px}.poll-opt.active{font-weight:900}
 .comm-why{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-size:12px}
 .comm-author{text-decoration:underline;cursor:pointer}
 .linkish{background:none;border:0;padding:0;min-height:0;text-decoration:underline;font:inherit;color:inherit;cursor:pointer}
@@ -909,6 +916,20 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
       <p><b id="acctWho"></b></p>
       <p class="bhint" id="acctInfo"></p>
       <div class="row"><button type="button" id="btnAcctSaveNow" class="pill">Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
+      <div id="chalBox" class="acct-sec">
+        <label class="px-switch"><input type="checkbox" id="chalOn"><span class="px-knob" aria-hidden="true"></span><b>🎯 Challenges</b></label>
+        <div id="chalList"></div>
+      </div>
+      <div id="pubBox" class="acct-sec" hidden>
+        <p class="label">🌍 PUBLIC profile</p>
+        <p class="bhint">What everyone sees when they tap your name.</p>
+        <textarea id="pubBio" rows="2" maxlength="200" placeholder="A few words about you"></textarea>
+        <div class="grid2"><input id="pubCity" maxlength="40" placeholder="City"><input id="pubCountry" maxlength="40" placeholder="Country"></div>
+        <div class="row"><button type="button" id="btnPubSave" class="pill">Save</button><button type="button" id="btnPubView" class="pill">👁 See my profile, pictures &amp; gallery</button></div>
+        <p id="pubMsg" class="bhint"></p>
+        <p class="label" style="margin-top:8px">⭐ Saved profiles</p>
+        <div id="savedList" class="row saved-list"></div>
+      </div>
       <div class="row" style="margin-top:6px"><button type="button" id="btnAcctDel" class="pill">Delete this profile</button></div>
       <div class="row" id="cloudDelRow" style="margin-top:6px" hidden><button type="button" id="btnCloudDel" class="pill">Delete my cloud account</button></div>
     </div>
@@ -980,6 +1001,12 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   <p id="cloudUse" class="comm-note"></p>
   <div id="cloudMeter" class="cloud-meter"><i></i></div>
   <div id="cloudList" class="comm-list cloud-list"></div>
+</div>
+<div id="profPage" class="comm-page" hidden>
+  <div class="comm-head"><button type="button" id="btnProfBack" class="pill">← Community</button><h2 class="comm-title">👤 Profile</h2></div>
+  <div id="profHead" class="card prof-head"></div>
+  <div class="comm-tools"><select id="profFilter" aria-label="Show"><option value="gallery">★ Gallery</option><option value="new">Newest</option><option value="liked">Most liked</option></select></div>
+  <div id="profList" class="comm-list"></div>
 </div>
 <div id="museum" class="museum" hidden>
   <img id="musImg" alt="">
@@ -8185,21 +8212,24 @@ function commCard(p, mine){
 }
 async function commLoadMore(){
   if(COMM.loading || COMM.done) return; COMM.loading = true;
-  const list = $('commList'), g = COMM.gallery;
+  const list = $('commList'), g = COMM.gallery, tok = COMM.tok;
   try{
     const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value});
+    if(tok !== COMM.tok || !$('commMore')){ COMM.loading = false; return; }   /* the tab changed while loading */
     COMM.offset += page.length; if(page.length < COMM_PAGE) COMM.done = true;
     for(const p of page){
+      if(tok !== COMM.tok) break;
       let m = {}; try{ m = await COMM.store.mine(p.id) || {}; }catch(_){}
       if(m.reported || (p.reports || 0) >= 3) continue;
       list.insertBefore(commCard(p, m), $('commMore'));
     }
     if(!list.querySelector('.comm-card')){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = g === 'favs' ? 'Nothing here yet: tap ♥ on pictures you love.' : 'Nothing here yet. Be the first: make something and tap ＋ Share.'; list.insertBefore(e, $('commMore')); }
   }catch(e){ const t = document.createElement('p'); t.className = 'bhint'; t.textContent = 'Community unavailable: ' + errStr(e); list.insertBefore(t, $('commMore')); COMM.done = true; }
-  $('commMore').hidden = COMM.done || COMM.view === 'infinite'; COMM.loading = false;
+  if($('commMore')) $('commMore').hidden = COMM.done || COMM.view === 'infinite'; COMM.loading = false;
 }
 let commIO = null;
 async function commRender(){
+  COMM.tok = (COMM.tok || 0) + 1;
   const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
   ['adminPanel', 'votePanel', 'museumPanel'].forEach(id => $(id).hidden = true);
   $('commShareBox').hidden = true; list.hidden = false;
@@ -8280,6 +8310,234 @@ function agreeAsk(){ return new Promise(res => {
   $('btnAgree').onclick = () => done(true); $('btnAgreeNo').onclick = () => done(false);
 }); }
 $('agreeChk').addEventListener('change', () => { $('btnAgree').disabled = !$('agreeChk').checked; });
+/* ====================== V1.7.3 (Dec 7): public profiles, follow, saved / pinned, challenges, Suggest · Vote · Poll ====================== */
+function noServer(e){ return /does not exist|relation|schema cache|42P01|PGRST20/i.test(errStr(e)); }
+const SERVER_SOON = 'This part of the Community is being switched on on the server. Try again soon.';
+function needCloudUser(){ if(COMM.store.name !== 'cloud' || !CLOUD.user){ log('Sign in to your FOTITAS account (👤) first.', 'err'); acctShow(); return false; } return true; }
+const TIER = {free: '', member: '💎 Member', contributor: '🌟 Contributor', team: '🛠 FOTITAS team'};
+
+/* ---------- Public profile page ---------- */
+const PROF = {id: null, filter: 'gallery'};
+async function profileOpen(uid){
+  if(COMM.store.name !== 'cloud'){ log('Profiles need the FOTITAS account server.', 'err'); return; }
+  PROF.id = uid; $('profPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0);
+  $('profFilter').value = PROF.filter = 'gallery'; await profileRender();
+}
+async function profileRender(){
+  const uid = PROF.id, me = CLOUD.user && CLOUD.user.id === uid, sb = await cloud();
+  $('profHead').innerHTML = '<p class="bhint">Loading…</p>'; $('profList').innerHTML = '';
+  try{
+    const st = (sbOk(await sb.rpc('profile_stats', {u: uid})) || [])[0];
+    if(!st) throw new Error('This profile does not exist any more.');
+    const h = $('profHead'); h.innerHTML = ''; h.className = 'card prof-head tier-' + (st.tier || 'free');
+    const n = document.createElement('h3'); n.textContent = st.display + (TIER[st.tier] ? '  ' : ''); h.appendChild(n);
+    if(TIER[st.tier]){ const t = document.createElement('span'); t.className = 'prof-tier'; t.textContent = TIER[st.tier]; n.appendChild(t); }
+    const where = [st.city, st.country].filter(Boolean).join(', ');
+    const l = document.createElement('p'); l.className = 'bhint'; l.textContent = 'Since ' + commDate(st.joined) + (where ? ' · ' + where : ''); h.appendChild(l);
+    if(st.bio){ const b = document.createElement('p'); b.textContent = st.bio; h.appendChild(b); }
+    const s = document.createElement('div'); s.className = 'prof-stats';
+    [['🖼', st.shared, 'shared'], ['🗳', st.votes, 'votes'], ['👥', st.followers, 'followers'], ['➜', st.following, 'following'], ['🎉', '—', 'gatherings (soon)']].forEach(([i, v, t]) => { const d = document.createElement('div'); d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = i + ' ' + v; d.querySelector('span').textContent = t; s.appendChild(d); });
+    h.appendChild(s);
+    const row = document.createElement('div'); row.className = 'row';
+    if(!me && CLOUD.user){
+      const fol = !!(sbOk(await sb.from('follows').select('followee').eq('follower', CLOUD.user.id).eq('followee', uid).maybeSingle()));
+      const fb = pillBtn(fol ? '✓ Following' : '＋ Follow'); fb.addEventListener('click', async () => { try{ if(fol) sbOk(await sb.from('follows').delete().eq('follower', CLOUD.user.id).eq('followee', uid)); else sbOk(await sb.from('follows').insert({follower: CLOUD.user.id, followee: uid}), ['23505']); profileRender(); }catch(e){ log('Follow: ' + errStr(e), 'err'); } }); row.appendChild(fb);
+      const sv = sbOk(await sb.from('saved_profiles').select('pinned').eq('user_id', CLOUD.user.id).eq('target', uid).maybeSingle());
+      const sb1 = pillBtn(sv ? '★ Saved' : '☆ Save'); sb1.addEventListener('click', async () => { try{ if(sv) sbOk(await sb.from('saved_profiles').delete().eq('user_id', CLOUD.user.id).eq('target', uid)); else sbOk(await sb.from('saved_profiles').insert({user_id: CLOUD.user.id, target: uid})); profileRender(); }catch(e){ log('Save: ' + errStr(e), 'err'); } }); row.appendChild(sb1);
+      const pin = pillBtn(sv && sv.pinned ? '📌 Pinned' : '📌 Pin'); pin.addEventListener('click', async () => { try{ sbOk(await sb.from('saved_profiles').upsert({user_id: CLOUD.user.id, target: uid, pinned: !(sv && sv.pinned)})); profileRender(); }catch(e){ log('Pin: ' + errStr(e), 'err'); } }); row.appendChild(pin);
+      const rep = pillBtn('⚑ Report', 'comm-report'); rep.addEventListener('click', () => {
+        if(h.querySelector('.comm-why')) return; const box = document.createElement('div'); box.className = 'comm-why'; box.appendChild(document.createTextNode('Why? '));
+        [['spam', 'Spam'], ['nudity', 'Nudity'], ['hate', 'Hate'], ['impersonation', 'Fake / impersonation'], ['other', 'Other']].forEach(([k, t]) => { const b = pillBtn(t, 'comm-report'); b.addEventListener('click', async () => { try{ sbOk(await sb.from('account_reports').insert({target: uid, reporter: CLOUD.user.id, reason: k}), ['23505']); box.remove(); log('Reported. The admins will look at it.', 'ok'); }catch(e){ log('Report: ' + errStr(e), 'err'); } }); box.appendChild(b); });
+        h.appendChild(box); });
+      row.appendChild(rep);
+    }
+    if(me){ const ed = pillBtn('✏ Edit my public profile'); ed.addEventListener('click', () => { profClose(); acctShow(); setTimeout(() => $('pubBox').scrollIntoView({block: 'center'}), 100); }); row.appendChild(ed); }
+    h.appendChild(row);
+    const f = PROF.filter, posts = await COMM.store.list('art', {user: uid, gallery: f === 'gallery', sort: f === 'liked' ? 'top' : 'new', limit: 60});
+    const list = $('profList');
+    if(!posts.length){ list.innerHTML = '<p class="bhint">' + (f === 'gallery' ? 'No gallery yet' + (me ? ': tap ☆ To my gallery on your pictures.' : '.') : 'No pictures yet.') + '</p>'; return; }
+    for(const p of posts){ let m = {}; try{ m = await COMM.store.mine(p.id) || {}; }catch(_){} list.appendChild(commCard(p, m)); }
+  }catch(e){ $('profHead').innerHTML = ''; const t = document.createElement('p'); t.className = 'bhint'; t.textContent = noServer(e) ? SERVER_SOON : errStr(e); $('profHead').appendChild(t); }
+}
+function profClose(){ $('profPage').hidden = true; document.body.classList.remove('comm-open'); }
+$('btnProfBack').addEventListener('click', () => { profClose(); if(!$('commPage').hidden || true) commOpen(); });
+$('profFilter').addEventListener('change', () => { PROF.filter = $('profFilter').value; profileRender(); });
+
+/* ---------- my PUBLIC profile (in 👤) + saved profiles ---------- */
+async function pubLoad(){
+  $('pubBox').hidden = !(COMM.store.name === 'cloud' && CLOUD.user); if($('pubBox').hidden) return;
+  try{ const sb = await cloud(), r = sbOk(await sb.from('profiles').select('bio,city,country').eq('user_id', CLOUD.user.id).maybeSingle()) || {};
+    $('pubBio').value = r.bio || ''; $('pubCity').value = r.city || ''; $('pubCountry').value = r.country || ''; $('pubMsg').textContent = ''; }
+  catch(e){ $('pubMsg').textContent = noServer(e) || /column/.test(errStr(e)) ? SERVER_SOON : errStr(e); }
+  savedRender();
+}
+$('btnPubSave').addEventListener('click', async () => {
+  const v = {bio: $('pubBio').value.trim().slice(0, 200), city: $('pubCity').value.trim().slice(0, 40), country: $('pubCountry').value.trim().slice(0, 40)};
+  if(badWords(v.bio + ' ' + v.city + ' ' + v.country)){ $('pubMsg').textContent = 'Please remove the rude or inappropriate words first.'; return; }
+  try{ const sb = await cloud(); sbOk(await sb.from('profiles').update(v).eq('user_id', CLOUD.user.id)); $('pubMsg').textContent = 'Saved ✓'; }
+  catch(e){ $('pubMsg').textContent = /column|does not exist/.test(errStr(e)) ? SERVER_SOON : errStr(e); }
+});
+$('btnPubView').addEventListener('click', () => { if(CLOUD.user){ $('acctOverlay').hidden = true; profileOpen(CLOUD.user.id); } });
+async function savedRender(){
+  const box = $('savedList'); box.innerHTML = '';
+  try{ const sb = await cloud(), rows = sbOk(await sb.from('saved_profiles').select('target,pinned,created_at').eq('user_id', CLOUD.user.id).order('pinned', {ascending: false}).order('created_at', {ascending: false})) || [];
+    if(!rows.length){ box.innerHTML = '<p class="bhint">No saved profiles yet: open someone\'s profile (tap their name) and tap ☆ Save.</p>'; return; }
+    const names = sbOk(await sb.from('profiles').select('user_id,display').in('user_id', rows.map(r => r.target))) || [], nm = {}; names.forEach(n => nm[n.user_id] = n.display);
+    rows.forEach(r => { const b = pillBtn((r.pinned ? '📌 ' : '') + (nm[r.target] || 'someone')); b.addEventListener('click', () => { $('acctOverlay').hidden = true; profileOpen(r.target); }); box.appendChild(b); });
+  }catch(e){ box.innerHTML = '<p class="bhint">' + (noServer(e) ? SERVER_SOON : 'Saved profiles: ' + errStr(e)) + '</p>'; }
+}
+{ const _s = acctShow; acctShow = function(){ _s.apply(this, arguments); pubLoad(); chalRender(); }; }
+
+/* ---------- Challenges (daily / weekly / monthly), switch on in 👤 ---------- */
+const CHAL_DAY = [
+  ['Write a haiku about what you see right now and print it', 'haiku'], ['Do a scanline of something moving', 'scan'], ['Try a pixel art of your breakfast', 'pixel'],
+  ['Take a picture of a stranger and give them the print', 'live'], ['Take a picture of someone you like and gift it to them', 'live'],
+  ['Photograph an animal. A pet? Give it to the owner. Outside? Leave it in a mailbox as a gift', 'live'], ['Make a zine about your day', 'zine'],
+  ['Make a short zine about your surroundings right now: 8 pictures and some text', 'zine'], ['Make a double exposure of a face and a plant', 'dexp'], ['Print a sticker that says how you feel', 'icons'],
+  ['Make a label for something in your fridge', 'label'], ['Photograph only shadows today', 'live'], ['Find a perfect circle outside', 'live'], ['A self-portrait without your face', 'live'],
+  ['Print a tiny map of your street', 'doodle'], ['Make a receipt of your day', 'receipts'], ['Turn a selfie into ASCII', 'ascii'], ['Make a sketch of a chair', 'sketch'],
+  ['Photograph something blue and print it in black & white', 'live'], ['Do a photobooth strip with a friend', 'booth'], ['Make a mural of a long wall', 'mural'],
+  ['Make an op-art pattern and use it as a bookmark', 'optic'], ['A portrait in Instant Film frame with a one-word caption', 'frame'], ['Find letters in the city and spell your name', 'live'],
+  ['Photograph your hands doing something', 'live'], ['Make a 3-strip poster of the sky', 'strip'], ['Cut out a person with Decoupage and stick them somewhere funny', 'decoupage'],
+  ['Mirror your face in the funny mirror', 'mirror'], ['Stereoscopic picture of a plant', 'stereo'], ['Pixel art of your favourite object at 16 pixels across', 'pixel'],
+  ['Make a "WOW" sticker and give it to someone who deserves it', 'icons'], ['Photograph the inside of a cup', 'live'], ['Something old next to something new', 'live'],
+  ['A picture that sounds loud', 'live'], ['A picture that smells good', 'live'], ['Print 3 textures and stick them in your notebook', 'live'], ['Photograph a door you have never noticed', 'live'],
+  ['Make a label that says "I love you" and hide it', 'label'], ['A haiku about the weather', 'haiku'], ['Scanline your own face slowly turning', 'scan'],
+  ['Find a reflection and photograph only the reflection', 'live'], ['A to-do list for the perfect lazy day', 'useful'], ['A calendar page with one doodle per day', 'useful'],
+  ['A morph of two friends', 'morph'], ['Doodle a monster on a photo of your room', 'doodle'], ['Time smear something that spins', 'timesmear'], ['Make a cheap macro of a leaf with a magnifying glass', 'live'],
+  ['Print a picture and leave it in a library book', 'live'], ['A portrait of a shop owner, gift the print', 'live'], ['Photograph your shoes in 3 different places', 'booth'],
+  ['A zine titled "small things"', 'zine'], ['Make a ticket for an event that does not exist', 'useful'], ['A name tag for your plant', 'useful'], ['Sketch a building', 'sketch'],
+  ['Pixel art in Game Boy colours', 'pixel'], ['A Kid mode party with a little one', 'kid'], ['Make a sticker sheet of 12 friends', 'stickersheet'], ['A receipt for a gift you gave', 'receipts'],
+  ['Halftone portrait of someone laughing', 'look:halftone'], ['Scanlines look on a moving bus', 'look:lines'], ['Comic panel frame for a dramatic moment', 'frame'], ['Torn paper frame around a memory', 'frame'],
+  ['Photograph only things above your head', 'live'], ['Photograph only things at your feet', 'live'], ['A picture with exactly 3 objects', 'live'], ['A picture with no straight lines', 'live'],
+  ['Crop hard: find a tiny world inside a big photo', 'crop'], ['A portrait through a window', 'live'], ['Your street at night', 'live'], ['A sign that made you smile', 'live'],
+  ['A double exposure of you and your city', 'dexp'], ['A zine of 8 colours you found (printed in black & white)', 'zine'], ['A haiku for someone far away, mail it', 'haiku'],
+  ['A sticker that says "THX" for a neighbour', 'icons'], ['The view from where you sit right now', 'live'], ['A picture of steam, smoke or fog', 'live'], ['Pixel art of your pet', 'pixel'],
+  ['A label for your keys', 'label'], ['A receipt of everything you drank today', 'receipts'], ['The oldest thing in your home', 'live'], ['A face in an object (pareidolia)', 'live'],
+  ['A strip of 4 moments of the same tree', 'booth'], ['Symmetry: find it or make it with the mirror', 'mirror'], ['An ASCII portrait at the smallest cell size', 'ascii'],
+  ['Sketch your favourite mug', 'sketch'], ['A doodle frame around a friend', 'doodle'], ['A zine of 8 hands', 'zine'], ['Photograph light on a wall', 'live'],
+  ['A picture that tells a secret', 'live'], ['A picture of a queue', 'live'], ['Make a "free hugs" label and wear it', 'label'], ['A long optical strip as a party streamer', 'optic'],
+  ['Morph your face with a statue', 'morph'], ['Make a museum: run the Museum mode for a friend', 'museum'], ['A picture of music', 'live'], ['A stranger\'s shoes (ask first!)', 'live'],
+  ['Print a picture and give it to the first person who smiles at you', 'live'], ['Make an 8-page how-to zine of something you know', 'zine'], ['One-minute portrait: no retakes', 'live'],
+  ['A pixel art self-portrait in 24 pixels', 'pixel'], ['A sticker of the moon for a child', 'icons'], ['A haiku about your shoes', 'haiku'], ['Decoupage your pet into a postcard', 'decoupage']
+];
+const CHAL_WEEK = [['Make a zine with someone you just met', 'zine'], ['Photowalk: 1 picture every 10 minutes for an hour', 'live'], ['Gift 5 portraits to 5 people', 'live'], ['A sticker sheet for your whole family', 'stickersheet'],
+  ['Make a 7-day receipt diary', 'receipts'], ['A poster of 6 strips for your wall', 'strip'], ['A pixel-art comic of 4 panels', 'pixel'], ['Teach someone FOTITAS in Kid mode', 'kid'],
+  ['Postcard chain: mail one print to a friend', 'live'], ['Texture hunt: 12 textures, one sheet', 'live'], ['A zine of the same place at 8 different times', 'zine'], ['Golden-hour silhouettes, 6 of them', 'live']];
+const CHAL_MONTH = [['Leave 10 prints in public places for strangers to find', 'live'], ['Make a 24-page zine (3 Zine Maker zines) and photocopy it', 'zine'], ['Run a print swap with friends', 'live'],
+  ['A portrait of everyone in your building or street', 'live'], ['Fill a notebook with one print a day', 'live'], ['Organise a tiny exhibition at home with Museum mode', 'museum']];
+function chalPick(list, n){ return list[((n % list.length) + list.length) % list.length]; }
+function chalToday(){ const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), wk = Math.floor((day + 3) / 7), mo = d.getFullYear() * 12 + d.getMonth();
+  return {day: chalPick(CHAL_DAY, day * 37), week: chalPick(CHAL_WEEK, wk), month: chalPick(CHAL_MONTH, mo), keys: {day, wk, mo}}; }
+function chalOpenCard(id){ const c = $(id); if(!c) return false; if(c.hidden){ c.hidden = false; } const b = c.querySelector('.tab-body'); if(b && b.hidden) c.querySelector('.tab-toggle').click(); setTimeout(() => c.scrollIntoView({block: 'start', behavior: 'smooth'}), 80); return true; }
+function chalGo(action){
+  ['acctOverlay'].forEach(id => $(id).hidden = true); if(!$('commPage').hidden) commClose();
+  const [k, v] = action.split(':');
+  const cards = {haiku: 'tabHaikuCard', pixel: 'tabPixelCard', zine: 'tabBookletCard', dexp: 'tabDexpCard', icons: 'tabZineCard', label: 'tabZineCard', useful: 'tabZineCard', optic: 'tabOpticCard', mural: 'tabPanoCard',
+    strip: 'tabStripCard', frame: 'tabFrameCard', decoupage: 'tabCollageCard', stereo: 'tabStereoCard', kid: 'tabKidCard', mirror: 'tabMirrorCard', receipts: 'tabReceiptCard', ascii: 'tabAsciiCard',
+    sketch: 'tabSketchCard', morph: 'tabMorphCard', doodle: 'tabDoodleCard', timesmear: 'tabSmearCard', stickersheet: 'tabStickerSheetCard'};
+  if(k === 'look'){ applyLook(v); chalOpenCard('tabLookCard'); }
+  else if(k === 'live'){ if(!stream) $('btnLive').click(); scrollToStage(); }
+  else if(k === 'scan'){ $('btnScanMenu').click(); $('tabCaptureCard') && $('tabCaptureCard').scrollIntoView({block: 'start'}); }
+  else if(k === 'booth'){ $('btnBoothMenu').click(); $('tabCaptureCard') && $('tabCaptureCard').scrollIntoView({block: 'start'}); }
+  else if(k === 'crop'){ if(!$('btnCanvas').classList.contains('on')) $('btnCanvas').click(); scrollToStage(); }
+  else if(k === 'museum'){ commOpen(); COMM.gallery = 'museum'; commRender(); }
+  else if(cards[k]){ if(!chalOpenCard(cards[k])) log('That module is not installed: open the 🧩 Mod Store.', 'warn');
+    if(k === 'label' || k === 'icons' || k === 'useful') setTimeout(() => zineShowTab(k === 'label' ? 'p3Type' : 'p3Sticker', k === 'label' ? null : k), 120);
+    if(k === 'pixel' && typeof pxPower === 'function') setTimeout(() => pxPower(true), 150); }
+  log('🎯 Challenge on! Have fun.', 'ok');
+}
+function chalOn(){ try{ return localStorage.getItem('fotitasChallenges') !== '0'; }catch(_){ return true; } }
+function chalDone(kind, key){ try{ return localStorage.getItem('fotitasChal:' + kind + ':' + key) === '1'; }catch(_){ return false; } }
+function chalRender(){
+  const on = chalOn(); $('chalOn').checked = on; $('chalList').hidden = !on; if(!on) return;
+  const t = chalToday(), box = $('chalList'); box.innerHTML = '';
+  [['day', '☀ Today', t.day, t.keys.day], ['week', '📅 This week', t.week, t.keys.wk], ['month', '🌙 This month', t.month, t.keys.mo]].forEach(([kind, lab, c, key]) => {
+    const card = document.createElement('div'); card.className = 'chal-card' + (chalDone(kind, key) ? ' done' : '');
+    const h = document.createElement('p'); h.className = 'label'; h.textContent = lab; card.appendChild(h);
+    const p = document.createElement('p'); p.textContent = c[0]; card.appendChild(p);
+    const row = document.createElement('div'); row.className = 'row';
+    const go = pillBtn('▶ Start'); go.addEventListener('click', () => chalGo(c[1]));
+    const dn = pillBtn(chalDone(kind, key) ? '✓ Done' : '☐ Done'); dn.addEventListener('click', () => { try{ localStorage.setItem('fotitasChal:' + kind + ':' + key, chalDone(kind, key) ? '0' : '1'); }catch(_){} chalRender(); });
+    row.append(go, dn); card.appendChild(row); box.appendChild(card);
+  });
+}
+$('chalOn').addEventListener('change', () => { try{ localStorage.setItem('fotitasChallenges', $('chalOn').checked ? '1' : '0'); }catch(_){} chalRender(); });
+
+/* ---------- Vote: Suggest · Vote · Poll ---------- */
+const SUG_CAT = {mods: '🧩 Mods', bugs: '🐞 Bug fixes', printers: '🖨 Printers', improvements: '✨ Improvements', misc: '🎲 Misc', community: '👥 Community'};
+const VOTE = {tab: 'vote'};
+function voteRender(){
+  const P = $('votePanel'); P.innerHTML = '';
+  const tabs = document.createElement('div'); tabs.className = 'comm-tabs';
+  [['suggest', '💡 Suggest'], ['vote', '🗳 Vote'], ['poll', '📊 Poll']].forEach(([k, t]) => { const b = pillBtn(t); b.classList.toggle('active', VOTE.tab === k); b.addEventListener('click', () => { VOTE.tab = k; voteRender(); }); tabs.appendChild(b); });
+  P.appendChild(tabs);
+  const body = document.createElement('div'); body.className = 'comm-list'; P.appendChild(body);
+  if(COMM.store.name !== 'cloud'){ body.innerHTML = '<p class="bhint">Suggestions, votes and polls need the FOTITAS account server.</p>'; return; }
+  ({suggest: voteSuggest, vote: voteList, poll: votePoll})[VOTE.tab](body).catch(e => { body.innerHTML = ''; const t = document.createElement('p'); t.className = 'bhint'; t.textContent = noServer(e) ? SERVER_SOON : errStr(e); body.appendChild(t); });
+}
+async function voteSuggest(body){
+  const f = document.createElement('div'); f.className = 'card comm-card';
+  f.innerHTML = '<p class="label">Suggest something</p><select class="s-cat"></select><input class="s-title" maxlength="80" placeholder="Short title"><textarea class="s-body" rows="3" maxlength="500" placeholder="Explain your idea (optional)"></textarea><div class="row"></div><p class="bhint s-msg"></p>';
+  Object.entries(SUG_CAT).forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.s-cat').appendChild(o); });
+  const go = pillBtn('Send'); go.addEventListener('click', async () => {
+    if(!needCloudUser()) return; const title = f.querySelector('.s-title').value.trim(), txt = f.querySelector('.s-body').value.trim();
+    if(title.length < 3){ f.querySelector('.s-msg').textContent = 'A title of 3 letters or more, please.'; return; }
+    if(badWords(title + ' ' + txt)){ f.querySelector('.s-msg').textContent = 'Please remove the rude words.'; return; }
+    try{ const sb = await cloud(); sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: f.querySelector('.s-cat').value, title, body: txt}));
+      f.querySelector('.s-msg').textContent = 'Thank you! It is in the Vote tab now.'; f.querySelector('.s-title').value = ''; f.querySelector('.s-body').value = ''; }
+    catch(e){ f.querySelector('.s-msg').textContent = noServer(e) ? SERVER_SOON : errStr(e); }
+  });
+  f.querySelector('.row').appendChild(go); body.appendChild(f);
+}
+async function voteList(body){
+  const sb = await cloud(), d = new Date(), start = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+  const rows = sbOk(await sb.from('suggestions').select('id,user_id,author,category,title,body,votes,created_at').gte('created_at', start).order('votes', {ascending: false}).limit(100)) || [];
+  const mine = new Set(); if(CLOUD.user && rows.length) (sbOk(await sb.from('suggestion_votes').select('suggestion_id').eq('user_id', CLOUD.user.id).in('suggestion_id', rows.map(r => r.id))) || []).forEach(r => mine.add(r.suggestion_id));
+  const h = document.createElement('p'); h.className = 'bhint'; h.textContent = 'Ideas from this month, most voted first. Vote for the ones you want built next.'; body.appendChild(h);
+  if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'No suggestions yet this month: be the first in 💡 Suggest.'; body.appendChild(e); return; }
+  rows.forEach(r => {
+    const c = document.createElement('div'); c.className = 'card comm-card';
+    c.innerHTML = '<span class="sug-cat"></span><p class="label"></p><p class="s-b"></p><span class="comm-by"></span><div class="row comm-actions"></div>';
+    c.querySelector('.sug-cat').textContent = SUG_CAT[r.category] || r.category; c.querySelector('.label').textContent = r.title; c.querySelector('.s-b').textContent = r.body; c.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + commDate(r.created_at);
+    let on = mine.has(r.id), n = r.votes;
+    const v = pillBtn((on ? '✓ ' : '▲ ') + n); v.classList.toggle('active', on);
+    v.addEventListener('click', async () => { if(!needCloudUser()) return; try{ if(on) sbOk(await sb.from('suggestion_votes').delete().eq('suggestion_id', r.id).eq('user_id', CLOUD.user.id)); else sbOk(await sb.from('suggestion_votes').insert({suggestion_id: r.id, user_id: CLOUD.user.id}), ['23505']); on = !on; n += on ? 1 : -1; v.textContent = (on ? '✓ ' : '▲ ') + n; v.classList.toggle('active', on); }catch(e){ log('Vote: ' + errStr(e), 'err'); } });
+    const row = c.querySelector('.row'); row.appendChild(v);
+    if(!(CLOUD.user && r.user_id === CLOUD.user.id)){ const rep = pillBtn('⚑', 'comm-report'); rep.title = 'Report'; rep.addEventListener('click', () => {
+      if(c.querySelector('.comm-why')) return; const box = document.createElement('div'); box.className = 'comm-why';
+      [['spam', 'Spam'], ['nudity', 'Nudity'], ['hate', 'Hate'], ['other', 'Other']].forEach(([k, t]) => { const b = pillBtn(t, 'comm-report'); b.addEventListener('click', async () => { if(!needCloudUser()) return; try{ sbOk(await sb.from('suggestion_reports').insert({suggestion_id: r.id, user_id: CLOUD.user.id, reason: k}), ['23505']); c.remove(); }catch(e){ log('Report: ' + errStr(e), 'err'); } }); box.appendChild(b); });
+      c.appendChild(box); }); row.appendChild(rep); }
+    else { const del = pillBtn('🗑'); armed(del, 'Delete?', async () => { try{ sbOk(await sb.from('suggestions').delete().eq('id', r.id)); c.remove(); }catch(e){ log(errStr(e), 'err'); } }); row.appendChild(del); }
+    body.appendChild(c);
+  });
+}
+async function votePoll(body){
+  const sb = await cloud(), d = new Date(), month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  const poll = sbOk(await sb.from('polls').select('id,question,options').eq('month', month).maybeSingle());
+  if(!poll){
+    const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'No poll this month yet.'; body.appendChild(e);
+    if(CLOUD.admin){ const f = document.createElement('div'); f.className = 'card comm-card'; f.innerHTML = '<p class="label">🛡 New poll for ' + month + '</p><input class="p-q" maxlength="200" placeholder="Question"><textarea class="p-o" rows="4" placeholder="One answer per line (2 to 6)"></textarea><div class="row"></div>';
+      const go = pillBtn('Publish the poll'); go.addEventListener('click', async () => { const q = f.querySelector('.p-q').value.trim(), opts = f.querySelector('.p-o').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6);
+        if(q.length < 3 || opts.length < 2){ log('Poll: a question and 2 to 6 answers.', 'err'); return; }
+        try{ sbOk(await sb.from('polls').insert({month, question: q, options: opts})); voteRender(); }catch(err){ log('Poll: ' + errStr(err), 'err'); } });
+      f.querySelector('.row').appendChild(go); body.appendChild(f); }
+    return;
+  }
+  const c = document.createElement('div'); c.className = 'card comm-card'; const q = document.createElement('p'); q.className = 'label'; q.textContent = '📊 ' + poll.question; c.appendChild(q);
+  const my = CLOUD.user ? sbOk(await sb.from('poll_votes').select('choice').eq('poll_id', poll.id).eq('user_id', CLOUD.user.id).maybeSingle()) : null;
+  const res = {}; let total = 0; (sbOk(await sb.rpc('poll_results', {p: poll.id})) || []).forEach(r => { res[r.choice] = +r.n; total += +r.n; });
+  poll.options.forEach((o, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'poll-opt' + (my && my.choice === i ? ' active' : '');
+    const pct = total ? Math.round((res[i] || 0) * 100 / total) : 0; b.style.setProperty('--p', (my ? pct : 0) + '%');
+    b.textContent = o + (my ? '  ·  ' + pct + '%' : '');
+    b.addEventListener('click', async () => { if(!needCloudUser()) return; try{ sbOk(await sb.from('poll_votes').upsert({poll_id: poll.id, user_id: CLOUD.user.id, choice: i})); voteRender(); }catch(e){ log('Poll: ' + errStr(e), 'err'); } });
+    c.appendChild(b);
+  });
+  const n = document.createElement('p'); n.className = 'bhint'; n.textContent = total + ' vote' + (total === 1 ? '' : 's') + (my ? ' · you can change your vote until the end of the month' : ' · vote to see the results'); c.appendChild(n);
+  body.appendChild(c);
+}
+
 $('btnAgreeRead').addEventListener('click', () => { $('agreeChk').checked = false; $('btnAgree').disabled = true; $('agreeBox').hidden = false; $('btnAgree').onclick = $('btnAgreeNo').onclick = () => { $('agreeBox').hidden = true; }; });
 
 $('btnCommShare').addEventListener('click', commOpenShare);
