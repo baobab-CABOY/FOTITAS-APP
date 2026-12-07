@@ -19,10 +19,11 @@ The GitHub repository `baobab-CABOY/FOTITAS-APP`, default branch `main`, is the 
 
 At the beginning of EVERY project conversation:
 1. Inspect the latest repository tree and branch state; do not rely on remembered or previously quoted file contents.
-2. Read this file, `CONTRIBUTING.md`, `README.md`, and the relevant current docs before proposing or editing anything.
-3. Read `docs/STATUS.md` and `docs/ROADMAP.md` whenever discussing priorities, printer compatibility, testing, or next steps.
-4. Read `docs/DECISIONS.md` before making architectural/product decisions. Read `docs/PRINTER-PROTOCOLS.md` and `docs/STORE-PORT.md` before changing Bluetooth, drivers, or portability.
-5. Check recent commits / changelog when useful to understand work since the previous session.
+2. Always read this file and `docs/STATUS.md`. That is the whole fixed start-up read.
+3. Read other docs only when the task touches them: `docs/ROADMAP.md` for priorities and next steps; `docs/DECISIONS.md` before architectural/product decisions; `docs/PRINTER-PROTOCOLS.md` and `docs/STORE-PORT.md` before changing Bluetooth, drivers, or portability; `CONTRIBUTING.md` / `README.md` only for setup or contribution questions.
+4. For recent work, read `git log --oneline -15` and the top entry of `CHANGELOG.md`, not the whole changelog.
+
+See "Token budget" below: the same quality, without paying to re-read what the task does not need.
 
 If repository access is unavailable, say so plainly. Never pretend to have checked or updated it.
 
@@ -73,6 +74,21 @@ The current simulation suite uses jsdom/fake BLE and is not proof of hardware be
 
 Do not make broad rewrites to the large HTML files when a small, targeted change will do. For edits, prefer a minimal diff and preserve the existing versioning/logging conventions.
 
+## Token budget (agreed with the owner, 2026-12-07)
+
+`index.html` is about 500 KB (~125k tokens) and `multi/index.html` about 430 KB. Reading either whole costs more than the rest of a session combined, so:
+
+1. **Never read `index.html` or `multi/index.html` whole.** Search (`grep -n`) for the function, ID or section, then read only those line ranges. Use the section map at the top of the file once it exists (planned right after V1.7.3 merges).
+2. **Decide the `multi/` scope before editing.** State in one line whether a change also goes into `multi/index.html`; do not port it by default.
+3. **Batch the work.** Group all of the owner's requests in one pass and make grouped edits, rather than many small read/edit cycles.
+4. **Tests:** run the tests related to the change; run the full suite before a release and for every printer, Bluetooth, heat or safety change. Show only failures and the pass/fail summary, not every passing line.
+5. **Screenshots:** take browser screenshots only when the look of the app changes.
+6. **Version snapshots:** create `versions/Vx.y.z/` with `cp`, never by writing the file out; never read old snapshots unless a regression hunt needs one.
+7. **Reviewer pass:** for big changes only (printer protocol, image formats, data formats), have a fresh agent that did not write the change review the diff before merge. Skip it for small tweaks.
+8. **Project mirrors:** mirror only `docs/STATUS.md` to the Project (`claude/FOTITAS-STATUS.md`). The repo holds everything else.
+
+Owner side (for reference): start a new chat for each batch of updates, send one grouped list per batch, keep unused connectors off, use Sonnet for small tweaks and Opus for big features.
+
 ## Documentation is part of the work
 
 The repository must remain understandable across AI sessions. After any meaningful work, update the relevant documents in the same task:
@@ -90,7 +106,7 @@ The repository must remain understandable across AI sessions. After any meaningf
 
 Do not update every document mechanically. Update all that are materially affected. Keep dates current and distinguish sourced facts from estimates and assumptions. Never delete inconvenient history; append corrections or superseding decisions.
 
-If a doc change affects a Claude/ChatGPT Project mirror (for example `claude/FOTITAS-*.md`), update that mirror when it is available. The GitHub repo remains canonical.
+Only `docs/STATUS.md` is mirrored to the Claude/ChatGPT Project (`claude/FOTITAS-STATUS.md`); update it when STATUS changes. The GitHub repo remains canonical.
 
 ## Git and delivery
 
@@ -101,7 +117,7 @@ The owner has already granted write access to `baobab-CABOY/FOTITAS-APP`. A sess
 3. **If denied, retry the attach once** (a first refusal is often temporary). Do not ask the owner to "give access": they already did.
 4. **Still denied:** say so in the first line of the reply ("NOT pushed: no write access this session"), deliver a patch / file, and do not mirror docs to the Project (the mirrors must never be ahead of the repo).
 5. **After pushing**, only report "pushed" if the output shows `old..new  HEAD -> main`. Quote the commit hash.
-6. Then mirror every changed doc to the Project (`docs/X.md` → `claude/FOTITAS-X.md`).
+6. Then, if `docs/STATUS.md` changed, mirror it to the Project (`claude/FOTITAS-STATUS.md`). Other docs are no longer mirrored (see "Token budget").
 
 - Work from the latest `main`; inspect uncommitted/remote changes before writing.
 - Use a focused branch and meaningful commit when the available GitHub workflow supports it. Do not overwrite concurrent changes or force-push.
