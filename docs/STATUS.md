@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-03. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-07. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -91,3 +91,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - 2026-12-06 Cloud + Admin screens built. Checked in headless Chrome against a stand-in (mock) database: save, list, → Roll, delete, admin review / flag / unflag / delete / ban form / accounts sort, no page errors. **Not yet checked against the real Supabase** (the sandbox cannot reach it): owner to test signed in as bapou.
 
 - 2026-12-06 round 2 (batches A–E: Cloud/Admin, tabs/Capture/Look-Frame-Strip, Zine Maker, Sticker, Pixel Art) pushed to the branch. Full `npm test` passes; each batch checked in headless Chrome (390 px phone, fake camera, no page errors). Not checked: real iPhone / Bluefy, real printer, real Supabase sign-in as admin.
+
+## 2026-12-07 · V1.7.3 BETA Dec 7 list (feature branch, Claude)
+- Done on the branch, jsdom suite + headless Chrome only (no phone, no print): Community rework, profiles, challenges, Vote, undo/redo, capture line, Mod Store categories, heart frame, idle auto-disconnect, Parallax removed.
+- `unverified`: idle auto-disconnect on a real printer; undo/redo inside Zine Maker layers (not covered: Zine Maker keeps its own state).
+- Server migration `v173_community.sql` NOT applied (blocked, waiting for owner approval).

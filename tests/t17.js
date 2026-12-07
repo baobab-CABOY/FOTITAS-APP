@@ -59,7 +59,7 @@ setTimeout(async ()=>{
  await w.eval(`COMM.store.post({gallery:'art', author:'x', caption:'my zine', settings:'Look: test', image:__png, gift:{a:1}})`);
  await T('post uploads image + gift file and a row',()=>{ const r=F.tables.posts[0]; const files=Object.keys(F.files); if(!r||r.author!=='ana'||!/^u1\/.+\.png$/.test(r.image_path)||!/fotitas\.json$/.test(r.gift_path)||files.length!==2) throw new Error(JSON.stringify(r)+files); return files.length+' files'; });
  ev(`COMM.gallery='art'; commOpen()`); await wait(300);
- await T('feed shows the post with public image URL and import button',()=>{ const r=ev(`[document.querySelectorAll('#commList .comm-card').length, document.querySelector('#commList img').src, [...document.querySelectorAll('#commList button')].map(b=>b.textContent).join('|'), $('commNote').textContent]`); if(r[0]!==1||!/\/storage\/v1\/object\/public\/community\/u1\//.test(r[1])||!/Add to my Roll/.test(r[2])||!/Shared with everyone/.test(r[3])) throw new Error(r); return r[2]; });
+ await T('feed shows the post with public image URL and import button',()=>{ const r=ev(`[document.querySelectorAll('#commList .comm-card').length, document.querySelector('#commList img').src, [...document.querySelectorAll('#commList button')].map(b=>b.textContent).join('|'), $('commNote').textContent]`); if(r[0]!==1||!/\/storage\/v1\/object\/public\/community\/u1\//.test(r[1])||!/⤓ Roll/.test(r[2])||!/Shared with everyone/.test(r[3])) throw new Error(r); return r[2]; });
  await T('no Block button on my own post, delete button present',()=>{ const t=ev(`[...document.querySelectorAll('#commList button')].map(b=>b.textContent).join('|')`); if(/Block/.test(t)||!/🗑/.test(t)) throw new Error(t); });
  ev(`[...document.querySelectorAll('#commList button')].find(b=>b.textContent.startsWith('♥')).click()`); await wait(300);
  await T('like counts once',()=>{ const r=[F.tables.posts[0].likes, ev(`[...document.querySelectorAll('#commList button')].find(b=>b.textContent.startsWith('♥')).textContent`)]; if(r[0]!==1||r[1]!=='♥ 1') throw new Error(r); });
@@ -69,14 +69,14 @@ setTimeout(async ()=>{
  F.addPost({user_id:'u2', author:'Bo', gallery:'art', caption:'bo art', image_path:'u2/b.png'});
  F.addPost({user_id:'u3', author:'Cy', gallery:'art', caption:'cy art', image_path:'u3/c.png'});
  await w.eval(`commRender()`); await wait(200);
- await T('others posts show with Block',()=>{ const r=ev(`[document.querySelectorAll('#commList .comm-card').length, document.querySelectorAll('#commList .comm-report').length]`); if(r[0]!==3||r[1]!==2*2+1) throw new Error(r); return r.join(','); });
+ await T('others posts show with Block',()=>{ const r=ev(`[document.querySelectorAll('#commList .comm-card').length, document.querySelectorAll('#commList .comm-report').length]`); if(r[0]!==3||r[1]!==2*2) throw new Error(r); return r.join(','); });
  const clickIn=(cap,txt,times)=>ev(`(()=>{const c=[...document.querySelectorAll('#commList .comm-card')].find(c=>c.textContent.includes('${cap}')); const b=[...c.querySelectorAll('button')].find(b=>b.textContent.startsWith('${txt}')); for(let i=0;i<${times};i++) b.click();})()`);
- clickIn('bo art','⚑',1); await wait(50); clickIn('bo art','Tap again',1); await wait(300);
+ clickIn('bo art','⚑',1); await wait(50); clickIn('bo art','Spam',1); await wait(300);
  await T('report: stored, post hidden for me',()=>{ const r=[F.tables.reports.length, ev(`document.querySelectorAll('#commList .comm-card').length`)]; if(r.join()!=='1,2') throw new Error(r); });
- clickIn('cy art','🚫',1); await wait(50); clickIn('cy art','Tap again',1); await wait(300);
+ clickIn('cy art','🚫',1); await wait(50); clickIn('cy art','Block?',1); await wait(300);
  await T('block: stored, their posts gone',()=>{ const r=[F.tables.blocks.length, ev(`document.querySelectorAll('#commList .comm-card').length`)]; if(r.join()!=='1,1') throw new Error(r); });
  await T('(fake server) 3 reports hide a post for everyone',()=>{ const id=F.tables.posts[1].id; F.report(id,'x1'); F.report(id,'x2'); if(!F.tables.posts[1].hidden) throw new Error(JSON.stringify(F.tables.posts[1])); });
- clickIn('my zine','🗑',1); await wait(300);
+ clickIn('my zine','🗑',1); await wait(50); clickIn('my zine','Delete?',1); await wait(300);
  await T('delete my post removes row and files',()=>{ const r=[F.tables.posts.filter(p=>p.user_id==='u1').length, Object.keys(F.files).length]; if(r.join()!=='0,0') throw new Error(r); });
  // share UI gating
  ev(`$('btnAcctOut').click()`); await wait(200); ev(`$('acctOverlay').hidden=true`);

@@ -1,3 +1,17 @@
+## V1.7.3 BETA — Dec 7 list, batches C1, C2, G: Community, profiles, General (2026-12-07, Claude)
+- Community: tabs Art · Museum · Ideas · Favorites · Vote (Gift and Gatherings removed). View small / large / infinite; Museum full-screen slideshow (5 s, order, info). Likes update in place (no jump). Report picker: spam / nudity / hate / other. Posts show mods used + month/year. "⤓ Roll" saves only the final image. Sharing needs the agreement (CC0, collection belongs to FOTITAS, no scraping, 13+); 10 posts a day (server). 14 ideas.
+- Admin: most-reported first, Unreport, Delete + warning, Ban = delete account (asked twice; admins cannot be banned); warnings and report counts per account.
+- Profiles: public profile page (tap a name): stats, since, city/country, follow, save, pin (max 10), report account, tier frames, filter gallery / newest / most liked. PUBLIC section in 👤 with word filter; saved profiles list; "☆ To my gallery" on own posts.
+- Challenges in 👤 (on/off): 103 daily, 12 weekly, 6 monthly; ▶ Start opens the right module.
+- Vote: Suggest (6 categories) · Vote (this month, like / report) · Poll (one per month, admins create).
+- General: undo / redo (↶ ↷, ⌘Z) for the photo and every Look / Frame / Strip / mod setting; opening a mod closes the last one; ON pill as active indicator; on / off switch on Optical, Double Exposure, Stereo, Collage once open; Filter ON/OFF when not live shows the original photo (prints unchanged); printer auto-disconnect after 10 min idle (Advanced: 2–30 min or never).
+- Capture: boxed card, one line ● LIVE · 📸 Booth · 〰 Scanline; Library moved to the top bar; LIVE and Stop turn red while live; colourful 🤳 flip button; Start buttons next to the options; scanline shows the whole live picture until the line fixes it (display only).
+- Mod Store: MAKE / TRANSFORM / CREATIVE / BETA LAB tabs with colours on each mod card, (?) explanation per mod, beta separator line.
+- Frames: Torn paper, Comic panel, Round badge higher in the list; new Heart shape frame.
+- Parallax module and its code removed.
+- Server: `docs/supabase/v173_community.sql` written; NOT applied yet (needs owner approval). Until then profiles, follows, votes and polls show "being switched on".
+- Tests: t14, t17 (fake server: range/gte), t19 updated. Full suite passes.
+
 ## V1.7.3 BETA — round 2, batch E: Pixel Art (2026-12-06, Claude)
 - **On / off switch** for the whole module. On: the stage becomes the pixel canvas (the only viewer) and the look goes **Off** so no second filter runs on your pixels. Off: your photo and your look come back.
 - **Size** (how much of the screen the canvas takes) and **Zoom** (1–8×, scroll or ✋ Move to look around) under the canvas. The old "Zoom (dot size)" is gone.

@@ -385,7 +385,6 @@ button.active-toggle{background:var(--accent2);color:#fff;border-color:var(--lin
 .stereo-card{background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, var(--card)), var(--card))}
 .dexp-card{background:linear-gradient(135deg, color-mix(in srgb, var(--warn) 8%, var(--card)), var(--card))}
 .weird-card{background:linear-gradient(135deg, color-mix(in srgb, #9333ea 7%, var(--card)), var(--card))}
-.parallax-card{background:linear-gradient(135deg, color-mix(in srgb, #0284c7 9%, var(--card)), var(--card))}
 .pano-card{background:linear-gradient(135deg, color-mix(in srgb, #0d9488 9%, var(--card)), var(--card))}
 
 .stereo-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
@@ -858,6 +857,35 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
 @media print{.z8-print-sheet{width:100%;height:auto;page-break-after:always}}
 
 .comm-zine-edge{padding:8px 10px 8px 14px;background:linear-gradient(90deg,#777 0,#ddd 4px,#fff 8px,#aaa 11px,#fff 16px);border:1px solid #777;box-shadow:inset 3px 0 4px #777,3px 3px 0 var(--line);margin-bottom:8px}.comm-zine-spread{display:flex;justify-content:center;gap:2px;background:#fff}.comm-zine-leaf{display:block;width:50%;height:auto;max-height:320px;object-fit:contain;box-shadow:0 0 0 1px #ddd}.comm-zine-spread:has(:only-child) .comm-zine-leaf{width:72%}.comm-zine-nav{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:6px 0}.comm-zine-nav button{min-height:28px;padding:3px 8px;font-size:10px}.comm-zine-nav span{font-size:10px;color:var(--mut)}@media(orientation:landscape){.comm-zine-edge{max-width:620px;margin-left:auto;margin-right:auto}.comm-zine-leaf{max-height:260px}}
+/* ===== V1.7.3 Dec 7: General ===== */
+.capture-box{background:color-mix(in srgb,#f59e0b 14%,var(--card));border:2.5px solid var(--line);box-shadow:4px 4px 0 var(--line);border-radius:12px;padding:10px;margin:-4px -4px 16px}
+.cap-one{flex-wrap:nowrap}.cap-one > button{flex:1 1 0;min-width:0}
+#btnLive{font-weight:900;font-size:15px}
+body.live-on #btnLive{background:#e11d48!important;color:#fff!important;border-color:#7f1d1d;box-shadow:0 0 0 3px rgba(225,29,72,.35),2px 2px 0 var(--line);animation:livePulse 1.4s infinite}
+@keyframes livePulse{50%{box-shadow:0 0 0 7px rgba(225,29,72,.12),2px 2px 0 var(--line)}}
+body:not(.live-on) button.master-stop-btn{background:#9ca3af}
+body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s infinite}
+.opt-row{display:flex;gap:6px;align-items:center}.opt-row .opt-pair{flex:1 1 auto}
+.cap-start{width:auto!important;margin-top:0!important;flex:0 0 auto;background:linear-gradient(135deg,#ec4899,#f59e0b)!important;color:#fff!important;font-weight:900;border:2px solid var(--line)!important}
+.flip-cta{background:linear-gradient(135deg,#06b6d4,#a855f7)!important;color:#fff!important;font-size:22px;transition:filter .3s}
+.flip-cta.c1{filter:hue-rotate(90deg)}.flip-cta.c2{filter:hue-rotate(180deg)}.flip-cta.c3{filter:hue-rotate(270deg)}
+.lib-cta{flex:0 0 48px;width:48px;height:48px;padding:0;border:2px solid var(--line);border-radius:4px;box-shadow:2.5px 2.5px 0 var(--line)}
+.tab-dot{width:30px;height:16px;border-radius:6px}
+.tab-dot.on{background:var(--dotc,#16a34a)!important;box-shadow:0 0 0 2px var(--line);animation:dotFade 2.2s infinite}
+.tab-dot.on::after{content:'ON';display:block;font:900 9px/16px system-ui,sans-serif;color:#fff;text-align:center;letter-spacing:.05em}
+@keyframes dotFade{50%{opacity:.55}}
+.tab-card{position:relative}
+.mod-pow{position:absolute;top:9px;right:52px;display:none;z-index:2;background:none;border:0;padding:0;min-height:0;box-shadow:none}
+.tab-card.open > .mod-pow{display:inline-flex}
+.mod-pow i{display:inline-block;width:38px;height:22px;border-radius:999px;background:#16a34a;border:2px solid var(--line);position:relative}
+.mod-pow i::after{content:'';position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tab-card[data-cat=make]{border-left:7px solid #f59e0b}.tab-card[data-cat=transform]{border-left:7px solid #0ea5e9}.tab-card[data-cat=creative]{border-left:7px solid #a855f7}.tab-card[data-cat=beta]{border-left:7px solid #64748b}
+.mod-cats{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.mod-item[data-cat=make]{box-shadow:inset 5px 0 0 #f59e0b}.mod-item[data-cat=transform]{box-shadow:inset 5px 0 0 #0ea5e9}.mod-item[data-cat=creative]{box-shadow:inset 5px 0 0 #a855f7}.mod-item[data-cat=beta]{box-shadow:inset 5px 0 0 #64748b}
+.mod-sep{grid-column:1/-1;border-top:2px dashed var(--line);margin:6px 0 0;padding-top:4px;font-size:11px;font-weight:900}
+.mod-q{float:right;font-weight:900;padding:0 6px;border-radius:999px;border:1.5px solid currentColor;font-size:11px;line-height:16px}
+.mod-more{display:block;font-size:11px;margin-top:4px;opacity:.85}
+.undo-bar{display:inline-flex;gap:4px}.undo-bar button{min-width:38px;padding:4px 8px;font-size:17px;font-weight:900}.undo-bar button:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -1115,10 +1143,11 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
       <button id="btnPrint" class="zinester-print" disabled>
         <span class="star-edge">✦</span><span>Print</span><span class="star-edge">★</span>
       </button>
-      <button id="btnFlipLive" type="button" class="flip-cta" title="Flip camera (front / back)" aria-label="Flip camera"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 14a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.6h-1.6"/><path d="M9.5 16.5v-1.6h1.6"/></svg></button>
+      <button id="btnFlipLive" type="button" class="flip-cta" title="Flip camera (front / back)" aria-label="Flip camera">🤳</button>
       <button id="btnCook" type="button" class="cook-cta" title="Cook: the current photo, with its look and frame, becomes a new picture on this zine page">🍳 Cook</button>
       <button id="btnSaveRoll" class="roll-cta icon-cta" disabled title="Save to Roll" aria-label="Save to Roll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></button>
       <button id="btnSave" class="save-cta icon-cta" disabled title="Export / share" aria-label="Export / share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M8 11H5v10h14V11h-3"/></svg></button>
+      <button id="btnLib" class="lib-cta icon-cta" title="Library: open a photo" aria-label="Library"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></button>
       <button id="btnMasterStop" class="master-stop-btn" title="Stop active print / stream / scanner" aria-label="Stop">■</button>
     </div>
     <div id="exportMenu" class="export-menu" hidden>
@@ -1207,6 +1236,7 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
       </div>
     </div>
     <div class="stage-tools">
+      <span class="undo-bar"><button type="button" id="btnUndo" title="Undo (⌘Z)" aria-label="Undo" disabled>↶</button><button type="button" id="btnRedo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled>↷</button></span>
       <button type="button" id="btnCanvas" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)">⬚ Crop</button>
       <button type="button" id="btnLiveFx" title="Show the look (filter) on the live camera">◐ Live filter</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
@@ -1218,19 +1248,18 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
 </div>
 
 <!-- Capture & Source Controls -->
-<div class="card">
-  <p class="label">Capture</p>
+<div class="card" id="capCard">
+  <div class="capture-box">
+  <p class="label">📷 Capture</p>
   <!-- V1.7.3: Live · flip camera · Library on one line. While Live is on, the big Print button takes the photo. -->
-  <div class="row cap-row">
-    <button id="btnLive">Live</button>
+  <!-- V1.7.3 Dec 7: one line LIVE · BOOTH · SCANLINE; the Library button lives in the top bar -->
+  <div class="row cap-row cap-one">
+    <button id="btnLive">● Live</button>
     <button id="btnSelfie" class="icon-only" hidden title="Flip camera (front / back)" aria-label="Flip camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 14a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.6h-1.6"/><path d="M9.5 16.5v-1.6h1.6"/></svg></button>
-    <button id="btnLib">🖼 Library</button>
+    <button id="btnBoothMenu" type="button" title="Booth: several timed shots">📸 Booth</button>
+    <button id="btnScanMenu" type="button" title="Scanline: the picture builds up line by line from the live camera">〰 Scanline</button>
     <button id="btnShot" class="shutter-cta" hidden>● TAKE PHOTO</button>
     <button id="btnCam" hidden>📷 Camera</button>
-  </div>
-  <div class="row cap-row" style="margin-top:8px">
-    <button id="btnScanMenu" type="button" title="Scanline: the picture builds up line by line from the live camera">〰 Scanline</button>
-    <button id="btnBoothMenu" type="button" title="Photobooth: several timed shots">📸 Photobooth</button>
   </div>
 
   <input id="fCam" type="file" accept="image/*" capture="environment" hidden>
@@ -1251,20 +1280,18 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
       <select id="scanSecs" aria-label="Scan time" title="Scan time (1 – 30 s)"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="5" selected>5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="9">9 s</option><option value="10">10 s</option><option value="11">11 s</option><option value="12">12 s</option><option value="13">13 s</option><option value="14">14 s</option><option value="15">15 s</option><option value="16">16 s</option><option value="17">17 s</option><option value="18">18 s</option><option value="19">19 s</option><option value="20">20 s</option><option value="21">21 s</option><option value="22">22 s</option><option value="23">23 s</option><option value="24">24 s</option><option value="25">25 s</option><option value="26">26 s</option><option value="27">27 s</option><option value="28">28 s</option><option value="29">29 s</option><option value="30">30 s</option></select>
       <select id="scanDir" aria-label="Scan mode" title="Scan mode"><option value="v" selected>↓ Down</option><option value="h">→ Right</option><option value="r">✦ Random</option></select>
     </div>
+    <button id="btnScan" type="button" class="pill cap-start">▶ Start</button>
     </div>
-    <button id="btnScan" type="button" class="pill cap-start">▶ Start scanline</button>
-    <p class="bhint">Tap again while it scans to capture early.</p>
   </div>
   <div id="boothPanel" class="cap-panel" hidden>
-    <p class="label">📸 Photobooth</p>
+    <p class="label">📸 Booth</p>
     <div class="opt-row">
     <div class="opt-pair">
       <select id="boothCount" aria-label="Booth mode"><option value="3">3 Shots</option><option value="4">4 Shots (2×2)</option><option value="crazy">🌀 Crazy (4-Mix)</option><option value="strip3">🎞 Strip ×3 (themed)</option><option value="strip4">🎞 Strip ×4 (themed)</option></select>
       <select id="boothDelay" aria-label="Booth timer"><option value="2">⏱ 2s</option><option value="3">⏱ 3s</option><option value="1">⚡ 1s</option></select>
     </div>
+    <button id="btnBooth" type="button" class="pill cap-start">▶ Start</button>
     </div>
-    <button id="btnBooth" type="button" class="pill cap-start">▶ Start photobooth</button>
-    <p class="label" style="margin-top:10px">Strip style (for the 🎞 Strip modes)</p>
     <div class="grid2">
       <label class="sl" style="margin-top:0">Theme<select id="stTheme"><option value="classic" selected>Classic frame</option><option value="hearts">Hearts</option><option value="stars">Stars</option><option value="film">Film strip</option><option value="plain">Plain</option></select></label>
       <label class="sl" style="margin-top:0">Shape<select id="stRatio"><option value="43" selected>4:3</option><option value="sq">Square</option></select></label>
@@ -1273,7 +1300,8 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
     <div class="row" style="margin-top:8px"><button type="button" id="btnStLib">🖼 Strip from library photos</button></div>
   </div>
   </div>
-</div>
+  </div>
+</div><!-- /capture-box -->
 
 <!-- V1.7.3: Look · Frame · Strip are three independent tabs, always at the top (not mods) -->
 <div id="lfGrid">
@@ -1336,6 +1364,10 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
         <select id="frame">
           <option value="none" selected>Borderless Full Bleed</option>
           <option value="polaroid">Instant Film (Polaroid)</option>
+          <option value="torn">Torn paper</option>
+          <option value="comic">Comic panel</option>
+          <option value="circle">Round badge</option>
+          <option value="heart">Heart shape</option>
           <option value="ticket">Cinema Stub</option>
           <option value="film">35mm Sprocket Strip</option>
           <option value="simple">Thin border</option>
@@ -1345,12 +1377,9 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
           <option value="dots">Dotted</option>
           <option value="stamp">Postage stamp</option>
           <option value="receipt">Receipt (zigzag)</option>
-          <option value="comic">Comic panel</option>
-          <option value="circle">Round badge</option>
           <option value="hearts">Hearts</option>
           <option value="stars">Stars</option>
           <option value="tape">Washi tape corners</option>
-          <option value="torn">Torn paper</option>
         </select>
       </label>
         <label class="sl" style="margin-top:4px">Date stamp
@@ -2083,54 +2112,6 @@ body.z8-on:not(.z8-photo) .stage-col>:not(#z8StageHost),body.z8-on:not(.z8-photo
   </div>
 </div>
 
-<!-- Tab 7: Camera-Powered Parallax & Stereo Cam Drawer -->
-<div class="card tab-card parallax-card" id="tabParallaxCard">
-  <button type="button" class="tab-toggle" data-target="tabParallaxBody">
-    <span class="chev">📸 Parallax</span>
-    <span class="tab-dot" id="dotPara" style="--dotc:#0284c7"></span><span id="parallaxBadge" hidden></span>
-  </button>
-  <div class="tab-body" id="tabParallaxBody" hidden>
-    <p style="font-size:11.5px;color:var(--mut);margin:0 0 8px">
-      Capture stereo pair shots live with camera alignment guides. Shot A creates a live semi-transparent ghost overlay on camera view so you can shift laterally for Shot B.
-    </p>
-
-    <div class="stereo-slots">
-      <div class="stereo-slot" id="slotParaA">
-        <div class="slot-head">
-          <strong>SHOT A (LEFT EYE)</strong>
-          <button type="button" id="btnClearParaA" class="slot-x" title="Clear Shot A">✕</button>
-        </div>
-        <div class="stereo-media">
-          <canvas id="cvParaA" width="200" height="150"></canvas>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapParaA">📷 Snap A</button>
-        </div>
-      </div>
-      <div class="stereo-slot" id="slotParaB">
-        <div class="slot-head">
-          <strong>SHOT B (RIGHT EYE)</strong>
-          <button type="button" id="btnClearParaB" class="slot-x" title="Clear Shot B">✕</button>
-        </div>
-        <div class="stereo-media">
-          <canvas id="cvParaB" width="200" height="150"></canvas>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapParaB">📷 Snap B</button>
-        </div>
-      </div>
-    </div>
-
-    <label class="sl">Ghost Guide Opacity <b id="ghostOpVal">45%</b>
-      <input id="rngGhostOp" type="range" min="10" max="90" value="45">
-    </label>
-
-    <div class="row" style="margin-top:10px">
-      <button type="button" id="btnParaAutoSequence" style="background:var(--accent2);color:#fff">⚡ Start Auto 2-Shot 3D</button>
-      <button type="button" id="btnParaBuild3D">👓 Combine 3D Stereo</button>
-    </div>
-  </div>
-</div>
 
 <!-- BETA lab: experimental modules, each one separate -->
 <div class="card tab-card beta-card" id="tabBetaCard">
@@ -2345,6 +2326,7 @@ MY NAME IS</textarea>
   </button>
   <div class="tab-body" id="tabModBody" hidden>
     <p class="bhint">Pick the modules you want in your app. Removing one only hides it: nothing is deleted, and you can add it back any time.</p>
+    <div id="modCats" class="mod-cats"></div>
     <div id="modGrid" class="mod-grid"></div>
     <div class="row" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button></div>
   </div>
@@ -2375,6 +2357,11 @@ MY NAME IS</textarea>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
       <p class="label">FOTITAS V1.7.3 BETA</p>
 
+    </div>
+    <div class="sub-box" id="idleBox">
+      <p class="label">💤 Printer auto-disconnect</p>
+      <label class="sl" style="margin-top:0">Disconnect the printer when nothing was printed for
+        <select id="idleMin"><option value="0">Never (off)</option><option value="2">2 min</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
     </div>
     <div class="sub-box" id="memBox">
       <p class="label">Memory limit (stability)</p>
@@ -2496,6 +2483,8 @@ document.querySelectorAll('.tab-toggle').forEach(btn => {
     const target = $(btn.dataset.target);
     const card = btn.closest('.tab-card');
     const willOpen = target.hidden;
+    if(willOpen && card && card.parentElement && card.parentElement.id === 'tabGrid')   /* V1.7.3: opening a mod closes the last one */
+      document.querySelectorAll('#tabGrid > .tab-card.open').forEach(c => { if(c !== card){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); } });
     target.hidden = !willOpen;
     card.classList.toggle('open', willOpen);
 
@@ -2909,7 +2898,7 @@ let currentLookKey = 'portrait', lookCustom = false;
 function updTabDots(){
   const m = (src && src.mod) || '';
   const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotStrip: !stripSaved && (selectedStrips > 1 || !!posterGap), dotFrame: $('frame').value !== 'none' || !!$('caption').value.trim() || !!getStampText(), dotZine: m === 'zine', dotOptic: m === 'optic', dotPixel: m === 'pixel',
-    dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPara: m === 'para', dotPano: m === 'fresco', dotBeta: m === 'beta', dotBooth: m === 'booth' || m === 'scan'};
+    dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPano: m === 'fresco', dotBeta: m === 'beta', dotBooth: m === 'booth' || m === 'scan'};
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
 
@@ -3148,6 +3137,13 @@ function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
   return mono;
 }
 
+function heartPath(c, x, y, w, h){   /* V1.7.3 heart-shape frame */
+  c.beginPath(); c.moveTo(x + w / 2, y + h * 0.28);
+  c.bezierCurveTo(x + w * 0.42, y - h * 0.04, x - w * 0.02, y + h * 0.02, x, y + h * 0.32);
+  c.bezierCurveTo(x, y + h * 0.6, x + w * 0.38, y + h * 0.78, x + w / 2, y + h);
+  c.bezierCurveTo(x + w * 0.62, y + h * 0.78, x + w, y + h * 0.6, x + w, y + h * 0.32);
+  c.bezierCurveTo(x + w * 1.02, y + h * 0.02, x + w * 0.58, y - h * 0.04, x + w / 2, y + h * 0.28); c.closePath();
+}
 function drawFrameDeco(x, f, W2, H2, px, py, iw, ih, T, S){
   x.save(); x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = T; x.lineJoin = 'round';
   const box = (i) => x.strokeRect(i + T / 2, i + T / 2, W2 - 2 * i - T, H2 - 2 * i - T);
@@ -3163,6 +3159,7 @@ function drawFrameDeco(x, f, W2, H2, px, py, iw, ih, T, S){
     x.beginPath(); x.moveTo(0, H2); for(let a = 0; a <= W2; a += z * 2){ x.lineTo(a + z, H2 - z); x.lineTo(a + z * 2, H2); } x.closePath(); x.fill();
     x.setLineDash([5 * S, 4 * S]); x.lineWidth = Math.max(1, 1.5 * S); x.beginPath(); x.moveTo(8 * S, py + ih + 6 * S); x.lineTo(W2 - 8 * S, py + ih + 6 * S); x.stroke(); x.setLineDash([]); }
   else if(f === 'comic'){ x.lineWidth = Math.max(2, T); x.strokeRect(px, py, iw, ih); x.fillRect(px + iw, py + T * 1.2, T * 1.4, ih); x.fillRect(px + T * 1.2, py + ih, iw + T * 0.2, T * 1.4); }
+  else if(f === 'heart'){ heartPath(x, px - T / 2, py - T / 2, iw + T, ih + T); x.stroke(); }
   else if(f === 'circle'){ x.beginPath(); x.ellipse(px + iw / 2, py + ih / 2, iw / 2 + T / 2, ih / 2 + T / 2, 0, 0, 7); x.stroke(); }
   else if(f === 'hearts' || f === 'stars'){ const sz = 22 * S, st = sz * 1.35;
     const draw = (cx, cy) => { x.save(); x.translate(cx, cy); const k = sz / 40;
@@ -3194,10 +3191,10 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   else if(frame === 'film'){ padTop = 14; padSide = 32; padBot = Math.max(28, Math.round(tsz * 1.9)); }
   else if(stamp){ padBot = Math.max(26, Math.round(tsz * 2)); }
   /* V1.7.3 more frames: one margin around the photo, text strip below or above */
-  const NEWF = ['simple', 'thick', 'rounded', 'double', 'dots', 'stamp', 'receipt', 'comic', 'circle', 'hearts', 'stars', 'tape', 'torn'];
+  const NEWF = ['simple', 'thick', 'rounded', 'double', 'dots', 'stamp', 'receipt', 'comic', 'circle', 'heart', 'hearts', 'stars', 'tape', 'torn'];
   const thick = Math.max(1, +(($('frameThick') || {}).value || 6)), isNew = NEWF.includes(frame), tTop = ($('framePos') || {}).value === 'top';
   if(isNew){
-    const deco = {hearts: 30, stars: 30, stamp: 22, receipt: 18, tape: 22, torn: 18, comic: 14, circle: 16}[frame] || 0;
+    const deco = {hearts: 30, stars: 30, stamp: 22, receipt: 18, tape: 22, torn: 18, comic: 14, circle: 16, heart: 16}[frame] || 0;
     const m = Math.max(deco, thick * 2 + 8);
     padSide = m; padTop = m; padBot = m + (frame === 'comic' ? thick : 0);
     if(cap || stamp){ const ta = Math.round(tsz * 2.2); if(tTop) padTop += ta; else padBot += ta; }
@@ -3250,6 +3247,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   }
 
   const T = Math.max(1, Math.round(thick * scaleFactor)), S = scaleFactor;
+  if(frame === 'heart'){ ctx.save(); heartPath(ctx, padSide, padTop, innerW, innerH); ctx.clip(); }
   if(frame === 'circle'){ ctx.save(); ctx.beginPath(); ctx.ellipse(padSide + innerW / 2, padTop + innerH / 2, innerW / 2, innerH / 2, 0, 0, Math.PI * 2); ctx.clip(); }
   if(frame === 'rounded'){ ctx.save(); const r = Math.min(innerW, innerH) * 0.12; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(padSide, padTop, innerW, innerH, r) : ctx.rect(padSide, padTop, innerW, innerH); ctx.clip(); }
   if(photoCv){
@@ -3266,7 +3264,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pc, padSide, padTop, innerW, innerH);
   }
-  if(frame === 'circle' || frame === 'rounded') ctx.restore();
+  if(frame === 'circle' || frame === 'rounded' || frame === 'heart') ctx.restore();
   if(isNew) drawFrameDeco(ctx, frame, outW, outH, padSide, padTop, innerW, innerH, T, S);
 
   const displayLabel = stamp || cap || '';
@@ -3321,6 +3319,7 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
   }
   if(imgObj.color){ full = imgObj.color; }
   else fctx.putImageData(outId, 0, 0);
+  if(viewRaw && !stream && !ov && !disp && src && !betaFx){ try{ full = drawRegionColor(vw, vh, cropRect()); }catch(_){} }   /* V1.7.3: filter OFF = see the original photo (prints stay 1-bit) */
   if(ov){
     const sw = imgObj.w, n = ov.n, g = ov.gap || 0, st = sw + g;
     fctx.fillStyle = '#9ca3af';
@@ -4175,8 +4174,8 @@ async function startScanOnce(){
         else actx.drawImage(tmp, done, 0, upto - done, sh, done, 0, upto - done, sh);
         done = upto;
       }
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, sw, sh);
-      ctx.drawImage(slitAccum, 0, 0);
+      ctx.drawImage(tmp, 0, 0);   /* V1.7.3: live picture everywhere, the fixed lines on top */
+      if(done > 0){ if(dir === 'v') ctx.drawImage(slitAccum, 0, 0, sw, done, 0, 0, sw, done); else ctx.drawImage(slitAccum, 0, 0, done, sh, 0, 0, done, sh); }
       ctx.fillStyle = '#ff2e63';
       if(dir === 'v') ctx.fillRect(0, Math.min(done, sh - 4), sw, 4);
       else ctx.fillRect(Math.min(done, sw - 4), 0, 4, sh);
@@ -4374,89 +4373,6 @@ $('btnScan').addEventListener('click', () => {
   else { scrollToStage(); startScanOnce(); }
 });
 
-/* ---------- Camera-Powered Parallax & Stereo Cam Studio ---------- */
-let paraA = null, paraB = null;
-
-function drawParaThumb(canvasId, imgCanvas){
-  const cv = $(canvasId);
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-  if(!imgCanvas) return;
-  const sc = Math.max(cv.width / imgCanvas.width, cv.height / imgCanvas.height);
-  const dw = imgCanvas.width * sc, dh = imgCanvas.height * sc;
-  ctx.drawImage(imgCanvas, (cv.width - dw)/2, (cv.height - dh)/2, dw, dh);
-}
-
-async function snapParallaxShot(slot){
-  if(!stream){
-    const ok = await startCam(false, true);
-    if(!ok) return;
-  }
-  const snap = grabFrameCanvas(true);
-  if(!snap) return;
-  triggerFlash();
-  if(slot === 'A'){
-    paraA = snap;
-    drawParaThumb('cvParaA', snap);
-    const ghost = $('ghostOverlay');
-    ghost.src = snap.toDataURL('image/jpeg', 0.7);
-    ghost.style.opacity = (+$('rngGhostOp').value || 45) / 100;
-    ghost.hidden = false;
-    log('Parallax Shot A set. Shift ~65mm for Shot B','ok');
-  } else {
-    paraB = snap;
-    drawParaThumb('cvParaB', snap);
-    $('ghostOverlay').hidden = true;
-    stopCam();
-    log('Parallax Shot B set. Ready to render 3D','ok');
-  }
-}
-
-$('rngGhostOp').addEventListener('input', e => {
-  const val = +e.target.value;
-  $('ghostOpVal').textContent = val + '%';
-  $('ghostOverlay').style.opacity = val / 100;
-});
-
-$('btnSnapParaA').addEventListener('click', () => snapParallaxShot('A'));
-$('btnSnapParaB').addEventListener('click', () => snapParallaxShot('B'));
-$('btnClearParaA').addEventListener('click', () => { paraA = null; drawParaThumb('cvParaA', null); });
-$('btnClearParaB').addEventListener('click', () => { paraB = null; drawParaThumb('cvParaB', null); });
-
-$('btnParaAutoSequence').addEventListener('click', async () => {
-  stopDualSlotLive();
-  scrollToStage();
-  const ok = await startCam(false, true);
-  if(!ok) return;
-
-  for(let s = 3; s > 0; s--){
-    setLiveCountdown(`SHOT A · ${s}`);
-    await new Promise(r => setTimeout(r, 1000));
-  }
-  setLiveCountdown('SHOT A!');
-  await snapParallaxShot('A');
-
-  for(let s = 3; s > 0; s--){
-    setLiveCountdown(`SHIFT RIGHT · ${s}`);
-    await new Promise(r => setTimeout(r, 1000));
-  }
-  setLiveCountdown('SHOT B!');
-  await snapParallaxShot('B');
-  setLiveCountdown(null);
-});
-
-$('btnParaBuild3D').addEventListener('click', () => {
-  if(!paraA || !paraB){
-    log('Snap both Shot A and Shot B first','err');
-    return;
-  }
-  stereoL = normalizeLandscapeCanvas(paraA, paraA.width, paraA.height);
-  stereoR = normalizeLandscapeCanvas(paraB, paraB.width, paraB.height);
-  $('slotL').classList.add('loaded'); $('slotR').classList.add('loaded');
-  drawThumb('cvStereoL', stereoL); drawThumb('cvStereoR', stereoR);
-  nextSrcMod = 'para'; autoAlignAndComposeStereo(true); nextSrcMod = null;
-  scrollToStage();
-});
 
 /* ---------- Fresco (multi-photo stitch, rendered on demand from the original frames) ---------- */
 let panoFrames = [];
@@ -6434,7 +6350,7 @@ $('btnBoothMenu').addEventListener('click', () => capPanel('booth'));
 const PRINT_HTML = $('btnPrint').innerHTML;
 function liveShutterSync(){
   const live = !$('btnShot').hidden, b = $('btnPrint');
-  document.body.classList.toggle('live-on', live);
+  document.body.classList.toggle('live-on', live); try{ liveFxSync(); }catch(_){}
   b.classList.toggle('live-shot', live);
   b.innerHTML = live ? '<span class="star-edge">●</span><span>Take photo</span><span class="star-edge">●</span>' : PRINT_HTML;
   if(live) b.disabled = false; else updPrint();
@@ -6485,7 +6401,7 @@ const ROLL_MAX = 30;
 const FORM_SKIP = new Set(['prefHelp','bleAll','bleDry','panoRes','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
   'heatBudget','heatSafe','scanSecs','scanDir','boothCount','boothDelay','weirdSweepDir','weirdPrint','weirdStep','weirdScanSpeed','weirdLineMs',
   'rngGhostOp','zoomSlider','panX','panY','panoLineMs','panoRest','panoRestEvery','weirdReverse']);
-const MOD_LABEL = {fresco:'Mural', stereo:'3D', para:'Parallax', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless', beta:'Beta', scan:'Scan', booth:'Booth'};
+const MOD_LABEL = {fresco:'Mural', stereo:'3D', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless', beta:'Beta', scan:'Scan', booth:'Booth'};
 function collectForm(){
   const o = {};
   document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => {
@@ -7246,9 +7162,9 @@ $('btnMasterStop').addEventListener('click', masterStop);
 
 /* ---------- V1.6.0 Live filter: the current look (mode, brightness, contrast, gamma, threshold, invert) on the live camera ----------
    Printer-width preview (384 px wide), throttled to ~8 fps so phones stay cool. Nothing is printed or stored. */
-let liveFx = false, liveFxRaf = 0, liveFxT = 0;
+let liveFx = false, liveFxRaf = 0, liveFxT = 0, viewRaw = false;
 try{ liveFx = localStorage.getItem('fotitaLiveFx') === 'on'; }catch(_){}
-function liveFxSync(){ const b = $('btnLiveFx'); if(b){ b.classList.toggle('on', liveFx); b.textContent = liveFx ? '◐ Filter ON' : '◐ Live filter'; } }
+function liveFxSync(){ const b = $('btnLiveFx'); if(!b) return; const on = stream ? liveFx : !viewRaw; b.classList.toggle('on', on); b.textContent = on ? '◐ Filter ON' : '◐ Filter OFF'; }
 function liveFxStart(){
   cancelAnimationFrame(liveFxRaf);
   const cv = $('liveFxCv');
@@ -7276,6 +7192,7 @@ function liveFxTick(t){
   cv.hidden = false;
 }
 $('btnLiveFx').addEventListener('click', () => {
+  if(!stream){ viewRaw = !viewRaw; liveFxSync(); draw(); log(viewRaw ? 'Filter OFF: you see the original photo. Prints still use the look.' : 'Filter ON', 'ok'); return; }
   liveFx = !liveFx; try{ localStorage.setItem('fotitaLiveFx', liveFx ? 'on' : 'off'); }catch(_){}
   liveFxSync(); liveFxStart();
   log(liveFx ? 'Live filter ON: the live camera shows the look (tap Live to start the camera).' : 'Live filter OFF', 'ok');
@@ -7478,34 +7395,39 @@ $('stylePanel').addEventListener('click', e => { const b = e.target.closest('but
 
 /* ---------- Mod Store (BETA, V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
 const MODS = [
-  {id: 'tabBoothCard',    icon: '📸', name: 'Photomaton',       desc: 'Scan, booth and photo strips'},
-  {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print'},
-  {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos'},
-  {id: 'tabZineCard',     icon: '🏷', name: 'Sticker',          desc: 'Useful, cute, labels, QR, favorites'},
-  {id: 'tabOpticCard',    icon: '🌀', name: 'Optical',          desc: 'Op-art patterns and long strips'},
-  {id: 'tabBookletCard',  icon: '📖', name: 'Zine Maker',       desc: '8-page mini-book from one sheet'},
-  {id: 'tabCollageCard',  icon: '✂️', name: 'Collage',          desc: 'Cut out a subject with a thick outline'},
-  {id: 'tabWeirdCard',    icon: '〰', name: 'Endless',          desc: 'Endless live scanner'},
-  {id: 'tabStereoCard',   icon: '👓', name: 'Stereoscopic 3D',  desc: '3D card from two shots'},
-  {id: 'tabParallaxCard', icon: '📸', name: 'Parallax',         desc: 'Wiggle / parallax camera'},
-  {id: 'tabBetaCard',     icon: '🧪', name: 'Beta Lab',         desc: 'Experiments in progress'},
-  {id: 'tabSelfoCard',    icon: '🤳', name: 'Selfomaton',       desc: 'Self-service photo booth for parties'},
-  {id: 'tabPixelCard',    icon: '👾', name: 'Pixel Art',        desc: 'Draw pixel by pixel, or pixelate a photo'},
-  {id: 'tabKidCard',      icon: '🧸', name: 'Kid mode',         desc: 'One giant button for little ones'}
+  {id: 'tabBoothCard',    icon: '📸', name: 'Photomaton',       desc: 'Scan, booth and photo strips', cat: 'make'},
+  {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print', cat: 'transform'},
+  {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos', cat: 'transform'},
+  {id: 'tabZineCard',     icon: '🏷', name: 'Sticker',          desc: 'Useful, cute, labels, QR, favorites', cat: 'make'},
+  {id: 'tabOpticCard',    icon: '🌀', name: 'Optical',          desc: 'Op-art patterns and long strips', cat: 'creative'},
+  {id: 'tabBookletCard',  icon: '📖', name: 'Zine Maker',       desc: '8-page mini-book from one sheet', cat: 'make'},
+  {id: 'tabCollageCard',  icon: '✂️', name: 'Collage',          desc: 'Cut out a subject with a thick outline', cat: 'transform'},
+  {id: 'tabWeirdCard',    icon: '〰', name: 'Endless',          desc: 'Endless live scanner', cat: 'creative'},
+  {id: 'tabStereoCard',   icon: '👓', name: 'Stereoscopic 3D',  desc: '3D card from two shots', cat: 'transform'},
+  {id: 'tabSelfoCard',    icon: '🤳', name: 'Selfomaton',       desc: 'Self-service photo booth for parties', cat: 'make'},
+  {id: 'tabPixelCard',    icon: '👾', name: 'Pixel Art',        desc: 'Draw pixel by pixel, or pixelate a photo', cat: 'creative'},
+  {id: 'tabKidCard',      icon: '🧸', name: 'Kid mode',         desc: 'One giant button for little ones', cat: 'make'},
+  {id: 'tabBetaCard',     icon: '🧪', name: 'Beta Lab',         desc: 'Experiments in progress', cat: 'beta', beta: true}
 ];
+const MOD_CATS = {all: 'All', make: '🛠 MAKE', transform: '🔁 TRANSFORM', creative: '🎨 CREATIVE', beta: '🧪 BETA LAB'};
+let modCat = 'all';
 const MOD_MIN = ['tabZineCard', 'tabBoothCard'];
 let modsOff = [];
 try{ modsOff = JSON.parse(localStorage.getItem('fotitasModsOff') || '[]') || []; }catch(_){ modsOff = []; }
 function modsApply(){
-  MODS.forEach(m => { const el = $(m.id); if(el) el.hidden = modsOff.includes(m.id); });
+  MODS.forEach(m => { const el = $(m.id); if(el){ el.hidden = modsOff.includes(m.id); el.dataset.cat = m.cat; } });
+  const cats = $('modCats'); cats.innerHTML = '';
+  Object.entries(MOD_CATS).forEach(([k, t]) => { const b = pillBtn(t); b.classList.toggle('active', modCat === k); b.addEventListener('click', () => { modCat = k; modsApply(); }); cats.appendChild(b); });
   if(modsOff.includes('tabPosterCard') && selectedStrips > 1){   /* a hidden poster must not keep splitting prints */
     const b = $('stripChoiceBar').querySelector('[data-strips="1"]'); if(b) b.click();
   }
   const g = $('modGrid'); g.innerHTML = '';
-  MODS.forEach(m => {
+  let sep = false;
+  MODS.filter(m => modCat === 'all' || m.cat === modCat).forEach(m => {
+    if(m.beta && !sep && modCat === 'all'){ sep = true; const d = document.createElement('div'); d.className = 'mod-sep'; d.textContent = '🧪 BETA: experiments, may change or break'; g.appendChild(d); }
     const on = !modsOff.includes(m.id), b = document.createElement('button');
-    b.type = 'button'; b.className = 'mod-item' + (on ? '' : ' off'); b.dataset.mod = m.id;
-    b.innerHTML = '<b>'+m.icon+' '+m.name+'</b><span>'+m.desc+'</span><span class="mod-state">'+(on ? '✓ INSTALLED' : '+ ADD')+'</span>';
+    b.type = 'button'; b.className = 'mod-item' + (on ? '' : ' off'); b.dataset.mod = m.id; b.dataset.cat = m.cat;
+    b.innerHTML = '<b>'+m.icon+' '+m.name+'<span class="mod-q" data-q="1" title="What is it?">?</span></b><span>'+m.desc+'</span><span class="mod-more" hidden></span><span class="mod-state">'+(on ? '✓ INSTALLED' : '+ ADD')+'</span>';
     g.appendChild(b);
   });
   $('modCount').textContent = (MODS.length - modsOff.length) + '/' + MODS.length;
@@ -7514,6 +7436,7 @@ function modsApply(){
 $('modGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-mod]'); if(!b) return;
   const id = b.dataset.mod, m = MODS.find(x => x.id === id);
+  if(e.target.closest('[data-q]')){ const mo = b.querySelector('.mod-more'); mo.textContent = (HELP[id] && HELP[id].what) || m.desc; mo.hidden = !mo.hidden; return; }
   modsOff = modsOff.includes(id) ? modsOff.filter(x => x !== id) : modsOff.concat([id]);
   log('Mod Store: '+m.name+(modsOff.includes(id) ? ' removed (hidden)' : ' installed'), 'ok');
   modsApply();
@@ -7521,6 +7444,65 @@ $('modGrid').addEventListener('click', e => {
 $('btnModAll').addEventListener('click', () => { modsOff = []; modsApply(); log('Mod Store: all modules installed', 'ok'); });
 $('btnModMin').addEventListener('click', () => { modsOff = MODS.map(m => m.id).filter(id => !MOD_MIN.includes(id)); modsApply(); log('Mod Store: minimal kit', 'ok'); });
 modsApply();
+
+/* ====================== V1.7.3 (Dec 7): General ====================== */
+/* flip camera: colourful, changes colour on every tap */
+{ let fc = 0; $('btnFlipLive').addEventListener('click', () => { const b = $('btnFlipLive'); b.classList.remove('c1', 'c2', 'c3'); fc = (fc + 1) % 4; if(fc) b.classList.add('c' + fc); }); }
+
+/* idle printer: auto-disconnect after N minutes without printing (Advanced & Debug) */
+let btLastUse = Date.now();
+function idleMin(){ try{ const v = localStorage.getItem('fotitasIdleMin'); return v === null ? 10 : +v; }catch(_){ return 10; } }
+$('idleMin').value = String(idleMin());
+$('idleMin').addEventListener('change', () => { try{ localStorage.setItem('fotitasIdleMin', $('idleMin').value); }catch(_){} btLastUse = Date.now(); log(+$('idleMin').value ? 'The printer disconnects after ' + $('idleMin').value + ' min without printing.' : 'Auto-disconnect off.', 'ok'); });
+{ const _ss = setState; setState = function(c){ if(c) btLastUse = Date.now(); return _ss.apply(this, arguments); }; }
+$('btnPrint').addEventListener('click', () => { btLastUse = Date.now(); }, true);
+setInterval(() => {
+  const m = idleMin(); if(!m || printing || !(dev && dev.gatt && dev.gatt.connected)) return;
+  if(Date.now() - btLastUse > m * 60000){ disconnect(); log('💤 Printer disconnected: nothing printed for ' + m + ' min (saves its battery). Tap Bluetooth to connect again. Change this in Advanced & Debug.', 'warn'); }
+}, 20000);
+
+/* UNDO / REDO for any mod: the photo + every Look / Frame / Strip / mod setting */
+const UNDO = {stack: [], i: -1, busy: false, t: 0, max: 25};
+function undoScope(){ return document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]'); }
+function undoSnap(){ const v = {}; undoScope().forEach(e => { if(e.type === 'file') return; v[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; }); return {src, look: currentLookKey, v}; }
+function undoSame(a, b){ if(!a || !b || a.src !== b.src) return false; for(const k in a.v) if(a.v[k] !== b.v[k]) return false; return true; }
+function undoPush(){
+  if(UNDO.busy) return; const s = undoSnap(); if(undoSame(UNDO.stack[UNDO.i], s)) return;
+  UNDO.stack = UNDO.stack.slice(0, UNDO.i + 1); UNDO.stack.push(s); if(UNDO.stack.length > UNDO.max) UNDO.stack.shift(); UNDO.i = UNDO.stack.length - 1; undoSync();
+}
+function undoLater(){ clearTimeout(UNDO.t); UNDO.t = setTimeout(undoPush, 450); }
+function undoSync(){ $('btnUndo').disabled = UNDO.i <= 0; $('btnRedo').disabled = UNDO.i >= UNDO.stack.length - 1; }
+function undoGo(d){
+  const n = UNDO.i + d; if(n < 0 || n >= UNDO.stack.length) return; clearTimeout(UNDO.t);
+  const s = UNDO.stack[n]; UNDO.busy = true; UNDO.i = n;
+  try{
+    if(s.look && s.look !== currentLookKey && typeof applyLook === 'function') try{ applyLook(s.look); }catch(_){}
+    undoScope().forEach(e => { if(!(e.id in s.v)) return; const cur = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; if(cur === s.v[e.id]) return;
+      if(e.type === 'checkbox' || e.type === 'radio') e.checked = s.v[e.id]; else e.value = s.v[e.id];
+      try{ e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }catch(_){} });
+    if(s.src && s.src !== src){ src = s.src; if(src) src.keepView = true; }
+    draw();
+  } finally { UNDO.busy = false; undoSync(); }
+}
+$('btnUndo').addEventListener('click', () => undoGo(-1)); $('btnRedo').addEventListener('click', () => undoGo(1));
+document.addEventListener('keydown', e => { if(!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; e.preventDefault(); undoGo(e.shiftKey ? 1 : -1); });
+['input', 'change'].forEach(ev => { $('lfGrid').addEventListener(ev, undoLater); $('tabGrid').addEventListener(ev, undoLater); });
+{ const _d = draw; let lastS = null; draw = function(){ const r = _d.apply(this, arguments); if(src && src !== lastS && !UNDO.busy && !stream){ lastS = src; undoLater(); } return r; }; }
+undoSync();
+
+/* on / off switch next to the name of some mods: appears once the mod is open; off = mod closed, photo back to before the mod */
+const POWER_MODS = {tabOpticCard: 'optic', tabDexpCard: 'dexp', tabStereoCard: 'stereo', tabCollageCard: 'collage'};
+Object.keys(POWER_MODS).forEach(id => {
+  const c = $(id); if(!c) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'mod-pow'; b.title = 'Switch this mod off'; b.setAttribute('aria-label', 'Switch off'); b.innerHTML = '<i></i>';
+  b.addEventListener('click', e => {
+    e.stopPropagation(); const t = c.querySelector(':scope > .tab-toggle'); if(t && c.classList.contains('open')) t.click();
+    const m = POWER_MODS[id];
+    if(m === 'optic' && activeZineSubTab === 'p3Optic'){ activeZineSubTab = stickerTab(); }
+    if(src && src.mod === m) for(let k = UNDO.i; k >= 0; k--){ const s = UNDO.stack[k]; if(s.src && s.src.mod !== m){ src = s.src; src.keepView = true; break; } }
+    draw(); log(c.querySelector('.chev').textContent.trim() + ' off', 'ok');
+  });
+  c.insertBefore(b, c.querySelector(':scope > .tab-body'));
+});
 
 /* ---------- Profiles (V1.3.7): name + password, settings and Roll saved on THIS device (IndexedDB) ----------
    No server: nothing leaves the phone. The password is checked with a salted PBKDF2 hash; data is not encrypted. */
@@ -7729,9 +7711,6 @@ const HELP = {
   tabStereoCard: {t: 'Stereoscopic 3D', what: 'Two photos taken a few cm apart become a 3D card you can see with crossed eyes or a cheap viewer.',
     pic: HSVG('<rect x="20" y="25" width="75" height="60"/><rect x="105" y="25" width="75" height="60"/><circle cx="55" cy="55" r="12"/><circle cx="142" cy="55" r="12"/>'),
     ideas: ['Step 6 cm sideways between the two shots.', 'Close objects (a hand, a cup) look the most 3D.', 'Make a set of 3D postcards.']},
-  tabParallaxCard: {t: 'Parallax', what: 'Wiggle pictures: a few photos from slightly different spots play back and forth for a 3D wobble, then print as a sequence.',
-    pic: HSVG('<rect x="40" y="25" width="50" height="60"/><rect x="110" y="25" width="50" height="60"/><path d="M95 55h10M100 48l7 7-7 7"/>'),
-    ideas: ['Shoot a friend while sliding the phone.', 'Use it on a tidy table with a few objects.', 'Print the frames as a flip book.']},
   tabBetaCard: {t: 'Beta Lab', what: 'Experiments still in progress: receipts, QR tags, ASCII art, time smear, haiku and more. Things may change or break.',
     pic: HSVG('<path d="M80 15h40M90 15v30l-28 48h76l-28-48V15"/><circle cx="92" cy="78" r="5"/><circle cx="110" cy="70" r="4"/>'),
     ideas: ['Print a receipt of your day.', 'ASCII your face.', 'Tell me which experiment should graduate.']},
@@ -9301,7 +9280,7 @@ function memUsed(skip){
   if(last && typeof last === 'object') for(const k in last){ const v = last[k]; if(v && typeof v === 'object') add(v); }
   try{ panoFrames.forEach(add); }catch(_){}
   for(const it of historyQueue){ add(it.src); (it.frames || []).forEach(add); if(it.mods) Object.values(it.mods).forEach(add); add(it.thumb); add(it.mono); }
-  [stereoL, stereoR, dexpA, dexpB, paraA, paraB].forEach(add);
+  [stereoL, stereoR, dexpA, dexpB].forEach(add);
   try{ if(cutOriginal) add(cutOriginal.el); }catch(_){}
   return b;
 }
