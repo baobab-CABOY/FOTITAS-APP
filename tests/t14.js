@@ -19,15 +19,15 @@ setTimeout(async ()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await wait(300);
  // 1. tab layout
- T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabPanoCard','tabDexpCard','tabZineCard','tabCollageCard','tabWeirdCard','tabStereoCard','tabParallaxCard','tabBetaCard','tabSelfoCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
+ T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabFrameCard','tabStripCard','tabPanoCard','tabDexpCard','tabZineCard','tabOpticCard','tabBookletCard','tabCollageCard','tabPixelCard','tabWeirdCard','tabStereoCard','tabStickerSheetCard','tabReceiptCard','tabSmearCard','tabAsciiCard','tabSketchCard','tabHaikuCard','tabMorphCard','tabDoodleCard','tabMirrorCard','tabSelfoCard','tabKidCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
  T('photomaton nested in capture',()=>{ if(!ev(`$('btnLive').closest('.card').contains($('tabBoothCard'))`)) throw new Error('no'); return 'ok'});
- T('poster nested in look body',()=>{ if(!ev(`$('tabLookBody').contains($('tabPosterCard'))`)) throw new Error('no'); return 'ok'});
- T('labels',()=>{ const t=ev(`[...document.querySelectorAll('.chev')].map(e=>e.textContent).join('|')`); for(const k of ['Mural','Endless','Parallax','Stereoscopic 3D','Beta Lab']) if(!t.includes(k)) throw new Error(k); if(/Fresco|Weird/.test(t)) throw new Error(t); return t});
+ T('strip has its own tab',()=>{ if(!ev(`$('tabStripBody').contains($('tabPosterCard'))`)) throw new Error('no'); return 'ok'});
+ T('labels',()=>{ const t=ev(`[...document.querySelectorAll('.chev')].map(e=>e.textContent).join('|')`); for(const k of ['Mural','Endless','Stereoscopic 3D','Receipts','Haiku','Decoupage']) if(!t.includes(k)) throw new Error(k); if(/Fresco|Weird/.test(t)) throw new Error(t); return t});
  // nested toggle opens sub-tab only
- ev(`document.querySelector('[data-target=tabLookBody]').click(); document.querySelector('[data-target=tabPosterBody]').click()`);
- T('nested toggle',()=>{ if(ev(`$('tabLookBody').hidden`)||ev(`$('tabPosterBody').hidden`)) throw new Error('hidden'); return 'ok'});
+ ev(`document.querySelector('[data-target=tabLookBody]').click(); document.querySelector('[data-target=tabStripBody]').click()`);
+ T('Look / Frame / Strip are separate tabs',()=>{ if(ev(`$('tabLookBody').hidden`)||ev(`$('tabStripBody').hidden`)) throw new Error('hidden'); ev(`document.querySelector('[data-target=tabStripBody]').click()`); return 'ok'});
  // 2. zine defaults to optical
- T('zine starts optical',()=>{ if(ev(`activeZineSubTab`)!=='p3Optic'||ev(`$('p3Optic').hidden`)||!ev(`$('p3Type').hidden`)) throw new Error('not optic'); return ev(`$('p3Tabs').querySelector('button').textContent`)});
+ T('sticker starts on Useful; Optical is its own card',()=>{ if(ev(`activeZineSubTab`)!=='p3Sticker'||ev(`stkSet`)!=='useful'||!ev(`$('p3Type').hidden`)||!ev(`$('tabOpticBody').contains($('p3Optic'))`)) throw new Error('bad'); return ev(`$('p3Tabs').querySelector('button').textContent`)});
  // 3. Off look keeps frame, caption, contrast
  ev(`(()=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,800,0);g.addColorStop(0,'#c33');g.addColorStop(1,'#39c');x.fillStyle=g;x.fillRect(0,0,800,600);window.PH=c;src={el:c,w:800,h:600};draw();})()`);
  await wait(50);
@@ -41,14 +41,15 @@ setTimeout(async ()=>{
  // 4. stickers
  ev(`$('p3Tabs').querySelector('[data-tab=p3Sticker]').click()`); await wait(30);
  T('sticker icons listed',()=>ev(`$('stkIcons').children.length`));
+ T('three icon sets of 32',()=>{ const r=ev(`['useful','cute','words'].map(k=>STK_SETS[k].length)`); if(r.join()!=='32,32,32') throw new Error(r); return r.join(' ')});
  const kinds=['sticker','sheet','todo','lined','dots','cal','ticket','tag'];
- for(const k of kinds){ ev(`$('stkKind').value='${k}'; $('stkKind').dispatchEvent(new Event('change'))`); await wait(10);
+ for(const k of kinds){ if(k==='sticker'||k==='sheet') ev(`zineShowTab('p3Sticker','icons'); $('stkN').value=${k==='sticker'?1:3}; $('stkN').dispatchEvent(new Event('input'))`); else ev(`zineShowTab('p3Sticker','useful'); $('stkN').value=6; $('stkKind').value='${k}'; $('stkKind').dispatchEvent(new Event('change'))`); await wait(10);
    T('kind '+k,()=>{ const r=ev(`[src.mod, src.w, src.h, last && last.mono.reduce((a,b)=>a+b,0)]`); if(r[0]!=='zine'||r[1]!==384||r[2]<80||!r[3]) throw new Error(r); return r[1]+'×'+r[2]+' ink '+r[3]}); }
  const icons=ev(`Object.keys(STK_ICONS)`);
- for(const k of icons){ T('icon '+k,()=>{ ev(`stkIcon='${k}'; $('stkKind').value='sticker'`); const c=ev(`buildStickerCanvas()`); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<d.length;i+=4) if(d[i]<100) n++; if(n<200) throw new Error('ink '+n); return n+' black px'}); }
- for(const f of ['none','line','double','rounded','dashed','scallop','dots','hearts','stars','cats','film','stamp']){ T('frame '+f,()=>{ ev(`$('stkFrame').value='${f}'; stkIcon='heart'`); const c=ev('buildStickerCanvas()'); return c.width+'×'+c.height }); }
+ for(const k of icons){ T('icon '+k,()=>{ ev(`stkIcon='${k}'; stkMode='icons'; $('stkN').value=1`); const c=ev(`buildStickerCanvas()`); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for(let i=0;i<d.length;i+=4) if(d[i]<100) n++; if(n<200) throw new Error('ink '+n); return n+' black px'}); }
+ for(const f of ['none','line','double','rounded','dashed','scallop','dots','hearts','stars','cats','film','stamp']){ T('frame '+f,()=>{ ev(`stkMode='useful'; $('stkKind').value='todo'; $('stkFrame').value='${f}'`); const c=ev('buildStickerCanvas()'); return c.width+'×'+c.height }); }
  // sticker on photo
- ev(`src={el:PH,w:800,h:600}; stkBase=null; $('stkKind').value='sticker'; $('stkFrame').value='none'; $('stkUsePhoto').checked=true; stkIcon='cateyes'; updateZineLivePreview()`); await wait(20);
+ ev(`src={el:PH,w:800,h:600}; stkBase=null; stkMode='icons'; $('stkN').value=1; $('stkFrame').value='none'; $('stkUsePhoto').checked=true; stkIcon='cateyes'; updateZineLivePreview()`); await wait(20);
  T('sticker on photo',()=>{ const r=ev('[src.w,src.h,!!stkBase]'); if(r[1]!==288||!r[2]) throw new Error(r); return r.join(' ')});
  ev(`$('stkUsePhoto').checked=false`);
  // 5. mural SD/HD

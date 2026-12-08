@@ -128,3 +128,51 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 - **CI syntax check always failed** (greedy regex across two `<script>` blocks). Fixed in `.github/workflows/check.yml`.
 - **`tests/e2e_v140.py` stops at the Community step** (Page.fill timeout), also on the V1.5.2 build before these changes: Community now talks to the real server since V1.5.0. Help part updated for V1.6.0; Community part still to rewrite.
 - Not yet checked on the phone: live filter speed/heat in Bluefy, HD export memory on iPhone (24 MP cap), Collage hand fixes with a finger (page must not scroll), MPO import from i3DSteroid, Canvas sliders feel.
+
+
+## V1.7.1 BETA — Zine Maker editor refinement (2026-12-03)
+| Owner observation / request | Change | Verification / remaining |
+|---|---|---|
+| Title redundantly said “8 pages”; explanation was missing | Header now reads “Zine Maker” with an adjacent question-mark help control and expandable explanation | DOM regression check added; touch check pending |
+| Image editor felt separate from the page | A single composition canvas is the page editor; layer selection and manipulation happen on that page | Browser/device interaction check pending |
+| Zoom behaved strangely | Zoom scales the preview wrapper, not the canvas width; drag deltas use transformed preview bounds | Regression check added; Bluefy touch validation pending |
+| Pictures could not be moved like text | Image and text layers are selectable and draggable on the same canvas | Regression check added; pointer/touch validation pending |
+| Eight page previews needed a cleaner layout | Four columns × two rows; square corners and no rounded image frames | DOM/CSS regression check added |
+| One page needed richer composition and per-image editing | Up to four image layers and eight text layers per page; independent brightness, contrast, saturation, grayscale, scale and rotation per image; edited single-image PNG export | Regression check added; export visual comparison pending |
+| Font treatments requested | Dynamo and Stenographer now render white text on a black backing | Rendering check pending |
+| Exports must match the edited page | Page, sheet, PDF, reader, Community and printer-page outputs use the same page renderer with image filters applied | Export consistency and physical print checks pending |
+
+- Follow-up: added invert and sepia to the per-image filter set; both are rendered into page exports and the standalone edited-image PNG. The filter controls are disabled unless an image layer is selected.
+
+
+## 2026-12-05 · V1.7.1 BETA follow-up
+| Owner observation | Diagnosis | Change | Verification / remaining |
+|---|---|---|---|
+| Module tabs stacked vertically despite compact navigation being available | Compact mode was opt-in and defaulted off for users without a saved preference | Compact two-column mode now defaults on; explicit saved `0` still disables it; an expanded module spans the full row | Static regression assertion added; check layout at desktop and narrow phone widths |
+| Zine Maker `?` looked and behaved differently and did not hide with other help controls | It was a bespoke button that toggled an inline hint, outside the shared `HELP` / `.qhelp` system | Added Zine Maker to shared contextual help and removed its custom toggle / hint | Static regression assertion added; confirm tap and Profile “Show the ? help” preference on iPhone |
+| FOTITAS decorative letters rendered differently on Chrome and phone | SVG letterforms depended on platform-specific fonts (Impact, Marker Felt, American Typewriter, Georgia) | Standardised SVG letters on Arial / Helvetica system fonts | Static source assertion added; visual confirmation on Bluefy/iPhone still required |
+
+## 2026-12-05 · V1.7.2 BETA (Claude, feature branch) — corrections to the V1.7.1 follow-up
+| Owner observation | Real diagnosis | Change | Verification / remaining |
+|---|---|---|---|
+| Tabs still one per row (owner screenshot, after V1.7.1) | V1.7.1 used `display:inline-block; width:calc(50% - 5px); margin-right:5px` on `.tab-card`. Two cards + margins + the inline whitespace gap are wider than the body content box (body has 12 px side padding), so every card wrapped. It also shrank `.sub-tab` cards (Photomaton) | Module tabs wrapped in `#tabGrid`; compact mode = CSS grid, 2 columns, `.open` spans both; rules scoped to `#tabGrid>.tab-card` | Headless Chrome 390 px + 1100 px: 6 rows of 2. `t19` |
+| FOTITAS letters "messed up on the phone" | Not the fonts. `.lgP>g` had both the tilt (SVG `transform` attribute, `rotate(a cx cy)`) and the pop-in CSS animation with `transform-box:fill-box; transform-origin:center`. WebKit applies the attribute rotation around the fill-box centre → cards scatter; the same happens on any browser with Reduce Motion (animation off). Chrome's `fill-mode:both` end state `transform:none` dropped the tilt instead | Inner `<g class="lgIn">` carries the animation; the outer `<g>` keeps the tilt. Original typefaces restored (V1.7.1 Arial change reverted) | Headless Chrome with and without reduced motion: identical, tilted, in place. Needs an iPhone look |
+| Tagline overlapped its ribbon | 15 chars at 3 px letter-spacing ≈ 130 px on a 74 px ribbon; American Typewriter on iOS is wider still | Ribbon 118 px; `textLength` + `lengthAdjust="spacingAndGlyphs"` on both tagline texts | Visual check in Chrome with a forced wide font |
+| (found) New Zine Maker missing from Mod Store; old module also named Zine Maker in Mod Store + help | `MODS` / `HELP` not updated in V1.7.0 | Added `tabBookletCard` to `MODS`; old one named Zine Studio in `MODS` and `HELP` | `t19` |
+| Zine Maker `?` | V1.7.1 fix (shared `.qhelp`) was correct | none | Chrome: same size/opacity on all 12 tabs, opens the Zine Maker card without toggling the tab, hidden when Profile help is off |
+
+## 2026-12-06 · V1.7.3 BETA batch 1 (Claude)
+| Owner report | Diagnosis | Fix | Check |
+|---|---|---|---|
+| HD export blank white / nothing / not bigger | `renderHD` called `ditherGrayToMono(..., dotScale = HW/384)`, e.g. 7.81: the block average read `g[fractional]` = undefined → NaN → all 0. Off look and live effects silently fell back to printer size | dotScale rounded; HD dithers at full resolution (dotScale 1) per owner; Off = full-size colour crop; clear log message for live effects | Headless Chrome, 3000×2000 photo: fs 16 % ink, atk 9 %, halftone 16 %, Off colour 3000×2000 |
+| Computer export gives two pictures + "copy" | `navigator.share` with files also exists on desktop Chrome (share sheet) | Share only when `(pointer:coarse)`; computers download | Desktop: 1 download |
+| Old text + frame back on every start | `acctSettings()` saved the whole form (caption, frame) and login re-applied it | `PER_PICTURE` fields stripped on save and on load (`acctForm`) | `acctSettings().form` has no caption / frame |
+| Stop didn't stop Live | `masterStop` ignored the camera | calls `stopCam()` when the live view is up | Fake camera: stream off |
+
+## 2026-12-08 · V1.7.3 fresh review before merge (Claude)
+- Kid mode did not unlock with the FOTITAS account password (owner report). Fix: `soUnlock` also signs in with the account password. Not yet tried on the phone.
+- Review: idle auto-disconnect could cut Kid mode / Selfomaton / Zine page prints (only the Print button refreshed the timer). Fix: every `doPrint`, scan session and running booth refreshes it.
+- Review: closing a maker mod could bring back an older photo (`_prevSrc` never cleared). Fix: cleared on close; a mod opened over another mod's result inherits that mod's photo.
+- Review (SQL, not applied yet): `posts` needed `grant update (in_gallery)` for "To my gallery"; banned names now also refused by the database; poll votes limited to the poll's answers.
+- Review: undo/redo no longer touches Selfomaton, Kid mode or Mod Store settings; Pixel Art live stops the camera when the mod closes and cannot start twice.
+- Open from the review: 3D ↻ turns both eye pictures (meant for photos taken sideways); deleting a post and posting again gets around the daily limit; votes on hidden suggestions are still counted.

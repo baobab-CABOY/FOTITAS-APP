@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-03. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-08. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -47,3 +47,57 @@ Camera modules, Doodle touch, file picker, Photomaton, ASCII live, Time smear an
 - What exactly "doesn't work" on the live Pages site (needs version label + debug log).
 - Run MULTI 0.2 with Dry run on the M02X and C9, paste the log, then print for real.
 - Test printers still to buy (Canada): Phomemo M110, Niimbot D110/D11, BLE 58 mm ESC/POS, GB03. See `MARKET-AND-TEST-PRINTERS.md`.
+
+
+## V1.7.0 BETA feature branch — 2026-12-03
+
+Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
+
+- Implemented: Profile theme selector; Profile compact-mode preference; existing Zine Studio rename; new eight-page editor with demo content, page text, image import, drag-to-position, ten font presets/fallbacks, zoom, auto-align, text/image rotation, individual PNG, A4-landscape 300 dpi imposition PNG, browser print-to-PDF, printable fold guide, page-at-a-time printer-stage hand-off, local flipbook reader and Community zine gift rendering.
+- Community cloud posts store the eight compressed page images in the existing JSON gift object / gift file. This has not yet been tested against the live Supabase service or its storage limits.
+- GitHub Actions `check` workflow: inline JavaScript syntax check passed on application commit `991aefa3bbca788c7ee371c4de795ea553853818` and subsequent branch commits, including `e1db4cef377677b3046a39d5b5e2cec9e94b3872` (2026-12-03). Draft PR #7 is open. The workflow checks syntax only; it does not execute `npm test`.
+- Added `tests/t19.js` and wired it into `tests/package.json`; **not executed in this session**.
+- Not tested: Bluefy/iPhone touch interactions, memory use with eight large images, actual thermal page output, A4 imposition/fold correctness, PDF print dialog, real Community cloud upload / retrieval, landscape phone reading.
+- Editor pages are currently session-only; save/reopen projects and robust multi-page archive export remain open.
+
+
+## Zine Maker V1.7.1 BETA (feature branch only; not hardware-verified)
+- Implemented in PR #7 branch: contextual question-mark help; four-by-two square-corner page navigator; wrapper-based preview zoom; up to four imported image layers and eight text layers per page; draggable selected layers; per-image scale, rotation, brightness, contrast, saturation and grayscale; independent filtered image PNG export; Dynamo and Stenographer white-on-black backing; common filtered page renderer for page, sheet, PDF, reader, Community and printer-stage outputs.
+- Regression assertions were added to tests/t19.js. They have **not yet been run** in this session. GitHub Actions syntax/CI status must be checked after the branch updates.
+- Not verified: iPhone / Bluefy touch dragging and zoom; memory behaviour with four large photos per page; visual filter parity across every export; physical thermal page output; A4 folding alignment.
+- Zine draft persistence is still session-only; page/image layer settings are retained while the current editor remains open.
+
+- Latest GitHub Actions syntax check: **passed** on commit 66457e1349e2d3d7c7780dd95989b9abc6f37572 (run 47156179613). This validates inline JavaScript syntax only; it does not execute the jsdom suite or browser interactions.
+- The jsdom suite including the expanded t19 assertions remains **not run** in this session. The current environment could inspect and update GitHub directly but did not provide a local repository checkout / npm test runtime.
+
+
+## 2026-12-05 · V1.7.1 BETA follow-up (feature branch)
+- Updated `index.html`: compact two-column module navigation is now the default unless the user has explicitly saved compact mode off; expanded cards take the full row. Zine Maker help now uses the shared `HELP` / `.qhelp` implementation and respects the global help visibility preference. Decorative SVG logo letters use Arial / Helvetica system fonts rather than platform-specific font names.
+- Updated `tests/t19.js` with source-level regression assertions for these changes. The suite has **not yet been executed** in this session; CI status is pending. No Bluefy/iPhone visual check has been performed, so the logo rendering fix remains awaiting owner confirmation.
+
+## 2026-12-05 · V1.7.2 BETA (feature branch `feat/8-page-zine-profile-compact-ui`, Claude)
+- Full `npm test`: **pass** (exit 0; t19 29/29). The two `ERR` lines in t18 (jsdom `scrollTo`, null read) are also present on main V1.6.0: harness noise, not new.
+- Headless Chrome (Playwright), 390×844 touch + 1100×900: no page errors; tabs 2 per row; 12 identical `?`, Profile switch hides them; Zine Maker opens, 8 thumbs in 2 rows, 5 pictures → 4 kept and Add disabled, filters stay per picture, drag runs, Page PNG / Folding-sheet PNG / image PNG download. Logo identical with and without reduced motion.
+- **Not tested:** Bluefy/Safari on a real iPhone (WebKit could not be installed here), PDF print dialog, Community share upload, thermal print of a zine page, physical fold.
+- Known, not fixed: preview zoom above ~150 % on a phone pushes the page past the screen edge (scales from the centre).
+
+## 2026-12-06 · V1.7.3 BETA (feature branch, Claude) — owner review batches 1–5
+- Done on `feat/8-page-zine-profile-compact-ui`: batch 1 (live shutter, Stop, icons, Crop, Capture, HD export, desktop export, blank start, Double Exposure Current), 2 (Sticker: Useful / Cute / Label / QR / Favorites; Optical module), 3 (Zine Maker on stage, Cook, layer order, move pages), 4 (Look / Frame / Strip tabs), 5 (Pixel Art, Kid mode).
+- Tests: full `npm test` passes (t19 32/32). Headless Chrome 390 px + 1100 px checks per batch (fake camera, no page errors). HD export checked on a 3000×2000 photo. **Not checked:** Bluefy / real iPhone, real printing, Kid mode with a real printer.
+- Batch 6 (Cloud + Admin): database script written (`docs/supabase/v173_cloud_admin.sql`, additive). **Not applied**: the Supabase connector asked for confirmation and got no answer. App screens for Cloud / Admin not built yet (they need the tables first).
+
+- 2026-12-06 01:30: **Cloud + Admin database applied** (owner said "apply"): tables `admins` (1 row: bapou), `bans`; private bucket `cloud`; admin functions; policies. Fix migration for a numeric → bigint type error found by the check. Verified with simulated sessions: non-admin refused, admin sees 3 accounts; existing posts untouched (10). Security advisor: only expected warnings (admin functions callable by signed-in users, each checks `is_admin()`; leaked-password protection off, pre-existing). App screens for Cloud / Admin: not built yet.
+
+- 2026-12-06 Cloud + Admin screens built. Checked in headless Chrome against a stand-in (mock) database: save, list, → Roll, delete, admin review / flag / unflag / delete / ban form / accounts sort, no page errors. **Not yet checked against the real Supabase** (the sandbox cannot reach it): owner to test signed in as bapou.
+
+- 2026-12-06 round 2 (batches A–E: Cloud/Admin, tabs/Capture/Look-Frame-Strip, Zine Maker, Sticker, Pixel Art) pushed to the branch. Full `npm test` passes; each batch checked in headless Chrome (390 px phone, fake camera, no page errors). Not checked: real iPhone / Bluefy, real printer, real Supabase sign-in as admin.
+
+## 2026-12-07 · V1.7.3 BETA Dec 7 list (feature branch, Claude)
+- Done on the branch, jsdom suite + headless Chrome only (no phone, no print): Community rework, profiles, challenges, Vote, undo/redo, capture line, Mod Store categories, heart frame, idle auto-disconnect, Parallax removed.
+- `unverified`: idle auto-disconnect on a real printer; undo/redo inside Zine Maker layers (not covered: Zine Maker keeps its own state).
+- Server migration `v173_community.sql` NOT applied (blocked, waiting for owner approval).
+
+## 2026-12-08 · V1.7.3 BETA, Dec 7 list finished (Claude)
+- Everything on the Dec 7 list is built: jsdom suite passes, headless Chrome checks at phone size show no page errors. **Not tried on the iPhone and nothing printed.**
+- `unverified` on the phone: Doodle drawing on the stage (touch), Pixel Art live camera speed, Sticker Sheet A4 PDF pop-up in Bluefy, Kid mode account-password unlock, sweating-printer animation during a real print, Decoupage "people & faces" on real photos (skin-tone rule, no AI), Funny Mirror speed on 12 MP photos.
+- Server: the Community update (`fotitas_v173_community`) is approved by the owner (Dec 8) but NOT applied yet: Supabase asked for a confirmation that got no answer in time. Checked on the server: tables `agreements`, `polls` and function `admin_ban_delete` do not exist yet.

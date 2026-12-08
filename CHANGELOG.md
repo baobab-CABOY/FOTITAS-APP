@@ -1,3 +1,129 @@
+## V1.7.3 BETA — Dec 7 list finished + Dec 8 owner notes (2026-12-08, Claude)
+- Beta Lab split into its own mods. Regular: 🔖 Sticker Sheet (grid of columns × rows, spacing, shapes, cut line, repeat-to-fill, exact sticker size in mm on the thermal roll and on an A4 PDF, collage layouts fused in; old "Collage grid" removed), 🧾 Receipts (qty – text – price lines, presets that add a line or +1, a till that keeps receipts and prints the total, always live), 🌊 Time Smear (+ long exposure, time slices, time ripple), 🔤 ASCII (7 character sets incl. your words, cell size 1–24, brightness, contrast, bold; the slider under the picture sets the cell size), ✏️ Sketch (pencil, ink, charcoal, hatching, comic, contours; thickness works for every style; clean-up; live), 🌸 Haiku (your three lines + name + date/place, 🎲 random classic, 8 layouts, picture on/off; season removed), 🪞 Funny Mirror (new: big head, tiny head, tall, wide, twins, kaleido, wobbly). BETA (Mod Store → 🧪 Beta Lab, off until added, big BETA label): 🫠 Morph (one picture between A and B, A / Morph / B / Onion views, 7 methods, move / size / turn B to align faces), 🖍 Doodle (draw on the main picture: ink, pencil, marker, spray, white, eraser; ruler, mirror, 4-way symmetry, grid snap; smoothing; undo / redo). QR & text tags and Time-lapse strip removed with their code.
+- Mod Store: Photomaton no longer listed (always on); MAKE / TRANSFORM / CREATIVE / BETA LAB.
+- Zine Maker: example asks before replacing your work; Read / flip and Double pages removed; Move page sits under the page viewer; ⇔ Align next to ▼ Back; 🖼 Photo removed; 🏷 Icon library window (filter + sets) adds an icon as a named layer; up to 8 pictures a page; 8 thumbnails in one row on wide screens; Save to Roll while Zine Maker is open keeps the whole zine (folding sheet).
+- Camera Roll: tags (automatic from the mod + your own 🏷), filter chips, ☁ Send per picture, ☁✓ / 📱 sync badge, "☁ Show my cloud pictures here", "ONLY stored on this device" warning with (?) explanation, 📖 To zine when Zine Maker is open. Tags and cloud path are kept in .fotitas files.
+- Pixel Art: on / off switch next to the title (no text), From photo / New blank / ● Live at the top, first opening starts from the photo, closing the mod switches it off (size / zoom go away), default 192 px in colour, live camera in pixels.
+- Sticker: text + size + rows on one line above the icons; "Put the sticker on my photo" is a compact box with ↔ ↕ and size.
+- Kid mode: the FOTITAS account password now unlocks it (owner report: stuck with the bapou password); cute card; 5 kid frames (funny faces, little monsters, clouds, crown & stars, bubbles WOW, also in the Frame list); a sweating printer pushes the photo out while it prints.
+- Stereoscopic: AUTO button removed; Eye shape (landscape by default, square, portrait, as shot) so the card is always horizontal; ↻ and ⇄ turn / mirror the two eye pictures inside the card instead of breaking the 3D.
+- Decoupage (was Collage): 4 ways to cut (subject, people & faces, simple sticker outline, geometric shape), EDGE tools with Erase first, Paint in, ↶ Undo, live update while painting; "Draw around" removed.
+- Closing a maker mod (Sticker, Optical, Sticker Sheet, Receipts…) brings back the photo it started from.
+- Server: `v173_community.sql` now also creates the 10-posts-a-day trigger.
+- Tests: t10 (new mod cards), t14 (21 tabs), t19 (21 tabs, reader removed) updated; full `npm test` passes. Headless Chrome checks at 390 px: no page errors.
+
+## V1.7.3 BETA — Dec 7 list, batches C1, C2, G: Community, profiles, General (2026-12-07, Claude)
+- Community: tabs Art · Museum · Ideas · Favorites · Vote (Gift and Gatherings removed). View small / large / infinite; Museum full-screen slideshow (5 s, order, info). Likes update in place (no jump). Report picker: spam / nudity / hate / other. Posts show mods used + month/year. "⤓ Roll" saves only the final image. Sharing needs the agreement (CC0, collection belongs to FOTITAS, no scraping, 13+); 10 posts a day (server). 14 ideas.
+- Admin: most-reported first, Unreport, Delete + warning, Ban = delete account (asked twice; admins cannot be banned); warnings and report counts per account.
+- Profiles: public profile page (tap a name): stats, since, city/country, follow, save, pin (max 10), report account, tier frames, filter gallery / newest / most liked. PUBLIC section in 👤 with word filter; saved profiles list; "☆ To my gallery" on own posts.
+- Challenges in 👤 (on/off): 103 daily, 12 weekly, 6 monthly; ▶ Start opens the right module.
+- Vote: Suggest (6 categories) · Vote (this month, like / report) · Poll (one per month, admins create).
+- General: undo / redo (↶ ↷, ⌘Z) for the photo and every Look / Frame / Strip / mod setting; opening a mod closes the last one; ON pill as active indicator; on / off switch on Optical, Double Exposure, Stereo, Collage once open; Filter ON/OFF when not live shows the original photo (prints unchanged); printer auto-disconnect after 10 min idle (Advanced: 2–30 min or never).
+- Capture: boxed card, one line ● LIVE · 📸 Booth · 〰 Scanline; Library moved to the top bar; LIVE and Stop turn red while live; colourful 🤳 flip button; Start buttons next to the options; scanline shows the whole live picture until the line fixes it (display only).
+- Mod Store: MAKE / TRANSFORM / CREATIVE / BETA LAB tabs with colours on each mod card, (?) explanation per mod, beta separator line.
+- Frames: Torn paper, Comic panel, Round badge higher in the list; new Heart shape frame.
+- Parallax module and its code removed.
+- Server: `docs/supabase/v173_community.sql` written; NOT applied yet (needs owner approval). Until then profiles, follows, votes and polls show "being switched on".
+- Tests: t14, t17 (fake server: range/gte), t19 updated. Full suite passes.
+
+## V1.7.3 BETA — round 2, batch E: Pixel Art (2026-12-06, Claude)
+- **On / off switch** for the whole module. On: the stage becomes the pixel canvas (the only viewer) and the look goes **Off** so no second filter runs on your pixels. Off: your photo and your look come back.
+- **Size** (how much of the screen the canvas takes) and **Zoom** (1–8×, scroll or ✋ Move to look around) under the canvas. The old "Zoom (dot size)" is gone.
+- Big **◐ Black & white | 🎨 Colour** switch. 11 colour palettes from the Lospec community favourites: PICO-8, Sweetie 16, Endesga 32, Game Boy, 2-bit grey, Ice cream GB, CGA, Oil 6, Nyx 8, SLSO 8, Pastel. Changing mode or palette re-imports the photo.
+- **Brightness** and **Contrast** for the import (helps dark photos with every filter). 3 new import filters + 1: Smooth dither (Floyd–Steinberg), Grainy (noise), Posterize, Outline (edges only), on top of Clean, Dithered and Bold.
+- **Pixels across** up to 128, 192 and 384 (every printer dot).
+- Every tool has a label under its icon, and the ? explains each: Pencil, Eraser, Fill, Dither, Pick, Move (new), Mirror, Grid, Undo, Redo.
+
+## V1.7.3 BETA — round 2, batch D: Sticker (2026-12-06, Claude)
+- Tabs: **🧭 Useful · 🔣 Icons · 🏷 Label · ◼ QR · ★ Favorites**.
+- **Useful** = the practical templates: to-do list, lined note, dot grid, month calendar, ticket, "Hello my name is", with frames.
+- **Icons** (was Cute) has three sets, 32 each, 4 × 8: **Functional** (the signs that were in Useful), **Cute**, and new **Words** (WOW, YES!, NO, OK, LOL, OMG, YAY!, BOO!, HI!, BYE, THX, XOXO, POW!, BAM!, ZZZ, SHH, LOVE, MINE, NEW, SALE, FREE, DONE, TO DO, URGENT, TOP, SOLD, ART, ZINE, HELLO, PEACE, CUTE, RAD) in burst, badge, speech-bubble and stamp styles. No Make / Frame here: **Rows = 1** gives one big sticker, more rows give a sheet. Mix, text and "on my photo" still work.
+- Old favorites still open (sticker / sheet favorites move to Icons).
+
+## V1.7.3 BETA — round 2, batch C: Zine Maker (2026-12-06, Claude)
+- **⇔ Centre** (was Auto-align, which moved every layer): 1st tap centres the selected layer left-right, 2nd tap top-bottom; twice = dead centre.
+- **Cook** makes a layer named **Cooked** that fills the whole page.
+- **Any text** can have **▮ Backing** (box behind it) and **◐ Invert** (white text). Dynamo / Stenographer are now plain typefaces; old zines keep their black boxes.
+- One **Size** and one **Rotate** slider for both text (font size) and pictures (scale 20–300 %).
+- The example zine disappears as soon as you add a picture, a text box or cook a photo.
+- **New example zine:** "Make a zine", an 8-page how-to (find your thing, gather, print small, cut & stick, fold, copy & share), written for FOTITAS and free to use (CC0), illustrated with the app's own sticker drawings.
+
+## V1.7.3 BETA — round 2, batch B: tabs, Capture, Look / Frame / Strip (2026-12-06, Claude)
+- **?** sits right after each module title (the dot moved to the right edge).
+- **Tab order never changes:** opening a tab no longer pulls a tab from below into the empty space (grid without back-fill); the space next to it stays blank.
+- **Capture:** the flip-camera button is bigger and sits next to **Take photo**, only while Live is on. **〰 Scanline** and **📸 Photobooth** each open their own options with a ▶ Start button (no more shared options tab).
+- **🎨 Look · 🖼 Frame · 🧱 Strip** are three independent tabs at the top, side by side (not mods; Strip left the Mod Store). Strip cuts only while its tab is open.
+- **Frame:** 13 new frames: thin border, bold border, rounded corners, double line, dotted, postage stamp, receipt (zigzag), comic panel, round badge, hearts, stars, washi tape corners, torn paper. New **Border** thickness (1–30) and **Text goes** below / above. Frame dot lights when a frame or text is on.
+
+## V1.7.3 BETA — round 2, batch A: ☁ Cloud + 🛡 Admin (2026-12-06, Claude)
+- **☁ My cloud** (top bar, next to 👥): your saved final images (signed in). Each: **→ Roll** (also puts it on the stage), **↓** download, **🗑** delete (tap twice). Usage bar, 50 MB each; admins have no limit. Private: only you can see your folder.
+- **Export → ☁ Save to my cloud** stores the final printer-size image (not the layers).
+- **🛡 ADMIN** tab in Community, only for admins (first admin: bapou):
+  - **Review:** newest 80 posts from every gallery, hidden ones included.
+  - **Flag:** reported or hidden posts with the reasons. ✓ Unflag (clears reports, shows it again), 🙈 Hide / 👁 Show, 🗑 Delete (post + image files), ⛔ Ban (reason for admins + message the person sees when they sign in).
+  - **Accounts:** name, joined, last seen, posts (24 h / week / month), storage. Sort: newest, oldest, largest, most active 24 h / week / month. See posts (same actions), Ban / Unban. No emails shown.
+- A banned account cannot post to the Community and sees the admin's message when it signs in.
+
+## V1.7.3 BETA — owner review, batch 5: Pixel Art + Kid mode (2026-12-06, Claude)
+- **👾 Pixel Art** (new mod). Inspired by what people like in dotpict / Pixaki / Piskel (simple grid, pixel pencil, dither brush, mirror), kept minimal:
+  - **From my photo** (crop as on the stage) with a filter: Clean blocks, Dithered (retro, Bayer 4×4) or Bold contrast. Or **New blank**.
+  - **Pixels across:** 16 · 24 · 32 · 48 · 64 · 96 (each pixel prints as 24 … 4 dots).
+  - **Black & white** by default; **Colour** switch with palettes Retro 16 (PICO-8), Game Boy 4, Pastel 8, CGA 4.
+  - Tools: ✏️ pencil (draws continuous lines), ⌫ eraser, 🪣 fill, ▦ dither brush, 💧 pick colour, ⇋ mirror (left = right), # grid, ↶ undo / ↷ redo (40 steps). **Zoom** 4–40 to fix single pixels.
+  - Every stroke updates the stage, so Print / Export / Roll work as usual.
+- **🧸 Kid mode** (new mod): the Selfomaton made for a toddler. Full screen, one giant round 📸 button, big 3-2-1, the photo prints, then a **wait timer (default 20 s)** shown as a big number with a filling ring. Choose camera, look (Cutest / Bright / Comic dots / Scanlines) and whether to print. Leaving needs the profile password, like the Selfomaton. Your Selfomaton settings come back afterwards.
+
+## V1.7.3 BETA — owner review, batch 4: Look & Frame (2026-12-06, Claude)
+- Three tabs side by side: **🎨 Look · 🖼 Frame · 🧱 Strip**.
+- **Look:** new **〰 Scanlines** preset next to 💖 Cutest; sliders two per row; Invert next to Shader. **ASCII** is centred (letters were drawn from the left edge and narrower than their cells) and gets **letter size** (5–24) and **spacing** (0–8).
+- **Frame:** "Text" label above the text box. Instant Film and Cinema Stub text is centred in its text area (was 12 px from the bottom). New text **font** (10), **align** and **size** (8–40); the text strip grows with the size.
+- **Strip** (was Poster Strip): cuts the print only while its tab is open. Switching to Look / Frame or tapping Strip again turns it off and keeps the settings; opening it again brings them back.
+
+## V1.7.3 BETA — owner review, batch 3: Zine Maker (2026-12-06, Claude)
+- **Edit on the main stage:** while Zine Maker is open, the page you are working on replaces the photo at the top. **Page size** slider under it (20–85 % of the screen height) trades page size against room for the controls. **🖼 Photo** shows your photo again; "📖 Back to the zine page" returns.
+- **🍳 Cook** (next to Print, only while Zine Maker is open): the current photo with its look, dither, frame and caption (up to 1200 px wide) becomes a new picture layer on the page. Use any filter in the app, then cook it into the zine.
+- **Print in page view** prints the page you see; the photo underneath stays as it was.
+- **Layer order:** ▲ Forward / ▼ Back for the selected picture or text; one stacking order for both. The layer list shows the top layer first.
+- **Move pages:** ◀ Move page / Move page ▶ swaps the selected page with its neighbour.
+- Scan button renamed Scanline everywhere.
+
+## V1.7.3 BETA — owner review, batch 2: Sticker module (2026-12-06, Claude)
+- **Zine Studio → 🏷 Sticker**, five tabs: **🧭 Useful · 🐱 Cute · 🏷 Label · ◼ QR · ★ Favorites**.
+- **Useful** (new, 32, 4 × 8): arrows ↑ → ↓ ←, turn back, warning, danger/high voltage, hot, fragile, this side up, do not touch, no entry, exit, recycle, trash, Wi-Fi, charging, low battery, medicine, keep cold, food, water, time, home, mail, phone, key, private (lock), cut here, done ✓, no ✗, info. "Add text" works on all of them.
+- **Cute** (was Stickers): 32 (was 15), 4 × 8: added peace (was defined but never shown in the picker), bunny, bear, panda, frog, ghost, mushroom, cactus, strawberry, cherries, ice cream, donut, rice ball, bow, butterfly, planet, rainbow. Music and Speech redrawn (stems / bubble tail).
+- **🎲 Mix** is its own button: each tap = a new random mix from the current set (one sticker or a whole sheet). Before, Mix on a single sticker always showed the first icon.
+- **Label** (was Note): one line, default "make art, not war". 10 fonts, 7 styles (border, rounded, double, white on black, cut line, tag with hole, text only), align, horizontal / vertical, text size (auto-shrinks to fit), label height 6–60 mm, grid up to 4 across × 12 down. 16 ideas: WARNING, DANGER, PILLS, EXPIRY DATE, I love you !, OPENED ON, LEFTOVERS, PRIVATE, RETURN TO, FRAGILE, HANDMADE WITH ♥, SPICY, FREE HUGS…
+- **★ Favorites:** "☆ Add to favorites" in Useful / Cute / Label / QR keeps the setup with a thumbnail (this device, up to 60). Tap to reuse, ✕ to remove.
+- **🌀 Optical** is its own module (Mod Store entry, help card, dot).
+
+## V1.7.3 BETA — owner review, batch 1 (2026-12-06, Claude)
+- **Stop (■)** also ends the live camera.
+- **Live = shutter:** while Live is on, the big Print button turns red and reads **Take photo**; the old TAKE PHOTO button is gone.
+- **Roll / Export** are icons: tray with a down arrow (save to Roll), box with an up arrow (export / share).
+- **Under the stage:** ⬚ **Crop** (was Canvas) · ◐ Live filter · ↻ rotate · ⇄ mirror · ↺ Reset. Rotate / mirror moved here from Capture.
+- **Capture** (was Capture & Source): Live · flip-camera icon · Library on one line; **〰 Scanline** and **📸 Photobooth** buttons below; their settings in "⚙ Scanline & Photobooth options". The 📷 Camera (system camera) button is hidden.
+- **Fresh start is blank:** caption, frame, stamp and booth caption are no longer saved in account settings (they stay with each Roll item).
+- **HD export fixed:** was blank white (printer dots scaled by a fractional factor → NaN reads). HD now dithers every pixel of the full-size image (up to 3200 px / 24 MP); the Off look exports the full-size colour crop.
+- **Computer export:** downloads one file directly (the share sheet is only used on touch devices). Same for Roll export.
+- **Double Exposure:** ▣ **Current** button between Snap and File puts the stage picture (as cropped) into slot A or B.
+
+## V1.7.2 BETA — fixes on the Zine Maker branch (2026-12-05, Claude)
+- **Tabs side by side (really):** the V1.7.1 compact mode made each tab half-width but they still wrapped one per row on phones (inline-block + page padding). All 12 module tabs now sit in one `#tabGrid` 2-column grid; an open tab spans both columns. The Photomaton sub-tab is no longer shrunk.
+- **FOTITAS logo on iPhone:** real cause found. Each letter card's tilt (SVG `transform` attribute) and its pop-in animation (CSS `transform`) were on the same element: Safari re-centred the tilt and scattered the cards (also on any device with Reduce Motion on); Chrome silently dropped the tilt. Tilt and animation are now on separate elements. The V1.7.1 switch to all-Arial letters is reverted, so the cut-out mix of typefaces is back.
+- **Logo tagline:** "PRINT · SHARE ·" ran past its paper ribbon (even in Chrome). Ribbon lengthened; tagline and "together ♥" have fixed widths, so wider phone fonts can't overflow.
+- **Zine Maker vs Zine Studio:** the new Zine Maker was missing from the Mod Store; the old module was still called "Zine Maker" in the Mod Store and its help card. Now listed as two modules: Zine Studio (✦) and Zine Maker (📖).
+- Tests: `t14` tab order includes the new tab, `t17` version check no longer hard-codes V1.5, `t19` +6 checks. Full `npm test` passes. Headless Chrome (390 px phone + desktop) checks: tabs 2 per row, all 12 `?` identical and hidden by the Profile switch, Zine Maker 4-picture cap, per-picture filters, page/sheet/image downloads, no page errors. Not checked in Bluefy / real iPhone, not printed.
+
+## V1.7.1 BETA — Zine Maker editor refinement (2026-12-03)
+- Simplified the Zine Maker title and added a contextual question-mark explanation.
+- Reworked the editor around one live composition canvas, with four-by-two page thumbnails and square corners.
+- Fixed preview zoom by scaling the preview wrapper rather than changing canvas width.
+- Added up to four independently movable image layers and multiple text boxes per page.
+- Added per-image scale, rotation, brightness, contrast, saturation, grayscale, invert and sepia controls, plus independent edited-image PNG export.
+- Page, folding-sheet, PDF, reader, Community and printer-page exports all render image effects.
+- Added Dynamo and Stenographer white-on-black backing treatments.
+- Editor state remains local and session-based; project persistence and real Bluefy/print validation remain outstanding.
+
 # Changelog
 
 
@@ -167,3 +293,22 @@ First FOTITAS build (from Zinester build 25): heat model, fresco, poster, roll.
 
 ## Research update — 2026-12-02
 - Identified the PM290C as a separate BLE pocket sticker-printer candidate from OEM Zhongshan Polono Electronic Technology. Recorded FCC radio evidence, Labelnize app family, 54 mm media, unknown GATT/protocol, and a distinction from the BLE + Classic PM290 sibling. No compatibility or sales-volume claim added; hardware remains untested.
+
+
+## V1.7.0 BETA — feature branch (2026-12-03)
+
+- Moved theme selection from Advanced & Debug into the Profile overlay; preserved existing theme names and persistence.
+- Added a Profile compact-mode preference: two module cards across, expanded active module, muted inactive modules.
+- Renamed the existing Optical / Stickers / Note / QR tab to **Zine Studio** and added a separate eight-page mini-zine editor.
+- Added a demo zine, per-page text and picture editing, draggable text, ten typeface styles with system fallbacks, zoom, auto-align and independent text / image rotation.
+- Added individual page PNG export, 3508×2480 A4-landscape folding-sheet PNG, browser print-to-PDF, one-page thermal fold guide and a page-at-a-time route into the existing printer stage.
+- Added an in-app page-flip reader and Community zine gifts with faux book edges, swipe navigation and single / double-page reading.
+- Added `tests/t19.js` static regression checks and included it in `npm test`.
+- **Verification:** GitHub Actions inline-script syntax check passed for the feature branch. The jsdom regression suite, Bluefy/iPhone behaviour, real printer output, fold imposition and PDF print output still require testing. Not merged or deployed.
+
+
+## V1.7.1 BETA follow-up — 2026-12-05
+- Compact two-column module navigation is now enabled by default; users can still turn it off in Profile. Expanded modules use the full row.
+- Zine Maker now uses the same shared contextual `?` help as other modules, including the Profile preference that hides all module help.
+- Replaced decorative SVG wordmark letter fonts with a consistent Arial/Helvetica system stack to avoid platform-dependent font substitutions on iPhone/Bluefy.
+- Added regression assertions for the shared help system, compact default and mobile-safe SVG font stack. Phone rendering still needs owner verification.

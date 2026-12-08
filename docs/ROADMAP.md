@@ -77,3 +77,28 @@ Store port: see `STORE-PORT.md`.
 - One test per driver in `tests/` using fake BLE devices (as `t11.js`).
 - Log service/characteristic UUIDs and all bytes sent and received.
 - Do not claim support in the README until a unit has printed from the debug log.
+
+
+## V1.7.0 BETA — next feature branch (2026-12-03)
+
+Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this branch is reviewed and merged.
+
+- **Implemented in branch:** Profile theme selection; compact two-column module mode; eight-page Zine Maker; up to four image layers and eight text layers per page; layer selection and drag; per-image brightness, contrast, saturation, grayscale, invert, sepia, scale and rotation; edited-image PNG export; Dynamo / Stenographer backing; corrected preview zoom; four-by-two page thumbnails; demo zine; individual page PNG, 300 dpi A4-landscape imposition PNG, browser print-to-PDF, fold guide; per-page printer-stage hand-off; in-app reader; Community zine flipbook gifts.
+- **Next validation gate:** run `cd tests && npm test`; test on Bluefy/iPhone and desktop; print all eight individual pages; print the A4 master at 100% and verify page order/orientation after folding; test Community upload/download with an actual second account/device.
+- **Next product work:** persist zine projects and add import/export; refine font licensing/availability and typography; add a true booklet preview in the Community feed with accessibility controls; validate whether users want a duplex or one-sided production option; review the fold guide with a physical paper prototype.
+- Do not mark the zine workflow print-verified until the folded paper matches pages 1–8 and thermal output has been inspected.
+
+
+## 2026-12-05 · UI follow-up
+- Compact module navigation now defaults to two columns (with an expanded module spanning both columns); the Profile preference can still turn compact mode off.
+- Zine Maker now shares the common contextual-help behaviour. Next validation: check the help preference and tab layout on Bluefy/iPhone, and confirm the FOTITAS wordmark is legible on the phone.
+
+## 2026-12-05 · V1.7.2 BETA (branch)
+- Fixed for real: side-by-side tabs (grid), iPhone logo scatter (tilt vs animation), tagline overflow, Mod Store entry for Zine Maker.
+- Before merging to main: owner checks the beta on iPhone/Bluefy (tabs, logo, Zine Maker images), one zine page printed on the M02X.
+- Then: save/reopen zine projects; zoom that stays on screen on phones.
+
+## 2026-12-06 · V1.7.3 owner review
+- Batches 1–5 done on the branch (see CHANGELOG).
+- **Next:** apply `docs/supabase/v173_cloud_admin.sql` (owner confirms), then build ☁ Cloud (top bar next to Community; "Save to my cloud" in Export; send to Roll; 50 MB each, admins unlimited) and the Community **ADMIN** tab (Review · Flag · Accounts; unflag, hide, delete, ban + message at sign-in; first admin "bapou").
+- Then: owner tests on iPhone / Bluefy, then merge to main.

@@ -6,10 +6,10 @@ db.addPost = p => { const r = Object.assign({id: 'id' + (++db.n), likes: 0, repo
 db.report = (post_id, user_id) => { db.tables.reports.push({post_id, user_id}); const p = db.tables.posts.find(x => x.id === post_id); if(p){ p.reports++; p.hidden = p.reports >= 3; } };
 const keys = {profiles: ['user_id'], recovery: ['user_id'], settings: ['user_id'], posts: ['id'], likes: ['post_id', 'user_id'], reports: ['post_id', 'user_id'], blocks: ['user_id', 'blocked']};
 function Q(t){
-  const f = []; let op = 'select', payload = null, single = false, order = null, lim = 0;
+  const f = []; let op = 'select', payload = null, single = false, order = null, lim = 0, off = 0;
   const q = {
     select(){ return q; }, eq(c, v){ f.push(r => r[c] === v); return q; }, in(c, vs){ f.push(r => vs.includes(r[c])); return q; },
-    order(c, o){ order = [c, o && o.ascending === false]; return q; }, limit(n){ lim = n; return q; }, maybeSingle(){ single = true; return q; },
+    order(c, o){ order = [c, o && o.ascending === false]; return q; }, limit(n){ lim = n; return q; }, range(a, b){ off = a; lim = b - a + 1; return q; }, gte(c, v){ f.push(r => r[c] >= v); return q; }, neq(c, v){ f.push(r => r[c] !== v); return q; }, maybeSingle(){ single = true; return q; },
     insert(o){ op = 'insert'; payload = o; return q; }, upsert(o){ op = 'upsert'; payload = o; return q; }, delete(){ op = 'delete'; return q; },
     then(res, rej){ try{ res(run()); }catch(e){ rej(e); } }
   };
@@ -20,7 +20,7 @@ function Q(t){
       if(t === 'posts') rows = rows.filter(r => !r.hidden || r.user_id === me);
       if(['settings', 'likes', 'reports', 'blocks', 'recovery'].includes(t)) rows = rows.filter(r => r.user_id === me);
       if(order) rows.sort((a, b) => (a[order[0]] < b[order[0]] ? -1 : 1) * (order[1] ? -1 : 1));
-      if(lim) rows = rows.slice(0, lim);
+      if(lim || off) rows = rows.slice(off, lim ? off + lim : undefined);
       rows = JSON.parse(JSON.stringify(rows));
       return {data: single ? (rows[0] || null) : rows, error: null};
     }
