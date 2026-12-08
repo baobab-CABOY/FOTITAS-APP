@@ -224,6 +224,12 @@
 - Tests: `t15.js` (21 checks); `t4`, `t14` updated for the moved Bluetooth button, SVG logo and °C chip. Simulation only.
 ## Asset-library research 2026-11-30
 - Added `docs/ASSET-LIBRARY.md` with commercial-use illustration sources, license cautions, thermal-print selection rules and the 100-SVG CC0 starter pack delivered separately in chat. The starter pack is original generated artwork; third-party source collections are documented but not redistributed in that ZIP.
+## Platform strategy 2026-11-30
+- Added `docs/PLATFORM-STRATEGY.md`: platform thesis (Studio, Library, Creator ecosystem, B2B/distribution), pricing hypotheses, three-year conservative/base/upside revenue model, acquisition plan, team sequence, metrics and stage-gated 36-month roadmap.
+- Strategy reflects the owner's selected ambition (creative platform) and preferred role (creative founder with team/AI-assisted execution).
+- Updated `docs/ROADMAP.md` to prioritise hardware proof and demand validation before marketplace, membership or broad native expansion.
+- Recorded the strategic direction in `docs/DECISIONS.md`. No application code changed; no hardware or product tests run.
+
 
 ## V1.3.3 BETA (main app) 2026-11-30
 - **Bluetooth auto-select fix:** service/characteristic UUIDs are now normalised (iOS can report `AE30` short and upper-case, which made detection miss the MXW01). Detection also uses the legacy MXW01/M02X lookups and the device name as fallbacks, pre-selects the model from the name as soon as you pick, and logs a `Detect:` line with the evidence. Likely cause, unverified until a Bluefy log.

@@ -27,9 +27,10 @@ After M1: M2 accounts and optional cloud sync; M3 real community and moderation;
 - NEXT: owner runs `schema.sql` + email template; first real sign-in and post from Bluefy and from a second device.
 - THEN: Roll sync across devices (needs storage budget: 1 GB free), privacy page + terms (store requirement), owner moderation page in the app, Sign in with Apple/Google (if added, Apple also requires Sign in with Apple), own SMTP before launch, Pro plan ($25/month) before launch (free projects pause after a week idle).
 - Selfomaton will grow: more modes, print counter, guest gallery, QR to send the digital copy.
+Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (market evidence and conservative first-revenue baseline), `PLATFORM-STRATEGY.md` (platform business strategy, expanded financial scenarios, acquisition and 36-month product roadmap).
 
 ## Order of work
-1. Verify (below). 2. Buy and verify one printer per remaining driver. 3. Transport layer, then port the registry into the main app (**started in V1.3.2**: `BT` object + four drivers + filtered picker; MULTI slots still use the unfiltered picker; Fichero/MakeID stubs not ported). 4. More drivers (phases 3-4). 5. ESP32 bridge (phase 5). 6. Store port (`STORE-PORT.md`).
+1. **Prove the core:** real-print verification, first-print onboarding and reliability. 2. **Validate demand:** landing page, 30 interviews, 300 qualified signups and creator experiments. 3. **Monetise Studio:** free core, Pro and a small audited creative library. 4. **Grow repeat use:** packs and membership only when recurring value is proven. 5. **Expand reach:** native iOS/Android after demand and transport/hardware gates. 6. **Build the platform:** curated creators, organisations and manufacturer partnerships. See `PLATFORM-STRATEGY.md` for stage gates and financial assumptions. Engineering details below remain subordinate to these product gates.
 
 ## Now: verification (blocks everything else)
 
