@@ -149,6 +149,10 @@
 - Identified existing multi-printer apps (RawBT on Android; PrintHand on iOS/Android) and reusable libraries for browser ESC/POS, BLE ESC/POS/TSPL, and native Android ESC/POS.
 - Recommendation: reuse standard command-language encoders; retain FOTITAS's own image pipeline and transport abstraction; write device-family adapters only for proprietary protocols. Documented the iOS Safari Web Bluetooth limitation and Bluefy/native/ESP32 implications.
 - Added PM290C evidence and a focused library/app shortlist to docs/PRINTER-PROTOCOLS.md and docs/MARKET-AND-TEST-PRINTERS.md. No code or compatibility claims changed; no hardware tests performed.
+## Research update — 2026-12-02
+- Added a sourced deep dive on global mini Bluetooth thermal printer families, separating pocket photo/creative printers from narrow label makers.
+- Added explicit active-installed-base ranges and confidence levels for Paperang, Phomemo M02/T02, PeriPage A6/A9, generic cat printers and adjacent NIIMBOT/Phomemo label families. These are planning estimates, not audited shipment counts.
+- Recorded public evidence anchors and the limitations of brand-wide sales claims, reseller claims and marketplace listing counters in `docs/MARKET-AND-TEST-PRINTERS.md`.
 
 
 ## V1.5.2 BETA (main app) 2026-12-01

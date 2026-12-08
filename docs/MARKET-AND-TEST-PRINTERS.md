@@ -171,3 +171,86 @@ A potentially large shortcut: FOTITAS does not need to write every printer comma
 **iPhone caveat:** native iOS Safari does not provide Web Bluetooth. Current browser printing depends on Bluefy; native iOS/Android ports need platform BLE APIs, while Classic SPP on iPhone still points toward the ESP32 bridge. Do not assume a generic web BLE library alone solves the cross-platform requirement.
 
 Sources: https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter ; https://m.printhand.com/faq.php?lang=en ; https://github.com/hamzaabamboo/escpos-web-print ; https://github.com/Ashurali/pos-printer ; https://github.com/DantSu/ESCPOS-ThermalPrinter-Android ; https://github.com/shubhambelbase/mini-print-studio ; https://github.com/bbarreto/bt-printer-js ; https://caniuse.com/web-bluetooth
+## 8. Deep dive: worldwide mini Bluetooth thermal printer models (2026-12-02)
+
+### Scope and important distinction
+
+This section focuses on pocket-sized, battery-powered, Bluetooth direct-thermal printers that print photos, notes, drawings and/or labels on continuous or sticker thermal paper. It separates those from narrow-tape label makers (e.g. Niimbot D11/D110) and larger portable A4 / commercial receipt printers. ZINK and dye-sublimation photo printers are excluded.
+
+**There is no public audited database of worldwide shipments or active installed units by exact model.** The model estimates below are a transparent planning model, not measured market share. They estimate devices likely still in circulation around late 2026, not annual sales. Ranges are intentionally wide. Exact model variants are grouped where manufacturers and ODMs reuse hardware, Bluetooth names or app ecosystems.
+
+### Harder evidence anchors (not model-level totals)
+
+| Public evidence | What it says | What it does NOT prove |
+|---|---|---|
+| Phomemo official About Us page | More than 6.85 million Phomemo machines sold in 197 countries in 2023 | Not 6.85M M02s; the company sells many label, A4, shipping and tattoo printers too |
+| Paperang authorised Singapore retailer | Claims Paperang has sold more than 3 million printers worldwide | Not independently audited; not split by P1/P2/P3; retailer marketing claim |
+| Paperang official P1 page | P1 is a 57 mm / 203 dpi Bluetooth + USB pocket thermal printer | No shipment count |
+| Paperang official P2 page | P2 is a 57 mm / 300 dpi Bluetooth + USB pocket thermal printer | No shipment count |
+| Phomemo official printer chart | Lists T02, M02/M02X/M02E/M02D, M02 Pro, M02S, M03 and later mini families | Confirms a broad product family, not relative sales |
+| PeriPage official store | Lists A6 2-inch and A9 3-inch printer families; storefront sitemap surfaces sales-counter collections | Counters are not clearly mapped to unique printer units or exact models |
+| Phomemo 2025 brand book (hosted on Thomasnet) | Calls out T02 and M02 as Amazon portable-thermal best-sellers in a dated 2024 ranking | Ranking is not unit volume and not worldwide share |
+| AliExpress best-seller snapshots | Generic 203-dpi mini thermal and cat-printer listings show thousands of sales on individual listings | Listings can be duplicated, rebranded, merged across variants or include accessories |
+
+Primary / useful references:
+- Phomemo official sales claim: https://phomemo.com/en-ca/pages/about-us
+- Phomemo model comparison: https://phomemo.com/en-ca/pages/portable-printer-information-chart-1
+- Paperang P1: https://www.paperang.com/en/pc/product/p1
+- Paperang P2: https://www.paperang.com/en/pc/product/p2
+- Paperang 3-million claim (authorised Singapore retailer): https://ysg.com.sg/product/paperang-p1-no-1-best-selling-pocket-thermal-printer-best-gift-print-labels-sticker-notes-business-card--paperangp1
+- PeriPage model catalogue: https://www.peripageglobal.com/pages/html-sitemap-collections
+- Phomemo 2025 brand book / dated Amazon ranking: https://cdn.thomasnet.com/ccp/30997466/407809.pdf
+- AliExpress mini-printer best-seller snapshot: https://joseprime.com/en/guides/mini-thermal-printer-best-sellers
+- Community compatibility/model-family cross-check (useful for aliases, not sales): https://github.com/marijnvandevoorde/photoboot
+
+### Estimated active global installed base by pocket-printer family
+
+The midpoint column is useful for charting and scenario planning only. The low/high range is more important than the midpoint. Do not add every row to produce a precise market total: some families overlap through OEM hardware, reseller aliases and shared listings.
+
+| Model / family (common names) | Estimated active units worldwide, late 2026 | Midpoint for chart | Confidence | Notes |
+|---|---:|---:|---|---|
+| Paperang P1 / P2 / P2S / P3 family | 1.0–2.5M | 1.75M | Low–medium | Strongest explicit brand-scale anchor: a reseller repeats a >3M worldwide Paperang sales claim. Active base discounts retired/obsolete units; no model split |
+| Phomemo M02 / M02X / M02S / M02 Pro / T02 | 0.25–0.9M | 0.58M | Low | Strong brand and marketplace presence; official 2024 Amazon ranking names T02 and M02 as best-sellers. Phomemo's 6.85M 2023 total spans many non-pocket products |
+| PeriPage A6 / A6+ | 0.2–0.8M | 0.50M | Low | Long-lived and widely resold 2-inch family; official store has large review counts and storefront sales-counter pages, but no clear unique-device total |
+| Generic / rebranded cat printers (GB01–GB05, GT01, MX05–MX13, MXW01, YT01, C9 and aliases) | 0.2–1.0M | 0.60M | Very low | Many ODM names and apps; AliExpress listings show repeated multi-thousand sales signals. Model identity and duplicate listings make this the least measurable family |
+| Phomemo M03 / M03AS and related wider mini models | 0.05–0.2M | 0.13M | Very low | Officially catalogued, but little public model-level sales evidence |
+| PeriPage A9 3-inch family | 0.05–0.2M | 0.13M | Very low | Officially catalogued 3-inch family; lower visibility than A6 in public sales signals |
+| Other small thermal pocket families (Memobird, Fichero, Lidl / Silvercrest, Action/Crafts & Co, private-label variants) | 0.05–0.3M | 0.18M | Very low | Fragmented, regional and frequently rebranded; grouped to avoid false model precision |
+
+These ranges are **analyst assumptions** calibrated against the public brand-level anchors, visible marketplace demand, product longevity and the very large number of aliases. They are not derived from a verified shipment dataset. Treat the total core pocket-printer installed base as an order-of-magnitude **~1.8–5.9 million** across the listed families, not a census.
+
+### Adjacent market: narrow label printers (not equivalent to photo-capable pocket printers)
+
+| Model / family | Planning estimate of active global units | Why separate it |
+|---|---:|---|
+| NIIMBOT D11 / D110 / D101 | 0.4–1.5M | Strong marketplace visibility, but narrow label tape and model-specific app/protocol; not a general 2-inch photo printer |
+| NIIMBOT B1 / B21 | 0.3–1.2M | Wider roll-label format; graphics/receipts-like use possible, but label-first device |
+| Phomemo M110 / M120 / M220 | 0.15–0.6M | Business label printers, not the M02 pocket-photo family |
+
+These adjacent estimates are also low-confidence assumptions. Do not combine them with the pocket-photo family estimates without stating the broader scope.
+
+### Popularity ranking: what can be said responsibly
+
+1. **Paperang P1/P2 family** — strongest explicit pocket-printer cumulative sales claim found (>3M brand-wide, reseller-reported). Likely one of the largest named pocket thermal ecosystems.
+2. **Phomemo M02/T02 family** — strong global brand distribution and explicit best-seller visibility; exact model sales are not published.
+3. **PeriPage A6 family** — long-running, widely distributed 2-inch pocket printer; exact unit total unavailable.
+4. **Generic cat-printer ecosystem** — likely large in aggregate, but not a single manufacturer/model. Search by Bluetooth/app/protocol family rather than retail name.
+5. **PeriPage A9 / Phomemo M03** — real product families, but weaker evidence of installed-base scale than the above.
+
+This is a **qualitative popularity order**, not a statistically measured league table. The first three can plausibly change order depending on whether the metric is lifetime shipments, currently active devices, marketplace sales, or number of distinct owners.
+
+### Implications for FOTITAS compatibility priorities
+
+- Keep **Phomemo M02/M02X/T02**, **Paperang P1/P2**, **PeriPage A6**, and the **generic cat-printer families** as the highest-value research targets for a creative pocket-printer app.
+- Treat Paperang and many PeriPage variants as a separate transport problem: Classic Bluetooth SPP is not Web Bluetooth BLE. Their popularity does not mean the current Bluefy browser app can connect directly; native transport or the planned ESP32 bridge may be required.
+- Keep NIIMBOT D11/D110 and Phomemo M110/M120/M220 in an adjacent label-maker tier. They expand the addressable hardware ecosystem but do not represent the same photo-printing use case.
+- For acquisition, ask users for the **exact model printed on the underside/box plus the app name and Bluetooth name**. Retail listing titles are unreliable identifiers.
+- Prioritise test purchases by protocol-family coverage, not the apparent sales rank. A single real-print test on one verified representative can be more useful than buying several cosmetic variants.
+
+### Research gaps / next validation steps
+
+1. Obtain shipment or sell-through data directly from Paperang, Phomemo and PeriPage (ideally annual shipments by model and region).
+2. Map PeriPage storefront sales-counter collections to the actual product/variant before using the counters quantitatively.
+3. Sample Amazon, AliExpress, Temu and regional marketplaces separately, deduplicating by Bluetooth name, app, casing, print width and protocol.
+4. Run an opt-in FOTITAS onboarding poll: exact printer model, country, purchase year, app used, and whether the user wants photo/art printing or labels.
+5. Use real connection/print telemetry only with explicit consent and privacy safeguards; never infer installed base from app downloads alone.
