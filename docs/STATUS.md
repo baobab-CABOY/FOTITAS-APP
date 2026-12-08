@@ -101,3 +101,7 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Everything on the Dec 7 list is built: jsdom suite passes, headless Chrome checks at phone size show no page errors. **Not tried on the iPhone and nothing printed.**
 - `unverified` on the phone: Doodle drawing on the stage (touch), Pixel Art live camera speed, Sticker Sheet A4 PDF pop-up in Bluefy, Kid mode account-password unlock, sweating-printer animation during a real print, Decoupage "people & faces" on real photos (skin-tone rule, no AI), Funny Mirror speed on 12 MP photos.
 - Server: the Community update (`fotitas_v173_community`) is approved by the owner (Dec 8) but NOT applied yet: Supabase asked for a confirmation that got no answer in time. Checked on the server: tables `agreements`, `polls` and function `admin_ban_delete` do not exist yet.
+
+## 2026-12-08 · BETA Face Blend + Art Library (Claude)
+- Face Blend: `tests/t13_faceblend.py` 13/13 in headless Chromium (desktop, blend 242 ms). Still `unverified` in Bluefy on the iPhone (19 MB model, WASM speed).
+- Art Library: headless Chromium over http: loads, search, puts a drawing on the stage. Not printed yet; line thickness for thermal is a guess (2.4 default).

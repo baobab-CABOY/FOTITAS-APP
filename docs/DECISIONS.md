@@ -55,3 +55,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 
 - **2026-12-08 Beta Lab becomes separate mods (owner, Dec 7 + Dec 8).** Each experiment is its own card in the Mod Store. Finished ones are regular mods; unfinished ones (Morph, Doodle, later Face Blend and the asset library) carry a big BETA label, live in the Mod Store's 🧪 Beta Lab tab and are off until the person adds them. Photomaton is core and not listed. QR / text tags and Time-lapse strip are dropped.
 - **2026-12-08 Kid mode unlocks with the FOTITAS account password too** (owner report: the account password did not unlock).
+- **2026-12-08 Art Library source:** Tabler Icons (MIT) outline set is vendored as one lazily loaded JSON; brand logos excluded. Lucide / Open Doodles / Open Peeps stay optional via the downloader script.

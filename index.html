@@ -930,6 +930,15 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
 .kp-body{animation:kpPush .5s ease-in-out infinite;transform-origin:110px 80px}@keyframes kpPush{50%{transform:scale(1.06,.94) translateY(3px)}}
 .kp-paper{animation:kpPaper 2.2s linear infinite}@keyframes kpPaper{0%{transform:translateY(-70px)}100%{transform:translateY(0)}}
 .kp-sweat path{animation:kpDrop 1s ease-in infinite}.kp-sweat path:nth-child(2){animation-delay:.33s}.kp-sweat path:nth-child(3){animation-delay:.66s}@keyframes kpDrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(24px);opacity:0}}
+.blend-card{background:linear-gradient(135deg, color-mix(in srgb, #ec4899 8%, var(--card)), var(--card))}
+.fb-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.fb-slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fb-slot canvas{width:100%;max-width:150px;aspect-ratio:4/5;border:1.5px solid var(--line);border-radius:6px;background:#ddd}
+.fb-btns{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+.fb-btns button{padding:6px 4px;font-size:13px;min-height:0}
+.al-cats{flex-wrap:wrap;gap:4px;margin:6px 0}.al-cats button{font-size:11px;padding:3px 8px}.al-cats .active{background:var(--fg)!important;color:var(--bg)!important}
+.al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px;max-height:360px;overflow:auto;margin:6px 0}
+.al-grid button{padding:4px;min-height:0;background:#fff}.al-grid img{width:100%;aspect-ratio:1;display:block}
 </style>
 </head>
 <body>
@@ -2331,6 +2340,53 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
   </div>
 </div>
 
+<!-- V1.7.3 Dec 8 BETA: Face Blend (ported from feat/face-blend; MediaPipe vendored in /vendor/mediapipe, loaded only when this mod is opened) -->
+<div class="card tab-card blend-card" id="tabBlendCard">
+  <button type="button" class="tab-toggle" data-target="tabBlendBody">
+    <span class="chev">🎭 Face Blend <i class="beta-chip">BETA</i></span>
+    <span class="tab-dot" id="dotBlend"></span>
+  </button>
+  <div class="tab-body" id="tabBlendBody" hidden>
+    <p class="bhint">Two faces → one. Add face A and face B: the points are found automatically, both faces are warped to the in-between shape and mixed. One face per photo, looking at the camera.</p>
+    <div class="fb-slots">
+      <div class="fb-slot">
+        <canvas id="fbThumbA" width="120" height="150"></canvas>
+        <div class="fb-btns"><button type="button" id="fbSnapA" title="Live camera, 3 s timer">📷 Snap</button><button type="button" id="fbCamA" title="Phone camera app">📸</button><button type="button" id="fbLibA" title="Photo library">🖼</button><button type="button" id="fbStageA" title="Photo on the stage">＋</button></div>
+      </div>
+      <div class="fb-slot">
+        <canvas id="fbThumbB" width="120" height="150"></canvas>
+        <div class="fb-btns"><button type="button" id="fbSnapB" title="Live camera, 3 s timer">📷 Snap</button><button type="button" id="fbCamB" title="Phone camera app">📸</button><button type="button" id="fbLibB" title="Photo library">🖼</button><button type="button" id="fbStageB" title="Photo on the stage">＋</button></div>
+      </div>
+    </div>
+    <label class="sl">A ← mix → B<input id="fbT" type="range" min="0" max="100" value="50"></label>
+    <div class="grid2">
+      <label class="sl">Blend<select id="fbArea"><option value="all" selected>Whole photo</option><option value="faceA">Face only · A's hair &amp; background</option><option value="faceB">Face only · B's hair &amp; background</option></select></label>
+      <label class="sl">Framing<select id="fbSize"><option value="close">Close-up</option><option value="normal" selected>Head</option><option value="wide">Head &amp; shoulders</option></select></label>
+      <label class="sl">Shape<select id="fbShape"><option value="45" selected>Portrait 4:5</option><option value="34">Portrait 3:4</option><option value="sq">Square</option></select></label>
+    </div>
+    <div class="row" style="gap:14px"><label class="chk"><input type="checkbox" id="fbTone" checked> Match skin tone</label><label class="chk"><input type="checkbox" id="fbMesh"> Show mesh</label></div>
+    <div class="row" style="margin-top:6px"><button type="button" id="fbSwap">⇄ Swap A / B</button><button type="button" id="fbClear" style="flex:0 0 80px">Clear</button></div>
+    <div id="fbMsg" class="pano-status" style="min-height:16px"></div>
+  </div>
+</div>
+
+<!-- V1.7.3 Dec 8 BETA: Art Library (Tabler Icons, MIT, vendored in assets/tabler-thermal.json, loaded only when this mod is opened) -->
+<div class="card tab-card" id="tabArtLibCard">
+  <button type="button" class="tab-toggle" data-target="tabArtLibBody"><span class="chev">🖼 Art Library <i class="beta-chip">BETA</i></span><span class="tab-dot" id="dotArtLib"></span></button>
+  <div class="tab-body" id="tabArtLibBody" hidden>
+    <p class="bhint">Thousands of line drawings made for small prints (Tabler Icons, MIT licence). Thick lines print best on thermal paper.</p>
+    <input id="alQ" placeholder="Search: cat, flower, bike, cake…" autocomplete="off">
+    <div id="alCats" class="row al-cats"></div>
+    <div class="grid2">
+      <label class="sl">Line thickness <b id="alSwV">2.4</b><input id="alSw" type="range" min="1" max="4" step="0.2" value="2.4"></label>
+      <label class="sl">Size on the paper <b id="alSizeV">70%</b><input id="alSize" type="range" min="20" max="100" value="70"></label>
+    </div>
+    <div id="alGrid" class="al-grid"></div>
+    <div class="row"><button type="button" id="alMore" class="pill" hidden>More…</button></div>
+    <p id="alMsg" class="bhint"></p>
+  </div>
+</div>
+
 <div class="card tab-card" id="tabMirrorCard">
   <button type="button" class="tab-toggle" data-target="tabMirrorBody"><span class="chev">🪞 Funny Mirror</span><span class="tab-dot" id="dotMirror"></span></button>
   <div class="tab-body" id="tabMirrorBody" hidden>
@@ -2983,7 +3039,7 @@ function updSplitDots(){ const bm = (src && src.mod === 'beta' && src.bm) || '',
 function updTabDots(){ try{ updSplitDots(); }catch(_){}
   const m = (src && src.mod) || '';
   const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotStrip: !stripSaved && (selectedStrips > 1 || !!posterGap), dotFrame: $('frame').value !== 'none' || !!$('caption').value.trim() || !!getStampText(), dotZine: m === 'zine', dotOptic: m === 'optic', dotPixel: m === 'pixel',
-    dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPano: m === 'fresco', dotBeta: m === 'beta', dotBooth: m === 'booth' || m === 'scan'};
+    dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPano: m === 'fresco', dotBeta: m === 'beta', dotBlend: m === 'blend', dotArtLib: m === 'artlib', dotBooth: m === 'booth' || m === 'scan'};
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
 
@@ -6525,7 +6581,7 @@ const ROLL_MAX = 30;
 const FORM_SKIP = new Set(['prefHelp','bleAll','bleDry','panoRes','wsel','hexin','printerModel','crcv','rq3','rq4','bits','preset','chunk','delay','autoDisc','poll','feed','rot180',
   'heatBudget','heatSafe','scanSecs','scanDir','boothCount','boothDelay','weirdSweepDir','weirdPrint','weirdStep','weirdScanSpeed','weirdLineMs',
   'rngGhostOp','zoomSlider','panX','panY','panoLineMs','panoRest','panoRestEvery','weirdReverse']);
-const MOD_LABEL = {fresco:'Mural', stereo:'3D', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless', beta:'Made', scan:'Scan', booth:'Booth', collage:'Decoupage', pixel:'Pixel art', zine8:'Zine', 'zine-page':'Zine page', mirror:'Funny mirror'};
+const MOD_LABEL = {fresco:'Mural', stereo:'3D', dexp:'Double exp', zine:'Zine', optic:'Optic', weird:'Endless', beta:'Made', scan:'Scan', booth:'Booth', collage:'Decoupage', pixel:'Pixel art', zine8:'Zine', 'zine-page':'Zine page', mirror:'Funny mirror', blend:'Face blend', artlib:'Art library'};
 function collectForm(){
   const o = {};
   document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => {
@@ -6560,6 +6616,7 @@ function snapshotState(){
   else it.mono = new Uint8Array(last.mono);
   if(m === 'stereo' || m === 'para'){ if(stereoL && stereoR) it.mods = {stereoL, stereoR}; }
   if(m === 'dexp'){ if(dexpA && dexpB) it.mods = {dexpA, dexpB}; }
+  if(m === 'blend' && window.__blend){ const fs = window.__blend.FB.slots; if(fs.A && fs.B) it.mods = {fbA: fs.A.c, fbB: fs.B.c}; }
   it.label = (MOD_LABEL[m] || 'Photo') + (selectedStrips > 1 ? ' ×' + selectedStrips : ''); it.autoTags = rollAutoTags(it);
   return it;
 }
@@ -6589,6 +6646,7 @@ async function loadRollItem(it){
   const st = it.st;
   if(it.mods){
     if(it.mods.stereoL){ stereoL = it.mods.stereoL; stereoR = it.mods.stereoR; $('slotL').classList.add('loaded'); $('slotR').classList.add('loaded'); drawThumb('cvStereoL', stereoL); drawThumb('cvStereoR', stereoR); }
+    if(it.mods.fbA && window.__blend){ if(modsOff.includes('tabBlendCard')) log('This picture was made with Face Blend (BETA): add it in the Mod Store to edit faces A and B again.', 'warn'); else window.__blend.restore(it.mods.fbA, it.mods.fbB); }
     if(it.mods.dexpA){ dexpA = it.mods.dexpA; dexpB = it.mods.dexpB; $('slotDexpA').classList.add('loaded'); $('slotDexpB').classList.add('loaded'); drawThumbContain('cvDexpA', dexpA); drawThumbContain('cvDexpB', dexpB); }
   }
   if(it.kind === 'fresco'){ panoFrames = it.frames.slice(); (st.fo || []).forEach((o, i) => { if(panoFrames[i]){ panoFrames[i]._ax = o[0]; panoFrames[i]._cx = o[1]; } }); renderPanoFrames(); stitchPanorama(false, true); }
@@ -6631,8 +6689,56 @@ function iconLibOpen(cb){ iconLibCb = cb; $('iconLib').hidden = false; $('iconLi
 $('iconLibQ').addEventListener('input', iconLibRender); $('btnIconLibX').addEventListener('click', () => { $('iconLib').hidden = true; });
 $('iconLib').addEventListener('click', e => { if(e.target === $('iconLib')) $('iconLib').hidden = true; });
 
+/* ====================== V1.7.3 (Dec 8) BETA: Art Library — Tabler Icons (MIT), lazy-loaded ====================== */
+const AL = {data: null, loading: null, cat: 'Animals', shown: 0, list: []};
+const AL_CATS = ['Animals', 'Food', 'Nature', 'Weather', 'Mood', 'Gestures', 'Health', 'Sport', 'Vehicles', 'Buildings', 'Games', 'Zodiac', 'Symbols', 'Shapes', 'Photography', 'Map', 'Arrows', 'Devices', 'E-commerce', 'Media', 'Communication', 'Laundry', 'Design', 'System', 'Electrical', 'Badges', 'Gender', 'Logic'];
+async function alLoad(){
+  if(AL.data) return AL.data;
+  if(!AL.loading) AL.loading = fetch(new URL('assets/tabler-thermal.json', document.baseURI).href).then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  try{ const j = await AL.loading; AL.data = Object.entries(j.icons).map(([k, v]) => ({k, c: v[0], t: v[1], n: v[2]})); return AL.data; }
+  catch(e){ AL.loading = null; throw e; }
+}
+function alSvg(it, sw){
+  const esc = v => String(v).replace(/[&"<>]/g, c => ({'&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;'}[c]));
+  const body = it.n.map(([tag, at]) => '<' + tag + ' ' + Object.entries(at).filter(([a]) => a !== 'key').map(([a, v]) => a + '="' + esc(v) + '"').join(' ') + '/>').join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240" fill="none" stroke="#000" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+}
+function alCanvas(it, size, sw){
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.drawImage(im, 0, 0, size, size); res(c); }; im.onerror = rej;
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(alSvg(it, sw)); });
+}
+async function alUse(it){
+  const sz = Math.round(384 * +$('alSize').value / 100), ic = await alCanvas(it, sz, +$('alSw').value), c = document.createElement('canvas'); c.width = 384; c.height = sz + 24;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(ic, (384 - sz) / 2, 12);
+  if(window.z8IsOpen && window.z8IsOpen() && window.z8Cook){ window.z8Cook(ic); return; }
+  if(stream || slitActive) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'artlib'}; rot = 0; mirror = false; draw(); scrollToStage(); log('🖼 ' + it.k.replace(/-/g, ' ') + ' (Tabler Icons, MIT)', 'ok');
+}
+function alFilter(){
+  const q = $('alQ').value.trim().toLowerCase(), d = AL.data || [];
+  AL.list = q ? d.filter(it => (' ' + it.k.replace(/-/g, ' ') + ' ' + it.t + ' ' + it.c).toLowerCase().includes(' ' + q)) : d.filter(it => it.c === AL.cat);
+  AL.shown = 0; $('alGrid').innerHTML = ''; alMore();
+  const cats = $('alCats'); cats.innerHTML = ''; AL_CATS.forEach(k => { const b = pillBtn(k); b.classList.toggle('active', !q && AL.cat === k); b.addEventListener('click', () => { AL.cat = k; $('alQ').value = ''; alFilter(); }); cats.appendChild(b); });
+  $('alMsg').textContent = AL.list.length + ' drawings' + (q ? ' for “' + q + '”' : ' in ' + AL.cat) + '. Tap one to put it on the stage' + (window.z8IsOpen && window.z8IsOpen() ? ' (or into your zine page)' : '') + '.';
+}
+function alMore(){
+  const g = $('alGrid'), next = AL.list.slice(AL.shown, AL.shown + 60), sw = +$('alSw').value;
+  next.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.title = it.k.replace(/-/g, ' ');
+    const im = document.createElement('img'); im.alt = b.title; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(alSvg(it, sw)); b.appendChild(im);
+    b.addEventListener('click', () => alUse(it).catch(e => log('Art Library: ' + errStr(e), 'err'))); g.appendChild(b); });
+  AL.shown += next.length; $('alMore').hidden = AL.shown >= AL.list.length;
+}
+document.querySelector('[data-target="tabArtLibBody"]').addEventListener('click', async () => {
+  if($('tabArtLibBody').hidden || AL.data) return;
+  $('alMsg').textContent = 'Loading the library (about 1 MB, once)…';
+  try{ await alLoad(); alFilter(); }catch(e){ $('alMsg').textContent = 'Could not load the library (' + errStr(e) + '). It needs the app online (GitHub Pages), not a file opened from disk.'; }
+});
+let alT = 0; $('alQ').addEventListener('input', () => { clearTimeout(alT); alT = setTimeout(() => { if(AL.data) alFilter(); }, 200); });
+$('alSw').addEventListener('input', () => { $('alSwV').textContent = $('alSw').value; clearTimeout(alT); alT = setTimeout(() => { if(AL.data){ const n = AL.shown; $('alGrid').innerHTML = ''; AL.shown = 0; while(AL.shown < n && AL.shown < AL.list.length) alMore(); } }, 250); });
+$('alSize').addEventListener('input', () => { $('alSizeV').textContent = $('alSize').value + '%'; });
+$('alMore').addEventListener('click', alMore);
+
 /* ====================== V1.7.3 (Dec 8): Camera Roll — tags, cloud, "only on this device" warning, send to Zine Maker ====================== */
-const ROLL_TAG = {dexp: 'double exposure', stereo: 'stereoscopic', fresco: 'mural', 'zine-page': 'zines', zine8: 'zines', pixel: 'pixel art', booth: 'strips', scan: 'scanline', weird: 'endless', collage: 'decoupage', optic: 'optical',
+const ROLL_TAG = {blend: 'face blend', artlib: 'art library', dexp: 'double exposure', stereo: 'stereoscopic', fresco: 'mural', 'zine-page': 'zines', zine8: 'zines', pixel: 'pixel art', booth: 'strips', scan: 'scanline', weird: 'endless', collage: 'decoupage', optic: 'optical',
   sticker: 'sticker sheets', receipt: 'receipts', smear: 'time smear', ascii: 'ascii', sketch: 'sketches', haiku: 'haiku', morph: 'morph', doodle: 'doodles', mirror: 'funny mirror'};
 function rollAutoTags(it){ const m = it.src && it.src.mod, t = []; if(m === 'beta' && it.src.bm) t.push(ROLL_TAG[it.src.bm] || it.src.bm); else if(m && ROLL_TAG[m]) t.push(ROLL_TAG[m]); else if(it.kind === 'fresco') t.push('mural'); else t.push('photos'); return t; }
 function rollTags(it){ return [...new Set([...(it.autoTags || rollAutoTags(it)), ...(it.tags || [])])]; }
@@ -7426,7 +7532,8 @@ function appReset(){
     else el.value = el.defaultValue;
   });
   applyLook('portrait');
-  const quiet = new Set(['stereoWindow','stZoom','stPanX','stPanY','dexpMix','dexpThresh','dexpAX','dexpAY','dexpAZ','dexpBX','dexpBY','dexpBZ']);
+  try{ if(window.__blend){ const F = window.__blend.FB; F.slots.A = F.slots.B = null; F.outSrc = null; ['fbThumbA', 'fbThumbB'].forEach(id => { const c = $(id); if(c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }); } }catch(_){}
+  const quiet = new Set(['fbT', 'stereoWindow','stZoom','stPanX','stPanY','dexpMix','dexpThresh','dexpAX','dexpAY','dexpAZ','dexpBX','dexpBY','dexpBZ']);
   document.querySelectorAll('input[type=range][id]').forEach(el => { if(!keep(el) && !quiet.has(el.id)) try{ el.dispatchEvent(new Event('input', {bubbles: true})); }catch(_){} });
   try{ $('btnPosterGap').textContent = '▯ Gap: OFF'; $('btnPosterGap').classList.remove('active'); $('stripChoiceBar').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.strips === 1)); $('stripBar').hidden = true; }catch(_){}
   try{ renderPanoFrames(); }catch(_){}
@@ -7617,7 +7724,9 @@ const MODS = [
   {id: 'tabMirrorCard',   icon: '🪞', name: 'Funny Mirror',     desc: 'Big head, tall, twins, kaleido', cat: 'creative'},
   {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
   {id: 'tabMorphCard',    icon: '🫠', name: 'Morph',            desc: 'One picture between photo A and B', cat: 'beta', beta: true},
-  {id: 'tabDoodleCard',   icon: '🖍', name: 'Doodle',           desc: 'Draw on the picture, rulers and symmetry', cat: 'beta', beta: true}
+  {id: 'tabDoodleCard',   icon: '🖍', name: 'Doodle',           desc: 'Draw on the picture, rulers and symmetry', cat: 'beta', beta: true},
+  {id: 'tabBlendCard',    icon: '🎭', name: 'Face Blend',       desc: 'Two faces become one (face model downloads when opened)', cat: 'beta', beta: true},
+  {id: 'tabArtLibCard',   icon: '🖼', name: 'Art Library',      desc: '3,800 line drawings for thermal prints (Tabler, MIT)', cat: 'beta', beta: true}
 ];
 const MOD_CATS = {all: 'All', make: '🛠 MAKE', transform: '🔁 TRANSFORM', creative: '🎨 CREATIVE', beta: '🧪 BETA LAB'};
 let modCat = 'all';
@@ -7679,7 +7788,7 @@ setInterval(() => {
 
 /* UNDO / REDO for any mod: the photo + every Look / Frame / Strip / mod setting */
 const UNDO = {stack: [], i: -1, busy: false, t: 0, max: 25};
-function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard')); }
+function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard, #tabBlendCard')); }
 function undoSnap(){ const v = {}; undoScope().forEach(e => { if(e.type === 'file') return; v[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; }); return {src, look: currentLookKey, v}; }
 function undoSame(a, b){ if(!a || !b || a.src !== b.src) return false; for(const k in a.v) if(a.v[k] !== b.v[k]) return false; return true; }
 function undoPush(){
@@ -7928,6 +8037,8 @@ const HELP = {
   tabSketchCard: {t: 'Sketch', what: 'Turns the photo into a drawing: pencil, ink, charcoal, hatching, comic or contours. Live.', pic: HSVG('<path d="M40 90l30-50 30 30 30-40 30 60"/>'), ideas: ['Colouring pages for kids.', 'An ink drawing of your house.']},
   tabMorphCard: {t: 'Morph (BETA)', what: 'One picture halfway between photo A and photo B. Align B with Onion view, then slide.', pic: HSVG('<circle cx="70" cy="60" r="30"/><rect x="100" y="30" width="60" height="60"/>'), ideas: ['You turning into your dog.', 'A face halfway between two friends.']},
   tabDoodleCard: {t: 'Doodle (BETA)', what: 'Draw on the main picture with ink, pencil, marker or spray, with rulers, symmetry and a grid.', pic: HSVG('<path d="M30 90c20-40 40-50 60-20s40 10 60-40"/>'), ideas: ['Moustaches on everyone.', 'A symmetrical mandala.']},
+  tabBlendCard: {t: 'Face Blend (BETA)', what: 'Add face A and face B: the faces are found automatically, warped to the shape in between and mixed. The face model (about 19 MB) downloads the first time you open this mod.', pic: HSVG('<circle cx="70" cy="58" r="34"/><circle cx="130" cy="58" r="34"/>'), ideas: ['You and your best friend as one person.', 'Parent + child.']},
+  tabArtLibCard: {t: 'Art Library (BETA)', what: 'Thousands of simple line drawings (Tabler Icons, MIT licence) to print on their own or put in a zine. Thicker lines print better.', pic: HSVG('<rect x="40" y="20" width="50" height="50" rx="8"/><circle cx="135" cy="45" r="25"/><path d="M40 100l25-20 25 20M110 100h50"/>'), ideas: ['A sticker sheet of tiny icons.', 'Labels for jars and boxes.']},
   tabKidCard: {t: 'Kid mode', what: 'A full-screen camera for small children: one giant button, a big countdown, the photo prints, then a timer before the next one. Leaving needs your password.',
     pic: HSVG('<circle cx="100" cy="55" r="38"/><circle cx="100" cy="55" r="18" fill="#111"/><path d="M70 20l10 10M130 20l-10 10"/>'),
     ideas: ['A birthday party photo corner run by the kids.', 'Rainy-day self-portraits.', 'Each kid prints one face for a family wall.']},
@@ -10386,6 +10497,373 @@ try{ init(); log('Mods ready: Sticker Sheet, Receipts, Time Smear, ASCII, Sketch
 window.__beta = {B, SM, smRender, stickerSheet, stickerSheet2, receipt, photoStrip, smear, smStrobe, smTrails, smFinish, smLong, smSlices, smRadial, collage, asciiArt, asciiArt2, sketch, sketch2, haikuPick, haikuCard, haikuCard2, HK50, morph, morph1, funnyMirror, gridSheet, current, send, rcAddLine, rcTotal, dpShow, dpBake};
 })();
 
+</script>
+<script id="blendScript">
+/* ================= FACE BLEND: two faces -> one (own script, errors never touch the main app) =================
+   Method (standard landmark morph): MediaPipe Face Landmarker (478 pts, vendored in /vendor/mediapipe, loaded only
+   when this tab is used) -> similarity-align both faces by the outer eye corners -> average shape
+   P = (1-t)*A + t*B -> Delaunay triangulation of P (+ border points) -> per-triangle affine warp of A and B into P
+   -> optional tone match -> cross-dissolve (whole photo, or face only with a feathered mask). */
+(function(){
+'use strict';
+const VER = 'FaceBlend 1.0';
+const MP_DIR = 'vendor/mediapipe/';
+const NPTS = 468;                 /* face mesh points; 468-477 are iris points, not used */
+const EYE_R = 33, EYE_L = 263;    /* outer eye corners (MediaPipe face mesh indices) */
+const FB = {slots: {A: null, B: null}, lm: null, loading: null, busy: false, queued: false, last: null, outSrc: null};
+const fbMsg = t => { const e = document.getElementById('fbMsg'); if(e) e.textContent = t || ''; };
+const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const absUrl = p => new URL(p, document.baseURI).href;
+const now = () => (performance && performance.now) ? performance.now() : Date.now();
+const L = (m, k) => { try{ log('🎭 ' + m, k); }catch(_){ } };
+
+/* ---------- geometry (pure) ---------- */
+/* similarity transform mapping p1->q1, p2->q2 (no reflection). Returns {a,b,tx,ty}: x' = a x - b y + tx, y' = b x + a y + ty */
+function simFrom(p1, p2, q1, q2){
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1], ex = q2[0] - q1[0], ey = q2[1] - q1[1];
+  const d = dx * dx + dy * dy || 1e-9;
+  const a = (ex * dx + ey * dy) / d, b = (ey * dx - ex * dy) / d;
+  return {a, b, tx: q1[0] - (a * p1[0] - b * p1[1]), ty: q1[1] - (b * p1[0] + a * p1[1])};
+}
+const simApply = (S, x, y) => [S.a * x - S.b * y + S.tx, S.b * x + S.a * y + S.ty];
+function simInv(S){
+  const d = S.a * S.a + S.b * S.b || 1e-9, a = S.a / d, b = -S.b / d;
+  return {a, b, tx: -(a * S.tx - b * S.ty), ty: -(b * S.tx + a * S.ty)};
+}
+/* Bowyer-Watson Delaunay. pts = Float64Array [x0,y0,x1,y1,...]. Returns Int32Array of triangle vertex indices. */
+function delaunay(pts){
+  const n = pts.length / 2;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for(let i = 0; i < n; i++){ const x = pts[2 * i], y = pts[2 * i + 1]; if(x < minX) minX = x; if(y < minY) minY = y; if(x > maxX) maxX = x; if(y > maxY) maxY = y; }
+  const dm = Math.max(maxX - minX, maxY - minY) || 1, mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+  const P = new Float64Array(2 * (n + 3)); P.set(pts);
+  P[2 * n] = mx - 20 * dm; P[2 * n + 1] = my - dm; P[2 * n + 2] = mx; P[2 * n + 3] = my + 20 * dm; P[2 * n + 4] = mx + 20 * dm; P[2 * n + 5] = my - dm;
+  const circ = (i, j, k) => {
+    const ax = P[2 * i], ay = P[2 * i + 1], bx = P[2 * j], by = P[2 * j + 1], cx = P[2 * k], cy = P[2 * k + 1];
+    const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    if(Math.abs(d) < 1e-12) return {i, j, k, x: 0, y: 0, r: Infinity};
+    const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+    const x = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, y = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+    return {i, j, k, x, y, r: (ax - x) * (ax - x) + (ay - y) * (ay - y)};
+  };
+  let tris = [circ(n, n + 1, n + 2)];
+  for(let p = 0; p < n; p++){
+    const px = P[2 * p], py = P[2 * p + 1], edges = new Map(), keep = [];
+    for(const t of tris){
+      const dx = px - t.x, dy = py - t.y;
+      if(dx * dx + dy * dy <= t.r * (1 + 1e-9)){
+        for(const [u, v] of [[t.i, t.j], [t.j, t.k], [t.k, t.i]]){ const key = u < v ? u + ',' + v : v + ',' + u; edges.set(key, edges.has(key) ? null : [u, v]); }
+      } else keep.push(t);
+    }
+    for(const e of edges.values()) if(e) keep.push(circ(e[0], e[1], p));
+    tris = keep;
+  }
+  const out = [];
+  for(const t of tris) if(t.i < n && t.j < n && t.k < n) out.push(t.i, t.j, t.k);
+  return Int32Array.from(out);
+}
+/* affine mapping triangle (x0..y2) -> (u0..v2): returns [a,b,c,d,e,f] with u = a x + b y + c, v = d x + e y + f */
+function affTri(x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2){
+  const det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+  if(Math.abs(det) < 1e-9) return null;
+  const i11 = (y2 - y0) / det, i12 = -(x2 - x0) / det, i21 = -(y1 - y0) / det, i22 = (x1 - x0) / det;
+  const du1 = u1 - u0, du2 = u2 - u0, dv1 = v1 - v0, dv2 = v2 - v0;
+  const a = du1 * i11 + du2 * i21, b = du1 * i12 + du2 * i22, d = dv1 * i11 + dv2 * i21, e = dv1 * i12 + dv2 * i22;
+  return [a, b, u0 - a * x0 - b * y0, d, e, v0 - d * x0 - e * y0];
+}
+/* convex hull (monotone chain) of points [x,y,...] -> array of [x,y] */
+function hull(pts){
+  const a = []; for(let i = 0; i < pts.length; i += 2) a.push([pts[i], pts[i + 1]]);
+  a.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+  const lo = [], up = [];
+  for(const p of a){ while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for(let i = a.length - 1; i >= 0; i--){ const p = a[i]; while(up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+/* separable box blur (3 passes ~ gaussian) on a Float32 mask */
+function blurMask(m, w, h, r){
+  if(r < 1) return m;
+  const tmp = new Float32Array(m.length);
+  for(let pass = 0; pass < 3; pass++){
+    for(let y = 0; y < h; y++){ let s = 0; const o = y * w;
+      for(let x = -r; x <= r; x++) s += m[o + Math.min(w - 1, Math.max(0, x))];
+      for(let x = 0; x < w; x++){ tmp[o + x] = s / (2 * r + 1); s += m[o + Math.min(w - 1, x + r + 1)] - m[o + Math.max(0, x - r)]; } }
+    for(let x = 0; x < w; x++){ let s = 0;
+      for(let y = -r; y <= r; y++) s += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+      for(let y = 0; y < h; y++){ m[y * w + x] = s / (2 * r + 1); s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; } }
+  }
+  return m;
+}
+
+/* ---------- the blend (pure, given pixels + landmarks) ----------
+   A, B: {data: Uint8ClampedArray RGBA, w, h, pts: Float64Array(468*2) in that image's pixels}
+   o: {W, H, t (0..1), area: 'all'|'faceA'|'faceB', tone: bool, eyeFrac (outer-eye distance / W), eyeY (fraction of H), mesh: bool}
+   returns {data, W, H, tris, mean, ms} */
+function blendFaces(A, B, o){
+  const t0 = now(), W = o.W, H = o.H, t = Math.min(1, Math.max(0, o.t));
+  const q1 = [W * (0.5 - o.eyeFrac / 2), H * o.eyeY], q2 = [W * (0.5 + o.eyeFrac / 2), H * o.eyeY];
+  const side = (S) => { /* keep image-left eye on the left so a pair never maps to a 180 degree turn */
+    const r = [S.pts[2 * EYE_R], S.pts[2 * EYE_R + 1]], l = [S.pts[2 * EYE_L], S.pts[2 * EYE_L + 1]];
+    return r[0] <= l[0] ? simFrom(r, l, q1, q2) : simFrom(l, r, q1, q2);
+  };
+  const SA = side(A), SB = side(B), IA = simInv(SA), IB = simInv(SB);
+  /* border points in output space: 4 corners + 4 mids + 8 more along the edges (shared by A, B and the mean) */
+  const bord = []; const K = 4;
+  for(let i = 0; i < K; i++){ const f = i / K; bord.push([f * (W - 1), 0], [W - 1, f * (H - 1)], [(1 - f) * (W - 1), H - 1], [0, (1 - f) * (H - 1)]); }
+  const N = NPTS + bord.length, mean = new Float64Array(2 * N), sA = new Float64Array(2 * N), sB = new Float64Array(2 * N);
+  for(let i = 0; i < NPTS; i++){
+    const a = simApply(SA, A.pts[2 * i], A.pts[2 * i + 1]), b = simApply(SB, B.pts[2 * i], B.pts[2 * i + 1]);
+    mean[2 * i] = (1 - t) * a[0] + t * b[0]; mean[2 * i + 1] = (1 - t) * a[1] + t * b[1];
+    sA[2 * i] = A.pts[2 * i]; sA[2 * i + 1] = A.pts[2 * i + 1]; sB[2 * i] = B.pts[2 * i]; sB[2 * i + 1] = B.pts[2 * i + 1];
+  }
+  bord.forEach((p, k) => {
+    const i = NPTS + k; mean[2 * i] = p[0]; mean[2 * i + 1] = p[1];
+    const a = simApply(IA, p[0], p[1]), b = simApply(IB, p[0], p[1]);
+    sA[2 * i] = a[0]; sA[2 * i + 1] = a[1]; sB[2 * i] = b[0]; sB[2 * i + 1] = b[1];
+  });
+  const tris = delaunay(mean);
+  /* warp A and B into the mean shape (bilinear, edge clamp) */
+  const WA = new Float32Array(W * H * 3), WB = new Float32Array(W * H * 3), hit = new Uint8Array(W * H);
+  const samp = (S, x, y, out, o3) => {
+    const w = S.w, h = S.h, d = S.data;
+    if(x < 0) x = 0; else if(x > w - 1) x = w - 1;
+    if(y < 0) y = 0; else if(y > h - 1) y = h - 1;
+    const x0 = x | 0, y0 = y | 0, x1 = x0 < w - 1 ? x0 + 1 : x0, y1 = y0 < h - 1 ? y0 + 1 : y0, fx = x - x0, fy = y - y0;
+    const i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4, i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4;
+    for(let c = 0; c < 3; c++){
+      const top = d[i00 + c] + (d[i10 + c] - d[i00 + c]) * fx, bot = d[i01 + c] + (d[i11 + c] - d[i01 + c]) * fx;
+      out[o3 + c] = top + (bot - top) * fy;
+    }
+  };
+  for(let k = 0; k < tris.length; k += 3){
+    const i = tris[k], j = tris[k + 1], l = tris[k + 2];
+    const x0 = mean[2 * i], y0 = mean[2 * i + 1], x1 = mean[2 * j], y1 = mean[2 * j + 1], x2 = mean[2 * l], y2 = mean[2 * l + 1];
+    const MA = affTri(x0, y0, x1, y1, x2, y2, sA[2 * i], sA[2 * i + 1], sA[2 * j], sA[2 * j + 1], sA[2 * l], sA[2 * l + 1]);
+    const MB = affTri(x0, y0, x1, y1, x2, y2, sB[2 * i], sB[2 * i + 1], sB[2 * j], sB[2 * j + 1], sB[2 * l], sB[2 * l + 1]);
+    if(!MA || !MB) continue;
+    const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2)));
+    const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
+    const den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2); if(Math.abs(den) < 1e-12) continue;
+    const eps = -1e-4;
+    for(let y = by0; y <= by1; y++){
+      const py = y + 0.5;
+      for(let x = bx0; x <= bx1; x++){
+        const p = y * W + x; if(hit[p]) continue;
+        const px = x + 0.5;
+        const w0 = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / den, w1 = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / den;
+        if(w0 < eps || w1 < eps || 1 - w0 - w1 < eps) continue;
+        hit[p] = 1;
+        samp(A, MA[0] * px + MA[1] * py + MA[2], MA[3] * px + MA[4] * py + MA[5], WA, p * 3);
+        samp(B, MB[0] * px + MB[1] * py + MB[2], MB[3] * px + MB[4] * py + MB[5], WB, p * 3);
+      }
+    }
+  }
+  /* any pixel no triangle covered (should not happen with border points): straight similarity mapping */
+  for(let p = 0; p < W * H; p++) if(!hit[p]){
+    const x = p % W + 0.5, y = (p / W | 0) + 0.5, a = simApply(IA, x, y), b = simApply(IB, x, y);
+    samp(A, a[0], a[1], WA, p * 3); samp(B, b[0], b[1], WB, p * 3);
+  }
+  /* face mask from the mean landmarks (convex hull, pulled in 4 %, feathered) */
+  const hl = hull(mean.subarray(0, 2 * NPTS));
+  let cx = 0, cy = 0; hl.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= hl.length; cy /= hl.length;
+  const mask = new Float32Array(W * H);
+  {
+    const poly = hl.map(p => [cx + (p[0] - cx) * 0.96, cy + (p[1] - cy) * 0.96]);
+    for(let y = 0; y < H; y++){
+      const py = y + 0.5, xs = [];
+      for(let i = 0; i < poly.length; i++){
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        if((p[1] <= py && q[1] > py) || (q[1] <= py && p[1] > py)) xs.push(p[0] + (py - p[1]) / (q[1] - p[1]) * (q[0] - p[0]));
+      }
+      xs.sort((a, b) => a - b);
+      for(let k = 0; k + 1 < xs.length; k += 2){ const xa = Math.max(0, Math.ceil(xs[k] - 0.5)), xb = Math.min(W - 1, Math.floor(xs[k + 1] - 0.5)); for(let x = xa; x <= xb; x++) mask[y * W + x] = 1; }
+    }
+    blurMask(mask, W, H, Math.max(2, Math.round(W * 0.025)));
+  }
+  /* tone match inside the face: both warped images move to a common mean/std per channel */
+  if(o.tone){
+    const st = (img) => { const s = [0, 0, 0], s2 = [0, 0, 0]; let n = 0;
+      for(let p = 0; p < W * H; p++){ if(mask[p] < 0.5) continue; n++; for(let c = 0; c < 3; c++){ const v = img[p * 3 + c]; s[c] += v; s2[c] += v * v; } }
+      n = n || 1; return s.map((v, c) => { const m = v / n; return [m, Math.sqrt(Math.max(1, s2[c] / n - m * m))]; }); };
+    const a = st(WA), b = st(WB), tt = o.area === 'faceA' ? 0 : o.area === 'faceB' ? 1 : t;
+    for(let c = 0; c < 3; c++){
+      const mT = (1 - tt) * a[c][0] + tt * b[c][0], sT = (1 - tt) * a[c][1] + tt * b[c][1];
+      const ga = sT / a[c][1], gb = sT / b[c][1];
+      if(o.area !== 'faceA') for(let p = 0; p < W * H; p++) WA[p * 3 + c] = (WA[p * 3 + c] - a[c][0]) * ga + mT;
+      if(o.area !== 'faceB') for(let p = 0; p < W * H; p++) WB[p * 3 + c] = (WB[p * 3 + c] - b[c][0]) * gb + mT;
+    }
+  }
+  const out = new Uint8ClampedArray(W * H * 4);
+  for(let p = 0; p < W * H; p++){
+    let wb = t;
+    if(o.area === 'faceA') wb = t * mask[p]; else if(o.area === 'faceB') wb = 1 - (1 - t) * mask[p];
+    const i3 = p * 3, i4 = p * 4;
+    out[i4] = WA[i3] + (WB[i3] - WA[i3]) * wb; out[i4 + 1] = WA[i3 + 1] + (WB[i3 + 1] - WA[i3 + 1]) * wb; out[i4 + 2] = WA[i3 + 2] + (WB[i3 + 2] - WA[i3 + 2]) * wb; out[i4 + 3] = 255;
+  }
+  return {data: out, W, H, tris, mean, ms: Math.round(now() - t0)};
+}
+
+/* ---------- MediaPipe (vendored, lazy) ---------- */
+function loadScript(url){
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.async = true; s.onload = res; s.onerror = () => rej(new Error('cannot load ' + url)); document.head.appendChild(s); });
+}
+async function ensureModel(){
+  if(FB.lm) return FB.lm;
+  if(FB.loading) return FB.loading;
+  FB.loading = (async () => {
+    const t0 = now();
+    fbMsg('Loading the face model (≈19 MB, first time only)…');
+    L('loading MediaPipe from ' + absUrl(MP_DIR) + ' (unverified in Bluefy)');
+    if(typeof WebAssembly !== 'object') throw new Error('this browser has no WebAssembly');
+    if(location.protocol === 'file:') L('opened as a local file: the model can only load over http(s) (GitHub Pages)', 'err');
+    if(!window.Vision) await loadScript(absUrl(MP_DIR + 'vision_bundle.js'));
+    const V = window.Vision; if(!V || !V.FaceLandmarker) throw new Error('MediaPipe script loaded but Vision.FaceLandmarker is missing');
+    const files = await V.FilesetResolver.forVisionTasks(absUrl(MP_DIR + 'wasm'));
+    const opts = {baseOptions: {modelAssetPath: absUrl(MP_DIR + 'face_landmarker.task'), delegate: 'CPU'}, runningMode: 'IMAGE', numFaces: 1,
+      minFaceDetectionConfidence: 0.3, minFacePresenceConfidence: 0.3};
+    const lm = await V.FaceLandmarker.createFromOptions(files, opts);
+    L('face model ready in ' + Math.round(now() - t0) + ' ms (CPU)', 'ok');
+    FB.lm = lm; return lm;
+  })();
+  try{ return await FB.loading; }
+  catch(e){ FB.loading = null; throw e; }
+}
+/* landmarks in pixels of canvas c, or null if no face */
+async function detect(c){
+  const lm = await ensureModel(), t0 = now();
+  const r = lm.detect(c);
+  const f = r && r.faceLandmarks && r.faceLandmarks[0];
+  L('detect ' + c.width + '×' + c.height + ': ' + (f ? f.length + ' points' : 'no face') + ' in ' + Math.round(now() - t0) + ' ms', f ? 'ok' : 'err');
+  if(!f || f.length < NPTS) return null;
+  const pts = new Float64Array(2 * NPTS);
+  for(let i = 0; i < NPTS; i++){ pts[2 * i] = f[i].x * c.width; pts[2 * i + 1] = f[i].y * c.height; }
+  return pts;
+}
+
+/* ---------- UI ---------- */
+const $f = id => document.getElementById(id);
+function toCanvas(img, maxSide){
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, maxSide / Math.max(iw, ih));
+  const c = mkc(iw * k, ih * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return c;
+}
+async function fileToCanvas(f){
+  const url = URL.createObjectURL(f);
+  try{ const im = new Image(); im.src = url; await im.decode(); return toCanvas(im, 1600); }
+  finally{ setTimeout(() => URL.revokeObjectURL(url), 3000); }
+}
+function pickFile(capture, cb){
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if(capture) i.setAttribute('capture', capture);
+  i.onchange = async () => { const f = i.files && i.files[0]; if(!f) return; try{ cb(await fileToCanvas(f)); }catch(e){ L('image load failed: ' + (e && e.message || e), 'err'); fbMsg('Could not open that image.'); } };
+  i.click();
+}
+function thumb(slot){
+  const cv = $f('fbThumb' + slot), s = FB.slots[slot], x = cv.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#ddd'; x.fillRect(0, 0, cv.width, cv.height);
+  if(!s){ x.fillStyle = '#888'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(slot, cv.width / 2, cv.height / 2); return; }
+  if(!s.pts){ const k = Math.max(cv.width / s.c.width, cv.height / s.c.height); x.drawImage(s.c, (cv.width - s.c.width * k) / 2, (cv.height - s.c.height * k) / 2, s.c.width * k, s.c.height * k); return; }
+  /* show the face aligned the way the blend sees it, with the found points */
+  const W = cv.width, H = cv.height, r = [s.pts[2 * EYE_R], s.pts[2 * EYE_R + 1]], l = [s.pts[2 * EYE_L], s.pts[2 * EYE_L + 1]];
+  const q1 = [W * 0.3, H * 0.4], q2 = [W * 0.7, H * 0.4], S = r[0] <= l[0] ? simFrom(r, l, q1, q2) : simFrom(l, r, q1, q2);
+  x.setTransform(S.a, S.b, -S.b, S.a, S.tx, S.ty); x.drawImage(s.c, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = '#22c55e';
+  for(let i = 0; i < NPTS; i += 3){ const p = simApply(S, s.pts[2 * i], s.pts[2 * i + 1]); x.fillRect(p[0] - 0.75, p[1] - 0.75, 1.5, 1.5); }
+}
+function opts(){
+  const shape = $f('fbShape').value, W = 768, H = shape === 'sq' ? 768 : shape === '34' ? 1024 : 960;
+  const size = $f('fbSize').value, eyeFrac = size === 'close' ? 0.42 : size === 'wide' ? 0.22 : 0.31;
+  return {W, H, t: +$f('fbT').value / 100, area: $f('fbArea').value, tone: $f('fbTone').checked, mesh: $f('fbMesh').checked, eyeFrac, eyeY: shape === 'sq' ? 0.42 : 0.40};
+}
+function pixels(s){ if(!s.px){ s.px = s.c.getContext('2d').getImageData(0, 0, s.c.width, s.c.height).data; } return {data: s.px, w: s.c.width, h: s.c.height, pts: s.pts}; }
+function render(){
+  const A = FB.slots.A, B = FB.slots.B;
+  if(!(A && A.pts && B && B.pts)) return;
+  if(FB.busy){ FB.queued = true; return; }
+  FB.busy = true;
+  requestAnimationFrame(() => {
+    try{
+      const o = opts(), r = blendFaces(pixels(A), pixels(B), o);
+      const cv = mkc(r.W, r.H), x = cv.getContext('2d'); x.putImageData(new ImageData(r.data, r.W, r.H), 0, 0);
+      if(o.mesh){
+        x.strokeStyle = 'rgba(34,197,94,.7)'; x.lineWidth = 0.6; x.beginPath();
+        for(let k = 0; k < r.tris.length; k += 3){ const a = r.tris[k], b = r.tris[k + 1], c = r.tris[k + 2];
+          x.moveTo(r.mean[2 * a], r.mean[2 * a + 1]); x.lineTo(r.mean[2 * b], r.mean[2 * b + 1]); x.lineTo(r.mean[2 * c], r.mean[2 * c + 1]); x.closePath(); }
+        x.stroke();
+      }
+      FB.last = {o, ms: r.ms, tris: r.tris.length / 3};
+      if(stream || slitActive) stopCam();
+      src = {el: cv, w: cv.width, h: cv.height, mod: 'blend'}; FB.outSrc = src; rot = 0; mirror = false; sidewaysBanner = false;
+      draw();
+      fbMsg('Blend ' + Math.round(o.t * 100) + ' % B · ' + (r.tris.length / 3) + ' triangles · ' + r.ms + ' ms');
+      L('blend t=' + o.t.toFixed(2) + ' area=' + o.area + ' tone=' + o.tone + ' ' + r.W + '×' + r.H + ', ' + (r.tris.length / 3) + ' tris, ' + r.ms + ' ms', 'ok');
+    }catch(e){ L('blend failed: ' + (e && e.message || e), 'err'); fbMsg('Blend failed: ' + (e && e.message || e)); }
+    finally{ FB.busy = false; if(FB.queued){ FB.queued = false; render(); } }
+  });
+}
+async function setSlot(slot, c){
+  if(!c) return;
+  c = toCanvas(c, 1600);
+  FB.slots[slot] = {c, pts: null, px: null}; thumb(slot);
+  try{
+    fbMsg('Finding the face in ' + slot + '…');
+    const pts = await detect(c);
+    if(FB.slots[slot] && FB.slots[slot].c !== c) return;   /* replaced meanwhile */
+    if(!pts){ FB.slots[slot] = null; thumb(slot); fbMsg('No face found in ' + slot + '. Use a clear, front-facing, well-lit face.'); return; }
+    FB.slots[slot].pts = pts; thumb(slot);
+    const other = slot === 'A' ? 'B' : 'A';
+    if(FB.slots[other] && FB.slots[other].pts){ render(); scrollToStage(); }
+    else fbMsg('Face ' + slot + ' ready. Now add face ' + other + '.');
+  }catch(e){ L('face model error: ' + (e && e.message || e), 'err'); fbMsg('Face model failed: ' + (e && e.message || e) + ' (paste the debug log)'); }
+}
+function stagePhoto(){
+  if(!src){ fbMsg('No photo on the stage yet.'); return null; }
+  if(src === FB.outSrc){ fbMsg('The stage shows the blend itself: load a real photo first.'); return null; }
+  try{ if(window.__beta && window.__beta.current) return window.__beta.current(1600); }catch(_){ }
+  return src.el;
+}
+async function snapSlot(slot){
+  const ok = await startCam(false, false);
+  if(!ok){ pickFile('user', c => setSlot(slot, c)); return; }   /* no live camera (HTTP / denied): file-input camera */
+  scrollToStage();
+  for(let s = 3; s > 0; s--){ if(!stream) return; setLiveCountdown('Face ' + slot + ' · ' + s); await sleep(1000); }
+  setLiveCountdown(null); if(!stream) return;
+  triggerFlash(); const c = grabFrameCanvas(false); stopCam();
+  if(c) setSlot(slot, c);
+}
+function init(){
+  ['A', 'B'].forEach(s => {
+    $f('fbSnap' + s).addEventListener('click', () => snapSlot(s));
+    $f('fbCam' + s).addEventListener('click', () => pickFile('user', c => setSlot(s, c)));
+    $f('fbLib' + s).addEventListener('click', () => pickFile(null, c => setSlot(s, c)));
+    $f('fbStage' + s).addEventListener('click', () => { const c = stagePhoto(); if(c) setSlot(s, c); });
+    thumb(s);
+  });
+  $f('fbSwap').addEventListener('click', () => { const a = FB.slots.A; FB.slots.A = FB.slots.B; FB.slots.B = a; thumb('A'); thumb('B'); $f('fbT').value = 100 - +$f('fbT').value; render(); });
+  $f('fbClear').addEventListener('click', () => { FB.slots.A = FB.slots.B = null; thumb('A'); thumb('B'); fbMsg('Cleared.'); });
+  $f('fbT').addEventListener('input', render);
+  ['fbArea', 'fbTone', 'fbMesh', 'fbShape', 'fbSize'].forEach(id => $f(id).addEventListener('change', render));
+  /* start downloading the model as soon as the tab is opened (cached afterwards) */
+  const tg = document.querySelector('[data-target="tabBlendBody"]');
+  if(tg) tg.addEventListener('click', () => { if(!FB.lm && !FB.loading) ensureModel().then(() => fbMsg('Face model ready. Add face A and face B.')).catch(e => { L('face model error: ' + (e && e.message || e), 'err'); fbMsg('Face model failed: ' + (e && e.message || e)); }); });
+}
+try{ init(); L(VER + ' ready (model loads when the tab is opened)', 'ok'); }catch(e){ L('Face Blend failed to start: ' + (e && e.message || e), 'err'); }
+/* Roll: put photos A and B back in the slots (faces are found again, no re-blend until the slider moves). */
+async function restore(cA, cB){
+  FB.slots.A = {c: cA, pts: null, px: null}; FB.slots.B = {c: cB, pts: null, px: null}; thumb('A'); thumb('B');
+  try{
+    fbMsg('Restoring A and B…');
+    for(const k of ['A', 'B']){
+      const s = FB.slots[k], pts = await detect(s.c);
+      if(FB.slots[k] !== s) return;   /* replaced meanwhile */
+      if(!pts){ FB.slots[k] = null; thumb(k); fbMsg('Could not find the face in ' + k + ' again.'); L('blend restore: no face in ' + k, 'err'); return; }
+      s.pts = pts; thumb(k);
+    }
+    fbMsg('A and B restored from the Roll. Move the slider to blend again.');
+    L('blend: A and B restored from Roll item', 'ok');
+  }catch(e){ L('blend restore failed: ' + (e && e.message || e), 'err'); fbMsg('Restore failed: ' + (e && e.message || e)); }
+}
+window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, affTri, hull, ensureModel, detect, setSlot, render, EYE_R, EYE_L, NPTS};
+})();
 </script>
 <script>
 /* V1.7.1 — eight-page mini-zine editor. Images and text are independent local layers. */
