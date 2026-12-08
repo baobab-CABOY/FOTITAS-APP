@@ -64,8 +64,13 @@ The original 100-doodle CC0 pack is delivered separately in the conversation ZIP
 
 ## Status / limitations
 
+**2026-12-08:** the Tabler Icons outline set (v3.56.0, MIT, 3,839 icons, brand logos excluded) is vendored as `assets/tabler-thermal.json` with its licence in `assets/third-party/tabler/LICENSE`, and used by the BETA Art Library mod. The other sources are still only reachable through the downloader script.
+
+
 The source libraries and licenses have been researched. This repository change adds a reproducible downloader and source/rights documentation. The execution environment used for this session cannot fetch external binary archives, so the full upstream third-party collections have **not** been downloaded or committed by this change. Run the script in an internet-connected checkout to vendor them. Do not describe the full third-party library as bundled until that step completes.
-# Illustration and sticker asset sources
+---
+
+# Appendix: earlier research notes (from branch research/thermal-art-asset-library, archived 2026-12-08)
 
 Research snapshot: 2026-11-30. Goal: printable black-and-white outline art for FOTITAS, with cute, useful, playful and funny subjects. Prefer SVG so the app can rasterise artwork to the printer's native width.
 
