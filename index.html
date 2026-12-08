@@ -1,4 +1,46 @@
 <!doctype html>
+<!--
+  FOTITAS SECTION MAP (V1.7.3, 2026-12-08). Find a section with: grep -n "<anchor>" index.html   (line numbers move, anchors do not)
+  Rule for AI agents (AGENTS.md "Token budget"): never read this file whole; grep an anchor, then read only that line range.
+  CSS (one style block in <head>)
+    "===== V1.1 ====="                         base theme, cards, tabs
+    "===== V1.4.0: help, community"            help cards, Community, Collage/Decoupage, Selfomaton CSS
+    "===== V1.7.3 Dec 7: General ====="        capture box, LIVE/Stop colours, ON pill, mod power switch, Mod Store colours, undo bar
+    "===== V1.7.3 Dec 8: former Beta Lab"      receipts, doodle overlay, mirror, BETA chips
+    "===== V1.7.3 Dec 8: Zine Maker + icon"    icon library window, roll tags / warning
+    "===== V1.7.3 Dec 8: cute Kid mode ====="  kid card, kiosk colours, sweating printer
+  HTML
+    "Top Bar:"                            model, Bluetooth, heat, battery, Stop
+    "Profile sign-in (V1.3.7)"            👤 account overlay (#acctOverlay, PUBLIC profile, challenges)
+    "V1.4.0 overlays:"                    help card, Community page, profile page, Museum, icon library, kiosk (#kiosk)
+    "Pinned Top Viewport Stage:"          #paperSheet / #view, Print, Roll, Export, Library, undo/redo, crop
+    "Capture & Source Controls"              LIVE · Booth · Scanline (#capCard, #boothPanel, #scanPanel)
+    "V1.7.3: Look · Frame · Strip"        #lfGrid: Look, Frame (#frame), Strip / poster
+    "V1.7.2: all module tabs live"        #tabGrid: every mod card (data-target="tab…Body")
+    "Mod Store (BETA)"                    #tabModCard
+    "Camera Roll / Reprint Queue"            #histList, tags, cloud
+    "Clean Collapsible Console Card"         Advanced & Debug (memory, idle disconnect, log)
+  JS
+    script block 1 (main)                      state, BLE transport + drivers, image pipeline (draw, renderBitmapToView, composeWithFrame,
+                                               drawFrameDeco, exportCanvas), printing (doPrint, sessionOpen), all regular mods
+    "function drawFrameDeco"                   frames incl. heart + kid frames
+    "async function doPrint"                   print entry point (heat / cool-down / Stop live here — change with care)
+    "V1.7.3 (Dec 8): Icon library window"      iconLibOpen
+    "V1.7.3 (Dec 8) BETA: Art Library"         AL, alLoad (assets/tabler-thermal.json)
+    "V1.7.3 (Dec 8): Camera Roll"              renderHistory, tags, cloud send
+    "const MODS = ["                           Mod Store list (cat, beta), modsApply, BETA off by default
+    "V1.7.3 (Dec 7): General"                  flip, idle disconnect, UNDO, POWER_MODS, _prevSrc restore
+    "V1.4.0: help, Community, Collage"         HELP map, cut-out (Decoupage) engine
+    "V1.7.3 (Dec 7): Community 2"              Community feed, Museum, agreement, admin
+    "V1.7.3 (Dec 7): public profiles"          profiles, follow, challenges, Suggest · Vote · Poll
+    "V1.5.0: email sign-in"                    Supabase client (cloud()), accounts
+    "V1.7.3: ☁ My cloud"                       cloud page, admin panel
+    "V1.7.3 Pixel Art mod (round 2)"           PX, pxPower, live pixels
+    "V1.7.3 Kid mode: the Selfomaton"          kidStart / kidEnd, kid frames picker
+    script id="betaScript"                     former Beta Lab: Sticker Sheet, Receipts, Time Smear, ASCII, Sketch, Haiku, Morph, Doodle, Funny Mirror
+    script id="blendScript"                    BETA Face Blend (MediaPipe from vendor/mediapipe/)
+    last script block                          Zine Maker (z8…, window.z8Mode / z8Cook / z8AddIcon)
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">

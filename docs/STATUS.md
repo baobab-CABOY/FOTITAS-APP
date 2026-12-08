@@ -112,3 +112,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - **Implementation:** not started. Current V1.4.1 single-file app remains the production baseline. No backend, cloud uploads, cross-device sync, real accounts or payment processing have been added.
 - **M1:** specified and ready to implement on a separate app path. Acceptance requires build/type-check/tests, local persistence across reload, safe .fotitas import/export and no changes to the current production app.
 - **Verification:** no M1 code or tests have been run as part of this documentation change. No printer hardware status is changed by this architecture decision.
+
+## 2026-12-08 · main after the merges (Claude)
+- main has V1.7.3 BETA + BETA Face Blend / Art Library + the docs branches. Full `npm test` passes on main. Snapshot `versions/V1.7.3/index.html`.
+- Branch clean-up NOT done: this session's git proxy refuses pushing tags and deleting branches (HTTP 403). `feat/face-blend` and `feat/thermal-asset-library` hold history that main does not have (their features were rebuilt, not merged); keep them until they can be tagged `archive/…`.
+- Supabase Community update still not applied (see above).
