@@ -6646,7 +6646,7 @@ async function loadRollItem(it){
   const st = it.st;
   if(it.mods){
     if(it.mods.stereoL){ stereoL = it.mods.stereoL; stereoR = it.mods.stereoR; $('slotL').classList.add('loaded'); $('slotR').classList.add('loaded'); drawThumb('cvStereoL', stereoL); drawThumb('cvStereoR', stereoR); }
-    if(it.mods.fbA && window.__blend){ window.__blend.restore(it.mods.fbA, it.mods.fbB); }
+    if(it.mods.fbA && window.__blend){ if(modsOff.includes('tabBlendCard')) log('This picture was made with Face Blend (BETA): add it in the Mod Store to edit faces A and B again.', 'warn'); else window.__blend.restore(it.mods.fbA, it.mods.fbB); }
     if(it.mods.dexpA){ dexpA = it.mods.dexpA; dexpB = it.mods.dexpB; $('slotDexpA').classList.add('loaded'); $('slotDexpB').classList.add('loaded'); drawThumbContain('cvDexpA', dexpA); drawThumbContain('cvDexpB', dexpB); }
   }
   if(it.kind === 'fresco'){ panoFrames = it.frames.slice(); (st.fo || []).forEach((o, i) => { if(panoFrames[i]){ panoFrames[i]._ax = o[0]; panoFrames[i]._cx = o[1]; } }); renderPanoFrames(); stitchPanorama(false, true); }
@@ -7532,7 +7532,8 @@ function appReset(){
     else el.value = el.defaultValue;
   });
   applyLook('portrait');
-  const quiet = new Set(['stereoWindow','stZoom','stPanX','stPanY','dexpMix','dexpThresh','dexpAX','dexpAY','dexpAZ','dexpBX','dexpBY','dexpBZ']);
+  try{ if(window.__blend){ const F = window.__blend.FB; F.slots.A = F.slots.B = null; F.outSrc = null; ['fbThumbA', 'fbThumbB'].forEach(id => { const c = $(id); if(c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }); } }catch(_){}
+  const quiet = new Set(['fbT', 'stereoWindow','stZoom','stPanX','stPanY','dexpMix','dexpThresh','dexpAX','dexpAY','dexpAZ','dexpBX','dexpBY','dexpBZ']);
   document.querySelectorAll('input[type=range][id]').forEach(el => { if(!keep(el) && !quiet.has(el.id)) try{ el.dispatchEvent(new Event('input', {bubbles: true})); }catch(_){} });
   try{ $('btnPosterGap').textContent = '▯ Gap: OFF'; $('btnPosterGap').classList.remove('active'); $('stripChoiceBar').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.strips === 1)); $('stripBar').hidden = true; }catch(_){}
   try{ renderPanoFrames(); }catch(_){}
@@ -7787,7 +7788,7 @@ setInterval(() => {
 
 /* UNDO / REDO for any mod: the photo + every Look / Frame / Strip / mod setting */
 const UNDO = {stack: [], i: -1, busy: false, t: 0, max: 25};
-function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard')); }
+function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard, #tabBlendCard')); }
 function undoSnap(){ const v = {}; undoScope().forEach(e => { if(e.type === 'file') return; v[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; }); return {src, look: currentLookKey, v}; }
 function undoSame(a, b){ if(!a || !b || a.src !== b.src) return false; for(const k in a.v) if(a.v[k] !== b.v[k]) return false; return true; }
 function undoPush(){
