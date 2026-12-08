@@ -6507,7 +6507,7 @@ function stereoEyeOp(op){
     if(r){ x.translate(o.width, 0); x.rotate(Math.PI / 2); } else { x.translate(o.width, 0); x.scale(-1, 1); } x.drawImage(c, 0, 0); return o; };
   const L = tf(stereoL), Rr = tf(stereoR); if(op === 'flip'){ stereoL = Rr; stereoR = L; } else { stereoL = L; stereoR = Rr; }
   drawThumb('cvStereoL', stereoL); drawThumb('cvStereoR', stereoR); autoAlignAndComposeStereo(true);
-  log(op === 'rot' ? '3D: both eye pictures turned, the card stays horizontal.' : '3D: mirrored and eyes swapped, the depth stays right.', 'ok'); return true;
+  log(op === 'rot' ? '3D: both eye pictures turned (for photos taken with the phone sideways); the card stays horizontal. If the 3D looks wrong, turn again.' : '3D: mirrored and eyes swapped, the depth stays right.', 'ok'); return true;
 }
 $('btnRot').addEventListener('click', () => { if(stereoEyeOp('rot')) return; rot = (rot + 1) % 4; schedule(); });
 $('btnRotPoster').addEventListener('click', () => { rot = (rot + 1) % 4; schedule(); });
@@ -7669,7 +7669,9 @@ function idleMin(){ try{ const v = localStorage.getItem('fotitasIdleMin'); retur
 $('idleMin').value = String(idleMin());
 $('idleMin').addEventListener('change', () => { try{ localStorage.setItem('fotitasIdleMin', $('idleMin').value); }catch(_){} btLastUse = Date.now(); log(+$('idleMin').value ? 'The printer disconnects after ' + $('idleMin').value + ' min without printing.' : 'Auto-disconnect off.', 'ok'); });
 { const _ss = setState; setState = function(c){ if(c) btLastUse = Date.now(); return _ss.apply(this, arguments); }; }
-$('btnPrint').addEventListener('click', () => { btLastUse = Date.now(); }, true);
+{ const _dp = doPrint; doPrint = async function(){ btLastUse = Date.now(); try{ return await _dp.apply(this, arguments); } finally { btLastUse = Date.now(); } }; }
+{ const _so = sessionOpen; sessionOpen = function(){ btLastUse = Date.now(); return _so.apply(this, arguments); }; }
+setInterval(() => { if(printing || (typeof slitActive !== 'undefined' && slitActive) || (typeof SO !== 'undefined' && SO.on)) btLastUse = Date.now(); }, 5000);   /* a running booth / scan / print is never idle */
 setInterval(() => {
   const m = idleMin(); if(!m || printing || !(dev && dev.gatt && dev.gatt.connected)) return;
   if(Date.now() - btLastUse > m * 60000){ disconnect(); log('💤 Printer disconnected: nothing printed for ' + m + ' min (saves its battery). Tap Bluetooth to connect again. Change this in Advanced & Debug.', 'warn'); }
@@ -7677,7 +7679,7 @@ setInterval(() => {
 
 /* UNDO / REDO for any mod: the photo + every Look / Frame / Strip / mod setting */
 const UNDO = {stack: [], i: -1, busy: false, t: 0, max: 25};
-function undoScope(){ return document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]'); }
+function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard')); }
 function undoSnap(){ const v = {}; undoScope().forEach(e => { if(e.type === 'file') return; v[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; }); return {src, look: currentLookKey, v}; }
 function undoSame(a, b){ if(!a || !b || a.src !== b.src) return false; for(const k in a.v) if(a.v[k] !== b.v[k]) return false; return true; }
 function undoPush(){
@@ -7706,11 +7708,14 @@ undoSync();
 
 /* closing a maker mod (Sticker, Optical, Sticker Sheet, Receipts…) brings back the photo it started from */
 document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle').forEach(t => t.addEventListener('click', () => {   /* capture: runs before the mod's own handler */
-  const c = t.closest('.tab-card'); if(!c.classList.contains('open') && src && !['zine', 'optic', 'beta'].includes(src.mod)) c._prevSrc = src; }, true));
+  const c = t.closest('.tab-card'); if(c.classList.contains('open')) return;
+  if(src && !['zine', 'optic', 'beta'].includes(src.mod)) c._prevSrc = src;
+  else { const o = [...document.querySelectorAll('#tabGrid > .tab-card.open')].find(x => x._prevSrc); c._prevSrc = o ? o._prevSrc : null; } }, true));
 document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle').forEach(t => t.addEventListener('click', () => {
   const c = t.closest('.tab-card');
   if(c.classList.contains('open')) return;
-  if(src && ['zine', 'optic', 'beta'].includes(src.mod) && c._prevSrc && c._prevSrc !== src && c.id !== 'tabPixelCard'){ src = c._prevSrc; src.keepView = true; if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); draw(); }
+  const prev = c._prevSrc; delete c._prevSrc;
+  if(src && ['zine', 'optic', 'beta'].includes(src.mod) && prev && prev !== src && c.id !== 'tabPixelCard'){ src = prev; src.keepView = true; if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); draw(); }
 }));
 /* on / off switch next to the name of some mods: appears once the mod is open; off = mod closed, photo back to before the mod */
 const POWER_MODS = {tabOpticCard: 'optic', tabDexpCard: 'dexp', tabStereoCard: 'stereo', tabCollageCard: 'collage', tabStickerSheetCard: 'beta', tabReceiptCard: 'beta', tabSmearCard: 'beta', tabAsciiCard: 'beta', tabSketchCard: 'beta', tabHaikuCard: 'beta', tabMorphCard: 'beta', tabDoodleCard: 'beta', tabMirrorCard: 'mirror'};
@@ -9483,13 +9488,15 @@ $('pxOn').closest('label').addEventListener('click', e => e.stopPropagation());
 document.querySelector('[data-target="tabPixelBody"]').addEventListener('click', () => {
   const open = !$('tabPixelBody').hidden;
   if(open && !PX.everOn){ PX.everOn = true; pxPower(true); }
-  if(!open){ pxLiveStop(); if(PX.on) pxPower(false); }
+  if(!open){ if(PX.live){ pxLiveStop(); if(stream) stopCam(); PX.base = null; } if(PX.on) pxPower(false); }
 });
 function pxLiveStop(){ PX.live = false; clearInterval(PX.liveT); PX.liveT = 0; $('pxLive').classList.remove('on'); $('pxLive').textContent = '● Live'; }
 $('pxLive').addEventListener('click', async () => {
   if(PX.live){ pxLiveStop(); if(stream) stopCam(); PX.base = null; return; }
-  if(!PX.on) pxPower(true);
+  if(PX.starting) return; PX.starting = true;
+  try{ if(!PX.on) pxPower(true);
   const ok = await startCam(false, false); if(!ok) return;
+  } finally { PX.starting = false; }
   document.body.classList.add('px-on');
   PX.live = true; $('pxLive').classList.add('on'); $('pxLive').textContent = '■ Stop live';
   PX.liveT = setInterval(() => { if(!stream){ pxLiveStop(); return; } const c = grabFrameCanvas(false); if(!c) return; PX.base = c; pxFromPhoto(true); }, 160);

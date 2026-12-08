@@ -7,6 +7,7 @@ alter table public.posts add column if not exists mods text not null default '' 
 alter table public.posts add column if not exists in_gallery boolean not null default false;
 drop policy if exists "posts update own gallery" on public.posts;
 create policy "posts update own gallery" on public.posts for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant update (in_gallery) on public.posts to authenticated;   -- review fix: the policy needs a column grant; posts_guard pins every other column
 -- only in_gallery may change through that policy: everything else is pinned by this trigger
 create or replace function public.posts_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -121,6 +122,8 @@ alter table public.profiles add column if not exists tier text not null default 
 create or replace function public.profiles_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.tier <> coalesce(old.tier, 'free') and not public.is_admin() then new.tier := coalesce(old.tier, 'free'); end if;
+  if (tg_op = 'INSERT' or new.display is distinct from old.display) and not public.is_admin()
+     and exists (select 1 from public.banned_names b where b.display = lower(new.display)) then raise exception 'That username cannot be used.'; end if;
   return new;
 end $$;
 drop trigger if exists profiles_guard on public.profiles;
@@ -270,7 +273,8 @@ create table if not exists public.poll_votes (
 );
 alter table public.poll_votes enable row level security;
 drop policy if exists "poll votes own" on public.poll_votes;
-create policy "poll votes own" on public.poll_votes for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "poll votes own" on public.poll_votes for all to authenticated using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and exists (select 1 from public.polls p where p.id = poll_id and choice < array_length(p.options, 1)));
 grant select, insert, update on public.poll_votes to authenticated;
 create or replace function public.poll_results(p uuid) returns table (choice smallint, n bigint) language sql stable security definer set search_path = public as $$
   select choice, count(*) from public.poll_votes where poll_id = p group by choice;

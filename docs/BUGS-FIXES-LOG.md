@@ -168,3 +168,11 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 | Computer export gives two pictures + "copy" | `navigator.share` with files also exists on desktop Chrome (share sheet) | Share only when `(pointer:coarse)`; computers download | Desktop: 1 download |
 | Old text + frame back on every start | `acctSettings()` saved the whole form (caption, frame) and login re-applied it | `PER_PICTURE` fields stripped on save and on load (`acctForm`) | `acctSettings().form` has no caption / frame |
 | Stop didn't stop Live | `masterStop` ignored the camera | calls `stopCam()` when the live view is up | Fake camera: stream off |
+
+## 2026-12-08 · V1.7.3 fresh review before merge (Claude)
+- Kid mode did not unlock with the FOTITAS account password (owner report). Fix: `soUnlock` also signs in with the account password. Not yet tried on the phone.
+- Review: idle auto-disconnect could cut Kid mode / Selfomaton / Zine page prints (only the Print button refreshed the timer). Fix: every `doPrint`, scan session and running booth refreshes it.
+- Review: closing a maker mod could bring back an older photo (`_prevSrc` never cleared). Fix: cleared on close; a mod opened over another mod's result inherits that mod's photo.
+- Review (SQL, not applied yet): `posts` needed `grant update (in_gallery)` for "To my gallery"; banned names now also refused by the database; poll votes limited to the poll's answers.
+- Review: undo/redo no longer touches Selfomaton, Kid mode or Mod Store settings; Pixel Art live stops the camera when the mod closes and cannot start twice.
+- Open from the review: 3D ↻ turns both eye pictures (meant for photos taken sideways); deleting a post and posting again gets around the daily limit; votes on hidden suggestions are still counted.
