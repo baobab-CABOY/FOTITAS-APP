@@ -215,3 +215,14 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `#pxOn` (label `.px-switch`) → `pxPower(on)`: moves `#pxWrap` + `#pxViewRow` into `#pxStageHost` (`body.px-on` hides the normal stage), saves `PX.prevSrc` / `PX.prevLook`, `applyLook('off')`; off restores both.
 - `pxSize` (vh, `--pxh`), `pxMag` (1–8×), tool `pan`. `pxModeBW` / `pxModeCol` drive hidden `#pxColor` (`pxSetColour`). `PX_PAL` index 0 = lightest (paper); `pxDarkest()` default ink.
 - Import: `pxBr`, `pxCt`; filters clean | dither | fs | noise | poster | outline | bold; `pxCols` up to 384. `pxCanvasOut()` → `src.mod = 'pixel'`.
+
+### V1.7.3 Dec 8: former Beta Lab mods
+- Cards in `#tabGrid` with `data-bm`: `tabStickerSheetCard` (sticker), `tabReceiptCard` (receipt), `tabSmearCard` (smear), `tabAsciiCard` (ascii), `tabSketchCard` (sketch), `tabHaikuCard` (haiku), `tabMorphCard` (morph, BETA), `tabDoodleCard` (doodle, BETA); plus `tabMirrorCard` (Funny Mirror, `betaFx` hook). Opening one sets the hidden `#betaMod` and moves `#betaStrip` (`#betaMsg` + `#btnBetaStop`) into it; closing sets `betaMod = none`.
+- Live mods use `betaFx` (ASCII `asciiArt2`, Sketch `sketch2`, Mirror `funnyMirror`). Output mods call `send(cv, note, quiet)` → `src.mod = 'beta'`, `src.bm`. `current()` returns the original photo (`B.photo`).
+- Mod Store: `MODS[].cat` make | transform | creative | beta, `beta: true` → off on first sight (`fotitasBetaSeen`). `POWER_MODS` switches. Capture-phase listener records `card._prevSrc`; closing a maker mod restores it.
+- Receipts: `fotitasRcLines` (lines), `fotitasTill` (kept receipts). Doodle overlay `#dpStage` inside `#paperSheet`; `dpBake()`.
+- Roll: `it.tags`, `it.autoTags` (`rollAutoTags`), `it.cloud` (storage path), `cloudUploadCanvas(cv)`, `rollToCloud`, `#rollTags`, `#rollWarn`, `#rollCloudOn`. Zine Maker open → `saveToHistory` stores the folding sheet (`src.mod = 'zine8'`).
+- Icon library: `iconLibOpen(cb)` (`#iconLib`), used by `z8AddIcon(key, name)`.
+- Kid frames in `drawFrameDeco` (`kidFaces`, `kidMonsters`, `kidClouds`, `kidCrown`, `kidBubbles`); `#kidFrames`, `KID.frame`; `#kPrinting` animation during `doPrint`. `soUnlock` also checks the FOTITAS account password.
+- Stereo: `#stEyeShape`; `stereoEyeOp('rot'|'flip')` on `btnRot` / `btnFlip` when `src.stereoCard`.
+- Decoupage: `#cutAlgo` auto | people | sticker | geo, `#cutGeo`; `cutAlgoMask()`; `#btnCutEditUndo`.

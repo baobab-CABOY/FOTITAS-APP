@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-07. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-08. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -96,3 +96,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Done on the branch, jsdom suite + headless Chrome only (no phone, no print): Community rework, profiles, challenges, Vote, undo/redo, capture line, Mod Store categories, heart frame, idle auto-disconnect, Parallax removed.
 - `unverified`: idle auto-disconnect on a real printer; undo/redo inside Zine Maker layers (not covered: Zine Maker keeps its own state).
 - Server migration `v173_community.sql` NOT applied (blocked, waiting for owner approval).
+
+## 2026-12-08 · V1.7.3 BETA, Dec 7 list finished (Claude)
+- Everything on the Dec 7 list is built: jsdom suite passes, headless Chrome checks at phone size show no page errors. **Not tried on the iPhone and nothing printed.**
+- `unverified` on the phone: Doodle drawing on the stage (touch), Pixel Art live camera speed, Sticker Sheet A4 PDF pop-up in Bluefy, Kid mode account-password unlock, sweating-printer animation during a real print, Decoupage "people & faces" on real photos (skin-tone rule, no AI), Funny Mirror speed on 12 MP photos.
+- Server: the Community update (`fotitas_v173_community`) is approved by the owner (Dec 8) but NOT applied yet: Supabase asked for a confirmation that got no answer in time. Checked on the server: tables `agreements`, `polls` and function `admin_ban_delete` do not exist yet.

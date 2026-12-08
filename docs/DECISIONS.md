@@ -52,3 +52,6 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-05 Keep the logo's mixed cut-out typefaces.** The iPhone problem was the tilt/animation transform clash, not the fonts; the V1.7.1 all-Arial change is reverted.
 
 - **2026-12-06 Cloud + Admin design (proposed, V1.7.3 branch).** Cloud = private Supabase bucket `cloud`, one folder per user, 50 MB each (admins unlimited), only the final image is stored. Admins live in table `admins` (only addable by SQL, never from the app); admin actions go through `admin_*` security-definer functions that check `is_admin()`. Bans stop Community posting and carry a message shown at sign-in. Account list shows no emails.
+
+- **2026-12-08 Beta Lab becomes separate mods (owner, Dec 7 + Dec 8).** Each experiment is its own card in the Mod Store. Finished ones are regular mods; unfinished ones (Morph, Doodle, later Face Blend and the asset library) carry a big BETA label, live in the Mod Store's 🧪 Beta Lab tab and are off until the person adds them. Photomaton is core and not listed. QR / text tags and Time-lapse strip are dropped.
+- **2026-12-08 Kid mode unlocks with the FOTITAS account password too** (owner report: the account password did not unlock).

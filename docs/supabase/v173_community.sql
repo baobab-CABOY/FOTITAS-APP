@@ -64,6 +64,8 @@ begin
   end if;
   return new;
 end $$;
+drop trigger if exists posts_limit on public.posts;
+create trigger posts_limit before insert on public.posts for each row execute function public.posts_limit();
 revoke execute on function public.posts_limit() from public, anon, authenticated;
 
 -- 17. Warnings: an admin deletes a post with a warning; the person sees it at sign-in
