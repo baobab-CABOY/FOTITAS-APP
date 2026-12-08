@@ -222,6 +222,8 @@
 - **Zine Collage theme:** paper background, torn card edges, jagged buttons, typewriter / marker fonts, label-maker tabs, tape pieces.
 - **Version history:** every release now kept at `versions/` (open `…/FOTITAS-APP/versions/`). V1.3.1–V1.3.4 added.
 - Tests: `t15.js` (21 checks); `t4`, `t14` updated for the moved Bluetooth button, SVG logo and °C chip. Simulation only.
+## Asset-library research 2026-11-30
+- Added `docs/ASSET-LIBRARY.md` with commercial-use illustration sources, license cautions, thermal-print selection rules and the 100-SVG CC0 starter pack delivered separately in chat. The starter pack is original generated artwork; third-party source collections are documented but not redistributed in that ZIP.
 
 ## V1.3.3 BETA (main app) 2026-11-30
 - **Bluetooth auto-select fix:** service/characteristic UUIDs are now normalised (iOS can report `AE30` short and upper-case, which made detection miss the MXW01). Detection also uses the legacy MXW01/M02X lookups and the device name as fallbacks, pre-selects the model from the name as soon as you pick, and logs a `Detect:` line with the evidence. Likely cause, unverified until a Bluefy log.
