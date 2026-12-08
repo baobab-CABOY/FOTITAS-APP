@@ -167,6 +167,11 @@
 - **Delete my cloud account** (tap twice): removes the account, posts, likes, settings and uploaded images (App Store rule).
 - Setup: `docs/supabase/schema.sql` (database + security rules; applied to the live project 2026-12-01, with table grants added after a live test found them missing) and `docs/supabase/SETUP.md` (owner steps). Library bundled in `vendor/` (no CDN).
 - Tests: new `t17` (simulation with a fake Supabase server: sign-in, wrong code, settings up/down, post, like/unlike, report, block, delete post, signed-out limits, account deletion). The real server and Bluefy are not tested yet.
+## Platform architecture decision (2026-12-01)
+- Owner approved gradual migration, hybrid/local-first storage and a free core for life (no subscription at launch).
+- Defined target stack: React + TypeScript + Vite, Capacitor, Supabase, Stripe web checkout, RevenueCat mobile entitlements, Resend and GitHub Actions.
+- Added the canonical technical architecture and M1 platform-foundation acceptance criteria. Documentation only; no app code or runtime behaviour changed.
+- See `docs/TECHNICAL-ARCHITECTURE.md`.
 
 ## V1.4.1 BETA (main app) 2026-12-01
 - **Memory limit (stability):** new 3-way switch in ⚙️ Advanced & Debug (panel renamed from "Advanced Console & Debug Log"). **Safe 200 MB** (highest stability) · **Balanced 400 MB** (default) · **Off** (no cap, red warning: the app can slow down, reload or crash). Saved on the device.

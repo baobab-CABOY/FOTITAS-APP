@@ -21,3 +21,13 @@ Basis: Chrome 117+ supports Web Serial over Bluetooth RFCOMM on desktop and Chro
 ## Accounts and user content (V1.5.0)
 - Email-code accounts on Supabase. Apple: in-app account deletion is present (`Delete my cloud account`); user-generated content has report, block and hiding; still needed before submission: terms + privacy policy pages and a way to contact the developer. If Google/Facebook sign-in is ever added, Sign in with Apple must be offered too.
 - The same Supabase project and `schema.sql` work from native iOS/Android SDKs; `vendor/` supabase-js would be replaced or kept inside the WebView.
+## Approved app framework and migration path (2026-12-01)
+
+The owner approved a gradual migration to a shared React + TypeScript + Vite app packaged for iOS and Android with Capacitor. The current single-file web app remains operational during migration; do not replace it in one rewrite. See `TECHNICAL-ARCHITECTURE.md` for the complete stack and milestone plan.
+
+- Extract shared creative and printer logic only in small, tested slices.
+- Keep driver, transport and platform adapter separate. Drivers must not depend directly on Web Bluetooth or Capacitor APIs.
+- Use Web Bluetooth for supported web BLE workflows and a Capacitor BLE adapter for native BLE. BLE support does not imply Classic SPP support.
+- Classic SPP requires a separately verified native Android transport and/or the planned ESP32 bridge for iOS-compatible connectivity.
+- Native releases require meaningful native capabilities and real-device + real-printer verification; a web wrapper alone is insufficient.
+- M1 is web-only scaffolding and local persistence. Native packaging and native Bluetooth are explicitly out of scope until later milestones.

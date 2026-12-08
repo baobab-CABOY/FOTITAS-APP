@@ -105,3 +105,10 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 ## 2026-12-08 · BETA Face Blend + Art Library (Claude)
 - Face Blend: `tests/t13_faceblend.py` 13/13 in headless Chromium (desktop, blend 242 ms). Still `unverified` in Bluefy on the iPhone (19 MB model, WASM speed).
 - Art Library: headless Chromium over http: loads, search, puts a drawing on the stage. Not printed yet; line thickness for thermal is a guess (2.4 default).
+## Platform architecture status (2026-12-01)
+
+- **Decision:** approved by owner — gradual migration; hybrid/local-first storage; free core for life, no subscription at launch.
+- **Target stack:** React + TypeScript + Vite; Capacitor; Supabase; Stripe web checkout; RevenueCat mobile purchase state; Resend; GitHub Actions. See `TECHNICAL-ARCHITECTURE.md`.
+- **Implementation:** not started. Current V1.4.1 single-file app remains the production baseline. No backend, cloud uploads, cross-device sync, real accounts or payment processing have been added.
+- **M1:** specified and ready to implement on a separate app path. Acceptance requires build/type-check/tests, local persistence across reload, safe .fotitas import/export and no changes to the current production app.
+- **Verification:** no M1 code or tests have been run as part of this documentation change. No printer hardware status is changed by this architecture decision.
