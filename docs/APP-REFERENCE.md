@@ -226,3 +226,7 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Kid frames in `drawFrameDeco` (`kidFaces`, `kidMonsters`, `kidClouds`, `kidCrown`, `kidBubbles`); `#kidFrames`, `KID.frame`; `#kPrinting` animation during `doPrint`. `soUnlock` also checks the FOTITAS account password.
 - Stereo: `#stEyeShape`; `stereoEyeOp('rot'|'flip')` on `btnRot` / `btnFlip` when `src.stereoCard`.
 - Decoupage: `#cutAlgo` auto | people | sticker | geo, `#cutGeo`; `cutAlgoMask()`; `#btnCutEditUndo`.
+
+### V1.7.3 Dec 8: BETA Face Blend + Art Library
+- `tabBlendCard` + `<script id="blendScript">` (from feat/face-blend): `window.__blend` {FB, restore, ensureModel, detect, setSlot, render}; `src.mod = 'blend'`; Roll `it.mods = {fbA, fbB}`. MediaPipe from `vendor/mediapipe/`, loaded on first opening.
+- `tabArtLibCard`: `AL`, `alLoad()` fetches `assets/tabler-thermal.json` ({v, license, icons: {name: [category, tags, nodes]}}), `alSvg`, `alCanvas`, `alUse` → `src.mod = 'artlib'` or `z8Cook` when the Zine Maker is open.
