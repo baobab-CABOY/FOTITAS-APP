@@ -19,13 +19,13 @@ setTimeout(async ()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await wait(300);
  // 1. tab layout
- T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabFrameCard','tabStripCard','tabPanoCard','tabDexpCard','tabZineCard','tabOpticCard','tabBookletCard','tabCollageCard','tabPixelCard','tabWeirdCard','tabStereoCard','tabStickerSheetCard','tabReceiptCard','tabSmearCard','tabAsciiCard','tabSketchCard','tabHaikuCard','tabMorphCard','tabDoodleCard','tabBlendCard','tabArtLibCard','tabMirrorCard','tabSelfoCard','tabKidCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
+ T('tab order',()=>{ const ids=[...ev(`document.querySelectorAll('.tab-card:not(.sub-tab)')`)].map(e=>e.id); const want=['tabLookCard','tabFrameCard','tabStripCard','tabPanoCard','tabDexpCard','tabZineCard','tabOpticCard','tabBookletCard','tabCollageCard','tabPixelCard','tabWeirdCard','tabStereoCard','tabStickerSheetCard','tabReceiptCard','tabSmearCard','tabAsciiCard','tabSketchCard','tabHaikuCard','tabMorphCard','tabDoodleCard','tabBlendCard','tabMirrorCard','tabSelfoCard','tabKidCard','tabModCard']; if(ids.join()!==want.join()) throw new Error(ids.join()); return ids.length+' tabs'});
  T('photomaton nested in capture',()=>{ if(!ev(`$('btnLive').closest('.card').contains($('tabBoothCard'))`)) throw new Error('no'); return 'ok'});
  T('strip has its own tab',()=>{ if(!ev(`$('tabStripBody').contains($('tabPosterCard'))`)) throw new Error('no'); return 'ok'});
  T('labels',()=>{ const t=ev(`[...document.querySelectorAll('.chev')].map(e=>e.textContent).join('|')`); for(const k of ['Mural','Endless','Stereoscopic 3D','Receipts','Haiku','Decoupage']) if(!t.includes(k)) throw new Error(k); if(/Fresco|Weird/.test(t)) throw new Error(t); return t});
  // nested toggle opens sub-tab only
  ev(`document.querySelector('[data-target=tabLookBody]').click(); document.querySelector('[data-target=tabStripBody]').click()`);
- T('Look / Frame / Strip are separate tabs',()=>{ if(ev(`$('tabLookBody').hidden`)||ev(`$('tabStripBody').hidden`)) throw new Error('hidden'); ev(`document.querySelector('[data-target=tabStripBody]').click()`); return 'ok'});
+ T('Look / Frame / Strip are separate tabs',()=>{ if(ev(`$('tabStripBody').hidden`)) throw new Error('strip hidden'); if(!ev(`$('tabLookBody').hidden`)) throw new Error('Dec 8: only one of Look / Frame / Strip open at a time'); ev(`document.querySelector('[data-target=tabStripBody]').click()`); return 'ok'});
  // 2. zine defaults to optical
  T('sticker starts on Useful; Optical is its own card',()=>{ if(ev(`activeZineSubTab`)!=='p3Sticker'||ev(`stkSet`)!=='useful'||!ev(`$('p3Type').hidden`)||!ev(`$('tabOpticBody').contains($('p3Optic'))`)) throw new Error('bad'); return ev(`$('p3Tabs').querySelector('button').textContent`)});
  // 3. Off look keeps frame, caption, contrast

@@ -316,7 +316,7 @@ input,select,textarea{
 .paper-sheet{
   position:relative;display:inline-flex;flex-direction:column;align-items:center;
   background:#fff;
-  padding:0 4px; /* 0.5mm side margin (~4px at 203 DPI / 384px width) */
+  padding:0 var(--stageMargin,0px); /* Dec 8: preview margin only (prints have none); set in Advanced & Debug */
   box-shadow:0 0 0 1px rgba(255,255,255,.15);
   flex-shrink:0;
 }
@@ -753,8 +753,6 @@ html[data-theme="kawaii"] body{font-family:"Chalkboard SE","Comic Sans MS","Aria
 html[data-theme="kawaii"] .card,html[data-theme="kawaii"] .topbar,html[data-theme="kawaii"] .stage-card{background:#fff;border:2.5px solid #f3a6c8;border-radius:22px;box-shadow:0 5px 0 #f7c6dc}
 html[data-theme="kawaii"] .tab-card:nth-of-type(3n+2){border-color:#9fdcd2;box-shadow:0 5px 0 #c8eee8}
 html[data-theme="kawaii"] .tab-card:nth-of-type(3n){border-color:#c9b6f2;box-shadow:0 5px 0 #ddd0f7}
-html[data-theme="kawaii"] .tab-toggle .chev::before{content:"♡ ";color:#ff7eb6}
-html[data-theme="kawaii"] .tab-toggle .chev::after{content:" ✧"}
 html[data-theme="kawaii"] button:not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive),html[data-theme="kawaii"] .pill,html[data-theme="kawaii"] select,html[data-theme="kawaii"] input:not([type=range]){background:#fff7fb;color:#6b3f6e;border:2px solid #f3a6c8;border-radius:999px;box-shadow:0 3px 0 #f7c6dc}
 html[data-theme="kawaii"] button.active,html[data-theme="kawaii"] .pill.active{background:#ff9ec7;color:#fff;border-color:#ff7eb6}
 html[data-theme="kawaii"] #btnLive{background:#8fd3c9;color:#2f5f59;border-radius:999px;border:2px solid #5fb3a7}
@@ -981,6 +979,69 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
 .al-cats{flex-wrap:wrap;gap:4px;margin:6px 0}.al-cats button{font-size:11px;padding:3px 8px}.al-cats .active{background:var(--fg)!important;color:var(--bg)!important}
 .al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px;max-height:360px;overflow:auto;margin:6px 0}
 .al-grid button{padding:4px;min-height:0;background:#fff}.al-grid img{width:100%;aspect-ratio:1;display:block}
+/* ===== Dec 8 evening: Kid kiosk layout: framed live picture, safe fun buttons, big button ===== */
+.kiosk.kid video{opacity:0}
+.k-fxwrap{position:absolute;left:0;right:0;top:max(56px,calc(env(safe-area-inset-top) + 46px));bottom:calc(min(64vw,330px) * .62 + 150px);display:flex;align-items:center;justify-content:center;padding:0 14px}
+.k-fxwrap[hidden]{display:none}
+.k-fxwrap canvas{max-width:100%;max-height:100%;background:#fff;border-radius:18px;border:7px solid #fff;box-shadow:0 0 0 6px #f472b6,0 12px 30px rgba(0,0,0,.35);image-rendering:pixelated}
+.k-tools{position:absolute;left:0;right:0;bottom:calc(min(64vw,330px) * .62 + 74px);display:flex;justify-content:center;gap:14px;z-index:3}
+.k-tools[hidden]{display:none}
+.k-tools button{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:32px;background:#fff;border:4px solid #111;box-shadow:0 5px 0 #111}
+.k-tools button:active{transform:translateY(4px);box-shadow:0 1px 0 #111}
+.k-tools button.pop{animation:kpop .35s}@keyframes kpop{50%{transform:scale(1.25) rotate(-8deg)}}
+.kiosk.kid .k-go{width:min(62vw,320px)!important;font-size:min(20vw,110px)!important}
+.kiosk.kid .k-bottom{background:none}.kiosk.kid .k-status{display:none}
+.kid-printer{align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.kid-printer label.chk{display:inline-flex!important;align-items:center;gap:6px;width:auto!important}.kid-printer label.chk input{width:auto;margin:0}
+.k-lock input{width:100%;margin-top:6px}
+.roll-txt{display:none}
+body.z8-on #btnSaveRoll{flex:0 0 auto;width:auto!important;padding:0 10px;gap:4px;background:linear-gradient(135deg,#f472b6,#f59e0b)!important;color:#fff!important;font-weight:900}
+body.z8-on #btnSaveRoll .roll-txt{display:inline;font-size:12px;white-space:nowrap}
+.z8-page-move{justify-content:center;align-items:center;gap:10px}.z8-nav{min-width:56px;font-size:20px}.z8-pageno{min-width:90px;text-align:center}
+.roll-ask{grid-column:1/-1;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);margin-top:6px;font-size:12px}.roll-ask p{margin:0 0 6px}.roll-ask .row{flex-wrap:wrap;gap:4px}.roll-ask button{font-size:12px;padding:5px 8px}
+.stk-lib{display:grid;grid-template-columns:1fr 120px;gap:6px;margin-top:6px}.stk-lib .bhint{grid-column:1/-1;margin:0}
+/* ===== Dec 8 evening: phone layout ===== */
+.cta-row{gap:5px!important;align-items:center}
+.cta-row > button:not(.zinester-print){flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border-radius:12px!important;align-items:center;justify-content:center}
+body:not(.live-on) .cta-row > .flip-cta{display:none!important}
+.cta-row > button.zinester-print{flex:1 1 auto!important;min-width:0!important;height:48px}
+.cta-row > button svg{width:20px;height:20px}
+body.z8-on .cta-row > #btnSaveRoll{width:auto!important;flex:0 1 auto!important;padding:0 8px!important;min-width:42px!important}
+@media (max-width:520px){ body.z8-on .cta-row > #btnSaveRoll .roll-txt{font-size:10px} body.z8-on .cta-row > #btnSave, body.z8-on .cta-row > #btnLib{display:none!important} .cta-row > button.zinester-print{min-width:96px!important} .cta-row > .cook-cta{font-size:0!important} .cta-row > .cook-cta::first-letter{font-size:18px} }
+.stage-tools{flex-wrap:nowrap!important;gap:4px!important}
+.stage-tools button,.stage-tools .undo-bar button{flex:1 1 0!important;min-width:0!important;min-height:34px!important;height:34px;padding:0!important;font-size:17px!important;border-radius:10px!important}
+.stage-tools .undo-bar{display:contents}
+#info{margin:4px 0 0;font-size:11px}
+.topbar .telem-chip[hidden]{display:none!important}
+.cap-one{display:grid!important;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.cap-one > button{min-height:56px;border-radius:16px}
+.cap-one .cap-ico{font-size:26px;padding:0}
+.live-cta{font:900 20px/1 "Arial Black",system-ui,sans-serif!important;letter-spacing:.12em;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#fde047,#f472b6)!important;color:#111!important;border:2.5px solid var(--line)!important;box-shadow:3px 3px 0 var(--line)!important;transform:rotate(-1deg)}
+.live-dot{width:12px;height:12px;border-radius:50%;background:#e11d48;box-shadow:0 0 0 3px #fff}
+body.live-on .live-cta{background:#e11d48!important;color:#fff!important}
+body.live-on .live-dot{background:#fff;animation:livePulse 1s infinite}
+/* Look · Frame · Strip: three tabs stay in place, the open one's options appear underneath, joined to it */
+#lfGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:6px!important;row-gap:0!important;margin-bottom:12px}
+#lfGrid > .tab-card{display:contents!important}
+#lfGrid > #tabLookCard > .tab-toggle{grid-column:1;grid-row:1}#lfGrid > #tabFrameCard > .tab-toggle{grid-column:2;grid-row:1}#lfGrid > #tabStripCard > .tab-toggle{grid-column:3;grid-row:1}
+#lfGrid > .tab-card > .tab-toggle{height:48px;min-height:48px!important;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:0 8px!important;display:flex;align-items:center;justify-content:space-between;gap:4px;position:relative;z-index:1}
+#lfGrid > .tab-card.open > .tab-toggle{border-bottom-color:transparent;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--accent) 10%,var(--card));height:56px;margin-bottom:-2px}
+#lfGrid > .tab-card > .tab-body{grid-column:1/-1;grid-row:2;border:2px solid var(--line);border-radius:14px;padding:10px;background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+#lfGrid > #tabLookCard.open > .tab-body{border-top-left-radius:0}#lfGrid > #tabStripCard.open > .tab-body{border-top-right-radius:0}
+/* every mod bubble: same height, name on one line, ? at the right edge */
+#tabGrid > .tab-card > .tab-toggle,#lfGrid > .tab-card > .tab-toggle{display:flex!important;align-items:center}
+#tabGrid > .tab-card > .tab-toggle{height:52px;min-height:52px!important;padding:0 8px 0 10px!important}
+.tab-toggle .chev{min-width:0;flex:1 1 auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;word-break:normal;overflow-wrap:anywhere}
+#tabGrid .tab-toggle .chev::before,#lfGrid .tab-toggle .chev::before{content:none!important}
+#btnLive.live-cta::before{content:none!important}
+#rollCloudRow label{display:flex;align-items:center;gap:6px;font-size:12px}#rollCloudRow input{width:auto;margin:0}
+.tab-toggle .qhelp{margin-left:auto!important;flex:0 0 auto;order:9;width:22px!important;height:22px!important;min-width:22px;line-height:20px!important;font-size:12px!important;padding:0!important}
+.tab-toggle .tab-dot{order:8;flex:0 0 auto}.tab-toggle .tab-dot:not(.on){display:none!important}
+html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!important;height:22px!important;min-width:22px!important;font-size:12px!important;border-width:1.5px!important}.tab-toggle .mod-count{order:8}
+#lfGrid .tab-toggle{padding:0 5px!important}#lfGrid .tab-toggle .chev{font-size:11.5px!important}
+@media (max-width:520px){ .tab-toggle .chev{font-size:11px!important;letter-spacing:0} #lfGrid .tab-toggle .chev{font-size:12px!important} #tabGrid{gap:8px!important} .tab-toggle .chev .beta-chip{font-size:8px;padding:0 4px} }
+.mod-pow{right:40px!important}
+.pl-grid input,.pl-grid select{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px}.pl-btns{flex-wrap:wrap;gap:4px;margin-top:6px}.pl-btns button,.pl-btns label{font-size:12px}
 </style>
 </head>
 <body>
@@ -1218,6 +1279,13 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
 
 <div id="kiosk" class="kiosk" hidden>
   <video id="kVideo" playsinline muted autoplay></video>
+  <div id="kFxWrap" class="k-fxwrap" hidden><canvas id="kFx"></canvas></div>
+  <div id="kTools" class="k-tools" hidden>
+    <button type="button" data-kt="look" aria-label="Change the look">🎨</button>
+    <button type="button" data-kt="frame" aria-label="Change the frame">🖼️</button>
+    <button type="button" data-kt="dots" aria-label="Change the dots">✨</button>
+    <button type="button" data-kt="silly" aria-label="Silly mirror">🙃</button>
+  </div>
   <canvas id="kScan" hidden></canvas>
   <img id="kResult" alt="" hidden>
   <div id="kCount" class="k-count" hidden></div>
@@ -1239,6 +1307,7 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
   <div id="kLock" class="k-lock" hidden>
     <div class="card acct-box">
       <p><b>Host only</b>: enter the password of <span id="kLockWho"></span> to leave the Selfomaton.</p>
+      <input id="kLockUser" placeholder="Username (FOTITAS account)" autocomplete="username" autocapitalize="none">
       <input id="kLockPass" type="password" placeholder="Password" autocomplete="current-password">
       <div class="row" style="margin-top:8px"><button type="button" id="btnKUnlock" class="pill">Unlock</button><button type="button" id="btnKStay" class="pill">Stay</button></div>
       <p id="kLockMsg" class="bhint"></p>
@@ -1258,7 +1327,7 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
       </button>
       <button id="btnFlipLive" type="button" class="flip-cta" title="Flip camera (front / back)" aria-label="Flip camera">🤳</button>
       <button id="btnCook" type="button" class="cook-cta" title="Cook: the current photo, with its look and frame, becomes a new picture on this zine page">🍳 Cook</button>
-      <button id="btnSaveRoll" class="roll-cta icon-cta" disabled title="Save to Roll" aria-label="Save to Roll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></button>
+      <button id="btnSaveRoll" class="roll-cta icon-cta" disabled title="Save to Roll" aria-label="Save to Roll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span class="roll-txt">Save to roll</span></button>
       <button id="btnSave" class="save-cta icon-cta" disabled title="Export / share" aria-label="Export / share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M8 11H5v10h14V11h-3"/></svg></button>
       <button id="btnLib" class="lib-cta icon-cta" title="Library: open a photo" aria-label="Library"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></button>
       <button id="btnMasterStop" class="master-stop-btn" title="Stop active print / stream / scanner" aria-label="Stop">■</button>
@@ -1350,13 +1419,13 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
     </div>
     <div class="stage-tools">
       <span class="undo-bar"><button type="button" id="btnUndo" title="Undo (⌘Z)" aria-label="Undo" disabled>↶</button><button type="button" id="btnRedo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled>↷</button></span>
-      <button type="button" id="btnCanvas" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)">⬚ Crop</button>
-      <button type="button" id="btnLiveFx" title="Show the look (filter) on the live camera">◐ Live filter</button>
+      <button type="button" id="btnCanvas" class="icon-only" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)" aria-label="Crop">⬚</button>
+      <button type="button" id="btnLiveFx" class="icon-only" title="Filter on / off" aria-label="Filter on / off">◐</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
       <button id="btnFlip" class="icon-only" title="Mirror horizontal" aria-label="Mirror horizontal">⇄</button>
-      <button type="button" id="btnReset" title="Back to a fresh start (keeps your theme, profile and Roll)">↺ Reset</button>
+      <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset">↺</button>
     </div>
-    <p id="info">No photo yet · 0.5mm side margin · Black out-of-paper stage.</p>
+    <p id="info">No photo yet.</p>
   </div>
 </div>
 
@@ -1367,10 +1436,10 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
   <!-- V1.7.3: Live · flip camera · Library on one line. While Live is on, the big Print button takes the photo. -->
   <!-- V1.7.3 Dec 7: one line LIVE · BOOTH · SCANLINE; the Library button lives in the top bar -->
   <div class="row cap-row cap-one">
-    <button id="btnLive">● Live</button>
+    <button id="btnLive" class="live-cta" aria-label="Live camera"><span class="live-dot"></span>LIVE</button>
     <button id="btnSelfie" class="icon-only" hidden title="Flip camera (front / back)" aria-label="Flip camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 14a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.6h-1.6"/><path d="M9.5 16.5v-1.6h1.6"/></svg></button>
-    <button id="btnBoothMenu" type="button" title="Booth: several timed shots">📸 Booth</button>
-    <button id="btnScanMenu" type="button" title="Scanline: the picture builds up line by line from the live camera">〰 Scanline</button>
+    <button id="btnBoothMenu" type="button" class="cap-ico" title="Booth: several timed shots" aria-label="Booth">📸</button>
+    <button id="btnScanMenu" type="button" class="cap-ico" title="Scanline: the picture builds up line by line from the live camera" aria-label="Scanline">〰️</button>
     <button id="btnShot" class="shutter-cta" hidden>● TAKE PHOTO</button>
     <button id="btnCam" hidden>📷 Camera</button>
   </div>
@@ -1821,7 +1890,8 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
         <label class="sl"><span id="stkNLabel">Rows</span> <b id="stkNV">6</b><input id="stkN" type="range" min="1" max="20" value="6"></label>
       </div>
       <div id="stkIconsBox">
-      <div class="phase3-tabs stk-sets" id="stkSets"><button type="button" data-set="useful" class="active">🧭 Functional</button><button type="button" data-set="cute">🐱 Cute</button><button type="button" data-set="words">💬 Words</button></div>
+      <div class="phase3-tabs stk-sets" id="stkSets"><button type="button" data-set="useful" class="active">🧭 Functional</button><button type="button" data-set="cute">🐱 Cute</button><button type="button" data-set="words">💬 Words</button><button type="button" data-set="library">📚 Library</button></div>
+      <div id="stkLibRow" class="stk-lib" hidden><input id="stkLibQ" placeholder="Search 3,800 drawings: cat, cake, bike…" autocomplete="off"><select id="stkLibCat" aria-label="Category"></select><p id="stkLibMsg" class="bhint"></p></div>
       <div class="row" style="margin-top:8px"><button type="button" id="stkMix" class="pill" title="A random mix from this set (tap again for a new mix)">🎲 Mix</button></div>
       <div class="stk-grid" id="stkIcons"></div>
       </div>
@@ -1937,10 +2007,11 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
     <div class="z8-toolbar">
       <button type="button" id="z8Demo" class="pill">✦ Load example zine</button>
       <button type="button" id="z8Icons" class="pill">🏷 Icon library</button>
+      <button type="button" id="z8PageLeft" class="pill" title="Swap this page with the one before">◀ Move page</button><button type="button" id="z8PageRight" class="pill" title="Swap this page with the one after">Move page ▶</button>
     </div>
     <div class="z8-layout">
       <div><div class="z8-pages" id="z8Pages" aria-label="Eight zine pages"></div>
-      <div class="z8-toolbar z8-page-move"><button type="button" id="z8PageLeft" class="pill" title="Swap this page with the one before">◀ Move page</button><button type="button" id="z8PageRight" class="pill" title="Swap this page with the one after">Move page ▶</button></div></div>
+      <div class="z8-toolbar z8-page-move"><button type="button" id="z8PrevPage" class="pill z8-nav" title="Edit the page before" aria-label="Previous page">◀</button><b id="z8PageNo" class="z8-pageno">Page 1 / 8</b><button type="button" id="z8NextPage" class="pill z8-nav" title="Edit the page after" aria-label="Next page">▶</button></div></div>
       <div class="z8-editor">
         <div class="z8-page-wrap" id="z8PageWrap"><canvas id="z8Preview" width="600" height="848" aria-label="Selected zine page composition"></canvas><span class="z8-drag-hint">Select a layer below, then drag it on the page</span></div>
         <div class="z8-zoom-row"><label for="z8Zoom">Page size</label><input id="z8Zoom" type="range" min="20" max="85" value="45"><b id="z8ZoomVal">45%</b><button type="button" id="z8ViewPhoto" class="pill" hidden>🖼 Photo</button></div>
@@ -1974,7 +2045,7 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
           <label class="sl">Invert <b id="z8InvertVal">0%</b><input id="z8Invert" type="range" min="0" max="100" value="0"></label>
           <label class="sl">Sepia <b id="z8SepiaVal">0%</b><input id="z8Sepia" type="range" min="0" max="100" value="0"></label>
         </div>
-        <div class="z8-toolbar"><button type="button" id="z8ClearText" class="pill">Clear selected text</button><button type="button" id="z8ResetImage" class="pill">Reset image edits</button><button type="button" id="z8ImagePNG" class="pill">↓ Save selected image</button></div>
+        <div class="z8-toolbar"><button type="button" id="z8ClearText" class="pill" hidden>Clear selected text</button><button type="button" id="z8ResetImage" class="pill" hidden>Reset image edits</button><button type="button" id="z8ImagePNG" class="pill">↓ Save selected image</button></div>
         <div class="z8-toolbar">
           <button type="button" id="z8PrintPage" class="pill">🖨 Prepare this page for printer</button>
           <button type="button" id="z8PagePNG" class="pill">↓ Page PNG</button>
@@ -2393,39 +2464,25 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
     <div class="fb-slots">
       <div class="fb-slot">
         <canvas id="fbThumbA" width="120" height="150"></canvas>
-        <div class="fb-btns"><button type="button" id="fbSnapA" title="Live camera, 3 s timer">📷 Snap</button><button type="button" id="fbCamA" title="Phone camera app">📸</button><button type="button" id="fbLibA" title="Photo library">🖼</button><button type="button" id="fbStageA" title="Photo on the stage">＋</button></div>
+        <div class="fb-btns"><button type="button" id="fbSnapA" title="Live camera, 3 s timer">📷 Snap</button><button type="button" id="fbCamA" title="Phone camera app">📸</button><button type="button" id="fbLibA" title="Photo library">🖼</button><button type="button" id="fbStageA" title="Use the photo that is on the stage now">⬆ Stage</button></div>
       </div>
       <div class="fb-slot">
         <canvas id="fbThumbB" width="120" height="150"></canvas>
-        <div class="fb-btns"><button type="button" id="fbSnapB" title="Live camera, 3 s timer">📷 Snap</button><button type="button" id="fbCamB" title="Phone camera app">📸</button><button type="button" id="fbLibB" title="Photo library">🖼</button><button type="button" id="fbStageB" title="Photo on the stage">＋</button></div>
+        <div class="fb-btns"><button type="button" id="fbSnapB" title="Live camera, 3 s timer">📷 Snap</button><button type="button" id="fbCamB" title="Phone camera app">📸</button><button type="button" id="fbLibB" title="Photo library">🖼</button><button type="button" id="fbStageB" title="Use the photo that is on the stage now">⬆ Stage</button></div>
       </div>
     </div>
     <label class="sl">A ← mix → B<input id="fbT" type="range" min="0" max="100" value="50"></label>
     <div class="grid2">
-      <label class="sl">Blend<select id="fbArea"><option value="all" selected>Whole photo</option><option value="faceA">Face only · A's hair &amp; background</option><option value="faceB">Face only · B's hair &amp; background</option></select></label>
+      <label class="sl">Blend<select id="fbArea"><option value="all">Whole photo</option><option value="faceA" selected>Face only · A's hair &amp; background</option><option value="faceB">Face only · B's hair &amp; background</option></select></label>
       <label class="sl">Framing<select id="fbSize"><option value="close">Close-up</option><option value="normal" selected>Head</option><option value="wide">Head &amp; shoulders</option></select></label>
+      <label class="sl">Style<select id="fbStyle"><option value="mix" selected>Smooth mix</option><option value="split">Half &amp; half</option><option value="stripes">Stripes</option><option value="checker">Checkerboard</option><option value="mosaic">Mosaic pieces</option><option value="eyes">B's eyes only</option><option value="mouth">B's mouth only</option><option value="ghost">Ghost (B see-through)</option><option value="rings">Rings</option></select></label>
+      <label class="sl">Pieces <b id="fbPiecesV">8</b><input id="fbPieces" type="range" min="2" max="24" value="8"></label>
+      <label class="sl">Soft edges <b id="fbFeatherV">3</b><input id="fbFeather" type="range" min="0" max="10" value="3"></label>
       <label class="sl">Shape<select id="fbShape"><option value="45" selected>Portrait 4:5</option><option value="34">Portrait 3:4</option><option value="sq">Square</option></select></label>
     </div>
     <div class="row" style="gap:14px"><label class="chk"><input type="checkbox" id="fbTone" checked> Match skin tone</label><label class="chk"><input type="checkbox" id="fbMesh"> Show mesh</label></div>
     <div class="row" style="margin-top:6px"><button type="button" id="fbSwap">⇄ Swap A / B</button><button type="button" id="fbClear" style="flex:0 0 80px">Clear</button></div>
     <div id="fbMsg" class="pano-status" style="min-height:16px"></div>
-  </div>
-</div>
-
-<!-- V1.7.3 Dec 8 BETA: Art Library (Tabler Icons, MIT, vendored in assets/tabler-thermal.json, loaded only when this mod is opened) -->
-<div class="card tab-card" id="tabArtLibCard">
-  <button type="button" class="tab-toggle" data-target="tabArtLibBody"><span class="chev">🖼 Art Library <i class="beta-chip">BETA</i></span><span class="tab-dot" id="dotArtLib"></span></button>
-  <div class="tab-body" id="tabArtLibBody" hidden>
-    <p class="bhint">Thousands of line drawings made for small prints (Tabler Icons, MIT licence). Thick lines print best on thermal paper.</p>
-    <input id="alQ" placeholder="Search: cat, flower, bike, cake…" autocomplete="off">
-    <div id="alCats" class="row al-cats"></div>
-    <div class="grid2">
-      <label class="sl">Line thickness <b id="alSwV">2.4</b><input id="alSw" type="range" min="1" max="4" step="0.2" value="2.4"></label>
-      <label class="sl">Size on the paper <b id="alSizeV">70%</b><input id="alSize" type="range" min="20" max="100" value="70"></label>
-    </div>
-    <div id="alGrid" class="al-grid"></div>
-    <div class="row"><button type="button" id="alMore" class="pill" hidden>More…</button></div>
-    <p id="alMsg" class="bhint"></p>
   </div>
 </div>
 
@@ -2487,8 +2544,9 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
       <label class="sl" style="margin-top:0">Camera<select id="kidCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select></label>
       <label class="sl" style="margin-top:0">Look<select id="kidLook"><option value="cutest" selected>💖 Cutest</option><option value="portrait">Bright</option><option value="halftone">Comic dots</option><option value="lines">Scanlines</option><option value="">Keep current</option></select></label>
       <label class="sl">Wait between photos <b id="kidWaitV">20 s</b><input id="kidWait" type="range" min="5" max="120" step="5" value="20"></label>
-      <label class="chk" style="margin-top:22px"><input type="checkbox" id="kidPrint" checked> Print each photo</label>
+      <input type="checkbox" id="kidPrint" checked hidden>
     </div>
+    <div class="row kid-printer"><button type="button" id="btnKidBt" class="pill">🔵 Connect the printer</button><label class="chk" style="margin:0"><input type="checkbox" id="kidNoPrinter"> Allow photos with no printer</label></div>
     <button type="button" id="btnKidStart" class="pill so-ready kid-start">🧸 Start Kid mode ✨</button>
     <p id="kidMsg" class="bhint"></p>
   </div>
@@ -2535,8 +2593,33 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.3 BETA</p>
+      <p class="label">FOTITAS V1.7.4 BETA</p>
 
+    </div>
+    <div class="sub-box" id="protoLab">
+      <p class="label">🛠 Printer protocol lab</p>
+      <p class="bhint">Make FOTITAS talk to your own printer: which Bluetooth service and characteristic to write to, and the bytes around the picture. Templates use hex with tokens {wb} (bytes per row), {rows}, {row}, {h} (2 bytes, little-endian) or {wb8} / {rows8} (1 byte). Try with <b>Dry run</b> first: it logs the bytes without sending. Everything here is <b>unverified</b> until a real print works.</p>
+      <div class="grid2"><label class="sl" style="margin-top:0">My profiles<select id="plList"></select></label><label class="sl" style="margin-top:0">Start from a template<select id="plTpl"><option value="">—</option><option value="escpos">ESC/POS (GS v 0)</option><option value="catRow">Cat printer, row by row</option></select></label></div>
+      <div class="grid2 pl-grid">
+        <label class="sl">Name<input id="pl_name" maxlength="60"></label><label class="sl">Bluetooth name starts with<input id="pl_namePrefix" maxlength="30" placeholder="optional"></label>
+        <label class="sl">Service UUID<input id="pl_service" autocapitalize="none"></label><label class="sl">Write characteristic<input id="pl_writeChar" autocapitalize="none"></label>
+        <label class="sl">Notify characteristic<input id="pl_notifyChar" autocapitalize="none" placeholder="optional"></label><label class="sl">Width (dots)<input id="pl_widthPx" type="number" min="8" max="832" step="8"></label>
+        <label class="sl">Chunk (bytes per write)<input id="pl_chunk" type="number" min="20" max="512"></label><label class="sl">Pause between writes (ms)<input id="pl_delayMs" type="number" min="0" max="200"></label>
+        <label class="sl">Send the picture<select id="pl_mode"><option value="band">In blocks of rows</option><option value="row">Row by row</option></select></label><label class="sl">Rows per block<input id="pl_bandRows" type="number" min="1" max="255"></label>
+        <label class="sl">Start bytes (hex)<input id="pl_init" autocapitalize="none"></label><label class="sl">Block header (hex + tokens)<input id="pl_bandHeader" autocapitalize="none"></label>
+        <label class="sl">Before each row<input id="pl_rowPrefix" autocapitalize="none"></label><label class="sl">After each row<input id="pl_rowSuffix" autocapitalize="none"></label>
+        <label class="sl">End bytes / feed (hex)<input id="pl_footer" autocapitalize="none"></label><label class="sl">Notes<input id="pl_note" maxlength="300"></label>
+      </div>
+      <div class="chkrow"><label class="chk"><input type="checkbox" id="pl_lsbFirst"> Left dot = lowest bit (LSB first)</label><label class="chk"><input type="checkbox" id="pl_invert"> Invert bits (1 = white)</label></div>
+      <div class="row pl-btns"><button type="button" id="btnPlSave" class="pill">💾 Save</button><button type="button" id="btnPlUse" class="pill">★ Use for printing</button><button type="button" id="btnPlStop" class="pill">Stop using</button><button type="button" id="btnPlDel" class="pill">🗑</button></div>
+      <div class="row pl-btns"><button type="button" id="btnPlExport" class="pill">⬆ Export file</button><label class="pill" style="cursor:pointer">⬇ Import file<input id="plImport" type="file" accept=".json,application/json" hidden></label><button type="button" id="btnPlSend" class="pill">📨 Send to the FOTITAS team</button><button type="button" id="btnPlReview" class="pill" hidden>🛡 Review sent profiles</button></div>
+      <p id="plMsg" class="bhint"></p>
+      <div id="plReview"></div>
+    </div>
+    <div class="sub-box" id="marginBox">
+      <p class="label">↔ Stage side margin</p>
+      <label class="sl" style="margin-top:0">White margin around the picture on the stage <b id="stageMarginV">0 mm</b><input id="stageMargin" type="range" min="0" max="4" step="0.5" value="0"></label>
+      <p class="bhint">Only the preview: FOTITAS prints the full 384 dots (48 mm) with no margin. Some printers leave a small unprinted edge by themselves.</p>
     </div>
     <div class="sub-box" id="idleBox">
       <p class="label">💤 Printer auto-disconnect</p>
@@ -2735,6 +2818,7 @@ function pickerFilters(){
   const seen = new Set(), f = [];
   PRINTERS.forEach(p => p.names.forEach(n => { if(!seen.has(n)){ seen.add(n); f.push({namePrefix: n}); } }));
   PICKER_SVCS.forEach(s => f.push({services: [s]}));
+  try{ const pp = plActive(); if(pp && pp.namePrefix) f.push({namePrefix: pp.namePrefix}); if(pp && pp.service) f.push({services: [plU(pp.service)]}); }catch(_){}
   return f;
 }
 
@@ -2911,6 +2995,7 @@ function detectModel(){
   return best;
 }
 function autoPickModel(){
+  if($('printerModel').value === 'custom'){ log('Using your printer profile (★), not auto-detection.', 'ok'); return; }
   const id = detectModel(), sel = $('printerModel');
   if(!id){ log('Printer type not recognised from its services/name. Pick a model in the top-left list, then paste the log.', 'err'); return; }
   const p = printerById(id);
@@ -3081,7 +3166,7 @@ function updSplitDots(){ const bm = (src && src.mod === 'beta' && src.bm) || '',
 function updTabDots(){ try{ updSplitDots(); }catch(_){}
   const m = (src && src.mod) || '';
   const on = {dotStereo: m === 'stereo', dotDexp: m === 'dexp', dotPoster: selectedStrips > 1 || !!posterGap, dotStrip: !stripSaved && (selectedStrips > 1 || !!posterGap), dotFrame: $('frame').value !== 'none' || !!$('caption').value.trim() || !!getStampText(), dotZine: m === 'zine', dotOptic: m === 'optic', dotPixel: m === 'pixel',
-    dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPano: m === 'fresco', dotBeta: m === 'beta', dotBlend: m === 'blend', dotArtLib: m === 'artlib', dotBooth: m === 'booth' || m === 'scan'};
+    dotWeird: m === 'weird' || (slitActive && scanMode === 'weird'), dotPano: m === 'fresco', dotBeta: m === 'beta', dotBlend: m === 'blend', dotBooth: m === 'booth' || m === 'scan'};
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
 
@@ -3107,7 +3192,7 @@ function applyZoom(){
   $('zoomVal').textContent = Math.round(currentZoom) + '%';
   const cv = canvasMode && canvasAllowed();
   const sc = document.querySelector('.stage-card'); if(sc) sc.classList.toggle('canvas-on', cv);
-  if($('btnCanvas')){ $('btnCanvas').classList.toggle('on', canvasMode); $('btnCanvas').textContent = canvasMode ? '⬚ Crop ON' : '⬚ Crop'; }
+  if($('btnCanvas')){ $('btnCanvas').classList.toggle('on', canvasMode); $('btnCanvas').textContent = '⬚'; }
   if(cv){
     /* Canvas: X slider = width kept (right end = full), Y slider = height kept (top = full) */
     $('panX').disabled = false; $('panY').disabled = false;
@@ -3565,7 +3650,7 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
   updBurn();
   updPrint();
   updTabDots();
-  $('info').textContent = imgObj.w+' × '+imgObj.h+' px · '+Math.round(imgObj.h/8)+' mm · 0.5mm margin'
+  $('info').textContent = imgObj.w+' × '+imgObj.h+' px · '+Math.round(imgObj.h/8)+' mm'
     + (disp ? ' · sideways' : '') + (currentZoom > 100 ? (viewOnlyZoom() ? ' · view ' : ' · crop ')+Math.round(currentZoom)+'%' : '') + (canvasAllowed() && (canvasW < 0.999 || canvasH < 0.999) ? ' · canvas '+Math.round(canvasW*100)+'×'+Math.round(canvasH*100)+'%' : '') + (tagNote ? ' · '+tagNote : '');
 }
 
@@ -3853,9 +3938,13 @@ function drawOff(){
 }
 
 function drawFx(){
-  const R = cropRect(), k = Math.min(1, 900 / Math.max(R.w, R.h));
+  let R = cropRect(); const z = currentZoom / 100, vz = betaFx.viewZoom && z > 1.001;
+  if(vz) R = {x: R.x + R.w / 2 - R.w * z / 2, y: R.y + R.h / 2 - R.h * z / 2, w: R.w * z, h: R.h * z};   /* Dec 8: in ASCII the zoom magnifies the result, it does not re-crop the photo */
+  const k = Math.min(1, 900 / Math.max(R.w, R.h));
   const cv = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R);
-  const out = betaFx(cv), w = out.width, h = out.height;
+  let out = betaFx(cv);
+  if(vz){ const ow = out.width, oh = out.height, cw = ow / z, ch = oh / z, o2 = document.createElement('canvas'); o2.width = ow; o2.height = Math.round(oh); const x2 = o2.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(out, (ow - cw) / 2, (oh - ch) / 2, cw, ch, 0, 0, ow, oh); out = o2; }
+  const w = out.width, h = out.height;
   const d = out.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, w, h).data, mono = new Uint8Array(w * h);
   for(let i = 0, j = 0; i < mono.length; i++, j += 4) mono[i] = (0.299 * d[j] + 0.587 * d[j+1] + 0.114 * d[j+2]) < 128 ? 1 : 0;
   renderBitmapToView({mono, w, h}, 'Live effect (zoom and options rebuild it)', false, null);
@@ -5560,7 +5649,7 @@ $('p3Tabs').addEventListener('click', e => {
   if(!btn) return;
   zineShowTab(btn.dataset.tab, btn.dataset.mode);
 });
-$('stkSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b) return; stkSet = b.dataset.set; stkMix = false; if(!stkSetKeys().includes(stkIcon)) stkIcon = stkSetKeys()[0]; zineShowTab('p3Sticker', 'icons'); });
+$('stkSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b) return; stkSet = b.dataset.set; stkMix = false; $('stkLibRow').hidden = stkSet !== 'library'; if(stkSet === 'library'){ zineShowTab('p3Sticker', 'icons'); tbFilter(); return; } if(!stkSetKeys().includes(stkIcon)) stkIcon = stkSetKeys()[0]; zineShowTab('p3Sticker', 'icons'); });
 /* Optical lives in its own card now: editing it makes it the active generator; editing the Sticker card switches back */
 function stickerTab(){ const b = $('p3Tabs').querySelector('button.active'); return b && b.dataset.tab !== 'p3Fav' ? b.dataset.tab : 'p3Sticker'; }
 $('p3Optic').addEventListener('input', () => { activeZineSubTab = 'p3Optic'; }, true);
@@ -6251,7 +6340,9 @@ const STK_SETS = {
 let stkIcon = 'uUp', stkBase = null;
 function stkIconCanvas(key, size){
   const c = document.createElement('canvas'); c.width = c.height = Math.max(8, Math.round(size));
-  const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); STK_ICONS[key][1](x, c.width); return c;
+  const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2);
+  if(!STK_ICONS[key]){ if(String(key).startsWith('tb:') && typeof alLoad === 'function') alLoad().then(() => { const it = (AL.data || []).find(i => 'tb:' + i.k === key); if(it) tbEnsure(it); }).catch(() => {}); return c; }
+  STK_ICONS[key][1](x, c.width); return c;
 }
 /* white halo around a black drawing, so a sticker stays readable on a photo */
 function stkHalo(ic, pad){
@@ -6403,7 +6494,7 @@ function stkRenderPicker(){
   const g = $('stkIcons'); if(!g) return;
   g.innerHTML = ''; g.dataset.set = stkSet;
   stkSetKeys().forEach(k => {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.icon = k; b.title = STK_ICONS[k][0];
+    if(!STK_ICONS[k]) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.icon = k; b.title = STK_ICONS[k][0];
     const cv = stkIconCanvas(k, 40); cv.style.cssText = 'width:30px;height:30px;display:block;margin:0 auto'; b.appendChild(cv);
     const t = document.createElement('span'); t.textContent = STK_ICONS[k][0]; b.appendChild(t);
     b.classList.toggle('active', !stkMix && k === stkIcon); g.appendChild(b);
@@ -6719,8 +6810,9 @@ async function loadRollItem(it){
 let iconLibCb = null, iconLibSet = 'all';
 function iconLibRender(){
   const q = $('iconLibQ').value.trim().toLowerCase(), g = $('iconLibGrid'); g.innerHTML = '';
-  const sets = $('iconLibSets'); sets.innerHTML = ''; ['all', 'cute', 'useful', 'words'].forEach(k => { const b = pillBtn(k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)); b.classList.toggle('active', iconLibSet === k); b.addEventListener('click', () => { iconLibSet = k; iconLibRender(); }); sets.appendChild(b); });
-  const keys = iconLibSet === 'all' ? [...STK_SETS.cute, ...STK_SETS.useful, ...STK_SETS.words] : STK_SETS[iconLibSet] || [];
+  const sets = $('iconLibSets'); sets.innerHTML = ''; ['all', 'cute', 'useful', 'words', 'library'].forEach(k => { const b = pillBtn(k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)); b.classList.toggle('active', iconLibSet === k); b.addEventListener('click', () => { iconLibSet = k; iconLibRender(); }); sets.appendChild(b); });
+  if(iconLibSet === 'library' && !AL.data){ g.innerHTML = '<p class="bhint">Loading 3,800 drawings…</p>'; alLoad().then(iconLibRender).catch(() => { g.innerHTML = '<p class="bhint">The library needs the app online (GitHub Pages).</p>'; }); return; }
+  const keys = iconLibSet === 'all' ? [...STK_SETS.cute, ...STK_SETS.useful, ...STK_SETS.words] : iconLibSet === 'library' ? tbSearch(q, q ? '' : 'Animals', 120) : STK_SETS[iconLibSet] || [];
   keys.forEach(k => { const nm = (STK_ICONS[k] && STK_ICONS[k][0]) || (k[0] === 'w' && typeof STK_WORDS !== 'undefined' ? String(STK_WORDS[+k.slice(1)] || k) : k);
     if(q && !(nm + ' ' + k).toLowerCase().includes(q)) return;
     const b = document.createElement('button'); b.type = 'button'; let c = null; try{ c = stkIconCanvas(k, 96); }catch(_){} if(c){ const t = document.createElement('canvas'); t.width = 48; t.height = 48; t.getContext('2d').drawImage(c, 0, 0, 48, 48); b.appendChild(t); }
@@ -6745,39 +6837,29 @@ function alSvg(it, sw){
   const body = it.n.map(([tag, at]) => '<' + tag + ' ' + Object.entries(at).filter(([a]) => a !== 'key').map(([a, v]) => a + '="' + esc(v) + '"').join(' ') + '/>').join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240" fill="none" stroke="#000" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
 }
-function alCanvas(it, size, sw){
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.drawImage(im, 0, 0, size, size); res(c); }; im.onerror = rej;
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(alSvg(it, sw)); });
+/* Dec 8 evening: the Art Library is no longer a mod; its 3,839 Tabler drawings are the Sticker "📚 Library" set (and in the icon window) */
+const TB = {t: 0};
+function tbEnsure(it){
+  const k = 'tb:' + it.k; if(STK_ICONS[k]) return k;
+  const im = new Image(); STK_ICONS[k] = [it.k.replace(/-/g, ' '), (x, size) => { if(im.complete && im.naturalWidth) x.drawImage(im, -size / 2, -size / 2, size, size); }];
+  im.onload = () => { clearTimeout(TB.t); TB.t = setTimeout(() => { try{ if(stkSet === 'library') stkRenderPicker(); updateZineLivePreview(); }catch(_){} try{ if(!$('iconLib').hidden) iconLibRender(); }catch(_){} }, 120); };
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(alSvg(it, 2.2)); return k;
 }
-async function alUse(it){
-  const sz = Math.round(384 * +$('alSize').value / 100), ic = await alCanvas(it, sz, +$('alSw').value), c = document.createElement('canvas'); c.width = 384; c.height = sz + 24;
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(ic, (384 - sz) / 2, 12);
-  if(window.z8IsOpen && window.z8IsOpen() && window.z8Cook){ window.z8Cook(ic); return; }
-  if(stream || slitActive) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'artlib'}; rot = 0; mirror = false; draw(); scrollToStage(); log('🖼 ' + it.k.replace(/-/g, ' ') + ' (Tabler Icons, MIT)', 'ok');
+function tbSearch(q, cat, max){
+  const d = AL.data || []; q = (q || '').trim().toLowerCase();
+  const l = q ? d.filter(it => (' ' + it.k.replace(/-/g, ' ') + ' ' + it.t + ' ' + it.c).toLowerCase().includes(' ' + q)) : d.filter(it => !cat || it.c === cat);
+  return l.slice(0, max || 150).map(tbEnsure);
 }
-function alFilter(){
-  const q = $('alQ').value.trim().toLowerCase(), d = AL.data || [];
-  AL.list = q ? d.filter(it => (' ' + it.k.replace(/-/g, ' ') + ' ' + it.t + ' ' + it.c).toLowerCase().includes(' ' + q)) : d.filter(it => it.c === AL.cat);
-  AL.shown = 0; $('alGrid').innerHTML = ''; alMore();
-  const cats = $('alCats'); cats.innerHTML = ''; AL_CATS.forEach(k => { const b = pillBtn(k); b.classList.toggle('active', !q && AL.cat === k); b.addEventListener('click', () => { AL.cat = k; $('alQ').value = ''; alFilter(); }); cats.appendChild(b); });
-  $('alMsg').textContent = AL.list.length + ' drawings' + (q ? ' for “' + q + '”' : ' in ' + AL.cat) + '. Tap one to put it on the stage' + (window.z8IsOpen && window.z8IsOpen() ? ' (or into your zine page)' : '') + '.';
+async function tbFilter(){
+  const msg = $('stkLibMsg');
+  if(!AL.data){ msg.textContent = 'Loading the library (about 1 MB, once)…'; try{ await alLoad(); }catch(e){ msg.textContent = 'Could not load the library: it needs the app online (GitHub Pages).'; STK_SETS.library = []; stkRenderPicker(); return; } }
+  if(!$('stkLibCat').options.length) AL_CATS.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; $('stkLibCat').appendChild(o); });
+  STK_SETS.library = tbSearch($('stkLibQ').value, $('stkLibCat').value, 150);
+  msg.textContent = STK_SETS.library.length + ' drawings · Tabler Icons (MIT)';
+  if(stkSet === 'library'){ if(!stkMix && !STK_SETS.library.includes(stkIcon) && STK_SETS.library.length) stkIcon = STK_SETS.library[0]; stkRenderPicker(); }
 }
-function alMore(){
-  const g = $('alGrid'), next = AL.list.slice(AL.shown, AL.shown + 60), sw = +$('alSw').value;
-  next.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.title = it.k.replace(/-/g, ' ');
-    const im = document.createElement('img'); im.alt = b.title; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(alSvg(it, sw)); b.appendChild(im);
-    b.addEventListener('click', () => alUse(it).catch(e => log('Art Library: ' + errStr(e), 'err'))); g.appendChild(b); });
-  AL.shown += next.length; $('alMore').hidden = AL.shown >= AL.list.length;
-}
-document.querySelector('[data-target="tabArtLibBody"]').addEventListener('click', async () => {
-  if($('tabArtLibBody').hidden || AL.data) return;
-  $('alMsg').textContent = 'Loading the library (about 1 MB, once)…';
-  try{ await alLoad(); alFilter(); }catch(e){ $('alMsg').textContent = 'Could not load the library (' + errStr(e) + '). It needs the app online (GitHub Pages), not a file opened from disk.'; }
-});
-let alT = 0; $('alQ').addEventListener('input', () => { clearTimeout(alT); alT = setTimeout(() => { if(AL.data) alFilter(); }, 200); });
-$('alSw').addEventListener('input', () => { $('alSwV').textContent = $('alSw').value; clearTimeout(alT); alT = setTimeout(() => { if(AL.data){ const n = AL.shown; $('alGrid').innerHTML = ''; AL.shown = 0; while(AL.shown < n && AL.shown < AL.list.length) alMore(); } }, 250); });
-$('alSize').addEventListener('input', () => { $('alSizeV').textContent = $('alSize').value + '%'; });
-$('alMore').addEventListener('click', alMore);
+STK_SETS.library = STK_SETS.library || [];
+{ let t = 0; $('stkLibQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(tbFilter, 250); }); $('stkLibCat').addEventListener('change', () => { $('stkLibQ').value = ''; tbFilter(); }); }
 
 /* ====================== V1.7.3 (Dec 8): Camera Roll — tags, cloud, "only on this device" warning, send to Zine Maker ====================== */
 const ROLL_TAG = {blend: 'face blend', artlib: 'art library', dexp: 'double exposure', stereo: 'stereoscopic', fresco: 'mural', 'zine-page': 'zines', zine8: 'zines', pixel: 'pixel art', booth: 'strips', scan: 'scanline', weird: 'endless', collage: 'decoupage', optic: 'optical',
@@ -6815,6 +6897,22 @@ async function rollCloudList(box){
       w.append(im, sy, ld); box.appendChild(w); });
   }catch(e){ const t = document.createElement('p'); t.className = 'bhint'; t.textContent = 'Cloud: ' + errStr(e); box.appendChild(t); }
 }
+/* Dec 8 evening: small in-page choice box (no browser pop-ups: they are unreliable in Bluefy) */
+function rollAsk(anchor, text, choices){
+  document.querySelectorAll('.roll-ask').forEach(e => e.remove());
+  const b = document.createElement('div'); b.className = 'roll-ask'; const t = document.createElement('p'); t.textContent = text; b.appendChild(t);
+  const row = document.createElement('div'); row.className = 'row';
+  choices.forEach(([label, fn, cls]) => { const k = pillBtn(label, cls || ''); k.addEventListener('click', () => { b.remove(); if(fn) fn(); }); row.appendChild(k); });
+  b.appendChild(row); anchor.appendChild(b); try{ b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }catch(_){}
+}
+function workInProgress(){ return !!(src || last || stream || slitActive || (window.z8IsOpen && window.z8IsOpen())); }
+async function rollLoadAsked(it, anchor){
+  const go = async () => { viewRaw = false; try{ liveFxSync(); }catch(_){} await loadRollItem(it); viewRaw = false; try{ liveFxSync(); }catch(_){} draw && src && draw(); };
+  if(!workInProgress()){ go(); return; }
+  rollAsk(anchor, 'Load this picture? What is on the stage now will be replaced (you lose the current work).', [
+    ['💾 Save mine to the roll, then load', () => { try{ saveToHistory(null, false); }catch(_){} go(); }, 'cap-start'],
+    ['Load without saving', go], ['Cancel', null]]);
+}
 function renderHistory(){
   const box = $('histList'), bar = $('rollTags'), warn = $('rollWarn');
   box.innerHTML = ''; bar.innerHTML = '';
@@ -6822,7 +6920,7 @@ function renderHistory(){
   const unsynced = historyQueue.filter(i => !i.cloud).length;
   warn.hidden = !historyQueue.length || (signed && !unsynced);
   $('rollWarnTxt').textContent = '⚠ ' + (unsynced === historyQueue.length ? 'ONLY stored on this device.' : unsynced + ' of ' + historyQueue.length + ' only on this device.');
-  $('rollCloudRow').hidden = !signed;
+  $('rollCloudRow').hidden = false; $('rollCloudOn').checked = rollShowCloud && signed;
   if(!historyQueue.length && !(rollShowCloud && signed)){
     box.innerHTML = '<span style="color:var(--mut);font-size:12px">Saved or printed images appear here with ALL their settings. Tap Load to get one back exactly as it was.</span>';
     return;
@@ -6838,7 +6936,7 @@ function renderHistory(){
     const hk = document.createElement('div'); hk.className = 'hk'; hk.textContent = it.label + ' · ' + it.ts;
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
-    const btn = document.createElement('button'); btn.textContent = 'Load'; btn.addEventListener('click', () => loadRollItem(it)); bt.appendChild(btn);
+    const btn = document.createElement('button'); btn.textContent = 'Load'; btn.addEventListener('click', () => rollLoadAsked(it, wrap)); bt.appendChild(btn);
     const tb = document.createElement('button'); tb.textContent = '🏷'; tb.title = 'Add a tag'; tb.addEventListener('click', () => {
       if(wrap.querySelector('input')) return; const i = document.createElement('input'); i.placeholder = 'new tag'; i.maxLength = 20; i.style.cssText = 'width:100%;font-size:12px';
       i.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const v = i.value.trim().toLowerCase(); if(v){ it.tags = [...new Set([...(it.tags || []), v])]; } renderHistory(); });
@@ -6846,16 +6944,20 @@ function renderHistory(){
       wrap.appendChild(i); i.focus(); });
     bt.appendChild(tb);
     if(signed && !it.cloud){ const cb = document.createElement('button'); cb.textContent = '☁ Send'; cb.title = 'Send to your cloud'; cb.addEventListener('click', () => rollToCloud(it, cb)); bt.appendChild(cb); }
-    if(window.z8IsOpen && window.z8IsOpen() && window.z8Cook){ const zb = document.createElement('button'); zb.textContent = '📖 To zine'; zb.title = 'Send to the Zine Maker page'; zb.addEventListener('click', () => window.z8Cook(rollItemCanvas(it))); bt.appendChild(zb); }
+    if(window.z8IsOpen && window.z8IsOpen() && window.z8Cook){ const zb = document.createElement('button'); zb.textContent = '📖 To zine'; zb.title = 'Send to the Zine Maker page';
+      zb.addEventListener('click', () => rollAsk(wrap, 'Send which version to the zine page?', [
+        ['✨ Edited (final print look)', async () => { if(src){ saveToHistory(null, true); log('Your current work was saved to the roll first.', 'ok'); } await loadRollItem(it); viewRaw = false; await new Promise(r => setTimeout(r, 400)); const c = (typeof cookCanvas === 'function' && cookCanvas()) || rollItemCanvas(it); window.z8Cook(c); }, 'cap-start'],
+        ['Raw photo', () => window.z8Cook(rollItemCanvas(it))], ['Cancel', null]]));
+      bt.appendChild(zb); }
     const x = document.createElement('button'); x.className = 'hx'; x.textContent = '✕'; x.title = 'Remove from the roll';
-    x.addEventListener('click', () => { const k = historyQueue.indexOf(it); if(k >= 0) historyQueue.splice(k, 1); renderHistory(); });
+    x.addEventListener('click', () => rollAsk(wrap, 'Delete this picture from the roll?' + (it.cloud ? ' (the cloud copy stays)' : ' It is only on this device: it will be gone.'), [['🗑 Delete', () => { const k = historyQueue.indexOf(it); if(k >= 0) historyQueue.splice(k, 1); renderHistory(); }, 'comm-report'], ['Keep', null]]));
     wrap.append(cv, sy, hk, tg, bt, x); box.appendChild(wrap);
   });
   if(rollShowCloud && signed) rollCloudList(box);
 }
-$('btnClearHist').addEventListener('click', () => { historyQueue.length = 0; renderHistory(); });
+armed($('btnClearHist'), 'Delete all? Tap again', () => { historyQueue.length = 0; renderHistory(); });
 $('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
-$('rollCloudOn').addEventListener('change', () => { rollShowCloud = $('rollCloudOn').checked; renderHistory(); });
+$('rollCloudOn').addEventListener('change', () => { let ok = false; try{ ok = !!CLOUD.user; }catch(_){} if($('rollCloudOn').checked && !ok){ $('rollCloudOn').checked = false; log('Sign in to your FOTITAS account (👤) to see your cloud pictures here.', 'warn'); acctShow(); return; } rollShowCloud = $('rollCloudOn').checked; renderHistory(); });
 
 /* ---- Roll file (.fotitas): JSON with the source images inside, so it can be exported and imported on any device ---- */
 function encodeEl(el, w, h, maxSide){
@@ -7515,7 +7617,7 @@ $('btnMasterStop').addEventListener('click', masterStop);
    Printer-width preview (384 px wide), throttled to ~8 fps so phones stay cool. Nothing is printed or stored. */
 let liveFx = false, liveFxRaf = 0, liveFxT = 0, viewRaw = false;
 try{ liveFx = localStorage.getItem('fotitaLiveFx') === 'on'; }catch(_){}
-function liveFxSync(){ const b = $('btnLiveFx'); if(!b) return; const on = stream ? liveFx : !viewRaw; b.classList.toggle('on', on); b.textContent = on ? '◐ Filter ON' : '◐ Filter OFF'; }
+function liveFxSync(){ const b = $('btnLiveFx'); if(!b) return; const on = stream ? liveFx : !viewRaw; b.classList.toggle('on', on); b.textContent = '◐'; b.title = on ? 'Filter ON (tap to see the original)' : 'Filter OFF (tap to see the look)'; }
 function liveFxStart(){
   cancelAnimationFrame(liveFxRaf);
   const cv = $('liveFxCv');
@@ -7714,7 +7816,7 @@ async function printOpticContinuous(){
 
 /* ---------- Wiring & Initialization ---------- */
 $('printerModel').addEventListener('change', async () => {
-  const p = printerById($('printerModel').value);
+  const p = printerById($('printerModel').value) || {id: 'custom', label: (REG.custom && REG.custom.name) || 'My printer profile', status: 'unverified'};
   if(dev && dev.gatt && dev.gatt.connected){
     log('Driver set by hand: '+p.label+' ['+p.status+']'+(modelReady(p.id) ? '' : ' — its characteristics are MISSING on this printer'), modelReady(p.id) ? 'ok' : 'err');
     await regListen();
@@ -7767,8 +7869,7 @@ const MODS = [
   {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
   {id: 'tabMorphCard',    icon: '🫠', name: 'Morph',            desc: 'One picture between photo A and B', cat: 'beta', beta: true},
   {id: 'tabDoodleCard',   icon: '🖍', name: 'Doodle',           desc: 'Draw on the picture, rulers and symmetry', cat: 'beta', beta: true},
-  {id: 'tabBlendCard',    icon: '🎭', name: 'Face Blend',       desc: 'Two faces become one (face model downloads when opened)', cat: 'beta', beta: true},
-  {id: 'tabArtLibCard',   icon: '🖼', name: 'Art Library',      desc: '3,800 line drawings for thermal prints (Tabler, MIT)', cat: 'beta', beta: true}
+  {id: 'tabBlendCard',    icon: '🎭', name: 'Face Blend',       desc: 'Two faces become one (face model downloads when opened)', cat: 'beta', beta: true}
 ];
 const MOD_CATS = {all: 'All', make: '🛠 MAKE', transform: '🔁 TRANSFORM', creative: '🎨 CREATIVE', beta: '🧪 BETA LAB'};
 let modCat = 'all';
@@ -8080,7 +8181,6 @@ const HELP = {
   tabMorphCard: {t: 'Morph (BETA)', what: 'One picture halfway between photo A and photo B. Align B with Onion view, then slide.', pic: HSVG('<circle cx="70" cy="60" r="30"/><rect x="100" y="30" width="60" height="60"/>'), ideas: ['You turning into your dog.', 'A face halfway between two friends.']},
   tabDoodleCard: {t: 'Doodle (BETA)', what: 'Draw on the main picture with ink, pencil, marker or spray, with rulers, symmetry and a grid.', pic: HSVG('<path d="M30 90c20-40 40-50 60-20s40 10 60-40"/>'), ideas: ['Moustaches on everyone.', 'A symmetrical mandala.']},
   tabBlendCard: {t: 'Face Blend (BETA)', what: 'Add face A and face B: the faces are found automatically, warped to the shape in between and mixed. The face model (about 19 MB) downloads the first time you open this mod.', pic: HSVG('<circle cx="70" cy="58" r="34"/><circle cx="130" cy="58" r="34"/>'), ideas: ['You and your best friend as one person.', 'Parent + child.']},
-  tabArtLibCard: {t: 'Art Library (BETA)', what: 'Thousands of simple line drawings (Tabler Icons, MIT licence) to print on their own or put in a zine. Thicker lines print better.', pic: HSVG('<rect x="40" y="20" width="50" height="50" rx="8"/><circle cx="135" cy="45" r="25"/><path d="M40 100l25-20 25 20M110 100h50"/>'), ideas: ['A sticker sheet of tiny icons.', 'Labels for jars and boxes.']},
   tabKidCard: {t: 'Kid mode', what: 'A full-screen camera for small children: one giant button, a big countdown, the photo prints, then a timer before the next one. Leaving needs your password.',
     pic: HSVG('<circle cx="100" cy="55" r="38"/><circle cx="100" cy="55" r="18" fill="#111"/><path d="M70 20l10 10M130 20l-10 10"/>'),
     ideas: ['A birthday party photo corner run by the kids.', 'Rainy-day self-portraits.', 'Each kid prints one face for a family wall.']},
@@ -8128,7 +8228,124 @@ Object.keys(HELP).forEach(id => {
   const chev = tg.querySelector('.chev'); chev.after(q);
 });
 /* V1.6.0: the top ? opens "How FOTITAS works" (+ Reset); the per-tab ? are switched on / off in the Profile card */
+/* ====================== Dec 8 evening: Printer protocol lab (Advanced & Debug) ======================
+   Your own printer profile: which Bluetooth service / characteristic to write to, and the bytes around the picture.
+   Templates are hex with tokens: {wb} = bytes per row (2 bytes, little-endian), {wb8} = 1 byte, {rows} = rows in this block (LE16), {rows8}, {row} = row number (LE16), {h} = image height (LE16).
+   Everything here is unverified until a real print works; Dry run shows the bytes without sending them. */
+const PL_KEY = 'fotitasPrinterProfiles';
+const PL_TEMPLATES = {
+  escpos: {name: 'My ESC/POS printer', namePrefix: '', service: '000018f0-0000-1000-8000-00805f9b34fb', writeChar: '00002af1-0000-1000-8000-00805f9b34fb', notifyChar: '', widthPx: 384,
+    chunk: 120, delayMs: 20, mode: 'band', bandRows: 24, init: '1b40', bandHeader: '1d763000{wb}{rows}', rowPrefix: '', rowSuffix: '', footer: '1b6403', lsbFirst: false, invert: false, note: ''},
+  catRow: {name: 'My cat printer (row by row)', namePrefix: '', service: '0000ae30-0000-1000-8000-00805f9b34fb', writeChar: '0000ae01-0000-1000-8000-00805f9b34fb', notifyChar: '0000ae02-0000-1000-8000-00805f9b34fb', widthPx: 384,
+    chunk: 120, delayMs: 8, mode: 'row', bandRows: 1, init: '', bandHeader: '', rowPrefix: '', rowSuffix: '', footer: '', lsbFirst: true, invert: false, note: 'Cat printers wrap every row in a 51 78 … CRC packet: this simple template does not compute CRC yet (unverified).'}
+};
+function plAll(){ try{ return JSON.parse(localStorage.getItem(PL_KEY) || '{}') || {}; }catch(_){ return {}; } }
+function plSaveAll(o){ try{ localStorage.setItem(PL_KEY, JSON.stringify(o)); }catch(_){} }
+function plActive(){ let id = ''; try{ id = localStorage.getItem('fotitasPrinterProfile') || ''; }catch(_){} return plAll()[id] || null; }
+const PL_FIELDS = ['name', 'namePrefix', 'service', 'writeChar', 'notifyChar', 'widthPx', 'chunk', 'delayMs', 'mode', 'bandRows', 'init', 'bandHeader', 'rowPrefix', 'rowSuffix', 'footer', 'lsbFirst', 'invert', 'note'];
+function plRead(){ const o = {}; PL_FIELDS.forEach(k => { const e = $('pl_' + k); if(!e) return; o[k] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? +e.value : e.value.trim(); }); return o; }
+function plWrite(o){ PL_FIELDS.forEach(k => { const e = $('pl_' + k); if(!e || o[k] == null) return; if(e.type === 'checkbox') e.checked = !!o[k]; else e.value = o[k]; }); }
+function plHex(t, vars){
+  const s = String(t || '').replace(/0x/gi, '').replace(/\{(\w+)\}/g, (_, k) => { const v = vars[k.replace(/8$/, '')] | 0; return /8$/.test(k) ? (v & 255).toString(16).padStart(2, '0') : ((v & 255).toString(16).padStart(2, '0') + ((v >> 8) & 255).toString(16).padStart(2, '0')); }).replace(/[^0-9a-f]/gi, '');
+  if(s.length % 2) throw new Error('hex with an odd number of digits: ' + t);
+  const o = new Uint8Array(s.length / 2); for(let i = 0; i < o.length; i++) o[i] = parseInt(s.substr(i * 2, 2), 16); return o;
+}
+function plCheck(o){
+  const errs = [], uuid = /^[0-9a-f]{4}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if(!o.name) errs.push('a name'); if(!uuid.test(o.service)) errs.push('a service UUID'); if(!uuid.test(o.writeChar)) errs.push('a write characteristic UUID');
+  if(o.notifyChar && !uuid.test(o.notifyChar)) errs.push('a valid notify UUID (or empty)');
+  if(!(o.widthPx >= 8 && o.widthPx <= 832 && o.widthPx % 8 === 0)) errs.push('a width that is a multiple of 8 (384 for 58 mm)');
+  try{ ['init', 'bandHeader', 'rowPrefix', 'rowSuffix', 'footer'].forEach(k => plHex(o[k], {wb: 48, rows: 24, row: 0, h: 100})); }catch(e){ errs.push(errStr(e)); }
+  return errs;
+}
+const plU = u => u.length === 4 ? '0000' + u.toLowerCase() + '-0000-1000-8000-00805f9b34fb' : u.toLowerCase();
+REG.custom = {name: 'My printer profile (unverified)', widthPx: 384, get listen(){ const p = plActive(); return p && p.notifyChar ? [[plU(p.service), plU(p.notifyChar)]] : []; },
+  find: () => { const p = plActive(); return p ? getC(plU(p.service), plU(p.writeChar)) : null; },
+  rx(b){ log('  custom RX: ' + hex(b), 'rx'); },
+  async print(mono, w0, h0, jobId){
+    const p = plActive(); if(!p) throw new Error('No printer profile chosen (Advanced & Debug → Printer protocol lab).');
+    const c = REG.custom.find(), f = regFit(regRot(mono), w0, h0, p.widthPx || 384), {m, w, h} = f, wb = w >> 3, sz = Math.max(20, p.chunk || 120), dl = Math.max(0, p.delayMs | 0);
+    log('Custom profile "' + p.name + '": ' + w + ' × ' + h + ', ' + (p.mode === 'row' ? 'row by row' : 'blocks of ' + (p.bandRows || 24) + ' rows') + ' (unverified)');
+    const pack = (y0, rows) => { const b = regPack(m, w, y0, rows, !!p.lsbFirst); if(p.invert) for(let i = 0; i < b.length; i++) b[i] ^= 255; return b; };
+    const init = plHex(p.init, {wb, h}); if(init.length) await regChunks(c, init, sz, dl, 'init', jobId);
+    if(p.mode === 'row'){
+      await regBands(m, w, h, jobId, async (y0, rows) => { for(let y = y0; y < y0 + rows && !regStop(jobId); y++){
+        const pre = plHex(p.rowPrefix, {wb, rows: 1, row: y, h}), suf = plHex(p.rowSuffix, {wb, rows: 1, row: y, h}), body = pack(y, 1), all = new Uint8Array(pre.length + body.length + suf.length);
+        all.set(pre); all.set(body, pre.length); all.set(suf, pre.length + body.length); await regChunks(c, all, sz, dl, 'row', jobId); } });
+    } else {
+      const br = Math.max(1, Math.min(255, p.bandRows || 24));
+      await regBands(m, w, h, jobId, async (y0, rows) => { for(let y = y0; y < y0 + rows && !regStop(jobId); y += br){
+        const r = Math.min(br, y0 + rows - y), hd = plHex(p.bandHeader, {wb, rows: r, row: y, h}), body = pack(y, r), all = new Uint8Array(hd.length + body.length);
+        all.set(hd); all.set(body, hd.length); await regChunks(c, all, sz, dl, 'block', jobId); if(!regDry()) await sleep(30); } });
+    }
+    const ft = plHex(p.footer, {wb, h}); if(ft.length) await regChunks(c, ft, sz, dl, 'footer', jobId);
+  }};
+REG.custom.printBitmap = async function(mono, w, h, jobId){
+  regState.paused = false;
+  if(regStop(jobId) || !isPrintingSessionActive){ log('Aborting printBitmap: cancelled or stale job', 'err'); return; }
+  if(!(dev && dev.gatt && dev.gatt.connected && REG.custom.find())) throw new Error('My printer profile: not connected, or the write characteristic of the profile was not found on this printer');
+  if(regDry()) log('DRY RUN: nothing will be sent to the printer', 'ok');
+  await REG.custom.print(mono, w, h, jobId); regDryEnd(); log('Custom profile: job sent' + (regStop(jobId) ? ' (stopped early)' : ''), 'ok');
+};
+function plApplyActive(){
+  const p = plActive(), sel = $('printerModel'); let o = [...sel.options].find(x => x.value === 'custom');
+  if(p){ if(!o){ o = document.createElement('option'); o.value = 'custom'; sel.appendChild(o); } o.textContent = '★ ' + p.name.slice(0, 18);
+    [p.service].forEach(u => { const f = plU(u); if(!SERVICES.map(x => String(x).toLowerCase()).includes(f)) SERVICES.push(f); }); }
+  else if(o){ if(sel.value === 'custom') sel.value = 'm02x'; o.remove(); }
+}
+function plRender(){
+  const all = plAll(), sel = $('plList'), cur = (() => { try{ return localStorage.getItem('fotitasPrinterProfile') || ''; }catch(_){ return ''; } })();
+  sel.innerHTML = '<option value="">— new profile —</option>' + Object.keys(all).map(k => '<option value="' + k.replace(/"/g, '') + '">' + (k === cur ? '★ ' : '') + all[k].name.replace(/</g, '') + '</option>').join('');
+  sel.value = $('plList').dataset.sel || ''; $('plMsg').textContent = cur && all[cur] ? 'In use for printing: ★ ' + all[cur].name + ' (choose "★" in the printer list, top left).' : 'No profile in use.';
+}
+$('plTpl').addEventListener('change', () => { const t = PL_TEMPLATES[$('plTpl').value]; if(t) plWrite(t); $('plTpl').value = ''; });
+$('plList').addEventListener('change', () => { const all = plAll(), k = $('plList').value; $('plList').dataset.sel = k; if(k && all[k]) plWrite(all[k]); else plWrite(PL_TEMPLATES.escpos); });
+$('btnPlSave').addEventListener('click', () => { const o = plRead(), e = plCheck(o); if(e.length){ $('plMsg').textContent = 'Please give ' + e.join(', ') + '.'; return; }
+  const all = plAll(), k = $('plList').value || ('p' + Date.now().toString(36)); all[k] = o; plSaveAll(all); $('plList').dataset.sel = k; plRender(); plApplyActive(); $('plMsg').textContent = 'Saved on this device ✓'; });
+$('btnPlUse').addEventListener('click', () => { const k = $('plList').value; if(!k){ $('plMsg').textContent = 'Save the profile first.'; return; }
+  try{ localStorage.setItem('fotitasPrinterProfile', k); }catch(_){} plApplyActive(); $('printerModel').value = 'custom'; $('printerModel').dispatchEvent(new Event('change')); plRender();
+  log('Printer profile in use: ' + plActive().name + ' (unverified). Connect with ALL ticked if the printer does not show up; reconnect after changing the service UUID.', 'warn'); });
+$('btnPlStop').addEventListener('click', () => { try{ localStorage.removeItem('fotitasPrinterProfile'); }catch(_){} plApplyActive(); plRender(); });
+armed($('btnPlDel'), 'Delete?', () => { const all = plAll(), k = $('plList').value; if(!k) return; delete all[k]; plSaveAll(all); let cur = ''; try{ cur = localStorage.getItem('fotitasPrinterProfile') || ''; }catch(_){} if(cur === k) try{ localStorage.removeItem('fotitasPrinterProfile'); }catch(_){} $('plList').dataset.sel = ''; plRender(); plApplyActive(); });
+$('btnPlExport').addEventListener('click', () => { const o = plRead(); const b = new Blob([JSON.stringify({fotitasPrinterProfile: 1, profile: o}, null, 2)], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (o.name || 'printer').replace(/[^\w -]/g, '') + '.fotitas-printer.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); });
+$('plImport').addEventListener('change', async () => { const f = $('plImport').files[0]; if(!f) return; try{ const j = JSON.parse(await f.text()), o = j.profile || j; plWrite(o); $('plList').value = ''; $('plMsg').textContent = 'Imported: check it, then Save.'; }catch(e){ $('plMsg').textContent = 'Not a printer profile: ' + errStr(e); } $('plImport').value = ''; });
+$('btnPlSend').addEventListener('click', async () => {
+  const o = plRead(), e = plCheck(o); if(e.length){ $('plMsg').textContent = 'Please give ' + e.join(', ') + '.'; return; }
+  let signed = false; try{ signed = !!CLOUD.user; }catch(_){} if(!signed){ $('plMsg').textContent = 'Sign in to your FOTITAS account (👤) to send it.'; acctShow(); return; }
+  const note = o.note || '';
+  if(!note){ $('plMsg').textContent = 'Write a few words in Notes first (which printer, did it print, what you changed), then send.'; $('pl_note').focus(); return; }
+  try{ const sb = await cloud(); sbOk(await sb.from('printer_profiles').insert({user_id: CLOUD.user.id, author: (CLOUD.username || 'artist').slice(0, 32), name: o.name.slice(0, 60), printer_name: (dev && dev.name || '').slice(0, 60), profile: o, note: String(note).slice(0, 1000)}));
+    $('plMsg').textContent = 'Sent to the FOTITAS team for review. Thank you! If it works for others it can join the app and the open protocol notes.'; }
+  catch(err){ $('plMsg').textContent = 'Could not send: ' + errStr(err); }
+});
+$('btnPlReview').addEventListener('click', async () => {
+  const box = $('plReview'); box.innerHTML = 'Loading…';
+  try{ const sb = await cloud(), rows = sbOk(await sb.from('printer_profiles').select('id,author,name,printer_name,note,status,created_at,profile').order('created_at', {ascending: false}).limit(50)) || [];
+    box.innerHTML = rows.length ? '' : '<p class="bhint">No profiles sent yet.</p>';
+    rows.forEach(r => { const d = document.createElement('div'); d.className = 'card comm-card'; const t = document.createElement('p'); t.textContent = r.name + ' · ' + (r.printer_name || '?') + ' · by ' + r.author + ' · ' + r.status + ' · ' + r.created_at.slice(0, 10); d.appendChild(t);
+      const n = document.createElement('p'); n.className = 'bhint'; n.textContent = r.note; d.appendChild(n);
+      const row = document.createElement('div'); row.className = 'row';
+      const ld = pillBtn('Open in the lab'); ld.addEventListener('click', () => { plWrite(r.profile); $('plList').value = ''; $('plMsg').textContent = 'Loaded "' + r.name + '": Save it to try it.'; }); row.appendChild(ld);
+      ['reviewed', 'added', 'rejected'].forEach(st => { const b = pillBtn(st); b.addEventListener('click', async () => { try{ sbOk(await sb.from('printer_profiles').update({status: st}).eq('id', r.id)); $('btnPlReview').click(); }catch(e){ log(errStr(e), 'err'); } }); row.appendChild(b); });
+      d.appendChild(row); box.appendChild(d); });
+  }catch(e){ box.textContent = 'Could not load: ' + errStr(e); }
+});
+setInterval(() => { let a = false; try{ a = !!CLOUD.admin; }catch(_){} $('btnPlReview').hidden = !a; }, 1500);
+plWrite(PL_TEMPLATES.escpos); plRender(); plApplyActive();
+
 $('btnHelpToggle').addEventListener('click', () => { $('aboutOverlay').hidden = false; });
+/* Dec 8 evening: the heat chip shows only when the printhead runs warm, the battery is just a % and only when the printer reports it */
+{ const bi = $('batChip') && $('batChip').querySelector('span'); if(bi && bi.textContent === '🔋') bi.remove();
+  setInterval(() => { const hc = $('heatChip'), bc = $('batChip'); if(hc) hc.hidden = !/heat-(warm|hot|crit|warn)/.test(hc.className); if(bc) bc.hidden = !/\d/.test($('batTxt').textContent); }, 700); }
+/* the top bar (model, account, community, help) waits above: scroll up a little to see it */
+window.addEventListener('load', () => { setTimeout(() => { const tb = document.querySelector('.topbar'); if(tb && window.scrollY < 4 && !document.body.classList.contains('kiosk-on')) window.scrollTo(0, tb.getBoundingClientRect().bottom + window.scrollY + 2); }, 60); });
+/* Look · Frame · Strip: one open at a time */
+document.querySelectorAll('#lfGrid > .tab-card > .tab-toggle').forEach(t => t.addEventListener('click', () => {
+  const c = t.closest('.tab-card'); if(!c.classList.contains('open')) return;
+  document.querySelectorAll('#lfGrid > .tab-card.open').forEach(o => { if(o !== c){ const tt = o.querySelector(':scope > .tab-toggle'); if(tt) tt.click(); } }); }));
+/* stage side margin (preview only) */
+{ const sm = () => { const v = +$('stageMargin').value; $('stageMarginV').textContent = v + ' mm'; document.documentElement.style.setProperty('--stageMargin', Math.round(v * 8) + 'px'); try{ localStorage.setItem('fotitasStageMargin', v); }catch(_){} };
+  try{ const v = localStorage.getItem('fotitasStageMargin'); if(v != null) $('stageMargin').value = v; }catch(_){} $('stageMargin').addEventListener('input', sm); sm(); }
 $('btnAboutClose').addEventListener('click', () => { $('aboutOverlay').hidden = true; });
 $('aboutOverlay').addEventListener('click', e => { if(e.target === $('aboutOverlay')) $('aboutOverlay').hidden = true; });
 $('prefHelp').addEventListener('change', () => { helpOn = $('prefHelp').checked; try{ localStorage.setItem('fotitaHelp', helpOn ? 'on' : 'off'); }catch(_){} helpApply(); log('Tab help '+(helpOn ? 'on' : 'off'), 'ok'); });
@@ -9353,7 +9570,7 @@ const SO = {on: false, stream: null, busy: false, coolUntil: 0, savedCaption: nu
 function soSync(){ $('soCountV').textContent = $('soCount').value + ' s'; $('soGapV').textContent = $('soGap').value + ' s'; $('soCoolV').textContent = $('soCool').value + ' s'; $('soScanV').textContent = $('soScan').value + ' s'; }
 ['soCount', 'soGap', 'soCool', 'soScan'].forEach(id => $(id).addEventListener('input', soSync)); soSync();
 async function soStart(){
-  if(!ACCT.user){ $('soMsg').textContent = 'Sign in first (👤): your password is what lets you leave the Selfomaton.'; acctShow(); return; }
+  if(!ACCT.user && !CLOUD.user){ $('soMsg').textContent = 'Sign in first (👤): your password is what lets you leave the Selfomaton.'; acctShow(); return; }
   if(!printerReady() && !$('soNoPrinterOk').checked){ $('soMsg').textContent = 'Connect the printer first (or tick "Allow photos with no printer").'; return; }
   if(stream || slitActive) stopCam();
   try{
@@ -9368,7 +9585,7 @@ async function soStart(){
   soStatus('Tap the button to take your photo', true);
   try{ if(navigator.wakeLock) SO.wake = await navigator.wakeLock.request('screen'); }catch(_){}
   SO.timer = setInterval(soTick, 500);
-  log('Selfomaton started ('+$('soMode').value+') by '+ACCT.user.display, 'ok');
+  log('Selfomaton started ('+$('soMode').value+') by '+((ACCT.user && ACCT.user.display) || CLOUD.username || 'host'), 'ok');
 }
 function soStatus(t, ready){ $('kStatus').textContent = t; $('btnKGo').disabled = !ready; }
 function soTick(){
@@ -9414,7 +9631,7 @@ async function soGo(){
     const mode = $('soMode').value; let c;
     if(mode === 'booth3' || mode === 'booth4') c = await soStrip(mode === 'booth3' ? 3 : 4);
     else if(mode === 'scan') c = await soScan();
-    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width), edit: null})).canvas; }
+    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); if(SO.kid && KID.silly && window.__beta) c = window.__beta.funnyMirror(c, KID.silly, 70, 35); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width), edit: null})).canvas; }
     src = {el: c, w: c.width, h: c.height, mod: 'selfomaton'}; cancelAnimationFrame(raf); draw();
     if($('soShowResult').checked && last){ $('kResult').src = monoToCanvas(last).toDataURL('image/png'); $('kResult').hidden = false; }
     if(printerReady() && !SO.kidNoPrint){ soStatus(SO.kid ? '🖨️' : 'Printing…', false); if(SO.kid) $('kPrinting').hidden = false; try{ await doPrint(last); } finally { $('kPrinting').hidden = true; } }
@@ -9437,19 +9654,28 @@ function soStop(){
 }
 $('btnSoReady').addEventListener('click', soStart);
 $('btnKGo').addEventListener('click', soGo);
-$('btnKExit').addEventListener('click', () => { $('kLockWho').textContent = ACCT.user ? ACCT.user.display : (CLOUD.user ? (CLOUD.display || 'your account') : 'the host'); $('kLockPass').value = ''; $('kLockMsg').textContent = ''; $('kLock').hidden = false; });
+$('btnKExit').addEventListener('click', () => { $('kLockWho').textContent = ACCT.user ? ACCT.user.display : (CLOUD.user ? (CLOUD.display || 'your account') : 'the host'); $('kLockUser').value = CLOUD.username || (ACCT.user && ACCT.user.display) || ''; $('kLockPass').value = ''; $('kLockMsg').textContent = ''; $('kLock').hidden = false; });
 $('btnKStay').addEventListener('click', () => { $('kLock').hidden = true; });
 async function soUnlock(){
   /* V1.7.3 fix (owner report Dec 8): the FOTITAS account (cloud) password also unlocks, not only a device profile */
   const pw = $('kLockPass').value; $('kLockMsg').textContent = 'Checking…';
   let ok = false;
   try{ const rec = ACCT.user && await acctGet(ACCT.user.key); if(rec && await acctHash(pw, rec.salt) === rec.hash) ok = true; }catch(_){}
-  if(!ok && CLOUD.user && CLOUD.user.email && pw){
-    try{ const sb = await cloud(), r = await sb.auth.signInWithPassword({email: CLOUD.user.email, password: pw}); if(!r.error) ok = true; }catch(_){}
+  /* Dec 8 fix: the username is typed (or pre-filled), so the account password works even when the app had no cloud session loaded */
+  let why = '';
+  if(!ok && pw){
+    const u = ($('kLockUser').value || '').trim().toLowerCase(), emails = [];
+    const typed = u ? (u.includes('@') ? u : u + '@' + CLOUD_USER_DOMAIN) : '';
+    if(CLOUD.user && CLOUD.user.email){ if(!typed || typed === CLOUD.user.email.toLowerCase()) emails.push(CLOUD.user.email); else why = 'other account'; }
+    else if(typed) emails.push(typed);   /* no cloud session on this device: the typed host account signs in */
+    for(const email of [...new Set(emails)]){
+      try{ const sb = await cloud(), r = await sb.auth.signInWithPassword({email, password: pw}); if(!r.error){ ok = true; break; } why = r.error.message || ''; }
+      catch(e){ why = errStr(e); }
+    }
   }
   if(!ok && !ACCT.user && !CLOUD.user && !pw) ok = true;   /* no account at all: nothing to check against */
   if(ok){ $('kLock').hidden = true; $('kLockMsg').textContent = ''; soStop(); }
-  else $('kLockMsg').textContent = 'Wrong password.' + (CLOUD.user ? ' Use your FOTITAS account password.' : '');
+  else $('kLockMsg').textContent = why === 'other account' ? 'Only the host account signed in on this device can unlock.' : /fetch|network|load failed/i.test(why) ? 'No internet: the account password needs a connection. Try again when online.' : 'Wrong username or password.';
 }
 $('btnKUnlock').addEventListener('click', soUnlock);
 $('kLockPass').addEventListener('keydown', e => { if(e.key === 'Enter') soUnlock(); });
@@ -9658,27 +9884,60 @@ pxSwatches(); pxTools(); pxRender();
 
 /* ---------- V1.7.3 Kid mode: the Selfomaton, made for a three-year-old ---------- */
 SO.kid = false;
+const KID = {frame: 'kidFaces', silly: null, look: null, raf: 0, t: 0};
 function kidStart(){
+  if(!printerReady() && !$('kidNoPrinter').checked){ $('kidMsg').textContent = 'Connect the printer first (🔵 above), or tick "Allow photos with no printer".'; return; }
   const keep = {}; ['soMode', 'soCam', 'soCount', 'soCool', 'soTitle'].forEach(id => keep[id] = $(id).value); keep.show = $('soShowResult').checked; keep.noPr = $('soNoPrinterOk').checked;
   SO.kidKeep = keep;
   $('soMode').value = 'selfie'; $('soCam').value = $('kidCam').value; $('soCount').value = 3; $('soCool').value = $('kidWait').value; $('soTitle').value = '';
-  $('soShowResult').checked = true; $('soNoPrinterOk').checked = !$('kidPrint').checked || $('soNoPrinterOk').checked;
+  $('soShowResult').checked = true; $('soNoPrinterOk').checked = $('kidNoPrinter').checked;
+  keep.look = currentLookKey; keep.mode = $('mode').value;
   if($('kidLook').value && LOOKS[$('kidLook').value]) applyLook($('kidLook').value);
   keep.frame = $('frame').value; if(KID.frame !== 'keep'){ $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
-  SO.kid = true; SO.kidNoPrint = !$('kidPrint').checked; $('kiosk').classList.add('kid');
+  SO.kid = true; SO.kidNoPrint = false; KID.silly = null; $('kiosk').classList.add('kid');
   $('btnKGo').textContent = '📸';
   soStart().then(() => {
     if(!SO.on){ kidEnd(); $('kidMsg').textContent = $('soMsg').textContent; return; }
-    soStatus('👆', true);
+    soStatus('👆', true); kidFxStart();
   });
 }
+/* kid preview: the camera with the look already on (dots), inside the kid frame, ~8 fps */
+function kidFxStart(){ $('kFxWrap').hidden = false; $('kTools').hidden = false; cancelAnimationFrame(KID.raf); KID.t = 0; KID.raf = requestAnimationFrame(kidFxTick); }
+function kidFxStop(){ cancelAnimationFrame(KID.raf); $('kFxWrap').hidden = true; $('kTools').hidden = true; }
+function kidFxTick(t){
+  if(!SO.on || !SO.kid){ kidFxStop(); return; }
+  KID.raf = requestAnimationFrame(kidFxTick);
+  const v = $('kVideo'); if(t - KID.t < 125 || !v.videoWidth) return; KID.t = t;
+  let f = soFrame(); if(KID.silly && window.__beta) f = window.__beta.funnyMirror(f, KID.silly, 70, 35);
+  const w = 384, h = Math.max(8, Math.round(f.height * w / f.width)), pad = KID.frame === 'keep' ? 0 : 40, W2 = w + pad * 2, H2 = h + pad * 2;
+  const cv = $('kFx'); if(cv.width !== W2 || cv.height !== H2){ cv.width = W2; cv.height = H2; }
+  const x = cv.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, W2, H2); x.drawImage(f, pad, pad, w, h);
+  const id = x.getImageData(pad, pad, w, h), d = id.data, lum = new Float32Array(w * h);
+  for(let i = 0, j = 0; i < lum.length; i++, j += 4) lum[i] = .299 * d[j] + .587 * d[j + 1] + .114 * d[j + 2];
+  const m = lumToMono(lum, w, h, 0); for(let i = 0, j = 0; i < m.length; i++, j += 4){ const q = m[i] ? 17 : 255; d[j] = d[j + 1] = d[j + 2] = q; d[j + 3] = 255; }
+  x.putImageData(id, pad, pad);
+  if(pad) try{ drawFrameDeco(x, KID.frame, W2, H2, pad, pad, w, h, 4, 1); }catch(_){}
+}
+const KID_LOOKS = ['cutest', 'portrait', 'halftone', 'lines', 'gameboy', 'blueprint'], KID_DOTS = ['stucki', 'atk', 'fs', 'halftone', 'lines'], KID_FRAMES = ['kidFaces', 'kidMonsters', 'kidClouds', 'kidCrown', 'kidBubbles'], KID_SILLY = [null, 'bulge', 'splitL', 'tall', 'quad', 'wave'];
+const kidNext = (list, cur) => list[(list.indexOf(cur) + 1) % list.length];
+document.querySelectorAll('#kTools [data-kt]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.kt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  if(k === 'look'){ KID.look = kidNext(KID_LOOKS, KID.look || currentLookKey); if(LOOKS[KID.look]) applyLook(KID.look); }
+  else if(k === 'dots'){ const md = $('mode'), nx = kidNext(KID_DOTS, md.value); if([...md.options].some(o => o.value === nx)){ md.value = nx; md.dispatchEvent(new Event('input', {bubbles: true})); md.dispatchEvent(new Event('change', {bubbles: true})); } }
+  else if(k === 'frame'){ KID.frame = kidNext(KID_FRAMES, KID.frame); $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === KID.frame)); }
+  else if(k === 'silly') KID.silly = kidNext(KID_SILLY, KID.silly);
+}));
+$('btnKidBt').addEventListener('click', () => { $('btnConnect').click(); });
+setInterval(() => { const b = $('btnKidBt'); if(b) b.textContent = printerReady() ? '✅ Printer connected' : '🔵 Connect the printer'; }, 1000);
 function kidEnd(){
-  if(!SO.kid) return;
+  if(!SO.kid) return; kidFxStop();
   SO.kid = false; $('kiosk').classList.remove('kid'); $('btnKGo').textContent = 'PRINT ME';
   const k = SO.kidKeep; if(k && k.frame != null && $('frame').value !== k.frame){ $('frame').value = k.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
+  if(k && k.look && LOOKS[k.look] && currentLookKey !== k.look) try{ applyLook(k.look); }catch(_){}
+  if(k && k.mode && $('mode').value !== k.mode){ $('mode').value = k.mode; $('mode').dispatchEvent(new Event('input', {bubbles: true})); }
   if(k){ ['soMode', 'soCam', 'soCount', 'soCool', 'soTitle'].forEach(id => $(id).value = k[id]); $('soShowResult').checked = k.show; $('soNoPrinterOk').checked = k.noPr; soSync(); }
 }
-const KID = {frame: 'kidFaces'};
+
 [['kidFaces', '😬 Faces'], ['kidMonsters', '👾 Monsters'], ['kidClouds', '☁ Clouds'], ['kidCrown', '👑 Crown'], ['kidBubbles', '🫧 WOW'], ['keep', 'My frame']].forEach(([k, t]) => {
   const b = pillBtn(t); b.dataset.kf = k; b.classList.toggle('active', k === KID.frame); b.addEventListener('click', () => { KID.frame = k; document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === k)); }); $('kidFrames').appendChild(b); });
 $('btnKidStart').addEventListener('click', kidStart);
@@ -10255,7 +10514,19 @@ function smRadial(frames){ const Wd = frames[0].width, Ht = frames[0].height, F 
 
 /* ---------- ASCII 2.0 ---------- */
 const RAMPS2 = {classic: '@%#*+=-:. ', blocks: '█▓▒░ ', binary: '01 ', dots: '●◉○·  ', hatch: '#X%x/\\|-. ', letters: 'MWBNQOHDGKAERSUZXCVTYJFLPI '};
+function asciiDots(photo, o){   /* cell 1–5: error-diffusion dithering at the cell size (looks like a fine print, not blocks) */
+  const Wd = 384, cell = Math.max(1, o.cell), cols = Math.max(2, Math.floor(Wd / cell)), rows = Math.max(2, Math.round(cols * photo.height / photo.width));
+  const sm = mk(cols, rows), sx = sm.getContext('2d', {willReadFrequently: true}); sx.fillStyle = '#fff'; sx.fillRect(0, 0, cols, rows); sx.imageSmoothingQuality = 'high'; sx.drawImage(photo, 0, 0, cols, rows);
+  const d = sx.getImageData(0, 0, cols, rows).data, g = new Float32Array(cols * rows), cf = (100 + o.ct) / 100, bf = o.br / 100;
+  for(let i = 0, j = 0; i < g.length; i++, j += 4){ let l = (.299 * d[j] + .587 * d[j + 1] + .114 * d[j + 2]) / 255; l = Math.max(0, Math.min(1, (l - .5) * cf + .5 + bf)); g[i] = (o.invert ? 1 - l : l) * 255; }
+  const c = mk(Wd, rows * cell), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000'; x.translate(Math.floor((Wd - cols * cell) / 2), 0);
+  for(let y = 0; y < rows; y++) for(let xx = 0; xx < cols; xx++){ const i = y * cols + xx, old = g[i], nw = old < 128 ? 0 : 255, e = (old - nw) / 8;
+    if(!nw) x.fillRect(xx * cell, y * cell, cell, cell);
+    [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]].forEach(([a, b]) => { const X = xx + a, Y = y + b; if(X >= 0 && X < cols && Y < rows) g[Y * cols + X] += e; }); }
+  return c;
+}
 function asciiArt2(photo, o){
+  if(o.cell <= 5) return asciiDots(photo, o);
   const Wd = 384, cell = Math.max(1, o.cell), cw = cell < 4 ? cell : cell * .6, cols = Math.max(2, Math.floor(Wd / cw)), rows = Math.max(2, Math.round(cols * (photo.height / photo.width) * (cw / cell)));
   const sm = mk(cols, rows), sx = sm.getContext('2d', {willReadFrequently: true}); sx.fillStyle = '#fff'; sx.fillRect(0, 0, cols, rows); sx.imageSmoothingQuality = 'high'; sx.drawImage(photo, 0, 0, cols, rows);
   const d = sx.getImageData(0, 0, cols, rows).data, c = mk(Wd, Math.ceil(rows * cell)), x = c.getContext('2d');
@@ -10271,6 +10542,8 @@ function asciiArt2(photo, o){
     if(o.set === 'words'){ const ch = text[k++ % text.length]; if(ch === ' ' || lum > .94) continue; x.font = '900 ' + Math.round(cell * (.4 + (1 - lum) * .9)) + 'px ' + FM; x.fillText(ch, px, py); }
     else { const ch = ramp[Math.min(ramp.length - 1, Math.floor(lum * ramp.length))]; if(ch !== ' ') x.fillText(ch, px, py); }
   }
+  /* crisp black & white text, so the stage never thresholds grey letters the wrong way */
+  const id = x.getImageData(0, 0, c.width, c.height), dd = id.data; for(let j = 0; j < dd.length; j += 4){ const v = (dd[j] + dd[j + 1] + dd[j + 2]) / 3 < 150 ? 0 : 255; dd[j] = dd[j + 1] = dd[j + 2] = v; dd[j + 3] = 255; } x.putImageData(id, 0, 0);
   return c;
 }
 
@@ -10484,7 +10757,7 @@ function init(){
     if($('betaMod').value !== 'ascii') return;
     ['aaCell', 'aaBr', 'aaCt'].forEach(i => $(i + 'V').textContent = $(i).value);
     if(!src){ msg('Load or take a photo first: ASCII then updates live.'); return; }
-    betaFx = cv => asciiArt2(cv, {set: $('aaSet').value, cell: +$('aaCell').value, br: +$('aaBr').value, ct: +$('aaCt').value, invert: $('aaInvert').checked, bold: $('aaBold').checked, text: $('aaText').value}); draw();
+    betaFx = cv => asciiArt2(cv, {set: $('aaSet').value, cell: +$('aaCell').value, br: +$('aaBr').value, ct: +$('aaCt').value, invert: $('aaInvert').checked, bold: $('aaBold').checked, text: $('aaText').value}); betaFx.viewZoom = true; draw();
     const px = $('panX'); px.disabled = false; px.value = Math.round((+$('aaCell').value - 1) / 23 * 1000);
     msg('ASCII is live.');
   };
@@ -10721,7 +10994,7 @@ function blendFaces(A, B, o){
       xs.sort((a, b) => a - b);
       for(let k = 0; k + 1 < xs.length; k += 2){ const xa = Math.max(0, Math.ceil(xs[k] - 0.5)), xb = Math.min(W - 1, Math.floor(xs[k + 1] - 0.5)); for(let x = xa; x <= xb; x++) mask[y * W + x] = 1; }
     }
-    blurMask(mask, W, H, Math.max(2, Math.round(W * 0.025)));
+    blurMask(mask, W, H, Math.max(1, Math.round(W * 0.008 * (o.feather == null ? 3 : o.feather + 0.3))));
   }
   /* tone match inside the face: both warped images move to a common mean/std per channel */
   if(o.tone){
@@ -10737,9 +11010,19 @@ function blendFaces(A, B, o){
     }
   }
   const out = new Uint8ClampedArray(W * H * 4);
+  const sty = o.style || 'mix', n = o.pieces || 8, ey = (o.eyeY || .4) * H, ef = (o.eyeFrac || .31) * W, rnd = (i) => { let z = (i * 2654435761) >>> 0; z ^= z >>> 13; z = Math.imul(z, 1274126177) >>> 0; return (z & 0xffff) / 65536; };
+  const soft = (v, e) => Math.max(0, Math.min(1, v / Math.max(1e-6, e) + .5));
   for(let p = 0; p < W * H; p++){
-    let wb = t;
-    if(o.area === 'faceA') wb = t * mask[p]; else if(o.area === 'faceB') wb = 1 - (1 - t) * mask[p];
+    const px = p % W, py = p / W | 0; let pat = 1;   /* Dec 8: creative blend styles = where B shows (0..1) */
+    if(sty === 'split') pat = soft(px - W / 2, 6 + (o.feather || 0) * 3);
+    else if(sty === 'stripes') pat = ((px / (W / n)) | 0) % 2;
+    else if(sty === 'checker') pat = (((px / (W / n)) | 0) + ((py / (W / n)) | 0)) % 2;
+    else if(sty === 'mosaic') pat = rnd(((px / (W / n)) | 0) * 131 + ((py / (W / n)) | 0)) < t ? 1 : 0;
+    else if(sty === 'rings') pat = ((Math.hypot(px - W / 2, py - ey * 1.15) / (W / n / 1.5)) | 0) % 2;
+    else if(sty === 'eyes') pat = soft(ef * .42 - Math.abs(py - ey), ef * .12);
+    else if(sty === 'mouth') pat = soft(ef * .45 - Math.hypot((px - W / 2) * .7, py - (ey + ef * 1.15)), ef * .12);
+    let wb = sty === 'mix' ? t : sty === 'ghost' ? t * .5 : (sty === 'mosaic' ? pat : pat * (t * 2 > 1 ? 1 : t * 2));
+    if(o.area === 'faceA') wb = wb * mask[p]; else if(o.area === 'faceB') wb = 1 - (1 - wb) * mask[p];
     const i3 = p * 3, i4 = p * 4;
     out[i4] = WA[i3] + (WB[i3] - WA[i3]) * wb; out[i4 + 1] = WA[i3 + 1] + (WB[i3 + 1] - WA[i3 + 1]) * wb; out[i4 + 2] = WA[i3 + 2] + (WB[i3 + 2] - WA[i3 + 2]) * wb; out[i4 + 3] = 255;
   }
@@ -10814,7 +11097,8 @@ function thumb(slot){
 function opts(){
   const shape = $f('fbShape').value, W = 768, H = shape === 'sq' ? 768 : shape === '34' ? 1024 : 960;
   const size = $f('fbSize').value, eyeFrac = size === 'close' ? 0.42 : size === 'wide' ? 0.22 : 0.31;
-  return {W, H, t: +$f('fbT').value / 100, area: $f('fbArea').value, tone: $f('fbTone').checked, mesh: $f('fbMesh').checked, eyeFrac, eyeY: shape === 'sq' ? 0.42 : 0.40};
+  return {W, H, t: +$f('fbT').value / 100, area: $f('fbArea').value, tone: $f('fbTone').checked, mesh: $f('fbMesh').checked, eyeFrac, eyeY: shape === 'sq' ? 0.42 : 0.40,
+    style: $f('fbStyle').value, pieces: +$f('fbPieces').value, feather: +$f('fbFeather').value};
 }
 function pixels(s){ if(!s.px){ s.px = s.c.getContext('2d').getImageData(0, 0, s.c.width, s.c.height).data; } return {data: s.px, w: s.c.width, h: s.c.height, pts: s.pts}; }
 function render(){
@@ -10858,8 +11142,8 @@ async function setSlot(slot, c){
   }catch(e){ L('face model error: ' + (e && e.message || e), 'err'); fbMsg('Face model failed: ' + (e && e.message || e) + ' (paste the debug log)'); }
 }
 function stagePhoto(){
-  if(!src){ fbMsg('No photo on the stage yet.'); return null; }
-  if(src === FB.outSrc){ fbMsg('The stage shows the blend itself: load a real photo first.'); return null; }
+  if(!src){ fbMsg('No photo on the stage yet: load one (🖼 top bar) or take one, then tap ⬆ Stage.'); log('Face Blend: no photo on the stage yet.', 'warn'); return null; }
+  if(src === FB.outSrc){ fbMsg('The stage shows the blend itself: load a real photo first.'); log('Face Blend: the stage shows the blend, load a real photo first.', 'warn'); return null; }
   try{ if(window.__beta && window.__beta.current) return window.__beta.current(1600); }catch(_){ }
   return src.el;
 }
@@ -10884,6 +11168,7 @@ function init(){
   $f('fbClear').addEventListener('click', () => { FB.slots.A = FB.slots.B = null; thumb('A'); thumb('B'); fbMsg('Cleared.'); });
   $f('fbT').addEventListener('input', render);
   ['fbArea', 'fbTone', 'fbMesh', 'fbShape', 'fbSize'].forEach(id => $f(id).addEventListener('change', render));
+  $f('fbStyle').addEventListener('change', render); ['fbPieces', 'fbFeather'].forEach(id => $f(id).addEventListener('input', () => { $f(id + 'V').textContent = $f(id).value; render(); }));
   /* start downloading the model as soon as the tab is opened (cached afterwards) */
   const tg = document.querySelector('[data-target="tabBlendBody"]');
   if(tg) tg.addEventListener('click', () => { if(!FB.lm && !FB.loading) ensureModel().then(() => fbMsg('Face model ready. Add face A and face B.')).catch(e => { L('face model error: ' + (e && e.message || e), 'err'); fbMsg('Face model failed: ' + (e && e.message || e)); }); });
@@ -10954,7 +11239,7 @@ window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, 
     $z('z8RemoveLayer').disabled=!layer;$z('z8ResetImage').disabled=!isImage;$z('z8ImagePNG').disabled=!isImage;['z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia'].forEach(id=>$z(id).disabled=!isImage);
   }
   function sync(){
-    syncLayers();drawPage(active,preview);$z('z8Zoom').value=zoom;$z('z8ZoomVal').textContent=zoom+'%';document.body.style.setProperty('--z8h',zoom+'vh');$z('z8PageLeft').disabled=active===0;$z('z8PageRight').disabled=active===7;
+    syncLayers();drawPage(active,preview);$z('z8Zoom').value=zoom;$z('z8ZoomVal').textContent=zoom+'%';document.body.style.setProperty('--z8h',zoom+'vh');$z('z8PageLeft').disabled=active===0;$z('z8PageRight').disabled=active===7;$z('z8PrevPage').disabled=active===0;$z('z8NextPage').disabled=active===7;$z('z8PageNo').textContent='Page '+(active+1)+' / 8';
     const thumbs=$z('z8Pages');thumbs.innerHTML='';pages.forEach((pg,i)=>{const b=document.createElement('button');b.type='button';b.className='z8-thumb'+(i===active?' active':'');b.innerHTML='<canvas width="150" height="212"></canvas><span>PAGE '+(i+1)+'</span>';drawPage(i,b.querySelector('canvas'),.25);b.addEventListener('click',()=>{active=i;selected={type:'text',index:0};sync();});thumbs.appendChild(b);});
   }
   function pageCanvas(i,scale=1){const c=document.createElement('canvas');drawPage(i,c,scale);return c;}
@@ -11029,6 +11314,8 @@ window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, 
   $z('z8LayerDown').addEventListener('click',()=>moveLayer(-1));
   /* V1.7.3: swap the selected page with its neighbour */
   function movePage(d){const j=active+d;if(j<0||j>7)return;const t=pages[active];pages[active]=pages[j];pages[j]=t;active=j;sync();}
+  $z('z8PrevPage').addEventListener('click',()=>{if(active>0){active--;selected={type:'text',index:0};sync();}});
+  $z('z8NextPage').addEventListener('click',()=>{if(active<7){active++;selected={type:'text',index:0};sync();}});
   $z('z8PageLeft').addEventListener('click',()=>movePage(-1));
   $z('z8PageRight').addEventListener('click',()=>movePage(1));
   /* V1.7.3: edit on the main stage while Zine Maker is open */

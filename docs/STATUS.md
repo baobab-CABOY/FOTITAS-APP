@@ -117,3 +117,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - main has V1.7.3 BETA + BETA Face Blend / Art Library + the docs branches. Full `npm test` passes on main. Snapshot `versions/V1.7.3/index.html`.
 - Branch clean-up NOT done: this session's git proxy refuses pushing tags and deleting branches (HTTP 403). `feat/face-blend` and `feat/thermal-asset-library` hold history that main does not have (their features were rebuilt, not merged); keep them until they can be tagged `archive/…`.
 - Supabase Community update still not applied (see above).
+
+## 2026-12-08 evening · V1.7.4 BETA (Claude)
+- Supabase: Community tables, policies and RPCs applied and checked (agreements, polls, suggestions, admin_ban_delete, profile_stats exist). `printer_profiles` not applied (confirmation prompt timed out): sending a profile to the team fails until it is.
+- New and `unverified` on the phone: Kid mode live preview speed, account-password unlock, Printer protocol lab (no real print with a custom profile), Sticker Library drawings on paper, Face Blend styles.
+- Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks (Kid kiosk with fake camera, Sticker Library over http, ASCII, layout) show no page errors.
