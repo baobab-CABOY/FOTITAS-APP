@@ -130,7 +130,9 @@ button.micro{
 button.micro:active:not(:disabled){transform:translate(1px,1px);box-shadow:0.5px 0.5px 0 var(--line)}
 button.micro:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
 .acct-btn.on{background:var(--fg);color:var(--bg)}
-.acct-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.acct-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.acct-overlay .acct-box{margin:auto 0}
+body.acct-open{overflow:hidden;touch-action:none}.acct-overlay{touch-action:pan-y}
 .acct-overlay[hidden]{display:none}
 .acct-box{width:100%;max-width:360px;padding:16px}
 .acct-title{margin:0 0 4px;font-size:22px;letter-spacing:.3em;text-align:center}
@@ -948,7 +950,7 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
 .icon-lib-grid button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:10px;gap:2px}.icon-lib-grid canvas{width:48px;height:48px}
 .roll-warn{border:2px solid #f59e0b;background:color-mix(in srgb,#f59e0b 12%,var(--card));border-radius:10px;padding:6px 8px;font-size:12px;margin-bottom:6px}
 .roll-warn .q{display:inline-block;margin-left:6px;font-weight:900;border:1.5px solid currentColor;border-radius:999px;padding:0 6px;cursor:pointer}
-.roll-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.roll-tags button{font-size:11px;padding:3px 8px}.roll-tags .active{background:var(--fg)!important;color:var(--bg)!important}
+.roll-tags{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin-bottom:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}.roll-tags button{flex:0 0 auto}.roll-tags button{font-size:11px;padding:3px 8px}.roll-tags .active{background:var(--fg)!important;color:var(--bg)!important}
 .hitem .htags{font-size:10px;opacity:.8}.hitem .hbtns{display:flex;flex-wrap:wrap;gap:3px}.hitem .hbtns button{font-size:11px;padding:3px 6px;min-height:0}
 .hsync{position:absolute;top:4px;left:4px;font-size:12px;background:var(--card);border-radius:6px;padding:0 4px;border:1.5px solid var(--line)}.hitem{position:relative}
 .px-head-sw{position:absolute;top:10px;right:52px;z-index:2;margin:0!important;display:none!important}
@@ -1084,6 +1086,30 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .cute-sw i{display:inline-block;width:42px;height:24px;border-radius:999px;background:#e5e7eb;border:2px solid var(--line);position:relative;transition:background .2s}
 .cute-sw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid var(--line);transition:left .2s}
 .cute-sw input:checked + i{background:#f472b6}.cute-sw input:checked + i::after{left:20px}
+.stk-photo-grid{display:flex;gap:10px;align-items:center}.stk-photo-grid .stk-pos4{flex:1 1 auto;margin:0}.stk-onsw{flex:0 0 auto;flex-direction:column;gap:3px!important;font-size:11px}
+.stk-pos4 .sl{margin-top:0!important}
+/* Dec 9 kid mode: themes, PLAY, photo button like Print */
+.k-play{width:100%;min-height:64px!important;font-size:26px!important;font-weight:900;background:linear-gradient(135deg,#f472b6,#ec4899)!important;color:#fff!important;border:4px solid #111!important;border-radius:999px!important;box-shadow:0 6px 0 #9d174d!important}
+.kiosk.kid .k-go.kid-print{width:min(80vw,380px)!important;aspect-ratio:auto!important;height:auto!important;min-height:96px!important;border-radius:3px 18px 6px 22px / 20px 6px 18px 6px!important;font:900 min(10vw,44px)/1 "Arial Black",Arial,sans-serif!important;letter-spacing:.12em!important;padding:18px 10px!important;border:4px solid #111!important;animation:kidPrintWiggle 1.4s ease-in-out infinite!important}
+.kiosk.kid .k-go.kid-print .star-edge{font-size:.7em;animation:kidStar 1.2s linear infinite}
+@keyframes kidPrintWiggle{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.06)}}
+@keyframes kidStar{to{transform:rotate(360deg)}}
+.kiosk.kid .k-tools{flex-direction:row;left:0;right:0;top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px);gap:18px}
+.kiosk.kid .k-go.kid-print::after{display:none!important}
+.kiosk.kid.k-busy .k-tools{display:none}
+.kiosk.kid .k-title{font:900 22px/1.1 "Arial Black",Arial,sans-serif;color:#fff;text-shadow:3px 3px 0 #111}
+.kiosk.kid.kt-kidFaces{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><text x='10' y='40' font-size='28' opacity='.35'>😜</text><text x='55' y='85' font-size='22' opacity='.25'>😜</text></svg>"),radial-gradient(circle at 20% 15%,#fb923c,transparent 45%),radial-gradient(circle at 85% 85%,#f472b6,transparent 50%),#fde047!important}
+.kiosk.kid.kt-kidFaces .k-go.kid-print{background:linear-gradient(160deg,#f472b6,#fb923c)!important}
+.kiosk.kid.kt-kidMonsters{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><text x='10' y='40' font-size='28' opacity='.35'>👾</text><text x='55' y='85' font-size='22' opacity='.25'>👾</text></svg>"),radial-gradient(circle at 20% 15%,#22c55e,transparent 45%),radial-gradient(circle at 85% 85%,#a3e635,transparent 50%),#4c1d95!important}
+.kiosk.kid.kt-kidMonsters .k-go.kid-print{background:linear-gradient(160deg,#a3e635,#22c55e)!important}
+.kiosk.kid.kt-kidClouds{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><text x='10' y='40' font-size='28' opacity='.35'>☁</text><text x='55' y='85' font-size='22' opacity='.25'>☁</text></svg>"),radial-gradient(circle at 20% 15%,#e0e7ff,transparent 45%),radial-gradient(circle at 85% 85%,#818cf8,transparent 50%),#bae6fd!important}
+.kiosk.kid.kt-kidClouds .k-go.kid-print{background:linear-gradient(160deg,#818cf8,#6366f1)!important}
+.kiosk.kid.kt-kidCrown{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><text x='10' y='40' font-size='28' opacity='.35'>👑</text><text x='55' y='85' font-size='22' opacity='.25'>👑</text></svg>"),radial-gradient(circle at 20% 15%,#f59e0b,transparent 45%),radial-gradient(circle at 85% 85%,#fde047,transparent 50%),#7c2d12!important}
+.kiosk.kid.kt-kidCrown .k-go.kid-print{background:linear-gradient(160deg,#fde047,#f59e0b)!important}
+.kiosk.kid.kt-kidBubbles{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><text x='10' y='40' font-size='28' opacity='.35'>🫧</text><text x='55' y='85' font-size='22' opacity='.25'>🫧</text></svg>"),radial-gradient(circle at 20% 15%,#a5f3fc,transparent 45%),radial-gradient(circle at 85% 85%,#ec4899,transparent 50%),#06b6d4!important}
+.kiosk.kid.kt-kidBubbles .k-go.kid-print{background:linear-gradient(160deg,#ec4899,#a5f3fc)!important}
+.kiosk.kid.kt-keep{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><text x='10' y='40' font-size='28' opacity='.35'>⭐</text><text x='55' y='85' font-size='22' opacity='.25'>⭐</text></svg>"),radial-gradient(circle at 20% 15%,#f472b6,transparent 45%),radial-gradient(circle at 85% 85%,#fde047,transparent 50%),#60a5fa!important}
+.kiosk.kid.kt-keep .k-go.kid-print{background:linear-gradient(160deg,#fde047,#f472b6)!important}
 html,body{touch-action:manipulation}
 </style>
 </head>
@@ -1283,6 +1309,7 @@ html,body{touch-action:manipulation}
     <button type="button" data-g="ideas">💡 Ideas</button>
     <button type="button" data-g="favs">★ Favorites</button>
     <button type="button" data-g="vote">🗳 Vote</button>
+    <button type="button" data-g="chal">🎯 Challenges</button>
     <button type="button" data-g="admin" id="commAdminTab" hidden>🛡 ADMIN</button>
   </div>
   <div id="adminPanel" hidden>
@@ -1311,6 +1338,7 @@ html,body{touch-action:manipulation}
     <button type="button" id="btnMuseum" class="pill cap-start">▶ Start the museum</button>
   </div>
   <div id="votePanel" hidden></div>
+  <div id="chalPanel" class="card comm-card" hidden></div>
   <div id="commShareBox" class="card comm-share" hidden>
     <p class="label" id="commShareTitle">Share to Art</p>
     <div id="commSharePreview" class="comm-prev"></div>
@@ -1328,10 +1356,9 @@ html,body{touch-action:manipulation}
   <video id="kVideo" playsinline muted autoplay></video>
   <div id="kFxWrap" class="k-fxwrap" hidden><canvas id="kFx"></canvas></div>
   <div id="kTools" class="k-tools" hidden>
-    <button type="button" data-kt="look" aria-label="Change the look">🎨</button>
-    <button type="button" data-kt="frame" aria-label="Change the frame">🖼️</button>
-    <button type="button" data-kt="dots" aria-label="Change the dots">✨</button>
-    <button type="button" data-kt="silly" aria-label="Silly mirror">🙃</button>
+    <button type="button" data-kt="frame" aria-label="Change the world">🌈</button>
+    <button type="button" data-kt="dots" aria-label="Magic dots">🪄</button>
+    <button type="button" data-kt="silly" aria-label="Silly mirror">🤪</button>
   </div>
   <canvas id="kScan" hidden></canvas>
   <img id="kResult" alt="" hidden>
@@ -1356,7 +1383,7 @@ html,body{touch-action:manipulation}
       <p><b>Host only</b>: enter the password of <span id="kLockWho"></span> to leave the Selfomaton.</p>
       <input id="kLockUser" placeholder="Username (FOTITAS account)" autocomplete="username" autocapitalize="none">
       <input id="kLockPass" type="password" placeholder="Password" autocomplete="current-password">
-      <div class="row" style="margin-top:8px"><button type="button" id="btnKUnlock" class="pill">Unlock</button><button type="button" id="btnKStay" class="pill">Stay</button></div>
+      <div class="row" style="margin-top:8px"><button type="button" id="btnKUnlock" class="pill">Unlock</button><button type="button" id="btnKStay" class="pill k-play">▶ PLAY</button></div>
       <p id="kLockMsg" class="bhint"></p>
     </div>
   </div>
@@ -1857,8 +1884,7 @@ html,body{touch-action:manipulation}
   </button>
   <div class="tab-body" id="tabZineBody" hidden>
     <div class="phase3-tabs" id="p3Tabs">
-      <button type="button" class="active" data-tab="p3Sticker" data-mode="useful">🧭 Useful</button>
-      <button type="button" class="toggle-btn" data-tab="p3Sticker" data-mode="icons">🔣 Icons</button>
+      <button type="button" class="active" data-tab="p3Sticker" data-mode="icons">🔣 Icons</button>
       <button type="button" class="toggle-btn" data-tab="p3Type">🏷 Label</button>
       <button type="button" class="toggle-btn" data-tab="p3Cipher">◼ QR</button>
       <button type="button" class="toggle-btn" data-tab="p3Fav">★ Favorites</button>
@@ -1933,10 +1959,10 @@ html,body{touch-action:manipulation}
           </select>
         </label>
       </div>
-      <div class="stk-textline">
-        <input id="stkText" placeholder="Text (optional)" maxlength="40">
+      <div class="stk-textline" hidden>
+        <input id="stkText" maxlength="40">
         <label class="sl" id="stkSizeRow">Size <b id="stkSizeV">70%</b><input id="stkSize" type="range" min="20" max="100" value="70"></label>
-        <label class="sl"><span id="stkNLabel">Rows</span> <b id="stkNV">6</b><input id="stkN" type="range" min="1" max="20" value="6"></label>
+        <label class="sl"><span id="stkNLabel">Rows</span> <b id="stkNV">1</b><input id="stkN" type="range" min="1" max="20" value="1"></label>
       </div>
       <div id="stkIconsBox">
       <div class="phase3-tabs stk-sets" id="stkSets"><button type="button" data-set="useful" class="active">🧭 Functional</button><button type="button" data-set="cute">🐱 Cute</button><button type="button" data-set="words">💬 Words</button><button type="button" data-set="library">📚 Library</button></div>
@@ -1945,13 +1971,16 @@ html,body{touch-action:manipulation}
       <div class="stk-grid" id="stkIcons"></div>
       </div>
       <div id="stkPhotoRow" class="stk-photo-box">
-        <label class="chk" style="margin:0"><input type="checkbox" id="stkUsePhoto"> <b>📷 Put the sticker on my photo</b></label>
-        <p id="stkPhotoInfo" style="font-size:11.5px;color:var(--mut);margin:2px 0 0"></p>
-        <div class="stk-pos3" id="stkPos" hidden>
-          <label class="sl">↔ <input id="stkX" type="range" min="0" max="100" value="85" aria-label="Sticker left / right"></label>
-          <label class="sl">↕ <input id="stkY" type="range" min="0" max="100" value="10" aria-label="Sticker up / down"></label>
-          <label class="sl">Size <input id="stkPSize" type="range" min="20" max="100" value="70" aria-label="Sticker size"></label>
+        <div class="stk-photo-grid">
+          <label class="cute-sw stk-onsw"><input type="checkbox" id="stkUsePhoto"><i></i><b>Add To Photo</b></label>
+          <div class="grid2 stk-pos4" id="stkPos" hidden>
+            <label class="sl">↔ <input id="stkX" type="range" min="0" max="100" value="85" aria-label="Sticker left / right"></label>
+            <label class="sl">↕ <input id="stkY" type="range" min="0" max="100" value="10" aria-label="Sticker up / down"></label>
+            <label class="sl">Size <input id="stkPSize" type="range" min="10" max="100" value="40" aria-label="Sticker size"></label>
+            <label class="sl">⟳ <input id="stkRot" type="range" min="-180" max="180" value="0" aria-label="Sticker rotation"></label>
+          </div>
         </div>
+        <p id="stkPhotoInfo" style="font-size:11.5px;color:var(--mut);margin:2px 0 0" hidden></p>
       </div>
     </div>
 
@@ -2184,6 +2213,7 @@ html,body{touch-action:manipulation}
       <button type="button" id="pxNew">⬜ New blank</button>
       <button type="button" id="pxLive">● Live</button>
     </div>
+    <div class="row px-live-tools" id="pxLiveTools" hidden><button type="button" id="pxLiveFlip" class="pill">🔄 Flip camera</button><button type="button" id="pxLiveShot" class="pill cap-start">📸 Take it</button></div>
     <div class="px-mode" role="group" aria-label="Black and white or colour">
       <button type="button" id="pxModeBW">◐ Black &amp; white</button>
       <button type="button" id="pxModeCol" class="active">🎨 Colour</button>
@@ -2211,8 +2241,8 @@ html,body{touch-action:manipulation}
       <button type="button" data-tool="pan" title="Move: drag to look around when zoomed">✋<small>Move</small></button>
       <button type="button" id="pxMirror" title="Mirror: whatever you draw on the left is copied on the right">⇋<small>Mirror</small></button>
       <button type="button" id="pxGrid" title="Grid lines on / off (they never print)">#<small>Grid</small></button>
-      <button type="button" id="pxUndo" title="Undo">↶<small>Undo</small></button>
-      <button type="button" id="pxRedo" title="Redo">↷<small>Redo</small></button>
+      <button type="button" id="pxUndo" title="Undo" hidden>↶<small>Undo</small></button>
+      <button type="button" id="pxRedo" title="Redo" hidden>↷<small>Redo</small></button>
     </div>
     <div class="px-pal" id="pxPalette"></div>
     <div class="px-wrap" id="pxWrap"><canvas id="pxCv" width="320" height="320"></canvas></div>
@@ -2221,7 +2251,7 @@ html,body{touch-action:manipulation}
       <label class="sl">Zoom <b id="pxMagV">1×</b><input id="pxMag" type="range" min="1" max="8" step="0.5" value="1"></label>
     </div>
     <p id="pxInfo" class="bhint"></p>
-    <div class="row"><button type="button" id="pxClear" class="pill">Clear</button></div>
+    <button type="button" id="pxClear" hidden>Clear</button>
   </div>
 </div>
 
@@ -2551,8 +2581,8 @@ html,body{touch-action:manipulation}
     <div id="kidFrames" class="kid-frames"></div>
     <div class="grid2">
       <label class="sl" style="margin-top:0">Camera<select id="kidCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select></label>
-      <label class="sl" style="margin-top:0">Look<select id="kidLook"><option value="cutest" selected>💖 Cutest</option><option value="portrait">Bright</option><option value="halftone">Comic dots</option><option value="lines">Scanlines</option><option value="">Keep current</option></select></label>
-      <label class="sl">Wait between photos <b id="kidWaitV">20 s</b><input id="kidWait" type="range" min="5" max="120" step="5" value="20"></label>
+      <input type="hidden" id="kidLook" value="cutest">
+      <label class="sl">Wait between photos <b id="kidWaitV">10 s</b><input id="kidWait" type="range" min="5" max="120" step="5" value="10"></label>
       <input type="checkbox" id="kidPrint" checked hidden>
     </div>
     <div class="row kid-printer"><button type="button" id="btnKidBt" class="pill">🔵 Connect the printer</button><label class="chk" style="margin:0"><input type="checkbox" id="kidNoPrinter"> Allow photos with no printer</label></div>
@@ -6408,7 +6438,9 @@ function stkFrame(x, w, h, kind){
 }
 function stkPad(kind){ return kind === 'none' ? 14 : kind === 'film' ? 36 : (kind === 'hearts' || kind === 'stars' || kind === 'cats') ? 34 : 26; }
 /* remember the photo that was on screen before the Zine tab replaced it */
+var stkKeepBase = false;
 function stkRememberPhoto(){
+  if(stkKeepBase) return;
   if(!src || src.mod === 'zine' || src.mod === 'optic' || !src.el || src.pano) return;
   try{
     const sw = src.el.videoWidth || src.el.naturalWidth || src.el.width || src.w, sh = src.el.videoHeight || src.el.naturalHeight || src.el.height || src.h;
@@ -6419,13 +6451,13 @@ function stkRememberPhoto(){
   }catch(_){}
 }
 /* V1.7.3: Icons = one big sticker (1 row) or a sheet, no Make / Frame; Useful = the templates */
-let stkMode = 'useful';
-function stkKindEff(){ return stkMode === 'icons' ? (+$('stkN').value > 1 ? 'sheet' : 'sticker') : $('stkKind').value; }
-function stkFrameEff(){ return stkMode === 'icons' ? 'none' : $('stkFrame').value; }
+let stkMode = 'icons', stkOvr = null;   /* Dec 9: Useful moved to the USEFUL mod (it renders through stkOvr) */
+function stkKindEff(){ return stkOvr ? stkOvr.kind : 'sticker'; }
+function stkFrameEff(){ return stkOvr ? (stkOvr.frame || 'none') : 'none'; }
 function buildStickerCanvas(){
-  const kind = stkKindEff(), frame = stkFrameEff(), text = $('stkText').value.trim();
-  const n = +$('stkN').value || 6, size = (+$('stkSize').value || 70) / 100, pad = stkPad(frame);
-  const usePhoto = kind === 'sticker' && $('stkUsePhoto').checked && stkBase;
+  const kind = stkKindEff(), frame = stkFrameEff(), text = stkOvr ? (stkOvr.text || '') : '';
+  const n = stkOvr ? (stkOvr.n || 6) : 1, size = stkOvr ? .7 : (+$('stkPSize').value || 40) / 100, pad = stkPad(frame);
+  const usePhoto = !stkOvr && kind === 'sticker' && $('stkUsePhoto').checked && stkBase;
   const c = document.createElement('canvas'); c.width = W;
   const font = (px, b) => (b ? 'bold ' : '') + px + 'px Space Mono, Courier New, monospace';
   const iconAt = stkIconAtFn();
@@ -6444,12 +6476,13 @@ function buildStickerCanvas(){
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.strokeStyle = '#000';
   if(usePhoto){
     x.drawImage(stkBase, 0, 0, W, c.height);
-    const s = Math.round(W * size * 0.8), ic = stkHalo(stkIconCanvas(iconAt(0), s), Math.max(3, Math.round(s * 0.04)));
-    const px = (+$('stkX').value || 50) / 100, py = (+$('stkY').value || 50) / 100;
-    x.drawImage(ic, px * (W - ic.width), py * (c.height - ic.height));
+    const s = Math.round(W * size), ic = stkHalo(stkIconCanvas(iconAt(0), s), Math.max(3, Math.round(s * 0.04)));
+    const px = (+$('stkX').value) / 100, py = (+$('stkY').value) / 100, ang = (+$('stkRot').value || 0) * Math.PI / 180;
+    /* Dec 9: rotates around its centre and always stays on the photo */
+    x.save(); x.translate(ic.width / 2 + px * Math.max(0, W - ic.width), ic.height / 2 + py * Math.max(0, c.height - ic.height)); x.rotate(ang); x.drawImage(ic, -ic.width / 2, -ic.height / 2); x.restore();
     if(text){ x.font = font(22, true); x.textAlign = 'center'; const tw = x.measureText(text).width + 24; x.fillStyle = '#fff'; x.fillRect(W / 2 - tw / 2, c.height - pad - 40, tw, 32); x.fillStyle = '#000'; x.fillText(text, W / 2, c.height - pad - 17); }
   } else if(kind === 'sticker'){
-    const s = Math.round(inner * size); x.drawImage(stkIconCanvas(iconAt(0), s), (W - s) / 2, pad);
+    const s = Math.round(inner * (stkOvr ? size : 1)); x.drawImage(stkIconCanvas(iconAt(0), s), (W - s) / 2, pad);
     if(text){ x.font = font(24, true); x.textAlign = 'center'; x.fillText(text, W / 2, pad + s + 32); }
   } else if(kind === 'sheet'){
     let y = pad;
@@ -6495,12 +6528,10 @@ function buildStickerCanvas(){
   return c;
 }
 function stkSync(){
-  const icons = stkMode === 'icons', kind = stkKindEff(), photo = kind === 'sticker' && $('stkUsePhoto').checked;
-  $('stkKindRow').hidden = icons; $('stkFrameRow').hidden = icons; $('stkIconsBox').hidden = !icons; $('stkSizeRow').hidden = !icons;
-  $('stkNLabel').textContent = icons ? 'Rows (1 = one big sticker)' : 'Rows / lines';
-  $('stkPhotoRow').hidden = kind !== 'sticker';
-  $('stkPos').hidden = !photo; $('stkPSize').value = $('stkSize').value;
-  $('stkPhotoInfo').textContent = stkBase ? 'Photo ready ('+stkBase.width+'×'+stkBase.height+')' : 'Load a photo first (Camera / Library), then come back here.';
+  const photo = $('stkUsePhoto').checked;
+  $('stkKindRow').hidden = true; $('stkFrameRow').hidden = true; $('stkIconsBox').hidden = false;
+  $('stkPos').hidden = !photo;
+  $('stkPhotoInfo').hidden = !(photo && !stkBase); $('stkPhotoInfo').textContent = 'Load a photo first (Camera / Library), then switch this on.';
   $('stkSizeV').textContent = $('stkSize').value + '%'; $('stkNV').textContent = $('stkN').value;
 }
 
@@ -6585,18 +6616,21 @@ function buildLabelCanvas(){
   ['lblSize', 'lblCols', 'lblRows', 'lblH'].forEach(id => $(id).addEventListener('input', vals)); vals();
 })();
 
-$('stkPSize').addEventListener('input', () => { $('stkSize').value = $('stkPSize').value; $('stkSize').dispatchEvent(new Event('input', {bubbles: true})); });
 /* Favorites: any Useful / Cute / Label / QR setup, kept on this device */
-const FAV_KEY = 'fotitasStickerFavs', FAV_IDS = {p3Sticker: ['stkKind', 'stkFrame', 'stkText', 'stkSize', 'stkN'], p3Type: ['lblText', 'lblFont', 'lblStyle', 'lblAlign', 'lblSize', 'lblCols', 'lblRows', 'lblH', 'lblDir'], p3Cipher: ['cipherInput', 'cipherStyle']};
+const FAV_KEY = 'fotitasStickerFavs', FAV_IDS = {p3Sticker: ['stkUsePhoto', 'stkX', 'stkY', 'stkPSize', 'stkRot'], p3Type: ['lblText', 'lblFont', 'lblStyle', 'lblAlign', 'lblSize', 'lblCols', 'lblRows', 'lblH', 'lblDir'], p3Cipher: ['cipherInput', 'cipherStyle']};
 function favLoad(){ try{ return JSON.parse(localStorage.getItem(FAV_KEY) || '[]') || []; }catch(_){ return []; } }
 function favSave(a){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(a)); return true; }catch(_){ log('Favorites: this device is out of space.', 'err'); return false; } }
 function favAdd(){
   const tab = activeZineSubTab; if(!FAV_IDS[tab]) return;
-  const v = {}; FAV_IDS[tab].forEach(id => v[id] = $(id).value);
+  const v = {}; FAV_IDS[tab].forEach(id => v[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value);
   const c = tab === 'p3Sticker' ? buildStickerCanvas() : tab === 'p3Type' ? buildLabelCanvas() : buildCipherSlipCanvas();
   const k = Math.min(1, 120 / c.width), t = document.createElement('canvas'); t.width = Math.round(c.width * k); t.height = Math.max(1, Math.round(Math.min(c.height, c.width * 1.6) * k));
   t.getContext('2d').drawImage(c, 0, 0, c.width, Math.min(c.height, c.width * 1.6), 0, 0, t.width, t.height);
-  const a = favLoad(); a.unshift({tab, mode: stkMode, set: stkSet, icon: stkIcon, mix: stkMix ? stkMixSeed : 0, v, thumb: t.toDataURL('image/png'), t: Date.now()});
+  const thumb = t.toDataURL('image/png'), a = favLoad();
+  if(a.some(f => f.thumb === thumb)){ fotiAsk('★ Already a favorite', 'This exact sticker is already in your favorites.', [['OK']]); return; }   /* Dec 9: no duplicates */
+  let photo = null;   /* Dec 9: keep the modded sticker (photo + position + angle), not only the icon */
+  if(tab === 'p3Sticker' && $('stkUsePhoto').checked && stkBase){ const k2 = Math.min(1, 600 / Math.max(stkBase.width, stkBase.height)), pc = document.createElement('canvas'); pc.width = Math.round(stkBase.width * k2); pc.height = Math.round(stkBase.height * k2); pc.getContext('2d').drawImage(stkBase, 0, 0, pc.width, pc.height); photo = pc.toDataURL('image/jpeg', .82); }
+  a.unshift({tab, mode: stkMode, set: stkSet, icon: stkIcon, mix: stkMix ? stkMixSeed : 0, v, photo, thumb, t: Date.now()});
   if(favSave(a.slice(0, 60))){ log('★ Saved to favorites.', 'ok'); $('btnFavAdd').textContent = '★ Saved'; setTimeout(() => { $('btnFavAdd').textContent = '☆ Add to favorites'; }, 1200); }
 }
 function favRender(){
@@ -6626,8 +6660,9 @@ $('favGrid').addEventListener('click', e => {
   if(del){ a.splice(+del.dataset.del, 1); favSave(a); favRender(); return; }
   const b = e.target.closest('button[data-i]'); if(!b) return;
   const f = a[+b.dataset.i]; if(!f) return;
-  Object.keys(f.v || {}).forEach(id => { if($(id)) $(id).value = f.v[id]; });
-  if(f.tab === 'p3Sticker'){ stkMode = f.mode || (['sticker', 'sheet'].includes(f.v && f.v.stkKind) ? 'icons' : 'useful'); if(f.v && ['sticker', 'sheet'].includes(f.v.stkKind)){ f.v.stkN = f.v.stkKind === 'sticker' ? 1 : f.v.stkN; delete f.v.stkKind; } stkSet = f.set || 'cute'; stkIcon = f.icon; stkMix = !!f.mix; stkMixSeed = f.mix || 1; $('stkIcons').dataset.set = ''; }
+  Object.keys(f.v || {}).forEach(id => { const e2 = $(id); if(!e2) return; if(e2.type === 'checkbox') e2.checked = !!f.v[id]; else e2.value = f.v[id]; });
+  if(f.photo){ const im = new Image(); im.onload = () => { const pc = document.createElement('canvas'); pc.width = im.width; pc.height = im.height; pc.getContext('2d').drawImage(im, 0, 0); stkBase = pc; stkKeepBase = true; updateZineLivePreview(); }; im.src = f.photo; }
+  if(f.tab === 'p3Sticker'){ stkMode = 'icons'; if(f.v && ['sticker', 'sheet'].includes(f.v.stkKind)){ f.v.stkN = f.v.stkKind === 'sticker' ? 1 : f.v.stkN; delete f.v.stkKind; } stkSet = f.set || 'cute'; stkIcon = f.icon; stkMix = !!f.mix; stkMixSeed = f.mix || 1; $('stkIcons').dataset.set = ''; }
   zineShowTab(f.tab, f.tab === 'p3Sticker' ? stkMode : null);
 });
 $('btnFavAdd').addEventListener('click', favAdd);
@@ -6657,7 +6692,7 @@ function updateZineLivePreview(){
   'opticTextX','opticTextY','opticTextZoom',
   'opticFreq','opticFreq2','opticOffX','opticOffY','opticTwist','opticWarp',
   'opticPinch','opticFolds','opticPhase','opticPoster','opticLenCm','opticFit',
-  'stkKind','stkFrame','stkText','stkSize','stkN','stkUsePhoto','stkX','stkY'
+  'stkUsePhoto','stkX','stkY','stkPSize','stkRot'
 ].forEach(id => {
   $(id).addEventListener('input', updateZineLivePreview);
   $(id).addEventListener('change', updateZineLivePreview);
@@ -6922,7 +6957,10 @@ async function rollCloudList(box){
   }catch(e){ const t = document.createElement('p'); t.className = 'bhint'; t.textContent = 'Cloud: ' + errStr(e); box.appendChild(t); }
 }
 /* Dec 8 evening: small in-page choice box (no browser pop-ups: they are unreliable in Bluefy) */
-function rollAsk(anchor, text, choices){
+function rollAsk(anchor, text, choices){   /* Dec 9: a real pop-up now */
+  return fotiAsk('', text, choices.map(([l, f, c]) => [l, f, c === 'cap-start' ? 'primary' : c === 'comm-report' ? 'danger' : c]));
+}
+function rollAskOld(anchor, text, choices){
   document.querySelectorAll('.roll-ask').forEach(e => e.remove());
   const b = document.createElement('div'); b.className = 'roll-ask'; const t = document.createElement('p'); t.textContent = text; b.appendChild(t);
   const row = document.createElement('div'); row.className = 'row';
@@ -6932,7 +6970,8 @@ function rollAsk(anchor, text, choices){
 function workInProgress(){ return !!(src || last || stream || slitActive || (window.z8IsOpen && window.z8IsOpen())); }
 async function rollLoadAsked(it, anchor){
   const go = async () => { viewRaw = false; try{ liveFxSync(); }catch(_){} await loadRollItem(it); viewRaw = false; try{ liveFxSync(); }catch(_){} draw && src && draw(); };
-  if(!workInProgress()){ go(); return; }
+  let inRoll = false; try{ const f0 = JSON.stringify(collectForm()); inRoll = !stream && !!src && historyQueue.some(h => h.src && (h.src === src || h.src.el === src.el) && JSON.stringify(h.form) === f0); }catch(_){}
+  if(!workInProgress() || inRoll){ go(); return; }   /* Dec 9: what is on stage is already in the roll = nothing to lose */
   rollAsk(anchor, 'Load this picture? What is on the stage now will be replaced (you lose the current work).', [
     ['💾 Save mine to the roll, then load', () => { try{ saveToHistory(null, false); }catch(_){} go(); }, 'cap-start'],
     ['Load without saving', go], ['Cancel', null]]);
@@ -6950,7 +6989,7 @@ function renderHistory(){
     return;
   }
   const all = [...new Set(historyQueue.flatMap(rollTags))].sort();
-  if(all.length > 1){ ['all', ...all].forEach(t => { const b = pillBtn(t === 'all' ? 'All' : t); b.classList.toggle('active', rollFilter === t); b.addEventListener('click', () => { rollFilter = t; renderHistory(); }); bar.appendChild(b); }); }
+  if(all.length){ ['all', ...all].forEach(t => { const b = pillBtn(t === 'all' ? 'All' : t); b.classList.toggle('active', rollFilter === t); b.addEventListener('click', () => { rollFilter = t; renderHistory(); }); bar.appendChild(b); }); }
   if(rollFilter !== 'all' && !all.includes(rollFilter)) rollFilter = 'all';
   historyQueue.filter(it => rollFilter === 'all' || rollTags(it).includes(rollFilter)).forEach(it => {
     const wrap = document.createElement('div'); wrap.className = 'hitem';
@@ -6961,12 +7000,6 @@ function renderHistory(){
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
     const btn = document.createElement('button'); btn.textContent = 'Load'; btn.addEventListener('click', () => rollLoadAsked(it, wrap)); bt.appendChild(btn);
-    const tb = document.createElement('button'); tb.textContent = '🏷'; tb.title = 'Add a tag'; tb.addEventListener('click', () => {
-      if(wrap.querySelector('input')) return; const i = document.createElement('input'); i.placeholder = 'new tag'; i.maxLength = 20; i.style.cssText = 'width:100%;font-size:12px';
-      i.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const v = i.value.trim().toLowerCase(); if(v){ it.tags = [...new Set([...(it.tags || []), v])]; } renderHistory(); });
-      i.addEventListener('blur', () => { const v = i.value.trim().toLowerCase(); if(v){ it.tags = [...new Set([...(it.tags || []), v])]; renderHistory(); } });
-      wrap.appendChild(i); i.focus(); });
-    bt.appendChild(tb);
     if(signed && !it.cloud){ const cb = document.createElement('button'); cb.textContent = '☁ Send'; cb.title = 'Send to your cloud'; cb.addEventListener('click', () => rollToCloud(it, cb)); bt.appendChild(cb); }
     if(window.z8IsOpen && window.z8IsOpen() && window.z8Cook){ const zb = document.createElement('button'); zb.textContent = '📖 To zine'; zb.title = 'Send to the Zine Maker page';
       zb.addEventListener('click', () => rollAsk(wrap, 'Send which version to the zine page?', [
@@ -6979,7 +7012,7 @@ function renderHistory(){
   });
   if(rollShowCloud && signed) rollCloudList(box);
 }
-armed($('btnClearHist'), 'Delete all? Tap again', () => { historyQueue.length = 0; renderHistory(); });
+$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => { historyQueue.length = 0; renderHistory(); }, 'danger'], ['Cancel']]));
 $('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
 $('rollCloudOn').addEventListener('change', () => { let ok = false; try{ ok = !!CLOUD.user; }catch(_){} if($('rollCloudOn').checked && !ok){ $('rollCloudOn').checked = false; log('Sign in to your FOTITAS account (👤) to see your cloud pictures here.', 'warn'); acctShow(); return; } rollShowCloud = $('rollCloudOn').checked; renderHistory(); });
 
@@ -7732,7 +7765,7 @@ function appReset(){
 let resetArm = 0;
 /* Dec 9: one pop-up for every "are you sure?" (no browser dialogs: unreliable in Bluefy) */
 function fotiAsk(title, text, choices){
-  $('fotiAskT').textContent = title; $('fotiAskP').textContent = text || ''; $('fotiAskP').hidden = !text;
+  $('fotiAskT').textContent = title; $('fotiAskT').hidden = !title; $('fotiAskP').textContent = text || ''; $('fotiAskP').hidden = !text;
   const box = $('fotiAskBtns'); box.innerHTML = '';
   choices.forEach(([label, fn, cls], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = 'pill ' + (cls || (i ? '' : 'primary'));
     b.addEventListener('click', () => { $('fotiAsk').hidden = true; if(fn) fn(); }); box.appendChild(b); });
@@ -7989,9 +8022,11 @@ undoSync();
 /* ====================== Dec 9: mod ON switch ======================
    Closing a mod keeps its effect. While a closed mod is still active, its bubble shows a switch in place of its name
    (the icon stays): tap it to switch the mod off and get the photo from before the mod back. */
+{ const ao = document.getElementById('acctOverlay'); if(ao){ const f = () => document.body.classList.toggle('acct-open', !ao.hidden); new MutationObserver(f).observe(ao, {attributes: true, attributeFilter: ['hidden']}); f(); } }   /* Dec 9: profile scrolls, page behind stays still */
+{ const cb = document.getElementById('chalBox'), cp = document.getElementById('chalPanel'); if(cb && cp) cp.appendChild(cb); }
 let lastPlainSrc = null;
 { const _d2 = draw; draw = function(){
-  if(src && !src.mod) lastPlainSrc = src;
+  if(src && !src.mod){ if(src !== lastPlainSrc) stkKeepBase = false; lastPlainSrc = src; }
   if(preFx && src && !src.mod && !src.pano){ try{ const el = src.el; const c0 = document.createElement('canvas'), [w0, h0] = dim(el); c0.width = w0; c0.height = h0; c0.getContext('2d').drawImage(el, 0, 0); const m = preFx(c0); src = {el: m, w: m.width, h: m.height, mod: 'mirror', base: src}; }catch(_){} }
   return _d2.apply(this, arguments); }; }
 const bmOn = bm => !!(src && src.mod === 'beta' && src.bm === bm);
@@ -8904,7 +8939,7 @@ let commIO = null;
 async function commRender(){
   COMM.tok = (COMM.tok || 0) + 1;
   const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
-  ['adminPanel', 'votePanel', 'museumPanel'].forEach(id => $(id).hidden = true);
+  ['adminPanel', 'votePanel', 'museumPanel', 'chalPanel'].forEach(id => $(id).hidden = true);
   $('commShareBox').hidden = true; list.hidden = false;
   $('commTabs').querySelectorAll('[data-g]').forEach(b => b.classList.toggle('active', b.dataset.g === g));
   $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
@@ -8913,6 +8948,7 @@ async function commRender(){
   $('btnCommShare').hidden = g !== 'art';
   $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS (public domain, CC0). Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only.';
   if(g === 'admin'){ list.hidden = true; $('adminPanel').hidden = false; return adminRender(); }
+  if(g === 'chal'){ list.hidden = true; $('commNote').hidden = true; const cb = $('chalBox'); if(cb && cb.parentNode !== $('chalPanel')) $('chalPanel').appendChild(cb); if(cb) cb.hidden = false; $('chalPanel').hidden = false; return; }   /* Dec 9: challenges live in Community */
   if(g === 'vote'){ list.hidden = true; $('votePanel').hidden = false; if(typeof voteRender === 'function') voteRender(); return; }
   if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; return; }
   if(g === 'ideas'){
@@ -9638,7 +9674,7 @@ async function soStart(){
   SO.timer = setInterval(soTick, 500);
   log('Selfomaton started ('+$('soMode').value+') by '+((ACCT.user && ACCT.user.display) || CLOUD.username || 'host'), 'ok');
 }
-function soStatus(t, ready){ $('kStatus').textContent = t; $('btnKGo').disabled = !ready; }
+function soStatus(t, ready){ $('kStatus').textContent = t; $('btnKGo').disabled = !ready; $('kiosk').classList.toggle('k-busy', !ready); }
 function soTick(){
   if(!SO.on || SO.busy) return;
   const left = Math.ceil((SO.coolUntil - Date.now()) / 1000);
@@ -9707,6 +9743,7 @@ $('btnSoReady').addEventListener('click', soStart);
 $('btnKGo').addEventListener('click', soGo);
 $('btnKExit').addEventListener('click', () => { $('kLockWho').textContent = ACCT.user ? ACCT.user.display : (CLOUD.user ? (CLOUD.display || 'your account') : 'the host'); $('kLockUser').value = CLOUD.username || (ACCT.user && ACCT.user.display) || ''; $('kLockPass').value = ''; $('kLockMsg').textContent = ''; $('kLock').hidden = false; });
 $('btnKStay').addEventListener('click', () => { $('kLock').hidden = true; });
+$('btnKExit').addEventListener('click', () => { const known = !!(($('kLockUser').value || '').trim()) || !!ACCT.user; $('kLockUser').hidden = known; setTimeout(() => { try{ $('kLockPass').focus(); }catch(_){} }, 50); });   /* Dec 9: only the password */
 async function soUnlock(){
   /* V1.7.3 fix (owner report Dec 8): the FOTITAS account (cloud) password also unlocks, not only a device profile */
   const pw = $('kLockPass').value; $('kLockMsg').textContent = 'Checking…';
@@ -9889,7 +9926,8 @@ $('pxModeCol').addEventListener('click', () => pxSetColour(true));
 $('pxPal').addEventListener('change', () => { if(PX.base) pxFromPhoto(true); else { pxSwatches(); pxRender(); pxSync(); } });
 ['pxSize', 'pxMag'].forEach(id => $(id).addEventListener('input', pxView));
 ['pxBr', 'pxCt'].forEach(id => $(id).addEventListener('input', () => { $(id + 'V').textContent = $(id).value; }));
-['pxBr', 'pxCt', 'pxFilter', 'pxCols'].forEach(id => $(id).addEventListener('change', () => { if(PX.base) pxFromPhoto(true); }));
+['pxBr', 'pxCt', 'pxFilter', 'pxCols'].forEach(id => $(id).addEventListener('change', () => { if(PX.live) return; if(pxGrabPhoto()) pxFromPhoto(true); }));
+{ let pxT = 0; ['pxBr', 'pxCt'].forEach(id => $(id).addEventListener('input', () => { if(PX.live) return; clearTimeout(pxT); pxT = setTimeout(() => { if(pxGrabPhoto()) pxFromPhoto(true); }, 150); })); }   /* Dec 9: options apply while sliding; live picks them up every frame */
 $('pxNew').addEventListener('click', () => { const n = +$('pxCols').value; PX.base = null; pxNew(n, n); if(!PX.on) pxPower(true); pxSync(); });
 $('pxFromPhoto').addEventListener('click', () => { if(!PX.on){ PX.base = null; PX.d.fill(0); pxPower(true); } else pxFromPhoto(false); });
 $('pxClear').addEventListener('click', () => { pxPush(); PX.d.fill(0); pxRender(); pxSync(); });
@@ -9920,7 +9958,7 @@ document.querySelector('[data-target="tabPixelBody"]').addEventListener('click',
   if(open && !PX.everOn){ PX.everOn = true; pxPower(true); }
   if(!open && PX.live){ pxLiveStop(); if(stream) stopCam(); PX.base = null; }   /* Dec 9: closing keeps Pixel Art ON */
 });
-function pxLiveStop(){ PX.live = false; clearInterval(PX.liveT); PX.liveT = 0; $('pxLive').classList.remove('on'); $('pxLive').textContent = '● Live'; }
+function pxLiveStop(){ PX.live = false; clearInterval(PX.liveT); PX.liveT = 0; PX.gap = 0; $('pxLive').classList.remove('on'); $('pxLive').textContent = '● Live'; $('pxLiveTools').hidden = true; }
 $('pxLive').addEventListener('click', async () => {
   if(PX.live){ pxLiveStop(); if(stream) stopCam(); PX.base = null; return; }
   if(PX.starting) return; PX.starting = true;
@@ -9928,9 +9966,13 @@ $('pxLive').addEventListener('click', async () => {
   const ok = await startCam(false, false); if(!ok) return;
   } finally { PX.starting = false; }
   document.body.classList.add('px-on');
-  PX.live = true; $('pxLive').classList.add('on'); $('pxLive').textContent = '■ Stop live';
-  PX.liveT = setInterval(() => { if(!stream){ pxLiveStop(); return; } const c = grabFrameCanvas(false); if(!c) return; PX.base = c; pxFromPhoto(true); }, 160);
+  PX.live = true; $('pxLive').classList.add('on'); $('pxLive').textContent = '■ Stop live'; $('pxLiveTools').hidden = false;
+  /* Dec 9: a camera flip restarts the stream: wait for it instead of stopping live */
+  PX.liveT = setInterval(() => { if(!stream || !vid.videoWidth){ if((PX.gap = (PX.gap || 0) + 1) > 25) pxLiveStop(); return; } PX.gap = 0; const c = grabFrameCanvas(false); if(!c) return; PX.base = c; pxFromPhoto(true); }, 160);
 });
+$('pxLiveFlip').addEventListener('click', async () => { if(!PX.live) return; facing = facing === 'user' ? 'environment' : 'user'; PX.gap = 0; await startCam(false, false); });
+$('pxLiveShot').addEventListener('click', () => { if(!PX.live) return; triggerFlash && triggerFlash(); pxLiveStop(); if(stream) stopCam(); pxPush(); pxSync(); PX.base = null; log('👾 Got it: now draw on it, or tap Live again.', 'ok'); });
+{ const _sc = stopCam; stopCam = function(){ const r = _sc.apply(this, arguments); if(PX.live && !PX.flipping) pxLiveStop(); return r; }; }
 pxSwatches(); pxTools(); pxRender();
 
 /* ---------- V1.7.3 Kid mode: the Selfomaton, made for a three-year-old ---------- */
@@ -9945,11 +9987,11 @@ function kidStart(){
   keep.look = currentLookKey; keep.mode = $('mode').value;
   if($('kidLook').value && LOOKS[$('kidLook').value]) applyLook($('kidLook').value);
   keep.frame = $('frame').value; if(KID.frame !== 'keep'){ $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
-  SO.kid = true; SO.kidNoPrint = false; KID.silly = null; $('kiosk').classList.add('kid');
-  $('btnKGo').textContent = '📸';
+  SO.kid = true; SO.kidNoPrint = false; KID.silly = null; $('kiosk').classList.add('kid'); kidTheme();
+  $('btnKGo').innerHTML = '<span class="star-edge">✦</span><span>PHOTO</span><span class="star-edge">★</span>'; $('btnKGo').classList.add('zinester-print', 'kid-print');
   soStart().then(() => {
     if(!SO.on){ kidEnd(); $('kidMsg').textContent = $('soMsg').textContent; return; }
-    soStatus('👆', true); kidFxStart();
+    soStatus('👆', true); kidFxStart(); kidTheme();
   });
 }
 /* kid preview: the camera with the look already on (dots), inside the kid frame, ~8 fps */
@@ -9971,18 +10013,21 @@ function kidFxTick(t){
 }
 const KID_LOOKS = ['cutest', 'portrait', 'halftone', 'lines', 'gameboy', 'blueprint'], KID_DOTS = ['stucki', 'atk', 'fs', 'halftone', 'lines'], KID_FRAMES = ['kidFaces', 'kidMonsters', 'kidClouds', 'kidCrown', 'kidBubbles'], KID_SILLY = [null, 'bulge', 'splitL', 'tall', 'quad', 'wave'];
 const kidNext = (list, cur) => list[(list.indexOf(cur) + 1) % list.length];
+/* Dec 9: each kid frame is a whole world: background, button, colours and title change with it */
+const KID_TITLES = {kidFaces: '😬 SILLY FACES 😜', kidMonsters: '👾 MONSTER PARTY 👹', kidClouds: '☁ DREAMY CLOUDS 🌙', kidCrown: '👑 ROYAL PHOTO 👑', kidBubbles: '🫧 WOW BUBBLES 🫧', keep: '📸 PHOTO TIME'};
+function kidTheme(){ const k = $('kiosk'); [...k.classList].filter(c => c.startsWith('kt-')).forEach(c => k.classList.remove(c)); if(SO.kid){ k.classList.add('kt-' + KID.frame); $('kTitle').textContent = KID_TITLES[KID.frame] || ''; } }
 document.querySelectorAll('#kTools [data-kt]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.kt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   if(k === 'look'){ KID.look = kidNext(KID_LOOKS, KID.look || currentLookKey); if(LOOKS[KID.look]) applyLook(KID.look); }
   else if(k === 'dots'){ const md = $('mode'), nx = kidNext(KID_DOTS, md.value); if([...md.options].some(o => o.value === nx)){ md.value = nx; md.dispatchEvent(new Event('input', {bubbles: true})); md.dispatchEvent(new Event('change', {bubbles: true})); } }
-  else if(k === 'frame'){ KID.frame = kidNext(KID_FRAMES, KID.frame); $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === KID.frame)); }
+  else if(k === 'frame'){ KID.frame = kidNext(KID_FRAMES, KID.frame); kidTheme(); $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === KID.frame)); }
   else if(k === 'silly') KID.silly = kidNext(KID_SILLY, KID.silly);
 }));
 $('btnKidBt').addEventListener('click', () => { $('btnConnect').click(); });
 setInterval(() => { const b = $('btnKidBt'); if(b) b.textContent = printerReady() ? '✅ Printer connected' : '🔵 Connect the printer'; }, 1000);
 function kidEnd(){
   if(!SO.kid) return; kidFxStop();
-  SO.kid = false; $('kiosk').classList.remove('kid'); $('btnKGo').textContent = 'PRINT ME';
+  SO.kid = false; $('kiosk').classList.remove('kid'); kidTheme(); $('btnKGo').classList.remove('zinester-print', 'kid-print'); $('btnKGo').textContent = 'PRINT ME';
   const k = SO.kidKeep; if(k && k.frame != null && $('frame').value !== k.frame){ $('frame').value = k.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
   if(k && k.look && LOOKS[k.look] && currentLookKey !== k.look) try{ applyLook(k.look); }catch(_){}
   if(k && k.mode && $('mode').value !== k.mode){ $('mode').value = k.mode; $('mode').dispatchEvent(new Event('input', {bubbles: true})); }
@@ -9990,7 +10035,7 @@ function kidEnd(){
 }
 
 [['kidFaces', '😬 Faces'], ['kidMonsters', '👾 Monsters'], ['kidClouds', '☁ Clouds'], ['kidCrown', '👑 Crown'], ['kidBubbles', '🫧 WOW'], ['keep', 'My frame']].forEach(([k, t]) => {
-  const b = pillBtn(t); b.dataset.kf = k; b.classList.toggle('active', k === KID.frame); b.addEventListener('click', () => { KID.frame = k; document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === k)); }); $('kidFrames').appendChild(b); });
+  const b = pillBtn(t); b.dataset.kf = k; b.classList.toggle('active', k === KID.frame); b.addEventListener('click', () => { KID.frame = k; kidTheme(); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === k)); }); $('kidFrames').appendChild(b); });
 $('btnKidStart').addEventListener('click', kidStart);
 $('kidWait').addEventListener('input', () => { $('kidWaitV').textContent = $('kidWait').value + ' s'; });
 
