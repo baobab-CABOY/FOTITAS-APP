@@ -128,3 +128,9 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - QR codes and barcodes (Paper & labels, Sticker QR tab) decode in zxing-cpp from the generated images. Not yet scanned from a real thermal print.
 - New and `unverified` on the phone / on paper: label sizes on real label printers (gap detection is not implemented: labels are laid out with the chosen gap), 15 mm tape, Banner length, imported fonts in Bluefy, Funny Mirror live speed, Kid themes, emoji sticker packs on paper.
 - Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks (mods, kiosk, pixel live with fake camera) show no page errors.
+
+## 2026-12-09 afternoon · V1.7.6 BETA (Claude)
+- Banner print stopping midway: cause found in code (frame compose capped prints at 3600 rows). Fixed (3 m limit); a 66 cm banner now gives 384 × 5286 rows in the print pipeline (headless check). **Not yet printed on paper.**
+- Supabase migration `fotitas_v176_ideas_challenges_reports` applied. Suggestion pictures upload to the public `community` bucket: not tried from the phone.
+- `unverified` on the phone: live view size slider, Photobooth with Funny Mirror, Scanline long times (5 / 10 min) and new modes, kid Scan / Flip, imported fonts in Zine Maker, museum orientation on a TV, printer report "Scan" (Bluefy shows its own picker), clipboard copy in Bluefy.
+- Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks show no page errors.

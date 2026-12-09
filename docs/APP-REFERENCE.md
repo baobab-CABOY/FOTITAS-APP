@@ -251,3 +251,14 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Pixel: `#pxLiveTools` (`#pxLiveFlip`, `#pxLiveShot`), `PX.gap` tolerates stream restarts; `stopCam` wrapper ends live.
 - `<script id="dec9Mods">`: `FQR.make(text, 'M'|'L')` (byte mode, v1–20), `fqrDraw(ctx, text, x, y, size)`, `FBAR.draw(ctx, 'c128'|'ean13'|'upca', text, x, y, w, h, caption)`; mods `tabBannerCard` (src.mod 'banner'), `tabUsefulCard` ('useful'), `tabPaperCard` ('label', 8 dots/mm), `tabFontCard` (IndexedDB `fotitasFonts`, localStorage `fotitasFont`, adds `LBL_FONTS[u_…]`), `tabWizCard`; `window.__dec9`.
 - Community: `#chalPanel` (tab `data-g="chal"`) holds `#chalBox`.
+
+### V1.7.6 (Dec 9 afternoon)
+- `PRINT_MAX_ROWS` (24000) in renderTile, composeWithFrame and the colour export path. Banner: `buildBanner(true)` → flat strip, `sidewaysBanner = true`, `viewOnlyZoom()` includes `src.mod === 'banner'`.
+- `<script id="dec9b">`: `BOOTH9 {frames, mode}`, `boothCompose()`, `photoStrip9(frames, theme, shape, grid)`, `heartPath()` (replaces the old one), `shapePath()`, `grabFx()` (preFx on shots), `capOpen()` / Live capture-phase listener = Start, `--liveScale` + `body.live-size`.
+- Scanline: event list per mode (`r`, `m`, `radar`, `ring`, `diag`, `zig`), `slitFillRest()` called by finishSlitScan.
+- Frame: `tTop0`, text strip for caption-only and frame none; `MOD_ON.tabFrameCard`, modOff resets frame / stamp / caption.
+- Kid: `KID.theme` (world, from `#kidFrames`), `KID.frame`, `KID.kal`, `KID.scan` + `kidFrameNow(final)`; tools `[data-kt=frame|dots|silly|scan|kal|flip]`.
+- Fonts: `LBL_FONTS` has 24 keys; `FONT_LIST`, `FONT_ON` (localStorage `fotitasFontsOn`), `fontFam9(key)`; selects `lblFont, frameFont, bnFont, unFont, ppFont, fnGlobal, z8Font, hkFont`; `hkFS()`.
+- Mod Store: `MOD_KITS` (localStorage `fotitasModKits`), `KIT_EDIT`, `kitsRender()`.
+- `<script id="dec9c">`: `#wizTop` (localStorage `fotitasWizTop`, `fotitasWizSeen`), tour `TOUR`, `BT_SEEN` (wraps `BT.request`), `window.__wn {openWN, buildReport, envInfo}`, `FOTI_HELP_EMAIL`.
+- `<script id="dec9d">`: `#commTag`, `#musTag/#musNot/#musFit/#musOrient/#musBg/#musFx/#musBW/#musClock`, `jumpSnap()` / `jumpApply()`, `CH9`, `chal9Render()`, `chReminder()` (`#chalRem`), localStorage `fotitasMyChal`; tables `user_challenges`, `printer_reports`, suggestions `images`, `jump`.

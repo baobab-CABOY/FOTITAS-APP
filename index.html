@@ -41,6 +41,10 @@
     "MOD_ON = {"                                which closed mods are still ON + modOff() (tap the switch)
     "Dec 9: Funny Mirror live"                  preFx colour pre-filter (liveFxTick + draw wrapper), FM_MODES / FM_USES / fmKaleido
     script id="dec9Mods"                        FQR (real QR), FBAR (Code 128 / EAN-13 / UPC-A), Banner, Useful, Paper & labels, Fonts, First print, sticker packs + My PNG
+    script id="dec9b"                           Photobooth compose (photoStrip9, heartPath, shapes), grabFx, Live = Start, live view size, button colours
+    script id="dec9c"                           First print panel (#wizTop), guide + tour, WE NEED YOU printer report (BT_SEEN, envInfo, printer_reports)
+    script id="dec9d"                           tags (commTag/musTag), jumpSnap / jumpApply, Ideas "take me there", Challenges Today/Yours/Community + #chalRem
+    "PRINT_MAX_ROWS"                            longest print (24000 rows ≈ 3 m) for renderTile + composeWithFrame
     script id="betaScript"                     former Beta Lab: Sticker Sheet, Receipts, Time Smear, ASCII, Sketch, Haiku, Morph, Doodle, Funny Mirror
     script id="blendScript"                    BETA Face Blend (MediaPipe from vendor/mediapipe/)
     last script block                          Zine Maker (z8…, window.z8Mode / z8Cook / z8AddIcon)
@@ -49,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.5 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.6 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -1080,7 +1084,7 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .foti-ask-btns .primary{background:linear-gradient(135deg,#f472b6,#f59e0b)!important;color:#fff!important}.foti-ask-btns .danger{background:#e11d48!important;color:#fff!important}
 .cap-ico svg{display:block;margin:auto}
 #tabDexpBody .grid3{grid-template-columns:1fr 1fr!important}
-.fm-live{margin-bottom:6px;width:100%}
+.fm-live{order:99;margin-left:auto;width:auto!important;flex:0 0 auto!important;min-height:30px!important;padding:2px 10px!important;font-size:11px!important;font-weight:800;border-radius:999px;background:#e11d48!important;color:#fff!important;border:2px solid var(--line)!important;display:inline-flex;align-items:center;gap:5px}.fm-live .live-dot{width:7px;height:7px}
 .tab-toggle .chev .tn{word-break:keep-all;overflow-wrap:normal;hyphens:none}
 #lfGrid .tab-toggle .chev{gap:4px}#lfGrid .tab-toggle .chev .tn{font-size:12px;-webkit-line-clamp:1}
 #lfGrid .tab-toggle{padding-left:8px!important;padding-right:6px!important}
@@ -1120,6 +1124,57 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .fn-mine{display:flex;flex-direction:column;gap:6px}.fn-item{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:4px 8px}.fn-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fn-item button{flex:0 0 auto;min-height:30px;padding:2px 10px}
 .pp-err{color:#e11d48;min-height:0}.pp-info,.bn-info{margin:4px 0 0}
 #tabUsefulBody textarea,#tabBannerBody textarea,#tabPaperBody textarea{width:100%;margin-top:6px}
+/* Dec 9b */
+#btnLive.as-start{font-size:0!important}#btnLive.as-start .live-dot{display:none}#btnLive.as-start::after{content:attr(data-start);font-size:17px;font-weight:900;letter-spacing:.06em}
+body.live-size #vidWrap{width:calc(100% * var(--liveScale,1));margin:0 auto;max-height:calc(38vh * var(--liveScale,1))}
+#btnLiveFx.fx-on{background:#22c55e!important;color:#fff!important;border-color:#15803d!important}#btnLiveFx.fx-off{background:#e5e7eb!important;color:#6b7280!important}
+#btnCanvas.crop-on{background:#f59e0b!important;color:#fff!important;border-color:#b45309!important}
+#lfGrid{background:color-mix(in srgb,var(--accent) 14%,var(--card));border:2px solid var(--line);border-radius:18px;padding:8px!important}
+.bn-warn{color:#e11d48}
+.kiosk.kid .k-fxwrap{bottom:calc(env(safe-area-inset-bottom) + 226px)!important;top:max(50px,calc(env(safe-area-inset-top) + 40px))!important;padding:4px!important}
+.kiosk.kid .k-tools{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px!important;left:8px!important;right:8px!important;bottom:calc(env(safe-area-inset-bottom) + 140px)!important}
+.kiosk.kid .k-tools button{width:auto!important;height:auto!important;min-height:64px;border-radius:22px!important;background:#fff!important;border:3px solid #111!important;box-shadow:0 4px 0 #111!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:4px 0!important}
+.kiosk.kid .k-tools button b{font-size:28px;line-height:1}.kiosk.kid .k-tools button small{font:900 10px/1.2 "Arial Black",Arial,sans-serif;letter-spacing:.02em;margin-top:2px;color:#111}
+.kiosk.kid .k-tools button.on{background:#fde047!important;transform:translateY(2px);box-shadow:0 2px 0 #111!important}
+#fnAll .fn-item{padding:2px 8px}#fnAll .fn-item .cute-sw{flex:0 0 auto}#fnAll{max-height:300px;overflow:auto}#fnSample{width:100%;margin-top:6px}
+/* Dec 9b: one colour per kind of mod, and the store looks like the mods */
+#tabGrid > .tab-card[data-cat=make] > .tab-toggle,.mod-item[data-cat=make]{background:#fff4dc!important;border-color:#f59e0b!important}
+#tabGrid > .tab-card[data-cat=transform] > .tab-toggle,.mod-item[data-cat=transform]{background:#e0f4fd!important;border-color:#0ea5e9!important}
+#tabGrid > .tab-card[data-cat=creative] > .tab-toggle,.mod-item[data-cat=creative]{background:#f3e8ff!important;border-color:#a855f7!important}
+#tabGrid > .tab-card[data-cat=beta] > .tab-toggle,.mod-item[data-cat=beta]{background:#eef1f5!important;border-color:#64748b!important}
+html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .mod-item{background:var(--card)!important}
+#tabGrid > .tab-card[data-cat] > .tab-toggle{color:#111}
+.mod-item{border:2px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;min-height:92px;padding:10px!important;color:#111}
+.mod-item.off{opacity:.5;filter:grayscale(1);border-style:solid!important}
+.mod-item .mod-state{border-radius:999px!important}
+.mod-kits{flex-wrap:wrap;gap:6px}.kit-pill{display:inline-flex;gap:2px}.kit-pill .kit-edit{min-width:34px;padding:2px 6px}
+.mod-kit-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px;border:2px dashed var(--accent);border-radius:12px}.mod-kit-edit input{flex:1 1 120px}.mod-kit-edit span{font-size:12px;width:100%}
+.kit-editing .mod-item:not(.off){outline:3px solid #22c55e}
+.wiz-top{margin:8px 0}.wiz-top .tab-card{display:block!important;position:relative}
+.wiz-top .tab-toggle{width:100%;border:2px solid var(--line);border-radius:16px 16px 0 0;background:linear-gradient(135deg,#fde68a,#f9a8d4)!important;color:#111}
+.wiz-top .tab-body{border:2px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px;background:var(--card)}
+.wiz-top .tab-card:not(.open) .tab-toggle{border-radius:16px}
+.wiz-x{position:absolute;top:6px;right:44px;width:32px;height:32px;min-height:0!important;padding:0!important;border-radius:50%!important;font-weight:900;z-index:2}
+.wiz-guide details{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px}.wiz-guide summary{font-weight:800;cursor:pointer}.wiz-guide ul{margin:6px 0 2px 18px;padding:0}.wiz-guide p,.wiz-guide li{font-size:13px;line-height:1.4}
+.tour-hi{outline:4px solid #f472b6!important;outline-offset:3px;border-radius:12px;position:relative;z-index:50}
+.tour-bub{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:210;background:var(--card);color:var(--fg);border:3px solid var(--line);border-radius:16px;padding:12px;box-shadow:6px 6px 0 var(--line)}.tour-bub[hidden]{display:none}.tour-bub p{margin:4px 0 8px}
+.bt-help-note{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:150;min-height:48px;font-weight:800;border-radius:14px!important;background:#fde047!important;color:#111!important;border:3px solid #111!important}.bt-help-note[hidden]{display:none}
+.wn-box{max-height:88vh;overflow:auto}.wn-box input,.wn-box textarea{width:100%;margin:4px 0}.wn-steps{margin:4px 0 8px 18px;padding:0;font-size:13px}
+/* Dec 9b community */
+.comm-view-tiny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.comm-view-tiny .comm-card{padding:2px}.comm-view-tiny .comm-meta,.comm-view-tiny .comm-actions,.comm-view-tiny .comm-by,.comm-view-tiny .comm-cap,.comm-view-tiny p:not(.bhint),.comm-view-tiny .comm-zine-nav{display:none!important}.comm-view-tiny #commMore,.comm-view-tiny>p{grid-column:1/-1}
+.comm-view-large .comm-card img{width:100%}.comm-view-large .comm-card{padding:12px}
+.comm-view-infinite{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.comm-view-infinite .comm-card{padding:4px}.comm-view-infinite .comm-actions .pill:not(:first-child){display:none}.comm-view-infinite #commMore,.comm-view-infinite>p{grid-column:1/-1}
+.museum[data-fit=fit] img{max-width:100vw;max-height:100vh;object-fit:contain}.museum[data-fit="80"] img{max-width:80vw;max-height:80vh;object-fit:contain}
+.museum[data-fit=bleed] img{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain}.museum[data-fit=crop] img{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:cover}
+.museum.mus-bw img{filter:grayscale(1) contrast(1.15)}
+.museum[data-fx=cut] img{transition:none}.museum[data-fx=slide] img{transition:opacity .8s,transform .8s;transform:translateX(30px)}.museum[data-fx=slide] img.in{transform:none}
+.museum[data-fx=zoom] img.in{animation:musZoom 12s linear forwards}@keyframes musZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media (orientation:portrait){.museum[data-orient=h] img{transform:rotate(90deg);max-width:100vh;max-height:100vw}}@media (orientation:landscape){.museum[data-orient=v] img{transform:rotate(-90deg);max-width:100vh;max-height:100vw}}
+.mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
+.s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.chal-rem{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border:2px solid var(--line);border-radius:14px;background:#fef9c3;color:#111;font-weight:700;font-size:13px}.chal-rem[hidden]{display:none}.chal-rem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chal-rem .pill{min-height:32px;padding:2px 10px;flex:0 0 auto}
+.idea-go{margin-top:6px}
+.wn-box li b,.wn-box p b,.wn-box ol b{display:inline;font-size:inherit;margin:0}
 html,body{touch-action:manipulation}
 </style>
 </head>
@@ -1335,7 +1390,8 @@ html,body{touch-action:manipulation}
   <div id="commTools" class="comm-tools">
     <button type="button" id="btnCommShare" class="pill">＋ Share</button>
     <select id="commSort" aria-label="Order"><option value="top">Most liked</option><option value="new">Newest</option></select>
-    <select id="commView" aria-label="View"><option value="small">▦ Small</option><option value="large">▢ Large</option><option value="infinite">∞ Infinite scroll</option></select>
+    <select id="commView" aria-label="View"><option value="tiny">░ Tiny</option><option value="small">▦ Small</option><option value="large">▢ Large</option><option value="infinite">∞ Infinite scroll</option></select>
+    <select id="commTag" aria-label="Filter by tag"><option value="">🏷 All tags</option></select>
   </div>
   <div id="museumPanel" class="card comm-card" hidden>
     <p class="label">🏛 Museum</p>
@@ -1344,7 +1400,15 @@ html,body{touch-action:manipulation}
       <label class="sl">Change every<select id="musSpeed"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="60">1 min</option></select></label>
       <label class="sl">Order<select id="musOrder"><option value="new">Newest</option><option value="liked">Most liked</option><option value="random">Shuffle</option></select></label>
     </div>
-    <label class="chk"><input type="checkbox" id="musInfo" checked> Show the title and the name</label>
+    <div class="grid2">
+      <label class="sl">Screen<select id="musOrient"><option value="auto" selected>Auto</option><option value="h">Horizontal (TV)</option><option value="v">Vertical (phone on a stand)</option></select></label>
+      <label class="sl">Size<select id="musFit"><option value="fit" selected>Whole picture</option><option value="80">80 % with a margin</option><option value="bleed">Full bleed</option><option value="crop">Full bleed + crop</option></select></label>
+      <label class="sl">Show only<select id="musTag"><option value="">Everything</option></select></label>
+      <label class="sl">Hide<select id="musNot"><option value="">Nothing</option><option value="Zine">No zines</option></select></label>
+      <label class="sl">Background<select id="musBg"><option value="#0d0d0d" selected>Black</option><option value="#ffffff">White</option><option value="#f5efe3">Paper</option></select></label>
+      <label class="sl">Change<select id="musFx"><option value="fade" selected>Fade</option><option value="cut">Cut</option><option value="slide">Slide</option><option value="zoom">Slow zoom</option></select></label>
+    </div>
+    <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="musBW" checked><i></i>Black &amp; white only</label><label class="cute-sw"><input type="checkbox" id="musInfo" checked><i></i>Title and name</label><label class="cute-sw"><input type="checkbox" id="musClock"><i></i>Clock</label></div>
     <button type="button" id="btnMuseum" class="pill cap-start">▶ Start the museum</button>
   </div>
   <div id="votePanel" hidden></div>
@@ -1366,9 +1430,12 @@ html,body{touch-action:manipulation}
   <video id="kVideo" playsinline muted autoplay></video>
   <div id="kFxWrap" class="k-fxwrap" hidden><canvas id="kFx"></canvas></div>
   <div id="kTools" class="k-tools" hidden>
-    <button type="button" data-kt="frame" aria-label="Change the world">🌈</button>
-    <button type="button" data-kt="dots" aria-label="Magic dots">🪄</button>
-    <button type="button" data-kt="silly" aria-label="Silly mirror">🤪</button>
+    <button type="button" data-kt="frame" aria-label="Frame"><b>🖼️</b><small>Frame</small></button>
+    <button type="button" data-kt="dots" aria-label="Magic"><b>🪄</b><small>Magic</small></button>
+    <button type="button" data-kt="silly" aria-label="Funny mirror"><b>🪞</b><small>Mirror</small></button>
+    <button type="button" data-kt="scan" aria-label="Scanline"><b>〰️</b><small>Scan</small></button>
+    <button type="button" data-kt="kal" aria-label="Kaleidoscope"><b>❄️</b><small>Kaleido</small></button>
+    <button type="button" data-kt="flip" aria-label="Flip camera"><b>🔄</b><small>Flip</small></button>
   </div>
   <canvas id="kScan" hidden></canvas>
   <img id="kResult" alt="" hidden>
@@ -1505,7 +1572,7 @@ html,body{touch-action:manipulation}
       <button type="button" id="btnLiveFx" class="icon-only" title="Filter on / off" aria-label="Filter on / off">◐</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
       <button id="btnFlip" class="icon-only" title="Mirror horizontal" aria-label="Mirror horizontal">⇄</button>
-      <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset">↺</button>
+      <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <p id="info">No photo yet.</p>
   </div>
@@ -1540,27 +1607,27 @@ html,body{touch-action:manipulation}
     <p class="label">〰 Scanline</p>
     <div class="opt-row">
     <div class="opt-pair">
-      <select id="scanSecs" aria-label="Scan time" title="Scan time (1 – 30 s)"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="5" selected>5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="9">9 s</option><option value="10">10 s</option><option value="11">11 s</option><option value="12">12 s</option><option value="13">13 s</option><option value="14">14 s</option><option value="15">15 s</option><option value="16">16 s</option><option value="17">17 s</option><option value="18">18 s</option><option value="19">19 s</option><option value="20">20 s</option><option value="21">21 s</option><option value="22">22 s</option><option value="23">23 s</option><option value="24">24 s</option><option value="25">25 s</option><option value="26">26 s</option><option value="27">27 s</option><option value="28">28 s</option><option value="29">29 s</option><option value="30">30 s</option></select>
-      <select id="scanDir" aria-label="Scan mode" title="Scan mode"><option value="v" selected>↓ Down</option><option value="h">→ Right</option><option value="r">✦ Random</option></select>
+      <select id="scanSecs" aria-label="Scan time" title="Scan time"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5" selected>5 s</option><option value="7">7 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="600">10 min</option></select>
+      <select id="scanDir" aria-label="Scan mode" title="Scan mode"><option value="v" selected>↓ Down</option><option value="h">→ Right</option><option value="r">✦ Random</option><option value="m">⇅ Mirror (down, then up)</option><option value="radar">◔ Radar (round sweep)</option><option value="ring">◎ Rings (centre out)</option><option value="diag">⟍ Diagonal</option><option value="zig">⇆ Zigzag bands</option></select>
     </div>
-    <button id="btnScan" type="button" class="pill cap-start">▶ Start</button>
+    <button id="btnScan" type="button" class="pill cap-start" hidden>▶ Start</button>
     </div>
   </div>
   <div id="boothPanel" class="cap-panel" hidden>
-    <p class="label">📸 Booth</p>
+    <p class="label">📸 Photobooth</p>
     <div class="opt-row">
     <div class="opt-pair">
-      <select id="boothCount" aria-label="Booth mode"><option value="3">3 Shots</option><option value="4">4 Shots (2×2)</option><option value="crazy">🌀 Crazy (4-Mix)</option><option value="strip3">🎞 Strip ×3 (themed)</option><option value="strip4">🎞 Strip ×4 (themed)</option></select>
+      <select id="boothCount" aria-label="Photobooth mode"><option value="strip3" selected>3 photos · strip</option><option value="strip4">4 photos · strip</option><option value="4">4 photos · 2×2</option><option value="crazy">🌀 Crazy mix (2×2)</option></select>
       <select id="boothDelay" aria-label="Booth timer"><option value="2">⏱ 2s</option><option value="3">⏱ 3s</option><option value="1">⚡ 1s</option></select>
     </div>
-    <button id="btnBooth" type="button" class="pill cap-start">▶ Start</button>
+    <button id="btnBooth" type="button" class="pill cap-start" hidden>▶ Start</button>
     </div>
     <div class="grid2">
-      <label class="sl" style="margin-top:0">Theme<select id="stTheme"><option value="classic" selected>Classic frame</option><option value="hearts">Hearts</option><option value="stars">Stars</option><option value="film">Film strip</option><option value="plain">Plain</option></select></label>
-      <label class="sl" style="margin-top:0">Shape<select id="stRatio"><option value="43" selected>4:3</option><option value="sq">Square</option></select></label>
+      <label class="sl" style="margin-top:0">Style<select id="stTheme"><option value="classic" selected>Classic frame</option><option value="plain">Plain</option><option value="hearts">Hearts</option><option value="stars">Stars</option><option value="film">Film strip</option><option value="polaroid">Polaroid</option><option value="comic">Comic dots</option><option value="bows">Kawaii bows</option><option value="flowers">Flowers</option><option value="confetti">Confetti</option></select></label>
+      <label class="sl" style="margin-top:0">Shape<select id="stRatio"><option value="43" selected>4:3</option><option value="sq">Square</option><option value="34">Portrait 3:4</option><option value="wide">Wide 16:9</option><option value="heart">♥ Heart</option><option value="circle">● Circle</option><option value="arch">Arch</option><option value="round">Rounded</option></select></label>
     </div>
-    <div class="grid2"><input id="stCap" placeholder="Caption" maxlength="26" value="best friends"><label class="chk"><input type="checkbox" id="stDate" checked> Date</label></div>
-    <div class="row" style="margin-top:8px"><button type="button" id="btnStLib">🖼 Strip from library photos</button></div>
+    <input type="hidden" id="stCap" value=""><input type="checkbox" id="stDate" hidden>
+    <button type="button" id="btnStLib" hidden></button>
   </div>
   </div>
   </div>
@@ -2476,6 +2543,7 @@ html,body{touch-action:manipulation}
       <input id="hkL1" maxlength="40" placeholder="Line 1"><input id="hkL2" maxlength="48" placeholder="Line 2"><input id="hkL3" maxlength="40" placeholder="Line 3">
       <div class="grid2"><input id="hkName" maxlength="28" placeholder="Your name"><input id="hkWhere" maxlength="32" placeholder="Date / place"></div>
       <div class="grid2">
+        <label class="sl">Font<select id="hkFont"><option value="serif" selected>Serif</option></select></label>
         <label class="sl">Layout<select id="hkShape"><option value="circle" selected>Ink circle (enso)</option><option value="rect">Framed photo</option><option value="vertical">Vertical, Japanese style</option><option value="big">Big first line</option><option value="scroll">Hanging scroll</option><option value="typewriter">Typewriter</option><option value="none">Text only</option></select></label>
         <label class="cute-sw" style="margin-top:20px" title="Put the picture in the haiku"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg><input type="checkbox" id="hkPic" checked><i></i></label>
       </div>
@@ -2538,10 +2606,10 @@ html,body{touch-action:manipulation}
 <div class="card tab-card" id="tabMirrorCard">
   <button type="button" class="tab-toggle" data-target="tabMirrorBody"><span class="chev">🪞 Funny Mirror</span><span class="tab-dot" id="dotMirror"></span></button>
   <div class="tab-body" id="tabMirrorBody" hidden>
-    <div class="row"><button type="button" id="btnFmLive" class="pill live-cta fm-live"><span class="live-dot"></span>LIVE</button></div>
-    <div id="fmModes" class="row fm-modes"></div>
+    <div id="fmModes" class="row fm-modes"><button type="button" id="btnFmLive" class="fm-live" title="Live camera"><span class="live-dot"></span>LIVE</button></div>
     <div class="grid2"><label class="sl" id="fmAmtRow">Strength <b id="fmAmtV">60</b><input id="fmAmt" type="range" min="0" max="100" value="60"></label>
-    <label class="sl" id="fmPosRow">Where (up ↔ down) <b id="fmPosV">35</b><input id="fmPos" type="range" min="0" max="100" value="35"></label></div>
+    <label class="sl" id="fmXRow" hidden>Centre ← → <b id="fmXV">50</b><input id="fmX" type="range" min="0" max="100" value="50"></label>
+    <label class="sl" id="fmPosRow"><span id="fmPosL">Where (up ↔ down)</span> <b id="fmPosV">35</b><input id="fmPos" type="range" min="0" max="100" value="35"></label></div>
   </div>
 </div>
 
@@ -2587,7 +2655,7 @@ html,body{touch-action:manipulation}
   </button>
   <div class="tab-body" id="tabKidBody" hidden>
     <p class="bhint">One giant button, a big 3-2-1, the photo prints while the little printer works hard, then a short wait. Nothing else to tap. Leaving needs your password (FOTITAS account or device profile).</p>
-    <p class="label" style="margin-top:6px">Kid frame</p>
+    <p class="label" style="margin-top:6px">World (only you can change it)</p>
     <div id="kidFrames" class="kid-frames"></div>
     <div class="grid2">
       <label class="sl" style="margin-top:0">Camera<select id="kidCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select></label>
@@ -2663,6 +2731,8 @@ html,body{touch-action:manipulation}
     <label class="sl" style="margin-top:0">Font for every mod<select id="fnGlobal"><option value="mono">Mono</option></select></label>
     <div class="row"><button type="button" id="fnImport" class="pill">＋ Import .ttf / .otf</button><button type="button" id="fnTest" class="pill">🖨 Test page</button></div>
     <input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+    <input id="fnSample" maxlength="60" value="Be bold, italicize!" placeholder="Test text">
+    <p class="label" style="margin-top:8px">Fonts in the app <small>(switch off the ones you don't want in the lists)</small></p><div id="fnAll" class="fn-mine"></div>
     <p class="label" style="margin-top:8px">My fonts</p><p id="fnNone" class="bhint">None yet. Fonts you import stay on this device.</p><div id="fnMine" class="fn-mine"></div>
   </div>
 </div>
@@ -2690,7 +2760,8 @@ html,body{touch-action:manipulation}
     <p class="bhint">Pick the modules you want in your app. Removing one only hides it: nothing is deleted, and you can add it back any time.</p>
     <div id="modCats" class="mod-cats"></div>
     <div id="modGrid" class="mod-grid"></div>
-    <div class="row" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button></div>
+    <div class="row mod-kits" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button><span id="modKits"></span></div>
+    <div id="modKitEdit" class="mod-kit-edit" hidden><input id="modKitName" maxlength="20"><span>Tap the mods for this kit</span><button type="button" id="btnKitSave" class="pill cap-start">✓ Save kit</button><button type="button" id="btnKitCancel" class="pill">Cancel</button></div>
   </div>
 </div>
 </div><!-- /#tabGrid -->
@@ -2721,7 +2792,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.5 BETA</p>
+      <p class="label">FOTITAS V1.7.6 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -3284,7 +3355,8 @@ let currentZoom = 100, cropCx = 0.5, cropCy = 0.5, lastSrcRef = null, lastArgs =
 let canvasMode = false, canvasW = 1, canvasH = 1;
 const CANVAS_MIN = 0.15;
 /* Mural, single-frame mural and the 3D card: zoom only looks closer, it never crops the print */
-function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.stereoCard)); }
+function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.mod === 'banner' || src.stereoCard)); }   /* Dec 9b: banner zoom = look around, not crop */
+const PRINT_MAX_ROWS = 24000;   /* Dec 9b: ~3 m; was 3600 with a frame and 8000 without (banners stopped midway) */
 function canvasAllowed(){ return !!src && !viewOnlyZoom() && !sidewaysBanner; }
 function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}; }
 let currentLookKey = 'portrait', lookCustom = false;
@@ -3488,7 +3560,7 @@ function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
     const zf = Math.max(1, (typeof currentZoom === 'number' ? currentZoom : 100) / 100);
     const fs0 = Math.max(1, +(($('asciiSize') || {}).value || 8)), fs = Math.max(1, Math.round(fs0 * zf)), gp = Math.max(0, +(($('asciiGap') || {}).value || 0));
     const aset = ($('asciiSet') || {}).value || 'classic';
-    if(fs < 5){   /* error diffusion on a grid of fs × fs cells */
+    if(fs < 2){   /* Dec 9b: only size 1 dithers; 2–4 stay letters (tiny texture), no jump to blocks */
       const cols = Math.max(1, Math.floor(w / fs)), rows = Math.max(1, Math.floor(h / fs)), gg = new Float32Array(cols * rows);
       for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){ let sm = 0, n = 0; for(let dy = 0; dy < fs; dy++) for(let dx = 0; dx < fs; dx++){ sm += g[(r * fs + dy) * w + c * fs + dx]; n++; } gg[r * cols + c] = sm / n + (128 - t); }
       for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){ const i = r * cols + c, old = gg[i], nw = old < 128 ? 0 : 255, e = (old - nw) / 8;
@@ -3621,10 +3693,11 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 
   let padTop = 0, padSide = 0, padBot = 0;
   const tsz = Math.max(8, +(($('frameSize') || {}).value || 13));   /* V1.7.3 text size; the text strip grows with it */
+  const tTop0 = ($('framePos') || {}).value === 'top';
   if(frame === 'polaroid'){ padTop = 18; padSide = 18; padBot = Math.max(54, Math.round(tsz * 2.6)); }
   else if(frame === 'ticket'){ padTop = 26; padSide = 22; padBot = Math.max(40, Math.round(tsz * 2.2 + 12)); }
   else if(frame === 'film'){ padTop = 14; padSide = 32; padBot = Math.max(28, Math.round(tsz * 1.9)); }
-  else if(stamp){ padBot = Math.max(26, Math.round(tsz * 2)); }
+  else if(stamp || cap){ const ta = Math.max(26, Math.round(tsz * 2)); if(tTop0) padTop = ta; else padBot = ta; }   /* Dec 9b: text gets its own strip (never on the picture), above or below, date or not */
   /* V1.7.3 more frames: one margin around the photo, text strip below or above */
   const NEWF = ['simple', 'thick', 'rounded', 'double', 'dots', 'stamp', 'receipt', 'comic', 'circle', 'heart', 'hearts', 'stars', 'tape', 'torn', 'kidFaces', 'kidMonsters', 'kidClouds', 'kidCrown', 'kidBubbles'];
   const thick = Math.max(1, +(($('frameThick') || {}).value || 6)), isNew = NEWF.includes(frame), tTop = ($('framePos') || {}).value === 'top';
@@ -3643,7 +3716,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   const outW = targetW;
   const innerW = Math.max(16, outW - padSide * 2);
   const innerH = Math.round(ph * (innerW / pw));
-  const outH = Math.min(Math.round(3600 * Math.max(1, scaleFactor)), padTop + innerH + padBot);   /* HD export scales the cap too; print (scale 1) unchanged */
+  const outH = Math.min(Math.round(PRINT_MAX_ROWS * Math.max(1, scaleFactor)), padTop + innerH + padBot);   /* HD export scales the cap too; print (scale 1) unchanged */
 
   const fc = document.createElement('canvas');
   fc.width = outW; fc.height = outH;
@@ -3713,10 +3786,11 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
     if(frame === 'ticket'){ top = outH - padBot + 8 * scaleFactor; bot = outH - 10 * scaleFactor; }
     else if(frame === 'polaroid'){ bot = outH - Math.max(5, Math.round(6 * scaleFactor)); }
     else if(isNew){ if(tTop){ top = 0; bot = padTop - Math.round(4 * S); } else { top = padTop + innerH + Math.round(4 * S); bot = outH - Math.round(Math.min(padSide, 30 * S) * 0.6); } }
-    ctx.textBaseline = 'middle'; ctx.textAlign = frame === 'none' && !padBot ? 'right' : al;
+    else if(frame !== 'film' && tTop){ top = 0; bot = padTop; }
+    ctx.textBaseline = 'middle'; ctx.textAlign = frame === 'none' && !padBot && !padTop ? 'right' : al;
     const m = (frame === 'film' ? 34 : frame === 'none' ? 10 : 24) * scaleFactor;
     const tx = ctx.textAlign === 'left' ? m : ctx.textAlign === 'right' ? outW - m : outW / 2;
-    if(frame === 'none' && !padBot){ ctx.textBaseline = 'alphabetic'; ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor, outW - 20 * scaleFactor); }
+    if(frame === 'none' && !padBot && !padTop){ ctx.textBaseline = 'alphabetic'; ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor, outW - 20 * scaleFactor); }
     else ctx.fillText(displayLabel, tx, (top + bot) / 2, outW - m * 2);
   }
   if(photoCv) return {canvas: fc};
@@ -3891,10 +3965,10 @@ function renderTile(reg, scale){
   const sc = W / across;
   let th = Math.max(8, Math.round(along * sc));
   let r = reg;
-  if(th > 8000){
-    log('Print longer than 8000 rows (100 cm): end cut. Use fewer frames or zoom in.','err');
-    th = 8000;
-    const al = 8000 / sc;
+  if(th > PRINT_MAX_ROWS){
+    log('Print longer than ' + PRINT_MAX_ROWS + ' rows (3 m): end cut.','err');
+    th = PRINT_MAX_ROWS;
+    const al = PRINT_MAX_ROWS / sc;
     r = extra ? {x: reg.x, y: reg.y, w: al, h: reg.h} : {x: reg.x, y: reg.y, w: reg.w, h: al};
   }
   const mode = $('mode').value, t = +$('th').value, sf = +$('sf').value;
@@ -4070,7 +4144,7 @@ function drawOff(){
   cv = offAdjust(cv);
   if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas;
   /* basic 1-bit copy so Print still works */
-  const pw = W, ph = Math.min(8000, Math.max(8, Math.round(cv.height * W / cv.width)));
+  const pw = W, ph = Math.min(PRINT_MAX_ROWS, Math.max(8, Math.round(cv.height * W / cv.width)));
   const sm = document.createElement('canvas'); sm.width = pw; sm.height = ph;
   const sx = sm.getContext('2d', {willReadFrequently: true});
   sx.fillStyle = '#fff'; sx.fillRect(0, 0, pw, ph); sx.imageSmoothingQuality = 'high'; sx.drawImage(cv, 0, 0, pw, ph);
@@ -4236,8 +4310,8 @@ function refreshLookBadge(){
 function applyLook(key){
   const L = LOOKS[key];
   if(!L) return;
-  currentLookKey = key; lookCustom = false; setLookUI();
-  $('mode').value = L.mode;
+  currentLookKey = key; lookCustom = false;
+  $('mode').value = L.mode; setLookUI();   /* Dec 9b: options follow the new mode (was the previous one = press twice) */
   $('br').value = L.br; $('ct').value = L.ct; $('gm').value = L.gm; $('th').value = L.th;
   $('invert').checked = L.inv;
   $('inten').value = L.inten; $('inv').textContent = L.inten;
@@ -4401,7 +4475,7 @@ async function runPhotoBooth(){
         }
         setLiveCountdown(item.tag);
         triggerFlash();
-        const snap = grabFrameCanvas(false);
+        const snap = grabFx();
         if(snap){ frames.push(snap); labels.push(item.tag); }
         await new Promise(r => setTimeout(r, 300));
       } else {
@@ -4423,7 +4497,7 @@ async function runPhotoBooth(){
       }
       setLiveCountdown(`${k}/${count}!`);
       triggerFlash();
-      const snap = grabFrameCanvas(false);
+      const snap = grabFx();
       if(snap){ frames.push(snap); labels.push(`#${k}`); }
       await new Promise(r => setTimeout(r, 350));
     }
@@ -4433,62 +4507,9 @@ async function runPhotoBooth(){
   stopCam();
   if(!frames.length){ log('Photo booth captured no frames','err'); return; }
 
-  if(String(modeVal).startsWith('strip') && window.__beta && window.__beta.photoStrip){
-    const sc = window.__beta.photoStrip(frames, $('stTheme').value, $('stCap').value, $('stDate').checked, $('stRatio').value);
-    sidewaysBanner = false; src = {el: sc, w: sc.width, h: sc.height, mod: 'booth'}; rot = 0; draw();
-    log('Booth complete (themed strip: ' + frames.length + ' frames)', 'ok'); return;
-  }
-  const pad = 12;
-  let bcv, totalH;
-
-  if(frames.length === 4){
-    const cols = 2, rows = 2;
-    const cellW = Math.floor((W - pad * (cols + 1)) / cols);
-    const cellH = Math.round(cellW * 1.15);
-    totalH = pad + rows * (cellH + pad);
-    bcv = document.createElement('canvas'); bcv.width = W; bcv.height = totalH;
-    const bctx = bcv.getContext('2d');
-    bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, W, totalH);
-    frames.forEach((f, idx) => {
-      const r = Math.floor(idx / cols), c = idx % cols;
-      const x = pad + c * (cellW + pad);
-      const y = pad + r * (cellH + pad);
-      bctx.strokeStyle = '#000'; bctx.strokeRect(x - 1, y - 1, cellW + 2, cellH + 2);
-      bctx.save();
-      bctx.beginPath(); bctx.rect(x, y, cellW, cellH); bctx.clip();
-      const scale = Math.max(cellW / f.width, cellH / f.height);
-      const dw = f.width * scale, dh = f.height * scale;
-      bctx.drawImage(f, x + (cellW - dw)/2, y + (cellH - dh)/2, dw, dh);
-      bctx.restore();
-      if(modeVal === 'crazy' && labels[idx]){
-        bctx.fillStyle = 'rgba(0,0,0,0.72)'; bctx.fillRect(x + 4, y + 4, 88, 16);
-        bctx.fillStyle = '#fff'; bctx.font = 'bold 9.5px monospace'; bctx.fillText(labels[idx], x + 8, y + 15);
-      }
-    });
-  } else {
-    const cellW = W - pad * 2, cellH = Math.round(cellW * 0.75);
-    totalH = pad + frames.length * (cellH + pad);
-    bcv = document.createElement('canvas'); bcv.width = W; bcv.height = totalH;
-    const bctx = bcv.getContext('2d');
-    bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, W, totalH);
-    bctx.strokeStyle = '#000';
-    frames.forEach((f, idx) => {
-      const y = pad + idx * (cellH + pad);
-      bctx.strokeRect(pad - 1, y - 1, cellW + 2, cellH + 2);
-      bctx.save();
-      bctx.beginPath(); bctx.rect(pad, y, cellW, cellH); bctx.clip();
-      const scale = Math.max(cellW / f.width, cellH / f.height);
-      const dw = f.width * scale, dh = f.height * scale;
-      bctx.drawImage(f, pad + (cellW - dw)/2, y + (cellH - dh)/2, dw, dh);
-      bctx.restore();
-    });
-  }
-
-  sidewaysBanner = false;
-  
-  src = {el: bcv, w: W, h: totalH, mod: 'booth'}; rot = 0;
-  draw();
-  log('Booth complete ('+modeVal+': '+frames.length+' frames)','ok');
+  /* Dec 9b: every booth result is composed from the kept frames, so Style and Shape can still change afterwards */
+  BOOTH9.frames = frames; BOOTH9.mode = modeVal; boothCompose();
+  log('Photobooth: ' + frames.length + ' shots. Change Style or Shape any time.', 'ok');
 }
 
 async function runFastSlitForBooth(durationMs){
@@ -4548,7 +4569,7 @@ async function startScanOnce(){
   }
   scanMode = 'once';
   const dir = $('scanDir').value;
-  const DURATION = Math.min(30, Math.max(1, +$('scanSecs').value || 5)) * 1000;
+  const DURATION = Math.min(600, Math.max(1, +$('scanSecs').value || 5)) * 1000;   /* Dec 9b: 1 s – 10 min */
   const vw0 = vid.videoWidth || 640, vh0 = vid.videoHeight || 480;
   const k = Math.min(1, 1280 / Math.max(vw0, vh0));
   const sw = Math.round(vw0 * k), sh = Math.round(vh0 * k);
@@ -4572,20 +4593,33 @@ async function startScanOnce(){
   const total = dir === 'v' ? sh : sw;
   let done = 0;
 
-  /* random mode: a shuffled grid of cells, filled one by one (single cells and 2–4 cell clusters) */
-  let cs = 0, gx = 0, gy = 0, order = null, filled = null, filledN = 0, oi = 0;
-  if(dir === 'r'){
+  /* Dec 9b: every mode except ↓ / → is a list of timed cell events (random, mirror, radar, rings, diagonal, zigzag).
+     Source rectangles are clamped to the frame: Safari draws nothing for a rectangle that goes past the edge (= the black holes in Random). */
+  const EV = dir !== 'v' && dir !== 'h';
+  let cs = 0, gx = 0, gy = 0, ev = null, ei = 0, filled = null;
+  if(EV){
     cs = Math.max(4, Math.round(Math.sqrt(sw * sh / 12000)));
-    gx = Math.ceil(sw / cs); gy = Math.ceil(sh / cs);
-    order = new Uint32Array(gx * gy); for(let i = 0; i < order.length; i++) order[i] = i;
-    for(let i = order.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
-    filled = new Uint8Array(gx * gy);
+    gx = Math.ceil(sw / cs); gy = Math.ceil(sh / cs); filled = new Uint8Array(gx * gy);
+    const list = [], cx0 = gx / 2, cy0 = gy / 2, rmax = Math.hypot(cx0, cy0);
+    for(let cy = 0; cy < gy; cy++) for(let cx = 0; cx < gx; cx++){
+      const u = cy * gx + cx; let t;
+      if(dir === 'r') t = Math.random();
+      else if(dir === 'm'){ list.push([cy / gy * .5, u]); t = 1 - (cy + 1) / gy * .5; }
+      else if(dir === 'radar'){ const a = Math.atan2(cy - cy0, cx - cx0) + Math.PI / 2; t = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2); }
+      else if(dir === 'ring') t = Math.hypot(cx - cx0, cy - cy0) / rmax;
+      else if(dir === 'diag') t = (cx / gx + cy / gy) / 2;
+      else { const band = Math.floor(cy / Math.max(1, Math.round(gy / 6))), nb = Math.ceil(gy / Math.max(1, Math.round(gy / 6))); t = (band + (band % 2 ? 1 - cx / gx : cx / gx)) / nb; }
+      list.push([t, u]);
+    }
+    list.sort((a, b) => a[0] - b[0]); ev = list;
+    actx.clearRect(0, 0, sw, sh);   /* transparent until a cell is taken: the live picture shows through */
   }
   const fillCells = (cx, cy, n) => {
-    const x1 = Math.min(gx, cx + n), y1 = Math.min(gy, cy + n);
-    actx.drawImage(tmp, cx * cs, cy * cs, (x1 - cx) * cs, (y1 - cy) * cs, cx * cs, cy * cs, (x1 - cx) * cs, (y1 - cy) * cs);
-    for(let yy = cy; yy < y1; yy++) for(let xx = cx; xx < x1; xx++){ const q = yy * gx + xx; if(!filled[q]){ filled[q] = 1; filledN++; } }
+    const x0 = cx * cs, y0 = cy * cs, w = Math.min(sw - x0, n * cs), h = Math.min(sh - y0, n * cs);
+    if(w > 0 && h > 0) actx.drawImage(tmp, x0, y0, w, h, x0, y0, w, h);
+    for(let yy = cy; yy < Math.min(gy, cy + n); yy++) for(let xx = cx; xx < Math.min(gx, cx + n); xx++) filled[yy * gx + xx] = 1;
   };
+  slitFillRest = EV ? () => { for(let u = 0; u < filled.length; u++) if(!filled[u]) fillCells(u % gx, (u / gx) | 0, 1); } : null;
   const t0 = performance.now();
 
   const tick = () => {
@@ -4596,16 +4630,10 @@ async function startScanOnce(){
     tctx.drawImage(vid, 0, 0, sw, sh);
     tctx.restore();
 
-    if(dir === 'r'){
-      const want = Math.floor(p * gx * gy);
-      while(filledN < want && oi < order.length){
-        const u = order[oi++]; if(filled[u]) continue;
-        const cx = u % gx, cy = (u / gx) | 0;
-        const n = Math.random() < 0.35 ? 2 + Math.floor(Math.random() * 3) : 1;
-        fillCells(cx, cy, n);
-      }
-      if(p >= 1) for(let u = 0; u < filled.length; u++) if(!filled[u]) fillCells(u % gx, (u / gx) | 0, 1);
-      ctx.drawImage(slitAccum, 0, 0);
+    if(EV){
+      while(ei < ev.length && ev[ei][0] <= p){ const u = ev[ei++][1]; fillCells(u % gx, (u / gx) | 0, 1); }
+      if(p >= 1 && slitFillRest) slitFillRest();
+      ctx.drawImage(tmp, 0, 0); ctx.drawImage(slitAccum, 0, 0);
     } else {
       const upto = Math.min(total, Math.round(p * total));
       if(upto > done){
@@ -4780,7 +4808,9 @@ async function startWeirdScan(){
   slitRaf = requestAnimationFrame(tick);
 }
 
+var slitFillRest = null;
 function finishSlitScan(){
+  if(slitFillRest){ try{ slitFillRest(); }catch(_){} slitFillRest = null; }   /* Dec 9b: Capture early = the rest from the last frame, never black */
   if(weirdStream) weirdStream.stop = true;
   let out;
   if(scanMode === 'weird'){
@@ -6667,7 +6697,7 @@ $('stkMix').addEventListener('click', () => {   /* each tap = a new random mix f
 /* Label: one line by default, label sheets in a grid (owner V1.7.3 review) */
 const LBL_FONTS = {mono: 'bold {s}px "Space Mono","Courier New",monospace', typewriter: 'bold {s}px "American Typewriter","Courier New",monospace', impact: '{s}px Impact,"Arial Black",sans-serif',
   sans: 'bold {s}px Arial,Helvetica,sans-serif', georgia: 'italic bold {s}px Georgia,serif', marker: 'bold {s}px "Marker Felt","Comic Sans MS",cursive', hand: '{s}px "Bradley Hand","Comic Sans MS",cursive',
-  comic: 'bold {s}px "Comic Sans MS",cursive', stencil: 'bold {s}px "Stencil","Arial Black",sans-serif', round: 'bold {s}px "Arial Rounded MT Bold","Arial Rounded MT",Arial,sans-serif'};
+  comic: 'bold {s}px "Comic Sans MS",cursive', dynamo: '900 {s}px Impact,"Arial Black",sans-serif', steno: '{s}px "OCR A Std","OCR A Extended","Courier New",monospace', serif: '{s}px Georgia,"Times New Roman",serif', script: '{s}px "Snell Roundhand","Brush Script MT",cursive', chalk: 'bold {s}px "Chalkboard SE",Chalkboard,"Comic Sans MS",cursive', note: '{s}px Noteworthy,"Bradley Hand",cursive', didot: 'bold {s}px Didot,"Bodoni 72",Georgia,serif', futura: 'bold {s}px Futura,"Century Gothic",sans-serif', avenir: '{s}px "Avenir Next",Avenir,Arial,sans-serif', copper: '{s}px Copperplate,"Copperplate Gothic Light",serif', rockwell: 'bold {s}px Rockwell,"Courier New",serif', papyrus: '{s}px Papyrus,fantasy', party: '{s}px "Party LET","Comic Sans MS",cursive', symbols: '{s}px Wingdings,"Zapf Dingbats","Arial Unicode MS",sans-serif', stencil: 'bold {s}px "Stencil","Arial Black",sans-serif', round: 'bold {s}px "Arial Rounded MT Bold","Arial Rounded MT",Arial,sans-serif'};
 const LBL_SUGG = ['make art, not war', 'WARNING', 'DANGER', 'PILLS\nmorning · noon · night', 'EXPIRY DATE: __ / __ / __', 'I love you !', 'OPENED ON: __ / __', 'LEFTOVERS\ndo not eat ♥',
   'PRIVATE · knock first', 'RETURN TO: ____________', 'FRAGILE · handle with care', 'HANDMADE WITH ♥', 'SPICY !!', 'FREE HUGS', 'THIS IS NOT A DRILL', 'water me on Sundays'];
 function lblFit(x, lines, fontKey, size, maxW, maxH){
@@ -8053,7 +8083,7 @@ function modsApply(){
   let sep = false;
   MODS.filter(m => modCat === 'all' || m.cat === modCat).forEach(m => {
     if(m.beta && !sep && modCat === 'all'){ sep = true; const d = document.createElement('div'); d.className = 'mod-sep'; d.textContent = '🧪 BETA LAB: experiments, off until you add them. They may change or break.'; g.appendChild(d); }
-    const on = !modsOff.includes(m.id), b = document.createElement('button');
+    const on = KIT_EDIT ? KIT_EDIT.ids.includes(m.id) : !modsOff.includes(m.id), b = document.createElement('button');
     b.type = 'button'; b.className = 'mod-item' + (on ? '' : ' off'); b.dataset.mod = m.id; b.dataset.cat = m.cat;
     b.innerHTML = '<b>'+m.icon+' '+m.name+'<span class="mod-q" data-q="1" title="What is it?">?</span></b>'+(m.beta ? '<i class="beta-big">BETA</i>' : '')+'<span>'+m.desc+'</span><span class="mod-more" hidden></span><span class="mod-state">'+(on ? '✓ INSTALLED' : '+ ADD')+'</span>';
     g.appendChild(b);
@@ -8065,12 +8095,29 @@ $('modGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-mod]'); if(!b) return;
   const id = b.dataset.mod, m = MODS.find(x => x.id === id);
   if(e.target.closest('[data-q]')){ const mo = b.querySelector('.mod-more'); mo.textContent = (HELP[id] && HELP[id].what) || m.desc; mo.hidden = !mo.hidden; return; }
+  if(KIT_EDIT){ KIT_EDIT.ids = KIT_EDIT.ids.includes(id) ? KIT_EDIT.ids.filter(x => x !== id) : KIT_EDIT.ids.concat([id]); modsApply(); return; }   /* Dec 9b: picking a custom kit */
   modsOff = modsOff.includes(id) ? modsOff.filter(x => x !== id) : modsOff.concat([id]);
   log('Mod Store: '+m.name+(modsOff.includes(id) ? ' removed (hidden)' : ' installed'), 'ok');
   modsApply();
 });
 $('btnModAll').addEventListener('click', () => { modsOff = []; modsApply(); log('Mod Store: all modules installed', 'ok'); });
 $('btnModMin').addEventListener('click', () => { modsOff = MODS.map(m => m.id).filter(id => !MOD_MIN.includes(id)); modsApply(); log('Mod Store: minimal kit', 'ok'); });
+/* Dec 9b: three custom kits you name and fill yourself */
+let KIT_EDIT = null, MOD_KITS = [];
+try{ MOD_KITS = JSON.parse(localStorage.getItem('fotitasModKits') || '[]') || []; }catch(_){}
+while(MOD_KITS.length < 3) MOD_KITS.push({name: 'Custom ' + (MOD_KITS.length + 1), ids: []});
+function kitsRender(){
+  const h = $('modKits'); h.innerHTML = '';
+  MOD_KITS.forEach((k, i) => { const w = document.createElement('span'); w.className = 'kit-pill';
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'pill'; a.textContent = k.name + (k.ids.length ? '' : ' (empty)'); a.addEventListener('click', () => { if(!k.ids.length){ kitEdit(i); return; } modsOff = MODS.map(m => m.id).filter(id => !k.ids.includes(id)); modsApply(); log('Mod Store: ' + k.name, 'ok'); });
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'pill kit-edit'; e.textContent = '✏'; e.title = 'Edit this kit'; e.addEventListener('click', () => kitEdit(i));
+    w.append(a, e); h.appendChild(w); });
+}
+function kitEdit(i){ KIT_EDIT = {i, ids: MOD_KITS[i].ids.slice()}; $('modKitName').value = MOD_KITS[i].name; $('modKitEdit').hidden = false; $('tabModBody').classList.add('kit-editing'); modsApply(); }
+function kitDone(save){ if(save && KIT_EDIT){ MOD_KITS[KIT_EDIT.i] = {name: ($('modKitName').value || '').trim() || 'Custom ' + (KIT_EDIT.i + 1), ids: KIT_EDIT.ids}; try{ localStorage.setItem('fotitasModKits', JSON.stringify(MOD_KITS)); }catch(_){} }
+  KIT_EDIT = null; $('modKitEdit').hidden = true; $('tabModBody').classList.remove('kit-editing'); kitsRender(); modsApply(); }
+$('btnKitSave').addEventListener('click', () => kitDone(true)); $('btnKitCancel').addEventListener('click', () => kitDone(false));
+kitsRender();
 modsApply();
 
 /* ====================== V1.7.3 (Dec 7): General ====================== */
@@ -8138,6 +8185,7 @@ const MOD_ON = {
   tabPixelCard: () => !!(typeof PX !== 'undefined' && PX.on), tabWeirdCard: () => !!(src && src.mod === 'weird'), tabStereoCard: () => !!(src && src.mod === 'stereo'),
   tabStickerSheetCard: () => bmOn('sticker'), tabReceiptCard: () => bmOn('receipt'), tabSmearCard: () => bmOn('smear'), tabHaikuCard: () => bmOn('haiku'),
   tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle'),
+  tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
   tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!(src && src.mod === 'label')
 };
 function modOff(id){
@@ -8145,8 +8193,9 @@ function modOff(id){
   if(id === 'tabPixelCard'){ if(typeof pxLiveStop === 'function' && PX.live){ pxLiveStop(); if(stream) stopCam(); } pxPower(false); }
   else if(id === 'tabMirrorCard'){ preFx = null; if(src && src.mod === 'mirror' && src.base) src = src.base; if(stream) liveFxStart(); }
   else if(id === 'tabSketchCard'){ betaFx = null; }
+  else if(id === 'tabFrameCard'){ $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); }
   else if(id === 'tabOpticCard'){ if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }
-  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard'){ src = lastPlainSrc && !lastPlainSrc.mod ? lastPlainSrc : null; if(src) src.keepView = true; }
+  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){ src = lastPlainSrc && !lastPlainSrc.mod ? lastPlainSrc : null; if(src) src.keepView = true; }
   if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
   if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
   modSwSync(); log((c ? c.querySelector('.chev .tn').textContent.trim() : 'Mod') + ' off', 'ok');
@@ -8154,7 +8203,7 @@ function modOff(id){
 function modSwSync(){
   Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c) return; let on = false; try{ on = MOD_ON[id](); }catch(_){} c.classList.toggle('mod-on', on); });
 }
-document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle').forEach(t => {
+document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle, #lfGrid > .tab-card > .tab-toggle').forEach(t => {
   const c = t.closest('.tab-card'), ch = t.querySelector('.chev');
   if(ch && !ch.querySelector('.tn')){   /* icon and name in two boxes: a second line starts under the name, not under the icon */
     const first = ch.firstChild; let icon = '';
@@ -8848,6 +8897,7 @@ const COMM_LOCAL = {
   async tx(store, mode, fn){ const d = await this.db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && 'readyState' in q ? q.result : q); t.onerror = () => rej(t.error); }); },
   async list(g, o){ o = o || {}; let all = (await this.tx('posts', 'readonly', s => s.getAll()) || []).filter(p => p.gallery === 'art' || p.gallery === 'gift');
     if(o.fav){ const keep = []; for(const p of all){ const m = await this.mine(p.id) || {}; if(m.liked) keep.push(p); } all = keep; }
+    if(o.tag) all = all.filter(p => (p.mods || '').toLowerCase().includes(o.tag.toLowerCase()));
     all.sort(o.sort === 'top' ? (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created : (a, b) => b.created - a.created);
     return all.slice(o.offset || 0, (o.offset || 0) + (o.limit || 24)); },
   post(p){ return this.tx('posts', 'readwrite', s => s.put(p)); },
@@ -8952,12 +9002,15 @@ COMM.items = []; COMM.offset = 0; COMM.done = false; COMM.loading = false;
 function commDate(t){ try{ return new Date(t).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}); }catch(_){ return ''; } }
 function activeModNames(){
   const out = [];
+  try{ Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c || c.hidden || id === 'tabFrameCard') return; let on = false; try{ on = MOD_ON[id](); }catch(_){} if(!on) return; const m = MODS.find(x => x.id === id); out.push(m ? m.name : ((c.querySelector('.tn') || c).textContent || '').trim()); }); }catch(_){}   /* Dec 9b: every mod that is ON tags the picture */
+  try{ if($('frame').value !== 'none') out.push('Frame: ' + ($('frame').selectedOptions[0] || {}).textContent); }catch(_){}
   document.querySelectorAll('#lfGrid>.tab-card, #tabGrid>.tab-card').forEach(c => {
     const d = c.querySelector('.tab-toggle .tab-dot'); if(!d || !d.classList.contains('on') || c.hidden) return;
     const t = (c.querySelector('.chev') || {}).textContent || ''; out.push(t.replace(/[\p{Extended_Pictographic}️]/gu, '').trim());
   });
   const look = (typeof LOOK_NAMES !== 'undefined' && LOOK_NAMES[currentLookKey]) || '';
   if(look && currentLookKey !== 'off') out.unshift('Look: ' + look);
+  for(let i = out.length - 1; i >= 0; i--) if(out.indexOf(out[i]) !== i) out.splice(i, 1);
   if(src && src.mod && typeof MOD_LABEL !== 'undefined' && MOD_LABEL[src.mod] && !out.includes(MOD_LABEL[src.mod])) out.push(MOD_LABEL[src.mod]);
   return out.filter(Boolean).join(' · ').slice(0, 200);
 }
@@ -9028,7 +9081,7 @@ async function commLoadMore(){
   if(COMM.loading || COMM.done) return; COMM.loading = true;
   const list = $('commList'), g = COMM.gallery, tok = COMM.tok;
   try{
-    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value});
+    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value, tag: $('commTag').value});
     if(tok !== COMM.tok || !$('commMore')){ COMM.loading = false; return; }   /* the tab changed while loading */
     COMM.offset += page.length; if(page.length < COMM_PAGE) COMM.done = true;
     for(const p of page){
@@ -9082,11 +9135,13 @@ $('commView').addEventListener('change', () => { COMM.view = $('commView').value
 /* ---------- Museum: full screen, one picture every few seconds ---------- */
 const MUS = {items: [], i: 0, t: 0, playing: true, hideT: 0};
 async function museumStart(){
-  try{ MUS.items = (await COMM.store.list('art', {offset: 0, limit: 120, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).filter(p => !(p.reports >= 3) && p.image); }
+  try{ const not = $('musNot').value.toLowerCase(); MUS.items = (await COMM.store.list('art', {offset: 0, limit: 160, tag: $('musTag').value, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).filter(p => !(p.reports >= 3) && p.image && !(not && ((p.mods || '').toLowerCase().includes(not) || p.gallery === 'zine' || (not === 'zine' && p.zine)))); }
   catch(e){ log('Museum: ' + errStr(e), 'err'); return; }
   if(!MUS.items.length){ log('Museum: no pictures yet.', 'err'); return; }
   if($('musOrder').value === 'random') MUS.items.sort(() => Math.random() - 0.5);
   MUS.i = 0; MUS.playing = true; $('museum').hidden = false; document.body.classList.add('museum-on');
+  const M = $('museum'); M.dataset.fit = $('musFit').value; M.dataset.fx = $('musFx').value; M.dataset.orient = $('musOrient').value; M.classList.toggle('mus-bw', $('musBW').checked); M.style.background = $('musBg').value; $('musCap').style.color = $('musBg').value === '#0d0d0d' ? '#eee' : '#222';
+  clearInterval(MUS.clk); if($('musClock').checked){ let ck = $('musClk'); if(!ck){ ck = document.createElement('p'); ck.id = 'musClk'; ck.className = 'mus-clk'; M.appendChild(ck); } const f = () => ck.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); f(); MUS.clk = setInterval(f, 10000); ck.hidden = false; } else if($('musClk')) $('musClk').hidden = true;
   try{ const el = $('museum'); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }catch(_){}
   museumShow(); museumBar();
 }
@@ -9249,7 +9304,7 @@ function chalGo(action){
   ['acctOverlay'].forEach(id => $(id).hidden = true); if(!$('commPage').hidden) commClose();
   const [k, v] = action.split(':');
   const cards = {haiku: 'tabHaikuCard', pixel: 'tabPixelCard', zine: 'tabBookletCard', dexp: 'tabDexpCard', icons: 'tabZineCard', label: 'tabZineCard', useful: 'tabZineCard', optic: 'tabOpticCard', mural: 'tabPanoCard',
-    strip: 'tabStripCard', frame: 'tabFrameCard', decoupage: 'tabCollageCard', stereo: 'tabStereoCard', kid: 'tabKidCard', mirror: 'tabMirrorCard', receipts: 'tabReceiptCard', ascii: 'tabAsciiCard',
+    strip: 'tabStripCard', frame: 'tabFrameCard', decoupage: 'tabCollageCard', stereo: 'tabStereoCard', kid: 'tabKidCard', mirror: 'tabMirrorCard', receipts: 'tabReceiptCard', selfo: 'tabSelfoCard',
     sketch: 'tabSketchCard', blend: 'tabBlendCard', banner: 'tabBannerCard', useful: 'tabUsefulCard', doodle: 'tabDoodleCard', timesmear: 'tabSmearCard', stickersheet: 'tabStickerSheetCard'};
   if(k === 'look'){ applyLook(v); chalOpenCard('tabLookCard'); }
   else if(k === 'live'){ if(!stream) $('btnLive').click(); scrollToStage(); }
@@ -9280,7 +9335,9 @@ function chalRender(){
 $('chalOn').addEventListener('change', () => { try{ localStorage.setItem('fotitasChallenges', $('chalOn').checked ? '1' : '0'); }catch(_){} chalRender(); });
 
 /* ---------- Vote: Suggest · Vote · Poll ---------- */
-const SUG_CAT = {mods: '🧩 Mods', bugs: '🐞 Bug fixes', printers: '🖨 Printers', improvements: '✨ Improvements', misc: '🎲 Misc', community: '👥 Community'};
+const SUG_CAT = {ideas: '💡 Ideas', mods: '🧩 Mods', bugs: '🐞 Bug fixes', printers: '🖨 Printers', improvements: '✨ Improvements', misc: '🎲 Misc', community: '👥 Community'};
+const SUG_WHAT = {ideas: 'A new idea for something to make or do with FOTITAS (an activity, a party game, a project). Tick "my settings" so people can try it in one tap.', mods: 'A new mod, or an upgrade to a mod that exists.', bugs: 'Something that does not work: say what you did, what happened and on which phone.',
+  printers: 'A printer you want FOTITAS to support (name and model, a photo of its label helps).', improvements: 'Make something that exists easier, faster or nicer.', misc: 'Anything else.', community: 'Ideas for the community: galleries, challenges, events, rules.'};
 const VOTE = {tab: 'vote'};
 function voteRender(){
   const P = $('votePanel'); P.innerHTML = '';
@@ -9293,21 +9350,35 @@ function voteRender(){
 }
 async function voteSuggest(body){
   const f = document.createElement('div'); f.className = 'card comm-card';
-  f.innerHTML = '<p class="label">Suggest something</p><select class="s-cat"></select><input class="s-title" maxlength="80" placeholder="Short title"><textarea class="s-body" rows="3" maxlength="500" placeholder="Explain your idea (optional)"></textarea><div class="row"></div><p class="bhint s-msg"></p>';
+  f.innerHTML = '<p class="label">Suggest something</p><select class="s-cat"></select><p class="bhint s-what"></p><input class="s-title" maxlength="80" placeholder="Short title"><textarea class="s-body" rows="3" maxlength="500" placeholder="Explain your idea (optional)"></textarea><div class="row"></div><p class="bhint s-msg"></p>';
   Object.entries(SUG_CAT).forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.s-cat').appendChild(o); });
+  /* Dec 9b: what each kind is for, up to 4 pictures, and (for ideas) your current settings so people can try it */
+  const sw = () => { f.querySelector('.s-what').textContent = SUG_WHAT[f.querySelector('.s-cat').value] || ''; }; f.querySelector('.s-cat').addEventListener('change', sw); sw();
+  const extra = document.createElement('div'); extra.className = 's-extra';
+  extra.innerHTML = '<div class="row"><button type="button" class="pill s-pic">📷 Add pictures (max 4)</button><button type="button" class="pill s-stage">＋ The picture on the stage</button></div><div class="s-thumbs"></div><label class="cute-sw"><input type="checkbox" class="s-jump"><i></i>Attach my settings (look, frame, mods on)</label><input type="file" accept="image/*" multiple hidden class="s-file">';
+  f.querySelector('.s-body').after(extra);
+  const pics = []; const thumbs = () => { const t = extra.querySelector('.s-thumbs'); t.innerHTML = ''; pics.forEach((c, i) => { const im = document.createElement('img'); im.src = c.toDataURL('image/jpeg', .6); im.title = 'Tap to remove'; im.addEventListener('click', () => { pics.splice(i, 1); thumbs(); }); t.appendChild(im); }); };
+  const addC = c => { if(pics.length >= 4) return; const k = Math.min(1, 1024 / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); pics.push(o); thumbs(); };
+  extra.querySelector('.s-pic').addEventListener('click', () => extra.querySelector('.s-file').click());
+  extra.querySelector('.s-file').addEventListener('change', async e => { for(const fl of [...e.target.files].slice(0, 4)){ try{ addC(await blobToCanvas(fl)); }catch(_){} } e.target.value = ''; });
+  extra.querySelector('.s-stage').addEventListener('click', () => { const c = typeof stagePhoto === 'function' ? stagePhoto() : null; const el = c || (src && src.el); if(el){ const o = document.createElement('canvas'); o.width = el.width || el.videoWidth; o.height = el.height || el.videoHeight; o.getContext('2d').drawImage(el, 0, 0); addC(o); } });
   const go = pillBtn('Send'); go.addEventListener('click', async () => {
     if(!needCloudUser()) return; const title = f.querySelector('.s-title').value.trim(), txt = f.querySelector('.s-body').value.trim();
     if(title.length < 3){ f.querySelector('.s-msg').textContent = 'A title of 3 letters or more, please.'; return; }
     if(badWords(title + ' ' + txt)){ f.querySelector('.s-msg').textContent = 'Please remove the rude words.'; return; }
-    try{ const sb = await cloud(); sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: f.querySelector('.s-cat').value, title, body: txt}));
-      f.querySelector('.s-msg').textContent = 'Thank you! It is in the Vote tab now.'; f.querySelector('.s-title').value = ''; f.querySelector('.s-body').value = ''; }
+    try{ const sb = await cloud(), images = [];
+      for(let i = 0; i < pics.length; i++){ const blob = await new Promise(r => pics[i].toBlob(r, 'image/jpeg', .82)), path = CLOUD.user.id + '/sug-' + Date.now() + '-' + i + '.jpg';
+        sbOk(await sb.storage.from('community').upload(path, blob, {contentType: 'image/jpeg', upsert: false})); images.push(sb.storage.from('community').getPublicUrl(path).data.publicUrl); }
+      const jump = extra.querySelector('.s-jump').checked ? jumpSnap() : null;
+      sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: f.querySelector('.s-cat').value, title, body: txt, images, jump}));
+      f.querySelector('.s-msg').textContent = 'Thank you! It is in the Vote tab now.'; f.querySelector('.s-title').value = ''; f.querySelector('.s-body').value = ''; pics.length = 0; thumbs(); }
     catch(e){ f.querySelector('.s-msg').textContent = noServer(e) ? SERVER_SOON : errStr(e); }
   });
   f.querySelector('.row').appendChild(go); body.appendChild(f);
 }
 async function voteList(body){
   const sb = await cloud(), d = new Date(), start = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
-  const rows = sbOk(await sb.from('suggestions').select('id,user_id,author,category,title,body,votes,created_at').gte('created_at', start).order('votes', {ascending: false}).limit(100)) || [];
+  const rows = sbOk(await sb.from('suggestions').select('id,user_id,author,category,title,body,votes,created_at,images,jump').gte('created_at', start).order('votes', {ascending: false}).limit(100)) || [];
   const mine = new Set(); if(CLOUD.user && rows.length) (sbOk(await sb.from('suggestion_votes').select('suggestion_id').eq('user_id', CLOUD.user.id).in('suggestion_id', rows.map(r => r.id))) || []).forEach(r => mine.add(r.suggestion_id));
   const h = document.createElement('p'); h.className = 'bhint'; h.textContent = 'Ideas from this month, most voted first. Vote for the ones you want built next.'; body.appendChild(h);
   if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'No suggestions yet this month: be the first in 💡 Suggest.'; body.appendChild(e); return; }
@@ -9315,10 +9386,12 @@ async function voteList(body){
     const c = document.createElement('div'); c.className = 'card comm-card';
     c.innerHTML = '<span class="sug-cat"></span><p class="label"></p><p class="s-b"></p><span class="comm-by"></span><div class="row comm-actions"></div>';
     c.querySelector('.sug-cat').textContent = SUG_CAT[r.category] || r.category; c.querySelector('.label').textContent = r.title; c.querySelector('.s-b').textContent = r.body; c.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + commDate(r.created_at);
+    if(r.images && r.images.length){ const g = document.createElement('div'); g.className = 's-thumbs'; r.images.forEach(u => { const im = document.createElement('img'); im.src = u; im.loading = 'lazy'; im.addEventListener('click', () => window.open(u, '_blank')); g.appendChild(im); }); c.querySelector('.s-b').after(g); }
     let on = mine.has(r.id), n = r.votes;
     const v = pillBtn((on ? '✓ ' : '▲ ') + n); v.classList.toggle('active', on);
     v.addEventListener('click', async () => { if(!needCloudUser()) return; try{ if(on) sbOk(await sb.from('suggestion_votes').delete().eq('suggestion_id', r.id).eq('user_id', CLOUD.user.id)); else sbOk(await sb.from('suggestion_votes').insert({suggestion_id: r.id, user_id: CLOUD.user.id}), ['23505']); on = !on; n += on ? 1 : -1; v.textContent = (on ? '✓ ' : '▲ ') + n; v.classList.toggle('active', on); }catch(e){ log('Vote: ' + errStr(e), 'err'); } });
     const row = c.querySelector('.row'); row.appendChild(v);
+    if(r.jump){ const t = pillBtn('▶ Try it'); t.title = 'Open the same look, frame and mods'; t.addEventListener('click', () => jumpApply(r.jump)); row.appendChild(t); }
     if(!(CLOUD.user && r.user_id === CLOUD.user.id)){ const rep = pillBtn('⚑', 'comm-report'); rep.title = 'Report'; rep.addEventListener('click', () => {
       if(c.querySelector('.comm-why')) return; const box = document.createElement('div'); box.className = 'comm-why';
       [['spam', 'Spam'], ['nudity', 'Nudity'], ['hate', 'Hate'], ['other', 'Other']].forEach(([k, t]) => { const b = pillBtn(t, 'comm-report'); b.addEventListener('click', async () => { if(!needCloudUser()) return; try{ sbOk(await sb.from('suggestion_reports').insert({suggestion_id: r.id, user_id: CLOUD.user.id, reason: k}), ['23505']); c.remove(); }catch(e){ log('Report: ' + errStr(e), 'err'); } }); box.appendChild(b); });
@@ -9670,6 +9743,7 @@ const COMM_CLOUD = {
     let ids = null;
     if(o.fav){ this.needUser(); ids = (sbOk(await sb.from('likes').select('post_id').eq('user_id', CLOUD.user.id)) || []).map(r => r.post_id); if(!ids.length) return []; }
     const rows = await this.query(q => { q = o.user ? q.eq('user_id', o.user) : q.in('gallery', ['art', 'gift']); if(ids) q = q.in('id', ids); if(o.gallery) q = q.eq('in_gallery', true);
+      if(o.tag) q = q.ilike('mods', '%' + o.tag.replace(/[%_]/g, '') + '%');   /* Dec 9b: tag filter */
       if(o.sort === 'top') q = q.order('likes', {ascending: false}); return q.order('created_at', {ascending: false}).range(off, off + lim - 1); });
     const liked = new Set(), reported = new Set(), blocked = new Set();
     if(CLOUD.user){
@@ -9789,6 +9863,17 @@ function soTick(){
   else if($('btnKGo').disabled){ $('btnKGo').textContent = SO.kid ? '📸' : 'PRINT ME'; soStatus(SO.kid ? '👆' : 'Tap the button to take your photo', true); }
 }
 async function soCountdown(n){ const c = $('kCount'); for(let i = n; i > 0; i--){ c.textContent = i; c.hidden = false; await sleep(1000); } c.textContent = '📸'; await sleep(250); c.hidden = true; }
+/* Dec 9b kid effects: mirror, kaleidoscope and a live scanline (rows fill top to bottom over ~3 s, again and again) */
+function kidFrameNow(final){
+  let f = soFrame();
+  if(KID.scan){ const w = f.width, h = f.height; if(!KID.scanBuf || KID.scanBuf.width !== w){ KID.scanBuf = document.createElement('canvas'); KID.scanBuf.width = w; KID.scanBuf.height = h; KID.scanBuf.getContext('2d').drawImage(f, 0, 0); KID.scanY = 0; KID.scanT = performance.now(); }
+    const now = performance.now(), rows = Math.max(1, Math.round((now - (KID.scanT || now)) / 3000 * h)); KID.scanT = now; const bx = KID.scanBuf.getContext('2d');
+    for(let r = 0; r < rows; r++){ const y = KID.scanY % h; bx.drawImage(f, 0, y, w, 1, 0, y, w, 1); KID.scanY++; }
+    const o = document.createElement('canvas'); o.width = w; o.height = h; const ox = o.getContext('2d'); ox.drawImage(KID.scanBuf, 0, 0);
+    if(!final){ ox.fillStyle = '#ff2e63'; ox.fillRect(0, KID.scanY % h, w, 4); } f = o; }
+  if(window.__beta){ if(KID.silly) f = window.__beta.funnyMirror(f, KID.silly, 55, 35); else if(KID.kal) f = window.__beta.funnyMirror(f, KID.kal, 60, 50); }
+  return f;
+}
 function soFrame(){
   const v = $('kVideo'), w = v.videoWidth || 640, h = v.videoHeight || 480, c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'); if($('soCam').value === 'user'){ x.translate(w, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, w, h); return c;
@@ -9824,7 +9909,7 @@ async function soGo(){
     const mode = $('soMode').value; let c;
     if(mode === 'booth3' || mode === 'booth4') c = await soStrip(mode === 'booth3' ? 3 : 4);
     else if(mode === 'scan') c = await soScan();
-    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = soFrame(); if(SO.kid && KID.silly && window.__beta) c = window.__beta.funnyMirror(c, KID.silly, 70, 35); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width), edit: null})).canvas; }
+    else { soStatus('Smile!', false); await soCountdown(+$('soCount').value); c = SO.kid ? kidFrameNow(true) : soFrame(); soFlash(); if(mode === 'cutout') c = cutoutCanvas(c, Object.assign(cutOpts(), {outW: Math.min(960, c.width), edit: null})).canvas; }
     src = {el: c, w: c.width, h: c.height, mod: 'selfomaton'}; cancelAnimationFrame(raf); draw();
     if($('soShowResult').checked && last){ $('kResult').src = monoToCanvas(last).toDataURL('image/png'); $('kResult').hidden = false; }
     if(printerReady() && !SO.kidNoPrint){ soStatus(SO.kid ? '🖨️' : 'Printing…', false); if(SO.kid) $('kPrinting').hidden = false; try{ await doPrint(last); } finally { $('kPrinting').hidden = true; } }
@@ -10083,7 +10168,7 @@ pxSwatches(); pxTools(); pxRender();
 
 /* ---------- V1.7.3 Kid mode: the Selfomaton, made for a three-year-old ---------- */
 SO.kid = false;
-const KID = {frame: 'kidFaces', silly: null, look: null, raf: 0, t: 0};
+const KID = {frame: 'kidFaces', theme: 'kidFaces', silly: null, kal: null, scan: false, scanBuf: null, scanY: 0, look: null, raf: 0, t: 0};
 function kidStart(){
   if(!printerReady() && !$('kidNoPrinter').checked){ $('kidMsg').textContent = 'Connect the printer first (🔵 above), or tick "Allow photos with no printer".'; return; }
   const keep = {}; ['soMode', 'soCam', 'soCount', 'soCool', 'soTitle'].forEach(id => keep[id] = $(id).value); keep.show = $('soShowResult').checked; keep.noPr = $('soNoPrinterOk').checked;
@@ -10093,7 +10178,7 @@ function kidStart(){
   keep.look = currentLookKey; keep.mode = $('mode').value;
   if($('kidLook').value && LOOKS[$('kidLook').value]) applyLook($('kidLook').value);
   keep.frame = $('frame').value; if(KID.frame !== 'keep'){ $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
-  SO.kid = true; SO.kidNoPrint = false; KID.silly = null; $('kiosk').classList.add('kid'); kidTheme();
+  SO.kid = true; SO.kidNoPrint = false; KID.silly = null; KID.kal = null; KID.scan = false; KID.scanBuf = null; KID.frame = KID.theme; $('kiosk').classList.add('kid'); kidTheme();
   $('btnKGo').innerHTML = '<span class="star-edge">✦</span><span>PHOTO</span><span class="star-edge">★</span>'; $('btnKGo').classList.add('zinester-print', 'kid-print');
   soStart().then(() => {
     if(!SO.on){ kidEnd(); $('kidMsg').textContent = $('soMsg').textContent; return; }
@@ -10107,7 +10192,7 @@ function kidFxTick(t){
   if(!SO.on || !SO.kid){ kidFxStop(); return; }
   KID.raf = requestAnimationFrame(kidFxTick);
   const v = $('kVideo'); if(t - KID.t < 125 || !v.videoWidth) return; KID.t = t;
-  let f = soFrame(); if(KID.silly && window.__beta) f = window.__beta.funnyMirror(f, KID.silly, 70, 35);
+  let f = kidFrameNow();
   const w = 384, h = Math.max(8, Math.round(f.height * w / f.width)), pad = KID.frame === 'keep' ? 0 : 40, W2 = w + pad * 2, H2 = h + pad * 2;
   const cv = $('kFx'); if(cv.width !== W2 || cv.height !== H2){ cv.width = W2; cv.height = H2; }
   const x = cv.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, W2, H2); x.drawImage(f, pad, pad, w, h);
@@ -10121,13 +10206,18 @@ const KID_LOOKS = ['cutest', 'portrait', 'halftone', 'lines', 'gameboy', 'bluepr
 const kidNext = (list, cur) => list[(list.indexOf(cur) + 1) % list.length];
 /* Dec 9: each kid frame is a whole world: background, button, colours and title change with it */
 const KID_TITLES = {kidFaces: '😬 SILLY FACES 😜', kidMonsters: '👾 MONSTER PARTY 👹', kidClouds: '☁ DREAMY CLOUDS 🌙', kidCrown: '👑 ROYAL PHOTO 👑', kidBubbles: '🫧 WOW BUBBLES 🫧', keep: '📸 PHOTO TIME'};
-function kidTheme(){ const k = $('kiosk'); [...k.classList].filter(c => c.startsWith('kt-')).forEach(c => k.classList.remove(c)); if(SO.kid){ k.classList.add('kt-' + KID.frame); $('kTitle').textContent = KID_TITLES[KID.frame] || ''; } }
+function kidTheme(){ const k = $('kiosk'); [...k.classList].filter(c => c.startsWith('kt-')).forEach(c => k.classList.remove(c)); if(SO.kid){ k.classList.add('kt-' + KID.theme); $('kTitle').textContent = KID_TITLES[KID.theme] || ''; } }   /* Dec 9b: the world is the grown-up's choice */
 document.querySelectorAll('#kTools [data-kt]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.kt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   if(k === 'look'){ KID.look = kidNext(KID_LOOKS, KID.look || currentLookKey); if(LOOKS[KID.look]) applyLook(KID.look); }
   else if(k === 'dots'){ const md = $('mode'), nx = kidNext(KID_DOTS, md.value); if([...md.options].some(o => o.value === nx)){ md.value = nx; md.dispatchEvent(new Event('input', {bubbles: true})); md.dispatchEvent(new Event('change', {bubbles: true})); } }
-  else if(k === 'frame'){ KID.frame = kidNext(KID_FRAMES, KID.frame); kidTheme(); $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === KID.frame)); }
-  else if(k === 'silly') KID.silly = kidNext(KID_SILLY, KID.silly);
+  else if(k === 'frame'){ KID.frame = kidNext(KID_FRAMES, KID.frame); $('frame').value = KID.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === KID.frame)); }
+  else if(k === 'silly'){ KID.silly = kidNext(KID_SILLY, KID.silly); KID.kal = null; }
+  else if(k === 'kal'){ KID.kal = kidNext([null, 'k6', 'k8', 'k12', 'tunnelO'], KID.kal); KID.silly = null; }
+  else if(k === 'scan'){ KID.scan = !KID.scan; KID.scanBuf = null; KID.scanY = 0; }
+  else if(k === 'flip'){ $('soCam').value = $('soCam').value === 'user' ? 'environment' : 'user'; (async () => { try{ if(SO.stream) SO.stream.getTracks().forEach(t => t.stop()); SO.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: $('soCam').value}, width: {ideal: 1280}, height: {ideal: 960}}, audio: false}); const v = $('kVideo'); v.srcObject = SO.stream; v.classList.toggle('mirror', $('soCam').value === 'user'); try{ await v.play(); }catch(_){} }catch(e){ log('Kid: flip camera failed: ' + errStr(e), 'err'); } })(); }
+  b.classList.toggle('on', (k === 'scan' && KID.scan) || (k === 'silly' && !!KID.silly) || (k === 'kal' && !!KID.kal));
+  document.querySelectorAll('#kTools [data-kt]').forEach(o => { const q = o.dataset.kt; if(q === 'silly') o.classList.toggle('on', !!KID.silly); if(q === 'kal') o.classList.toggle('on', !!KID.kal); });
 }));
 $('btnKidBt').addEventListener('click', () => { $('btnConnect').click(); });
 setInterval(() => { const b = $('btnKidBt'); if(b) b.textContent = printerReady() ? '✅ Printer connected' : '🔵 Connect the printer'; }, 1000);
@@ -10140,8 +10230,8 @@ function kidEnd(){
   if(k){ ['soMode', 'soCam', 'soCount', 'soCool', 'soTitle'].forEach(id => $(id).value = k[id]); $('soShowResult').checked = k.show; $('soNoPrinterOk').checked = k.noPr; soSync(); }
 }
 
-[['kidFaces', '😬 Faces'], ['kidMonsters', '👾 Monsters'], ['kidClouds', '☁ Clouds'], ['kidCrown', '👑 Crown'], ['kidBubbles', '🫧 WOW'], ['keep', 'My frame']].forEach(([k, t]) => {
-  const b = pillBtn(t); b.dataset.kf = k; b.classList.toggle('active', k === KID.frame); b.addEventListener('click', () => { KID.frame = k; kidTheme(); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === k)); }); $('kidFrames').appendChild(b); });
+[['kidFaces', '😬 Faces'], ['kidMonsters', '👾 Monsters'], ['kidClouds', '☁ Clouds'], ['kidCrown', '👑 Crown'], ['kidBubbles', '🫧 WOW']].forEach(([k, t]) => {
+  const b = pillBtn(t); b.dataset.kf = k; b.classList.toggle('active', k === KID.theme); b.addEventListener('click', () => { KID.theme = k; KID.frame = k; kidTheme(); document.querySelectorAll('#kidFrames [data-kf]').forEach(x => x.classList.toggle('active', x.dataset.kf === k)); }); $('kidFrames').appendChild(b); });
 $('btnKidStart').addEventListener('click', kidStart);
 $('kidWait').addEventListener('input', () => { $('kidWaitV').textContent = $('kidWait').value + ' s'; });
 
@@ -10590,6 +10680,7 @@ function haikuPick(season, avoid){
   if(!hkBag.length){ hkBag = pool.filter(h => h !== avoid); for(let i = hkBag.length - 1; i > 0; i--){ const k = Math.floor(Math.random() * (i + 1)); [hkBag[i], hkBag[k]] = [hkBag[k], hkBag[i]]; } }
   return hkBag.pop() || pool[0];
 }
+function hkFS(){ const e = document.getElementById('hkFont'); return e && e.value && e.value !== 'classic' && typeof fontFam9 === 'function' ? (fontFam9(e.value) || FS) : FS; }
 function haikuCard(photo, h, shape){
   const Wd = 384, hasP = !!photo && shape !== 'none', c = mk(Wd, hasP ? 640 : 300), x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, Wd, c.height); x.fillStyle = '#000'; x.strokeStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'top';
@@ -10602,11 +10693,11 @@ function haikuCard(photo, h, shape){
   } else if(hasP){
     const pw = 330, ph = 250; cover(x, photo, (Wd - pw) / 2, y, pw, ph); x.lineWidth = 4; x.strokeRect((Wd - pw) / 2, y, pw, ph); y += ph + 28;
   } else y = 40;
-  let fs = 25; const fit = t => { while(fs > 13){ x.font = 'italic ' + fs + 'px ' + FS; if(x.measureText(t).width <= Wd - 36) break; fs--; } };
-  h.l.forEach(t => fit(t)); x.font = 'italic ' + fs + 'px ' + FS;
+  let fs = 25; const fit = t => { while(fs > 13){ x.font = 'italic ' + fs + 'px ' + hkFS(); if(x.measureText(t).width <= Wd - 36) break; fs--; } };
+  h.l.forEach(t => fit(t)); x.font = 'italic ' + fs + 'px ' + hkFS();
   h.l.forEach(t => { x.fillText(t, Wd / 2, y); y += fs + 12; });
   if(h.by && h.by.trim()){ y += 8; x.lineWidth = 2; x.beginPath(); x.moveTo(Wd / 2 - 24, y); x.lineTo(Wd / 2 + 24, y); x.stroke(); y += 12;
-    x.font = '15px ' + FS; x.fillText('— ' + h.by, Wd / 2, y); y += 26; }   /* Dec 9: no name = no line, no date */
+    x.font = '15px ' + hkFS(); x.fillText('— ' + h.by, Wd / 2, y); y += 26; }   /* Dec 9: no name = no line, no date */
   const out = mk(Wd, y + 28), ox = out.getContext('2d'); ox.drawImage(c, 0, 0, Wd, y + 28, 0, 0, Wd, y + 28); return out;
 }
 
@@ -10718,34 +10809,35 @@ function haikuCard2(photo, h, shape){
   const fit = (t, f, max, minS) => { let s = max; while(s > minS){ x.font = f.replace('#', s); if(x.measureText(t).width <= Wd - 40) break; s--; } return s; };
   if(shape === 'vertical'){
     const H0 = photo ? 470 : 380; if(photo){ cover(x, photo, 20, y, 200, H0 - 40); x.lineWidth = 3; x.strokeRect(20, y, 200, H0 - 40); }
-    const fs = 22; x.font = fs + 'px ' + FS; x.textAlign = 'center';
+    const fs = 22; x.font = fs + 'px ' + hkFS(); x.textAlign = 'center';
     lines.forEach((t, i) => { const cx0 = Wd - 40 - i * 40, ch = Array.from(t.replace(/\s+/g, ' ')); const step = Math.min(fs + 4, (H0 - 40) / Math.max(1, ch.length)); ch.forEach((k, j) => x.fillText(k, cx0, y + j * step)); });
     y += H0; x.fillStyle = '#c00'; x.fillStyle = '#000';
   } else if(shape === 'big'){
-    pic(330, 220); const s1 = fit(lines[0] || '', '900 #px ' + FS, 46, 18); x.font = '900 ' + s1 + 'px ' + FS; x.textAlign = 'center'; x.fillText(lines[0] || '', Wd / 2, y); y += s1 + 14;
-    x.font = 'italic 20px ' + FS; lines.slice(1).forEach(t => { fit(t, 'italic #px ' + FS, 20, 12); x.fillText(t, Wd / 2, y); y += 28; });
+    pic(330, 220); const s1 = fit(lines[0] || '', '900 #px ' + hkFS(), 46, 18); x.font = '900 ' + s1 + 'px ' + hkFS(); x.textAlign = 'center'; x.fillText(lines[0] || '', Wd / 2, y); y += s1 + 14;
+    x.font = 'italic 20px ' + hkFS(); lines.slice(1).forEach(t => { fit(t, 'italic #px ' + hkFS(), 20, 12); x.fillText(t, Wd / 2, y); y += 28; });
   } else if(shape === 'scroll'){
     x.fillRect(30, y, Wd - 60, 12); y += 26; pic(260, 300); x.textAlign = 'center';
-    lines.forEach(t => { const s = fit(t, '#px ' + FS, 22, 12); x.font = s + 'px ' + FS; x.fillText(t, Wd / 2, y); y += s + 12; }); y += 10; x.fillRect(30, y, Wd - 60, 12); y += 24;
+    lines.forEach(t => { const s = fit(t, '#px ' + hkFS(), 22, 12); x.font = s + 'px ' + hkFS(); x.fillText(t, Wd / 2, y); y += s + 12; }); y += 10; x.fillRect(30, y, Wd - 60, 12); y += 24;
   } else if(shape === 'stamp'){
-    pic(330, 250); x.textAlign = 'left'; lines.forEach(t => { const s = fit(t, 'italic #px ' + FS, 22, 12); x.font = 'italic ' + s + 'px ' + FS; x.fillText(t, 24, y); y += s + 12; });
+    pic(330, 250); x.textAlign = 'left'; lines.forEach(t => { const s = fit(t, 'italic #px ' + hkFS(), 22, 12); x.font = 'italic ' + s + 'px ' + hkFS(); x.fillText(t, 24, y); y += s + 12; });
     const S = 74, sx0 = Wd - S - 22, sy0 = y - 10; x.lineWidth = 5; x.strokeRect(sx0, sy0, S, S); x.lineWidth = 2; x.strokeRect(sx0 + 6, sy0 + 6, S - 12, S - 12);
-    x.font = '900 20px ' + FS; x.textAlign = 'center'; const nm = (by || 'HAIKU').toUpperCase().slice(0, 8); x.fillText(nm.slice(0, 4), sx0 + S / 2, sy0 + 14); x.fillText(nm.slice(4, 8), sx0 + S / 2, sy0 + 38); y = sy0 + S + 14;
+    x.font = '900 20px ' + hkFS(); x.textAlign = 'center'; const nm = (by || 'HAIKU').toUpperCase().slice(0, 8); x.fillText(nm.slice(0, 4), sx0 + S / 2, sy0 + 14); x.fillText(nm.slice(4, 8), sx0 + S / 2, sy0 + 38); y = sy0 + S + 14;
   } else { /* typewriter */
     pic(330, 230); x.textAlign = 'left'; x.font = '16px ' + FM; lines.forEach((t, i) => { x.fillText((i + 1) + '  ' + t, 22, y); y += 28; }); y += 6; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(22, y); x.lineTo(Wd - 22, y); x.stroke(); x.setLineDash([]); y += 12;
   }
   x.textAlign = 'center'; x.fillStyle = '#000';
-  if(by && shape !== 'stamp'){ x.font = '15px ' + FS; x.fillText('— ' + by, Wd / 2, y); y += 24; }
+  if(by && shape !== 'stamp'){ x.font = '15px ' + hkFS(); x.fillText('— ' + by, Wd / 2, y); y += 24; }
   if(where){ x.font = '11px ' + FM; x.fillText(where, Wd / 2, y); y += 20; }
   const out = mk(Wd, y + 18), ox = out.getContext('2d'); ox.drawImage(c, 0, 0, Wd, y + 18, 0, 0, Wd, y + 18); return out;
 }
 
 /* ---------- Funny Mirror ---------- */
 const FM_MODES = [['bulge', '🎈 Big head'], ['pinch', '🤏 Tiny head'], ['tall', '🦒 Tall'], ['wide', '🐸 Wide'], ['wave', '〰 Wobbly'], ['splitL', '◧ Left twin'], ['splitR', '◨ Right twin'], ['splitT', '⬒ Top twin'], ['quad', '❖ Kaleido 4'],
-  ['k6', '✳ Kaleido 6'], ['k8', '❋ Kaleido 8'], ['k12', '✺ Kaleido 12'], ['tunnel', '◎ Tunnel'], ['diag', '⟋ Diagonal twin']];
-const FM_USES = {bulge: 'ap', pinch: 'ap', tall: 'ap', wide: 'ap', wave: 'a', tunnel: 'a', k6: 'p', k8: 'p', k12: 'p'};   /* a = strength slider, p = position slider */
-function fmKaleido(a, W, H, n, cyf){
-  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W / 2, cy = H * cyf, seg = Math.PI * 2 / n;
+  ['k6', '✳ Kaleido 6'], ['k8', '❋ Kaleido 8'], ['k12', '✺ Kaleido 12'], ['tunnel', '▣ Tunnel'], ['tunnelO', '◎ Round tunnel'], ['diag', '⟍ Diagonal twin']];
+const FM_USES = {bulge: 'ap', pinch: 'ap', tall: 'ap', wide: 'ap', wave: 'a', tunnel: 'a', tunnelO: 'a', k6: 'px', k8: 'px', k12: 'px'};   /* a = strength slider, p = position slider */
+let FM_X = 50;
+function fmKaleido(a, W, H, n, cyf, cxf){
+  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W * (cxf || .5), cy = H * cyf, seg = Math.PI * 2 / n;
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
     const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); let t = Math.atan2(dy, dx) - Math.PI / 2; t = ((t % seg) + seg) % seg; if(t > seg / 2) t = seg - t;
     const sx = Math.min(W - 1, Math.max(0, Math.round(cx + Math.sin(t) * r))), sy = Math.min(H - 1, Math.max(0, Math.round(cy - Math.cos(t) * r))), q = (sy * W + sx) * 4, p = (y * W + xx) * 4;
@@ -10755,8 +10847,12 @@ function fmKaleido(a, W, H, n, cyf){
 function funnyMirror(src0, mode, amt, pos){
   const W = Math.min(640, src0.width), H = Math.max(2, Math.round(W * src0.height / src0.width)), a = mk(W, H); a.getContext('2d').drawImage(src0, 0, 0, W, H);
   const c = mk(W, H), x = c.getContext('2d'), k = amt / 100;
-  if(mode === 'k6' || mode === 'k8' || mode === 'k12') return fmKaleido(a, W, H, +mode.slice(1), Math.max(.15, Math.min(.85, pos / 100)));
-  if(mode === 'diag'){ x.drawImage(a, 0, 0); x.save(); x.beginPath(); x.moveTo(W, 0); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.clip(); x.translate(W / 2, H / 2); x.rotate(Math.PI); x.scale(-1, 1); x.translate(-W / 2, -H / 2); x.drawImage(a, 0, 0); x.restore(); return c; }
+  if(mode === 'k6' || mode === 'k8' || mode === 'k12') return fmKaleido(a, W, H, +mode.slice(1), Math.max(.05, Math.min(.95, pos / 100)), Math.max(.05, Math.min(.95, (typeof FM_X === 'number' ? FM_X : 50) / 100)));
+  if(mode === 'diag'){   /* Dec 9b: a true mirror along the diagonal (top-left → bottom-right) */
+    const ad = a.getContext('2d').getImageData(0, 0, W, H).data, od = x.createImageData(W, H);
+    for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){ let sx = xx, sy = y; if(y / H > xx / W){ sx = Math.min(W - 1, Math.round(y / H * W)); sy = Math.min(H - 1, Math.round(xx / W * H)); } const p = (y * W + xx) * 4, q = (sy * W + sx) * 4; od.data[p] = ad[q]; od.data[p + 1] = ad[q + 1]; od.data[p + 2] = ad[q + 2]; od.data[p + 3] = 255; }
+    x.putImageData(od, 0, 0); return c; }
+  if(mode === 'tunnelO'){ const n = 3 + Math.round(k * 6); x.drawImage(a, 0, 0); for(let i = 1; i < n; i++){ const f = Math.pow(.74, i); x.save(); x.beginPath(); x.ellipse(W / 2, H / 2, W * f / 2, H * f / 2, 0, 0, Math.PI * 2); x.clip(); x.drawImage(a, W * (1 - f) / 2, H * (1 - f) / 2, W * f, H * f); x.restore(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.ellipse(W / 2, H / 2, W * f / 2, H * f / 2, 0, 0, Math.PI * 2); x.stroke(); } return c; }
   if(mode === 'tunnel'){ const n = 3 + Math.round(k * 6); for(let i = 0; i < n; i++){ const f = Math.pow(.72, i); x.drawImage(a, W * (1 - f) / 2, H * (1 - f) / 2, W * f, H * f); if(i){ x.strokeStyle = '#fff'; x.lineWidth = 3; x.strokeRect(W * (1 - f) / 2, H * (1 - f) / 2, W * f, H * f); } } return c; }
   if(mode.startsWith('split') || mode === 'quad'){
     x.drawImage(a, 0, 0);
@@ -10768,9 +10864,9 @@ function funnyMirror(src0, mode, amt, pos){
   const ad = a.getContext('2d').getImageData(0, 0, W, H), od = x.createImageData(W, H), cy = H * pos / 100, cx = W / 2, R = Math.min(W, H) * .55;
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
     let sx = xx, sy = y;
-    if(mode === 'bulge' || mode === 'pinch'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const f = mode === 'bulge' ? Math.pow(r, 1 + k * 1.2) / Math.max(r, 1e-6) : Math.pow(r, 1 / (1 + k * 1.2)) / Math.max(r, 1e-6); sx = cx + dx * f; sy = cy + dy * f; } }
-    else if(mode === 'tall'){ const f = 1 - k * .5; sx = cx + (xx - cx) / f * 1; sx = cx + (xx - cx) * (1 + k * .8); sy = cy + (y - cy) * (1 - k * .35); }
-    else if(mode === 'wide'){ sx = cx + (xx - cx) * (1 - k * .45); sy = cy + (y - cy) * (1 + k * .6); }
+    if(mode === 'bulge' || mode === 'pinch'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const f = mode === 'bulge' ? Math.pow(r, 1 + k * 1.2) / Math.max(r, 1e-6) : Math.pow(r, 1 / (1 + k * .55)) / Math.max(r, 1e-6); sx = cx + dx * f; sy = cy + dy * f; } }
+    else if(mode === 'tall'){ const f = 1 - k * .5; sx = cx + (xx - cx) / f * 1; sx = cx + (xx - cx) * (1 + k * .35); sy = cy + (y - cy) * (1 - k * .15); }   /* Dec 9b: softer */
+    else if(mode === 'wide'){ sx = cx + (xx - cx) * (1 - k * .2); sy = cy + (y - cy) * (1 + k * .25); }
     else if(mode === 'wave'){ sx = xx + Math.sin(y / 18) * 14 * k; sy = y + Math.sin(xx / 22) * 10 * k; }
     sx = Math.min(W - 1, Math.max(0, Math.round(sx))); sy = Math.min(H - 1, Math.max(0, Math.round(sy)));
     const p = (y * W + xx) * 4, q = (sy * W + sx) * 4; od.data[p] = ad.data[q]; od.data[p + 1] = ad.data[q + 1]; od.data[p + 2] = ad.data[q + 2]; od.data[p + 3] = 255;
@@ -10887,19 +10983,19 @@ function init(){
     const p = $('hkPic').checked && src ? current(800) : null; send(haikuCard2(p, h, $('hkShape').value), 'Haiku', true); };
   const hkNew = () => { B.hk = haikuPick('any', B.hk); $('hkL1').value = B.hk.l[0] || ''; $('hkL2').value = B.hk.l[1] || ''; $('hkL3').value = B.hk.l[2] || ''; $('hkName').value = B.hk.by; hkRender(); };
   hkAuto = () => { if(!$('hkL1').value && !$('hkL2').value && !$('hkL3').value) hkNew(); else hkRender(); };
-  on('btnHkNew', 'click', hkNew); on('hkShape', 'change', hkRender); on('hkPic', 'change', hkRender); let hkT = 0; ['hkL1', 'hkL2', 'hkL3', 'hkName', 'hkWhere'].forEach(i => on(i, 'input', () => { clearTimeout(hkT); hkT = setTimeout(hkRender, 200); }));
+  on('btnHkNew', 'click', hkNew); on('hkShape', 'change', hkRender); on('hkFont', 'change', hkRender); on('hkPic', 'change', hkRender); let hkT = 0; ['hkL1', 'hkL2', 'hkL3', 'hkName', 'hkWhere'].forEach(i => on(i, 'input', () => { clearTimeout(hkT); hkT = setTimeout(hkRender, 200); }));
   /* Funny Mirror: live on the photo */
   /* Dec 9: the mirror is a colour pre-filter: the look (dithering) comes after it, live on the camera and on photos */
   let fmMode = 'bulge';
   const fmMake = () => { const f = cv => funnyMirror(cv, fmMode, +$('fmAmt').value, +$('fmPos').value); f.mod = 'mirror'; return f; };
   const fmApply = () => {
-    const u = FM_USES[fmMode] || ''; $('fmAmtRow').hidden = !u.includes('a'); $('fmPosRow').hidden = !u.includes('p'); $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value;
+    const u = FM_USES[fmMode] || ''; $('fmAmtRow').hidden = !u.includes('a'); $('fmPosRow').hidden = !u.includes('p'); $('fmXRow').hidden = !u.includes('x'); $('fmPosL').textContent = u.includes('x') ? 'Centre ↑ ↓' : 'Where (up ↔ down)'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value;
     preFx = fmMake(); if(betaFx && betaFx.mod === 'sketch'){} 
     if(src && src.mod === 'mirror' && src.base) src = src.base;
     if(src) draw(); if(stream){ liveFxStart(); }
   };
-  FM_MODES.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.fm = k; b.classList.toggle('active', k === fmMode); b.addEventListener('click', () => { fmMode = k; document.querySelectorAll('#fmModes [data-fm]').forEach(x => x.classList.toggle('active', x.dataset.fm === k)); fmApply(); }); $('fmModes').appendChild(b); });
-  let fmT = 0; ['fmAmt', 'fmPos'].forEach(i => on(i, 'input', () => { $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value; clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
+  FM_MODES.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.fm = k; b.classList.toggle('active', k === fmMode); b.addEventListener('click', () => { if(/^k\d/.test(k) && !/^k\d/.test(fmMode)){ $('fmPos').value = 50; $('fmX').value = 50; } fmMode = k; document.querySelectorAll('#fmModes [data-fm]').forEach(x => x.classList.toggle('active', x.dataset.fm === k)); fmApply(); }); $('fmModes').appendChild(b); });
+  let fmT = 0; ['fmAmt', 'fmPos', 'fmX'].forEach(i => on(i, 'input', () => { FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value; clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
   on('btnFmLive', 'click', () => { if(!preFx) fmApply(); if(!stream) $('btnLive').click(); else liveFxStart(); });
   document.querySelector('#tabMirrorCard > .tab-toggle').addEventListener('click', () => { if($('tabMirrorCard').classList.contains('open') && !preFx){ backToPhoto(); fmApply(); } });
   /* a new mod starts from the photo, not from the previous mod's result (receipt, sheet…) */
@@ -11328,7 +11424,7 @@ window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, 
     if(p.illustration)demoArt(c,p.illustration);
     const L=[...p.images.map((l,i)=>({t:'image',l,z:l.z??i})),...p.texts.map((l,i)=>({t:'text',l,z:l.z??(10+i)}))].sort((a,b)=>a.z-b.z);
     L.forEach(({t:kind,l})=>{if(kind==='image'){const im=l;if(!im.el||!im.el.complete)return;const w=im.w||330,h=im.h||w*im.el.height/im.el.width;c.save();c.translate(W*(im.x??50)/100,H*(im.y??38)/100);c.rotate((im.rot||0)*Math.PI/180);c.filter='brightness('+(im.bright??100)+'%) contrast('+(im.contrast??100)+'%) saturate('+(im.sat??100)+'%) grayscale('+(im.gray||0)+'%) invert('+(im.invert||0)+'%) sepia('+(im.sepia||0)+'%)';c.drawImage(im.el,-w*(im.scale||100)/200,-h*(im.scale||100)/200,w*(im.scale||100)/100,h*(im.scale||100)/100);c.restore();return;}
-    const t=l;c.save();c.translate(W*t.x/100,H*t.y/100);c.rotate((t.rot||0)*Math.PI/180);const fs=+t.size||34;c.textAlign='center';c.textBaseline='middle';c.font='700 '+fs+'px '+(FONT[t.font]||FONT.typewriter);const lines=wrapLines(c,t.text,W-90),lh=fs*1.28,start=-(lines.length-1)*lh/2;const backed=t.back??(t.font==='dynamo'||t.font==='steno'),inv=t.inv??backed,ink=inv?'#fff':'#171512';if(backed){const widths=lines.map(line=>c.measureText(line).width),bw=Math.min(W-50,Math.max(40,...widths)+24),bh=lines.length*lh+16;c.fillStyle=inv?'#111':'#fff';c.fillRect(-bw/2,start-lh/2-8,bw,bh);if(!inv){c.strokeStyle='#111';c.lineWidth=3;c.strokeRect(-bw/2,start-lh/2-8,bw,bh);}}c.fillStyle=ink;lines.forEach((line,i)=>c.fillText(line,0,start+i*lh,W-90));c.restore();});
+    const t=l;c.save();c.translate(W*t.x/100,H*t.y/100);c.rotate((t.rot||0)*Math.PI/180);const fs=+t.size||34;c.textAlign='center';c.textBaseline='middle';c.font='700 '+fs+'px '+(FONT[t.font]||(typeof fontFam9==='function'&&fontFam9(t.font))||FONT.typewriter);const lines=wrapLines(c,t.text,W-90),lh=fs*1.28,start=-(lines.length-1)*lh/2;const backed=t.back??(t.font==='dynamo'||t.font==='steno'),inv=t.inv??backed,ink=inv?'#fff':'#171512';if(backed){const widths=lines.map(line=>c.measureText(line).width),bw=Math.min(W-50,Math.max(40,...widths)+24),bh=lines.length*lh+16;c.fillStyle=inv?'#111':'#fff';c.fillRect(-bw/2,start-lh/2-8,bw,bh);if(!inv){c.strokeStyle='#111';c.lineWidth=3;c.strokeRect(-bw/2,start-lh/2-8,bw,bh);}}c.fillStyle=ink;lines.forEach((line,i)=>c.fillText(line,0,start+i*lh,W-90));c.restore();});
     c.fillStyle='#777';c.font='15px monospace';c.textAlign='right';c.fillText(String(index+1),W-32,H-30);if(index===7){c.textAlign='left';c.font='11px monospace';c.fillText('made with fotitas',24,H-30);}
   }
   function syncLayers(){
@@ -11445,6 +11541,91 @@ window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, 
 })();;
 </script>
 
+<script id="dec9b">
+/* ===================== Dec 9b: Photobooth compose, shapes, Live = Start, helpers ===================== */
+const BOOTH9 = {frames: null, mode: 'strip3'};
+/* the standard round heart (parametric), scaled into a w × h box at (x, y) */
+function heartPath(x, X, Y, w, h){
+  x.beginPath();
+  for(let i = 0; i <= 64; i++){ const t = i / 64 * Math.PI * 2, hx = 16 * Math.pow(Math.sin(t), 3), hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    const px = X + w / 2 + hx / 34 * w, py = Y + h * .44 - hy / 31 * h; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+  x.closePath();
+}
+function shapePath(x, shape, X, Y, w, h){
+  if(shape === 'heart') return heartPath(x, X, Y, w, h);
+  x.beginPath();
+  if(shape === 'circle'){ x.ellipse(X + w / 2, Y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); return; }
+  if(shape === 'arch'){ const r = w / 2; x.moveTo(X, Y + h); x.lineTo(X, Y + r); x.arc(X + r, Y + r, r, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); return; }
+  if(shape === 'round'){ const r = Math.min(w, h) * .18; x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); return; }
+  x.rect(X, Y, w, h);
+}
+const SHAPE_K = {'43': .75, sq: 1, '34': 4 / 3, wide: 9 / 16, heart: .92, circle: 1, arch: 1.2, round: .75};
+function coverInto(x, f, X, Y, w, h){ const k = Math.max(w / f.width, h / f.height), dw = f.width * k, dh = f.height * k; x.drawImage(f, X + (w - dw) / 2, Y + (h - dh) / 2, dw, dh); }
+function star5(x, cx, cy, r){ x.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+function bow(x, cx, cy, r){ x.beginPath(); x.moveTo(cx, cy); x.quadraticCurveTo(cx - r * 1.4, cy - r, cx - r * 1.3, cy + r * .2); x.quadraticCurveTo(cx - r * .8, cy + r * .6, cx, cy); x.quadraticCurveTo(cx + r * .8, cy + r * .6, cx + r * 1.3, cy + r * .2); x.quadraticCurveTo(cx + r * 1.4, cy - r, cx, cy); x.fill(); x.beginPath(); x.arc(cx, cy, r * .3, 0, Math.PI * 2); x.fill(); }
+function daisy(x, cx, cy, r){ x.save(); x.lineWidth = 2; for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4; x.beginPath(); x.ellipse(cx + Math.cos(a) * r * .6, cy + Math.sin(a) * r * .6, r * .4, r * .18, a, 0, Math.PI * 2); x.stroke(); } x.beginPath(); x.arc(cx, cy, r * .25, 0, Math.PI * 2); x.fill(); x.restore(); }
+function photoStrip9(frames, theme, shape, grid){
+  const Wd = W, n = frames.length, film = theme === 'film', pol = theme === 'polaroid';
+  const cols = grid ? 2 : 1, rows = Math.ceil(n / cols), side = film ? 40 : theme === 'plain' ? 14 : 26, gap = grid ? 12 : 14;
+  const cw = Math.floor((Wd - side * 2 - gap * (cols - 1)) / cols), k = SHAPE_K[shape] || .75, ch = Math.round(cw * k), extra = pol ? Math.round(cw * .16) : 0;
+  const top = 22, bot = 40, H = top + rows * (ch + extra) + (rows - 1) * gap + bot;
+  const c = document.createElement('canvas'); c.width = Wd; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, Wd, H); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  if(theme === 'comic'){ for(let yy = 4; yy < H; yy += 9) for(let xx = (yy / 9 | 0) % 2 * 4.5; xx < Wd; xx += 9){ x.beginPath(); x.arc(xx, yy, 1.8, 0, Math.PI * 2); x.fill(); } }
+  if(film){ x.fillRect(0, 0, 32, H); x.fillRect(Wd - 32, 0, 32, H); x.fillStyle = '#fff'; for(let yy = 10; yy < H - 14; yy += 24){ x.fillRect(9, yy, 14, 14); x.fillRect(Wd - 23, yy, 14, 14); } x.fillStyle = '#000'; }
+  if(theme === 'confetti'){ let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for(let i = 0; i < 90; i++){ const px = rnd() * Wd, py = rnd() * H; x.save(); x.translate(px, py); x.rotate(rnd() * 6); if(i % 3 === 0) x.fillRect(-4, -2, 8, 4); else if(i % 3 === 1){ x.beginPath(); x.arc(0, 0, 3, 0, Math.PI * 2); x.fill(); } else star5(x, 0, 0, 5); x.restore(); } }
+  frames.forEach((f, i) => {
+    const r = Math.floor(i / cols), cI = i % cols, X = side + cI * (cw + gap), Y = top + r * (ch + extra + gap);
+    if(pol || theme === 'comic' || theme === 'confetti'){ x.fillStyle = '#fff'; x.fillRect(X - 8, Y - 8, cw + 16, ch + extra + 16); x.fillStyle = '#000'; }
+    if(pol){ x.lineWidth = 2; x.strokeRect(X - 8, Y - 8, cw + 16, ch + extra + 16); }
+    x.save(); shapePath(x, shape, X, Y, cw, ch); x.clip(); coverInto(x, f, X, Y, cw, ch); x.restore();
+    x.lineWidth = theme === 'comic' ? 5 : 3; shapePath(x, shape, X, Y, cw, ch); x.stroke();
+    if(theme === 'bows') bow(x, X + cw / 2, Y + 2, 13);
+    if(theme === 'hearts' || theme === 'stars' || theme === 'flowers'){ for(let yy = Y + 10; yy < Y + ch; yy += 28){ [side / 2, Wd - side / 2].forEach(px => { if(theme === 'hearts'){ heartPath(x, px - 9, yy - 9, 18, 18); x.fill(); } else if(theme === 'stars') star5(x, px, yy, 9); else daisy(x, px, yy, 10); }); } }
+  });
+  if(theme === 'classic'){ x.lineWidth = 8; x.strokeRect(4, 4, Wd - 8, H - 8); }
+  const by = H - bot / 2;
+  if(theme === 'hearts') for(let i = 0; i < 7; i++){ heartPath(x, Wd / 2 - 99 + i * 30, by - 9, 18, 18); x.fill(); }
+  if(theme === 'stars') for(let i = 0; i < 7; i++) star5(x, Wd / 2 - 90 + i * 30, by, 9);
+  if(theme === 'bows') for(let i = 0; i < 5; i++) bow(x, Wd / 2 - 80 + i * 40, by, 9);
+  if(theme === 'flowers') for(let i = 0; i < 6; i++) daisy(x, Wd / 2 - 85 + i * 34, by, 11);
+  return c;
+}
+function boothCompose(){
+  const f = BOOTH9.frames; if(!f || !f.length) return;
+  const grid = BOOTH9.mode === '4' || BOOTH9.mode === 'crazy';
+  const c = photoStrip9(f, $('stTheme').value, $('stRatio').value, grid);
+  sidewaysBanner = false; rot = 0; src = {el: c, w: c.width, h: c.height, mod: 'booth'}; draw();
+}
+/* live colour filter (Funny Mirror…) goes into the shot */
+function grabFx(){ const c = grabFrameCanvas(false); if(!c) return c; try{ if(preFx){ const m = preFx(c); if(m) return m; } }catch(_){} return c; }
+['stTheme', 'stRatio'].forEach(id => $(id).addEventListener('change', () => { if(BOOTH9.frames && src && src.mod === 'booth') boothCompose(); }));
+
+/* Live = Start while the Photobooth or Scanline options are open (no separate Start button) */
+function capOpen(){ return !$('boothPanel').hidden ? 'booth' : !$('scanPanel').hidden ? 'scan' : ''; }
+function capLiveLabel(){ const k = capOpen(), b = $('btnLive'); b.classList.toggle('as-start', !!k); b.dataset.start = k === 'booth' ? '▶ START' : k === 'scan' ? (slitActive ? '■ STOP' : '▶ SCAN') : ''; }
+$('btnLive').addEventListener('click', e => {
+  const k = capOpen(); if(!k) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(k === 'booth') runPhotoBooth(); else startScanOnce();
+  setTimeout(capLiveLabel, 50);
+}, true);
+['btnBoothMenu', 'btnScanMenu'].forEach(id => $(id).addEventListener('click', () => setTimeout(capLiveLabel, 0)));
+setInterval(capLiveLabel, 700);
+/* opening a mod closes the Photobooth / Scanline options */
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabGrid .tab-toggle, #lfGrid .tab-toggle'); if(!t) return; if(capOpen() && !slitActive){ ['scan', 'booth'].forEach(k => { $(k + 'Panel').hidden = true; }); $('btnBoothMenu').classList.remove('active'); $('btnScanMenu').classList.remove('active'); capLiveLabel(); } }, true);
+
+/* Decoupage: opening it cuts the photo out (so it is ON, with its switch, like the other mods) */
+document.querySelector('#tabCollageCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabCollageCard').classList.contains('open') && src && !src.mod && !src.pano){ try{ cutOriginal = null; cutEdits = null; cutRun(); }catch(_){} } }, 60));
+/* General: live view size, filter + crop button colours */
+$('panX').addEventListener('input', e => { if(!stream || src) return; e.stopImmediatePropagation(); const k = .35 + (+$('panX').value / 1000) * .65; document.documentElement.style.setProperty('--liveScale', k); }, true);
+setInterval(() => {
+  const live = !!stream && !src; document.body.classList.toggle('live-size', live); if(live && $('panX').disabled){ $('panX').disabled = false; $('panX').value = Math.round(((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--liveScale')) || 1) - .35) / .65 * 1000); }
+  $('btnLiveFx').classList.toggle('fx-on', !!liveFx && !viewRaw); $('btnLiveFx').classList.toggle('fx-off', !liveFx || !!viewRaw);
+  $('btnCanvas').classList.toggle('crop-on', !!canvasMode);
+}, 400);
+
+</script>
 <script id="dec9Mods">
 /* ---------- Dec 9: real, scannable codes (QR, Code 128, EAN-13, UPC-A) ---------- */
 const FQR = (() => {
@@ -11546,15 +11727,19 @@ function fqrDraw(x, text, bx, by, sz){
    the print pipeline and the ON switch (MOD_ON) work for them like for every other mod. */
 (() => {
 const $d = id => document.getElementById(id);
-const FONT_LIST = [['mono', 'Mono'], ['typewriter', 'Typewriter'], ['impact', 'Impact'], ['sans', 'Clean sans'], ['georgia', 'Serif italic'], ['marker', 'Marker'], ['hand', 'Handwritten'], ['comic', 'Comic'], ['stencil', 'Stencil'], ['round', 'Rounded']];
-const FONT_SELECTS = ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal'];
+const FONT_LIST = [['mono', 'Mono'], ['typewriter', 'Typewriter'], ['impact', 'Impact'], ['dynamo', 'Dynamo (heavy)'], ['sans', 'Clean sans'], ['avenir', 'Avenir'], ['futura', 'Futura'], ['round', 'Rounded'], ['serif', 'Serif'], ['georgia', 'Serif italic'], ['didot', 'Didot'], ['copper', 'Copperplate'], ['rockwell', 'Rockwell'],
+  ['marker', 'Marker'], ['hand', 'Handwritten'], ['note', 'Noteworthy'], ['script', 'Script'], ['chalk', 'Chalkboard'], ['comic', 'Comic'], ['party', 'Party'], ['papyrus', 'Papyrus'], ['stencil', 'Stencil'], ['steno', 'Stenographer (OCR)'], ['symbols', 'Symbols']];
+let FONT_ON = null; try{ FONT_ON = JSON.parse(localStorage.getItem('fotitasFontsOn') || 'null'); }catch(_){}
+const fontActive = k => !FONT_ON || FONT_ON.includes(k) || k === 'mono';
+window.fontFam9 = k => { const t = LBL_FONTS[k]; return t ? t.replace(/^.*\{s\}px\s*/, '') : ''; };
+const FONT_SELECTS = ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal', 'z8Font', 'hkFont'];
 const fontCss = (key, px, boldOverride) => { const f = (LBL_FONTS[key] || LBL_FONTS.mono).replace('{s}', Math.max(4, Math.round(px))); return boldOverride && !/bold/.test(f) ? 'bold ' + f : f; };
 function toStage(c, mod){
   try{ if(stream) stopCam(); }catch(_){}
   sidewaysBanner = false; rot = 0; mirror = false;
   src = {el: c, w: c.width, h: c.height, mod}; draw(); try{ updTabDots(); }catch(_){}
 }
-const fontOpts = sel => { const s = $d(sel); if(!s) return; const cur = s.value; s.innerHTML = ''; [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, '★ ' + f.name])].forEach(([k, n]) => { const o = document.createElement('option'); o.value = k; o.textContent = n; s.appendChild(o); }); s.value = [...s.options].some(o => o.value === cur) ? cur : (FONT_GLOBAL || 'mono'); };
+const fontOpts = sel => { const s = $d(sel); if(!s) return; const cur = s.value; s.innerHTML = ''; [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, '★ ' + f.name])].filter(([k]) => fontActive(k) || k === cur).forEach(([k, n]) => { const o = document.createElement('option'); o.value = k; o.textContent = n; s.appendChild(o); }); s.value = [...s.options].some(o => o.value === cur) ? cur : (FONT_GLOBAL || 'mono'); };
 
 /* ---------------- FONTS: one font for every mod, your own .ttf / .otf ---------------- */
 let FONTS_MINE = [], FONT_GLOBAL = '';
@@ -11569,8 +11754,18 @@ async function fontAdd(rec){
   LBL_FONTS[rec.key] = '{s}px "' + fam + '",sans-serif';
   if(!FONTS_MINE.some(f => f.key === rec.key)) FONTS_MINE.push({key: rec.key, name: rec.name});
 }
+function fnPreview(){
+  if(!$d('tabFontCard') || !$d('tabFontCard').classList.contains('open')) return;
+  const k = $d('fnGlobal').value, t = $d('fnSample').value || 'Be bold, italicize!', c = document.createElement('canvas'); c.width = W; const x = c.getContext('2d');
+  let s = 64; for(; s > 12; s -= 2){ x.font = fontCss(k, s); if(wrapCanvasText(x, t, W - 32).length * s * 1.2 <= 260) break; }
+  const lines = wrapCanvasText(x, t, W - 32); c.height = Math.max(120, Math.round(lines.length * s * 1.25 + 60)); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.font = fontCss(k, s); x.textAlign = 'center'; x.textBaseline = 'middle';
+  lines.forEach((l, i) => x.fillText(l, W / 2, 30 + s * .6 + i * s * 1.25)); x.font = '11px "Space Mono",monospace'; x.fillText(($d('fnGlobal').selectedOptions[0] || {}).textContent || k, W / 2, c.height - 14);
+  toStage(c, 'fonts');
+}
 function fontsRefresh(){
   FONT_SELECTS.forEach(fontOpts);
+  const A = $d('fnAll'); if(A){ A.innerHTML = ''; [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, '★ ' + f.name])].forEach(([k, n]) => { const r = document.createElement('label'); r.className = 'fn-item'; r.innerHTML = '<span></span><span class="cute-sw"><input type="checkbox"><i></i></span>'; r.firstChild.textContent = n; r.firstChild.style.font = fontCss(k, 18); const cb = r.querySelector('input'); cb.checked = fontActive(k); cb.disabled = k === 'mono';
+    cb.addEventListener('change', () => { const all = [...FONT_LIST, ...FONTS_MINE.map(f => [f.key])].map(a => a[0]); FONT_ON = (FONT_ON || all).filter(x => x !== k); if(cb.checked) FONT_ON.push(k); try{ localStorage.setItem('fotitasFontsOn', JSON.stringify(FONT_ON)); }catch(_){} FONT_SELECTS.forEach(fontOpts); }); A.appendChild(r); }); }
   const l = $d('fnMine'); if(!l) return; l.innerHTML = '';
   FONTS_MINE.forEach(f => { const r = document.createElement('div'); r.className = 'fn-item'; r.innerHTML = '<span></span><button type="button" class="pill" title="Remove">✕</button>'; r.firstChild.textContent = f.name; r.firstChild.style.font = fontCss(f.key, 18);
     r.lastChild.addEventListener('click', async () => { await fdbDel(f.key); FONTS_MINE = FONTS_MINE.filter(x => x !== f); delete LBL_FONTS[f.key]; if(FONT_GLOBAL === f.key) fontGlobalSet('mono'); fontsRefresh(); }); l.appendChild(r); });
@@ -11578,10 +11773,10 @@ function fontsRefresh(){
 }
 function fontGlobalSet(k){
   FONT_GLOBAL = k; try{ localStorage.setItem('fotitasFont', k); }catch(_){}
-  ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal'].forEach(id => { const s = $d(id); if(s && [...s.options].some(o => o.value === k)){ s.value = k; s.dispatchEvent(new Event('change', {bubbles: true})); } });
+  ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal', 'z8Font'].forEach(id => { const s = $d(id); if(s && [...s.options].some(o => o.value === k)){ s.value = k; s.dispatchEvent(new Event('change', {bubbles: true})); } });
 }
 function fontTestPage(){
-  const all = [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, f.name])], rowH = 58, c = document.createElement('canvas'); c.width = W; c.height = 40 + all.length * rowH + 20;
+  const all = [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, f.name])].filter(([k]) => fontActive(k)), rowH = 58, c = document.createElement('canvas'); c.width = W; c.height = 40 + all.length * rowH + 20;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.textBaseline = 'top';
   x.font = 'bold 18px "Space Mono",monospace'; x.fillText('FONT TEST · ' + new Date().toISOString().slice(0, 10), 10, 10);
   all.forEach(([k, n], i) => { const y = 40 + i * rowH; x.fillRect(10, y - 4, W - 20, 1); x.font = '11px "Space Mono",monospace'; x.fillText(n + (k === FONT_GLOBAL ? '  ★ used everywhere' : ''), 10, y);
@@ -11591,7 +11786,7 @@ function fontTestPage(){
 
 /* ---------------- BANNER: a long sideways message, outline or filled, icons along it ---------------- */
 const BN_ICONS = {none: [], stars: ['star', 'sparkle'], hearts: ['heart'], flowers: ['flower', 'sun'], cute: ['catface', 'bunny', 'bear', 'frog', 'ghost'], party: ['k_balloon', 'k_gift', 'k_party', 'k_cake'], arrows: ['uRight'], mine: null};
-function buildBanner(){
+function buildBanner(flat){
   const text = ($d('bnText').value || 'FOTITAS').replace(/\s+/g, ' ').trim() || ' ';
   const style = $d('bnStyle').value, place = $d('bnPlace').value, set = $d('bnIcons').value, H = W;   /* the strip is W tall before turning */
   const fill = +$d('bnSize').value / 100, edge = place === 'edges' || place === 'both' ? Math.round(H * .16) : 0, th = Math.round((H - edge * 2) * fill);
@@ -11615,11 +11810,15 @@ function buildBanner(){
   });
   if(edge && keys.length){ const es = Math.round(edge * .8); for(let p = es; p < strip.width - es / 2; p += es * 1.5){ icon(keys[ki % keys.length], p, edge / 2, es); icon(keys[(ki + 1) % keys.length], p + es * .75, H - edge / 2, es); ki++; } }
   if($d('bnBorder').checked){ x.strokeStyle = ink; x.lineWidth = 4; x.strokeRect(6, 6, strip.width - 12, H - 12); }
-  /* turn it: the text runs along the roll */
+  if(flat) return strip;   /* Dec 9b: the stage shows it sideways (as you read it); the print turns it */
   const c = document.createElement('canvas'); c.width = H; c.height = strip.width; const cx2 = c.getContext('2d');
   cx2.translate(H, 0); cx2.rotate(Math.PI / 2); cx2.drawImage(strip, 0, 0); return c;
 }
-const bnApply = () => { if(!$d('tabBannerCard') || $d('tabBannerBody').hidden) return; const c = buildBanner(); toStage(c, 'banner'); $d('bnInfo').textContent = '≈ ' + Math.round(c.height / 8 / 10) + ' cm long'; };
+const bnApply = () => { if(!$d('tabBannerCard') || $d('tabBannerBody').hidden) return; const c = buildBanner(true);
+  try{ if(stream) stopCam(); }catch(_){}
+  rot = 0; mirror = false; currentZoom = 100; cropCx = .5; cropCy = .5; src = {el: c, w: c.width, h: c.height, mod: 'banner'}; sidewaysBanner = true; draw(); try{ updTabDots(); }catch(_){}
+  const cm = c.width / 8 / 10, inv = $d('bnStyle').value === 'inverse';
+  $d('bnInfo').innerHTML = '≈ ' + Math.round(cm) + ' cm long' + (inv ? '<br><b class="bn-warn">⚠ White on black is almost all black: the head gets very hot on long banners. Print in parts or with pauses, and let the printer cool down.</b>' : ''); };
 
 /* ---------------- USEFUL: Quick Note + templates (to-do, shopping, habits, week, thought of the day…) ---------------- */
 const UN_THOUGHTS = ['Small steps still count.', 'Drink some water. Then begin.', 'Make it before you make it perfect.', 'Be kind to your future self.', 'One thing at a time.', 'Rest is part of the work.',
@@ -11809,6 +12008,8 @@ function wire(){
     $d('fFont').value = ''; fontsRefresh();
   });
   $d('fnTest').addEventListener('click', fontTestPage);
+  $d('fnSample').addEventListener('input', fnPreview); $d('fnGlobal').addEventListener('change', () => setTimeout(fnPreview, 30));
+  document.querySelector('#tabFontCard > .tab-toggle').addEventListener('click', () => setTimeout(fnPreview, 40));
   $d('wzGo').addEventListener('click', wzRun);
   unTplSet(); ppSync();
 }
@@ -11818,6 +12019,218 @@ fdbAll().then(async list => { for(const r of list){ try{ await fontAdd(r); }catc
 try{ wire(); }catch(e){ log('Dec 9 mods: ' + errStr(e), 'err'); }
 window.__dec9 = {buildBanner, buildUseful, buildPaper, fontTestPage, wzTest, FQR, FBAR, PACKS};
 })();
+
+</script>
+<script id="dec9c">
+/* ===================== Dec 9b: First print panel (top) + guided tour + "We need you" printer report ===================== */
+const FOTI_HELP_EMAIL = '';   /* owner's support address (mailto); empty = the report goes to the FOTITAS server only */
+(() => {
+const $e = id => document.getElementById(id);
+const card = $e('tabWizCard'), grid = $e('tabGrid'), slot = document.createElement('div');
+slot.id = 'wizTop'; slot.className = 'wiz-top'; $e('mainStageCard').before(slot);
+const GUIDE = `
+<details open><summary>🧭 Connect &amp; first print</summary><p>Turn the printer on (charged, paper in, lid closed). Tap the Bluetooth button (top left), pick your printer in the list, then press the button below: it prints a test card. All 8 grey steps should look different and the box should be complete.</p></details>
+<details><summary>🧻 Paper</summary><ul><li><b>Thermal paper only</b> (no ink, the head heats the paper). 57–58 mm rolls for most mini printers; label printers use their own labels.</li><li>Choose <b>BPA-free and BPS-free</b> (phenol-free) paper, especially for kids and things you touch often.</li><li>Sticker paper, coloured and long-life (5–10 years) paper exist. Normal receipts fade in light and heat: keep prints in an album or a box.</li><li>Shiny side faces the head. If the print is blank, the roll is upside down.</li></ul></details>
+<details><summary>🖨 Printers</summary><ul><li>Works today (owner tested): <b>Phomemo M02X</b>, <b>MXW01 / JEPEErbz C9</b> cat printers.</li><li>In the app but not tested on a real printer yet: Phomemo M110/M120/M220, GB01–GB03, Niimbot D11/D110/B1/B21, some BLE ESC/POS 58 mm printers.</li><li>Best for photos: 203 dpi, 58 mm, Bluetooth LE. "Classic Bluetooth only" printers cannot work in a browser.</li><li>Yours is not working? Tap <b>"Can't see your printer?"</b> below: we want to make it work.</li></ul></details>
+<details><summary>✨ Good prints</summary><ul><li>Good light and a plain background make the best photos. Faces: try the Cutest or High-Key look.</li><li>Dark pictures use a lot of heat: the Burn % under the picture tells you. Above 100 % print in parts or let the printer cool.</li><li>Darker or paler: the ◐ contrast button and Darkness in Advanced &amp; Debug.</li><li>Long banners and strips: keep the printer on a table so the paper comes out freely.</li></ul></details>
+<details><summary>🧩 How the app works</summary><ul><li><b>LIVE</b> opens the camera, the picture button loads a photo. While Live is on, the big Print button takes the photo.</li><li><b>Look · Frame · Strip</b>: the dither style, a frame with text, and posters in several strips.</li><li><b>Mods</b>: tap one to open its settings. Closed but still active, it shows a green ON switch: tap it to turn the mod off.</li><li><b>Mod Store</b> (last tab): add or hide mods, or make your own kits.</li><li>The <b>Camera Roll</b> keeps your pictures on this device, ☁ sends them to your account.</li></ul></details>
+<details><summary>⚙️ Advanced &amp; Debug</summary><p>At the bottom: printer model, darkness and speed, heat safety, memory limit, the printer protocol lab (write a profile for an unknown printer) and the log. If something goes wrong, the log is what helps us fix it.</p></details>`;
+$e('tabWizBody').insertAdjacentHTML('afterbegin', '<div class="wiz-guide">' + GUIDE + '</div>');
+$e('tabWizBody').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:8px"><button type="button" id="wzTour" class="pill">👀 Show me around</button><button type="button" id="wzHelp" class="pill">🙋 Can\'t see your printer?</button></div>');
+const pinned = () => { try{ return localStorage.getItem('fotitasWizTop') !== '0'; }catch(_){ return true; } };
+const close = document.createElement('button'); close.type = 'button'; close.className = 'wiz-x'; close.textContent = '✕'; close.title = 'Remove from the top (it stays in the mods)'; close.setAttribute('aria-label', 'Close First print');
+function place(){
+  if(pinned()){ slot.appendChild(card); card.classList.add('wiz-pinned'); card.hidden = false; slot.hidden = false; const b = $e('tabWizBody'); let seen = false; try{ seen = localStorage.getItem('fotitasWizSeen') === '1'; localStorage.setItem('fotitasWizSeen', '1'); }catch(_){} b.hidden = seen; card.classList.toggle('open', !seen);   /* open the first time only, then just its title bar */ if(!card.querySelector('.wiz-x')) card.querySelector('.tab-toggle').after(close); }
+  else { card.classList.remove('wiz-pinned'); close.remove(); grid.insertBefore(card, $e('tabModCard')); slot.hidden = true; }
+}
+close.addEventListener('click', e => { e.stopPropagation(); try{ localStorage.setItem('fotitasWizTop', '0'); }catch(_){} card.classList.remove('open'); $e('tabWizBody').hidden = true; place(); log('First print moved to the mods (🧭 First print).', 'ok'); });
+card.querySelector('.tab-toggle').addEventListener('click', e => { if(card.classList.contains('wiz-pinned')){ e.stopImmediatePropagation(); const b = $e('tabWizBody'); b.hidden = !b.hidden; card.classList.toggle('open', !b.hidden); } }, true);
+place();
+
+/* guided tour: highlights each part with a short note */
+const TOUR = [['btnConnect', 'Bluetooth: connect your printer here.'], ['btnLive', 'LIVE: the camera. While it is on, the big Print button takes the photo.'], ['btnPrint', 'Print: sends the picture to the printer.'], ['lfGrid', 'Look · Frame · Strip: the style of the dots, a frame with text, posters in strips.'],
+  ['tabGrid', 'Mods: tap one to open it. A green ON switch means it is still working: tap the switch to turn it off.'], ['tabModCard', 'Mod Store: add or hide mods, make your own kits.'], ['btnToggleConsole', 'Advanced & Debug: printer settings and the log.']];
+let ti = -1; const bub = document.createElement('div'); bub.className = 'tour-bub'; bub.hidden = true; document.body.appendChild(bub);
+function tourStep(){
+  document.querySelectorAll('.tour-hi').forEach(e => e.classList.remove('tour-hi'));
+  ti++; if(ti >= TOUR.length){ bub.hidden = true; ti = -1; return; }
+  const [id, t] = TOUR[ti], el = $e(id); if(!el || el.offsetParent === null){ tourStep(); return; }
+  el.classList.add('tour-hi'); el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  bub.innerHTML = '<b>' + (ti + 1) + ' / ' + TOUR.length + '</b><p></p><div class="row"><button type="button" class="pill cap-start">' + (ti === TOUR.length - 1 ? 'Done ✓' : 'Next →') + '</button><button type="button" class="pill">Stop</button></div>';
+  bub.querySelector('p').textContent = t; bub.hidden = false;
+  bub.querySelector('.cap-start').onclick = tourStep; bub.querySelectorAll('button')[1].onclick = () => { ti = TOUR.length; tourStep(); };
+}
+$e('wzTour').addEventListener('click', () => { ti = -1; tourStep(); });
+
+/* ---------- WE NEED YOU: unknown printer report ---------- */
+const BT_SEEN = [];   /* every device the browser showed us this session */
+{ const _r = BT.request; BT.request = async function(opts){ const d = await _r.apply(this, arguments); try{ if(d) BT_SEEN.push({name: d.name || '(no name)', id: d.id, when: new Date().toISOString()}); }catch(_){} return d; }; }
+async function envInfo(){
+  const n = navigator, c = n.connection || {}, ua = n.userAgent || '';
+  const lines = ['App: ' + (document.title || '') + ' · ' + location.href, 'Time: ' + new Date().toString(), 'Browser: ' + ua,
+    'Bluefy: ' + /bluefy/i.test(ua) + ' · iOS: ' + /iphone|ipad|ipod/i.test(ua) + ' · Android: ' + /android/i.test(ua) + ' · Mac: ' + /mac os x/i.test(ua) + ' · Windows: ' + /windows/i.test(ua),
+    'Platform: ' + (n.userAgentData ? JSON.stringify(n.userAgentData.brands || []) + ' ' + (n.userAgentData.platform || '') + (n.userAgentData.mobile ? ' mobile' : '') : n.platform),
+    'Screen: ' + screen.width + '×' + screen.height + ' @' + devicePixelRatio + ' · window ' + innerWidth + '×' + innerHeight + ' · standalone: ' + (matchMedia('(display-mode: standalone)').matches || !!n.standalone),
+    'Language: ' + n.language + ' · time zone: ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+    'Network: ' + (n.onLine ? 'online' : 'offline') + (c.effectiveType ? ' · ' + c.effectiveType : '') + (c.downlink ? ' · ' + c.downlink + ' Mb/s' : '') + (c.rtt != null ? ' · rtt ' + c.rtt + ' ms' : '') + ' (a VPN cannot be detected from a web page)',
+    'CPU cores: ' + (n.hardwareConcurrency || '?') + ' · memory: ' + (n.deviceMemory ? n.deviceMemory + ' GB' : '?'),
+    'Web Bluetooth: ' + !!n.bluetooth + ' · getDevices: ' + !!(n.bluetooth && n.bluetooth.getDevices) + ' · LE scan: ' + !!(n.bluetooth && n.bluetooth.requestLEScan),
+    'Printer model chosen: ' + (($e('printerModel') || {}).value || '') + ' · connected: ' + printerReady() + (typeof dev !== 'undefined' && dev ? ' · device: ' + (dev.name || '(no name)') : '')];
+  try{ if(n.bluetooth && n.bluetooth.getAvailability) lines.push('Bluetooth adapter on: ' + await n.bluetooth.getAvailability()); }catch(_){}
+  return lines.join('\n');
+}
+async function btList(){
+  const out = BT_SEEN.map(d => '- picked: ' + d.name + ' (' + d.id + ') ' + d.when);
+  try{ const k = await BT.known(); k.forEach(d => out.push('- allowed before: ' + (d.name || '(no name)') + ' (' + d.id + ')')); }catch(_){}
+  return out.length ? out.join('\n') : '(none yet: the browser only shows us the devices you pick. Tap "Scan" to pick your printer from the full list.)';
+}
+async function scanAll(){
+  const n = navigator;
+  if(n.bluetooth && n.bluetooth.requestLEScan){   /* Chrome with the experimental flag: a real 10 s list of everything nearby */
+    try{ const seen = {}; const scan = await n.bluetooth.requestLEScan({acceptAllAdvertisements: true});
+      const h = e => { seen[e.device.id] = (e.device.name || e.name || '(no name)') + ' · rssi ' + e.rssi + ' · uuids ' + (e.uuids || []).join(','); };
+      n.bluetooth.addEventListener('advertisementreceived', h); await new Promise(r => setTimeout(r, 10000)); scan.stop(); n.bluetooth.removeEventListener('advertisementreceived', h);
+      Object.values(seen).forEach(s => BT_SEEN.push({name: s, id: 'scan', when: new Date().toISOString()})); return; }catch(_){}
+  }
+  try{ await BT.request({acceptAllDevices: true, optionalServices: Array.from(new Set(SERVICES.map(s => s.toLowerCase())))}); }catch(e){ log('Scan: ' + errStr(e), 'warn'); }
+}
+async function buildReport(){
+  const logTxt = ($e('log') ? $e('log').innerText : '').split('\n').slice(-400).join('\n');
+  return '=== FOTITAS printer report ===\nPrinter (your words): ' + ($e('wnName').value || '') + '\nContact: ' + ($e('wnContact').value || '') + '\nNotes: ' + ($e('wnNote').value || '') +
+    '\n\n--- Bluetooth devices ---\n' + await btList() + '\n\n--- App and device ---\n' + await envInfo() + '\n\n--- Log (last 400 lines) ---\n' + logTxt;
+}
+const box = document.createElement('div'); box.id = 'wnBox'; box.className = 'foti-ask'; box.hidden = true;
+box.innerHTML = `<div class="foti-ask-box wn-box"><b>🙋 WE NEED YOU!</b>
+<p>Your printer is not in FOTITAS yet, or it does not print? Send us its details: we will do our best to make it work, and talk with you directly until it does. When we solve it, the fix goes to everyone with that printer. <b>Help us solve yours and you get FOTITAS free for life.</b></p>
+<ol class="wn-steps"><li>Take a photo of the printer, <b>front and back</b>, with every label and sticker readable (model, FCC ID, serial).</li><li>Tap <b>📡 Scan</b> and pick your printer in the list (even if it fails).</li><li>Tap <b>📋 Copy the report</b> (or Send it), then email it with the photos${FOTI_HELP_EMAIL ? ' to <b>' + FOTI_HELP_EMAIL + '</b>' : ''}.</li></ol>
+<input id="wnName" maxlength="80" placeholder="Printer name / model (as written on it)"><input id="wnContact" maxlength="120" placeholder="How can we reach you? (email, Instagram…)"><textarea id="wnNote" rows="2" maxlength="600" placeholder="What happens? (not in the list, connects but blank paper…)"></textarea>
+<div class="foti-ask-btns"><button type="button" id="wnScan">📡 Scan (pick your printer)</button><button type="button" id="wnCopy" class="primary">📋 Copy the report</button>${FOTI_HELP_EMAIL ? '<button type="button" id="wnMail">✉ Email it</button>' : ''}<button type="button" id="wnSend">☁ Send to the FOTITAS team</button><button type="button" id="wnClose">Close</button></div><p id="wnMsg" class="bhint"></p></div>`;
+document.body.appendChild(box);
+const wnMsg = t => { $e('wnMsg').textContent = t; };
+function openWN(){ box.hidden = false; try{ $e('wnName').value = $e('wnName').value || ((typeof dev !== 'undefined' && dev && dev.name) || ''); }catch(_){} }
+$e('wnClose').addEventListener('click', () => box.hidden = true);
+$e('wnScan').addEventListener('click', async () => { wnMsg('Pick your printer in the list…'); await scanAll(); wnMsg('Seen: ' + (BT_SEEN.map(d => d.name).join(', ') || 'nothing')); });
+$e('wnCopy').addEventListener('click', async () => { const r = await buildReport(); try{ await navigator.clipboard.writeText(r); wnMsg('Copied ✓ (' + Math.round(r.length / 1000) + ' kB). Paste it in your email with the photos.'); }catch(_){ const t = document.createElement('textarea'); t.value = r; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); wnMsg('Copied ✓'); }catch(__){ wnMsg('Copy blocked by the browser: long-press the text to copy it.'); } t.remove(); } });
+if($e('wnMail')) $e('wnMail').addEventListener('click', async () => { const r = await buildReport(); location.href = 'mailto:' + FOTI_HELP_EMAIL + '?subject=' + encodeURIComponent('FOTITAS printer: ' + ($e('wnName').value || 'unknown')) + '&body=' + encodeURIComponent(r.slice(0, 6000) + '\n\n(Full report copied: paste it here if it is cut.)'); });
+$e('wnSend').addEventListener('click', async () => {
+  if(!(CLOUD && CLOUD.user)){ wnMsg('Sign in to your FOTITAS account (Profile) to send it, or copy the report and email it.'); return; }
+  try{ const sb = await cloud(), r = await buildReport(), name = ($e('wnName').value || 'Unknown printer').slice(0, 80);
+    sbOk(await sb.from('printer_reports').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), contact: ($e('wnContact').value || '').slice(0, 120), printer_name: name, report: r.slice(0, 60000)}));
+    try{ sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: 'printers', title: ('Support printer: ' + name).slice(0, 80), body: ('Printer report sent. ' + ($e('wnNote').value || '')).slice(0, 500)})); }catch(_){}
+    wnMsg('Sent ✓ Thank you! It is also in Community → Vote → Printers so others can vote for it. Email the photos too.'); }
+  catch(e){ wnMsg('Could not send: ' + errStr(e) + '. Copy the report instead.'); }
+});
+$e('wzHelp').addEventListener('click', openWN);
+/* the note under the Bluetooth button, shown after a connect attempt */
+const note = document.createElement('button'); note.type = 'button'; note.id = 'btHelpNote'; note.className = 'bt-help-note'; note.hidden = true; note.textContent = '🙋 Cannot see your printer or make it work?! Tap here';
+document.body.appendChild(note); note.addEventListener('click', () => { note.hidden = true; openWN(); });
+$e('btnConnect').addEventListener('click', () => { setTimeout(() => { if(!printerReady()) note.hidden = false; }, 1500); });
+setInterval(() => { if(printerReady()) note.hidden = true; }, 2000);
+window.__wn = {openWN, buildReport, envInfo};
+})();
+
+</script>
+<script id="dec9d">
+/* ===================== Dec 9b: tags, jump-to-settings, Ideas buttons, Challenges (yours, community, reminder) ===================== */
+/* every tag a picture can carry: looks, mods, frames */
+function tagList(){
+  const t = new Set();
+  try{ Object.values(LOOK_NAMES).forEach(n => t.add('Look: ' + n)); }catch(_){}
+  try{ MODS.forEach(m => t.add(m.name)); }catch(_){}
+  ['Mural', '3D', 'Double exp', 'Zine', 'Booth', 'Scan', 'Frame'].forEach(x => t.add(x));
+  return [...t];
+}
+['commTag', 'musTag'].forEach(id => { const s = $(id); if(!s) return; tagList().forEach(n => { const o = document.createElement('option'); o.value = n.replace(/^Look: /, 'Look: '); o.textContent = n; s.appendChild(o); }); });
+$('commTag').addEventListener('change', () => commRender());
+
+/* settings you can attach and re-open in one tap */
+function jumpSnap(){
+  const cards = []; try{ Object.keys(MOD_ON).forEach(id => { try{ if(MOD_ON[id]() && id !== 'tabFrameCard') cards.push(id); }catch(_){} }); }catch(_){}
+  return {look: currentLookKey, mode: $('mode').value, frame: $('frame').value, cap: $('caption').value.slice(0, 40), cards: cards.slice(0, 6)};
+}
+function jumpApply(j){
+  if(!j) return; try{ commClose(); }catch(_){} try{ $('acctOverlay').hidden = true; }catch(_){}
+  if(j.action){ chalGo(j.action); return; }
+  if(j.look && LOOKS[j.look]) applyLook(j.look);
+  if(j.mode && $('mode').value !== j.mode && [...$('mode').options].some(o => o.value === j.mode)){ $('mode').value = j.mode; $('mode').dispatchEvent(new Event('change', {bubbles: true})); }
+  if(j.frame && [...$('frame').options].some(o => o.value === j.frame)){ $('frame').value = j.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
+  if(j.cap != null){ $('caption').value = j.cap; $('caption').dispatchEvent(new Event('input', {bubbles: true})); }
+  const first = (j.cards || [])[0]; if(first && $(first)){ chalOpenCard(first); }
+  log('▶ Settings opened. Take or load a picture.', 'ok');
+}
+/* Ideas: one button opens the right mod */
+const IDEA_GO = t => /selfomaton/i.test(t) ? 'selfo' : /zine maker|zine/i.test(t) ? 'zine' : /crop/i.test(t) ? 'crop' : /double/i.test(t) ? 'dexp' : /haiku/i.test(t) ? 'haiku' : /pixel/i.test(t) ? 'pixel' : /mural/i.test(t) ? 'mural' : /sticker/i.test(t) ? 'icons' : /polaroid|high-key/i.test(t) ? 'look:portrait' : 'live';
+{ const _cr = commRender; commRender = function(){ const r = _cr.apply(this, arguments);
+  try{ if(COMM.gallery === 'ideas') document.querySelectorAll('#commList .idea-card').forEach((card, i) => { if(card.querySelector('.idea-go') || !IDEAS[i]) return; const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); const act = IDEA_GO(IDEAS[i].steps.join(' ')); go.addEventListener('click', () => jumpApply({action: act})); card.appendChild(go); }); }catch(_){}
+  try{ if(COMM.gallery === 'chal') chal9Render(); }catch(_){}
+  $('commTag').hidden = !['art', 'favs', 'gift'].includes(COMM.gallery);
+  return r; }; }
+
+/* ---------- Challenges: Today · Yours · Community, and a reminder above the picture ---------- */
+const CH9 = {tab: 'today'};
+const CH_ACTIONS = [['live', '📸 Live camera'], ['booth', '🎞 Photobooth'], ['scan', '〰 Scanline'], ['crop', '⬚ Crop'], ['zine', '📖 Zine Maker'], ['haiku', '🌸 Haiku'], ['pixel', '👾 Pixel art'], ['dexp', '👥 Double exposure'],
+  ['icons', '⭐ Sticker'], ['label', '🏷 Label'], ['useful', '🗒 Useful'], ['banner', '📜 Banner'], ['blend', '🎭 Face Blend'], ['mirror', '🪞 Funny Mirror'], ['sketch', '✏️ Sketch'], ['receipts', '🧾 Receipts'], ['kid', '🧸 Kid mode'], ['look:ascii', '🔤 ASCII look'], ['look:halftone', '◉ Halftone look']];
+function chMine(){ try{ return JSON.parse(localStorage.getItem('fotitasMyChal') || '[]') || []; }catch(_){ return []; } }
+function chMineSave(a){ try{ localStorage.setItem('fotitasMyChal', JSON.stringify(a.slice(0, 200))); }catch(_){} chReminder(); }
+function chActLabel(a){ const f = CH_ACTIONS.find(x => x[0] === a); return f ? f[1] : a; }
+function chal9Render(){
+  const P = $('chalPanel'); if(!P) return;
+  let top = P.querySelector('.ch9-tabs'); if(!top){ top = document.createElement('div'); top.className = 'comm-tabs ch9-tabs'; P.prepend(top); const body = document.createElement('div'); body.className = 'ch9-body'; top.after(body); }
+  top.innerHTML = ''; [['today', '☀ Today'], ['yours', '🙋 Yours'], ['community', '👥 Community']].forEach(([k, t]) => { const b = pillBtn(t); b.classList.toggle('active', CH9.tab === k); b.addEventListener('click', () => { CH9.tab = k; chal9Render(); }); top.appendChild(b); });
+  const body = P.querySelector('.ch9-body'); if($('chalBox') && $('chalBox').parentNode === body) P.appendChild($('chalBox')); body.innerHTML = '';
+  $('chalBox').hidden = CH9.tab !== 'today'; if(CH9.tab === 'today'){ body.appendChild($('chalBox')); return; }
+  if(CH9.tab === 'yours'){
+    const f = document.createElement('div'); f.className = 'card comm-card';
+    f.innerHTML = '<p class="label">A new challenge for you</p><input class="c-t" maxlength="80" placeholder="e.g. One print a day of something blue"><textarea class="c-b" rows="2" maxlength="500" placeholder="Details (optional)"></textarea><label class="sl">Opens<select class="c-a"></select></label><label class="cute-sw"><input type="checkbox" class="c-pub" checked><i></i>Share it with the community</label><div class="row"></div><p class="bhint c-msg"></p>';
+    CH_ACTIONS.forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.c-a').appendChild(o); });
+    const add = pillBtn('＋ Add'); add.addEventListener('click', async () => {
+      const t = f.querySelector('.c-t').value.trim(), b = f.querySelector('.c-b').value.trim(), a = f.querySelector('.c-a').value, pub = f.querySelector('.c-pub').checked;
+      if(t.length < 3){ f.querySelector('.c-msg').textContent = 'A title of 3 letters or more, please.'; return; }
+      if(typeof badWords === 'function' && badWords(t + ' ' + b)){ f.querySelector('.c-msg').textContent = 'Please remove the rude words.'; return; }
+      const item = {id: 'l' + Date.now(), t, b, a, created: Date.now(), done: null, pub};
+      if(CLOUD && CLOUD.user){ try{ const sb = await cloud(), row = sbOk(await sb.from('user_challenges').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), title: t, body: b, jump: {action: a}, is_public: pub}).select('id').single()); if(row) item.sid = row.id; }catch(e){ f.querySelector('.c-msg').textContent = 'Saved on this phone (server: ' + errStr(e) + ')'; } }
+      const a2 = chMine(); a2.unshift(item); chMineSave(a2); chal9Render(); });
+    f.querySelector('.row').appendChild(add); body.appendChild(f);
+    const mine = chMine(); if(!mine.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your challenges show here over time, done or not.'; body.appendChild(e); }
+    mine.forEach((c, i) => { const card = document.createElement('div'); card.className = 'chal-card' + (c.done ? ' done' : '');
+      card.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>'; card.querySelector('.label').textContent = c.t; card.querySelector('.c-bb').textContent = c.b || ''; card.querySelector('.comm-by').textContent = chActLabel(c.a) + ' · ' + new Date(c.created).toLocaleDateString() + (c.done ? ' · done ' + new Date(c.done).toLocaleDateString() : '');
+      const r = card.querySelector('.row'), go = pillBtn('▶ Start'); go.addEventListener('click', () => jumpApply({action: c.a}));
+      const dn = pillBtn(c.done ? '✓ Done' : '☐ Done'); dn.addEventListener('click', async () => { const a2 = chMine(); a2[i].done = a2[i].done ? null : Date.now(); chMineSave(a2); if(c.sid && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').update({done_at: a2[i].done ? new Date().toISOString() : null}).eq('id', c.sid)); }catch(_){} } chal9Render(); });
+      const del = pillBtn('🗑'); armed(del, 'Delete?', async () => { const a2 = chMine(); a2.splice(i, 1); chMineSave(a2); if(c.sid && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').delete().eq('id', c.sid)); }catch(_){} } chal9Render(); });
+      r.append(go, dn, del); body.appendChild(card); });
+    return;
+  }
+  /* community */
+  const note = document.createElement('p'); note.className = 'bhint'; note.textContent = 'Challenges people shared. Take one: it goes into Yours.'; body.appendChild(note);
+  if(!(CLOUD && CLOUD.user)){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Sign in to your FOTITAS account to see the community challenges.'; body.appendChild(e); return; }
+  (async () => { try{ const sb = await cloud(), rows = sbOk(await sb.from('user_challenges').select('id,user_id,author,title,body,jump,created_at').eq('is_public', true).eq('hidden', false).neq('user_id', CLOUD.user.id).order('created_at', {ascending: false}).limit(60)) || [];
+      if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing yet: share one from Yours.'; body.appendChild(e); }
+      rows.forEach(r => { const card = document.createElement('div'); card.className = 'chal-card'; card.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>';
+        card.querySelector('.label').textContent = r.title; card.querySelector('.c-bb').textContent = r.body || ''; const act = (r.jump && r.jump.action) || 'live'; card.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + chActLabel(act);
+        const go = pillBtn('▶ Start'); go.addEventListener('click', () => jumpApply({action: act}));
+        const take = pillBtn('＋ Take it'); take.addEventListener('click', () => { const a2 = chMine(); a2.unshift({id: 'c' + r.id, t: r.title, b: r.body || '', a: act, created: Date.now(), done: null, pub: false}); chMineSave(a2); take.textContent = '✓ In Yours'; take.disabled = true; });
+        card.querySelector('.row').append(go, take); body.appendChild(card); });
+    }catch(e){ const t = document.createElement('p'); t.className = 'bhint'; t.textContent = (typeof noServer === 'function' && noServer(e)) ? SERVER_SOON : errStr(e); body.appendChild(t); } })();
+}
+/* reminder above the picture: today's challenge (and your unfinished ones) while the switch is on */
+const chRem = document.createElement('div'); chRem.id = 'chalRem'; chRem.className = 'chal-rem'; chRem.hidden = true; $('mainStageCard').before(chRem);
+function chReminder(){
+  let on = true; try{ on = chalOn(); }catch(_){}
+  const items = [];
+  try{ const t = chalToday(); if(!chalDone('day', t.keys.day)) items.push({t: t.day[0], a: t.day[1], k: ['day', t.keys.day]}); }catch(_){}
+  chMine().filter(c => !c.done).slice(0, 2).forEach(c => items.push({t: c.t, a: c.a, mine: c.id}));
+  chRem.hidden = !on || !items.length; if(chRem.hidden) return;
+  chRem.innerHTML = ''; const it = items[0];
+  const s = document.createElement('span'); s.textContent = '🎯 ' + it.t + (items.length > 1 ? '  (+' + (items.length - 1) + ')' : ''); chRem.appendChild(s);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'pill'; go.textContent = '▶'; go.title = 'Start'; go.addEventListener('click', () => jumpApply({action: it.a}));
+  const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'pill'; dn.textContent = '✓'; dn.title = 'Done';
+  dn.addEventListener('click', () => { if(it.k){ try{ localStorage.setItem('fotitasChal:' + it.k[0] + ':' + it.k[1], '1'); }catch(_){} } else { const a2 = chMine(), x = a2.find(c => c.id === it.mine); if(x) x.done = Date.now(); chMineSave(a2); } chReminder(); try{ chalRender(); }catch(_){} });
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'pill'; more.textContent = '…'; more.title = 'All challenges'; more.addEventListener('click', () => { commOpen(); COMM.gallery = 'chal'; document.querySelectorAll('#commTabs [data-g]').forEach(b => b.classList.toggle('active', b.dataset.g === 'chal')); commRender(); });
+  chRem.append(go, dn, more);
+}
+$('chalOn').addEventListener('change', chReminder);
+{ const lab = $('chalOn').closest('label'); if(lab){ const b = lab.querySelector('b'); if(b) b.textContent = '🎯 Remind me above the picture'; } }
+chReminder(); setInterval(chReminder, 60000);
 
 </script>
 </body>

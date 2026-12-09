@@ -68,3 +68,6 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-09 Mods stay on when closed (owner).** Closing a mod's tab never turns it off; a green ON switch replaces the name and is the only off button. No intro text or Stop button inside mods.
 - **2026-12-09 ASCII and Morph are not mods any more (owner).** ASCII options live in the ASCII look; Morph was removed.
 - **2026-12-09 Real codes only.** QR and barcodes must scan: the decorative QR / barcode in the Sticker QR tab were replaced by real encoders (checked with a decoder in tests).
+- **2026-12-09 One print length limit.** 24 000 rows (≈ 3 m) for every print, with or without a frame.
+- **2026-12-09 Kid mode world is the grown-up's.** The kid changes filters and takes photos only.
+- **2026-12-09 Printer help = report + direct contact.** Unknown printers: the app collects what we can see (picked devices, environment, log) and stores it in `printer_reports`; helpers whose printer we get working get FOTITAS free for life (owner promise).
