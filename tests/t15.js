@@ -20,7 +20,7 @@ setTimeout(async ()=>{
  await wait(300);
  // 1. logo + layout
  T('logo is the new SVG with a peace sign',()=>{ const ok=ev(`$('emptyImg').tagName==='svg' && !!$('emptyImg').querySelector('circle')`); if(!ok) throw new Error('no'); return 'ok'});
- T('Bluetooth button left of Print',()=>{ if(!ev(`$('btnConnect').nextElementSibling===$('btnPrint') && !document.querySelector('.topbar').contains($('btnConnect'))`)) throw new Error('no'); return 'ok'});
+ T('Bluetooth button first in the top bar (Dec 9)',()=>{ if(!ev(`document.querySelector('.topbar .conn-group').firstElementChild===$('btnConnect')`)) throw new Error('no'); return 'ok'});
  T('strip selector in poster header',()=>{ if(!ev(`document.querySelector('.poster-head').contains($('stripBar'))`)) throw new Error('no'); return 'ok'});
  // 2. temperature chip
  ev(`lastTemp=null; heat.pct=0; heatRefresh()`);

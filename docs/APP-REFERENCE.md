@@ -240,3 +240,14 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Sticker Library: set `library` (`STK_SETS.library`), keys `tb:<name>` created by `tbEnsure()` from `assets/tabler-thermal.json` (`alLoad`), `#stkLibRow/#stkLibQ/#stkLibCat`.
 - Printer protocol lab: `#protoLab`, localStorage `fotitasPrinterProfiles` + `fotitasPrinterProfile`, `REG.custom`, `plHex()` tokens, model option `custom`, table `printer_profiles`.
 - Stage side margin: `#stageMargin` → CSS `--stageMargin` (preview only).
+
+### V1.7.5 (Dec 9)
+- Tabs: `#tabGrid > .tab-card{display:contents}` (same open system as `#lfGrid`); chev split into `.ti` icon + `.tn` name; `.mod-sw` switch shown by `modSwSync()` when `MOD_ON[id]()` is true and the card is closed; `modOff(id)` turns it off. `fotiAsk(title, text, [[label, fn, cls]])` pop-up; `rollAsk` uses it.
+- Funny Mirror: global `preFx` (canvas → canvas) applied in `liveFxTick` and by a `draw` wrapper (src → `{mod:'mirror', base}`); `FM_MODES`, `FM_USES` (which slider is used), `fmKaleido(n)`.
+- ASCII look: `#asciiSet` (classic, blocks, binary, dots, hatch, letters, words), `#asciiText`, `#asciiSize` 1–24 (<5 = error diffusion), zoom scales the letters.
+- Face Blend: `#fbWhoRow [data-fbwho]` → `FB.who` (A/B for eyes, mouth, ghost); `#fbPiecesRow`, `#fbFeatherRow` shown per style; soft edges via `fe` in blendFaces.
+- Sticker: `stkOvr` {kind, frame, text, n} renders the old Useful kinds for the USEFUL mod; `#stkUsePhoto` + `#stkX/#stkY/#stkPSize/#stkRot`; favourites store `photo` (JPEG data URL) and dedupe on `thumb`; `stkKeepBase`. Packs `STK_SETS.kawaii/birthday/school/plants/retro/bubbles/mine`, localStorage `fotitasMyStickers`.
+- Kid: `kidTheme()` adds `.kt-<frame>` to `#kiosk`; `.k-busy` while not ready; `#btnKStay.k-play`; `#kidLook` hidden (cutest).
+- Pixel: `#pxLiveTools` (`#pxLiveFlip`, `#pxLiveShot`), `PX.gap` tolerates stream restarts; `stopCam` wrapper ends live.
+- `<script id="dec9Mods">`: `FQR.make(text, 'M'|'L')` (byte mode, v1–20), `fqrDraw(ctx, text, x, y, size)`, `FBAR.draw(ctx, 'c128'|'ean13'|'upca', text, x, y, w, h, caption)`; mods `tabBannerCard` (src.mod 'banner'), `tabUsefulCard` ('useful'), `tabPaperCard` ('label', 8 dots/mm), `tabFontCard` (IndexedDB `fotitasFonts`, localStorage `fotitasFont`, adds `LBL_FONTS[u_…]`), `tabWizCard`; `window.__dec9`.
+- Community: `#chalPanel` (tab `data-g="chal"`) holds `#chalBox`.

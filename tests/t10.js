@@ -31,16 +31,19 @@ setTimeout(async ()=>{
  // ascii live
  const openBeta=m=>ev(`(()=>{const map={ascii:'tabAsciiBody',sketch:'tabSketchBody',haiku:'tabHaikuBody',receipt:'tabReceiptBody'};const id=map['${m}'];if(document.getElementById(id)){if(document.getElementById(id).hidden)document.querySelector('[data-target='+id+']').click();}else{if($('tabBetaBody').hidden)document.querySelector('[data-target=tabBetaBody]').click();$('betaMod').value='${m}';$('betaMod').dispatchEvent(new Event('change'))}})()`);
  photo(); await wait(200);
- openBeta('ascii'); await wait(300);
  const hash=()=>ev(`(()=>{let h=0;for(let i=0;i<last.mono.length;i+=7)h=(h*31+last.mono[i])|0;return last.w+'x'+last.h+' #'+h})()`);
- let h1; T('ascii live on',()=>{h1=hash();return 'fx='+ev(`typeof betaFx`)+' '+h1});
+ if(ev(`!!document.getElementById('asciiSet')`)){
+ ev(`applyLook('ascii')`); await wait(300);   /* Dec 9: ASCII is a Look now (the mod is gone) */
+ let h1; T('ascii look on',()=>{h1=hash();return ev(`$('mode').value`)+' '+h1});
  ev(`$('zoomSlider').value=300;$('zoomSlider').dispatchEvent(new Event('input',{bubbles:true}))`); await wait(300);
- let h2; T('ascii rebuilds on zoom',()=>{h2=hash();return h2+' changed='+(h1!==h2)});
- ev(`$('aaCell').value='15';$('aaCell').dispatchEvent(new Event('change'));$('aaCell').dispatchEvent(new Event('input'))`); await wait(300);
- T('ascii auto on option',()=>{const h3=hash();return h3+' changed='+(h3!==h2)});
- ev(`(()=>{const c=document.createElement('canvas');c.width=384;c.height=last.h;})()`); T('ascii view',()=>{ return 'ok'});
- openBeta((ev(`!!document.getElementById('tabReceiptBody')`)?'receipt':'sketch')); await wait(200);
- T('ascii off after switching module',()=>ev(`'fx='+typeof betaFx+' '+(betaFx===null)`));
+ let h2; T('ascii rebuilds on zoom',()=>{h2=hash();if(h1===h2) throw new Error('same');return h2});
+ ev(`$('asciiSet').value='blocks';$('asciiSet').dispatchEvent(new Event('change'))`); await wait(300);
+ T('ascii letter set changes it',()=>{const h3=hash();if(h3===h2) throw new Error('same');return h3});
+ ev(`$('asciiSize').value='2';$('asciiSize').dispatchEvent(new Event('input'))`); await wait(300);
+ T('ascii tiny cells = fine dither',()=>hash());
+ T('ascii mod removed',()=>{ if(ev(`!!document.getElementById('tabAsciiCard')||!!document.getElementById('tabMorphCard')`)) throw new Error('still there'); return 'ok'});
+ ev(`$('asciiSet').value='classic';$('asciiSize').value='8';$('zoomSlider').value=100;$('zoomSlider').dispatchEvent(new Event('input',{bubbles:true}));applyLook('portrait')`); await wait(200);
+ }
  // smear
  const fr=`Array.from({length:40},(_,i)=>{const c=mk(320,240,''+i,'#ddd');const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(10+i*6,80,50,90);return c})`;
  ev(`__beta.SM.frames=${fr}`);
@@ -49,8 +52,9 @@ setTimeout(async ()=>{
  T('haiku data',()=>ev(`(()=>{const H=__beta.HK50;const bad=H.filter(h=>!h.l||h.l.length<2||h.l.length>3||!h.by||!['spring','summer','autumn','winter'].includes(h.s));return 'n='+H.length+' bad='+bad.length+' authors='+[...new Set(H.map(h=>h.by))].join()})()`));
  photo(); await wait(100);
  openBeta('haiku'); await wait(400);
- T('haiku auto',()=>sv('haiku1')+' '+ev('src.w+"x"+src.h')+' | '+ev(`$('betaMsg').textContent`)+' btnMake='+ev(`!!$('btnHkMake')+' stamp='+!!$('hkStamp')`));
- const m1=ev(`$('betaMsg').textContent`); click('btnHkNew'); await wait(400); T('haiku new differs',()=>{const m2=ev(`$('betaMsg').textContent`);return String(m1!==m2)+' | '+m2});
+ const hkv=`(document.getElementById('hkL1')?$('hkL1').value+$('hkL2').value:'')+$('betaMsg').textContent`; 
+ T('haiku auto',()=>sv('haiku1')+' '+ev('src.w+"x"+src.h')+' | '+ev(hkv)+' stampLayout='+ev(`[...$('hkShape').options].some(o=>o.value==='stamp')`));
+ const m1=ev(hkv); click('btnHkNew'); await wait(400); T('haiku new differs',()=>{const m2=ev(hkv);if(m1===m2) throw new Error('same');return m2});
  if(ev(`!!document.getElementById('hkSeason')`)){ ev(`$('hkSeason').value='winter';$('hkSeason').dispatchEvent(new Event('change'))`); await wait(400); T('haiku winter',()=>ev(`$('betaMsg').textContent`)+' season='+ev(`__beta.B.hk.s`)); } else { ev(`$('hkL1').value='my own line';$('hkL1').dispatchEvent(new Event('input'))`); await wait(400); T('haiku own words',()=>sv('haiku_own')+' '+ev('src.w+"x"+src.h')); }
  ev(`$('hkShape').value='rect';$('hkShape').dispatchEvent(new Event('change'))`); await wait(300); T('haiku rect',()=>sv('haiku_rect'));
  ev(`$('hkShape').value='none';$('hkShape').dispatchEvent(new Event('change'))`); await wait(300); T('haiku none',()=>sv('haiku_none')+' '+ev('src.w+"x"+src.h'));
