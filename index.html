@@ -41,6 +41,10 @@
     "MOD_ON = {"                                which closed mods are still ON + modOff() (tap the switch)
     "Dec 9: Funny Mirror live"                  preFx colour pre-filter (liveFxTick + draw wrapper), FM_MODES / FM_USES / fmKaleido
     script id="dec9Mods"                        FQR (real QR), FBAR (Code 128 / EAN-13 / UPC-A), Banner, Useful, Paper & labels, Fonts, First print, sticker packs + My PNG
+    script id="dec9b"                           Photobooth compose (photoStrip9, heartPath, shapes), grabFx, Live = Start, live view size, button colours
+    script id="dec9c"                           First print panel (#wizTop), guide + tour, WE NEED YOU printer report (BT_SEEN, envInfo, printer_reports)
+    script id="dec9d"                           tags (commTag/musTag), jumpSnap / jumpApply, Ideas "take me there", Challenges Today/Yours/Community + #chalRem
+    "PRINT_MAX_ROWS"                            longest print (24000 rows ≈ 3 m) for renderTile + composeWithFrame
     script id="betaScript"                     former Beta Lab: Sticker Sheet, Receipts, Time Smear, ASCII, Sketch, Haiku, Morph, Doodle, Funny Mirror
     script id="blendScript"                    BETA Face Blend (MediaPipe from vendor/mediapipe/)
     last script block                          Zine Maker (z8…, window.z8Mode / z8Cook / z8AddIcon)
@@ -49,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.5 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.6 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -2788,7 +2792,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.5 BETA</p>
+      <p class="label">FOTITAS V1.7.6 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -12036,7 +12040,7 @@ $e('tabWizBody').insertAdjacentHTML('beforeend', '<div class="row" style="margin
 const pinned = () => { try{ return localStorage.getItem('fotitasWizTop') !== '0'; }catch(_){ return true; } };
 const close = document.createElement('button'); close.type = 'button'; close.className = 'wiz-x'; close.textContent = '✕'; close.title = 'Remove from the top (it stays in the mods)'; close.setAttribute('aria-label', 'Close First print');
 function place(){
-  if(pinned()){ slot.appendChild(card); card.classList.add('wiz-pinned'); card.hidden = false; slot.hidden = false; const b = $e('tabWizBody'); b.hidden = false; card.classList.add('open'); if(!card.querySelector('.wiz-x')) card.querySelector('.tab-toggle').after(close); }
+  if(pinned()){ slot.appendChild(card); card.classList.add('wiz-pinned'); card.hidden = false; slot.hidden = false; const b = $e('tabWizBody'); let seen = false; try{ seen = localStorage.getItem('fotitasWizSeen') === '1'; localStorage.setItem('fotitasWizSeen', '1'); }catch(_){} b.hidden = seen; card.classList.toggle('open', !seen);   /* open the first time only, then just its title bar */ if(!card.querySelector('.wiz-x')) card.querySelector('.tab-toggle').after(close); }
   else { card.classList.remove('wiz-pinned'); close.remove(); grid.insertBefore(card, $e('tabModCard')); slot.hidden = true; }
 }
 close.addEventListener('click', e => { e.stopPropagation(); try{ localStorage.setItem('fotitasWizTop', '0'); }catch(_){} card.classList.remove('open'); $e('tabWizBody').hidden = true; place(); log('First print moved to the mods (🧭 First print).', 'ok'); });
