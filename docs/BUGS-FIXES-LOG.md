@@ -2,6 +2,17 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.7.5 (simulation + headless Chromium only)
+| Item | Change | Notes |
+|---|---|---|
+| Funny Mirror not live, photos looked oddly B/W (owner) | Mirror is a colour pre-filter (preFx) before the look, live in the camera preview | Was a 1-bit betaFx thresholded at 128 |
+| Profile could not scroll, page behind moved (owner) | Overlay scrolls, body locked while open | |
+| Pixel Art live: flip / stop / take / options (owner) | Flip keeps live, Stop ends it, 📸 Take it, options apply while sliding | Flip used to stop live (stream gap) |
+| Sticker on photo placed oddly (owner) | Sticker turns around its centre and always stays on the photo | |
+| Haiku framed photo printed a date / "…" with empty fields (owner) | Nothing printed when the fields are empty | |
+| QR tab made a decorative, unscannable QR / barcode | Real QR and Code 128 | Decoded with zxing-cpp |
+| Reset text did not fit its box (owner) | Pop-up | |
+
 ## V1.4.1 (simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|

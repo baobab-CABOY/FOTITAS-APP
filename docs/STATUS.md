@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-08. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-09. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -122,3 +122,9 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Supabase: Community tables, policies and RPCs applied and checked (agreements, polls, suggestions, admin_ban_delete, profile_stats exist). `printer_profiles` not applied (confirmation prompt timed out): sending a profile to the team fails until it is.
 - New and `unverified` on the phone: Kid mode live preview speed, account-password unlock, Printer protocol lab (no real print with a custom profile), Sticker Library drawings on paper, Face Blend styles.
 - Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks (Kid kiosk with fake camera, Sticker Library over http, ASCII, layout) show no page errors.
+
+## 2026-12-09 · V1.7.5 BETA (Claude)
+- Supabase `printer_profiles` applied and checked (RLS on, 3 policies). Sending a printer profile from the protocol lab should now work: `unverified` from the phone.
+- QR codes and barcodes (Paper & labels, Sticker QR tab) decode in zxing-cpp from the generated images. Not yet scanned from a real thermal print.
+- New and `unverified` on the phone / on paper: label sizes on real label printers (gap detection is not implemented: labels are laid out with the chosen gap), 15 mm tape, Banner length, imported fonts in Bluefy, Funny Mirror live speed, Kid themes, emoji sticker packs on paper.
+- Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks (mods, kiosk, pixel live with fake camera) show no page errors.
