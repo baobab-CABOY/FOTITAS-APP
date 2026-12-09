@@ -230,3 +230,13 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 ### V1.7.3 Dec 8: BETA Face Blend + Art Library
 - `tabBlendCard` + `<script id="blendScript">` (from feat/face-blend): `window.__blend` {FB, restore, ensureModel, detect, setSlot, render}; `src.mod = 'blend'`; Roll `it.mods = {fbA, fbB}`. MediaPipe from `vendor/mediapipe/`, loaded on first opening.
 - `tabArtLibCard`: `AL`, `alLoad()` fetches `assets/tabler-thermal.json` ({v, license, icons: {name: [category, tags, nodes]}}), `alSvg`, `alCanvas`, `alUse` → `src.mod = 'artlib'` or `z8Cook` when the Zine Maker is open.
+
+### V1.7.4 (Dec 8 evening)
+- Kid kiosk: `#kFxWrap/#kFx` preview (kidFxTick: look via lumToMono + drawFrameDeco), `#kTools [data-kt]` look / frame / dots / silly, `KID` state, `#btnKidBt`, `#kidNoPrinter`, `#kLockUser`; `soUnlock` tries the typed username as `<user>@CLOUD_USER_DOMAIN`.
+- Face Blend: `#fbStyle`, `#fbPieces`, `#fbFeather` → opts().style / pieces / feather in blendFaces.
+- ASCII: `asciiDots()` for cell ≤ 5; `betaFx.viewZoom` makes drawFx magnify the result.
+- Zine Maker: `#z8PrevPage/#z8NextPage/#z8PageNo`; Move page buttons in the top toolbar; `.roll-txt` on `#btnSaveRoll` while `body.z8-on`.
+- Roll: `rollAsk()`, `rollLoadAsked()`, `workInProgress()`.
+- Sticker Library: set `library` (`STK_SETS.library`), keys `tb:<name>` created by `tbEnsure()` from `assets/tabler-thermal.json` (`alLoad`), `#stkLibRow/#stkLibQ/#stkLibCat`.
+- Printer protocol lab: `#protoLab`, localStorage `fotitasPrinterProfiles` + `fotitasPrinterProfile`, `REG.custom`, `plHex()` tokens, model option `custom`, table `printer_profiles`.
+- Stage side margin: `#stageMargin` → CSS `--stageMargin` (preview only).
