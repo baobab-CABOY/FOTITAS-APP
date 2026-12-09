@@ -1156,6 +1156,21 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .tour-bub{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:210;background:var(--card);color:var(--fg);border:3px solid var(--line);border-radius:16px;padding:12px;box-shadow:6px 6px 0 var(--line)}.tour-bub[hidden]{display:none}.tour-bub p{margin:4px 0 8px}
 .bt-help-note{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:150;min-height:48px;font-weight:800;border-radius:14px!important;background:#fde047!important;color:#111!important;border:3px solid #111!important}.bt-help-note[hidden]{display:none}
 .wn-box{max-height:88vh;overflow:auto}.wn-box input,.wn-box textarea{width:100%;margin:4px 0}.wn-steps{margin:4px 0 8px 18px;padding:0;font-size:13px}
+/* Dec 9b community */
+.comm-view-tiny{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.comm-view-tiny .comm-card{padding:2px}.comm-view-tiny .comm-meta,.comm-view-tiny .comm-actions,.comm-view-tiny .comm-by,.comm-view-tiny .comm-cap,.comm-view-tiny p:not(.bhint),.comm-view-tiny .comm-zine-nav{display:none!important}.comm-view-tiny #commMore,.comm-view-tiny>p{grid-column:1/-1}
+.comm-view-large .comm-card img{width:100%}.comm-view-large .comm-card{padding:12px}
+.comm-view-infinite{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.comm-view-infinite .comm-card{padding:4px}.comm-view-infinite .comm-actions .pill:not(:first-child){display:none}.comm-view-infinite #commMore,.comm-view-infinite>p{grid-column:1/-1}
+.museum[data-fit=fit] img{max-width:100vw;max-height:100vh;object-fit:contain}.museum[data-fit="80"] img{max-width:80vw;max-height:80vh;object-fit:contain}
+.museum[data-fit=bleed] img{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain}.museum[data-fit=crop] img{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:cover}
+.museum.mus-bw img{filter:grayscale(1) contrast(1.15)}
+.museum[data-fx=cut] img{transition:none}.museum[data-fx=slide] img{transition:opacity .8s,transform .8s;transform:translateX(30px)}.museum[data-fx=slide] img.in{transform:none}
+.museum[data-fx=zoom] img.in{animation:musZoom 12s linear forwards}@keyframes musZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media (orientation:portrait){.museum[data-orient=h] img{transform:rotate(90deg);max-width:100vh;max-height:100vw}}@media (orientation:landscape){.museum[data-orient=v] img{transform:rotate(-90deg);max-width:100vh;max-height:100vw}}
+.mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
+.s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.chal-rem{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border:2px solid var(--line);border-radius:14px;background:#fef9c3;color:#111;font-weight:700;font-size:13px}.chal-rem[hidden]{display:none}.chal-rem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chal-rem .pill{min-height:32px;padding:2px 10px;flex:0 0 auto}
+.idea-go{margin-top:6px}
+.wn-box li b,.wn-box p b,.wn-box ol b{display:inline;font-size:inherit;margin:0}
 html,body{touch-action:manipulation}
 </style>
 </head>
@@ -1371,7 +1386,8 @@ html,body{touch-action:manipulation}
   <div id="commTools" class="comm-tools">
     <button type="button" id="btnCommShare" class="pill">＋ Share</button>
     <select id="commSort" aria-label="Order"><option value="top">Most liked</option><option value="new">Newest</option></select>
-    <select id="commView" aria-label="View"><option value="small">▦ Small</option><option value="large">▢ Large</option><option value="infinite">∞ Infinite scroll</option></select>
+    <select id="commView" aria-label="View"><option value="tiny">░ Tiny</option><option value="small">▦ Small</option><option value="large">▢ Large</option><option value="infinite">∞ Infinite scroll</option></select>
+    <select id="commTag" aria-label="Filter by tag"><option value="">🏷 All tags</option></select>
   </div>
   <div id="museumPanel" class="card comm-card" hidden>
     <p class="label">🏛 Museum</p>
@@ -1380,7 +1396,15 @@ html,body{touch-action:manipulation}
       <label class="sl">Change every<select id="musSpeed"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="60">1 min</option></select></label>
       <label class="sl">Order<select id="musOrder"><option value="new">Newest</option><option value="liked">Most liked</option><option value="random">Shuffle</option></select></label>
     </div>
-    <label class="chk"><input type="checkbox" id="musInfo" checked> Show the title and the name</label>
+    <div class="grid2">
+      <label class="sl">Screen<select id="musOrient"><option value="auto" selected>Auto</option><option value="h">Horizontal (TV)</option><option value="v">Vertical (phone on a stand)</option></select></label>
+      <label class="sl">Size<select id="musFit"><option value="fit" selected>Whole picture</option><option value="80">80 % with a margin</option><option value="bleed">Full bleed</option><option value="crop">Full bleed + crop</option></select></label>
+      <label class="sl">Show only<select id="musTag"><option value="">Everything</option></select></label>
+      <label class="sl">Hide<select id="musNot"><option value="">Nothing</option><option value="Zine">No zines</option></select></label>
+      <label class="sl">Background<select id="musBg"><option value="#0d0d0d" selected>Black</option><option value="#ffffff">White</option><option value="#f5efe3">Paper</option></select></label>
+      <label class="sl">Change<select id="musFx"><option value="fade" selected>Fade</option><option value="cut">Cut</option><option value="slide">Slide</option><option value="zoom">Slow zoom</option></select></label>
+    </div>
+    <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="musBW" checked><i></i>Black &amp; white only</label><label class="cute-sw"><input type="checkbox" id="musInfo" checked><i></i>Title and name</label><label class="cute-sw"><input type="checkbox" id="musClock"><i></i>Clock</label></div>
     <button type="button" id="btnMuseum" class="pill cap-start">▶ Start the museum</button>
   </div>
   <div id="votePanel" hidden></div>
@@ -8869,6 +8893,7 @@ const COMM_LOCAL = {
   async tx(store, mode, fn){ const d = await this.db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && 'readyState' in q ? q.result : q); t.onerror = () => rej(t.error); }); },
   async list(g, o){ o = o || {}; let all = (await this.tx('posts', 'readonly', s => s.getAll()) || []).filter(p => p.gallery === 'art' || p.gallery === 'gift');
     if(o.fav){ const keep = []; for(const p of all){ const m = await this.mine(p.id) || {}; if(m.liked) keep.push(p); } all = keep; }
+    if(o.tag) all = all.filter(p => (p.mods || '').toLowerCase().includes(o.tag.toLowerCase()));
     all.sort(o.sort === 'top' ? (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created : (a, b) => b.created - a.created);
     return all.slice(o.offset || 0, (o.offset || 0) + (o.limit || 24)); },
   post(p){ return this.tx('posts', 'readwrite', s => s.put(p)); },
@@ -8973,12 +8998,15 @@ COMM.items = []; COMM.offset = 0; COMM.done = false; COMM.loading = false;
 function commDate(t){ try{ return new Date(t).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}); }catch(_){ return ''; } }
 function activeModNames(){
   const out = [];
+  try{ Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c || c.hidden || id === 'tabFrameCard') return; let on = false; try{ on = MOD_ON[id](); }catch(_){} if(!on) return; const m = MODS.find(x => x.id === id); out.push(m ? m.name : ((c.querySelector('.tn') || c).textContent || '').trim()); }); }catch(_){}   /* Dec 9b: every mod that is ON tags the picture */
+  try{ if($('frame').value !== 'none') out.push('Frame: ' + ($('frame').selectedOptions[0] || {}).textContent); }catch(_){}
   document.querySelectorAll('#lfGrid>.tab-card, #tabGrid>.tab-card').forEach(c => {
     const d = c.querySelector('.tab-toggle .tab-dot'); if(!d || !d.classList.contains('on') || c.hidden) return;
     const t = (c.querySelector('.chev') || {}).textContent || ''; out.push(t.replace(/[\p{Extended_Pictographic}️]/gu, '').trim());
   });
   const look = (typeof LOOK_NAMES !== 'undefined' && LOOK_NAMES[currentLookKey]) || '';
   if(look && currentLookKey !== 'off') out.unshift('Look: ' + look);
+  for(let i = out.length - 1; i >= 0; i--) if(out.indexOf(out[i]) !== i) out.splice(i, 1);
   if(src && src.mod && typeof MOD_LABEL !== 'undefined' && MOD_LABEL[src.mod] && !out.includes(MOD_LABEL[src.mod])) out.push(MOD_LABEL[src.mod]);
   return out.filter(Boolean).join(' · ').slice(0, 200);
 }
@@ -9049,7 +9077,7 @@ async function commLoadMore(){
   if(COMM.loading || COMM.done) return; COMM.loading = true;
   const list = $('commList'), g = COMM.gallery, tok = COMM.tok;
   try{
-    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value});
+    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value, tag: $('commTag').value});
     if(tok !== COMM.tok || !$('commMore')){ COMM.loading = false; return; }   /* the tab changed while loading */
     COMM.offset += page.length; if(page.length < COMM_PAGE) COMM.done = true;
     for(const p of page){
@@ -9103,11 +9131,13 @@ $('commView').addEventListener('change', () => { COMM.view = $('commView').value
 /* ---------- Museum: full screen, one picture every few seconds ---------- */
 const MUS = {items: [], i: 0, t: 0, playing: true, hideT: 0};
 async function museumStart(){
-  try{ MUS.items = (await COMM.store.list('art', {offset: 0, limit: 120, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).filter(p => !(p.reports >= 3) && p.image); }
+  try{ const not = $('musNot').value.toLowerCase(); MUS.items = (await COMM.store.list('art', {offset: 0, limit: 160, tag: $('musTag').value, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).filter(p => !(p.reports >= 3) && p.image && !(not && ((p.mods || '').toLowerCase().includes(not) || p.gallery === 'zine' || (not === 'zine' && p.zine)))); }
   catch(e){ log('Museum: ' + errStr(e), 'err'); return; }
   if(!MUS.items.length){ log('Museum: no pictures yet.', 'err'); return; }
   if($('musOrder').value === 'random') MUS.items.sort(() => Math.random() - 0.5);
   MUS.i = 0; MUS.playing = true; $('museum').hidden = false; document.body.classList.add('museum-on');
+  const M = $('museum'); M.dataset.fit = $('musFit').value; M.dataset.fx = $('musFx').value; M.dataset.orient = $('musOrient').value; M.classList.toggle('mus-bw', $('musBW').checked); M.style.background = $('musBg').value; $('musCap').style.color = $('musBg').value === '#0d0d0d' ? '#eee' : '#222';
+  clearInterval(MUS.clk); if($('musClock').checked){ let ck = $('musClk'); if(!ck){ ck = document.createElement('p'); ck.id = 'musClk'; ck.className = 'mus-clk'; M.appendChild(ck); } const f = () => ck.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); f(); MUS.clk = setInterval(f, 10000); ck.hidden = false; } else if($('musClk')) $('musClk').hidden = true;
   try{ const el = $('museum'); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }catch(_){}
   museumShow(); museumBar();
 }
@@ -9270,7 +9300,7 @@ function chalGo(action){
   ['acctOverlay'].forEach(id => $(id).hidden = true); if(!$('commPage').hidden) commClose();
   const [k, v] = action.split(':');
   const cards = {haiku: 'tabHaikuCard', pixel: 'tabPixelCard', zine: 'tabBookletCard', dexp: 'tabDexpCard', icons: 'tabZineCard', label: 'tabZineCard', useful: 'tabZineCard', optic: 'tabOpticCard', mural: 'tabPanoCard',
-    strip: 'tabStripCard', frame: 'tabFrameCard', decoupage: 'tabCollageCard', stereo: 'tabStereoCard', kid: 'tabKidCard', mirror: 'tabMirrorCard', receipts: 'tabReceiptCard', ascii: 'tabAsciiCard',
+    strip: 'tabStripCard', frame: 'tabFrameCard', decoupage: 'tabCollageCard', stereo: 'tabStereoCard', kid: 'tabKidCard', mirror: 'tabMirrorCard', receipts: 'tabReceiptCard', selfo: 'tabSelfoCard',
     sketch: 'tabSketchCard', blend: 'tabBlendCard', banner: 'tabBannerCard', useful: 'tabUsefulCard', doodle: 'tabDoodleCard', timesmear: 'tabSmearCard', stickersheet: 'tabStickerSheetCard'};
   if(k === 'look'){ applyLook(v); chalOpenCard('tabLookCard'); }
   else if(k === 'live'){ if(!stream) $('btnLive').click(); scrollToStage(); }
@@ -9301,7 +9331,9 @@ function chalRender(){
 $('chalOn').addEventListener('change', () => { try{ localStorage.setItem('fotitasChallenges', $('chalOn').checked ? '1' : '0'); }catch(_){} chalRender(); });
 
 /* ---------- Vote: Suggest · Vote · Poll ---------- */
-const SUG_CAT = {mods: '🧩 Mods', bugs: '🐞 Bug fixes', printers: '🖨 Printers', improvements: '✨ Improvements', misc: '🎲 Misc', community: '👥 Community'};
+const SUG_CAT = {ideas: '💡 Ideas', mods: '🧩 Mods', bugs: '🐞 Bug fixes', printers: '🖨 Printers', improvements: '✨ Improvements', misc: '🎲 Misc', community: '👥 Community'};
+const SUG_WHAT = {ideas: 'A new idea for something to make or do with FOTITAS (an activity, a party game, a project). Tick "my settings" so people can try it in one tap.', mods: 'A new mod, or an upgrade to a mod that exists.', bugs: 'Something that does not work: say what you did, what happened and on which phone.',
+  printers: 'A printer you want FOTITAS to support (name and model, a photo of its label helps).', improvements: 'Make something that exists easier, faster or nicer.', misc: 'Anything else.', community: 'Ideas for the community: galleries, challenges, events, rules.'};
 const VOTE = {tab: 'vote'};
 function voteRender(){
   const P = $('votePanel'); P.innerHTML = '';
@@ -9314,21 +9346,35 @@ function voteRender(){
 }
 async function voteSuggest(body){
   const f = document.createElement('div'); f.className = 'card comm-card';
-  f.innerHTML = '<p class="label">Suggest something</p><select class="s-cat"></select><input class="s-title" maxlength="80" placeholder="Short title"><textarea class="s-body" rows="3" maxlength="500" placeholder="Explain your idea (optional)"></textarea><div class="row"></div><p class="bhint s-msg"></p>';
+  f.innerHTML = '<p class="label">Suggest something</p><select class="s-cat"></select><p class="bhint s-what"></p><input class="s-title" maxlength="80" placeholder="Short title"><textarea class="s-body" rows="3" maxlength="500" placeholder="Explain your idea (optional)"></textarea><div class="row"></div><p class="bhint s-msg"></p>';
   Object.entries(SUG_CAT).forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.s-cat').appendChild(o); });
+  /* Dec 9b: what each kind is for, up to 4 pictures, and (for ideas) your current settings so people can try it */
+  const sw = () => { f.querySelector('.s-what').textContent = SUG_WHAT[f.querySelector('.s-cat').value] || ''; }; f.querySelector('.s-cat').addEventListener('change', sw); sw();
+  const extra = document.createElement('div'); extra.className = 's-extra';
+  extra.innerHTML = '<div class="row"><button type="button" class="pill s-pic">📷 Add pictures (max 4)</button><button type="button" class="pill s-stage">＋ The picture on the stage</button></div><div class="s-thumbs"></div><label class="cute-sw"><input type="checkbox" class="s-jump"><i></i>Attach my settings (look, frame, mods on)</label><input type="file" accept="image/*" multiple hidden class="s-file">';
+  f.querySelector('.s-body').after(extra);
+  const pics = []; const thumbs = () => { const t = extra.querySelector('.s-thumbs'); t.innerHTML = ''; pics.forEach((c, i) => { const im = document.createElement('img'); im.src = c.toDataURL('image/jpeg', .6); im.title = 'Tap to remove'; im.addEventListener('click', () => { pics.splice(i, 1); thumbs(); }); t.appendChild(im); }); };
+  const addC = c => { if(pics.length >= 4) return; const k = Math.min(1, 1024 / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); pics.push(o); thumbs(); };
+  extra.querySelector('.s-pic').addEventListener('click', () => extra.querySelector('.s-file').click());
+  extra.querySelector('.s-file').addEventListener('change', async e => { for(const fl of [...e.target.files].slice(0, 4)){ try{ addC(await blobToCanvas(fl)); }catch(_){} } e.target.value = ''; });
+  extra.querySelector('.s-stage').addEventListener('click', () => { const c = typeof stagePhoto === 'function' ? stagePhoto() : null; const el = c || (src && src.el); if(el){ const o = document.createElement('canvas'); o.width = el.width || el.videoWidth; o.height = el.height || el.videoHeight; o.getContext('2d').drawImage(el, 0, 0); addC(o); } });
   const go = pillBtn('Send'); go.addEventListener('click', async () => {
     if(!needCloudUser()) return; const title = f.querySelector('.s-title').value.trim(), txt = f.querySelector('.s-body').value.trim();
     if(title.length < 3){ f.querySelector('.s-msg').textContent = 'A title of 3 letters or more, please.'; return; }
     if(badWords(title + ' ' + txt)){ f.querySelector('.s-msg').textContent = 'Please remove the rude words.'; return; }
-    try{ const sb = await cloud(); sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: f.querySelector('.s-cat').value, title, body: txt}));
-      f.querySelector('.s-msg').textContent = 'Thank you! It is in the Vote tab now.'; f.querySelector('.s-title').value = ''; f.querySelector('.s-body').value = ''; }
+    try{ const sb = await cloud(), images = [];
+      for(let i = 0; i < pics.length; i++){ const blob = await new Promise(r => pics[i].toBlob(r, 'image/jpeg', .82)), path = CLOUD.user.id + '/sug-' + Date.now() + '-' + i + '.jpg';
+        sbOk(await sb.storage.from('community').upload(path, blob, {contentType: 'image/jpeg', upsert: false})); images.push(sb.storage.from('community').getPublicUrl(path).data.publicUrl); }
+      const jump = extra.querySelector('.s-jump').checked ? jumpSnap() : null;
+      sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: f.querySelector('.s-cat').value, title, body: txt, images, jump}));
+      f.querySelector('.s-msg').textContent = 'Thank you! It is in the Vote tab now.'; f.querySelector('.s-title').value = ''; f.querySelector('.s-body').value = ''; pics.length = 0; thumbs(); }
     catch(e){ f.querySelector('.s-msg').textContent = noServer(e) ? SERVER_SOON : errStr(e); }
   });
   f.querySelector('.row').appendChild(go); body.appendChild(f);
 }
 async function voteList(body){
   const sb = await cloud(), d = new Date(), start = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
-  const rows = sbOk(await sb.from('suggestions').select('id,user_id,author,category,title,body,votes,created_at').gte('created_at', start).order('votes', {ascending: false}).limit(100)) || [];
+  const rows = sbOk(await sb.from('suggestions').select('id,user_id,author,category,title,body,votes,created_at,images,jump').gte('created_at', start).order('votes', {ascending: false}).limit(100)) || [];
   const mine = new Set(); if(CLOUD.user && rows.length) (sbOk(await sb.from('suggestion_votes').select('suggestion_id').eq('user_id', CLOUD.user.id).in('suggestion_id', rows.map(r => r.id))) || []).forEach(r => mine.add(r.suggestion_id));
   const h = document.createElement('p'); h.className = 'bhint'; h.textContent = 'Ideas from this month, most voted first. Vote for the ones you want built next.'; body.appendChild(h);
   if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'No suggestions yet this month: be the first in 💡 Suggest.'; body.appendChild(e); return; }
@@ -9336,10 +9382,12 @@ async function voteList(body){
     const c = document.createElement('div'); c.className = 'card comm-card';
     c.innerHTML = '<span class="sug-cat"></span><p class="label"></p><p class="s-b"></p><span class="comm-by"></span><div class="row comm-actions"></div>';
     c.querySelector('.sug-cat').textContent = SUG_CAT[r.category] || r.category; c.querySelector('.label').textContent = r.title; c.querySelector('.s-b').textContent = r.body; c.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + commDate(r.created_at);
+    if(r.images && r.images.length){ const g = document.createElement('div'); g.className = 's-thumbs'; r.images.forEach(u => { const im = document.createElement('img'); im.src = u; im.loading = 'lazy'; im.addEventListener('click', () => window.open(u, '_blank')); g.appendChild(im); }); c.querySelector('.s-b').after(g); }
     let on = mine.has(r.id), n = r.votes;
     const v = pillBtn((on ? '✓ ' : '▲ ') + n); v.classList.toggle('active', on);
     v.addEventListener('click', async () => { if(!needCloudUser()) return; try{ if(on) sbOk(await sb.from('suggestion_votes').delete().eq('suggestion_id', r.id).eq('user_id', CLOUD.user.id)); else sbOk(await sb.from('suggestion_votes').insert({suggestion_id: r.id, user_id: CLOUD.user.id}), ['23505']); on = !on; n += on ? 1 : -1; v.textContent = (on ? '✓ ' : '▲ ') + n; v.classList.toggle('active', on); }catch(e){ log('Vote: ' + errStr(e), 'err'); } });
     const row = c.querySelector('.row'); row.appendChild(v);
+    if(r.jump){ const t = pillBtn('▶ Try it'); t.title = 'Open the same look, frame and mods'; t.addEventListener('click', () => jumpApply(r.jump)); row.appendChild(t); }
     if(!(CLOUD.user && r.user_id === CLOUD.user.id)){ const rep = pillBtn('⚑', 'comm-report'); rep.title = 'Report'; rep.addEventListener('click', () => {
       if(c.querySelector('.comm-why')) return; const box = document.createElement('div'); box.className = 'comm-why';
       [['spam', 'Spam'], ['nudity', 'Nudity'], ['hate', 'Hate'], ['other', 'Other']].forEach(([k, t]) => { const b = pillBtn(t, 'comm-report'); b.addEventListener('click', async () => { if(!needCloudUser()) return; try{ sbOk(await sb.from('suggestion_reports').insert({suggestion_id: r.id, user_id: CLOUD.user.id, reason: k}), ['23505']); c.remove(); }catch(e){ log('Report: ' + errStr(e), 'err'); } }); box.appendChild(b); });
@@ -9691,6 +9739,7 @@ const COMM_CLOUD = {
     let ids = null;
     if(o.fav){ this.needUser(); ids = (sbOk(await sb.from('likes').select('post_id').eq('user_id', CLOUD.user.id)) || []).map(r => r.post_id); if(!ids.length) return []; }
     const rows = await this.query(q => { q = o.user ? q.eq('user_id', o.user) : q.in('gallery', ['art', 'gift']); if(ids) q = q.in('id', ids); if(o.gallery) q = q.eq('in_gallery', true);
+      if(o.tag) q = q.ilike('mods', '%' + o.tag.replace(/[%_]/g, '') + '%');   /* Dec 9b: tag filter */
       if(o.sort === 'top') q = q.order('likes', {ascending: false}); return q.order('created_at', {ascending: false}).range(off, off + lim - 1); });
     const liked = new Set(), reported = new Set(), blocked = new Set();
     if(CLOUD.user){
@@ -12075,6 +12124,109 @@ $e('btnConnect').addEventListener('click', () => { setTimeout(() => { if(!printe
 setInterval(() => { if(printerReady()) note.hidden = true; }, 2000);
 window.__wn = {openWN, buildReport, envInfo};
 })();
+
+</script>
+<script id="dec9d">
+/* ===================== Dec 9b: tags, jump-to-settings, Ideas buttons, Challenges (yours, community, reminder) ===================== */
+/* every tag a picture can carry: looks, mods, frames */
+function tagList(){
+  const t = new Set();
+  try{ Object.values(LOOK_NAMES).forEach(n => t.add('Look: ' + n)); }catch(_){}
+  try{ MODS.forEach(m => t.add(m.name)); }catch(_){}
+  ['Mural', '3D', 'Double exp', 'Zine', 'Booth', 'Scan', 'Frame'].forEach(x => t.add(x));
+  return [...t];
+}
+['commTag', 'musTag'].forEach(id => { const s = $(id); if(!s) return; tagList().forEach(n => { const o = document.createElement('option'); o.value = n.replace(/^Look: /, 'Look: '); o.textContent = n; s.appendChild(o); }); });
+$('commTag').addEventListener('change', () => commRender());
+
+/* settings you can attach and re-open in one tap */
+function jumpSnap(){
+  const cards = []; try{ Object.keys(MOD_ON).forEach(id => { try{ if(MOD_ON[id]() && id !== 'tabFrameCard') cards.push(id); }catch(_){} }); }catch(_){}
+  return {look: currentLookKey, mode: $('mode').value, frame: $('frame').value, cap: $('caption').value.slice(0, 40), cards: cards.slice(0, 6)};
+}
+function jumpApply(j){
+  if(!j) return; try{ commClose(); }catch(_){} try{ $('acctOverlay').hidden = true; }catch(_){}
+  if(j.action){ chalGo(j.action); return; }
+  if(j.look && LOOKS[j.look]) applyLook(j.look);
+  if(j.mode && $('mode').value !== j.mode && [...$('mode').options].some(o => o.value === j.mode)){ $('mode').value = j.mode; $('mode').dispatchEvent(new Event('change', {bubbles: true})); }
+  if(j.frame && [...$('frame').options].some(o => o.value === j.frame)){ $('frame').value = j.frame; $('frame').dispatchEvent(new Event('input', {bubbles: true})); $('frame').dispatchEvent(new Event('change', {bubbles: true})); }
+  if(j.cap != null){ $('caption').value = j.cap; $('caption').dispatchEvent(new Event('input', {bubbles: true})); }
+  const first = (j.cards || [])[0]; if(first && $(first)){ chalOpenCard(first); }
+  log('▶ Settings opened. Take or load a picture.', 'ok');
+}
+/* Ideas: one button opens the right mod */
+const IDEA_GO = t => /selfomaton/i.test(t) ? 'selfo' : /zine maker|zine/i.test(t) ? 'zine' : /crop/i.test(t) ? 'crop' : /double/i.test(t) ? 'dexp' : /haiku/i.test(t) ? 'haiku' : /pixel/i.test(t) ? 'pixel' : /mural/i.test(t) ? 'mural' : /sticker/i.test(t) ? 'icons' : /polaroid|high-key/i.test(t) ? 'look:portrait' : 'live';
+{ const _cr = commRender; commRender = function(){ const r = _cr.apply(this, arguments);
+  try{ if(COMM.gallery === 'ideas') document.querySelectorAll('#commList .idea-card').forEach((card, i) => { if(card.querySelector('.idea-go') || !IDEAS[i]) return; const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); const act = IDEA_GO(IDEAS[i].steps.join(' ')); go.addEventListener('click', () => jumpApply({action: act})); card.appendChild(go); }); }catch(_){}
+  try{ if(COMM.gallery === 'chal') chal9Render(); }catch(_){}
+  $('commTag').hidden = !['art', 'favs', 'gift'].includes(COMM.gallery);
+  return r; }; }
+
+/* ---------- Challenges: Today · Yours · Community, and a reminder above the picture ---------- */
+const CH9 = {tab: 'today'};
+const CH_ACTIONS = [['live', '📸 Live camera'], ['booth', '🎞 Photobooth'], ['scan', '〰 Scanline'], ['crop', '⬚ Crop'], ['zine', '📖 Zine Maker'], ['haiku', '🌸 Haiku'], ['pixel', '👾 Pixel art'], ['dexp', '👥 Double exposure'],
+  ['icons', '⭐ Sticker'], ['label', '🏷 Label'], ['useful', '🗒 Useful'], ['banner', '📜 Banner'], ['blend', '🎭 Face Blend'], ['mirror', '🪞 Funny Mirror'], ['sketch', '✏️ Sketch'], ['receipts', '🧾 Receipts'], ['kid', '🧸 Kid mode'], ['look:ascii', '🔤 ASCII look'], ['look:halftone', '◉ Halftone look']];
+function chMine(){ try{ return JSON.parse(localStorage.getItem('fotitasMyChal') || '[]') || []; }catch(_){ return []; } }
+function chMineSave(a){ try{ localStorage.setItem('fotitasMyChal', JSON.stringify(a.slice(0, 200))); }catch(_){} chReminder(); }
+function chActLabel(a){ const f = CH_ACTIONS.find(x => x[0] === a); return f ? f[1] : a; }
+function chal9Render(){
+  const P = $('chalPanel'); if(!P) return;
+  let top = P.querySelector('.ch9-tabs'); if(!top){ top = document.createElement('div'); top.className = 'comm-tabs ch9-tabs'; P.prepend(top); const body = document.createElement('div'); body.className = 'ch9-body'; top.after(body); }
+  top.innerHTML = ''; [['today', '☀ Today'], ['yours', '🙋 Yours'], ['community', '👥 Community']].forEach(([k, t]) => { const b = pillBtn(t); b.classList.toggle('active', CH9.tab === k); b.addEventListener('click', () => { CH9.tab = k; chal9Render(); }); top.appendChild(b); });
+  const body = P.querySelector('.ch9-body'); if($('chalBox') && $('chalBox').parentNode === body) P.appendChild($('chalBox')); body.innerHTML = '';
+  $('chalBox').hidden = CH9.tab !== 'today'; if(CH9.tab === 'today'){ body.appendChild($('chalBox')); return; }
+  if(CH9.tab === 'yours'){
+    const f = document.createElement('div'); f.className = 'card comm-card';
+    f.innerHTML = '<p class="label">A new challenge for you</p><input class="c-t" maxlength="80" placeholder="e.g. One print a day of something blue"><textarea class="c-b" rows="2" maxlength="500" placeholder="Details (optional)"></textarea><label class="sl">Opens<select class="c-a"></select></label><label class="cute-sw"><input type="checkbox" class="c-pub" checked><i></i>Share it with the community</label><div class="row"></div><p class="bhint c-msg"></p>';
+    CH_ACTIONS.forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.c-a').appendChild(o); });
+    const add = pillBtn('＋ Add'); add.addEventListener('click', async () => {
+      const t = f.querySelector('.c-t').value.trim(), b = f.querySelector('.c-b').value.trim(), a = f.querySelector('.c-a').value, pub = f.querySelector('.c-pub').checked;
+      if(t.length < 3){ f.querySelector('.c-msg').textContent = 'A title of 3 letters or more, please.'; return; }
+      if(typeof badWords === 'function' && badWords(t + ' ' + b)){ f.querySelector('.c-msg').textContent = 'Please remove the rude words.'; return; }
+      const item = {id: 'l' + Date.now(), t, b, a, created: Date.now(), done: null, pub};
+      if(CLOUD && CLOUD.user){ try{ const sb = await cloud(), row = sbOk(await sb.from('user_challenges').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), title: t, body: b, jump: {action: a}, is_public: pub}).select('id').single()); if(row) item.sid = row.id; }catch(e){ f.querySelector('.c-msg').textContent = 'Saved on this phone (server: ' + errStr(e) + ')'; } }
+      const a2 = chMine(); a2.unshift(item); chMineSave(a2); chal9Render(); });
+    f.querySelector('.row').appendChild(add); body.appendChild(f);
+    const mine = chMine(); if(!mine.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your challenges show here over time, done or not.'; body.appendChild(e); }
+    mine.forEach((c, i) => { const card = document.createElement('div'); card.className = 'chal-card' + (c.done ? ' done' : '');
+      card.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>'; card.querySelector('.label').textContent = c.t; card.querySelector('.c-bb').textContent = c.b || ''; card.querySelector('.comm-by').textContent = chActLabel(c.a) + ' · ' + new Date(c.created).toLocaleDateString() + (c.done ? ' · done ' + new Date(c.done).toLocaleDateString() : '');
+      const r = card.querySelector('.row'), go = pillBtn('▶ Start'); go.addEventListener('click', () => jumpApply({action: c.a}));
+      const dn = pillBtn(c.done ? '✓ Done' : '☐ Done'); dn.addEventListener('click', async () => { const a2 = chMine(); a2[i].done = a2[i].done ? null : Date.now(); chMineSave(a2); if(c.sid && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').update({done_at: a2[i].done ? new Date().toISOString() : null}).eq('id', c.sid)); }catch(_){} } chal9Render(); });
+      const del = pillBtn('🗑'); armed(del, 'Delete?', async () => { const a2 = chMine(); a2.splice(i, 1); chMineSave(a2); if(c.sid && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').delete().eq('id', c.sid)); }catch(_){} } chal9Render(); });
+      r.append(go, dn, del); body.appendChild(card); });
+    return;
+  }
+  /* community */
+  const note = document.createElement('p'); note.className = 'bhint'; note.textContent = 'Challenges people shared. Take one: it goes into Yours.'; body.appendChild(note);
+  if(!(CLOUD && CLOUD.user)){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Sign in to your FOTITAS account to see the community challenges.'; body.appendChild(e); return; }
+  (async () => { try{ const sb = await cloud(), rows = sbOk(await sb.from('user_challenges').select('id,user_id,author,title,body,jump,created_at').eq('is_public', true).eq('hidden', false).neq('user_id', CLOUD.user.id).order('created_at', {ascending: false}).limit(60)) || [];
+      if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing yet: share one from Yours.'; body.appendChild(e); }
+      rows.forEach(r => { const card = document.createElement('div'); card.className = 'chal-card'; card.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>';
+        card.querySelector('.label').textContent = r.title; card.querySelector('.c-bb').textContent = r.body || ''; const act = (r.jump && r.jump.action) || 'live'; card.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + chActLabel(act);
+        const go = pillBtn('▶ Start'); go.addEventListener('click', () => jumpApply({action: act}));
+        const take = pillBtn('＋ Take it'); take.addEventListener('click', () => { const a2 = chMine(); a2.unshift({id: 'c' + r.id, t: r.title, b: r.body || '', a: act, created: Date.now(), done: null, pub: false}); chMineSave(a2); take.textContent = '✓ In Yours'; take.disabled = true; });
+        card.querySelector('.row').append(go, take); body.appendChild(card); });
+    }catch(e){ const t = document.createElement('p'); t.className = 'bhint'; t.textContent = (typeof noServer === 'function' && noServer(e)) ? SERVER_SOON : errStr(e); body.appendChild(t); } })();
+}
+/* reminder above the picture: today's challenge (and your unfinished ones) while the switch is on */
+const chRem = document.createElement('div'); chRem.id = 'chalRem'; chRem.className = 'chal-rem'; chRem.hidden = true; $('mainStageCard').before(chRem);
+function chReminder(){
+  let on = true; try{ on = chalOn(); }catch(_){}
+  const items = [];
+  try{ const t = chalToday(); if(!chalDone('day', t.keys.day)) items.push({t: t.day[0], a: t.day[1], k: ['day', t.keys.day]}); }catch(_){}
+  chMine().filter(c => !c.done).slice(0, 2).forEach(c => items.push({t: c.t, a: c.a, mine: c.id}));
+  chRem.hidden = !on || !items.length; if(chRem.hidden) return;
+  chRem.innerHTML = ''; const it = items[0];
+  const s = document.createElement('span'); s.textContent = '🎯 ' + it.t + (items.length > 1 ? '  (+' + (items.length - 1) + ')' : ''); chRem.appendChild(s);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'pill'; go.textContent = '▶'; go.title = 'Start'; go.addEventListener('click', () => jumpApply({action: it.a}));
+  const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'pill'; dn.textContent = '✓'; dn.title = 'Done';
+  dn.addEventListener('click', () => { if(it.k){ try{ localStorage.setItem('fotitasChal:' + it.k[0] + ':' + it.k[1], '1'); }catch(_){} } else { const a2 = chMine(), x = a2.find(c => c.id === it.mine); if(x) x.done = Date.now(); chMineSave(a2); } chReminder(); try{ chalRender(); }catch(_){} });
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'pill'; more.textContent = '…'; more.title = 'All challenges'; more.addEventListener('click', () => { commOpen(); COMM.gallery = 'chal'; document.querySelectorAll('#commTabs [data-g]').forEach(b => b.classList.toggle('active', b.dataset.g === 'chal')); commRender(); });
+  chRem.append(go, dn, more);
+}
+$('chalOn').addEventListener('change', chReminder);
+{ const lab = $('chalOn').closest('label'); if(lab){ const b = lab.querySelector('b'); if(b) b.textContent = '🎯 Remind me above the picture'; } }
+chReminder(); setInterval(chReminder, 60000);
 
 </script>
 </body>
