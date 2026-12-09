@@ -1120,6 +1120,13 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .fn-mine{display:flex;flex-direction:column;gap:6px}.fn-item{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:4px 8px}.fn-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fn-item button{flex:0 0 auto;min-height:30px;padding:2px 10px}
 .pp-err{color:#e11d48;min-height:0}.pp-info,.bn-info{margin:4px 0 0}
 #tabUsefulBody textarea,#tabBannerBody textarea,#tabPaperBody textarea{width:100%;margin-top:6px}
+/* Dec 9b */
+#btnLive.as-start{font-size:0!important}#btnLive.as-start .live-dot{display:none}#btnLive.as-start::after{content:attr(data-start);font-size:17px;font-weight:900;letter-spacing:.06em}
+body.live-size #vidWrap{width:calc(100% * var(--liveScale,1));margin:0 auto;max-height:calc(38vh * var(--liveScale,1))}
+#btnLiveFx.fx-on{background:#22c55e!important;color:#fff!important;border-color:#15803d!important}#btnLiveFx.fx-off{background:#e5e7eb!important;color:#6b7280!important}
+#btnCanvas.crop-on{background:#f59e0b!important;color:#fff!important;border-color:#b45309!important}
+#lfGrid{background:color-mix(in srgb,var(--accent) 14%,var(--card));border:2px solid var(--line);border-radius:18px;padding:8px!important}
+.bn-warn{color:#e11d48}
 html,body{touch-action:manipulation}
 </style>
 </head>
@@ -1505,7 +1512,7 @@ html,body{touch-action:manipulation}
       <button type="button" id="btnLiveFx" class="icon-only" title="Filter on / off" aria-label="Filter on / off">◐</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
       <button id="btnFlip" class="icon-only" title="Mirror horizontal" aria-label="Mirror horizontal">⇄</button>
-      <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset">↺</button>
+      <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <p id="info">No photo yet.</p>
   </div>
@@ -1540,27 +1547,27 @@ html,body{touch-action:manipulation}
     <p class="label">〰 Scanline</p>
     <div class="opt-row">
     <div class="opt-pair">
-      <select id="scanSecs" aria-label="Scan time" title="Scan time (1 – 30 s)"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="5" selected>5 s</option><option value="6">6 s</option><option value="7">7 s</option><option value="8">8 s</option><option value="9">9 s</option><option value="10">10 s</option><option value="11">11 s</option><option value="12">12 s</option><option value="13">13 s</option><option value="14">14 s</option><option value="15">15 s</option><option value="16">16 s</option><option value="17">17 s</option><option value="18">18 s</option><option value="19">19 s</option><option value="20">20 s</option><option value="21">21 s</option><option value="22">22 s</option><option value="23">23 s</option><option value="24">24 s</option><option value="25">25 s</option><option value="26">26 s</option><option value="27">27 s</option><option value="28">28 s</option><option value="29">29 s</option><option value="30">30 s</option></select>
-      <select id="scanDir" aria-label="Scan mode" title="Scan mode"><option value="v" selected>↓ Down</option><option value="h">→ Right</option><option value="r">✦ Random</option></select>
+      <select id="scanSecs" aria-label="Scan time" title="Scan time"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5" selected>5 s</option><option value="7">7 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="600">10 min</option></select>
+      <select id="scanDir" aria-label="Scan mode" title="Scan mode"><option value="v" selected>↓ Down</option><option value="h">→ Right</option><option value="r">✦ Random</option><option value="m">⇅ Mirror (down, then up)</option><option value="radar">◔ Radar (round sweep)</option><option value="ring">◎ Rings (centre out)</option><option value="diag">⟍ Diagonal</option><option value="zig">⇆ Zigzag bands</option></select>
     </div>
-    <button id="btnScan" type="button" class="pill cap-start">▶ Start</button>
+    <button id="btnScan" type="button" class="pill cap-start" hidden>▶ Start</button>
     </div>
   </div>
   <div id="boothPanel" class="cap-panel" hidden>
-    <p class="label">📸 Booth</p>
+    <p class="label">📸 Photobooth</p>
     <div class="opt-row">
     <div class="opt-pair">
-      <select id="boothCount" aria-label="Booth mode"><option value="3">3 Shots</option><option value="4">4 Shots (2×2)</option><option value="crazy">🌀 Crazy (4-Mix)</option><option value="strip3">🎞 Strip ×3 (themed)</option><option value="strip4">🎞 Strip ×4 (themed)</option></select>
+      <select id="boothCount" aria-label="Photobooth mode"><option value="strip3" selected>3 photos · strip</option><option value="strip4">4 photos · strip</option><option value="4">4 photos · 2×2</option><option value="crazy">🌀 Crazy mix (2×2)</option></select>
       <select id="boothDelay" aria-label="Booth timer"><option value="2">⏱ 2s</option><option value="3">⏱ 3s</option><option value="1">⚡ 1s</option></select>
     </div>
-    <button id="btnBooth" type="button" class="pill cap-start">▶ Start</button>
+    <button id="btnBooth" type="button" class="pill cap-start" hidden>▶ Start</button>
     </div>
     <div class="grid2">
-      <label class="sl" style="margin-top:0">Theme<select id="stTheme"><option value="classic" selected>Classic frame</option><option value="hearts">Hearts</option><option value="stars">Stars</option><option value="film">Film strip</option><option value="plain">Plain</option></select></label>
-      <label class="sl" style="margin-top:0">Shape<select id="stRatio"><option value="43" selected>4:3</option><option value="sq">Square</option></select></label>
+      <label class="sl" style="margin-top:0">Style<select id="stTheme"><option value="classic" selected>Classic frame</option><option value="plain">Plain</option><option value="hearts">Hearts</option><option value="stars">Stars</option><option value="film">Film strip</option><option value="polaroid">Polaroid</option><option value="comic">Comic dots</option><option value="bows">Kawaii bows</option><option value="flowers">Flowers</option><option value="confetti">Confetti</option></select></label>
+      <label class="sl" style="margin-top:0">Shape<select id="stRatio"><option value="43" selected>4:3</option><option value="sq">Square</option><option value="34">Portrait 3:4</option><option value="wide">Wide 16:9</option><option value="heart">♥ Heart</option><option value="circle">● Circle</option><option value="arch">Arch</option><option value="round">Rounded</option></select></label>
     </div>
-    <div class="grid2"><input id="stCap" placeholder="Caption" maxlength="26" value="best friends"><label class="chk"><input type="checkbox" id="stDate" checked> Date</label></div>
-    <div class="row" style="margin-top:8px"><button type="button" id="btnStLib">🖼 Strip from library photos</button></div>
+    <input type="hidden" id="stCap" value=""><input type="checkbox" id="stDate" hidden>
+    <button type="button" id="btnStLib" hidden></button>
   </div>
   </div>
   </div>
@@ -3284,7 +3291,8 @@ let currentZoom = 100, cropCx = 0.5, cropCy = 0.5, lastSrcRef = null, lastArgs =
 let canvasMode = false, canvasW = 1, canvasH = 1;
 const CANVAS_MIN = 0.15;
 /* Mural, single-frame mural and the 3D card: zoom only looks closer, it never crops the print */
-function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.stereoCard)); }
+function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.mod === 'banner' || src.stereoCard)); }   /* Dec 9b: banner zoom = look around, not crop */
+const PRINT_MAX_ROWS = 24000;   /* Dec 9b: ~3 m; was 3600 with a frame and 8000 without (banners stopped midway) */
 function canvasAllowed(){ return !!src && !viewOnlyZoom() && !sidewaysBanner; }
 function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}; }
 let currentLookKey = 'portrait', lookCustom = false;
@@ -3488,7 +3496,7 @@ function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
     const zf = Math.max(1, (typeof currentZoom === 'number' ? currentZoom : 100) / 100);
     const fs0 = Math.max(1, +(($('asciiSize') || {}).value || 8)), fs = Math.max(1, Math.round(fs0 * zf)), gp = Math.max(0, +(($('asciiGap') || {}).value || 0));
     const aset = ($('asciiSet') || {}).value || 'classic';
-    if(fs < 5){   /* error diffusion on a grid of fs × fs cells */
+    if(fs < 2){   /* Dec 9b: only size 1 dithers; 2–4 stay letters (tiny texture), no jump to blocks */
       const cols = Math.max(1, Math.floor(w / fs)), rows = Math.max(1, Math.floor(h / fs)), gg = new Float32Array(cols * rows);
       for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){ let sm = 0, n = 0; for(let dy = 0; dy < fs; dy++) for(let dx = 0; dx < fs; dx++){ sm += g[(r * fs + dy) * w + c * fs + dx]; n++; } gg[r * cols + c] = sm / n + (128 - t); }
       for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){ const i = r * cols + c, old = gg[i], nw = old < 128 ? 0 : 255, e = (old - nw) / 8;
@@ -3621,10 +3629,11 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 
   let padTop = 0, padSide = 0, padBot = 0;
   const tsz = Math.max(8, +(($('frameSize') || {}).value || 13));   /* V1.7.3 text size; the text strip grows with it */
+  const tTop0 = ($('framePos') || {}).value === 'top';
   if(frame === 'polaroid'){ padTop = 18; padSide = 18; padBot = Math.max(54, Math.round(tsz * 2.6)); }
   else if(frame === 'ticket'){ padTop = 26; padSide = 22; padBot = Math.max(40, Math.round(tsz * 2.2 + 12)); }
   else if(frame === 'film'){ padTop = 14; padSide = 32; padBot = Math.max(28, Math.round(tsz * 1.9)); }
-  else if(stamp){ padBot = Math.max(26, Math.round(tsz * 2)); }
+  else if(stamp || cap){ const ta = Math.max(26, Math.round(tsz * 2)); if(tTop0) padTop = ta; else padBot = ta; }   /* Dec 9b: text gets its own strip (never on the picture), above or below, date or not */
   /* V1.7.3 more frames: one margin around the photo, text strip below or above */
   const NEWF = ['simple', 'thick', 'rounded', 'double', 'dots', 'stamp', 'receipt', 'comic', 'circle', 'heart', 'hearts', 'stars', 'tape', 'torn', 'kidFaces', 'kidMonsters', 'kidClouds', 'kidCrown', 'kidBubbles'];
   const thick = Math.max(1, +(($('frameThick') || {}).value || 6)), isNew = NEWF.includes(frame), tTop = ($('framePos') || {}).value === 'top';
@@ -3643,7 +3652,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   const outW = targetW;
   const innerW = Math.max(16, outW - padSide * 2);
   const innerH = Math.round(ph * (innerW / pw));
-  const outH = Math.min(Math.round(3600 * Math.max(1, scaleFactor)), padTop + innerH + padBot);   /* HD export scales the cap too; print (scale 1) unchanged */
+  const outH = Math.min(Math.round(PRINT_MAX_ROWS * Math.max(1, scaleFactor)), padTop + innerH + padBot);   /* HD export scales the cap too; print (scale 1) unchanged */
 
   const fc = document.createElement('canvas');
   fc.width = outW; fc.height = outH;
@@ -3713,10 +3722,11 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
     if(frame === 'ticket'){ top = outH - padBot + 8 * scaleFactor; bot = outH - 10 * scaleFactor; }
     else if(frame === 'polaroid'){ bot = outH - Math.max(5, Math.round(6 * scaleFactor)); }
     else if(isNew){ if(tTop){ top = 0; bot = padTop - Math.round(4 * S); } else { top = padTop + innerH + Math.round(4 * S); bot = outH - Math.round(Math.min(padSide, 30 * S) * 0.6); } }
-    ctx.textBaseline = 'middle'; ctx.textAlign = frame === 'none' && !padBot ? 'right' : al;
+    else if(frame !== 'film' && tTop){ top = 0; bot = padTop; }
+    ctx.textBaseline = 'middle'; ctx.textAlign = frame === 'none' && !padBot && !padTop ? 'right' : al;
     const m = (frame === 'film' ? 34 : frame === 'none' ? 10 : 24) * scaleFactor;
     const tx = ctx.textAlign === 'left' ? m : ctx.textAlign === 'right' ? outW - m : outW / 2;
-    if(frame === 'none' && !padBot){ ctx.textBaseline = 'alphabetic'; ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor, outW - 20 * scaleFactor); }
+    if(frame === 'none' && !padBot && !padTop){ ctx.textBaseline = 'alphabetic'; ctx.fillText(displayLabel, outW - 10 * scaleFactor, outH - 8 * scaleFactor, outW - 20 * scaleFactor); }
     else ctx.fillText(displayLabel, tx, (top + bot) / 2, outW - m * 2);
   }
   if(photoCv) return {canvas: fc};
@@ -3891,10 +3901,10 @@ function renderTile(reg, scale){
   const sc = W / across;
   let th = Math.max(8, Math.round(along * sc));
   let r = reg;
-  if(th > 8000){
-    log('Print longer than 8000 rows (100 cm): end cut. Use fewer frames or zoom in.','err');
-    th = 8000;
-    const al = 8000 / sc;
+  if(th > PRINT_MAX_ROWS){
+    log('Print longer than ' + PRINT_MAX_ROWS + ' rows (3 m): end cut.','err');
+    th = PRINT_MAX_ROWS;
+    const al = PRINT_MAX_ROWS / sc;
     r = extra ? {x: reg.x, y: reg.y, w: al, h: reg.h} : {x: reg.x, y: reg.y, w: reg.w, h: al};
   }
   const mode = $('mode').value, t = +$('th').value, sf = +$('sf').value;
@@ -4070,7 +4080,7 @@ function drawOff(){
   cv = offAdjust(cv);
   if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas;
   /* basic 1-bit copy so Print still works */
-  const pw = W, ph = Math.min(8000, Math.max(8, Math.round(cv.height * W / cv.width)));
+  const pw = W, ph = Math.min(PRINT_MAX_ROWS, Math.max(8, Math.round(cv.height * W / cv.width)));
   const sm = document.createElement('canvas'); sm.width = pw; sm.height = ph;
   const sx = sm.getContext('2d', {willReadFrequently: true});
   sx.fillStyle = '#fff'; sx.fillRect(0, 0, pw, ph); sx.imageSmoothingQuality = 'high'; sx.drawImage(cv, 0, 0, pw, ph);
@@ -4236,8 +4246,8 @@ function refreshLookBadge(){
 function applyLook(key){
   const L = LOOKS[key];
   if(!L) return;
-  currentLookKey = key; lookCustom = false; setLookUI();
-  $('mode').value = L.mode;
+  currentLookKey = key; lookCustom = false;
+  $('mode').value = L.mode; setLookUI();   /* Dec 9b: options follow the new mode (was the previous one = press twice) */
   $('br').value = L.br; $('ct').value = L.ct; $('gm').value = L.gm; $('th').value = L.th;
   $('invert').checked = L.inv;
   $('inten').value = L.inten; $('inv').textContent = L.inten;
@@ -4401,7 +4411,7 @@ async function runPhotoBooth(){
         }
         setLiveCountdown(item.tag);
         triggerFlash();
-        const snap = grabFrameCanvas(false);
+        const snap = grabFx();
         if(snap){ frames.push(snap); labels.push(item.tag); }
         await new Promise(r => setTimeout(r, 300));
       } else {
@@ -4423,7 +4433,7 @@ async function runPhotoBooth(){
       }
       setLiveCountdown(`${k}/${count}!`);
       triggerFlash();
-      const snap = grabFrameCanvas(false);
+      const snap = grabFx();
       if(snap){ frames.push(snap); labels.push(`#${k}`); }
       await new Promise(r => setTimeout(r, 350));
     }
@@ -4433,62 +4443,9 @@ async function runPhotoBooth(){
   stopCam();
   if(!frames.length){ log('Photo booth captured no frames','err'); return; }
 
-  if(String(modeVal).startsWith('strip') && window.__beta && window.__beta.photoStrip){
-    const sc = window.__beta.photoStrip(frames, $('stTheme').value, $('stCap').value, $('stDate').checked, $('stRatio').value);
-    sidewaysBanner = false; src = {el: sc, w: sc.width, h: sc.height, mod: 'booth'}; rot = 0; draw();
-    log('Booth complete (themed strip: ' + frames.length + ' frames)', 'ok'); return;
-  }
-  const pad = 12;
-  let bcv, totalH;
-
-  if(frames.length === 4){
-    const cols = 2, rows = 2;
-    const cellW = Math.floor((W - pad * (cols + 1)) / cols);
-    const cellH = Math.round(cellW * 1.15);
-    totalH = pad + rows * (cellH + pad);
-    bcv = document.createElement('canvas'); bcv.width = W; bcv.height = totalH;
-    const bctx = bcv.getContext('2d');
-    bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, W, totalH);
-    frames.forEach((f, idx) => {
-      const r = Math.floor(idx / cols), c = idx % cols;
-      const x = pad + c * (cellW + pad);
-      const y = pad + r * (cellH + pad);
-      bctx.strokeStyle = '#000'; bctx.strokeRect(x - 1, y - 1, cellW + 2, cellH + 2);
-      bctx.save();
-      bctx.beginPath(); bctx.rect(x, y, cellW, cellH); bctx.clip();
-      const scale = Math.max(cellW / f.width, cellH / f.height);
-      const dw = f.width * scale, dh = f.height * scale;
-      bctx.drawImage(f, x + (cellW - dw)/2, y + (cellH - dh)/2, dw, dh);
-      bctx.restore();
-      if(modeVal === 'crazy' && labels[idx]){
-        bctx.fillStyle = 'rgba(0,0,0,0.72)'; bctx.fillRect(x + 4, y + 4, 88, 16);
-        bctx.fillStyle = '#fff'; bctx.font = 'bold 9.5px monospace'; bctx.fillText(labels[idx], x + 8, y + 15);
-      }
-    });
-  } else {
-    const cellW = W - pad * 2, cellH = Math.round(cellW * 0.75);
-    totalH = pad + frames.length * (cellH + pad);
-    bcv = document.createElement('canvas'); bcv.width = W; bcv.height = totalH;
-    const bctx = bcv.getContext('2d');
-    bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, W, totalH);
-    bctx.strokeStyle = '#000';
-    frames.forEach((f, idx) => {
-      const y = pad + idx * (cellH + pad);
-      bctx.strokeRect(pad - 1, y - 1, cellW + 2, cellH + 2);
-      bctx.save();
-      bctx.beginPath(); bctx.rect(pad, y, cellW, cellH); bctx.clip();
-      const scale = Math.max(cellW / f.width, cellH / f.height);
-      const dw = f.width * scale, dh = f.height * scale;
-      bctx.drawImage(f, pad + (cellW - dw)/2, y + (cellH - dh)/2, dw, dh);
-      bctx.restore();
-    });
-  }
-
-  sidewaysBanner = false;
-  
-  src = {el: bcv, w: W, h: totalH, mod: 'booth'}; rot = 0;
-  draw();
-  log('Booth complete ('+modeVal+': '+frames.length+' frames)','ok');
+  /* Dec 9b: every booth result is composed from the kept frames, so Style and Shape can still change afterwards */
+  BOOTH9.frames = frames; BOOTH9.mode = modeVal; boothCompose();
+  log('Photobooth: ' + frames.length + ' shots. Change Style or Shape any time.', 'ok');
 }
 
 async function runFastSlitForBooth(durationMs){
@@ -4548,7 +4505,7 @@ async function startScanOnce(){
   }
   scanMode = 'once';
   const dir = $('scanDir').value;
-  const DURATION = Math.min(30, Math.max(1, +$('scanSecs').value || 5)) * 1000;
+  const DURATION = Math.min(600, Math.max(1, +$('scanSecs').value || 5)) * 1000;   /* Dec 9b: 1 s – 10 min */
   const vw0 = vid.videoWidth || 640, vh0 = vid.videoHeight || 480;
   const k = Math.min(1, 1280 / Math.max(vw0, vh0));
   const sw = Math.round(vw0 * k), sh = Math.round(vh0 * k);
@@ -4572,20 +4529,33 @@ async function startScanOnce(){
   const total = dir === 'v' ? sh : sw;
   let done = 0;
 
-  /* random mode: a shuffled grid of cells, filled one by one (single cells and 2–4 cell clusters) */
-  let cs = 0, gx = 0, gy = 0, order = null, filled = null, filledN = 0, oi = 0;
-  if(dir === 'r'){
+  /* Dec 9b: every mode except ↓ / → is a list of timed cell events (random, mirror, radar, rings, diagonal, zigzag).
+     Source rectangles are clamped to the frame: Safari draws nothing for a rectangle that goes past the edge (= the black holes in Random). */
+  const EV = dir !== 'v' && dir !== 'h';
+  let cs = 0, gx = 0, gy = 0, ev = null, ei = 0, filled = null;
+  if(EV){
     cs = Math.max(4, Math.round(Math.sqrt(sw * sh / 12000)));
-    gx = Math.ceil(sw / cs); gy = Math.ceil(sh / cs);
-    order = new Uint32Array(gx * gy); for(let i = 0; i < order.length; i++) order[i] = i;
-    for(let i = order.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
-    filled = new Uint8Array(gx * gy);
+    gx = Math.ceil(sw / cs); gy = Math.ceil(sh / cs); filled = new Uint8Array(gx * gy);
+    const list = [], cx0 = gx / 2, cy0 = gy / 2, rmax = Math.hypot(cx0, cy0);
+    for(let cy = 0; cy < gy; cy++) for(let cx = 0; cx < gx; cx++){
+      const u = cy * gx + cx; let t;
+      if(dir === 'r') t = Math.random();
+      else if(dir === 'm'){ list.push([cy / gy * .5, u]); t = 1 - (cy + 1) / gy * .5; }
+      else if(dir === 'radar'){ const a = Math.atan2(cy - cy0, cx - cx0) + Math.PI / 2; t = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2); }
+      else if(dir === 'ring') t = Math.hypot(cx - cx0, cy - cy0) / rmax;
+      else if(dir === 'diag') t = (cx / gx + cy / gy) / 2;
+      else { const band = Math.floor(cy / Math.max(1, Math.round(gy / 6))), nb = Math.ceil(gy / Math.max(1, Math.round(gy / 6))); t = (band + (band % 2 ? 1 - cx / gx : cx / gx)) / nb; }
+      list.push([t, u]);
+    }
+    list.sort((a, b) => a[0] - b[0]); ev = list;
+    actx.clearRect(0, 0, sw, sh);   /* transparent until a cell is taken: the live picture shows through */
   }
   const fillCells = (cx, cy, n) => {
-    const x1 = Math.min(gx, cx + n), y1 = Math.min(gy, cy + n);
-    actx.drawImage(tmp, cx * cs, cy * cs, (x1 - cx) * cs, (y1 - cy) * cs, cx * cs, cy * cs, (x1 - cx) * cs, (y1 - cy) * cs);
-    for(let yy = cy; yy < y1; yy++) for(let xx = cx; xx < x1; xx++){ const q = yy * gx + xx; if(!filled[q]){ filled[q] = 1; filledN++; } }
+    const x0 = cx * cs, y0 = cy * cs, w = Math.min(sw - x0, n * cs), h = Math.min(sh - y0, n * cs);
+    if(w > 0 && h > 0) actx.drawImage(tmp, x0, y0, w, h, x0, y0, w, h);
+    for(let yy = cy; yy < Math.min(gy, cy + n); yy++) for(let xx = cx; xx < Math.min(gx, cx + n); xx++) filled[yy * gx + xx] = 1;
   };
+  slitFillRest = EV ? () => { for(let u = 0; u < filled.length; u++) if(!filled[u]) fillCells(u % gx, (u / gx) | 0, 1); } : null;
   const t0 = performance.now();
 
   const tick = () => {
@@ -4596,16 +4566,10 @@ async function startScanOnce(){
     tctx.drawImage(vid, 0, 0, sw, sh);
     tctx.restore();
 
-    if(dir === 'r'){
-      const want = Math.floor(p * gx * gy);
-      while(filledN < want && oi < order.length){
-        const u = order[oi++]; if(filled[u]) continue;
-        const cx = u % gx, cy = (u / gx) | 0;
-        const n = Math.random() < 0.35 ? 2 + Math.floor(Math.random() * 3) : 1;
-        fillCells(cx, cy, n);
-      }
-      if(p >= 1) for(let u = 0; u < filled.length; u++) if(!filled[u]) fillCells(u % gx, (u / gx) | 0, 1);
-      ctx.drawImage(slitAccum, 0, 0);
+    if(EV){
+      while(ei < ev.length && ev[ei][0] <= p){ const u = ev[ei++][1]; fillCells(u % gx, (u / gx) | 0, 1); }
+      if(p >= 1 && slitFillRest) slitFillRest();
+      ctx.drawImage(tmp, 0, 0); ctx.drawImage(slitAccum, 0, 0);
     } else {
       const upto = Math.min(total, Math.round(p * total));
       if(upto > done){
@@ -4780,7 +4744,9 @@ async function startWeirdScan(){
   slitRaf = requestAnimationFrame(tick);
 }
 
+var slitFillRest = null;
 function finishSlitScan(){
+  if(slitFillRest){ try{ slitFillRest(); }catch(_){} slitFillRest = null; }   /* Dec 9b: Capture early = the rest from the last frame, never black */
   if(weirdStream) weirdStream.stop = true;
   let out;
   if(scanMode === 'weird'){
@@ -8138,6 +8104,7 @@ const MOD_ON = {
   tabPixelCard: () => !!(typeof PX !== 'undefined' && PX.on), tabWeirdCard: () => !!(src && src.mod === 'weird'), tabStereoCard: () => !!(src && src.mod === 'stereo'),
   tabStickerSheetCard: () => bmOn('sticker'), tabReceiptCard: () => bmOn('receipt'), tabSmearCard: () => bmOn('smear'), tabHaikuCard: () => bmOn('haiku'),
   tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle'),
+  tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
   tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!(src && src.mod === 'label')
 };
 function modOff(id){
@@ -8145,8 +8112,9 @@ function modOff(id){
   if(id === 'tabPixelCard'){ if(typeof pxLiveStop === 'function' && PX.live){ pxLiveStop(); if(stream) stopCam(); } pxPower(false); }
   else if(id === 'tabMirrorCard'){ preFx = null; if(src && src.mod === 'mirror' && src.base) src = src.base; if(stream) liveFxStart(); }
   else if(id === 'tabSketchCard'){ betaFx = null; }
+  else if(id === 'tabFrameCard'){ $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); }
   else if(id === 'tabOpticCard'){ if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }
-  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard'){ src = lastPlainSrc && !lastPlainSrc.mod ? lastPlainSrc : null; if(src) src.keepView = true; }
+  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){ src = lastPlainSrc && !lastPlainSrc.mod ? lastPlainSrc : null; if(src) src.keepView = true; }
   if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
   if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
   modSwSync(); log((c ? c.querySelector('.chev .tn').textContent.trim() : 'Mod') + ' off', 'ok');
@@ -8154,7 +8122,7 @@ function modOff(id){
 function modSwSync(){
   Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c) return; let on = false; try{ on = MOD_ON[id](); }catch(_){} c.classList.toggle('mod-on', on); });
 }
-document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle').forEach(t => {
+document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle, #lfGrid > .tab-card > .tab-toggle').forEach(t => {
   const c = t.closest('.tab-card'), ch = t.querySelector('.chev');
   if(ch && !ch.querySelector('.tn')){   /* icon and name in two boxes: a second line starts under the name, not under the icon */
     const first = ch.firstChild; let icon = '';
@@ -11445,6 +11413,91 @@ window.__blend = {FB, restore, blendFaces, delaunay, simFrom, simApply, simInv, 
 })();;
 </script>
 
+<script id="dec9b">
+/* ===================== Dec 9b: Photobooth compose, shapes, Live = Start, helpers ===================== */
+const BOOTH9 = {frames: null, mode: 'strip3'};
+/* the standard round heart (parametric), scaled into a w × h box at (x, y) */
+function heartPath(x, X, Y, w, h){
+  x.beginPath();
+  for(let i = 0; i <= 64; i++){ const t = i / 64 * Math.PI * 2, hx = 16 * Math.pow(Math.sin(t), 3), hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    const px = X + w / 2 + hx / 34 * w, py = Y + h * .44 - hy / 31 * h; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+  x.closePath();
+}
+function shapePath(x, shape, X, Y, w, h){
+  if(shape === 'heart') return heartPath(x, X, Y, w, h);
+  x.beginPath();
+  if(shape === 'circle'){ x.ellipse(X + w / 2, Y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); return; }
+  if(shape === 'arch'){ const r = w / 2; x.moveTo(X, Y + h); x.lineTo(X, Y + r); x.arc(X + r, Y + r, r, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); return; }
+  if(shape === 'round'){ const r = Math.min(w, h) * .18; x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); return; }
+  x.rect(X, Y, w, h);
+}
+const SHAPE_K = {'43': .75, sq: 1, '34': 4 / 3, wide: 9 / 16, heart: .92, circle: 1, arch: 1.2, round: .75};
+function coverInto(x, f, X, Y, w, h){ const k = Math.max(w / f.width, h / f.height), dw = f.width * k, dh = f.height * k; x.drawImage(f, X + (w - dw) / 2, Y + (h - dh) / 2, dw, dh); }
+function star5(x, cx, cy, r){ x.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+function bow(x, cx, cy, r){ x.beginPath(); x.moveTo(cx, cy); x.quadraticCurveTo(cx - r * 1.4, cy - r, cx - r * 1.3, cy + r * .2); x.quadraticCurveTo(cx - r * .8, cy + r * .6, cx, cy); x.quadraticCurveTo(cx + r * .8, cy + r * .6, cx + r * 1.3, cy + r * .2); x.quadraticCurveTo(cx + r * 1.4, cy - r, cx, cy); x.fill(); x.beginPath(); x.arc(cx, cy, r * .3, 0, Math.PI * 2); x.fill(); }
+function daisy(x, cx, cy, r){ x.save(); x.lineWidth = 2; for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4; x.beginPath(); x.ellipse(cx + Math.cos(a) * r * .6, cy + Math.sin(a) * r * .6, r * .4, r * .18, a, 0, Math.PI * 2); x.stroke(); } x.beginPath(); x.arc(cx, cy, r * .25, 0, Math.PI * 2); x.fill(); x.restore(); }
+function photoStrip9(frames, theme, shape, grid){
+  const Wd = W, n = frames.length, film = theme === 'film', pol = theme === 'polaroid';
+  const cols = grid ? 2 : 1, rows = Math.ceil(n / cols), side = film ? 40 : theme === 'plain' ? 14 : 26, gap = grid ? 12 : 14;
+  const cw = Math.floor((Wd - side * 2 - gap * (cols - 1)) / cols), k = SHAPE_K[shape] || .75, ch = Math.round(cw * k), extra = pol ? Math.round(cw * .16) : 0;
+  const top = 22, bot = 40, H = top + rows * (ch + extra) + (rows - 1) * gap + bot;
+  const c = document.createElement('canvas'); c.width = Wd; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, Wd, H); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  if(theme === 'comic'){ for(let yy = 4; yy < H; yy += 9) for(let xx = (yy / 9 | 0) % 2 * 4.5; xx < Wd; xx += 9){ x.beginPath(); x.arc(xx, yy, 1.8, 0, Math.PI * 2); x.fill(); } }
+  if(film){ x.fillRect(0, 0, 32, H); x.fillRect(Wd - 32, 0, 32, H); x.fillStyle = '#fff'; for(let yy = 10; yy < H - 14; yy += 24){ x.fillRect(9, yy, 14, 14); x.fillRect(Wd - 23, yy, 14, 14); } x.fillStyle = '#000'; }
+  if(theme === 'confetti'){ let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for(let i = 0; i < 90; i++){ const px = rnd() * Wd, py = rnd() * H; x.save(); x.translate(px, py); x.rotate(rnd() * 6); if(i % 3 === 0) x.fillRect(-4, -2, 8, 4); else if(i % 3 === 1){ x.beginPath(); x.arc(0, 0, 3, 0, Math.PI * 2); x.fill(); } else star5(x, 0, 0, 5); x.restore(); } }
+  frames.forEach((f, i) => {
+    const r = Math.floor(i / cols), cI = i % cols, X = side + cI * (cw + gap), Y = top + r * (ch + extra + gap);
+    if(pol || theme === 'comic' || theme === 'confetti'){ x.fillStyle = '#fff'; x.fillRect(X - 8, Y - 8, cw + 16, ch + extra + 16); x.fillStyle = '#000'; }
+    if(pol){ x.lineWidth = 2; x.strokeRect(X - 8, Y - 8, cw + 16, ch + extra + 16); }
+    x.save(); shapePath(x, shape, X, Y, cw, ch); x.clip(); coverInto(x, f, X, Y, cw, ch); x.restore();
+    x.lineWidth = theme === 'comic' ? 5 : 3; shapePath(x, shape, X, Y, cw, ch); x.stroke();
+    if(theme === 'bows') bow(x, X + cw / 2, Y + 2, 13);
+    if(theme === 'hearts' || theme === 'stars' || theme === 'flowers'){ for(let yy = Y + 10; yy < Y + ch; yy += 28){ [side / 2, Wd - side / 2].forEach(px => { if(theme === 'hearts'){ heartPath(x, px - 9, yy - 9, 18, 18); x.fill(); } else if(theme === 'stars') star5(x, px, yy, 9); else daisy(x, px, yy, 10); }); } }
+  });
+  if(theme === 'classic'){ x.lineWidth = 8; x.strokeRect(4, 4, Wd - 8, H - 8); }
+  const by = H - bot / 2;
+  if(theme === 'hearts') for(let i = 0; i < 7; i++){ heartPath(x, Wd / 2 - 99 + i * 30, by - 9, 18, 18); x.fill(); }
+  if(theme === 'stars') for(let i = 0; i < 7; i++) star5(x, Wd / 2 - 90 + i * 30, by, 9);
+  if(theme === 'bows') for(let i = 0; i < 5; i++) bow(x, Wd / 2 - 80 + i * 40, by, 9);
+  if(theme === 'flowers') for(let i = 0; i < 6; i++) daisy(x, Wd / 2 - 85 + i * 34, by, 11);
+  return c;
+}
+function boothCompose(){
+  const f = BOOTH9.frames; if(!f || !f.length) return;
+  const grid = BOOTH9.mode === '4' || BOOTH9.mode === 'crazy';
+  const c = photoStrip9(f, $('stTheme').value, $('stRatio').value, grid);
+  sidewaysBanner = false; rot = 0; src = {el: c, w: c.width, h: c.height, mod: 'booth'}; draw();
+}
+/* live colour filter (Funny Mirror…) goes into the shot */
+function grabFx(){ const c = grabFrameCanvas(false); if(!c) return c; try{ if(preFx){ const m = preFx(c); if(m) return m; } }catch(_){} return c; }
+['stTheme', 'stRatio'].forEach(id => $(id).addEventListener('change', () => { if(BOOTH9.frames && src && src.mod === 'booth') boothCompose(); }));
+
+/* Live = Start while the Photobooth or Scanline options are open (no separate Start button) */
+function capOpen(){ return !$('boothPanel').hidden ? 'booth' : !$('scanPanel').hidden ? 'scan' : ''; }
+function capLiveLabel(){ const k = capOpen(), b = $('btnLive'); b.classList.toggle('as-start', !!k); b.dataset.start = k === 'booth' ? '▶ START' : k === 'scan' ? (slitActive ? '■ STOP' : '▶ SCAN') : ''; }
+$('btnLive').addEventListener('click', e => {
+  const k = capOpen(); if(!k) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(k === 'booth') runPhotoBooth(); else startScanOnce();
+  setTimeout(capLiveLabel, 50);
+}, true);
+['btnBoothMenu', 'btnScanMenu'].forEach(id => $(id).addEventListener('click', () => setTimeout(capLiveLabel, 0)));
+setInterval(capLiveLabel, 700);
+/* opening a mod closes the Photobooth / Scanline options */
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabGrid .tab-toggle, #lfGrid .tab-toggle'); if(!t) return; if(capOpen() && !slitActive){ ['scan', 'booth'].forEach(k => { $(k + 'Panel').hidden = true; }); $('btnBoothMenu').classList.remove('active'); $('btnScanMenu').classList.remove('active'); capLiveLabel(); } }, true);
+
+/* Decoupage: opening it cuts the photo out (so it is ON, with its switch, like the other mods) */
+document.querySelector('#tabCollageCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabCollageCard').classList.contains('open') && src && !src.mod && !src.pano){ try{ cutOriginal = null; cutEdits = null; cutRun(); }catch(_){} } }, 60));
+/* General: live view size, filter + crop button colours */
+$('panX').addEventListener('input', e => { if(!stream || src) return; e.stopImmediatePropagation(); const k = .35 + (+$('panX').value / 1000) * .65; document.documentElement.style.setProperty('--liveScale', k); }, true);
+setInterval(() => {
+  const live = !!stream && !src; document.body.classList.toggle('live-size', live); if(live && $('panX').disabled){ $('panX').disabled = false; $('panX').value = Math.round(((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--liveScale')) || 1) - .35) / .65 * 1000); }
+  $('btnLiveFx').classList.toggle('fx-on', !!liveFx && !viewRaw); $('btnLiveFx').classList.toggle('fx-off', !liveFx || !!viewRaw);
+  $('btnCanvas').classList.toggle('crop-on', !!canvasMode);
+}, 400);
+
+</script>
 <script id="dec9Mods">
 /* ---------- Dec 9: real, scannable codes (QR, Code 128, EAN-13, UPC-A) ---------- */
 const FQR = (() => {
@@ -11591,7 +11644,7 @@ function fontTestPage(){
 
 /* ---------------- BANNER: a long sideways message, outline or filled, icons along it ---------------- */
 const BN_ICONS = {none: [], stars: ['star', 'sparkle'], hearts: ['heart'], flowers: ['flower', 'sun'], cute: ['catface', 'bunny', 'bear', 'frog', 'ghost'], party: ['k_balloon', 'k_gift', 'k_party', 'k_cake'], arrows: ['uRight'], mine: null};
-function buildBanner(){
+function buildBanner(flat){
   const text = ($d('bnText').value || 'FOTITAS').replace(/\s+/g, ' ').trim() || ' ';
   const style = $d('bnStyle').value, place = $d('bnPlace').value, set = $d('bnIcons').value, H = W;   /* the strip is W tall before turning */
   const fill = +$d('bnSize').value / 100, edge = place === 'edges' || place === 'both' ? Math.round(H * .16) : 0, th = Math.round((H - edge * 2) * fill);
@@ -11615,11 +11668,15 @@ function buildBanner(){
   });
   if(edge && keys.length){ const es = Math.round(edge * .8); for(let p = es; p < strip.width - es / 2; p += es * 1.5){ icon(keys[ki % keys.length], p, edge / 2, es); icon(keys[(ki + 1) % keys.length], p + es * .75, H - edge / 2, es); ki++; } }
   if($d('bnBorder').checked){ x.strokeStyle = ink; x.lineWidth = 4; x.strokeRect(6, 6, strip.width - 12, H - 12); }
-  /* turn it: the text runs along the roll */
+  if(flat) return strip;   /* Dec 9b: the stage shows it sideways (as you read it); the print turns it */
   const c = document.createElement('canvas'); c.width = H; c.height = strip.width; const cx2 = c.getContext('2d');
   cx2.translate(H, 0); cx2.rotate(Math.PI / 2); cx2.drawImage(strip, 0, 0); return c;
 }
-const bnApply = () => { if(!$d('tabBannerCard') || $d('tabBannerBody').hidden) return; const c = buildBanner(); toStage(c, 'banner'); $d('bnInfo').textContent = '≈ ' + Math.round(c.height / 8 / 10) + ' cm long'; };
+const bnApply = () => { if(!$d('tabBannerCard') || $d('tabBannerBody').hidden) return; const c = buildBanner(true);
+  try{ if(stream) stopCam(); }catch(_){}
+  rot = 0; mirror = false; currentZoom = 100; cropCx = .5; cropCy = .5; src = {el: c, w: c.width, h: c.height, mod: 'banner'}; sidewaysBanner = true; draw(); try{ updTabDots(); }catch(_){}
+  const cm = c.width / 8 / 10, inv = $d('bnStyle').value === 'inverse';
+  $d('bnInfo').innerHTML = '≈ ' + Math.round(cm) + ' cm long' + (inv ? '<br><b class="bn-warn">⚠ White on black is almost all black: the head gets very hot on long banners. Print in parts or with pauses, and let the printer cool down.</b>' : ''); };
 
 /* ---------------- USEFUL: Quick Note + templates (to-do, shopping, habits, week, thought of the day…) ---------------- */
 const UN_THOUGHTS = ['Small steps still count.', 'Drink some water. Then begin.', 'Make it before you make it perfect.', 'Be kind to your future self.', 'One thing at a time.', 'Rest is part of the work.',
