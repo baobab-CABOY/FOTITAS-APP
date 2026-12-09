@@ -1133,6 +1133,29 @@ body.live-size #vidWrap{width:calc(100% * var(--liveScale,1));margin:0 auto;max-
 .kiosk.kid .k-tools button b{font-size:28px;line-height:1}.kiosk.kid .k-tools button small{font:900 10px/1.2 "Arial Black",Arial,sans-serif;letter-spacing:.02em;margin-top:2px;color:#111}
 .kiosk.kid .k-tools button.on{background:#fde047!important;transform:translateY(2px);box-shadow:0 2px 0 #111!important}
 #fnAll .fn-item{padding:2px 8px}#fnAll .fn-item .cute-sw{flex:0 0 auto}#fnAll{max-height:300px;overflow:auto}#fnSample{width:100%;margin-top:6px}
+/* Dec 9b: one colour per kind of mod, and the store looks like the mods */
+#tabGrid > .tab-card[data-cat=make] > .tab-toggle,.mod-item[data-cat=make]{background:#fff4dc!important;border-color:#f59e0b!important}
+#tabGrid > .tab-card[data-cat=transform] > .tab-toggle,.mod-item[data-cat=transform]{background:#e0f4fd!important;border-color:#0ea5e9!important}
+#tabGrid > .tab-card[data-cat=creative] > .tab-toggle,.mod-item[data-cat=creative]{background:#f3e8ff!important;border-color:#a855f7!important}
+#tabGrid > .tab-card[data-cat=beta] > .tab-toggle,.mod-item[data-cat=beta]{background:#eef1f5!important;border-color:#64748b!important}
+html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .mod-item{background:var(--card)!important}
+#tabGrid > .tab-card[data-cat] > .tab-toggle{color:#111}
+.mod-item{border:2px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;min-height:92px;padding:10px!important;color:#111}
+.mod-item.off{opacity:.5;filter:grayscale(1);border-style:solid!important}
+.mod-item .mod-state{border-radius:999px!important}
+.mod-kits{flex-wrap:wrap;gap:6px}.kit-pill{display:inline-flex;gap:2px}.kit-pill .kit-edit{min-width:34px;padding:2px 6px}
+.mod-kit-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px;border:2px dashed var(--accent);border-radius:12px}.mod-kit-edit input{flex:1 1 120px}.mod-kit-edit span{font-size:12px;width:100%}
+.kit-editing .mod-item:not(.off){outline:3px solid #22c55e}
+.wiz-top{margin:8px 0}.wiz-top .tab-card{display:block!important;position:relative}
+.wiz-top .tab-toggle{width:100%;border:2px solid var(--line);border-radius:16px 16px 0 0;background:linear-gradient(135deg,#fde68a,#f9a8d4)!important;color:#111}
+.wiz-top .tab-body{border:2px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px;background:var(--card)}
+.wiz-top .tab-card:not(.open) .tab-toggle{border-radius:16px}
+.wiz-x{position:absolute;top:6px;right:44px;width:32px;height:32px;min-height:0!important;padding:0!important;border-radius:50%!important;font-weight:900;z-index:2}
+.wiz-guide details{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px}.wiz-guide summary{font-weight:800;cursor:pointer}.wiz-guide ul{margin:6px 0 2px 18px;padding:0}.wiz-guide p,.wiz-guide li{font-size:13px;line-height:1.4}
+.tour-hi{outline:4px solid #f472b6!important;outline-offset:3px;border-radius:12px;position:relative;z-index:50}
+.tour-bub{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:210;background:var(--card);color:var(--fg);border:3px solid var(--line);border-radius:16px;padding:12px;box-shadow:6px 6px 0 var(--line)}.tour-bub[hidden]{display:none}.tour-bub p{margin:4px 0 8px}
+.bt-help-note{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:150;min-height:48px;font-weight:800;border-radius:14px!important;background:#fde047!important;color:#111!important;border:3px solid #111!important}.bt-help-note[hidden]{display:none}
+.wn-box{max-height:88vh;overflow:auto}.wn-box input,.wn-box textarea{width:100%;margin:4px 0}.wn-steps{margin:4px 0 8px 18px;padding:0;font-size:13px}
 html,body{touch-action:manipulation}
 </style>
 </head>
@@ -2709,7 +2732,8 @@ html,body{touch-action:manipulation}
     <p class="bhint">Pick the modules you want in your app. Removing one only hides it: nothing is deleted, and you can add it back any time.</p>
     <div id="modCats" class="mod-cats"></div>
     <div id="modGrid" class="mod-grid"></div>
-    <div class="row" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button></div>
+    <div class="row mod-kits" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button><span id="modKits"></span></div>
+    <div id="modKitEdit" class="mod-kit-edit" hidden><input id="modKitName" maxlength="20"><span>Tap the mods for this kit</span><button type="button" id="btnKitSave" class="pill cap-start">✓ Save kit</button><button type="button" id="btnKitCancel" class="pill">Cancel</button></div>
   </div>
 </div>
 </div><!-- /#tabGrid -->
@@ -8031,7 +8055,7 @@ function modsApply(){
   let sep = false;
   MODS.filter(m => modCat === 'all' || m.cat === modCat).forEach(m => {
     if(m.beta && !sep && modCat === 'all'){ sep = true; const d = document.createElement('div'); d.className = 'mod-sep'; d.textContent = '🧪 BETA LAB: experiments, off until you add them. They may change or break.'; g.appendChild(d); }
-    const on = !modsOff.includes(m.id), b = document.createElement('button');
+    const on = KIT_EDIT ? KIT_EDIT.ids.includes(m.id) : !modsOff.includes(m.id), b = document.createElement('button');
     b.type = 'button'; b.className = 'mod-item' + (on ? '' : ' off'); b.dataset.mod = m.id; b.dataset.cat = m.cat;
     b.innerHTML = '<b>'+m.icon+' '+m.name+'<span class="mod-q" data-q="1" title="What is it?">?</span></b>'+(m.beta ? '<i class="beta-big">BETA</i>' : '')+'<span>'+m.desc+'</span><span class="mod-more" hidden></span><span class="mod-state">'+(on ? '✓ INSTALLED' : '+ ADD')+'</span>';
     g.appendChild(b);
@@ -8043,12 +8067,29 @@ $('modGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-mod]'); if(!b) return;
   const id = b.dataset.mod, m = MODS.find(x => x.id === id);
   if(e.target.closest('[data-q]')){ const mo = b.querySelector('.mod-more'); mo.textContent = (HELP[id] && HELP[id].what) || m.desc; mo.hidden = !mo.hidden; return; }
+  if(KIT_EDIT){ KIT_EDIT.ids = KIT_EDIT.ids.includes(id) ? KIT_EDIT.ids.filter(x => x !== id) : KIT_EDIT.ids.concat([id]); modsApply(); return; }   /* Dec 9b: picking a custom kit */
   modsOff = modsOff.includes(id) ? modsOff.filter(x => x !== id) : modsOff.concat([id]);
   log('Mod Store: '+m.name+(modsOff.includes(id) ? ' removed (hidden)' : ' installed'), 'ok');
   modsApply();
 });
 $('btnModAll').addEventListener('click', () => { modsOff = []; modsApply(); log('Mod Store: all modules installed', 'ok'); });
 $('btnModMin').addEventListener('click', () => { modsOff = MODS.map(m => m.id).filter(id => !MOD_MIN.includes(id)); modsApply(); log('Mod Store: minimal kit', 'ok'); });
+/* Dec 9b: three custom kits you name and fill yourself */
+let KIT_EDIT = null, MOD_KITS = [];
+try{ MOD_KITS = JSON.parse(localStorage.getItem('fotitasModKits') || '[]') || []; }catch(_){}
+while(MOD_KITS.length < 3) MOD_KITS.push({name: 'Custom ' + (MOD_KITS.length + 1), ids: []});
+function kitsRender(){
+  const h = $('modKits'); h.innerHTML = '';
+  MOD_KITS.forEach((k, i) => { const w = document.createElement('span'); w.className = 'kit-pill';
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'pill'; a.textContent = k.name + (k.ids.length ? '' : ' (empty)'); a.addEventListener('click', () => { if(!k.ids.length){ kitEdit(i); return; } modsOff = MODS.map(m => m.id).filter(id => !k.ids.includes(id)); modsApply(); log('Mod Store: ' + k.name, 'ok'); });
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'pill kit-edit'; e.textContent = '✏'; e.title = 'Edit this kit'; e.addEventListener('click', () => kitEdit(i));
+    w.append(a, e); h.appendChild(w); });
+}
+function kitEdit(i){ KIT_EDIT = {i, ids: MOD_KITS[i].ids.slice()}; $('modKitName').value = MOD_KITS[i].name; $('modKitEdit').hidden = false; $('tabModBody').classList.add('kit-editing'); modsApply(); }
+function kitDone(save){ if(save && KIT_EDIT){ MOD_KITS[KIT_EDIT.i] = {name: ($('modKitName').value || '').trim() || 'Custom ' + (KIT_EDIT.i + 1), ids: KIT_EDIT.ids}; try{ localStorage.setItem('fotitasModKits', JSON.stringify(MOD_KITS)); }catch(_){} }
+  KIT_EDIT = null; $('modKitEdit').hidden = true; $('tabModBody').classList.remove('kit-editing'); kitsRender(); modsApply(); }
+$('btnKitSave').addEventListener('click', () => kitDone(true)); $('btnKitCancel').addEventListener('click', () => kitDone(false));
+kitsRender();
 modsApply();
 
 /* ====================== V1.7.3 (Dec 7): General ====================== */
@@ -11924,6 +11965,115 @@ FONT_SELECTS.forEach(fontOpts);
 fdbAll().then(async list => { for(const r of list){ try{ await fontAdd(r); }catch(_){} } fontsRefresh(); if(FONT_GLOBAL && FONT_GLOBAL !== 'mono') fontGlobalSet(FONT_GLOBAL); });
 try{ wire(); }catch(e){ log('Dec 9 mods: ' + errStr(e), 'err'); }
 window.__dec9 = {buildBanner, buildUseful, buildPaper, fontTestPage, wzTest, FQR, FBAR, PACKS};
+})();
+
+</script>
+<script id="dec9c">
+/* ===================== Dec 9b: First print panel (top) + guided tour + "We need you" printer report ===================== */
+const FOTI_HELP_EMAIL = '';   /* owner's support address (mailto); empty = the report goes to the FOTITAS server only */
+(() => {
+const $e = id => document.getElementById(id);
+const card = $e('tabWizCard'), grid = $e('tabGrid'), slot = document.createElement('div');
+slot.id = 'wizTop'; slot.className = 'wiz-top'; $e('mainStageCard').before(slot);
+const GUIDE = `
+<details open><summary>🧭 Connect &amp; first print</summary><p>Turn the printer on (charged, paper in, lid closed). Tap the Bluetooth button (top left), pick your printer in the list, then press the button below: it prints a test card. All 8 grey steps should look different and the box should be complete.</p></details>
+<details><summary>🧻 Paper</summary><ul><li><b>Thermal paper only</b> (no ink, the head heats the paper). 57–58 mm rolls for most mini printers; label printers use their own labels.</li><li>Choose <b>BPA-free and BPS-free</b> (phenol-free) paper, especially for kids and things you touch often.</li><li>Sticker paper, coloured and long-life (5–10 years) paper exist. Normal receipts fade in light and heat: keep prints in an album or a box.</li><li>Shiny side faces the head. If the print is blank, the roll is upside down.</li></ul></details>
+<details><summary>🖨 Printers</summary><ul><li>Works today (owner tested): <b>Phomemo M02X</b>, <b>MXW01 / JEPEErbz C9</b> cat printers.</li><li>In the app but not tested on a real printer yet: Phomemo M110/M120/M220, GB01–GB03, Niimbot D11/D110/B1/B21, some BLE ESC/POS 58 mm printers.</li><li>Best for photos: 203 dpi, 58 mm, Bluetooth LE. "Classic Bluetooth only" printers cannot work in a browser.</li><li>Yours is not working? Tap <b>"Can't see your printer?"</b> below: we want to make it work.</li></ul></details>
+<details><summary>✨ Good prints</summary><ul><li>Good light and a plain background make the best photos. Faces: try the Cutest or High-Key look.</li><li>Dark pictures use a lot of heat: the Burn % under the picture tells you. Above 100 % print in parts or let the printer cool.</li><li>Darker or paler: the ◐ contrast button and Darkness in Advanced &amp; Debug.</li><li>Long banners and strips: keep the printer on a table so the paper comes out freely.</li></ul></details>
+<details><summary>🧩 How the app works</summary><ul><li><b>LIVE</b> opens the camera, the picture button loads a photo. While Live is on, the big Print button takes the photo.</li><li><b>Look · Frame · Strip</b>: the dither style, a frame with text, and posters in several strips.</li><li><b>Mods</b>: tap one to open its settings. Closed but still active, it shows a green ON switch: tap it to turn the mod off.</li><li><b>Mod Store</b> (last tab): add or hide mods, or make your own kits.</li><li>The <b>Camera Roll</b> keeps your pictures on this device, ☁ sends them to your account.</li></ul></details>
+<details><summary>⚙️ Advanced &amp; Debug</summary><p>At the bottom: printer model, darkness and speed, heat safety, memory limit, the printer protocol lab (write a profile for an unknown printer) and the log. If something goes wrong, the log is what helps us fix it.</p></details>`;
+$e('tabWizBody').insertAdjacentHTML('afterbegin', '<div class="wiz-guide">' + GUIDE + '</div>');
+$e('tabWizBody').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:8px"><button type="button" id="wzTour" class="pill">👀 Show me around</button><button type="button" id="wzHelp" class="pill">🙋 Can\'t see your printer?</button></div>');
+const pinned = () => { try{ return localStorage.getItem('fotitasWizTop') !== '0'; }catch(_){ return true; } };
+const close = document.createElement('button'); close.type = 'button'; close.className = 'wiz-x'; close.textContent = '✕'; close.title = 'Remove from the top (it stays in the mods)'; close.setAttribute('aria-label', 'Close First print');
+function place(){
+  if(pinned()){ slot.appendChild(card); card.classList.add('wiz-pinned'); card.hidden = false; slot.hidden = false; const b = $e('tabWizBody'); b.hidden = false; card.classList.add('open'); if(!card.querySelector('.wiz-x')) card.querySelector('.tab-toggle').after(close); }
+  else { card.classList.remove('wiz-pinned'); close.remove(); grid.insertBefore(card, $e('tabModCard')); slot.hidden = true; }
+}
+close.addEventListener('click', e => { e.stopPropagation(); try{ localStorage.setItem('fotitasWizTop', '0'); }catch(_){} card.classList.remove('open'); $e('tabWizBody').hidden = true; place(); log('First print moved to the mods (🧭 First print).', 'ok'); });
+card.querySelector('.tab-toggle').addEventListener('click', e => { if(card.classList.contains('wiz-pinned')){ e.stopImmediatePropagation(); const b = $e('tabWizBody'); b.hidden = !b.hidden; card.classList.toggle('open', !b.hidden); } }, true);
+place();
+
+/* guided tour: highlights each part with a short note */
+const TOUR = [['btnConnect', 'Bluetooth: connect your printer here.'], ['btnLive', 'LIVE: the camera. While it is on, the big Print button takes the photo.'], ['btnPrint', 'Print: sends the picture to the printer.'], ['lfGrid', 'Look · Frame · Strip: the style of the dots, a frame with text, posters in strips.'],
+  ['tabGrid', 'Mods: tap one to open it. A green ON switch means it is still working: tap the switch to turn it off.'], ['tabModCard', 'Mod Store: add or hide mods, make your own kits.'], ['btnToggleConsole', 'Advanced & Debug: printer settings and the log.']];
+let ti = -1; const bub = document.createElement('div'); bub.className = 'tour-bub'; bub.hidden = true; document.body.appendChild(bub);
+function tourStep(){
+  document.querySelectorAll('.tour-hi').forEach(e => e.classList.remove('tour-hi'));
+  ti++; if(ti >= TOUR.length){ bub.hidden = true; ti = -1; return; }
+  const [id, t] = TOUR[ti], el = $e(id); if(!el || el.offsetParent === null){ tourStep(); return; }
+  el.classList.add('tour-hi'); el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  bub.innerHTML = '<b>' + (ti + 1) + ' / ' + TOUR.length + '</b><p></p><div class="row"><button type="button" class="pill cap-start">' + (ti === TOUR.length - 1 ? 'Done ✓' : 'Next →') + '</button><button type="button" class="pill">Stop</button></div>';
+  bub.querySelector('p').textContent = t; bub.hidden = false;
+  bub.querySelector('.cap-start').onclick = tourStep; bub.querySelectorAll('button')[1].onclick = () => { ti = TOUR.length; tourStep(); };
+}
+$e('wzTour').addEventListener('click', () => { ti = -1; tourStep(); });
+
+/* ---------- WE NEED YOU: unknown printer report ---------- */
+const BT_SEEN = [];   /* every device the browser showed us this session */
+{ const _r = BT.request; BT.request = async function(opts){ const d = await _r.apply(this, arguments); try{ if(d) BT_SEEN.push({name: d.name || '(no name)', id: d.id, when: new Date().toISOString()}); }catch(_){} return d; }; }
+async function envInfo(){
+  const n = navigator, c = n.connection || {}, ua = n.userAgent || '';
+  const lines = ['App: ' + (document.title || '') + ' · ' + location.href, 'Time: ' + new Date().toString(), 'Browser: ' + ua,
+    'Bluefy: ' + /bluefy/i.test(ua) + ' · iOS: ' + /iphone|ipad|ipod/i.test(ua) + ' · Android: ' + /android/i.test(ua) + ' · Mac: ' + /mac os x/i.test(ua) + ' · Windows: ' + /windows/i.test(ua),
+    'Platform: ' + (n.userAgentData ? JSON.stringify(n.userAgentData.brands || []) + ' ' + (n.userAgentData.platform || '') + (n.userAgentData.mobile ? ' mobile' : '') : n.platform),
+    'Screen: ' + screen.width + '×' + screen.height + ' @' + devicePixelRatio + ' · window ' + innerWidth + '×' + innerHeight + ' · standalone: ' + (matchMedia('(display-mode: standalone)').matches || !!n.standalone),
+    'Language: ' + n.language + ' · time zone: ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+    'Network: ' + (n.onLine ? 'online' : 'offline') + (c.effectiveType ? ' · ' + c.effectiveType : '') + (c.downlink ? ' · ' + c.downlink + ' Mb/s' : '') + (c.rtt != null ? ' · rtt ' + c.rtt + ' ms' : '') + ' (a VPN cannot be detected from a web page)',
+    'CPU cores: ' + (n.hardwareConcurrency || '?') + ' · memory: ' + (n.deviceMemory ? n.deviceMemory + ' GB' : '?'),
+    'Web Bluetooth: ' + !!n.bluetooth + ' · getDevices: ' + !!(n.bluetooth && n.bluetooth.getDevices) + ' · LE scan: ' + !!(n.bluetooth && n.bluetooth.requestLEScan),
+    'Printer model chosen: ' + (($e('printerModel') || {}).value || '') + ' · connected: ' + printerReady() + (typeof dev !== 'undefined' && dev ? ' · device: ' + (dev.name || '(no name)') : '')];
+  try{ if(n.bluetooth && n.bluetooth.getAvailability) lines.push('Bluetooth adapter on: ' + await n.bluetooth.getAvailability()); }catch(_){}
+  return lines.join('\n');
+}
+async function btList(){
+  const out = BT_SEEN.map(d => '- picked: ' + d.name + ' (' + d.id + ') ' + d.when);
+  try{ const k = await BT.known(); k.forEach(d => out.push('- allowed before: ' + (d.name || '(no name)') + ' (' + d.id + ')')); }catch(_){}
+  return out.length ? out.join('\n') : '(none yet: the browser only shows us the devices you pick. Tap "Scan" to pick your printer from the full list.)';
+}
+async function scanAll(){
+  const n = navigator;
+  if(n.bluetooth && n.bluetooth.requestLEScan){   /* Chrome with the experimental flag: a real 10 s list of everything nearby */
+    try{ const seen = {}; const scan = await n.bluetooth.requestLEScan({acceptAllAdvertisements: true});
+      const h = e => { seen[e.device.id] = (e.device.name || e.name || '(no name)') + ' · rssi ' + e.rssi + ' · uuids ' + (e.uuids || []).join(','); };
+      n.bluetooth.addEventListener('advertisementreceived', h); await new Promise(r => setTimeout(r, 10000)); scan.stop(); n.bluetooth.removeEventListener('advertisementreceived', h);
+      Object.values(seen).forEach(s => BT_SEEN.push({name: s, id: 'scan', when: new Date().toISOString()})); return; }catch(_){}
+  }
+  try{ await BT.request({acceptAllDevices: true, optionalServices: Array.from(new Set(SERVICES.map(s => s.toLowerCase())))}); }catch(e){ log('Scan: ' + errStr(e), 'warn'); }
+}
+async function buildReport(){
+  const logTxt = ($e('log') ? $e('log').innerText : '').split('\n').slice(-400).join('\n');
+  return '=== FOTITAS printer report ===\nPrinter (your words): ' + ($e('wnName').value || '') + '\nContact: ' + ($e('wnContact').value || '') + '\nNotes: ' + ($e('wnNote').value || '') +
+    '\n\n--- Bluetooth devices ---\n' + await btList() + '\n\n--- App and device ---\n' + await envInfo() + '\n\n--- Log (last 400 lines) ---\n' + logTxt;
+}
+const box = document.createElement('div'); box.id = 'wnBox'; box.className = 'foti-ask'; box.hidden = true;
+box.innerHTML = `<div class="foti-ask-box wn-box"><b>🙋 WE NEED YOU!</b>
+<p>Your printer is not in FOTITAS yet, or it does not print? Send us its details: we will do our best to make it work, and talk with you directly until it does. When we solve it, the fix goes to everyone with that printer. <b>Help us solve yours and you get FOTITAS free for life.</b></p>
+<ol class="wn-steps"><li>Take a photo of the printer, <b>front and back</b>, with every label and sticker readable (model, FCC ID, serial).</li><li>Tap <b>📡 Scan</b> and pick your printer in the list (even if it fails).</li><li>Tap <b>📋 Copy the report</b> (or Send it), then email it with the photos${FOTI_HELP_EMAIL ? ' to <b>' + FOTI_HELP_EMAIL + '</b>' : ''}.</li></ol>
+<input id="wnName" maxlength="80" placeholder="Printer name / model (as written on it)"><input id="wnContact" maxlength="120" placeholder="How can we reach you? (email, Instagram…)"><textarea id="wnNote" rows="2" maxlength="600" placeholder="What happens? (not in the list, connects but blank paper…)"></textarea>
+<div class="foti-ask-btns"><button type="button" id="wnScan">📡 Scan (pick your printer)</button><button type="button" id="wnCopy" class="primary">📋 Copy the report</button>${FOTI_HELP_EMAIL ? '<button type="button" id="wnMail">✉ Email it</button>' : ''}<button type="button" id="wnSend">☁ Send to the FOTITAS team</button><button type="button" id="wnClose">Close</button></div><p id="wnMsg" class="bhint"></p></div>`;
+document.body.appendChild(box);
+const wnMsg = t => { $e('wnMsg').textContent = t; };
+function openWN(){ box.hidden = false; try{ $e('wnName').value = $e('wnName').value || ((typeof dev !== 'undefined' && dev && dev.name) || ''); }catch(_){} }
+$e('wnClose').addEventListener('click', () => box.hidden = true);
+$e('wnScan').addEventListener('click', async () => { wnMsg('Pick your printer in the list…'); await scanAll(); wnMsg('Seen: ' + (BT_SEEN.map(d => d.name).join(', ') || 'nothing')); });
+$e('wnCopy').addEventListener('click', async () => { const r = await buildReport(); try{ await navigator.clipboard.writeText(r); wnMsg('Copied ✓ (' + Math.round(r.length / 1000) + ' kB). Paste it in your email with the photos.'); }catch(_){ const t = document.createElement('textarea'); t.value = r; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); wnMsg('Copied ✓'); }catch(__){ wnMsg('Copy blocked by the browser: long-press the text to copy it.'); } t.remove(); } });
+if($e('wnMail')) $e('wnMail').addEventListener('click', async () => { const r = await buildReport(); location.href = 'mailto:' + FOTI_HELP_EMAIL + '?subject=' + encodeURIComponent('FOTITAS printer: ' + ($e('wnName').value || 'unknown')) + '&body=' + encodeURIComponent(r.slice(0, 6000) + '\n\n(Full report copied: paste it here if it is cut.)'); });
+$e('wnSend').addEventListener('click', async () => {
+  if(!(CLOUD && CLOUD.user)){ wnMsg('Sign in to your FOTITAS account (Profile) to send it, or copy the report and email it.'); return; }
+  try{ const sb = await cloud(), r = await buildReport(), name = ($e('wnName').value || 'Unknown printer').slice(0, 80);
+    sbOk(await sb.from('printer_reports').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), contact: ($e('wnContact').value || '').slice(0, 120), printer_name: name, report: r.slice(0, 60000)}));
+    try{ sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), category: 'printers', title: ('Support printer: ' + name).slice(0, 80), body: ('Printer report sent. ' + ($e('wnNote').value || '')).slice(0, 500)})); }catch(_){}
+    wnMsg('Sent ✓ Thank you! It is also in Community → Vote → Printers so others can vote for it. Email the photos too.'); }
+  catch(e){ wnMsg('Could not send: ' + errStr(e) + '. Copy the report instead.'); }
+});
+$e('wzHelp').addEventListener('click', openWN);
+/* the note under the Bluetooth button, shown after a connect attempt */
+const note = document.createElement('button'); note.type = 'button'; note.id = 'btHelpNote'; note.className = 'bt-help-note'; note.hidden = true; note.textContent = '🙋 Cannot see your printer or make it work?! Tap here';
+document.body.appendChild(note); note.addEventListener('click', () => { note.hidden = true; openWN(); });
+$e('btnConnect').addEventListener('click', () => { setTimeout(() => { if(!printerReady()) note.hidden = false; }, 1500); });
+setInterval(() => { if(printerReady()) note.hidden = true; }, 2000);
+window.__wn = {openWN, buildReport, envInfo};
 })();
 
 </script>
