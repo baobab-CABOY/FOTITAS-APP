@@ -15,6 +15,14 @@
 - Supabase: `fotitas_v176_ideas_challenges_reports` applied (suggestions images + jump + ideas, user_challenges, printer_reports; RLS).
 - Tests: t14 tab order updated; full `npm test` + t13_faceblend pass.
 
+
+## 2026-12-09 · Printer ecosystem research
+- Identified OpenTLP as the strongest reusable hardware catalogue: 161 device records, 18 protocol families, CC0-1.0 data export, MIT original code. Only 3 catalogue records were marked verified at research time; most drivers are experimental.
+- Added a comparative review of OpenTLP, Photoboot, thermal-label/labelife, thermal-label, MeowPrinter, Phomemo M02X/M02 Pro projects, ESC/POS DB and platform-specific ESC/POS libraries to docs/PRINTER-PROTOCOLS.md §10.
+- Key caution: model counts are not verified compatibility. Labelife lists 95 devices with 0 verified; Photoboot marks most of its broad model list as not yet tried.
+- Flagged conflicting M02-family claims: an independent M02X implementation says M02X is not wire-compatible with older M02/M02 Pro/M02S/T02. Do not replace FOTITAS's owner-reported working M02X path without byte-level comparison.
+- Research/documentation only: no printer driver, compatibility status, production app code, or hardware verification changed.
+
 ## V1.7.5 BETA — Dec 9 owner list (2026-12-09, Claude)
 - UI: Bluetooth is the first button of the top bar; the top bar shows from the start; page zoom off on phones; Reset, Roll load / delete / clear and "already a favorite" are real pop-ups.
 - Mods open like Look · Frame · Strip: the bubbles stay where they are and the settings open underneath. Names are two lines max, second line aligned under the first. A mod that is closed but still working shows a green ON switch in place of its name (icon kept): tap it to turn the mod off. Covers Pixel Art, Haiku, Funny Mirror, Sketch, Time smear, Receipts, Sticker sheet, Doodle, Face Blend, Mural, Double exposure, Sticker, Optical, Collage, Endless, 3D, Banner, Useful, Paper. No more blinking ON dot, intro texts or Stop buttons inside mods (the ? has the explanation).
