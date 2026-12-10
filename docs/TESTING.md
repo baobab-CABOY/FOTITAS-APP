@@ -5,7 +5,7 @@ Every reply that ships a build ends with this procedure, filled in for that buil
 ## 0. Before you start
 - Open the link the reply gives you, then **reload once** (test links can serve an older copy for a few minutes). The first log line must say the same build, for example "FOTITAS V1.7.9 BETA ready"; if not, reload again.
 - Where to look: the lines just **under the image** (printer / label info in black, heat-guard pauses in red) and Advanced & Debug → log.
-- Test builds: `https://raw.githack.com/baobab-CABOY/FOTITAS-APP/<branch>/index.html`, live: `https://baobab-caboy.github.io/FOTITAS-APP/`). Check the version in the title (for example "V1.7.8 BETA").
+- Test builds: always a link pinned to the commit, `https://raw.githack.com/baobab-CABOY/FOTITAS-APP/<full commit hash>/index.html` (a branch link can serve an old cached copy for a long time, owner saw V1.7.8 instead of V1.7.9), live: `https://baobab-caboy.github.io/FOTITAS-APP/`). Check the version in the title (for example "V1.7.8 BETA").
 - Close the printer's own app (most printers accept only one connection).
 - Printer charged, paper loaded. Note the paper: **brand roll / sticker labels (size) / generic 58 mm roll**.
 - In the app: Advanced & Debug → Clear log.
