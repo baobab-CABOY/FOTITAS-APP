@@ -6,12 +6,16 @@ Last updated 2026-12-09 (evening). Rule: a row changes only after a real print o
 
 | Driver | Printers | In app | Dry run | Real print | Notes |
 |---|---|---|---|---|---|
-| `m02x` | Phomemo M02/M02S/M02X/T02 | main V1.3.1, MULTI 0.2 | no | **Owner reports M02X works** (version not stated) | MULTI 0.2 driver not yet run on hardware |
+| `m02x` | Phomemo M02/M02X/T02 (M02S moved to `phomemo` in V1.7.7) | main V1.3.1, MULTI 0.2 | no | **Owner reports M02X works** (version not stated) | MULTI 0.2 driver not yet run on hardware |
 | `mxw01` | MXW01 cat, JEPEErbz C9 | main V1.3.1 ("MXW01"), MULTI 0.2 | no | **Owner reports C9 works** (version not stated) | No log yet showing whether `AE03` exists. Bytes still `unverified` |
-| `m110` | Phomemo M110/M120/M220 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned |
+| `m110` | Phomemo M110/M120/M220 | main V1.3.2, MULTI 0.2 | no | V1.7.6: prints in pieces (owner) | Owner now owns an M110 (see V1.7.7 row) |
 | `gb0x` | GB01/02/03, GT01, YT01, MX05-MX10 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned |
-| `niimbot` | D11, D110, D101, B1, B18, B21 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned. Newer 300 dpi firmware may differ |
+| `niimbot` | D11, D110, D101, B1, B18, B21 | main V1.3.2, MULTI 0.2 | no | V1.7.6: B1 prints nothing (owner) | Replaced in main V1.7.7; MULTI still has the old one |
 | `escpos` | GOOJPRT, Munbyn, Xprinter (BLE only) | main V1.3.2, MULTI 0.2 | no | no | Printer not owned. Many units are Classic-only |
+| `m110` (V1.7.7 rewrite) | M110 / M120 / M220 / M221 | main V1.7.7 | sim | **Owner: V1.7.6 printed in pieces (2026-12-09)**; V1.7.7 not tried | One raster block per label now |
+| `niimbot` (V1.7.7 rewrite) | ≈70 Niimbot models, 7 job formats | main V1.7.7 | sim | **Owner: B1 connected, printed nothing with V1.7.6**; V1.7.7 not tried | NiimBlueLib port; replies tested against real captures |
+| `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
+| `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 
 ## Software checks (simulation, jsdom + fake BLE)
@@ -140,3 +144,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - `docs/PRINTER-CATALOGUE-COMPARISON.md`: OpenTLP (161 devices) vs FOTITAS. Static prediction: 28 devices map cleanly onto a FOTITAS driver family, 34 with caveats, 87 would get the wrong driver from today's auto-detect (FF00 / Niimbot service scored as M02X), 12 have no driver or no BLE.
 - Lead for the open M02X item: `1A 04 nn` is probably the battery answer to `1F 11 08` (sgrankin, one M02X). Still `unverified` here.
 - Found by reading the code (not fixed yet): `nbWidth()` gives a B18 384 px instead of 192 (see BUGS-FIXES-LOG).
+
+## 2026-12-09 evening · V1.7.7 BETA printers (Claude, branch feat/printers-v177)
+- Real prints: none. Everything new is simulation-tested (jsdom + fake BLE). Owner-working M02X and C9: byte-identical to main (t20).
+- Owner reports used: M110 printed in pieces, B1 did nothing (both V1.7.6). Fix reasons in CHANGELOG; both need a real print.
+- Tests: full `npm test` passes (t20, t21 added); the 2 `ERR` lines in t18 are the known jsdom noise, also on main.

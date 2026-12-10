@@ -53,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.6 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.7 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -1193,6 +1193,12 @@ html,body{touch-action:manipulation}
       <option value="m110">M110 ?</option>
       <option value="niimbot">Niimbot ?</option>
       <option value="escpos">ESC/POS ?</option>
+      <option value="phomemo">P2 / M02 Pro ?</option>
+      <option value="dq">D30 / Q30 ?</option>
+      <option value="peripage">PeriPage ?</option>
+      <option value="luck">Luck / P50 ?</option>
+      <option value="paperang">Paperang ?</option>
+      <option value="v5c">YTB01 ?</option>
     </select>
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
@@ -2792,7 +2798,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.6 BETA</p>
+      <p class="label">FOTITAS V1.7.7 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -2865,6 +2871,10 @@ html,body{touch-action:manipulation}
       <label class="sl">Delay ms <input id="delay" type="number" value="25" min="0" max="100"></label>
       <label class="sl"><input id="rot180" type="checkbox" style="width:auto"> Rotate 180° when printing</label>
       <label class="sl"><input id="autoDisc" type="checkbox" style="width:auto"> M02X: disconnect after each print (waits until it has finished)</label>
+      <label class="sl">Exact printer model (sets head width and protocol variant)<select id="printerVariant"></select></label>
+      <div class="hint" id="printerEvidence" style="font-size:12px;opacity:.8"></div>
+      <label class="sl">Label paper (M110, Niimbot, D30)<select id="labelMedia"><option value="gap" selected>Labels with gaps</option><option value="continuous">Continuous roll</option><option value="mark">Black mark</option></select></label>
+      <label class="sl"><input id="m02xWaitDone" type="checkbox" style="width:auto"> M02X test: wait for the printer's own "done" signal (1A 0F 0C) instead of a timer before disconnecting</label>
       <label class="sl"><input id="poll" type="checkbox" style="width:auto"> Poll status while printing</label>
       <label class="sl">Feed rows after image <input id="feed" type="number" value="40" min="0" max="200"></label>
       <label class="sl"><input id="bleDry" type="checkbox" style="width:auto"> Dry run (GB0x, M110, Niimbot, ESC/POS): log the bytes, send nothing</label>
@@ -3000,6 +3010,138 @@ const M02X_FF00_SVC = f16('ff00');
 const CAT_AE30_SVC = f16('ae30');
 const ESC_PAIRS = [['18f0', '2af1'], ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'], ['ffe0', 'ffe1'], ['fff0', 'fff2']];
 
+/* ---------- V1.7.7 printer model table (docs/PRINTER-CATALOGUE-COMPARISON.md). One row per model: which driver, head width,
+   dpi, protocol variant and how much evidence exists. Name prefixes are matched longest first; a space, "_" or "-" in a table
+   name also matches the other two. Sources: Photoboot src/printers/models.ts (MIT, 001d9e2), OpenTLP hardware records (CC0,
+   cd3e4da), NiimBlueLib printer_models.ts + print_tasks (MIT, 1de2510), s04/phomemo (MIT), sgrankin/phomemo (MIT).
+   ev: 'owner'    = prints for the FOTITAS owner (STATUS.md)
+       'printed'  = printed on real hardware by the cited open-source project (not by FOTITAS)
+       'reported' = protocol reported / implemented by others, nobody we can cite printed this exact model
+       'new'      = FOTITAS port, not tried on any printer yet
+       'none'     = known printer, FOTITAS has no driver for it yet
+   drv: m02x / cat are the owner-working drivers (bytes locked by tests/t20.js). The rest are REG drivers. ---------- */
+const EVIDENCE = {owner: 'works (owner-tested)', printed: 'printed by another open-source app, not yet by FOTITAS', reported: 'protocol from other apps, not tested on this model', new: 'new driver, not tested on any printer yet', none: 'known printer, no FOTITAS driver yet'};
+const PRINTER_MODELS = [
+  /* Phomemo, ESC/POS-style on FF00 */
+  {id: 'ph_m02x', label: 'Phomemo M02X', drv: 'm02x', names: ['M02X', 'M02D', 'M02E', 'MR2', 'M02A', 'KP-Q1'], w: 384, dpi: 203, ev: 'owner'},
+  {id: 'ph_m02', label: 'Phomemo M02 / T02', drv: 'm02x', names: ['M02', 'M02C', 'Mr.in', 'T02', 'T02E', 'Q02E', 'C02E', 'Memoking', 'Phomemo'], w: 384, dpi: 203, ev: 'reported', note: 'same bytes as the working M02X path (vivier/phomemo-tools M02 sequence)'},
+  {id: 'ph_m02pro', label: 'Phomemo M02 Pro', drv: 'phomemo', v: 's04', names: ['M02 Pro', 'M02PRO', 'sandymaro'], w: 576, dpi: 300, ev: 'printed', note: 's04/phomemo, tested on an M02 Pro'},
+  {id: 'ph_m02s', label: 'Phomemo M02S', drv: 'phomemo', v: 's04', names: ['M02S', 'Mr.in_M02S'], w: 576, dpi: 300, ev: 'reported', note: 'width disputed: 576 (s04, Photoboot), 512 (sgrankin), 384 (OpenTLP)'},
+  {id: 'ph_p2', label: 'Phomemo P2 / P2S', drv: 'phomemo', v: 'p2', names: ['P2'], w: 552, dpi: 300, ev: 'printed', note: 'Photoboot builds and tests on a P2S'},
+  {id: 'ph_m03', label: 'Phomemo M03', drv: 'phomemo', v: 'mseries', names: ['M03'], w: 432, dpi: 203, ev: 'reported'},
+  {id: 'ph_m200', label: 'Phomemo M200', drv: 'phomemo', v: 'mseries', names: ['M200'], w: 608, dpi: 203, ev: 'reported'},
+  {id: 'ph_m250', label: 'Phomemo M250 / M260', drv: 'phomemo', v: 'mseries', names: ['M250', 'M260'], w: 576, dpi: 203, ev: 'reported'},
+  {id: 'ph_m04', label: 'Phomemo M04S / M04AS', drv: 'phomemo', v: 'm04', names: ['M04S', 'M04AS'], w: 600, dpi: 300, ev: 'reported'},
+  {id: 'ph_m110', label: 'Phomemo M110 / M120 (labels)', drv: 'm110', names: ['M110', 'M120', 'M102', 'M002', 'Q002', 'Q009', 'Q011', 'Q026', 'Q034', 'Q042', 'Q043', 'Q045', 'Q061', 'Q062', 'Q119', 'Q120', 'Q192', 'Q194', 'Q199', 'Q244', 'Q274', 'Q306', 'Q317', 'Q431', 'Q437', 'Q451', 'Q468', 'Q481', 'Q485', 'Q524', 'Q592', 'Q593'], w: 384, dpi: 203, ev: 'new', note: 'owner unit printed in pieces with V1.7.6; V1.7.7 sends one raster block per label'},
+  {id: 'ph_m220', label: 'Phomemo M220 / M221 (labels)', drv: 'm110', names: ['M220', 'M221', 'Q054', 'Q155'], w: 576, dpi: 203, ev: 'reported'},
+  {id: 'ph_dq', label: 'Phomemo D30 / Q30 / Q31 / Q32 (12 mm labels)', drv: 'dq', names: ['D30', 'D30S', 'Q30', 'Q31', 'Q32', 'D110'], w: 96, dpi: 203, ev: 'reported'},
+  {id: 'ph_d35', label: 'Phomemo D35 / Q30S', drv: 'dq', names: ['D35', 'Q30S'], w: 120, dpi: 203, ev: 'reported'},
+  {id: 'ph_d50', label: 'Phomemo D50', drv: 'dq', names: ['D50'], w: 192, dpi: 203, ev: 'reported'},
+  {id: 'ph_p12', label: 'Phomemo P12 / A30 (tape)', drv: 'none', names: ['P12', 'P12 Pro', 'A30'], w: 96, dpi: 203, ev: 'none'},
+  /* Cat printers on AE30. With AE03 present the device is always the MXW01 / V5X driver, whatever its name. */
+  {id: 'cat_mxw01', label: 'MXW01 / V5X (Fun Print, WalkPrint)', drv: 'cat', names: ['MXW01', 'MXW13', 'MXW18', 'MXW-W5', 'V5X', 'C17', 'STICKERMATE', 'INSTANTPRINTPLUS', 'FLYINGTIGER', 'AC695X_PRINT', 'JK01', 'PORTABLEPRINTER', 'KERUI', 'BH03', 'Q15', 'Q17', 'REKA', 'HDMDT-00', 'M8HZ', 'HZ-M8', 'M13', 'ADQ19', 'QD01', 'JME13', 'JME15', 'LP28AI', 'BQTLY', 'STERENIA-PRINT', 'LEAPOM', 'IHEARTYARD', 'ELECOUTEK', 'Q25SZY', 'TCM747736', 'JME05', 'Q10', 'BHSZY', 'PD03', 'LP215', 'AI01', 'JK02', 'JP01', 'YY01', 'JK03', 'KERE03', 'YMX08', 'YMX10', 'CY08', 'KS03', 'HS03', 'JPH03', 'DY03', 'EY03', 'SY03', 'JY03', 'HDS03', 'GM01', 'PRINTER_Q8', 'DY05', 'D20', 'GD82', 'BW6', 'A12', 'JRP01', 'ZWY03', 'ZWY05', 'YT_PRINT', 'AI88', 'AI-82', 'GH03', '58T3', 'K33', 'MYFIRSTINSTAMAGIBOX', 'LH01', 'WUFK-PRT', 'MD-AICP20', 'M0XIPRINTER', 'K330', 'LH03', 'MAI10', 'MOXIPRINTER', 'V5-SE', 'YMXD2', 'YMXD3', 'WKN01', 'M9AI', 'YMXIN01', 'ZWY08', 'KS08', 'JK08', 'ARNSSIEN', 'YMX-M8AI', 'SL02', 'WZK-X11', 'YP09', 'TT-TPRINT', 'INSTAPRINT'], w: 384, dpi: 203, ev: 'reported', note: 'owner C9 prints with this driver; rebrand names from OpenTLP + Photoboot'},
+  {id: 'cat_gb', label: 'Cat GB01-05 / GT01 / X5-X8 / LY0x', drv: 'gb0x', v: 'gb', names: ['GB01', 'GB02', 'GB03', 'GB04', 'GB05', 'GT01', 'GT02', 'GT04', 'GT08', 'GT09', 'LY01', 'LY02', 'LY03', 'LY05', 'X5', 'X6', 'X7', 'X8', 'X2H', 'X103H', 'SC03', 'MXTP'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'cat_mx', label: 'Cat MX05-MX13 / YT01 / PD01', drv: 'gb0x', v: 'gb', names: ['MX05', 'MX06', 'MX08', 'MX09', 'MX10', 'MX11', 'MX12', 'MX13', 'MXW009', 'MXW010', 'YT01', 'YT02', 'PD01', 'BQ0'], w: 384, dpi: 203, ev: 'reported', note: 'GB bytes (OpenTLP, MeowPrinter); Photoboot uses a different MX init (not adopted, sources disagree)'},
+  {id: 'cat_ly10', label: 'Cat LY10 / LY11 / LP100 (12 51 78)', drv: 'gb0x', v: 'prefixed', names: ['LY10', 'LY11', 'LP100'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'cat_v5c', label: 'Cat YTB01 (V5C, 56 88)', drv: 'v5c', names: ['YTB01'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'cat_a4', label: 'Cat JXM800 (A4, 1728 dots)', drv: 'none', names: ['JXM800', 'GG-D2100'], w: 1728, dpi: 203, ev: 'none'},
+  {id: 'funny_lx', label: 'Funny Print LX-D / BH-01', drv: 'none', names: ['LX-D', 'BH-01'], w: 384, dpi: 203, ev: 'none'},
+  /* LuckPrinter SDK family (Photoboot luck.ts) and PeriPage (OpenTLP peripage, A6+ BLE path observed by a third party) */
+  {id: 'luck', label: 'LuckJingle D1 / L1 / S1, Crafts & Co, Lidl pocket printer', drv: 'luck', v: 'lujiang', names: ['LuckP_D1', 'LuckP_L1', 'LuckP_L3', 'LuckP_S1', 'LUCKJINGLE', 'DP_D1', 'DP_S1', 'DP-L1', 'C&Co', 'Seznik', 'Mini Pocket Printer', 'SILVERCREST', 'QIRUI'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'ml_p50', label: 'Marklife P50', drv: 'luck', v: 'marklife', names: ['P50', 'LP50'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'pp_a6p', label: 'PeriPage A6+ / C6+', drv: 'peripage', names: ['PeriPage+', 'PeriPage A6+', 'PPG A6+', 'PeriPage C6+', 'PPG C6+'], w: 576, dpi: 300, ev: 'reported', note: 'BLE path hardware-observed by ouor/my-bt-printers (via OpenTLP)'},
+  {id: 'pp_a6', label: 'PeriPage A6 / C6 / P21', drv: 'peripage', names: ['PeriPage', 'PPG'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'paperang', label: 'Paperang P1', drv: 'paperang', names: ['Paperang', 'MiaoMiaoJi'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'paperang2', label: 'Paperang P2 / P2S', drv: 'paperang', names: ['Paperang_P2', 'Paperang P2'], w: 576, dpi: 300, ev: 'reported'},
+  {id: 'marklife', label: 'Marklife label makers (P11 / P12 / P15 / L13 ...)', drv: 'none', names: ['P11', 'P15', 'P1S', 'P7', 'L13', 'L50', 'L80', 'LP15', 'LP90', 'LPC74', 'P50S', 'P80', 'P80S', 'D100', 'D200', 'D210', 'ET-Z0535', 'ET-Z0537'], w: 96, dpi: 203, ev: 'none'},
+  /* Generic BLE ESC/POS receipt printers */
+  {id: 'esc58', label: 'Receipt printer 58 mm (ESC/POS)', drv: 'escpos', names: ['MTP-', 'MPT-', 'PT-210', 'PT210', 'MP210', 'RPP02', 'Printer001', 'GOOJPRT'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'esc80', label: 'Receipt printer 80 mm (ESC/POS)', drv: 'escpos', names: ['MPT-3', 'MTP-3'], w: 576, dpi: 203, ev: 'reported'},
+  /* Niimbot (NiimBlueLib): v = print task; empty v = chosen from the protocol version the printer reports */
+  {id:'nb_a1', label:'Niimbot A1', drv:'niimbot', names:['A1'], w:null, dpi:300, v:'', ids:[7424], dmax:5, ev:'reported'},
+  {id:'nb_a1_pro', label:'Niimbot A1 PRO', drv:'niimbot', names:['A1 PRO'], w:null, dpi:300, v:'', ids:[7424], dmax:5, ev:'reported'},
+  {id:'nb_a20', label:'Niimbot A20', drv:'niimbot', names:['A20'], w:400, dpi:203, v:'', ids:[2817], dmax:5, ev:'reported'},
+  {id:'nb_a203', label:'Niimbot A203', drv:'niimbot', names:['A203'], w:400, dpi:203, v:'', ids:[2818], dmax:5, ev:'reported'},
+  {id:'nb_a63', label:'Niimbot A63', drv:'niimbot', names:['A63'], w:851, dpi:300, v:'', ids:[2054], dmax:15, ev:'reported'},
+  {id:'nb_a8', label:'Niimbot A8', drv:'niimbot', names:['A8'], w:576, dpi:203, v:'', ids:[256], dmax:5, ev:'reported'},
+  {id:'nb_a8_p', label:'Niimbot A8 P', drv:'niimbot', names:['A8 P'], w:576, dpi:203, v:'', ids:[273], dmax:5, ev:'reported'},
+  {id:'nb_b1', label:'Niimbot B1', drv:'niimbot', names:['B1'], w:384, dpi:203, v:'B1', ids:[4096], dmax:5, ev:'reported'},
+  {id:'nb_b1_pro', label:'Niimbot B1 PRO', drv:'niimbot', names:['B1 PRO'], w:567, dpi:300, v:'D110M_V4', ids:[4097], dmax:5, ev:'reported'},
+  {id:'nb_b1_se', label:'Niimbot B1 SE', drv:'niimbot', names:['B1 SE'], w:null, dpi:203, v:'', ids:[4098], dmax:5, ev:'reported'},
+  {id:'nb_b11', label:'Niimbot B11', drv:'niimbot', names:['B11'], w:384, dpi:203, v:'', ids:[51457], dmax:15, ev:'reported'},
+  {id:'nb_b16', label:'Niimbot B16', drv:'niimbot', names:['B16'], w:96, dpi:203, v:'', ids:[1792], dmax:3, ev:'reported'},
+  {id:'nb_b18', label:'Niimbot B18', drv:'niimbot', names:['B18'], w:96, dpi:203, v:'', ids:[3584], dmax:3, ev:'reported'},
+  {id:'nb_b18s', label:'Niimbot B18S', drv:'niimbot', names:['B18S'], w:96, dpi:203, v:'', ids:[3585], dmax:3, ev:'reported'},
+  {id:'nb_b2', label:'Niimbot B2', drv:'niimbot', names:['B2'], w:384, dpi:203, v:'', ids:[6913], dmax:5, ev:'reported'},
+  {id:'nb_b2_pro', label:'Niimbot B2 PRO', drv:'niimbot', names:['B2 PRO'], w:567, dpi:300, v:'', ids:[6912], dmax:5, ev:'reported'},
+  {id:'nb_b203', label:'Niimbot B203', drv:'niimbot', names:['B203'], w:400, dpi:203, v:'', ids:[2816], dmax:5, ev:'reported'},
+  {id:'nb_b21', label:'Niimbot B21', drv:'niimbot', names:['B21'], w:384, dpi:203, v:'B21_V1', ids:[768], dmax:5, ev:'reported'},
+  {id:'nb_b21_pro', label:'Niimbot B21 PRO', drv:'niimbot', names:['B21 PRO'], w:591, dpi:300, v:'D110M_V4', ids:[785], dmax:5, ev:'reported'},
+  {id:'nb_b21_c2b', label:'Niimbot B21 C2B', drv:'niimbot', names:['B21 C2B'], w:384, dpi:203, v:'B1', ids:[771,775], dmax:5, ev:'reported'},
+  {id:'nb_b21_l2b', label:'Niimbot B21 L2B', drv:'niimbot', names:['B21 L2B'], w:384, dpi:203, v:'B21_L2B', ids:[769], dmax:5, ev:'reported'},
+  {id:'nb_b21s', label:'Niimbot B21S', drv:'niimbot', names:['B21S'], w:384, dpi:203, v:'D110', ids:[777], dmax:5, ev:'reported'},
+  {id:'nb_b21s_c2b', label:'Niimbot B21S C2B', drv:'niimbot', names:['B21S C2B'], w:384, dpi:203, v:'D110', ids:[776], dmax:5, ev:'reported'},
+  {id:'nb_b3', label:'Niimbot B3', drv:'niimbot', names:['B3'], w:600, dpi:203, v:'', ids:[52993], dmax:5, ev:'reported'},
+  {id:'nb_b31', label:'Niimbot B31', drv:'niimbot', names:['B31'], w:600, dpi:203, v:'', ids:[5632], dmax:5, ev:'reported'},
+  {id:'nb_b32', label:'Niimbot B32', drv:'niimbot', names:['B32'], w:851, dpi:300, v:'', ids:[2049], dmax:15, ev:'reported'},
+  {id:'nb_b32r', label:'Niimbot B32R', drv:'niimbot', names:['B32R'], w:851, dpi:300, v:'', ids:[2050], dmax:15, ev:'reported'},
+  {id:'nb_b3s', label:'Niimbot B3S', drv:'niimbot', names:['B3S'], w:576, dpi:203, v:'', ids:[256,260,262], dmax:5, ev:'reported'},
+  {id:'nb_b3s_a', label:'Niimbot B3S A', drv:'niimbot', names:['B3S A'], w:null, dpi:203, v:'', ids:[275], dmax:5, ev:'reported'},
+  {id:'nb_b3s_p', label:'Niimbot B3S P', drv:'niimbot', names:['B3S P'], w:576, dpi:203, v:'', ids:[272], dmax:5, ev:'reported'},
+  {id:'nb_b4', label:'Niimbot B4', drv:'niimbot', names:['B4'], w:832, dpi:203, v:'', ids:[6656], dmax:5, ev:'reported'},
+  {id:'nb_b4_pro', label:'Niimbot B4 PRO', drv:'niimbot', names:['B4 PRO'], w:null, dpi:300, v:'', ids:[6657], dmax:5, ev:'reported'},
+  {id:'nb_b50', label:'Niimbot B50', drv:'niimbot', names:['B50'], w:400, dpi:203, v:'', ids:[51713], dmax:15, ev:'reported'},
+  {id:'nb_b50w', label:'Niimbot B50W', drv:'niimbot', names:['B50W'], w:384, dpi:203, v:'', ids:[51714], dmax:15, ev:'reported'},
+  {id:'nb_c1', label:'Niimbot C1', drv:'niimbot', names:['C1'], w:178, dpi:300, v:'D110M_V4', ids:[5120], dmax:5, ev:'reported'},
+  {id:'nb_d101', label:'Niimbot D101', drv:'niimbot', names:['D101'], w:192, dpi:203, v:'B1', ids:[2560], dmax:3, ev:'reported'},
+  {id:'nb_d11', label:'Niimbot D11', drv:'niimbot', names:['D11'], w:96, dpi:203, v:'D11_V1', ids:[512], dmax:3, ev:'reported'},
+  {id:'nb_d11_h', label:'Niimbot D11 H', drv:'niimbot', names:['D11 H'], w:142, dpi:300, v:'D110M_V4', ids:[528], dmax:5, ev:'reported'},
+  {id:'nb_d11_pro', label:'Niimbot D11 PRO', drv:'niimbot', names:['D11 PRO'], w:142, dpi:300, v:'', ids:[531], dmax:5, ev:'reported'},
+  {id:'nb_d110', label:'Niimbot D110', drv:'niimbot', names:['D110'], w:96, dpi:203, v:'D110', ids:[2304,2305], dmax:3, ev:'reported'},
+  {id:'nb_d110_m', label:'Niimbot D110 M', drv:'niimbot', names:['D110 M'], w:96, dpi:203, v:'B1', ids:[2320], dmax:5, ev:'reported'},
+  {id:'nb_d11s', label:'Niimbot D11S', drv:'niimbot', names:['D11S'], w:96, dpi:203, v:'D11_V1', ids:[514], dmax:3, ev:'reported'},
+  {id:'nb_ep1c', label:'Niimbot EP1C', drv:'niimbot', names:['EP1C'], w:null, dpi:300, v:'D110M_V4', ids:[5121], dmax:5, ev:'reported'},
+  {id:'nb_ep2m_h', label:'Niimbot EP2M H', drv:'niimbot', names:['EP2M H'], w:567, dpi:300, v:'', ids:[4610], dmax:5, ev:'reported'},
+  {id:'nb_ep3m', label:'Niimbot EP3M', drv:'niimbot', names:['EP3M'], w:851, dpi:300, v:'', ids:[6402], dmax:5, ev:'reported'},
+  {id:'nb_et10', label:'Niimbot ET10', drv:'niimbot', names:['ET10'], w:1600, dpi:203, v:'', ids:[5376], dmax:3, ev:'reported'},
+  {id:'nb_h1', label:'Niimbot H1', drv:'niimbot', names:['H1'], w:96, dpi:203, v:'', ids:[3840], dmax:3, ev:'reported'},
+  {id:'nb_h1s', label:'Niimbot H1S', drv:'niimbot', names:['H1S'], w:96, dpi:203, v:'H1S', ids:[4352], dmax:3, ev:'reported'},
+  {id:'nb_k2', label:'Niimbot K2', drv:'niimbot', names:['K2'], w:448, dpi:203, v:'', ids:[6144], dmax:5, ev:'reported'},
+  {id:'nb_k3', label:'Niimbot K3', drv:'niimbot', names:['K3'], w:640, dpi:203, v:'', ids:[4864], dmax:5, ev:'reported'},
+  {id:'nb_k3_itd', label:'Niimbot K3 ITD', drv:'niimbot', names:['K3 ITD'], w:null, dpi:203, v:'', ids:[4868], dmax:5, ev:'reported'},
+  {id:'nb_k3_w', label:'Niimbot K3 W', drv:'niimbot', names:['K3 W'], w:640, dpi:203, v:'', ids:[4865], dmax:5, ev:'reported'},
+  {id:'nb_k4', label:'Niimbot K4', drv:'niimbot', names:['K4'], w:null, dpi:203, v:'', ids:[7168], dmax:15, ev:'reported'},
+  {id:'nb_m2_h', label:'Niimbot M2 H', drv:'niimbot', names:['M2 H'], w:567, dpi:300, v:'B1', ids:[4608], dmax:5, ev:'reported'},
+  {id:'nb_m3', label:'Niimbot M3', drv:'niimbot', names:['M3'], w:851, dpi:300, v:'', ids:[6400], dmax:5, ev:'reported'},
+  {id:'nb_mp3k', label:'Niimbot MP3K', drv:'niimbot', names:['MP3K'], w:640, dpi:203, v:'', ids:[4866], dmax:5, ev:'reported'},
+  {id:'nb_mp3k_w', label:'Niimbot MP3K W', drv:'niimbot', names:['MP3K W'], w:640, dpi:203, v:'', ids:[4867], dmax:5, ev:'reported'},
+  {id:'nb_n1', label:'Niimbot N1', drv:'niimbot', names:['N1'], w:96, dpi:203, v:'B1', ids:[3586], dmax:3, ev:'reported'},
+  {id:'nb_p1', label:'Niimbot P1', drv:'niimbot', names:['P1'], w:697, dpi:300, v:'', ids:[1024], dmax:5, ev:'reported'},
+  {id:'nb_p18', label:'Niimbot P18', drv:'niimbot', names:['P18'], w:662, dpi:300, v:'', ids:[1026], dmax:5, ev:'reported'},
+  {id:'nb_p1s', label:'Niimbot P1S', drv:'niimbot', names:['P1S'], w:662, dpi:300, v:'', ids:[1025], dmax:5, ev:'reported'},
+  {id:'nb_s1', label:'Niimbot S1', drv:'niimbot', names:['S1'], w:384, dpi:203, v:'', ids:[51458], dmax:15, ev:'reported'},
+  {id:'nb_s3', label:'Niimbot S3', drv:'niimbot', names:['S3'], w:384, dpi:203, v:'', ids:[51460], dmax:15, ev:'reported'},
+  {id:'nb_s6', label:'Niimbot S6', drv:'niimbot', names:['S6'], w:576, dpi:203, v:'', ids:[261,259,258,257], dmax:5, ev:'reported'},
+  {id:'nb_s6_p', label:'Niimbot S6 P', drv:'niimbot', names:['S6 P'], w:600, dpi:203, v:'', ids:[274], dmax:5, ev:'reported'},
+  {id:'nb_t2s', label:'Niimbot T2S', drv:'niimbot', names:['T2S'], w:832, dpi:203, v:'', ids:[53250], dmax:20, ev:'reported'},
+  {id:'nb_t6', label:'Niimbot T6', drv:'niimbot', names:['T6'], w:384, dpi:203, v:'', ids:[51715], dmax:15, ev:'reported'},
+  {id:'nb_t7', label:'Niimbot T7', drv:'niimbot', names:['T7'], w:384, dpi:203, v:'', ids:[51717], dmax:15, ev:'reported'},
+  {id:'nb_t8', label:'Niimbot T8', drv:'niimbot', names:['T8'], w:567, dpi:300, v:'', ids:[51718], dmax:15, ev:'reported'},
+  {id:'nb_t8s', label:'Niimbot T8S', drv:'niimbot', names:['T8S'], w:851, dpi:300, v:'', ids:[2053], dmax:15, ev:'reported'},
+  {id:'nb_tp2m_h', label:'Niimbot TP2M H', drv:'niimbot', names:['TP2M H'], w:591, dpi:300, v:'', ids:[4609], dmax:5, ev:'reported'},
+  {id:'nb_z401', label:'Niimbot Z401', drv:'niimbot', names:['Z401'], w:851, dpi:300, v:'', ids:[2051], dmax:15, ev:'reported'}
+];
+const MODEL_BY_ID = Object.fromEntries(PRINTER_MODELS.map(m => [m.id, m]));
+PRINTER_MODELS.forEach(m => { m.res = m.names.map(n => ({len: n.length, re: new RegExp('^' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[ _-]/g, '[ _-]?'), 'i')})); });
+/* every table model whose name prefix matches, longest prefix first */
+function modelMatches(name){
+  if(!name) return [];
+  const out = [];
+  PRINTER_MODELS.forEach(m => { let best = 0; m.res.forEach(r => { if(r.re.test(name) && r.len > best) best = r.len; }); if(best) out.push({m, len: best}); });
+  return out.sort((a, b) => b.len - a.len).map(x => x.m);
+}
+let curModel = null;
+
 const PRINTERS = [
   {id: 'm02x',    label: 'Phomemo M02/M02S/M02X/T02',          status: 'owner reports M02X works', names: ['M02', 'Phomemo', 'T02', 'Mr.in']},
   {id: 'cat',     label: 'MXW01 cat (JEPEErbz C9)',            status: 'owner reports C9 works',   names: ['MXW01', 'MXW']},
@@ -3008,7 +3150,10 @@ const PRINTERS = [
   {id: 'niimbot', label: 'Niimbot D11/D110/D101/B1/B18/B21',   status: 'unverified',               names: ['NIIMBOT', 'Niimbot', 'D11', 'D101', 'D110', 'B1', 'B18', 'B21', 'B203', 'B3S', 'B50']},
   {id: 'escpos',  label: 'Generic BLE ESC/POS receipt (58 mm)', status: 'unverified',              names: ['GOOJPRT', 'MTP', 'PT-210', 'PT210', 'Munbyn', 'MUNBYN', 'RPP', 'Xprinter', 'XP-', 'HPRT', 'PSF', 'MPT', 'BlueTooth Printer', 'Bluetooth Printer', 'BT Printer', 'Printer', 'POS', 'Thermal']}
 ];
-PRINTERS.forEach(p => { p.re = new RegExp('^(' + p.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); });
+[['v5c', 'Cat YTB01 (V5C)'], ['phomemo', 'Phomemo P2 / M02 Pro / M02S / M03 / M04'], ['dq', 'Phomemo D30 / Q30 labels'], ['peripage', 'PeriPage A6 / A6+'], ['luck', 'LuckJingle / Marklife P50'], ['paperang', 'Paperang P1 / P2']]
+  .forEach(([id, label]) => PRINTERS.push({id, label, status: 'unverified', names: []}));
+PRINTER_MODELS.forEach(m => { const p = PRINTERS.find(x => x.id === m.drv); if(!p || ['cat', 'gb0x', 'v5c', 'niimbot'].includes(m.drv)) return; m.names.forEach(n => { if(n.length >= 3 && !p.names.includes(n)) p.names.push(n); }); });
+PRINTERS.forEach(p => { p.re = !p.names.length ? /(?!)/ : new RegExp('^(' + p.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); });
 const printerById = id => PRINTERS.find(p => p.id === id) || null;
 const printerByName = n => n ? PRINTERS.find(p => p.re.test(n)) || null : null;   /* first match wins: m02x before m110 is fixed by detectModel() */
 /* advertised services that are printer-specific enough to list a device with an unknown name (generic UART UUIDs are left out on purpose) */
@@ -3026,7 +3171,7 @@ const SERVICES = [
   CAT_AE30_SVC,
   M02X_ALT_SVC,
   '49535343-fe7d-4ae5-8fa9-9fafd205e455',
-  ...['ae00','af30','abf0','ffe0','fff0','18f0','fee7','180a','180f']
+  ...['ae00','af30','abf0','ffe0','fff0','18f0','fee7','180a','180f','ffe6','fee0','ffa0']
     .map(f16)
 ];
 function getC(svc, ch){ const m = gatt[fullU(svc)]; return (m && m[fullU(ch)]) || null; }
@@ -3173,7 +3318,7 @@ async function autoReconnectKnown(){
 }
 
 /* Score every driver from the services found + the device name; highest wins. Hints only: the dropdown overrides. */
-function detectModel(){
+function detectModelScores(){
   const n = (dev && dev.name) || '';
   const ae01 = !!(getC('ae30', 'ae01') || catChars.ae01), ae03 = !!(getC('ae30', 'ae03') || catChars.ae03);
   const ff = !!(getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR) || m02xChar), nb = !!getC(NB_SVC, NB_CHR);
@@ -3193,14 +3338,43 @@ function detectModel(){
   if(!best){ const p = printerByName(n); if(p) best = p.id; }
   return best;
 }
+/* V1.7.7: name table first. Rules that protect the owner-working printers: AE30 with AE03 is always the MXW01 driver;
+   a name the table does not know falls back to the old service scores (so an unknown FF00 printer still gets M02X, as before),
+   but the log now says it is a guess. A known printer without a FOTITAS driver is named, not sent wrong bytes. */
+function detectModel(){
+  const scored = detectModelScores(), n = (dev && dev.name) || '';
+  const ae01 = !!(getC('ae30', 'ae01') || catChars.ae01), ae03 = !!(getC('ae30', 'ae03') || catChars.ae03);
+  const fits = drv => drv === 'm02x' ? !!m02xChar : drv === 'cat' ? (ae01 && ae03) : !!(REG[drv] && REG[drv].find && REG[drv].find());
+  const cands = modelMatches(n);
+  curModel = null;
+  if(ae01 && ae03){ curModel = cands.find(m => m.drv === 'cat') || MODEL_BY_ID.cat_mxw01; return 'cat'; }
+  for(const m of cands){
+    if(m.drv === 'none'){ curModel = m; return null; }
+    if(m.drv === 'gb0x' && ae03) continue;
+    if(fits(m.drv)){ curModel = m; return m.drv; }
+  }
+  if(scored){ curModel = PRINTER_MODELS.find(m => m.drv === scored) || null; log('Name "'+n+'" is not in the printer table: "'+scored+'" is a guess from its Bluetooth services. If printing fails, pick the model by hand and send a printer report.', 'err'); }
+  return scored;
+}
+function fillVariant(keep){
+  const sel = $('printerVariant'); if(!sel) return;
+  const drv = $('printerModel').value, list = PRINTER_MODELS.filter(m => m.drv === drv);
+  sel.innerHTML = list.map(m => '<option value="'+m.id+'">'+m.label+' · '+m.w+' dots</option>').join('') || '<option value="">(one model)</option>';
+  if(!(keep && curModel) && (!curModel || curModel.drv !== drv)) curModel = list[0] || null;
+  if(curModel && curModel.drv === drv) sel.value = curModel.id;
+  const ev = $('printerEvidence'); if(ev) ev.textContent = curModel ? EVIDENCE[curModel.ev] + (curModel.note ? ' · ' + curModel.note : '') : '';
+}
 function autoPickModel(){
   if($('printerModel').value === 'custom'){ log('Using your printer profile (★), not auto-detection.', 'ok'); return; }
   const id = detectModel(), sel = $('printerModel');
+  if(!id && curModel && curModel.drv === 'none'){ log('Known printer: '+curModel.label+'. FOTITAS has no driver for it yet, so nothing will be sent. Please send a printer report (Cannot see your printer?).', 'err'); fillVariant(true); return; }
   if(!id){ log('Printer type not recognised from its services/name. Pick a model in the top-left list, then paste the log.', 'err'); return; }
   const p = printerById(id);
   if(sel.value !== id) sel.value = id;   /* programmatic: does not fire "change" */
   sel.selectedIndex = [...sel.options].findIndex(o => o.value === id);   /* Bluefy: make sure the visible label follows */
-  log('Detected: '+p.label+' ['+p.status+']'+(p.status === 'unverified' ? ' — bytes are guesses until a real print works' : ''), p.status === 'unverified' ? 'err' : 'ok');
+  const cm = curModel && curModel.drv === id ? curModel : null; fillVariant();
+  if(cm) log('Detected: '+cm.label+' → driver '+id+' · '+EVIDENCE[cm.ev]+(cm.note ? ' ('+cm.note+')' : ''), cm.ev === 'owner' ? 'ok' : 'err');
+  else log('Detected: '+p.label+' ['+p.status+']'+(p.status === 'unverified' ? ' — bytes are guesses until a real print works' : ''), p.status === 'unverified' ? 'err' : 'ok');
 }
 
 async function connect(){
@@ -3253,7 +3427,7 @@ async function discover(){
             const hx = hex(dv);
             if(hx === rxLastHex){ rxRepeat++; if(rxRepeat % 100 === 0) log('RX '+short(c.uuid)+': '+hx+' ×'+rxRepeat,'rx'); }
             else { rxLastHex = hx; rxRepeat = 1; log('RX '+short(c.uuid)+': '+hx,'rx'); }
-            if(dv.byteLength === 3 && dv.getUint8(0) === 0x1a && dv.getUint8(1) === 0x04) log('  M02X 1a 04 value = '+dv.getUint8(2)+' (battery % or °C? unverified: compare with the battery chip)','rx');
+            if(dv.byteLength === 3 && dv.getUint8(0) === 0x1a) m02xNote(dv.getUint8(1), dv.getUint8(2));
             onNotify(short(c.uuid), dv);
             regRx(dv);
           });
@@ -3301,6 +3475,10 @@ async function sendHex(){
   const clean = $('hexin').value.replace(/0x/gi,'').replace(/[^0-9a-f]/gi,'');
   if(!clean || clean.length % 2){ log('Bad hex input','err'); return; }
   const bytes = new Uint8Array(clean.match(/../g).map(h => parseInt(h,16)));
+  for(let i = 0; i + 2 < bytes.length; i++) if(bytes[i] === 0x1F && bytes[i + 1] === 0x11 && bytes[i + 2] > 0x14){
+    if(sendHex.armed !== clean){ sendHex.armed = clean; log('STOP: 1F 11 '+bytes[i + 2].toString(16)+' is above 1F 11 14. Probing those opcodes reportedly bricked a Phomemo M02X (sgrankin/phomemo). Tap Send again only if you are sure.', 'err'); return; }
+  }
+  sendHex.armed = null;
   try{
     log('TX '+short(w.c.uuid)+': '+hex(bytes),'tx');
     if(w.c.properties.writeWithoutResponse && w.c.writeValueWithoutResponse) await w.c.writeValueWithoutResponse(bytes);
@@ -7385,6 +7563,15 @@ async function m02xWrite(bytes){
 }
 function rot180Mono(mono){ const r = new Uint8Array(mono.length); for(let i = 0; i < mono.length; i++) r[i] = mono[mono.length - 1 - i]; return r; }
 
+/* M02X notify meanings from sgrankin/phomemo PROTOCOL.md (one M02X, fw 1.0.3). Logged only: nothing acts on them except
+   the opt-in "wait for done" switch. */
+let m02xDoneWaiter = null;
+function m02xNote(t, v){
+  const what = {0x04: 'battery? '+v+' % (answer to 1F 11 08; compare with the printer)', 0x03: v === 0xA9 ? 'TOO HOT' : v === 0xA8 ? 'temperature normal' : 'temperature flag '+v, 0x06: v === 0x88 ? 'NO PAPER' : v === 0x89 ? 'paper OK' : 'paper '+v, 0x05: v === 0x99 ? 'COVER OPEN' : v === 0x98 ? 'cover closed' : 'cover '+v, 0x0F: v === 0x0C ? 'print complete' : 'event '+v}[t];
+  log('  M02X 1a '+t.toString(16).padStart(2, '0')+' '+v.toString(16).padStart(2, '0')+(what ? ' = '+what+' (meaning from sgrankin, unverified here)' : ''), 'rx');
+  if(t === 0x04 && v <= 100) setBatteryPct(v);
+  if(t === 0x0F && v === 0x0C && m02xDoneWaiter){ m02xDoneWaiter(); m02xDoneWaiter = null; }
+}
 async function m02xEndJob(rowsSent){
   const feedRows = Math.max(0, +$('feed').value | 0);
   for(let y = 0; y < feedRows; y += 255){
@@ -7393,6 +7580,13 @@ async function m02xEndJob(rowsSent){
   }
   await m02xWrite(m02xFooter());
   log('M02X: job data sent ('+rowsSent+' rows + '+feedRows+' feed)','ok');
+  if($('m02xWaitDone') && $('m02xWaitDone').checked && !streamAbort){   /* opt-in test (off by default: default bytes and timing unchanged) */
+    const t0 = performance.now(), ok = await new Promise(r => { m02xDoneWaiter = () => r(true); setTimeout(() => r(false), 30000 + rowsSent * 15); });
+    m02xDoneWaiter = null;
+    log(ok ? 'M02X: printer said done (1A 0F 0C) after '+((performance.now() - t0) / 1000).toFixed(1)+' s' : 'M02X: no 1A 0F 0C within the timeout', ok ? 'ok' : 'err');
+    if($('autoDisc') && $('autoDisc').checked){ if(!ok) await sleep(3000); disconnect(); }
+    return;
+  }
   if($('autoDisc') && $('autoDisc').checked && !streamAbort){
     const wait = 3000 + rowsSent * 12 + feedRows * 12;
     log('M02X: waiting '+(wait/1000).toFixed(0)+' s for the printer to finish, then disconnecting…');
@@ -7602,6 +7796,317 @@ const REG = {
       await regChunks(c, new Uint8Array([0x1B, 0x64, feed]), sz, 20, 'feed', jobId);
     }}
 };
+/* ---------- V1.7.7 drivers (ports, see docs/PRINTER-CATALOGUE-COMPARISON.md §6). NOT printed by FOTITAS yet unless
+   PRINTER_MODELS says 'owner'. M02X (phomemoDriver) and MXW01 (catDriver) above are untouched (tests/t20.js). ---------- */
+const modelOf = drv => (curModel && curModel.drv === drv) ? curModel : PRINTER_MODELS.find(m => m.drv === drv);
+const labelMedia = () => ($('labelMedia') && $('labelMedia').value) || 'gap';
+async function regHeatGate(m, jobId){   /* one-block drivers cannot pause mid-label: wait before the job instead */
+  if($('heatSafe').checked && !regDry() && heatTick() > 75) await heatWait(55, jobId);
+  if(!regDry()) heatAdd(monoDots(m, 0, m.length));
+}
+function regResample(m, w, h, nw){   /* nearest neighbour, both axes (keeps dithering crisp) */
+  const nh = Math.max(1, Math.round(h * nw / w)), o = new Uint8Array(nw * nh);
+  for(let y = 0; y < nh; y++){ const sy = Math.min(h - 1, Math.floor(y * h / nh)); for(let x = 0; x < nw; x++) o[y * nw + x] = m[sy * w + Math.min(w - 1, Math.floor(x * w / nw))]; }
+  return {m: o, w: nw, h: nh};
+}
+/* Fit the 384 px FOTITAS bitmap to a printer head. Same dpi: centre-crop (only if the cut columns are blank, as for labels
+   laid out by Paper & labels) or pad, so millimetres stay true. Other dpi: resample by the dpi ratio first. Width ends on a
+   multiple of 8 not wider than the head. Narrow head with ink outside: shrink (regFit). */
+function fitHead(m, w, h, mdl){
+  const W = Math.max(8, Math.floor(((mdl && mdl.w) || w) / 8) * 8), dpi = (mdl && mdl.dpi) || 203;
+  let s = {m, w, h};
+  if(Math.abs(dpi / 203 - 1) > 0.05) s = regResample(m, w, h, Math.round(w * dpi / 203));
+  if(s.w === W) return s;
+  if(s.w < W){ const o = new Uint8Array(W * s.h), x0 = (W - s.w) >> 1; for(let y = 0; y < s.h; y++) o.set(s.m.subarray(y * s.w, (y + 1) * s.w), y * W + x0); return {m: o, w: W, h: s.h}; }
+  const x0 = (s.w - W) >> 1;
+  for(let y = 0; y < s.h; y++) for(let x = 0; x < s.w; x++) if((x < x0 || x >= x0 + W) && s.m[y * s.w + x]) return regFit(s.m, s.w, s.h, W);
+  const o = new Uint8Array(W * s.h); for(let y = 0; y < s.h; y++) o.set(s.m.subarray(y * s.w + x0, y * s.w + x0 + W), y * W);
+  return {m: o, w: W, h: s.h};
+}
+const gsv0 = (rb, rows, body) => { const o = new Uint8Array(8 + body.length); o.set([0x1D, 0x76, 0x30, 0x00, rb & 255, rb >> 8, rows & 255, rows >> 8]); o.set(body, 8); return o; };
+const regPause = ms => regDry() ? null : sleep(ms);
+const findFF02 = () => getC('ff00', 'ff02');
+
+/* Phomemo M110 / M120 / M220 labels. V1.7.6 sent the label in 96-row bands, one GS v 0 each: on label media each block
+   becomes its own "page", which matches the owner report (a bit printed, a long gap, a bit). Now one GS v 0 for the whole
+   image, as vivier/phomemo-tools, OpenTLP phomemo-m110 and Photoboot do. Media type from Advanced → Label paper. */
+REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
+  find: findFF02,
+  async print(mono, w, h, jobId){
+    const md = modelOf('m110'), f = fitHead(regRot(mono), w, h, md), ch = findFF02(), rb = f.w >> 3, media = labelMedia();
+    const send = (b, tag) => regChunks(ch, b, 128, 20, tag, jobId);
+    const dens = Math.max(1, Math.min(15, Math.ceil(regInten() / 255 * 15)));
+    log('M110 print start: '+f.w+' × '+f.h+' rows in ONE raster block, density '+dens+', paper '+media+' ['+md.label+']');
+    await regHeatGate(f.m, jobId);
+    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x03), 'speed'); await regPause(30);
+    await send(Uint8Array.of(0x1B, 0x4E, 0x04, dens), 'density'); await regPause(30);
+    await send(Uint8Array.of(0x1F, 0x11, media === 'continuous' ? 0x0B : media === 'mark' ? 0x26 : 0x0A), 'media'); await regPause(30);
+    await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster');
+    await regPause(300);
+    await send(Uint8Array.of(0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00), 'end');
+  }};
+
+/* Niimbot: port of MultiMote/niimbluelib (MIT) packet generator + print tasks. The task (job format) comes from the model
+   id the printer reports (0x40/8), else from its name. V1.7.6 sent the old 1-byte print start + 4-byte page size to every
+   model; the B1 needs 7 + 6 bytes (owner report: B1 connects but prints nothing). */
+const NB_RESP = {0xC1: 0xC2, 0x21: 0x31, 0x23: 0x33, 0x01: 0x02, 0x03: 0x04, 0x13: 0x14, 0x15: 0x16, 0xE3: 0xE4, 0xA3: 0xB3, 0xF3: 0xF4, 0x20: 0x30, 0x86: 0xD3, 0xA5: 0xB5, 0x40: 0x48, 0xDC: 0xDE};
+const nbState = {buf: [], waiters: [], info: null};
+function nbOnBytes(b){
+  for(const x of b) nbState.buf.push(x);
+  const q = nbState.buf;
+  for(;;){
+    let i = 0; while(i + 1 < q.length && !(q[i] === 0x55 && q[i + 1] === 0x55)) i++;
+    if(i) q.splice(0, i);
+    if(q.length < 7) return;
+    const n = q[3], len = 7 + n; if(q.length < len) return;
+    const f = Uint8Array.from(q.splice(0, len));
+    if(f[len - 2] !== 0xAA || f[len - 1] !== 0xAA) continue;
+    log('  Niimbot RX 0x'+f[2].toString(16)+': '+hex(f.subarray(4, 4 + n)), 'rx');
+    nbState.waiters = nbState.waiters.filter(w => { if(w.want.includes(f[2]) || f[2] === 0xDB || f[2] === 0x00){ w.res(f); return false; } return true; });
+  }
+}
+function nbWait(want, ms){ return new Promise(res => { const w = {want: [].concat(want), res}; nbState.waiters.push(w); setTimeout(() => { if(nbState.waiters.includes(w)){ nbState.waiters = nbState.waiters.filter(x => x !== w); res(null); } }, ms); }); }
+async function nbAsk(c, cmd, data, jobId, ms){
+  let p = nbPkt(cmd, data);
+  if(cmd === 0xC1){ const q = new Uint8Array(p.length + 1); q[0] = 3; q.set(p, 1); p = q; }   /* NiimbotPacket.toBytes(): Connect gets a 03 prefix */
+  const want = cmd === 0x40 ? 0x40 + data[0] : NB_RESP[cmd], r = regDry() ? null : nbWait(want, ms || 2000);
+  log('TX 0x'+cmd.toString(16)+': '+hex(p.subarray(0, 24)), 'tx');
+  await regOut(c, p, 'nb 0x'+cmd.toString(16)); if(!regDry()) await sleep(10);
+  const a = r ? await r : null;
+  if(a && a[2] === 0xDB) throw new Error('Niimbot error '+a[4]+(a[4] === 2 ? ' (no label / wrong label roll?)' : '')+' after 0x'+cmd.toString(16));
+  if(a && a[2] === 0x00) log('Niimbot: command 0x'+cmd.toString(16)+' not supported by this printer', 'err');
+  return a && a[2] === want ? a.subarray(4, 4 + a[3]) : null;
+}
+/* Utils.countPixelsForBitmapPacket: 3 per-third counts ("split") when the row fits in the head, else the total */
+function nbCounts(row, headPx, mode){
+  const chunk = Math.floor(headPx / 8 / 3), split = mode !== 'total' && chunk > 0 && row.length <= chunk * 3;
+  let total = 0; const parts = [0, 0, 0];
+  for(let i = 0; i < row.length; i++) for(let b = 0; b < 8; b++) if(row[i] & (1 << b)){ total++; if(split && i / chunk < 3) parts[Math.floor(i / chunk)]++; }
+  return {total, parts: split ? parts : [0, total & 255, (total >> 8) & 255]};
+}
+/* ImageEncoder.encode + PacketGenerator.writeImageDataSingleColor (rows MSB first, repeats merged, check line every 200) */
+function nbImagePackets(m, w, h, headPx, mode, checkLines){
+  const rb = Math.ceil(w / 8), out = [];
+  let last = null;
+  const flush = () => { if(!last) return;
+    if(last.void) out.push(nbPkt(0x84, [last.y >> 8, last.y & 255, last.rep]));
+    else { const c = nbCounts(last.row, headPx, mode);
+      if(c.total <= 6){ const idx = []; for(let i = 0; i < last.row.length; i++) for(let b = 0; b < 8; b++) if(last.row[i] & (0x80 >> b)){ const p = i * 8 + b; idx.push(p >> 8, p & 255); }
+        out.push(nbPkt(0x83, [last.y >> 8, last.y & 255, ...c.parts, last.rep, ...idx])); }
+      else out.push(nbPkt(0x85, [last.y >> 8, last.y & 255, ...c.parts, last.rep, ...last.row])); }
+    last = null; };
+  for(let y = 0; y < h; y++){
+    const row = regPack(m, w, y, 1, false), isVoid = !row.some(v => v);
+    if(last && last.void === isVoid && last.rep < 255 && (isVoid || row.every((v, i) => v === last.row[i]))) last.rep++;
+    else { flush(); last = {y, rep: 1, void: isVoid, row}; }
+    if(y % 200 === 199){ flush(); if(checkLines) out.push({check: y}); }
+  }
+  flush();
+  return out;
+}
+async function nbIdentify(c, jobId){
+  const n = (dev && dev.name) || '';
+  if(nbState.info && nbState.info.devId === (dev && dev.id)) return nbState.info;
+  const info = {devId: dev && dev.id, proto: 0, model: null};
+  if(!regDry()){
+    try{
+      const r = await nbAsk(c, 0xC1, [1], jobId, 1500), res = r ? r[0] : 0;
+      if(res === 2) info.proto = 1;
+      if(res === 3){ const s = await nbAsk(c, 0xA5, [1], jobId, 1500); if(s && s.length >= 13){ const v = s[11] * 100 + s[12]; info.proto = v >= 302 ? 5 : v >= 300 ? 4 : v >= 204 ? 3 : 0; } }
+      const id = await nbAsk(c, 0x40, [8], jobId, 1500);
+      if(id){ const mid = id.length === 1 ? id[0] << 8 : (id[0] << 8) | id[1]; info.model = PRINTER_MODELS.find(m => m.drv === 'niimbot' && m.ids && m.ids.includes(mid)) || null; log('Niimbot reports model id '+mid+(info.model ? ' = '+info.model.label : ' (not in the table)')+', protocol v'+info.proto, 'ok'); }
+    }catch(e){ log('Niimbot identify: '+errStr(e), 'err'); }
+  }
+  if(!info.model) info.model = modelMatches(n).find(m => m.drv === 'niimbot') || MODEL_BY_ID.nb_b1;
+  nbState.info = info; return info;
+}
+function nbTask(md, proto){
+  const id = md.id.replace('nb_', '').toUpperCase();
+  if(id === 'D11' && (proto === 1 || proto === 2)) return 'D110';
+  if(id === 'D110_M' && proto === 4) return 'D110M_V4';
+  return md.v || (proto >= 4 ? 'D110M_V4' : 'B1');
+}
+REG.niimbot = {name: 'Niimbot labels', widthPx: 96, listen: [[NB_SVC, NB_CHR]],
+  find: () => getC(NB_SVC, NB_CHR),
+  rx(b){ nbOnBytes(b); },
+  async print(mono, w0, h0, jobId){
+    const c = getC(NB_SVC, NB_CHR); nbState.buf = [];
+    const info = await nbIdentify(c, jobId), md = info.model, task = nbTask(md, info.proto);
+    if(md !== curModel){ curModel = md; fillVariant(); }
+    const head = md.w || (md.dpi > 203 ? 567 : 384), f = fitHead(regRot(mono), w0, h0, {w: head, dpi: md.dpi}), {m, w, h} = f, cols = Math.ceil(w / 8) * 8;
+    const dmax = md.dmax || 5, den = Math.max(1, Math.min(dmax, Math.round(regInten() / 82 * (dmax >= 5 ? 3 : 2)), Math.ceil(dmax * .7)));
+    const lt = {gap: 1, mark: 2, continuous: 3}[labelMedia()] || 1, u16 = n => [n >> 8 & 255, n & 255];
+    const ask = (cmd, data, ms) => nbAsk(c, cmd, data, jobId, ms);
+    const total = /^B21/.test(task) ? 'total' : 'auto', checks = /^B21/.test(task);
+    log('Niimbot print start: '+md.label+', task '+task+', '+w+' × '+h+' rows (head '+head+'), density '+den+'/'+dmax+', label type '+lt+' (NiimBlueLib port, unverified)');
+    await regHeatGate(m, jobId);
+    if(task === 'D110M_V4'){ await ask(0x23, [lt]); await ask(0x21, [den]); await ask(0x01, [...u16(1), 0, 0, 0, 0, 0, 1, 0]); }   /* printStart9b: pages, 4 × 0, colour 0 = single, speed 1, flag 0 */
+    else { await ask(0x21, [den]); await ask(0x23, [lt]);
+      await ask(0x01, task === 'B1' ? [...u16(1), 0, 0, 0, 0, 0] : task === 'H1S' ? u16(1) : [1]); }
+    if(task === 'D11_V1' || task === 'D110') await ask(0x20, [1]);
+    if(task === 'B21_L2B'){ for(let i = 0; i < 5; i++){ const r = await ask(0x03, [1]); if(regDry() || (r && r[0])) break; await sleep(500); } }
+    else if(task !== 'D110M_V4') await ask(0x03, [1]);
+    if(task === 'D110M_V4'){ await regOut(c, nbPkt(0xA3, [1]), 'nb status'); await ask(0x13, [...u16(h), ...u16(cols), ...u16(1), 0, 0, 0, 0, 0, 0, 0]); }
+    else if(task === 'B1') await ask(0x13, [...u16(h), ...u16(cols), ...u16(1)]);
+    else if(task === 'H1S') await ask(0x13, [...u16(h), ...u16(cols), ...u16(1), 0, 0, 0]);
+    else if(task === 'D11_V1') await ask(0x13, u16(h));
+    else await ask(0x13, [...u16(h), ...u16(cols)]);
+    if(task === 'D11_V1' || task === 'D110') await ask(0x15, u16(1));
+    const pk = nbImagePackets(m, w, h, head, total, checks);
+    for(let i = 0; i < pk.length && !regStop(jobId); i++){
+      if(pk[i].check !== undefined){ await ask(0x86, [...u16(pk[i].check), 1]); continue; }
+      await regOut(c, pk[i], 'nb row'); if(!regDry()) await sleep(10);
+      if((i & 15) === 0) $('info').textContent = 'Printing… '+Math.round(i * 100 / pk.length)+'%';
+    }
+    if(regStop(jobId)) return;
+    if(task === 'B21_L2B'){ for(let i = 0; i < 20; i++){ const r = await ask(0xE3, [1]); if(regDry() || (r && r[0])) break; await sleep(500); } }
+    else await ask(0xE3, [1]);
+    if(regDry()) return;
+    const until = Date.now() + 60000;
+    if(task === 'B21_V1'){ while(Date.now() < until && !regStop(jobId)){ const r = await ask(0xF3, [1]); if(r && r[0]) break; await sleep(500); } log('Niimbot: print end', 'ok'); return; }
+    if(task === 'D11_V1'){ const r = await nbWait(0xE0, 8000); log(r ? 'Niimbot: page done' : 'Niimbot: no page-done notice within 8 s', r ? 'ok' : 'err'); }
+    else if(task !== 'B21_L2B'){ let ok = false; while(Date.now() < until && !regStop(jobId)){ await sleep(300); const s = await ask(0xA3, [1], 5000); if(s && s.length >= 4){ if(s.length >= 10 && s[6]) throw new Error('Niimbot print error '+s[6]); if(((s[0] << 8) | s[1]) >= 1){ ok = true; break; } } } log(ok ? 'Niimbot: page printed' : 'Niimbot: no "printed" status within 60 s', ok ? 'ok' : 'err'); }
+    await ask(0xF3, [1]);
+    if(task === 'D110M_V4') await regOut(c, nbPkt(0xDC, [1]), 'nb heartbeat');
+  }};
+
+/* Cat GB family "prefixed" dialect (LY10 / LY11 / LP100): every 51 78 packet is preceded by 0x12 (OpenTLP catprinter-tiny
+   PREFIXED_PREFIX, Photoboot cat.ts). The plain GB bytes above are unchanged. */
+{ const gbPrint = REG.gb0x.print, P51 = p51;
+  REG.gb0x.print = async function(mono, w, h, jobId){
+    if(modelOf('gb0x').v !== 'prefixed') return gbPrint.call(this, mono, w, h, jobId);
+    log('GB0x: prefixed dialect (12 51 78)');
+    p51 = (cmd, payload) => { const p = P51(cmd, payload), o = new Uint8Array(p.length + 1); o[0] = 0x12; o.set(p, 1); return o; };
+    try{ return await gbPrint.call(this, mono, w, h, jobId); } finally { p51 = P51; }
+  }; }
+
+/* Cat YTB01 / V5C: 56 88 framing, A7 pause/resume notify (OpenTLP catprinter-v5c, MIT) */
+function p56(cmd, payload){ const p = Uint8Array.from(payload), n = p.length, o = new Uint8Array(8 + n); o.set([0x56, 0x88, cmd, 0, n & 255, n >> 8]); o.set(p, 6); o[6 + n] = crc8p7(p); o[7 + n] = 0xFF; return o; }
+REG.v5c = {name: 'Cat V5C / YTB01', widthPx: 384, listen: [['ae30', 'ae02']],
+  find: () => getC('ae30', 'ae01'),
+  rx(b){ if(b.length >= 7 && b[0] === 0x56 && b[1] === 0x88 && b[2] === 0xA7){ regState.paused = b[6] === 0x01; log('V5C flow control: '+(regState.paused ? 'PAUSE' : 'resume'), 'rx'); } },
+  async print(mono, w, h, jobId){
+    const m = regRot(mono), c = getC('ae30', 'ae01'), den = Math.max(1, Math.min(3, Math.round(regInten() / 82 * 2)));
+    const tx = async (k, tag) => { let t = 0; while(regState.paused && !regStop(jobId) && t < 10000){ await sleep(20); t += 20; } await regOut(c, k, tag); if(!regDry()) await sleep(4); };
+    log('V5C print start: '+w+' × '+h+', density '+den+' (OpenTLP port, unverified)');
+    await tx(p56(0xAA, [0]), 'init'); await regPause(100);
+    await tx(p56(0xA2, [den, 2]), 'settings'); await tx(p56(0xA3, [1]), 'begin');
+    await regBands(m, w, h, jobId, async (y0, rows) => { for(let y = y0; y < y0 + rows && !regStop(jobId); y++) await tx(p56(0xA4, regPack(m, w, y, 1, true)), 'row'); });
+    await tx(p56(0xA6, [0x30, 0x00]), 'end'); await tx(p56(0xA1, [0]), 'status');
+  }};
+
+/* Phomemo continuous-paper printers other than the M02X path:
+   s04     M02 Pro / M02S  = s04/phomemo m02.py (hardware-tested on an M02 Pro): ESC @, 1F 11 02 04, ESC a 1, ≤255-row GS v 0, ESC d 3; waits for 1A 0F 0C
+   p2      P2 / P2S        = Photoboot phomemo.ts (printed on a P2S): ESC @, 1F 11 02 density, 128-row GS v 0, ESC J feed
+   mseries M03 / M200 / M250 / M260 = OpenTLP phomemo-m-series: ESC @, ESC 7 heat, GS | density, one GS v 0, ESC J
+   m04     M04S / M04AS    = OpenTLP phomemo-m04: 1F 11 02 / 37 / 0B / 35 00, one GS v 0, ESC d 2 */
+let phDoneWaiter = null;
+REG.phomemo = {name: 'Phomemo P2 / M02 Pro / M02S / M03 / M04', widthPx: 384, listen: [['ff00', 'ff03'], ['ff00', 'ff01']],
+  find: findFF02,
+  rx(b){ if(b.length >= 3 && b[0] === 0x1A && b[1] === 0x0F && b[2] === 0x0C && phDoneWaiter){ phDoneWaiter(); phDoneWaiter = null; } },
+  async print(mono, w, h, jobId){
+    const md = modelOf('phomemo'), v = md.v || 'p2', f = fitHead(regRot(mono), w, h, md), rb = f.w >> 3, ch = findFF02();
+    const send = (b, tag, sz, dl) => regChunks(ch, b, sz || 128, dl === undefined ? 20 : dl, tag, jobId);
+    const lvl8 = Math.max(1, Math.min(8, Math.round(regInten() / 82 * 4))), heatT = [40, 60, 80, 100, 120, 140, 160, 200][lvl8 - 1];
+    log('Phomemo print start: '+md.label+' ('+v+'), '+f.w+' × '+f.h+' rows');
+    if(v === 's04' || v === 'p2'){
+      const band = v === 'p2' ? 128 : 255, safe = $('heatSafe').checked && !regDry();
+      await send(v === 's04' ? Uint8Array.of(0x1B, 0x40, 0x1F, 0x11, 0x02, 0x04, 0x1B, 0x61, 0x01) : Uint8Array.of(0x1B, 0x40, 0x1F, 0x11, 0x02, Math.max(1, Math.min(4, Math.round(regInten() / 82 * 3)))), 'init', 128, v === 'p2' ? 0 : 20);
+      for(let y0 = 0; y0 < f.h && !regStop(jobId); y0 += band){
+        const rows = Math.min(band, f.h - y0), dots = monoDots(f.m, y0 * f.w, (y0 + rows) * f.w);
+        if(safe){ const room = 100 - dots / heatBudget() * 100; if(heatTick() > room) await heatWait(Math.max(5, room), jobId); }
+        await send(gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false)), 'raster', v === 'p2' ? 200 : 128, v === 'p2' ? 0 : 20);
+        if(!regDry()) heatAdd(dots);
+        $('info').textContent = 'Printing… '+Math.round((y0 + rows) * 100 / f.h)+'%';
+      }
+      if(v === 'p2'){ await send(Uint8Array.of(0x1B, 0x4A, 80), 'feed', 128, 0); return; }
+      const done = regDry() ? null : new Promise(r => { phDoneWaiter = r; setTimeout(r, 15000 + f.h * 12); });
+      await send(Uint8Array.of(0x1B, 0x64, 0x03), 'feed');
+      if(done){ await done; log(phDoneWaiter ? 'Phomemo: no 1A 0F 0C within the timeout' : 'Phomemo: print complete (1A 0F 0C)', phDoneWaiter ? 'err' : 'ok'); phDoneWaiter = null; }
+      return;
+    }
+    await regHeatGate(f.m, jobId);
+    if(v === 'm04'){
+      await send(Uint8Array.of(0x1F, 0x11, 0x02, Math.round(lvl8 / 8 * 15)), 'density'); await regPause(30);
+      await send(Uint8Array.of(0x1F, 0x11, 0x37, Math.round(100 + (lvl8 - 1) * 50 / 3)), 'heat'); await regPause(30);
+      await send(Uint8Array.of(0x1F, 0x11, 0x0B), 'continuous'); await regPause(30);
+      await send(Uint8Array.of(0x1F, 0x11, 0x35, 0x00), 'raw'); await regPause(30);
+      await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster', 256, 20);
+      await regPause(300); await send(Uint8Array.of(0x1B, 0x64, 0x02), 'feed'); await regPause(500);
+      return;
+    }
+    await send(Uint8Array.of(0x1B, 0x40), 'init'); await regPause(100);
+    await send(Uint8Array.of(0x1B, 0x37, 0x07, heatT, 0x02), 'heat'); await regPause(30);
+    await send(Uint8Array.of(0x1D, 0x7C, lvl8), 'density'); await regPause(50);
+    await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster');
+    await regPause(300); await send(Uint8Array.of(0x1B, 0x4A, 80), 'feed'); await regPause(800);
+  }};
+
+/* Phomemo D30 / D35 / D50 / Q30 / Q31 / Q32 narrow labels (OpenTLP phomemo-dq, MIT) */
+REG.dq = {name: 'Phomemo D30 / Q30 labels', widthPx: 96, listen: [],
+  find: findFF02,
+  async print(mono, w, h, jobId){
+    const md = modelOf('dq'), f = fitHead(regRot(mono), w, h, md), rb = f.w >> 3, ch = findFF02(), send = (b, tag) => regChunks(ch, b, 128, 20, tag, jobId);
+    const lvl8 = Math.max(1, Math.min(8, Math.round(regInten() / 82 * 4)));
+    log('Phomemo D/Q print start: '+md.label+', '+f.w+' × '+f.h+' rows (OpenTLP port, unverified)');
+    await regHeatGate(f.m, jobId);
+    await send(Uint8Array.of(0x1B, 0x37, 0x07, [40, 60, 80, 100, 120, 140, 160, 200][lvl8 - 1], 0x02), 'heat'); await regPause(30);
+    await send(Uint8Array.of(0x1F, 0x11, labelMedia() === 'continuous' ? 0x0B : 0x0A), 'media'); await regPause(30);
+    const body = regPack(f.m, f.w, 0, f.h, false), all = new Uint8Array(2 + 8 + body.length); all.set([0x1B, 0x40]); all.set(gsv0(rb, f.h, body), 2);
+    await send(all, 'raster'); await regPause(30);
+    await send(Uint8Array.of(0x1B, 0x64, 0x00), 'end');
+  }};
+
+/* PeriPage A6 / A6+ / C6 / P21 (OpenTLP peripage, MIT): enable, wake, density, position, GS v 0 header alone, then one
+   write per raster row (the A6+ BLE packet boundaries a third party observed), feed, stop. */
+REG.peripage = {name: 'PeriPage A6 / A6+', widthPx: 384, listen: [],
+  find: findFF02,
+  async print(mono, w, h, jobId){
+    const md = modelOf('peripage'), f = fitHead(regRot(mono), w, h, md), rb = f.w >> 3, ch = findFF02();
+    const out = async (b, tag) => { await regOut(ch, b, tag); if(!regDry()) await sleep(10); };
+    const den = Math.max(0, Math.min(2, Math.round(regInten() / 82)));
+    log('PeriPage print start: '+md.label+', '+f.w+' × '+f.h+' rows, density '+den+' (OpenTLP port, unverified)');
+    await regHeatGate(f.m, jobId);
+    await out(Uint8Array.of(0x10, 0xFF, 0xFE, 0x01), 'enable'); await out(new Uint8Array(12), 'wake');
+    await out(Uint8Array.of(0x10, 0xFF, 0x10, 0x00, den), 'density'); await out(Uint8Array.of(0x1D, 0x0C), 'position');
+    await out(Uint8Array.of(0x1D, 0x76, 0x30, 0x00, rb & 255, rb >> 8, f.h & 255, f.h >> 8), 'header');
+    for(let y = 0; y < f.h && !regStop(jobId); y++){ await out(regPack(f.m, f.w, y, 1, false), 'row'); if((y & 31) === 0) $('info').textContent = 'Printing… '+Math.round(y * 100 / f.h)+'%'; }
+    await out(Uint8Array.of(0x1B, 0x4A, 0x48), 'feed'); await out(Uint8Array.of(0x10, 0xFF, 0xFE, 0x45), 'stop');
+  }};
+
+/* LuckPrinter SDK pocket printers + Marklife P50 (Photoboot luck.ts, MIT): wake, enable (per firmware), density, GS v 0, stop, feed */
+const LUCK_DIALECT = {lujiang: [[0x10, 0xFF, 0xF1, 0x03], [0x10, 0xFF, 0xF1, 0x45]], marklife: [[0x10, 0xFF, 0xF1, 0x02], [0x10, 0xFF, 0xF1, 0x45]], aiyin: [[0x10, 0xFF, 0xFE, 0x01], [0x10, 0xFF, 0xFE, 0x45]]};
+REG.luck = {name: 'LuckJingle / Marklife P50 pocket', widthPx: 384, listen: [],
+  find: () => getC('ff00', 'ff02') || getC('18f0', '2af1') || getC(NB_SVC, NB_CHR) || getC('49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'),
+  async print(mono, w, h, jobId){
+    const md = modelOf('luck'), d = LUCK_DIALECT[md.v] || LUCK_DIALECT.lujiang, f = fitHead(regRot(mono), w, h, md), rb = f.w >> 3, ch = REG.luck.find();
+    const send = (b, tag) => regChunks(ch, b, 128, 30, tag, jobId), den = Math.max(0, Math.min(2, Math.round(regInten() / 82)));
+    log('Luck print start: '+md.label+' ('+(md.v || 'lujiang')+'), '+f.w+' × '+f.h+' rows (Photoboot port, unverified)');
+    await send(new Uint8Array(12), 'wake'); await send(Uint8Array.from(d[0]), 'enable'); await send(Uint8Array.of(0x10, 0xFF, 0x10, 0x00, den), 'density'); await regPause(100);
+    await regBands(f.m, f.w, f.h, jobId, (y0, rows) => send(gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false)), 'raster'));
+    await regPause(500); await send(Uint8Array.from(d[1]), 'stop'); await send(Uint8Array.of(0x1B, 0x4A, 80), 'feed');
+  }};
+
+/* Paperang P1 / P2 over BLE (Photoboot paperang.ts, MIT): 02 cmd 00 len16 payload crc32(seed 0x35769521) 03 */
+const PAPERANG_SVC = '49535343-fe7d-4ae5-8fa9-9fafd205e455', PAPERANG_CHR = '49535343-6daa-4d02-abf6-19569aca69fe';
+let crc32T = null;
+function crc32s(bytes, seed){ if(!crc32T){ crc32T = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crc32T[n] = c >>> 0; } } let c = (seed ^ 0xFFFFFFFF) >>> 0; for(const b of bytes) c = (crc32T[(c ^ b) & 255] ^ (c >>> 8)) >>> 0; return (c ^ 0xFFFFFFFF) >>> 0; }
+function ppgPkt(cmd, payload){ const d = Uint8Array.from(payload), o = new Uint8Array(10 + d.length), c = crc32s(d, 0x35769521); o.set([0x02, cmd, 0, d.length & 255, d.length >> 8]); o.set(d, 5); o.set([c & 255, (c >>> 8) & 255, (c >>> 16) & 255, c >>> 24, 0x03], 5 + d.length); return o; }
+REG.paperang = {name: 'Paperang P1 / P2', widthPx: 384, listen: [],
+  find: () => getC(PAPERANG_SVC, PAPERANG_CHR),
+  async print(mono, w, h, jobId){
+    const md = modelOf('paperang'), f = fitHead(regRot(mono), w, h, md), rb = f.w >> 3, ch = REG.paperang.find(), per = Math.max(1, Math.floor(500 / rb));
+    const out = async (b, tag) => { await regOut(ch, b, tag); if(!regDry()) await sleep(10); };
+    log('Paperang print start: '+md.label+', '+f.w+' × '+f.h+' rows (Photoboot port, unverified)');
+    await out(ppgPkt(25, [[0, 75, 85, 95, 110][Math.max(1, Math.min(4, Math.round(regInten() / 82 * 3)))]]), 'heat');
+    await regBands(f.m, f.w, f.h, jobId, async (y0, rows) => { for(let y = y0; y < y0 + rows && !regStop(jobId); y += per){ const r = Math.min(per, y0 + rows - y); await out(ppgPkt(0, regPack(f.m, f.w, y, r, false)), 'rows'); } });
+    await out(ppgPkt(26, [80]), 'feed');
+  }};
+
+/* ESC/POS: 80 mm heads (MPT-3 / MTP-3) get the image centred at its true size; 58 mm bytes unchanged */
+{ const escPrint = REG.escpos.print;
+  REG.escpos.print = function(mono, w, h, jobId){ const md = modelOf('escpos'); if(!md || md.w === w) return escPrint.call(this, mono, w, h, jobId); const f = fitHead(mono, w, h, md); return escPrint.call(this, f.m, f.w, f.h, jobId); }; }
+
 Object.keys(REG).forEach(id => {
   const d = REG[id];
   d.printBitmap = async function(mono, w, h, jobId){
@@ -7645,7 +8150,7 @@ function updPrint(){
   const model = $('printerModel').value;
   const connected = !!(dev && dev.gatt && dev.gatt.connected);
   const driverReady = modelReady(model);
-  const bleOk = connected && driverReady && !printing && !isPrintingSessionActive && !overheated;
+  const bleOk = connected && driverReady && !printing && !isPrintingSessionActive && !overheated && !(curModel && curModel.drv === 'none');   /* V1.7.7: a known printer without a driver gets no bytes until a driver is picked by hand */
   $('btnPrint').disabled = $('btnShot').hidden ? (!bleOk || !last) : false;
   $('btnSave').disabled = !last;
   $('btnSaveRoll').disabled = !last;
@@ -8003,7 +8508,9 @@ async function printOpticContinuous(){
 }
 
 /* ---------- Wiring & Initialization ---------- */
+$('printerVariant') && $('printerVariant').addEventListener('change', () => { curModel = MODEL_BY_ID[$('printerVariant').value] || curModel; fillVariant(); log('Printer model set by hand: '+(curModel ? curModel.label : '?'), 'ok'); });
 $('printerModel').addEventListener('change', async () => {
+  fillVariant();
   const p = printerById($('printerModel').value) || {id: 'custom', label: (REG.custom && REG.custom.name) || 'My printer profile', status: 'unverified'};
   if(dev && dev.gatt && dev.gatt.connected){
     log('Driver set by hand: '+p.label+' ['+p.status+']'+(modelReady(p.id) ? '' : ' — its characteristics are MISSING on this printer'), modelReady(p.id) ? 'ok' : 'err');

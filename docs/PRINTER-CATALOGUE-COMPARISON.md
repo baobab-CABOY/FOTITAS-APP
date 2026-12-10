@@ -110,7 +110,11 @@ Effort: S = a day or less, M = a few days, L = a week or more. "Port" means re-w
 | **Phomymo** | [`transcriptionstream/phomymo`](https://github.com/transcriptionstream/phomymo/tree/16297c4) | Phomemo registry | FF00 etc. | Phomemo | – | – | – | not stated per model | Playwright | **licence unclear** | – | Do not copy code until the licence is settled; facts only |
 | **MeowPrinter** | [`elyez-dev/MeowPrinter`](https://github.com/elyez-dev/MeowPrinter/tree/a8598ae) | GB01/02/03 (compressed), MX05/06/08 feed quirk | AE30 | `51 78` | – | – | – | not stated per model | – | **GPL-3.0** | – | No code into FOTITAS (licence). Facts (feed quirk, GB03 compression) may be cited |
 
-## 7. Smallest safe next milestone (proposal, needs the owner's OK)
+## 7. Smallest safe next milestone
+
+**Update 2026-12-09 evening:** the owner asked for all of it. M-A, M-B and the driver ports are in V1.7.7 (CHANGELOG). Kept from the plan: unknown FF00 names still get M02X (owner safety), the MX cat init stays GB (sources disagree), Marklife 0x1F / P12 / Funny LX have no driver yet.
+
+Original proposal:
 
 Nothing here changes the bytes FOTITAS sends to the two printers that work.
 

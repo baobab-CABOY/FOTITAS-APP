@@ -262,3 +262,11 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Mod Store: `MOD_KITS` (localStorage `fotitasModKits`), `KIT_EDIT`, `kitsRender()`.
 - `<script id="dec9c">`: `#wizTop` (localStorage `fotitasWizTop`, `fotitasWizSeen`), tour `TOUR`, `BT_SEEN` (wraps `BT.request`), `window.__wn {openWN, buildReport, envInfo}`, `FOTI_HELP_EMAIL`.
 - `<script id="dec9d">`: `#commTag`, `#musTag/#musNot/#musFit/#musOrient/#musBg/#musFx/#musBW/#musClock`, `jumpSnap()` / `jumpApply()`, `CH9`, `chal9Render()`, `chReminder()` (`#chalRem`), localStorage `fotitasMyChal`; tables `user_challenges`, `printer_reports`, suggestions `images`, `jump`.
+
+### V1.7.7 (Dec 9 evening) printers
+- `PRINTER_MODELS` (index.html, "V1.7.7 printer model table"): id, label, `drv`, `names` (longest prefix wins; space / _ / - interchangeable), head `w`, `dpi`, `v` (variant / Niimbot task), `ev` (evidence), `note`. `modelMatches(name)`, `curModel`, `MODEL_BY_ID`, `EVIDENCE`.
+- `detectModel()` = table first, then the old `detectModelScores()`. `fillVariant(keep)` fills Advanced → `printerVariant` and `printerEvidence`.
+- New drivers in `REG`: `phomemo`, `dq`, `peripage`, `luck`, `paperang`, `v5c`; rewritten `m110`, `niimbot`; `gb0x` prefixed dialect; `escpos` 80 mm. Helpers `fitHead()`, `regResample()`, `regHeatGate()`, `gsv0()`, Niimbot `nbAsk/nbIdentify/nbImagePackets/nbTask`.
+- Advanced controls: `printerVariant`, `labelMedia` (gap / continuous / mark), `m02xWaitDone` (off by default). Top dropdown has the new driver ids.
+- `m02xNote(t, v)` logs `1A` notifies; `sendHex` refuses `1F 11` > `14` once.
+- Tests: `t20` golden bytes (M02X, MXW01, GB, ESC/POS 58 mm) vs main `be16db2` (`tests/golden/t20.json`); `t21` new drivers.

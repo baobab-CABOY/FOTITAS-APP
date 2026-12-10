@@ -35,7 +35,7 @@ setTimeout(async ()=>{
   const gb01=mkChar(B('ae01'),{writeWithoutResponse:true,write:true},b=>{ if(b[2]===0xA2){rows++; if(rows===5){gbN.emit([0x51,0x78,0xAE,1,1,0,0x10,0,0xff]); setTimeout(()=>gbN.emit([0x51,0x78,0xAE,1,1,0,0x00,0,0xff]),120);} } });
   D.gb0x=mkDev('GB03-1234',[{uuid:B('ae30'),chars:[gb01,gbN]}]);
   D.m110=mkDev('M110-0042',[{uuid:B('ff00'),chars:[mkChar(B('ff02'),{writeWithoutResponse:true,write:true})]}]);
-  const nbc=mkChar(NBC,{writeWithoutResponse:true,write:true,notify:true},(b,c)=>{ if(b[0]!==0x55||b[2]===0x85) return; const cmd=b[2]; let data=[1]; if(cmd===0xA3) data=[0,1,100,100]; const o=[0x55,0x55,cmd+1,data.length,...data]; let x=(cmd+1)^data.length; data.forEach(v=>x^=v); o.push(x,0xaa,0xaa); setTimeout(()=>c.emit(o),3); });
+  const NBR={0xC1:0xC2,0x21:0x31,0x23:0x33,0x01:0x02,0x03:0x04,0x13:0x14,0x15:0x16,0xE3:0xE4,0xA3:0xB3,0xF3:0xF4,0x20:0x30,0x86:0xD3,0xA5:0xB5,0x40:0x48}; const nbc=mkChar(NBC,{writeWithoutResponse:true,write:true,notify:true},(b,c)=>{ if(b[0]===3) b=b.subarray(1); if(b[0]!==0x55||b[2]===0x85||b[2]===0x84||b[2]===0x83) return; const cmd=b[2]; let data=[1]; if(cmd===0xA3) data=[0,1,100,100]; if(cmd===0x40) data=[0x09,0x00]; if(cmd===0xC1) data=[1]; const o=[0x55,0x55,NBR[cmd]||cmd+1,data.length,...data]; let x=(cmd+1)^data.length; data.forEach(v=>x^=v); o.push(x,0xaa,0xaa); setTimeout(()=>c.emit(o),3); });
   D.niimbot=mkDev('D110-XYZ',[{uuid:NBS,chars:[nbc]}]);
   D.escpos=mkDev('GOOJPRT-MTP',[{uuid:B('18f0'),chars:[mkChar(B('2af1'),{writeWithoutResponse:true,write:true})]}]);
   D.unknown=mkDev('Gizmo',[{uuid:B('1234'),chars:[mkChar(B('5678'),{write:true})]}]);
@@ -58,7 +58,7 @@ setTimeout(async ()=>{
  ev(`$('bleAll').checked=false`);
  T('MXW01 detected as cat',()=>{const v=ev(`$('printerModel').value`); if(v!=='cat') throw new Error(v); return v});
  // 3. each new driver: detect + print test pattern
- const sig={gb0x:[0x51,0x78],m110:[0x1B,0x4E],niimbot:[0x55,0x55],escpos:[0x1B,0x40]};
+ const sig={gb0x:[0x51,0x78],m110:[0x1B,0x4E],niimbot:[0x03,0x55],escpos:[0x1B,0x40]};   /* V1.7.7: Niimbot opens with the 03-prefixed connect packet (NiimBlueLib) */
  const charOf={gb0x:`D.gb0x.svcs[0].chars[0]`,m110:`D.m110.svcs[0].chars[0]`,niimbot:`D.niimbot.svcs[0].chars[0]`,escpos:`D.escpos.svcs[0].chars[0]`};
  for(const k of ['gb0x','m110','niimbot','escpos']){
    await conn(k);
@@ -67,7 +67,7 @@ setTimeout(async ()=>{
    T(k+' print bytes',()=>{const n=ev(`${charOf[k]}.log.length`), b=ev(`Array.from(${charOf[k]}.log[0]||[])`); if(!n) throw new Error('nothing written'); if(b[0]!==sig[k][0]||b[1]!==sig[k][1]) throw new Error('first bytes '+b.slice(0,4)); const tot=ev(`${charOf[k]}.log.reduce((a,x)=>a+x.length,0)`); return n+' writes, '+tot+' B, starts '+b.slice(0,2).map(x=>x.toString(16)).join(' ')});
  }
  T('gb0x flow control seen',()=>{ if(!ev(`logEl.textContent.includes('flow control: PAUSE')`)) throw new Error('no pause logged'); return 'ok'});
- T('niimbot scaled to 96 px',()=>{ const m=ev(`logEl.textContent.match(/Niimbot print start: (\\d+) ×/)`); if(!m||m[1]!=='96') throw new Error(String(m)); return m[0]});
+ T('niimbot D110 → task D110, 96 px',()=>{ const m=ev(`logEl.textContent.match(/Niimbot print start: Niimbot D110, task (\\w+), (\\d+) ×/)`); if(!m||m[1]!=='D110'||m[2]!=='96') throw new Error(String(m)); return m[0]});
  // 4. dry run sends nothing
  const before=ev(`${charOf.escpos}.log.length`);
  ev(`$('bleDry').checked=true`); ev(`$('btnTest').click()`); await wait(50); await done();

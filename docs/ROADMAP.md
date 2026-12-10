@@ -37,7 +37,7 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 1. Phomemo M02X (owner reports it works): run MULTI 0.2 in dry run, then real; paste the debug log.
 2. Cat/MXW01 (JEPEErbz C9, owner reports it works): dump services, check for `AE03`, then MULTI 0.2 dry run, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
-4. Printer catalogue (2026-12-09): proposal M-A "detect honestly" + M-B "M02X evidence behind a switch" in `PRINTER-CATALOGUE-COMPARISON.md` §7, waiting for the owner's OK. No new drivers before M-A.
+4. V1.7.7 printers (2026-12-09): real prints on the owner's M110 and B1 (logs), M02X with the "wait for done" switch once. Then buy/borrow in this order: a Phomemo P2/M02 Pro (photo, strong upstream evidence), a GB/MX cat, a PeriPage A6+.
 
 ## Face Blend tab
 Built in V1.4 BETA on branch `feat/face-blend` (PR #1, not merged into main yet). Details in `FACE-BLEND.md`, which arrives with that merge.

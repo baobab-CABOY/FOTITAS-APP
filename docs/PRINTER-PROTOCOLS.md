@@ -290,3 +290,24 @@ Full report: [`PRINTER-CATALOGUE-COMPARISON.md`](PRINTER-CATALOGUE-COMPARISON.md
 - **F2 MXW01:** OpenTLP's device record omits AE03 in its structured fields, but its driver uses AE03 with the same control bytes as FOTITAS. Upstream adds ~110 rebrand names, an `AF30` service alias and an `FFA0/FFA1/FFA2` variant.
 - **F4 Niimbot:** NiimBlueLib uses 7 print-task variants by model / protocol version; FOTITAS uses one. OpenTLP lists D-series on `FEE0`; NiimBlueLib connects all models via `E7810A71…`. Head widths disagree (see the report).
 - **Fichero:** OpenTLP files "Fichero" as an alias of the verified Marklife L13; Photoboot puts the Fichero pocket printer in its LuckPrinter-SDK family. Same name, possibly different devices: decide from a log, not a name.
+
+## 12. V1.7.7 drivers (2026-12-09 evening)
+
+What each new driver sends, and from where. All `unverified` by FOTITAS. Byte-level checks in `tests/t21.js`; owner paths locked in `tests/t20.js`.
+
+| Driver / variant | Models | Sequence | Source |
+|---|---|---|---|
+| `m110` | M110/M120 (384), M220/M221 (576) | `1B 4E 0D 03`, `1B 4E 04 d`, `1F 11 0A/0B/26`, **one** `GS v 0`, `1F F0 05 00 1F F0 03 00` | OpenTLP phomemo-m110, vivier |
+| `niimbot` B1 | B1, D110 M, B21 C2B, M2 H, N1, D101 | `21 d`, `23 t`, `01 [00 01 00 00 00 00 00]`, `03`, `13 [rows cols 0001]`, rows `85/84/83`, `E3`, poll `A3`, `F3` | NiimBlueLib B1PrintTask |
+| `niimbot` D110 / D11_V1 | D110, B21S, D11 (v1: `13` = rows only) | `21`, `23`, `01 [01]`, `20`, `03`, `13`, `15 [00 01]`, rows, `E3`, poll / page index, `F3` | D110PrintTask, OldD11PrintTask |
+| `niimbot` D110M_V4 | D11 H, B21 Pro, B1 Pro, C1, protocol ≥ 4 | `23`, `21`, `01` 9 bytes, `A3` (one way), `13` 13 bytes, rows, `E3`, poll, `F3`, `DC` | D110MV4PrintTask |
+| `niimbot` B21_V1 / B21_L2B / H1S | B21, B21 L2B, H1S | as NiimBlueLib (total counts + check lines every 200 rows for B21) | B21V1 / B21L2B / H1S tasks |
+| `phomemo` s04 | M02 Pro, M02S (576 @ 300) | `1B 40 1F 11 02 04 1B 61 01`, ≤255-row `GS v 0`, `1B 64 03`, wait `1A 0F 0C` | s04/phomemo m02.py |
+| `phomemo` p2 | P2, P2S (552 @ 300) | `1B 40 1F 11 02 d`, 128-row `GS v 0`, `1B 4A 50` | Photoboot phomemo.ts |
+| `phomemo` mseries / m04 | M03, M200, M250/M260 / M04S, M04AS | ESC @, ESC 7, GS \| / `1F 11 02 37 0B 35`, one `GS v 0`, feed | OpenTLP |
+| `dq` | D30, D35, D50, Q30-Q32 | `1B 37 07 h 02`, `1F 11 0A/0B`, `1B 40` + `GS v 0`, `1B 64 00` | OpenTLP phomemo-dq |
+| `peripage` | A6, A6+, C6, C6+, P21 | `10 FF FE 01`, 12×`00`, `10 FF 10 00 d`, `1D 0C`, header alone, one write per row, `1B 4A 48`, `10 FF FE 45` | OpenTLP peripage |
+| `luck` | LuckJingle, Lidl, Crafts & Co, Marklife P50 | 12×`00`, enable (`10 FF F1 03` / `F1 02`), `10 FF 10 00 d`, `GS v 0`, stop `10 FF F1 45`, `1B 4A 50` | Photoboot luck.ts |
+| `paperang` | P1, P2 | `02 cmd 00 len payload crc32(0x35769521) 03`: heat 25, rows 0, feed 26 | Photoboot paperang.ts |
+| `v5c` | YTB01 | `56 88` + crc8: AA, A2, A3, A4 rows, A6, A1; A7 pause | OpenTLP catprinter-v5c |
+| `gb0x` prefixed | LY10, LY11, LP100 | GB bytes with `12` before each packet | OpenTLP catprinter-tiny, Photoboot |

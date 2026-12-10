@@ -1,0 +1,32 @@
+{
+ "m02x-heatsafe": {
+  "writes": 76,
+  "sha": "83421c6b6e3cb4abff25c29071962fda2884a79c6232800f3edf49027c7720cc",
+  "model": "m02x"
+ },
+ "m02x-fast": {
+  "writes": 76,
+  "sha": "b36db6acb5b2d66f29bd3a3b85eea46cf78bfe6528efa877e002d9ad8759d24f",
+  "model": "m02x"
+ },
+ "cat-heatsafe": {
+  "writes": 244,
+  "sha": "4f71cf1aeea1c35eb7ae3b8bc7f9d438f944d93aaf5a25f0ffe962c4553badcf",
+  "model": "cat"
+ },
+ "cat-fast": {
+  "writes": 244,
+  "sha": "4f71cf1aeea1c35eb7ae3b8bc7f9d438f944d93aaf5a25f0ffe962c4553badcf",
+  "model": "cat"
+ },
+ "gb0x-heatsafe": {
+  "writes": 486,
+  "sha": "7e571a01e5f6e6e5bb8521b1ebe17661bb5aaa1e08155c3c6d68689c9bf792a4",
+  "model": "gb0x"
+ },
+ "escpos-heatsafe": {
+  "writes": 205,
+  "sha": "cfa49d700ab59cecf097f7cae3ea6cf63ccedaf688331c7953627c48948e4bdc",
+  "model": "escpos"
+ }
+}

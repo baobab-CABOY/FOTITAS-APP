@@ -2,6 +2,15 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.7.7 printers (simulation only, nothing printed)
+| Item | Change | Notes |
+|---|---|---|
+| M110 prints a bit, long gap, a bit (owner, V1.7.6) | One GS v 0 for the whole label instead of 96-row bands; Label paper choice | Cause from code + upstream comparison, not from a log. `t21` checks one block |
+| Niimbot B1 connects, prints nothing (owner, V1.7.6) | NiimBlueLib port: model id + protocol version → 7-byte print start, 6-byte page size, whole packets, pixel counts, status poll | `t21` replays real B1 / B21 Pro / D110 captures |
+| FF00 / Niimbot service guessed as M02X | Model table first; unknown names still M02X (owner safety) with a "guess" log; known printers without a driver block Print | |
+| `nbWidth()` B18 bug | Obsolete: Niimbot width now comes from the model table / printer id | |
+| Protocol lab could send `1F 11` > `14` | Refused once with a warning | |
+
 ## 2026-12-09 printer catalogue comparison (found by code reading, NOT fixed, no hardware)
 | Item | Change | Notes |
 |---|---|---|
