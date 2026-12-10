@@ -2,6 +2,14 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-09 printer catalogue comparison (found by code reading, NOT fixed, no hardware)
+| Item | Change | Notes |
+|---|---|---|
+| Any FF00 or `E7810A71…` printer is auto-detected as M02X (score 1) when its name is unknown | None yet | Affects Marklife, Phomemo D/Q/P12/M04/M-series, PeriPage A6+, unnamed Niimbot. Proposal M-A in `PRINTER-CATALOGUE-COMPARISON.md` §7 |
+| `nbWidth()`: `/^(B1\|…)/` is tested before `/^B18/`, so B18 gets 384 px; the 192 branch never runs | None yet | OpenTLP lists B18 at 96 dots; widths need a real log anyway |
+| `m110` driver sends `1B 4E 04 nn`, reported to jam an M02X | None (only reached if the user picks M110 for an M02X) | sgrankin PROTOCOL.md |
+| Printer protocol lab can send `1F 11 nn` above `0x14`, reported to brick an M02X | None yet | Add a warning (M-B) |
+
 ## V1.7.5 (simulation + headless Chromium only)
 | Item | Change | Notes |
 |---|---|---|

@@ -277,3 +277,16 @@ A large model list is not the same as a trusted compatibility list. The public O
 - https://github.com/receipt-print-hq/escpos-printer-db
 - https://github.com/DantSu/ESCPOS-ThermalPrinter-Android
 - https://github.com/KevinGong2013/Printer
+
+
+## 11. Catalogue comparison results and corrections (2026-12-09, Claude)
+
+Full report: [`PRINTER-CATALOGUE-COMPARISON.md`](PRINTER-CATALOGUE-COMPARISON.md) (OpenTLP `cd3e4da`, 161 devices, 18 families, **4** verified records, none in a family FOTITAS drives). Reproduce with `scripts/compare-opentlp.py`. Nothing below was printed; nothing in §2–§3 is rewritten, these notes supersede where they conflict.
+
+- **F15 PeriPage correction:** "Classic SPP only" is not true for every unit. PeriPage A6+ has a third-party hardware-observed **BLE** path: service FF00, write FF02, notify FF01, 576 dots, `10 FF FE 01` enable, `GS v 0` header written alone then one 72-byte write per row (OpenTLP `peripage_a6_plus`, source ouor/my-bt-printers). `unverified` by FOTITAS.
+- **F16 Paperang:** Photoboot drives P1/P2 over BLE (`02 cmd 00 len16 payload crc32 03`, CRC seed `0x35769521`); marked 🧪 (not tried) there.
+- **F3 M02X (sgrankin, hardware-verified, one unit fw 1.0.3):** `1F 11 02 02` (not `02 04`), full-height `GS v 0` allowed, M02 footer ignored, 30–60 ms between ≤182-byte WriteWithoutResponse packets, `1A 0F 0C` = print complete (stay connected until it arrives). Notify `1A 04 nn` = answer to `1F 11 08`, probably battery; `1A 03 A8/A9` = temperature normal / too hot; `1A 06 89/88` paper; `1A 05 98/99` cover. **Hazards:** `1B 4E 04 nn` jams the M02X; `1F 11 nn` above `0x14` reportedly bricked one. FOTITAS's working path uses the M02 bytes and still prints (owner): keep it, test the differences only behind a switch.
+- **F1 cat:** OpenTLP's "tiny" family page lists wrong opcode names; its driver code (and Photoboot, and FOTITAS) use `A2` raw row, `AF` energy, `A6` lattice, `BF` compressed row. Variants FOTITAS lacks: `12 51 78` prefixed dialect (LY10/LY11/LP100/JXM800), 1728-dot heads (GT08/JXM800), MX/YT init (`F2 01 density`, `A4 33`, `BE 00`, 63 B / 6 ms per Photoboot). V5C (`56 88`, YTB01) is a different protocol that FOTITAS would currently send `gb0x` bytes to.
+- **F2 MXW01:** OpenTLP's device record omits AE03 in its structured fields, but its driver uses AE03 with the same control bytes as FOTITAS. Upstream adds ~110 rebrand names, an `AF30` service alias and an `FFA0/FFA1/FFA2` variant.
+- **F4 Niimbot:** NiimBlueLib uses 7 print-task variants by model / protocol version; FOTITAS uses one. OpenTLP lists D-series on `FEE0`; NiimBlueLib connects all models via `E7810A71…`. Head widths disagree (see the report).
+- **Fichero:** OpenTLP files "Fichero" as an alias of the verified Marklife L13; Photoboot puts the Fichero pocket printer in its LuckPrinter-SDK family. Same name, possibly different devices: decide from a log, not a name.
