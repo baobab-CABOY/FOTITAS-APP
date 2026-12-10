@@ -1,3 +1,9 @@
+## 2026-12-09 evening · OpenTLP vs FOTITAS catalogue comparison (Claude, research only)
+- New `docs/PRINTER-CATALOGUE-COMPARISON.md`: all 161 OpenTLP records (commit `cd3e4da`) against FOTITAS main's printer list and auto-detect, plus a driver reuse matrix (OpenTLP, Photoboot, sgrankin M02X, s04 M02 Pro, NiimBlueLib, Labelife, Phomymo, MeowPrinter) with source links, licences, effort and regression risk.
+- New `scripts/compare-opentlp.py` to redo it (read-only).
+- Main findings: today's auto-detect would give 87 upstream devices the wrong driver (FF00 / Niimbot service fall back to M02X); FOTITAS's working M02X bytes differ from the M02X specialists' (keep them); `1A 04` is probably M02X battery; PeriPage A6+ has a reported BLE path; MeowPrinter is GPL-3.0 and Phomymo's licence is unclear (no code from either); OpenTLP now has 4 verified records, not 3.
+- `PRINTER-PROTOCOLS.md` §11 corrections, STATUS / BUGS-FIXES-LOG / ROADMAP notes. No app code, driver or compatibility status changed; nothing printed.
+
 ## V1.7.6 BETA — Dec 9 afternoon owner list (2026-12-09, Claude)
 - **Long prints fixed:** banners stopped at ~45 cm (a 3600-row cap with a frame, 8000 without). Now one limit for everything: 24 000 rows ≈ 3 m. The Banner shows sideways on the stage (as you read it) and prints along the paper; its zoom only looks around (no crop). White on black warns about heat.
 - General: in Live the ← → slider sets how big the camera view is; the filter button is green when on / grey when off; Crop is orange when on; Reset is an ✕.

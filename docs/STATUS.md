@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-09. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-09 (evening). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -134,3 +134,9 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Supabase migration `fotitas_v176_ideas_challenges_reports` applied. Suggestion pictures upload to the public `community` bucket: not tried from the phone.
 - `unverified` on the phone: live view size slider, Photobooth with Funny Mirror, Scanline long times (5 / 10 min) and new modes, kid Scan / Flip, imported fonts in Zine Maker, museum orientation on a TV, printer report "Scan" (Bluefy shows its own picker), clipboard copy in Bluefy.
 - Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks show no page errors.
+
+## 2026-12-09 evening · printer catalogue comparison (Claude, research only)
+- No row above changed: nothing was printed, no driver code changed.
+- `docs/PRINTER-CATALOGUE-COMPARISON.md`: OpenTLP (161 devices) vs FOTITAS. Static prediction: 28 devices map cleanly onto a FOTITAS driver family, 34 with caveats, 87 would get the wrong driver from today's auto-detect (FF00 / Niimbot service scored as M02X), 12 have no driver or no BLE.
+- Lead for the open M02X item: `1A 04 nn` is probably the battery answer to `1F 11 08` (sgrankin, one M02X). Still `unverified` here.
+- Found by reading the code (not fixed yet): `nbWidth()` gives a B18 384 px instead of 192 (see BUGS-FIXES-LOG).
