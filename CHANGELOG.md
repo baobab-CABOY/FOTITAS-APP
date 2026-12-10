@@ -20,6 +20,7 @@
 - Identified OpenTLP as the strongest reusable hardware catalogue: 161 device records, 18 protocol families, CC0-1.0 data export, MIT original code. Only 3 catalogue records were marked verified at research time; most drivers are experimental.
 - Added a comparative review of OpenTLP, Photoboot, thermal-label/labelife, thermal-label, MeowPrinter, Phomemo M02X/M02 Pro projects, ESC/POS DB and platform-specific ESC/POS libraries to docs/PRINTER-PROTOCOLS.md §10.
 - Key caution: model counts are not verified compatibility. Labelife lists 95 devices with 0 verified; Photoboot marks most of its broad model list as not yet tried.
+- Catalogue audit: OpenTLP's devices.json snapshot is generated 2026-11-17; the MXW01 device record omits AE03 even though its V5X family specification identifies AE03 as the raster channel. Cross-check device records against protocol-family pages.
 - Flagged conflicting M02-family claims: an independent M02X implementation says M02X is not wire-compatible with older M02/M02 Pro/M02S/T02. Do not replace FOTITAS's owner-reported working M02X path without byte-level comparison.
 - Research/documentation only: no printer driver, compatibility status, production app code, or hardware verification changed.
 
