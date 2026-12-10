@@ -246,6 +246,8 @@ The catalogue schema records model IDs, brand/model, aliases and rebrands, proto
 
 Do not automatically group every M02-named printer into one driver. The independent [sgrankin/phomemo](https://github.com/sgrankin/phomemo) project explicitly says M02X uses a vendor-specific protocol that is similar to, but incompatible with, the older M02 / M02 Pro / M02S / T02 family. OpenTLP's current M02 driver/catalogue groups M02, M02S, M02X and M02 Pro under one experimental family, while [s04/phomemo](https://github.com/s04/phomemo) has hardware-tested M02 Pro but not M02X. FOTITAS already has an owner-reported working M02X path; preserve its known implementation and compare exact command bytes before any upstream driver replacement.
 
+**Additional catalogue consistency check:** the published OpenTLP devices.json snapshot is dated 2026-11-17. Its MXW01 device record lists AE30 / AE01 / AE02 but omits AE03, while the corresponding catprinter-v5x family record describes AE03 as the separate bulk-raster data channel. FOTITAS's existing MXW01 documentation also expects AE03. This is a concrete example of why each profile must be cross-checked against its family specification and source evidence rather than treated as a plug-and-play truth table.
+
 ### What this means for FOTITAS
 
 1. **Use OpenTLP's CC0 JSON as an upstream catalogue feed**, pinned to a reviewed revision or copied into a generated local snapshot. Do not depend on a live remote fetch during printer connection.
