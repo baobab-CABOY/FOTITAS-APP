@@ -1170,8 +1170,34 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .museum[data-fx=cut] img{transition:none}.museum[data-fx=slide] img{transition:opacity .8s,transform .8s;transform:translateX(30px)}.museum[data-fx=slide] img.in{transform:none}
 .museum[data-fx=zoom] img.in{animation:musZoom 12s linear forwards}@keyframes musZoom{from{transform:scale(1)}to{transform:scale(1.12)}}
 @media (orientation:portrait){.museum[data-orient=h] img{transform:rotate(90deg);max-width:100vh;max-height:100vw}}@media (orientation:landscape){.museum[data-orient=v] img{transform:rotate(-90deg);max-width:100vh;max-height:100vw}}
+/* V1.8.0 museum: two layers cross over, so every change animates */
+.museum .mus-stage{position:absolute;inset:0;overflow:hidden}
+.museum img.mus-pic{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s ease,transform 1.2s ease;image-rendering:pixelated;background:#fff}
+.museum img.mus-pic.on{opacity:1;transform:none}
+.museum[data-fx=cut] img.mus-pic{transition:none}
+.museum img.mus-pic.enter-slide{transform:translateX(100%);opacity:1}.museum img.mus-pic.leave-slide{transform:translateX(-100%);opacity:1}
+.museum img.mus-pic.enter-fade,.museum img.mus-pic.leave-fade{opacity:0}
+.museum img.mus-pic.enter-zoom{opacity:0}.museum img.mus-pic.leave-zoom{opacity:0}
+.museum img.mus-pic.kb{animation:musKB linear forwards}@keyframes musKB{from{transform:scale(1)}to{transform:scale(1.25)}}
+.museum[data-fit="80"] img.mus-pic{max-width:80%;max-height:80%}
+.museum[data-fit=bleed] img.mus-pic{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.museum[data-fit=crop] img.mus-pic{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.museum.mus-bw img.mus-pic{filter:grayscale(1) contrast(1.15)}
+@media (orientation:portrait){.museum:not(.mus-mini)[data-orient=h] .mus-stage{transform:rotate(90deg);width:100vh;height:100vw;inset:auto;left:calc(50% - 50vh);top:calc(50% - 50vw)}}
+@media (orientation:landscape){.museum:not(.mus-mini)[data-orient=v] .mus-stage{transform:rotate(-90deg);width:100vh;height:100vw;inset:auto;left:calc(50% - 50vh);top:calc(50% - 50vw)}}
+.museum.mus-mini{position:relative;inset:auto;z-index:auto;width:100%;aspect-ratio:16/9;border:3px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:block}
+.museum.mus-mini .mus-cap{font-size:10px;bottom:4px}
+.mus-clock{position:absolute;top:14px;right:16px;z-index:2;font:700 26px/1 "Space Mono",monospace;color:#888;padding:6px 10px;border-radius:10px}
+.mus-clock canvas{width:120px;height:120px;display:block}.mus-clock.mini{transform:scale(.45);transform-origin:top right;top:6px;right:6px}
+.mus-clock.back-card{background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.4)}.mus-clock.back-dark{background:#111;color:#eee;border-radius:50%}.mus-clock.back-paper{background:#f5efe3;color:#222}
+.mus-clock.back-frame{background:#fff;color:#111;border:8px solid #3b2a1a;border-radius:50%}.mus-clock.back-none{background:none}
+.mus-clock.type-hands.back-dark,.mus-clock.type-quartz.back-dark{border-radius:50%}
+.mus-clock.type-flip b{display:inline-block;background:#222;color:#fff;border-radius:4px;padding:4px 6px;margin:0 1px}.mus-clock.type-flip i{font-style:normal;padding:0 2px}
+.mus-clock.type-words{font:italic 20px Georgia,serif;max-width:220px;text-align:right}
+.mus-tags{display:flex;flex-wrap:wrap;gap:4px}.mus-tags .pill{font-size:12px;min-height:30px;padding:2px 8px}
 .mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
 .s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.flash-card{animation:flashCard 1.6s ease 2}@keyframes flashCard{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px #facc15}}
+.you-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.you-tile{border:2px solid var(--line);border-radius:10px;padding:3px;background:var(--card)}.you-tile img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}.you-tile .comm-by{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.you-tile .pill{font-size:12px;min-height:30px;padding:2px 6px}
 .chal-rem{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border:2px solid var(--line);border-radius:14px;background:#fef9c3;color:#111;font-weight:700;font-size:13px}.chal-rem[hidden]{display:none}.chal-rem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chal-rem .pill{min-height:32px;padding:2px 10px;flex:0 0 auto}
 .idea-go{margin-top:6px}
 .wn-box li b,.wn-box p b,.wn-box ol b{display:inline;font-size:inherit;margin:0}
@@ -1345,9 +1371,9 @@ html,body{touch-action:manipulation}
   <div id="profList" class="comm-list"></div>
 </div>
 <div id="museum" class="museum" hidden>
-  <img id="musImg" alt="">
+  <div class="mus-stage"></div>
   <p id="musCap" class="mus-cap"></p>
-  <div id="musBar" class="mus-bar"><button type="button" id="musPrev" aria-label="Previous">‹</button><button type="button" id="musPlay" aria-label="Play or pause">❚❚</button><button type="button" id="musNext" aria-label="Next">›</button><button type="button" id="musExit" aria-label="Leave the museum">✕</button></div>
+  <div id="musBar" class="mus-bar"><button type="button" id="musPrevBtn" aria-label="Previous">‹</button><button type="button" id="musPlay" aria-label="Play or pause">❚❚</button><button type="button" id="musNext" aria-label="Next">›</button><button type="button" id="musExit" aria-label="Leave the museum">✕</button></div>
 </div>
 <div id="agreeBox" class="ban-notice" hidden role="dialog" aria-labelledby="agreeTitle">
   <div class="card agree-card">
@@ -1395,9 +1421,9 @@ html,body{touch-action:manipulation}
   <p id="commNote" class="comm-note">Preview: posts are saved on this phone only. Sharing with other people needs the community server (not set up yet).</p>
   <div id="commTools" class="comm-tools">
     <button type="button" id="btnCommShare" class="pill">＋ Share</button>
-    <select id="commSort" aria-label="Order"><option value="top">Most liked</option><option value="new">Newest</option></select>
-    <select id="commView" aria-label="View"><option value="tiny">░ Tiny</option><option value="small">▦ Small</option><option value="large">▢ Large</option><option value="infinite">∞ Infinite scroll</option></select>
-    <select id="commTag" aria-label="Filter by tag"><option value="">🏷 All tags</option></select>
+    <select id="commSort" aria-label="Order"><option value="topw">♥ Most liked this week</option><option value="topm">♥ Most liked this month</option><option value="top">♥ Most liked of all time</option><option value="new">Newest</option></select>
+    <select id="commView" aria-label="View"><option value="tiny">░ Tiny</option><option value="small">▦ Small</option><option value="infinite">∞ Infinite scroll</option><option value="large">▢ Large</option></select>
+    <select id="commTag" aria-label="Filter by tag"><option value="">🧩 All mods</option></select>
   </div>
   <div id="museumPanel" class="card comm-card" hidden>
     <p class="label">🏛 Museum</p>
@@ -1409,12 +1435,14 @@ html,body{touch-action:manipulation}
     <div class="grid2">
       <label class="sl">Screen<select id="musOrient"><option value="auto" selected>Auto</option><option value="h">Horizontal (TV)</option><option value="v">Vertical (phone on a stand)</option></select></label>
       <label class="sl">Size<select id="musFit"><option value="fit" selected>Whole picture</option><option value="80">80 % with a margin</option><option value="bleed">Full bleed</option><option value="crop">Full bleed + crop</option></select></label>
-      <label class="sl">Show only<select id="musTag"><option value="">Everything</option></select></label>
-      <label class="sl">Hide<select id="musNot"><option value="">Nothing</option><option value="Zine">No zines</option></select></label>
+            <label class="sl">Hide<select id="musNot"><option value="">Nothing</option><option value="Zine">No zines</option></select></label>
       <label class="sl">Background<select id="musBg"><option value="#0d0d0d" selected>Black</option><option value="#ffffff">White</option><option value="#f5efe3">Paper</option></select></label>
       <label class="sl">Change<select id="musFx"><option value="fade" selected>Fade</option><option value="cut">Cut</option><option value="slide">Slide</option><option value="zoom">Slow zoom</option></select></label>
     </div>
     <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="musBW" checked><i></i>Black &amp; white only</label><label class="cute-sw"><input type="checkbox" id="musInfo" checked><i></i>Title and name</label><label class="cute-sw"><input type="checkbox" id="musClock"><i></i>Clock</label></div>
+    <div class="grid2" id="musClkRow" hidden><label class="sl">Clock<select id="musClkType"><option value="quartz" selected>Old quartz (ticking)</option><option value="hands">Minimal hands</option><option value="digital">Digital</option><option value="digsec">Digital + seconds</option><option value="flip">Flip</option><option value="words">In words</option></select></label><label class="sl">Clock backing<select id="musClkBack"><option value="none">None</option><option value="card" selected>White card</option><option value="dark">Dark disc</option><option value="paper">Paper</option><option value="frame">Thick frame</option></select></label></div>
+    <p class="label" style="margin-top:8px">Show only (tap tags to switch them on)</p><div id="musTags" class="mus-tags"></div><p class="bhint" id="musTagsHint"></p>
+    <p class="label" style="margin-top:8px">Preview (tap to start)</p><div id="musMini" class="museum mus-mini"><div class="mus-stage"></div><p class="mus-cap"></p></div>
     <button type="button" id="btnMuseum" class="pill cap-start">▶ Start the museum</button>
   </div>
   <div id="votePanel" hidden></div>
@@ -1826,8 +1854,10 @@ html,body{touch-action:manipulation}
       Add as many photos as you like (camera or library). They stitch automatically, in this order. Zoom and arrows only help you look closer, they never crop the mural.
     </p>
     <div class="row">
-      <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff">📷 Snap Frame</button>
+      <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff" title="Takes a frame from the live camera">● Live frame</button>
       <button type="button" id="btnPanoLoad">🖼 Add Files</button>
+      <button type="button" id="btnPanoRoll" title="Pick frames from your Camera Roll">🎞 From roll</button>
+      <button type="button" id="btnPanoCur" title="Add the photo on the stage">＋ Current photo</button>
       <button type="button" id="btnPanoClear" style="flex:0 0 74px">Clear</button>
     </div>
     <div id="panoFrameList" style="margin-top:8px;font-size:11.5px;color:var(--mut)">No frames yet.</div>
@@ -3251,8 +3281,10 @@ function setLabelLock(l){
   else if($('printerNote') && /^🏷/.test($('printerNote').textContent)) setPrinterNote('');
   try{ if(lastArgs) renderBitmapToView(...lastArgs); }catch(_){}
 }
+const LABEL_DRIVERS = ['m110', 'niimbot', 'dq'];
+const labelOn = () => !!labelLock && LABEL_DRIVERS.includes($('printerModel').value);
 function labelFit(o){
-  if(!labelLock || !o || o.color || o.labelFit) return o;
+  if(!labelOn() || !o || o.color || o.labelFit) return o;
   const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8));
   const s = Math.max(W / o.w, H / o.h), sw = W / s, sh = H / s, x0 = (o.w - sw) / 2, y0 = (o.h - sh) / 2, ox = (384 - W) >> 1;
   const m = new Uint8Array(384 * H), nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
@@ -4026,7 +4058,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 
 function renderBitmapToView(imgObj, tagNote, disp, ov){
   lastArgs = [imgObj, tagNote, disp, ov];
-  if(labelLock && !ov) imgObj = labelFit(imgObj);
+  if(labelOn() && !ov) imgObj = labelFit(imgObj);
   const printObj = imgObj;
   if(imgObj && imgObj.labelFit && imgObj.W && imgObj.W < imgObj.w){ const W = imgObj.W, x0 = (imgObj.w - W) >> 1, mm = new Uint8Array(W * imgObj.h); for(let y = 0; y < imgObj.h; y++) mm.set(imgObj.mono.subarray(y * imgObj.w + x0, y * imgObj.w + x0 + W), y * W); imgObj = {mono: mm, w: W, h: imgObj.h, labelFit: true}; }
   const dsrc = ov || imgObj;
@@ -4392,6 +4424,7 @@ function draw(){
   $('offNote').hidden = $('mode').value !== 'off';
   syncSoftSliderVisibility();
   if(!src) return;
+  if(src.mod === 'banner' && (!sidewaysBanner || rot)){ sidewaysBanner = true; rot = 0; }   /* V1.8.0: a banner always prints the long way */
   if(src !== lastSrcRef){
     if(!src.keepView){ currentZoom = 100; cropCx = 0.5; cropCy = 0.5; canvasW = canvasH = 1; }
     lastSrcRef = src;
@@ -5356,6 +5389,13 @@ let stitchTimer = 0;
 function stitchSoon(){ clearTimeout(stitchTimer); stitchTimer = setTimeout(() => stitchPanorama(false, true), 160); }
 
 $('btnPanoSnap').addEventListener('click', snapPanoFrame);
+const panoOpen = () => !!($('tabPanoBody') && !$('tabPanoBody').hidden);
+$('btnPanoRoll').addEventListener('click', () => { renderHistory(); const r = $('histList') || document.querySelector('.hitem'); if(r && r.scrollIntoView) r.scrollIntoView({behavior: 'smooth', block: 'center'}); log('Roll: tap "🧩 To mural" on the pictures you want, in order.', 'ok'); });
+$('btnPanoCur').addEventListener('click', () => {
+  const el = (lastPlainSrc && lastPlainSrc.el) || (src && !src.pano && src.mod !== 'fresco' && src.el);
+  if(!el){ log('No photo on the stage yet.', 'err'); return; }
+  if(addPanoCanvas(el)) log('Mural frame #'+panoFrames.length+' from the current photo', 'ok');
+});
 $('btnPanoLoad').addEventListener('click', () => $('fPano').click());
 $('fPano').addEventListener('change', async e => {
   const files = Array.from(e.target.files || []);
@@ -7297,15 +7337,15 @@ function rollItemCanvas(it){
   if(it.kind === 'fresco' && it.frames && it.frames[0]) return it.frames[0];
   return it.thumb;
 }
-async function cloudUploadCanvas(sc){
+async function cloudUploadCanvas(sc, tags){
   if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return null; }
   const blob = await new Promise(r => sc.toBlob(r, 'image/png')); if(!blob) throw new Error('could not make the image');
-  const sb = await cloud(), path = CLOUD.user.id + '/' + Date.now().toString(36) + '.png';
+  const sb = await cloud(), path = CLOUD.user.id + '/' + Date.now().toString(36) + cloudTagSuffix(tags) + '.png';
   if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + blob.size > CLOUD_LIMIT) throw new Error('your cloud is full (' + mb(used) + ' of 50 MB)'); }
   sbOk(await sb.storage.from('cloud').upload(path, blob, {contentType: 'image/png', upsert: false})); return path;
 }
 async function rollToCloud(it, btn){
-  try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; } const path = await cloudUploadCanvas(rollItemCanvas(it)); if(path){ it.cloud = path; log('☁ Sent to your cloud.', 'ok'); } }
+  try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; } const path = await cloudUploadCanvas(rollItemCanvas(it), rollTags(it)); if(path){ it.cloud = path; log('☁ Sent to your cloud.', 'ok'); } }
   catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your cloud is full (50 MB).' : errStr(e)), 'err'); }
   renderHistory();
 }
@@ -7365,7 +7405,10 @@ function renderHistory(){
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
     const btn = document.createElement('button'); btn.textContent = 'Load'; btn.addEventListener('click', () => rollLoadAsked(it, wrap)); bt.appendChild(btn);
+    if(signed && typeof youStar === 'function'){ const gb = document.createElement('button'); gb.textContent = '☆ Gallery'; gb.title = 'Share it and put it in the gallery on your public profile'; armed(gb, 'Make public?', () => youStar(rollItemCanvas(it), rollTags(it), gb)); bt.appendChild(gb); }
     if(signed && !it.cloud){ const cb = document.createElement('button'); cb.textContent = '☁ Send'; cb.title = 'Send to your cloud'; cb.addEventListener('click', () => rollToCloud(it, cb)); bt.appendChild(cb); }
+    if(typeof panoOpen === 'function' && panoOpen()){ const mb = document.createElement('button'); mb.textContent = '🧩 To mural'; mb.title = 'Add as the next Mural frame';
+      mb.addEventListener('click', () => { const c = rollItemCanvas(it); if(c && addPanoCanvas(c)) log('Mural frame #'+panoFrames.length+' from the roll', 'ok'); }); bt.appendChild(mb); }
     if(window.z8IsOpen && window.z8IsOpen() && window.z8Cook){ const zb = document.createElement('button'); zb.textContent = '📖 To zine'; zb.title = 'Send to the Zine Maker page';
       zb.addEventListener('click', () => rollAsk(wrap, 'Send which version to the zine page?', [
         ['✨ Edited (final print look)', async () => { if(src){ saveToHistory(null, true); log('Your current work was saved to the roll first.', 'ok'); } await loadRollItem(it); viewRaw = false; await new Promise(r => setTimeout(r, 400)); const c = (typeof cookCanvas === 'function' && cookCanvas()) || rollItemCanvas(it); window.z8Cook(c); }, 'cap-start'],
@@ -7861,7 +7904,7 @@ const REG = {
 /* ---------- V1.7.7 drivers (ports, see docs/PRINTER-CATALOGUE-COMPARISON.md §6). NOT printed by FOTITAS yet unless
    PRINTER_MODELS says 'owner'. M02X (phomemoDriver) and MXW01 (catDriver) above are untouched (tests/t20.js). ---------- */
 const modelOf = drv => (curModel && curModel.drv === drv) ? curModel : PRINTER_MODELS.find(m => m.drv === drv);
-const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return v === 'auto' ? (labelLock ? 'gap' : 'continuous') : v; };
+const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return v === 'auto' ? (labelOn() ? 'gap' : 'continuous') : v; };
 async function regHeatGate(m, jobId){   /* one-block drivers cannot pause mid-label: wait before the job instead */
   if($('heatSafe').checked && !regDry() && heatTick() > 75) await heatWait(55, jobId);
   if(!regDry()) heatAdd(monoDots(m, 0, m.length));
@@ -8295,7 +8338,7 @@ async function doPrint(m, isReprint){
     if(!isReprint && m !== null && last === m) saveToHistory(m, true);
     const driver = curDriver();
     { const hn = $('heatNote'); if(hn) hn.hidden = true; }
-    if(labelLock && !m.labelFit && !m.color){ m = labelFit(m); log('Fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label', 'ok'); }
+    if(labelOn() && !m.labelFit && !m.color){ m = labelFit(m); log('Fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label', 'ok'); }
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
   }catch(e){
@@ -8623,6 +8666,7 @@ function askPaper(){
 restoreLabelPrefs();
 try{ if(!localStorage.getItem('fotitasHeatDefaults179')){ localStorage.setItem('fotitasHeatDefaults179', '1');
   setTimeout(() => { if(+$('heatBudget').value === 200) $('heatBudget').value = 500; if(+$('heatHalf').value === 40) $('heatHalf').value = 20; if(+$('coolPause').value === 1){ $('coolPause').value = 0; $('cpv').textContent = '0s'; } ['heatBudget', 'heatHalf'].forEach(id => $(id).dispatchEvent(new Event('input'))); }, 1500); } }catch(_){}
+$('printerModel').addEventListener('change', () => { try{ if(lastArgs) renderBitmapToView(...lastArgs); }catch(_){} });
 $('printerVariant') && $('printerVariant').addEventListener('change', () => { curModel = MODEL_BY_ID[$('printerVariant').value] || curModel; fillVariant(); log('Printer model set by hand: '+(curModel ? curModel.label : '?'), 'ok'); });
 $('printerModel').addEventListener('change', async () => {
   fillVariant();
@@ -9319,6 +9363,23 @@ function cutAutoMask(el, sens, ww){
   for(let i = 0; i < N; i++) if(lab[i] >= 0 && keep[lab[i]]) mask[i] = 1;
   return {mask: cutMorph(cutMorph(mask, ww, wh, 2, true), ww, wh, 2, false), ww, wh, pieces: keep.filter(Boolean).length};   /* close: fill small notches */
 }
+/* V1.8.0: People & faces uses the vendored MediaPipe face model (FaceBlend's), loaded on first use */
+const CUT_OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const cutFaces = {el: null, faces: null, busy: false};
+async function cutFindFaces(el){
+  if(cutFaces.busy || cutFaces.el === el) return;
+  const B = window.__blend; if(!B || !B.ensureModel){ $('cutInfo').textContent = 'Face model not available here: using skin colours.'; return; }
+  cutFaces.busy = true; cutFaces.el = el; cutFaces.faces = null; $('cutInfo').textContent = '🙂 Finding faces (loads the face model the first time, ≈19 MB)…';
+  try{
+    const lm = await B.ensureModel(); try{ await lm.setOptions({numFaces: 6}); }catch(_){}
+    const c = fitCanvas(el, 1024), r = lm.detect(c); try{ await lm.setOptions({numFaces: 1}); }catch(_){}
+    cutFaces.faces = (r && r.faceLandmarks || []).map(f => CUT_OVAL.map(i => [f[i].x, f[i].y]));
+    log('Decoupage: '+cutFaces.faces.length+' face(s) found', cutFaces.faces.length ? 'ok' : 'err');
+    if(!cutFaces.faces.length) $('cutInfo').textContent = 'No face found: try "Subject" or draw around it by hand below.';
+  }catch(e){ cutFaces.el = null; log('Decoupage face model: '+errStr(e), 'err'); $('cutInfo').textContent = 'Face model could not load: using skin colours.'; }
+  finally{ cutFaces.busy = false; }
+  if(cutFaces.faces && src && src.mod === 'collage' && $('cutAlgo').value === 'people') cutRun();
+}
 /* V1.7.3 Dec 8 Decoupage algorithms on top of the automatic subject mask */
 function cutHull(pts){ pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
   for(const p of pts){ while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
@@ -9340,7 +9401,20 @@ function cutAlgoMask(om, el, w, h, algo, geo){
     else if(geo === 'heart'){ heartPath(x, cx - r * 1.1, cy - r * 1.05, r * 2.2, r * 2.15); }
     else x.arc(cx, cy, r, 0, 7);
     x.closePath(); x.fill(); return read(); }
-  if(algo === 'people'){ /* skin tones (YCbCr) grown into face + body shapes, joined with the subject mask */
+  if(algo === 'people' && cutFaces.el === el && cutFaces.faces){   /* V1.8.0: faces from the MediaPipe face model (any colour, up to 6 people) */
+    const m = new Uint8Array(M), fo = cutFaces.faces;
+    if(!fo.length) return om;
+    for(const f of fo){   /* f = face-oval points normalised 0..1 */
+      const P = f.map(([u, v]) => [u * w, v * h]); let x0 = w, x1 = 0, y0 = h, y1 = 0; P.forEach(([a, b]) => { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); });
+      const fw = x1 - x0, fh = y1 - y0, cx = (x0 + x1) / 2;
+      x.beginPath(); P.forEach(([a, b], i) => { const up = b < y0 + fh * .5 ? 1 + .35 * (1 - (b - y0) / (fh * .5)) : 1; x[i ? 'lineTo' : 'moveTo'](cx + (a - cx) * 1.12, y1 - (y1 - b) * up * 1.05); }); x.closePath(); x.fill();   /* face + hair */
+      x.beginPath(); x.moveTo(cx - fw * .35, y1 - fh * .1); x.quadraticCurveTo(cx - fw * 1.35, y1 + fh * .25, cx - fw * 1.45, h); x.lineTo(cx + fw * 1.45, h); x.quadraticCurveTo(cx + fw * 1.35, y1 + fh * .25, cx + fw * .35, y1 - fh * .1); x.closePath(); x.fill();   /* neck + shoulders + body */
+    }
+    const shape = read(), near = cutMorph(shape, w, h, Math.max(4, Math.round(w / 40)), true);
+    for(let i = 0; i < M; i++) m[i] = shape[i] || (om[i] && near[i]) ? 1 : 0;   /* the colour-based subject only where it touches a person */
+    return cutMorph(cutMorph(m, w, h, 2, true), w, h, 2, false);
+  }
+  if(algo === 'people'){ cutFindFaces(el); /* until the face model answers: skin tones (YCbCr) grown into face + body shapes */
     const im = document.createElement('canvas'); im.width = w; im.height = h; const ix = im.getContext('2d', {willReadFrequently: true}); ix.drawImage(el, 0, 0, w, h); const d = ix.getImageData(0, 0, w, h).data;
     let sk = new Uint8Array(M); for(let i = 0; i < M; i++){ const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], cb = 128 - .169 * r - .331 * g + .5 * b, cr = 128 + .5 * r - .419 * g - .081 * b; if(cb > 77 && cb < 127 && cr > 133 && cr < 173 && r > 60) sk[i] = 1; }
     sk = cutMorph(cutMorph(sk, w, h, 2, false), w, h, 2, true);
@@ -9418,13 +9492,25 @@ function cutRun(){
   if(!cutOriginal) cutOriginal = {el: fitCanvas(base.el, 1600)};
   const r = cutoutCanvas(cutOriginal.el, cutOpts());
   cutLast = r;
-  src = {el: r.canvas, w: r.canvas.width, h: r.canvas.height, mod: 'collage'};
+  const rerun = !!(src && src.mod === 'collage');
+  src = {el: r.canvas, w: r.canvas.width, h: r.canvas.height, mod: 'collage', keepView: rerun};   /* V1.8.0: slider re-cuts keep the crop (owner: could not crop) */
   cutEditSync();
   $('cutInfo').textContent = r.found < 0.02 ? 'Nothing found: lower "Find edges", or draw around it by hand below.' : r.found > 0.92 ? 'Background not found: raise "Find edges", or draw around it by hand below.' : 'Cut-out ready: '+Math.round(r.found * 100)+'% of the photo kept. Adjust and it redraws.';
   $('dotCollage').classList.add('on');
   schedule();
 }
-$('btnCutout').addEventListener('click', () => { if(!src || src.mod !== 'collage'){ cutOriginal = null; cutEdits = null; } cutRun(); });
+$('btnCutout').addEventListener('click', () => {
+  if(!src || src.mod !== 'collage'){
+    cutOriginal = null; cutEdits = null;
+    /* V1.8.0: crop first, then cut: only the cropped part is cut out */
+    if(src && src.el && (currentZoom > 100 || (canvasMode && (canvasW < 1 || canvasH < 1)))){
+      try{ const b = srcBoxFor(cropRect()), c = document.createElement('canvas'); c.width = Math.round(b.w); c.height = Math.round(b.h);
+        c.getContext('2d').drawImage(src.el, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); cutOriginal = {el: fitCanvas(c, 1600)}; currentZoom = 100; cropCx = cropCy = 0.5; canvasW = canvasH = 1;
+        log('Decoupage: cutting out the cropped part only', 'ok'); }catch(e){ log('Decoupage crop: '+errStr(e), 'err'); }
+    }
+  }
+  cutRun();
+});
 $('btnCutUndo').addEventListener('click', () => { if(cutOriginal){ src = {el: cutOriginal.el, w: cutOriginal.el.width, h: cutOriginal.el.height}; cutOriginal = null; cutEdits = null; cutLast = null; cutEditSync(); $('dotCollage').classList.remove('on'); schedule(); } });
 ['cutThick', 'cutTol', 'cutColor', 'cutBg', 'cutN', 'cutShift', 'cutSmooth'].forEach(id => $(id).addEventListener('input', () => {
   $('cutThickV').textContent = $('cutThick').value + ' px'; $('cutTolV').textContent = $('cutTol').value; $('cutNV').textContent = $('cutN').value;
@@ -9520,6 +9606,7 @@ const COMM_LOCAL = {
   async list(g, o){ o = o || {}; let all = (await this.tx('posts', 'readonly', s => s.getAll()) || []).filter(p => p.gallery === 'art' || p.gallery === 'gift');
     if(o.fav){ const keep = []; for(const p of all){ const m = await this.mine(p.id) || {}; if(m.liked) keep.push(p); } all = keep; }
     if(o.tag) all = all.filter(p => (p.mods || '').toLowerCase().includes(o.tag.toLowerCase()));
+    if(o.since) all = all.filter(p => (p.created || 0) >= o.since);
     all.sort(o.sort === 'top' ? (a, b) => (b.likes || 0) - (a.likes || 0) || b.created - a.created : (a, b) => b.created - a.created);
     return all.slice(o.offset || 0, (o.offset || 0) + (o.limit || 24)); },
   post(p){ return this.tx('posts', 'readwrite', s => s.put(p)); },
@@ -9619,7 +9706,7 @@ $('commTabs').addEventListener('click', e => { const b = e.target.closest('[data
 $('commSort').addEventListener('change', commRender);
 /* ====================== V1.7.3 (Dec 7): Community 2 — Art · Museum · Ideas · Favorites · Vote ====================== */
 const COMM_PAGE = 24;
-COMM.view = (() => { try{ return localStorage.getItem('fotitasCommView') || 'large'; }catch(_){ return 'large'; } })();
+COMM.view = (() => { try{ if(!localStorage.getItem('fotitasCommView180')){ localStorage.setItem('fotitasCommView180', '1'); localStorage.setItem('fotitasCommView', 'tiny'); } return localStorage.getItem('fotitasCommView') || 'tiny'; }catch(_){ return 'tiny'; } })();   /* V1.8.0: tiny by default */
 COMM.items = []; COMM.offset = 0; COMM.done = false; COMM.loading = false;
 function commDate(t){ try{ return new Date(t).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}); }catch(_){ return ''; } }
 function activeModNames(){
@@ -9703,7 +9790,8 @@ async function commLoadMore(){
   if(COMM.loading || COMM.done) return; COMM.loading = true;
   const list = $('commList'), g = COMM.gallery, tok = COMM.tok;
   try{
-    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: $('commSort').value, tag: $('commTag').value});
+    const sv = $('commSort').value, since = sv === 'topw' ? Date.now() - 7 * 864e5 : sv === 'topm' ? Date.now() - 30 * 864e5 : 0;   /* V1.8.0: most liked this week / month / ever */
+    const page = await COMM.store.list(g === 'favs' ? 'art' : g, {offset: COMM.offset, limit: COMM_PAGE, fav: g === 'favs', sort: sv.startsWith('top') ? 'top' : 'new', since, tag: $('commTag').value});
     if(tok !== COMM.tok || !$('commMore')){ COMM.loading = false; return; }   /* the tab changed while loading */
     COMM.offset += page.length; if(page.length < COMM_PAGE) COMM.done = true;
     for(const p of page){
@@ -9720,7 +9808,7 @@ let commIO = null;
 async function commRender(){
   COMM.tok = (COMM.tok || 0) + 1;
   const g = COMM.gallery, list = $('commList'); list.innerHTML = '';
-  ['adminPanel', 'votePanel', 'museumPanel', 'chalPanel'].forEach(id => $(id).hidden = true);
+  ['adminPanel', 'votePanel', 'museumPanel', 'chalPanel'].forEach(id => $(id).hidden = true); musPreviewStop();
   $('commShareBox').hidden = true; list.hidden = false;
   $('commTabs').querySelectorAll('[data-g]').forEach(b => b.classList.toggle('active', b.dataset.g === g));
   $('commWho').textContent = ACCT.user ? '👤 ' + ACCT.user.display : 'not signed in';
@@ -9731,7 +9819,7 @@ async function commRender(){
   if(g === 'admin'){ list.hidden = true; $('adminPanel').hidden = false; return adminRender(); }
   if(g === 'chal'){ list.hidden = true; $('commNote').hidden = true; const cb = $('chalBox'); if(cb && cb.parentNode !== $('chalPanel')) $('chalPanel').appendChild(cb); if(cb) cb.hidden = false; $('chalPanel').hidden = false; return; }   /* Dec 9: challenges live in Community */
   if(g === 'vote'){ list.hidden = true; $('votePanel').hidden = false; if(typeof voteRender === 'function') voteRender(); return; }
-  if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; return; }
+  if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; $('musClkRow').hidden = !$('musClock').checked; musTagsRender(); musPreviewStart(true); return; }
   if(g === 'ideas'){
     IDEAS.forEach(idea => {
       const card = document.createElement('div'); card.className = 'card comm-card idea-card';
@@ -9755,35 +9843,113 @@ $('commView').value = COMM.view;
 $('commView').addEventListener('change', () => { COMM.view = $('commView').value; try{ localStorage.setItem('fotitasCommView', COMM.view); }catch(_){} commRender(); });
 
 /* ---------- Museum: full screen, one picture every few seconds ---------- */
-const MUS = {items: [], i: 0, t: 0, playing: true, hideT: 0};
+/* ---------- Museum (V1.8.0 rewrite): two picture layers so every change animates (owner: only the first slide moved),
+   real fade / slide / slow zoom, show-only tags you switch on and off, 6 clocks with a backing, and a live mini preview. ---------- */
+const MUS = {items: [], i: 0, t: 0, playing: true, hideT: 0, clk: 0, prev: {items: [], i: 0, t: 0, clk: 0}};
+function musOpts(){ return {fit: $('musFit').value, fx: $('musFx').value, orient: $('musOrient').value, bw: $('musBW').checked, bg: $('musBg').value, info: $('musInfo').checked,
+  clock: $('musClock').checked, clkType: $('musClkType').value, clkBack: $('musClkBack').value, speed: (+$('musSpeed').value || 5)}; }
+function musApply(root, o){
+  root.dataset.fit = o.fit; root.dataset.fx = o.fx; root.dataset.orient = o.orient; root.classList.toggle('mus-bw', o.bw); root.style.background = o.bg;
+  const cap = root.querySelector('.mus-cap'); if(cap){ cap.style.color = o.bg === '#0d0d0d' ? '#eee' : '#222'; cap.hidden = !o.info; }
+}
+/* show item p in root (cross-over between the two layers) */
+function musShow(root, p, o){
+  const stage = root.querySelector('.mus-stage'); if(!stage || !p) return;
+  const n = new Image();
+  n.onload = () => {
+    const old = [...stage.querySelectorAll('img.mus-pic')];
+    n.className = 'mus-pic enter-' + o.fx; stage.appendChild(n);
+    void n.offsetWidth;   /* commit the start state, so the transition really runs every time */
+    n.classList.remove('enter-' + o.fx); n.classList.add('on');
+    if(o.fx === 'zoom'){ n.style.animationDuration = (o.speed + 1.5) + 's'; n.classList.add('kb'); }
+    old.forEach(e => { e.classList.remove('on'); e.classList.add('leave-' + o.fx); setTimeout(() => e.remove(), o.fx === 'cut' ? 0 : 1300); });
+  };
+  n.src = p.image;
+  const cap = root.querySelector('.mus-cap'); if(cap) cap.textContent = (p.caption ? '“' + p.caption + '” · ' : '') + (p.author || '') + (p.created ? ' · ' + commDate(p.created) : '');
+}
+/* clocks: digital, digital + seconds, quartz (ticking second hand), minimal hands, words, flip */
+const MUS_WORDS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+function musClockDraw(root, o){
+  let ck = root.querySelector('.mus-clock'); if(!o.clock){ if(ck) ck.hidden = true; return; }
+  if(!ck){ ck = document.createElement('div'); ck.className = 'mus-clock'; root.appendChild(ck); }
+  ck.hidden = false; ck.className = 'mus-clock back-' + o.clkBack + ' type-' + o.clkType + (root.classList.contains('mus-mini') ? ' mini' : '');
+  const d = new Date(), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds(), pad = x => String(x).padStart(2, '0');
+  if(o.clkType === 'digital' || o.clkType === 'digsec'){ ck.textContent = pad(h) + ':' + pad(m) + (o.clkType === 'digsec' ? ':' + pad(s) : ''); return; }
+  if(o.clkType === 'flip'){ ck.innerHTML = [pad(h), pad(m)].map(t => '<b>' + t[0] + '</b><b>' + t[1] + '</b>').join('<i>:</i>'); return; }
+  if(o.clkType === 'words'){ const mm = Math.round(m / 5) * 5, hh = (h + (mm > 30 ? 1 : 0)) % 12, nm = {0: '', 5: 'five past', 10: 'ten past', 15: 'quarter past', 20: 'twenty past', 25: 'twenty-five past', 30: 'half past', 35: 'twenty-five to', 40: 'twenty to', 45: 'quarter to', 50: 'ten to', 55: 'five to', 60: ''}[mm];
+    ck.textContent = 'it is ' + (nm ? nm + ' ' : '') + MUS_WORDS[hh] + (mm === 0 || mm === 60 ? " o'clock" : ''); return; }
+  let cv = ck.querySelector('canvas'); if(!cv){ ck.innerHTML = ''; cv = document.createElement('canvas'); cv.width = cv.height = 240; ck.appendChild(cv); }
+  const x = cv.getContext('2d'), R = 112, dark = o.clkBack === 'dark' || (o.clkBack === 'none' && o.bg === '#0d0d0d'), ink = dark ? '#eee' : '#111';
+  x.clearRect(0, 0, 240, 240); x.save(); x.translate(120, 120); x.strokeStyle = ink; x.fillStyle = ink; x.lineCap = 'round';
+  if(o.clkType === 'quartz'){ x.lineWidth = 4; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke();
+    for(let i = 0; i < 60; i++){ const a = i * Math.PI / 30, l = i % 5 ? 6 : 14; x.lineWidth = i % 5 ? 2 : 5; x.beginPath(); x.moveTo(Math.sin(a) * (R - 6), -Math.cos(a) * (R - 6)); x.lineTo(Math.sin(a) * (R - 6 - l), -Math.cos(a) * (R - 6 - l)); x.stroke(); }
+    x.font = 'bold 22px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; for(let i = 1; i <= 12; i++){ const a = i * Math.PI / 6; x.fillText(String(i), Math.sin(a) * (R - 36), -Math.cos(a) * (R - 36)); } }
+  else { x.lineWidth = 3; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); for(let i = 0; i < 12; i += 3){ const a = i * Math.PI / 6; x.beginPath(); x.arc(Math.sin(a) * (R - 14), -Math.cos(a) * (R - 14), 5, 0, 7); x.fill(); } }
+  const hand = (a, len, w, col) => { x.save(); x.rotate(a); x.strokeStyle = col || ink; x.lineWidth = w; x.beginPath(); x.moveTo(0, len * .18); x.lineTo(0, -len); x.stroke(); x.restore(); };
+  hand((h % 12 + m / 60) * Math.PI / 6, R * .55, 8); hand((m + s / 60) * Math.PI / 30, R * .82, 5);
+  if(o.clkType === 'quartz'){ hand(s * Math.PI / 30, R * .88, 2, '#dc2626'); x.fillStyle = '#dc2626'; }
+  x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); x.restore();
+}
+function musItemsFilter(all){
+  const on = musTagsOn(), not = $('musNot').value.toLowerCase();
+  return all.filter(p => !(p.reports >= 3) && p.image && !(not && ((p.mods || '').toLowerCase().includes(not) || p.gallery === 'zine' || (not === 'zine' && p.zine)))
+    && (!on.length || on.some(t => (p.mods || '').toLowerCase().includes(t.toLowerCase()))));
+}
 async function museumStart(){
-  try{ const not = $('musNot').value.toLowerCase(); MUS.items = (await COMM.store.list('art', {offset: 0, limit: 160, tag: $('musTag').value, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).filter(p => !(p.reports >= 3) && p.image && !(not && ((p.mods || '').toLowerCase().includes(not) || p.gallery === 'zine' || (not === 'zine' && p.zine)))); }
+  try{ MUS.items = musItemsFilter(await COMM.store.list('art', {offset: 0, limit: 200, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})); }
   catch(e){ log('Museum: ' + errStr(e), 'err'); return; }
-  if(!MUS.items.length){ log('Museum: no pictures yet.', 'err'); return; }
+  if(!MUS.items.length){ log('Museum: no pictures with these tags yet.', 'err'); return; }
   if($('musOrder').value === 'random') MUS.items.sort(() => Math.random() - 0.5);
-  MUS.i = 0; MUS.playing = true; $('museum').hidden = false; document.body.classList.add('museum-on');
-  const M = $('museum'); M.dataset.fit = $('musFit').value; M.dataset.fx = $('musFx').value; M.dataset.orient = $('musOrient').value; M.classList.toggle('mus-bw', $('musBW').checked); M.style.background = $('musBg').value; $('musCap').style.color = $('musBg').value === '#0d0d0d' ? '#eee' : '#222';
-  clearInterval(MUS.clk); if($('musClock').checked){ let ck = $('musClk'); if(!ck){ ck = document.createElement('p'); ck.id = 'musClk'; ck.className = 'mus-clk'; M.appendChild(ck); } const f = () => ck.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); f(); MUS.clk = setInterval(f, 10000); ck.hidden = false; } else if($('musClk')) $('musClk').hidden = true;
-  try{ const el = $('museum'); (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); }catch(_){}
+  musPreviewStop();
+  MUS.i = 0; MUS.playing = true; const M = $('museum'); M.hidden = false; document.body.classList.add('museum-on');
+  M.querySelectorAll('img.mus-pic').forEach(e => e.remove());
+  const o = musOpts(); musApply(M, o);
+  clearInterval(MUS.clk); musClockDraw(M, o); if(o.clock) MUS.clk = setInterval(() => musClockDraw(M, musOpts()), 1000);
+  try{ (M.requestFullscreen || M.webkitRequestFullscreen || (() => {})).call(M); }catch(_){}
   museumShow(); museumBar();
 }
 function museumShow(){
-  const p = MUS.items[MUS.i]; if(!p) return;
-  const im = $('musImg'); im.classList.remove('in');
-  const n = new Image(); n.onload = () => { im.src = n.src; requestAnimationFrame(() => im.classList.add('in')); }; n.src = p.image;
-  $('musCap').hidden = !$('musInfo').checked; $('musCap').textContent = (p.caption ? '“' + p.caption + '” · ' : '') + (p.author || '') + ' · ' + commDate(p.created);
-  clearTimeout(MUS.t); if(MUS.playing) MUS.t = setTimeout(() => { MUS.i = (MUS.i + 1) % MUS.items.length; museumShow(); }, (+$('musSpeed').value || 5) * 1000);
+  const p = MUS.items[MUS.i]; if(!p) return; const o = musOpts();
+  musShow($('museum'), p, o);
+  clearTimeout(MUS.t); if(MUS.playing) MUS.t = setTimeout(() => { MUS.i = (MUS.i + 1) % MUS.items.length; museumShow(); }, o.speed * 1000);
   $('musPlay').textContent = MUS.playing ? '❚❚' : '▶';
 }
 function museumBar(){ $('musBar').classList.add('show'); clearTimeout(MUS.hideT); MUS.hideT = setTimeout(() => $('musBar').classList.remove('show'), 3000); }
-function museumStop(){ clearTimeout(MUS.t); $('museum').hidden = true; document.body.classList.remove('museum-on'); try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(_){} }
+function museumStop(){ clearTimeout(MUS.t); clearInterval(MUS.clk); $('museum').hidden = true; document.body.classList.remove('museum-on'); try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(_){} if(COMM.gallery === 'museum' && !$('commPage').hidden) musPreviewStart(); }
+/* show-only tags: switches (owner: "show only should be tags you turn on / off") */
+function musTagsOn(){ try{ return JSON.parse(localStorage.getItem('fotitasMusTags') || '[]') || []; }catch(_){ return []; } }
+function musTagsRender(){
+  const box = $('musTags'); if(!box) return; const on = new Set(musTagsOn()); box.innerHTML = '';
+  const all = (typeof tagList === 'function' ? tagList() : []).filter(t => !/^Look: |^Frame$/.test(t));
+  all.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (on.has(t) ? ' active' : ''); b.textContent = t;
+    b.addEventListener('click', () => { on.has(t) ? on.delete(t) : on.add(t); try{ localStorage.setItem('fotitasMusTags', JSON.stringify([...on])); }catch(_){} musTagsRender(); musPreviewStart(true); }); box.appendChild(b); });
+  const hint = $('musTagsHint'); if(hint) hint.textContent = on.size ? 'Showing only: ' + [...on].join(', ') : 'Showing everything (switch tags on to narrow it down)';
+}
+/* mini preview: the same view, small, with your settings, cycling through the first pictures */
+function musDemo(i){ const c = document.createElement('canvas'); c.width = 384; c.height = 288; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 384, 288); x.fillStyle = '#111';
+  for(let k = 0; k < 9; k++){ x.beginPath(); x.arc(40 + ((k * 97 + i * 53) % 320), 40 + ((k * 61 + i * 29) % 210), 10 + (k * 7 + i * 5) % 34, 0, 7); x.fill(); }
+  x.font = 'bold 28px monospace'; x.fillText('picture ' + (i + 1), 110, 270); return {image: c.toDataURL(), caption: 'example', author: 'FOTITAS'}; }
+async function musPreviewStart(refetch){
+  const R = $('musMini'); if(!R || R.closest('[hidden]')) return;
+  if(refetch || !MUS.prev.items.length){
+    try{ MUS.prev.items = musItemsFilter(await COMM.store.list('art', {offset: 0, limit: 40, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).slice(0, 6); }catch(_){ MUS.prev.items = []; }
+    if(!MUS.prev.items.length) MUS.prev.items = [0, 1, 2].map(musDemo);
+  }
+  const step = () => { if(R.closest('[hidden]')){ musPreviewStop(); return; } const o = musOpts(); musApply(R, o); musShow(R, MUS.prev.items[MUS.prev.i % MUS.prev.items.length], Object.assign({}, o, {speed: Math.min(o.speed, 3)})); MUS.prev.i++; clearTimeout(MUS.prev.t); MUS.prev.t = setTimeout(step, Math.min(o.speed, 3) * 1000); };
+  clearInterval(MUS.prev.clk); MUS.prev.clk = setInterval(() => musClockDraw(R, musOpts()), 1000); musClockDraw(R, musOpts());
+  step();
+}
+function musPreviewStop(){ clearTimeout(MUS.prev.t); clearInterval(MUS.prev.clk); }
+['musSpeed', 'musOrder', 'musOrient', 'musFit', 'musNot', 'musBg', 'musFx', 'musBW', 'musInfo', 'musClock', 'musClkType', 'musClkBack'].forEach(id => { const e = $(id); if(e) e.addEventListener('change', () => { $('musClkRow').hidden = !$('musClock').checked; musPreviewStart(id === 'musOrder' || id === 'musNot'); }); });
 $('btnMuseum').addEventListener('click', museumStart);
 $('museum').addEventListener('pointerdown', museumBar);
-$('musPrev').addEventListener('click', () => { MUS.i = (MUS.i - 1 + MUS.items.length) % MUS.items.length; museumShow(); });
+$('musMini').addEventListener('click', museumStart);
+$('musPrevBtn').addEventListener('click', () => { MUS.i = (MUS.i - 1 + MUS.items.length) % MUS.items.length; museumShow(); });
 $('musNext').addEventListener('click', () => { MUS.i = (MUS.i + 1) % MUS.items.length; museumShow(); });
 $('musPlay').addEventListener('click', () => { MUS.playing = !MUS.playing; museumShow(); });
 $('musExit').addEventListener('click', museumStop);
-document.addEventListener('keydown', e => { if(!$('museum').hidden){ if(e.key === 'Escape') museumStop(); if(e.key === 'ArrowRight') $('musNext').click(); if(e.key === 'ArrowLeft') $('musPrev').click(); } });
+document.addEventListener('keydown', e => { if(!$('museum').hidden){ if(e.key === 'Escape') museumStop(); if(e.key === 'ArrowRight') $('musNext').click(); if(e.key === 'ArrowLeft') $('musPrevBtn').click(); } });
+
 
 /* ---------- Sharing agreement (v1), asked once before the first post ---------- */
 const AGREE_V = 'v1';
@@ -9843,7 +10009,7 @@ async function profileRender(){
         h.appendChild(box); });
       row.appendChild(rep);
     }
-    if(me){ const ed = pillBtn('✏ Edit my public profile'); ed.addEventListener('click', () => { profClose(); acctShow(); setTimeout(() => $('pubBox').scrollIntoView({block: 'center'}), 100); }); row.appendChild(ed); }
+    if(me){ const ed = pillBtn('✏ Edit my public profile'); ed.addEventListener('click', () => { profClose(); commOpen(); $('commTabs').querySelector('[data-g="you"]').click(); }); row.appendChild(ed); }
     h.appendChild(row);
     const f = PROF.filter, posts = await COMM.store.list('art', {user: uid, gallery: f === 'gallery', sort: f === 'liked' ? 'top' : 'new', limit: 60});
     const list = $('profList');
@@ -9895,7 +10061,7 @@ const CHAL_DAY = [
   ['Make a "WOW" sticker and give it to someone who deserves it', 'icons'], ['Photograph the inside of a cup', 'live'], ['Something old next to something new', 'live'],
   ['A picture that sounds loud', 'live'], ['A picture that smells good', 'live'], ['Print 3 textures and stick them in your notebook', 'live'], ['Photograph a door you have never noticed', 'live'],
   ['Make a label that says "I love you" and hide it', 'label'], ['A haiku about the weather', 'haiku'], ['Scanline your own face slowly turning', 'scan'],
-  ['Find a reflection and photograph only the reflection', 'live'], ['A to-do list for the perfect lazy day', 'useful'], ['A calendar page with one doodle per day', 'useful'],
+  ['Find a reflection and photograph only the reflection', 'live'], ['A to-do list for the perfect lazy day', 'useful'], ['A 3-picture story of your morning: wake up, breakfast, out the door', 'booth'],
   ['A double exposure of two friends', 'dexp'], ['Doodle a monster on a photo of your room', 'doodle'], ['Time smear something that spins', 'timesmear'], ['Make a cheap macro of a leaf with a magnifying glass', 'live'],
   ['Print a picture and leave it in a library book', 'live'], ['A portrait of a shop owner, gift the print', 'live'], ['Photograph your shoes in 3 different places', 'booth'],
   ['A zine titled "small things"', 'zine'], ['Make a ticket for an event that does not exist', 'useful'], ['A name tag for your plant', 'useful'], ['Sketch a building', 'sketch'],
@@ -9921,7 +10087,10 @@ const CHAL_MONTH = [['Leave 10 prints in public places for strangers to find', '
 function chalPick(list, n){ return list[((n % list.length) + list.length) % list.length]; }
 function chalToday(){ const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), wk = Math.floor((day + 3) / 7), mo = d.getFullYear() * 12 + d.getMonth();
   return {day: chalPick(CHAL_DAY, day * 37), week: chalPick(CHAL_WEEK, wk), month: chalPick(CHAL_MONTH, mo), keys: {day, wk, mo}}; }
-function chalOpenCard(id){ const c = $(id); if(!c) return false; if(c.hidden){ c.hidden = false; } const b = c.querySelector('.tab-body'); if(b && b.hidden) c.querySelector('.tab-toggle').click(); setTimeout(() => c.scrollIntoView({block: 'start', behavior: 'smooth'}), 80); return true; }
+function chalOpenCard(id){ const c = $(id); if(!c) return false; if(c.hidden){ c.hidden = false; } let p = c.parentElement; while(p && p !== document.body){ if(p.hidden && p.id !== 'commPage') p.hidden = false; if(p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+  const b = c.querySelector('.tab-body'); if(b && b.hidden){ const tg = c.querySelector('.tab-toggle'); if(tg) tg.click(); else b.hidden = false; }
+  const go = () => c.scrollIntoView({block: 'start', behavior: 'auto'}); setTimeout(go, 120); setTimeout(go, 600);   /* V1.8.0: second pass after images and the comm page settle */
+  c.classList.remove('flash-card'); void c.offsetWidth; c.classList.add('flash-card'); return true; }
 function chalGo(action){
   ['acctOverlay'].forEach(id => $(id).hidden = true); if(!$('commPage').hidden) commClose();
   const [k, v] = action.split(':');
@@ -9942,7 +10111,7 @@ function chalGo(action){
 function chalOn(){ try{ return localStorage.getItem('fotitasChallenges') !== '0'; }catch(_){ return true; } }
 function chalDone(kind, key){ try{ return localStorage.getItem('fotitasChal:' + kind + ':' + key) === '1'; }catch(_){ return false; } }
 function chalRender(){
-  const on = chalOn(); $('chalOn').checked = on; $('chalList').hidden = !on; if(!on) return;
+  const on = chalOn(); $('chalOn').checked = on; $('chalList').hidden = false;   /* V1.8.0: the switch is only the reminder above the picture */
   const t = chalToday(), box = $('chalList'); box.innerHTML = '';
   [['day', '☀ Today', t.day, t.keys.day], ['week', '📅 This week', t.week, t.keys.wk], ['month', '🌙 This month', t.month, t.keys.mo]].forEach(([kind, lab, c, key]) => {
     const card = document.createElement('div'); card.className = 'chal-card' + (chalDone(kind, key) ? ' done' : '');
@@ -10366,6 +10535,7 @@ const COMM_CLOUD = {
     if(o.fav){ this.needUser(); ids = (sbOk(await sb.from('likes').select('post_id').eq('user_id', CLOUD.user.id)) || []).map(r => r.post_id); if(!ids.length) return []; }
     const rows = await this.query(q => { q = o.user ? q.eq('user_id', o.user) : q.in('gallery', ['art', 'gift']); if(ids) q = q.in('id', ids); if(o.gallery) q = q.eq('in_gallery', true);
       if(o.tag) q = q.ilike('mods', '%' + o.tag.replace(/[%_]/g, '') + '%');   /* Dec 9b: tag filter */
+      if(o.since) q = q.gte('created_at', new Date(o.since).toISOString());
       if(o.sort === 'top') q = q.order('likes', {ascending: false}); return q.order('created_at', {ascending: false}).range(off, off + lim - 1); });
     const liked = new Set(), reported = new Set(), blocked = new Set();
     if(CLOUD.user){
@@ -10418,6 +10588,7 @@ const COMM_CLOUD = {
       sbOk(r);
     }
     catch(e){ try{ await bucket.remove([imgPath, giftPath].filter(Boolean)); }catch(_){} throw e; }
+    return id;
   }
 };
 /* hook into the device profiles */
@@ -12762,7 +12933,7 @@ function tagList(){
   ['Mural', '3D', 'Double exp', 'Zine', 'Booth', 'Scan', 'Frame'].forEach(x => t.add(x));
   return [...t];
 }
-['commTag', 'musTag'].forEach(id => { const s = $(id); if(!s) return; tagList().forEach(n => { const o = document.createElement('option'); o.value = n.replace(/^Look: /, 'Look: '); o.textContent = n; s.appendChild(o); }); });
+['commTag'].forEach(id => { const s = $(id); if(!s) return; tagList().filter(n => !/^Look: /.test(n)).forEach(n => { const o = document.createElement('option'); o.value = n.replace(/^Look: /, 'Look: '); o.textContent = n; s.appendChild(o); }); });
 $('commTag').addEventListener('change', () => commRender());
 
 /* settings you can attach and re-open in one tap */
@@ -12781,9 +12952,10 @@ function jumpApply(j){
   log('▶ Settings opened. Take or load a picture.', 'ok');
 }
 /* Ideas: one button opens the right mod */
+const IDEA_ACT = {'Party photomaton': 'selfo', 'Kids gathering': 'selfo', 'Portrait gifts': 'look:portrait', 'Crops': 'crop', 'Festival gifting': 'frame', 'Texture hunt': 'stickersheet', 'Golden-hour silhouettes': 'look:halftone', 'Collage day': 'decoupage', 'Mandala together': 'live', 'Photowalk': 'live', 'Cheap macro': 'live', 'Postcard chain': 'live', 'Print swap': 'live', 'One-minute portraits': 'live'};
 const IDEA_GO = t => /selfomaton/i.test(t) ? 'selfo' : /zine maker|zine/i.test(t) ? 'zine' : /crop/i.test(t) ? 'crop' : /double/i.test(t) ? 'dexp' : /haiku/i.test(t) ? 'haiku' : /pixel/i.test(t) ? 'pixel' : /mural/i.test(t) ? 'mural' : /sticker/i.test(t) ? 'icons' : /polaroid|high-key/i.test(t) ? 'look:portrait' : 'live';
 { const _cr = commRender; commRender = function(){ const r = _cr.apply(this, arguments);
-  try{ if(COMM.gallery === 'ideas') document.querySelectorAll('#commList .idea-card').forEach((card, i) => { if(card.querySelector('.idea-go') || !IDEAS[i]) return; const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); const act = IDEA_GO(IDEAS[i].steps.join(' ')); go.addEventListener('click', () => jumpApply({action: act})); card.appendChild(go); }); }catch(_){}
+  try{ if(COMM.gallery === 'ideas') document.querySelectorAll('#commList .idea-card').forEach((card, i) => { if(card.querySelector('.idea-go') || !IDEAS[i]) return; const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); const act = IDEA_ACT[IDEAS[i].t] || IDEA_GO(IDEAS[i].steps.join(' ')); go.addEventListener('click', () => jumpApply({action: act})); card.appendChild(go); }); }catch(_){}
   try{ if(COMM.gallery === 'chal') chal9Render(); }catch(_){}
   $('commTag').hidden = !['art', 'favs', 'gift'].includes(COMM.gallery);
   return r; }; }
@@ -12795,38 +12967,42 @@ const CH_ACTIONS = [['live', '📸 Live camera'], ['booth', '🎞 Photobooth'], 
 function chMine(){ try{ return JSON.parse(localStorage.getItem('fotitasMyChal') || '[]') || []; }catch(_){ return []; } }
 function chMineSave(a){ try{ localStorage.setItem('fotitasMyChal', JSON.stringify(a.slice(0, 200))); }catch(_){} chReminder(); }
 function chActLabel(a){ const f = CH_ACTIONS.find(x => x[0] === a); return f ? f[1] : a; }
-function chal9Render(){
-  const P = $('chalPanel'); if(!P) return;
-  let top = P.querySelector('.ch9-tabs'); if(!top){ top = document.createElement('div'); top.className = 'comm-tabs ch9-tabs'; P.prepend(top); const body = document.createElement('div'); body.className = 'ch9-body'; top.after(body); }
-  top.innerHTML = ''; [['today', '☀ Today'], ['yours', '🙋 Yours'], ['community', '👥 Community']].forEach(([k, t]) => { const b = pillBtn(t); b.classList.toggle('active', CH9.tab === k); b.addEventListener('click', () => { CH9.tab = k; chal9Render(); }); top.appendChild(b); });
-  const body = P.querySelector('.ch9-body'); if($('chalBox') && $('chalBox').parentNode === body) P.appendChild($('chalBox')); body.innerHTML = '';
-  $('chalBox').hidden = CH9.tab !== 'today'; if(CH9.tab === 'today'){ body.appendChild($('chalBox')); return; }
-  if(CH9.tab === 'yours'){
-    const f = document.createElement('div'); f.className = 'card comm-card';
-    f.innerHTML = '<p class="label">A new challenge for you</p><input class="c-t" maxlength="80" placeholder="e.g. One print a day of something blue"><textarea class="c-b" rows="2" maxlength="500" placeholder="Details (optional)"></textarea><label class="sl">Opens<select class="c-a"></select></label><label class="cute-sw"><input type="checkbox" class="c-pub" checked><i></i>Share it with the community</label><div class="row"></div><p class="bhint c-msg"></p>';
-    CH_ACTIONS.forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.c-a').appendChild(o); });
-    const add = pillBtn('＋ Add'); add.addEventListener('click', async () => {
-      const t = f.querySelector('.c-t').value.trim(), b = f.querySelector('.c-b').value.trim(), a = f.querySelector('.c-a').value, pub = f.querySelector('.c-pub').checked;
-      if(t.length < 3){ f.querySelector('.c-msg').textContent = 'A title of 3 letters or more, please.'; return; }
-      if(typeof badWords === 'function' && badWords(t + ' ' + b)){ f.querySelector('.c-msg').textContent = 'Please remove the rude words.'; return; }
-      const item = {id: 'l' + Date.now(), t, b, a, created: Date.now(), done: null, pub};
-      if(CLOUD && CLOUD.user){ try{ const sb = await cloud(), row = sbOk(await sb.from('user_challenges').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), title: t, body: b, jump: {action: a}, is_public: pub}).select('id').single()); if(row) item.sid = row.id; }catch(e){ f.querySelector('.c-msg').textContent = 'Saved on this phone (server: ' + errStr(e) + ')'; } }
-      const a2 = chMine(); a2.unshift(item); chMineSave(a2); chal9Render(); });
-    f.querySelector('.row').appendChild(add); body.appendChild(f);
-    const mine = chMine(); if(!mine.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your challenges show here over time, done or not.'; body.appendChild(e); }
+function chMineList(body){
+  const hh = document.createElement('p'); hh.className = 'label'; hh.style.marginTop = '10px'; hh.textContent = '📌 Challenges you took'; body.appendChild(hh);
+    const mine = chMine(); if(!mine.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Take one in 👥 Community: it shows here, done or not.'; body.appendChild(e); }
     mine.forEach((c, i) => { const card = document.createElement('div'); card.className = 'chal-card' + (c.done ? ' done' : '');
       card.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>'; card.querySelector('.label').textContent = c.t; card.querySelector('.c-bb').textContent = c.b || ''; card.querySelector('.comm-by').textContent = chActLabel(c.a) + ' · ' + new Date(c.created).toLocaleDateString() + (c.done ? ' · done ' + new Date(c.done).toLocaleDateString() : '');
       const r = card.querySelector('.row'), go = pillBtn('▶ Start'); go.addEventListener('click', () => jumpApply({action: c.a}));
       const dn = pillBtn(c.done ? '✓ Done' : '☐ Done'); dn.addEventListener('click', async () => { const a2 = chMine(); a2[i].done = a2[i].done ? null : Date.now(); chMineSave(a2); if(c.sid && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').update({done_at: a2[i].done ? new Date().toISOString() : null}).eq('id', c.sid)); }catch(_){} } chal9Render(); });
       const del = pillBtn('🗑'); armed(del, 'Delete?', async () => { const a2 = chMine(); a2.splice(i, 1); chMineSave(a2); if(c.sid && CLOUD.user){ try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').delete().eq('id', c.sid)); }catch(_){} } chal9Render(); });
       r.append(go, dn, del); body.appendChild(card); });
+}
+function chal9Render(){
+  const P = $('chalPanel'); if(!P) return;
+  let top = P.querySelector('.ch9-tabs'); if(!top){ top = document.createElement('div'); top.className = 'comm-tabs ch9-tabs'; P.prepend(top); const body = document.createElement('div'); body.className = 'ch9-body'; top.after(body); }
+  top.innerHTML = ''; [['today', '🎯 Yours'], ['yours', '💡 Suggest'], ['community', '👥 Community']].forEach(([k, t]) => { const b = pillBtn(t); b.classList.toggle('active', CH9.tab === k); b.addEventListener('click', () => { CH9.tab = k; chal9Render(); }); top.appendChild(b); });
+  const body = P.querySelector('.ch9-body'); if($('chalBox') && $('chalBox').parentNode === body) P.appendChild($('chalBox')); body.innerHTML = '';
+  $('chalBox').hidden = CH9.tab !== 'today'; if(CH9.tab === 'today'){ body.appendChild($('chalBox')); chMineList(body); return; }
+  if(CH9.tab === 'yours'){
+    const f = document.createElement('div'); f.className = 'card comm-card';
+    f.innerHTML = '<p class="label">Suggest a challenge for everyone</p><p class="bhint">An admin reads it first. If it is approved it is posted for the whole community (Challenges and 💡 Ideas).</p><input class="c-t" maxlength="80" placeholder="e.g. One print a day of something blue"><textarea class="c-b" rows="2" maxlength="500" placeholder="Details (optional)"></textarea><label class="sl">Opens<select class="c-a"></select></label><div class="row"></div><p class="bhint c-msg"></p>';
+    CH_ACTIONS.forEach(([k, t]) => { const o = document.createElement('option'); o.value = k; o.textContent = t; f.querySelector('.c-a').appendChild(o); });
+    const add = pillBtn('📨 Send to the admins'); add.addEventListener('click', async () => {
+      const t = f.querySelector('.c-t').value.trim(), b = f.querySelector('.c-b').value.trim(), a = f.querySelector('.c-a').value, msg = f.querySelector('.c-msg');
+      if(t.length < 3){ msg.textContent = 'A title of 3 letters or more, please.'; return; }
+      if(typeof badWords === 'function' && badWords(t + ' ' + b)){ msg.textContent = 'Please remove the rude words.'; return; }
+      if(!(CLOUD && CLOUD.user)){ msg.textContent = 'Sign in to your FOTITAS account (👤) to suggest a challenge.'; return; }
+      try{ const sb = await cloud(); sbOk(await sb.from('user_challenges').insert({user_id: CLOUD.user.id, author: (CLOUD.display || 'artist').slice(0, 32), title: t, body: b, jump: {action: a, suggest: true}, is_public: false}));
+        msg.textContent = 'Thank you! An admin will review it.'; f.querySelector('.c-t').value = ''; f.querySelector('.c-b').value = ''; }
+      catch(e){ msg.textContent = (typeof noServer === 'function' && noServer(e)) ? SERVER_SOON : errStr(e); } });
+    f.querySelector('.row').appendChild(add); body.appendChild(f);
     return;
   }
   /* community */
-  const note = document.createElement('p'); note.className = 'bhint'; note.textContent = 'Challenges people shared. Take one: it goes into Yours.'; body.appendChild(note);
+  const note = document.createElement('p'); note.className = 'bhint'; note.textContent = 'Challenges from the community (approved by the admins). Take one: it goes into 🎯 Yours.'; body.appendChild(note);
   if(!(CLOUD && CLOUD.user)){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Sign in to your FOTITAS account to see the community challenges.'; body.appendChild(e); return; }
   (async () => { try{ const sb = await cloud(), rows = sbOk(await sb.from('user_challenges').select('id,user_id,author,title,body,jump,created_at').eq('is_public', true).eq('hidden', false).neq('user_id', CLOUD.user.id).order('created_at', {ascending: false}).limit(60)) || [];
-      if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing yet: share one from Yours.'; body.appendChild(e); }
+      if(!rows.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing yet: suggest one in 💡 Suggest.'; body.appendChild(e); }
       rows.forEach(r => { const card = document.createElement('div'); card.className = 'chal-card'; card.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>';
         card.querySelector('.label').textContent = r.title; card.querySelector('.c-bb').textContent = r.body || ''; const act = (r.jump && r.jump.action) || 'live'; card.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + chActLabel(act);
         const go = pillBtn('▶ Start'); go.addEventListener('click', () => jumpApply({action: act}));
@@ -12853,6 +13029,96 @@ function chReminder(){
 $('chalOn').addEventListener('change', chReminder);
 { const lab = $('chalOn').closest('label'); if(lab){ const b = lab.querySelector('b'); if(b) b.textContent = '🎯 Remind me above the picture'; } }
 chReminder(); setInterval(chReminder, 60000);
+
+/* ===================== V1.8.0: Community YOU tab, gallery stars, LIKED, sort by week / month ===================== */
+/* star a picture (from the roll or the private cloud) = share it publicly AND put it in your gallery (asks first) */
+async function youStar(canvas, tags, btn){
+  if(!(COMM_CLOUD && CLOUD.user)){ log('Sign in to your FOTITAS cloud account (👤) to have a gallery.', 'err'); acctShow(); return false; }
+  if(!(await agreeHas()) && !(await agreeAsk())){ log('A gallery picture is public: it needs the agreement. Nothing was shared.', 'warn'); return false; }
+  try{ if(btn){ btn.disabled = true; btn.textContent = '★ …'; }
+    const c = canvas.height > 2400 ? fitCanvas(canvas, 2400) : canvas;
+    const id = await COMM_CLOUD.post({caption: '', settings: '', mods: (tags || []).join(', '), image: c.toDataURL('image/png'), author: CLOUD.display});
+    if(id) await COMM_CLOUD.setGallery(id, true);
+    if(btn) btn.textContent = '★ In my gallery'; log('★ Shared and added to your gallery.', 'ok'); return true; }
+  catch(e){ if(btn){ btn.disabled = false; btn.textContent = '☆ Gallery'; } log('Gallery: ' + errStr(e), 'err'); return false; }
+}
+function youSection(body, title, hint){ const h = document.createElement('p'); h.className = 'label'; h.style.marginTop = '12px'; h.textContent = title; body.appendChild(h);
+  if(hint){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = hint; body.appendChild(p); }
+  const g = document.createElement('div'); g.className = 'you-grid'; body.appendChild(g); return g; }
+function youTile(grid, url, sub){ const w = document.createElement('div'); w.className = 'you-tile'; const im = document.createElement('img'); im.src = url; im.loading = 'lazy'; w.appendChild(im);
+  if(sub){ const s = document.createElement('span'); s.className = 'comm-by'; s.textContent = sub; w.appendChild(s); } const r = document.createElement('div'); r.className = 'row'; w.appendChild(r); grid.appendChild(w); return r; }
+async function youRender(){
+  const P = $('youPanel'); P.hidden = false; P.innerHTML = '';
+  if(!(COMM.store.name === 'cloud' && CLOUD.user)){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Sign in to your FOTITAS cloud account (👤) to have a public profile, a cloud and a gallery.'; P.appendChild(e);
+    const b = pillBtn('👤 Sign in'); b.addEventListener('click', () => acctShow()); P.appendChild(b); return; }
+  const prof = $('pubBox'); P.appendChild(prof); prof.hidden = false; try{ await pubLoad(); }catch(_){} prof.hidden = false;
+  /* 1. your public pictures: star = in your gallery */
+  const g1 = youSection(P, '🌍 Your shared pictures', '★ puts a picture in the gallery on your public profile.');
+  try{ const posts = await COMM_CLOUD.list('art', {user: CLOUD.user.id, limit: 120});
+    if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing shared yet.'; g1.appendChild(e); }
+    posts.forEach(p => { const r = youTile(g1, p.image, (p.caption || '') + (p.mods ? ' · ' + p.mods : '')); const s = pillBtn(p.inGallery ? '★' : '☆'); s.title = 'In my gallery'; s.classList.toggle('active', p.inGallery);
+      s.addEventListener('click', async () => { try{ await COMM_CLOUD.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; s.textContent = p.inGallery ? '★' : '☆'; s.classList.toggle('active', p.inGallery); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s); }); }
+  catch(e){ g1.textContent = noServer(e) ? SERVER_SOON : errStr(e); }
+  /* 2. your private cloud: ☆ shares it to your gallery (asks first, it becomes public) */
+  const g2 = youSection(P, '☁ Your private cloud', 'Only you see these. ☆ Gallery makes one public and puts it in your gallery (you confirm first).');
+  try{ const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
+    if(!files.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your cloud is empty: in the Roll, tap ☁ Send.'; g2.appendChild(e); }
+    const urls = files.length ? sbOk(await sb.storage.from('cloud').createSignedUrls(files.map(f => uid + '/' + f.name), 3600)) || [] : [];
+    files.forEach((f, i) => { const u = urls[i] && urls[i].signedUrl; if(!u) return; const tags = cloudNameTags(f.name); const r = youTile(g2, u, tags.map(t => '#' + t.replace(/ /g, '')).join(' '));
+      const s = pillBtn('☆ Gallery'); armed(s, 'Make public?', async () => { try{ const c = await blobToCanvas(sbOk(await sb.storage.from('cloud').download(uid + '/' + f.name))); await youStar(c, tags, s); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s); }); }
+  catch(e){ g2.textContent = noServer(e) ? SERVER_SOON : errStr(e); }
+  /* 3. from your roll on this phone */
+  const g3 = youSection(P, '🎞 From your roll (this phone)', '☆ Gallery shares a roll picture and puts it in your gallery.');
+  if(!historyQueue.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your roll is empty.'; g3.appendChild(e); }
+  historyQueue.slice(0, 60).forEach(it => { let u = ''; try{ u = it.thumb.toDataURL('image/jpeg', .7); }catch(_){} const r = youTile(g3, u, rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' '));
+    const s = pillBtn('☆ Gallery'); armed(s, 'Make public?', () => youStar(rollItemCanvas(it), rollTags(it), s)); r.appendChild(s); });
+}
+/* tags in cloud file names: <time>__tag1-tag2.png (so cloud pictures are tagged too, no server change needed) */
+function cloudNameTags(name){ const m = /__([a-z0-9_-]+)\.png$/i.exec(name || ''); return m ? m[1].split('-').filter(Boolean).map(t => t.replace(/_/g, ' ')) : []; }
+function cloudTagSuffix(tags){ const t = (tags || []).map(x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, '_')).filter(Boolean).slice(0, 6).join('-'); return t ? '__' + t.slice(0, 80) : ''; }
+/* tabs: YOU + LIKED */
+{ const tabs = $('commTabs'), fav = tabs.querySelector('[data-g="favs"]'); if(fav) fav.textContent = '♥ LIKED';
+  if(!tabs.querySelector('[data-g="you"]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.g = 'you'; b.textContent = '🙋 YOU'; tabs.insertBefore(b, tabs.querySelector('[data-g="admin"]'));
+    }
+  const yp = document.createElement('div'); yp.id = 'youPanel'; yp.hidden = true; $('votePanel').after(yp); }
+{ const _cr2 = commRender; commRender = function(){
+    if(COMM.gallery !== 'you'){ const yp = $('youPanel'); if(yp){ yp.hidden = true; const pb = $('pubBox'); if(pb && pb.parentNode === yp){ pb.hidden = true; $('pubLink').after(pb); } } return _cr2.apply(this, arguments); }
+    ['adminPanel', 'votePanel', 'museumPanel', 'chalPanel'].forEach(id => $(id).hidden = true); try{ musPreviewStop(); }catch(_){}
+    COMM.tok = (COMM.tok || 0) + 1; $('commList').hidden = true; $('commTools').hidden = true; $('commNote').hidden = true; $('btnCommShare').hidden = true; $('commShareBox').hidden = true;
+    $('commTabs').querySelectorAll('[data-g]').forEach(b => b.classList.toggle('active', b.dataset.g === 'you'));
+    youRender(); }; }
+/* the public profile lives in Community → YOU now: the account panel only links to it */
+{ const _pl = pubLoad; pubLoad = async function(){ const r = await _pl.apply(this, arguments); const pb = $('pubBox'); if(pb && pb.parentNode !== $('youPanel')) pb.hidden = true; return r; }; }
+{ const lnk = document.createElement('div'); lnk.className = 'acct-sec'; lnk.id = 'pubLink'; const b = pillBtn('🌍 My public profile, cloud & gallery → Community · YOU');
+  b.addEventListener('click', () => { $('acctOverlay').hidden = true; commOpen(); $('commTabs').querySelector('[data-g="you"]').click(); }); lnk.appendChild(b); $('pubBox').before(lnk); }
+/* V1.8.0: suggested challenges wait for an admin (Admin → 🎯 Challenges); approved ones go to Challenges › Community and 💡 Ideas */
+{ const t = document.createElement('button'); t.type = 'button'; t.dataset.a = 'chal'; t.textContent = '🎯 Challenges'; $('adminTabs').appendChild(t); }
+{ const _ar = adminRender; adminRender = async function(){
+  if(ADM.tab !== 'chal') return _ar.apply(this, arguments);
+  const box = $('adminBody'); box.innerHTML = '<p class="bhint">Loading…</p>'; $('admSortRow').hidden = true;
+  $('adminTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.a === 'chal'));
+  try{ if(!CLOUD.admin) throw new Error('Admins only'); const sb = await cloud();
+    const rows = (sbOk(await sb.from('user_challenges').select('id,user_id,author,title,body,jump,created_at').eq('is_public', false).order('created_at', {ascending: true}).limit(100)) || []).filter(r => r.jump && r.jump.suggest);
+    box.innerHTML = ''; if(!rows.length){ box.innerHTML = '<p class="bhint">No challenge suggestions waiting. 🎉</p>'; return; }
+    rows.forEach(r => { const c = document.createElement('div'); c.className = 'card comm-card'; c.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span><div class="row"></div>';
+      c.querySelector('.label').textContent = r.title; c.querySelector('.c-bb').textContent = r.body || ''; const act = r.jump.action || 'live'; c.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ' + chActLabel(act) + ' · ' + commDate(r.created_at);
+      const ok = pillBtn('✓ Approve'); ok.addEventListener('click', async () => { ok.disabled = true; try{
+          sbOk(await sb.from('user_challenges').insert({user_id: CLOUD.user.id, author: r.author, title: r.title, body: r.body || '', jump: {action: act}, is_public: true}));
+          sbOk(await sb.from('suggestions').insert({user_id: CLOUD.user.id, author: r.author, category: 'ideas', title: r.title, body: r.body || '', images: [], jump: {action: act}}));
+          sbOk(await sb.from('user_challenges').delete().eq('id', r.id)); c.remove(); log('Challenge approved and posted.', 'ok'); }catch(e){ ok.disabled = false; log('Approve: ' + errStr(e), 'err'); } });
+      const no = pillBtn('✕ Reject'); armed(no, 'Reject?', async () => { try{ sbOk(await sb.from('user_challenges').delete().eq('id', r.id)); c.remove(); }catch(e){ log('Reject: ' + errStr(e), 'err'); } });
+      c.querySelector('.row').append(ok, no); box.appendChild(c); }); }
+  catch(e){ box.innerHTML = ''; const t = document.createElement('p'); t.className = 'bhint'; t.textContent = errStr(e); box.appendChild(t); } }; }
+/* Ideas: the approved community ideas under the built-in ones */
+{ const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);
+  if(COMM.gallery === 'ideas' && COMM.store.name === 'cloud'){ const tok = COMM.tok; (async () => { try{ const sb = await cloud();
+      const rows = sbOk(await sb.from('suggestions').select('author,title,body,jump,created_at').eq('category', 'ideas').order('created_at', {ascending: false}).limit(30)) || [];
+      if(tok !== COMM.tok || !rows.length) return; const list = $('commList'), h = document.createElement('p'); h.className = 'label'; h.textContent = '👥 From the community'; list.appendChild(h);
+      rows.forEach(x => { const c = document.createElement('div'); c.className = 'card comm-card idea-card'; c.innerHTML = '<p class="label"></p><p class="c-bb"></p><span class="comm-by"></span>';
+        c.querySelector('.label').textContent = x.title; c.querySelector('.c-bb').textContent = x.body || ''; c.querySelector('.comm-by').textContent = 'by ' + x.author;
+        if(x.jump){ const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); go.addEventListener('click', () => jumpApply(x.jump)); c.appendChild(go); }
+        list.appendChild(c); }); }catch(_){} })(); }
+  return r; }; }
 
 </script>
 </body>

@@ -270,3 +270,10 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Advanced controls: `printerVariant`, `labelMedia` (gap / continuous / mark), `m02xWaitDone` (off by default). Top dropdown has the new driver ids.
 - `m02xNote(t, v)` logs `1A` notifies; `sendHex` refuses `1F 11` > `14` once.
 - Tests: `t20` golden bytes (M02X, MXW01, GB, ESC/POS 58 mm) vs main `be16db2` (`tests/golden/t20.json`); `t21` new drivers.
+
+### V1.8.0 (Dec 10)
+- Community tabs: Art · Museum · Ideas · ♥ LIKED · Vote · Challenges · 🙋 YOU · ADMIN. Feed tools: sort (week / month / all time / newest), view (tiny default / small / infinite / large), mods filter.
+- YOU (`youRender`): `#pubBox` moves in; shared posts with ★ (`posts.in_gallery`); private cloud (`cloud` bucket) and roll with ☆ Gallery (`youStar`: agreement → `COMM_CLOUD.post` → `setGallery`). Cloud files: `<time>__tag1-tag2.png` (`cloudTagSuffix` / `cloudNameTags`).
+- Museum (`musShow`, `musClockDraw`, `musTagsOn` in `fotitasMusTags`, `musPreviewStart` on `#musMini`): `.mus-stage` with crossing `img.mus-pic` layers; fx classes `enter-*` / `leave-*`, slow zoom `kb`. Clock types quartz / hands / digital / digsec / flip / words, backings none / card / dark / paper / frame.
+- Challenges (`chal9Render`): tabs today = 🎯 Yours (+ `chMineList`), yours = 💡 Suggest (insert `user_challenges` with `is_public:false, jump.suggest`), community. Admin tab `chal` approves (public `user_challenges` row + `suggestions` 'ideas') or rejects.
+- Ideas: `IDEA_ACT` title → action; `chalOpenCard` unhides parents, scrolls at 120 and 600 ms, `.flash-card`.

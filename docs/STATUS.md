@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-09 (evening). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-10 (V1.8.0 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -18,7 +18,13 @@ Last updated 2026-12-09 (evening). Rule: a row changes only after a real print o
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 
+### V1.8.0 printer state (2026-12-10, owner tests of V1.7.9, logs + 2 photos)
+- **B1 (V1.7.9):** labels print and stay on the printer; slight misalignment / white strip on 50x30 mm (photo and test card). V1.8.0 adds ±5 mm nudge. RFID / paper-size reading still **unverified** (the V1.7.8 log was from a cached page).
+- **M110 (V1.7.9):** under 10 cm OK; over 10 cm stopped at ~10 cm (`1a 0b b8`), still dark. V1.8.0: 64 KB pages, paced sending, density 1 — **unverified**.
+- **M02X (V1.7.9):** log said complete before the paper finished; long Optical ends in noise. V1.8.0: "still printing" note until `1A 0F 0C`, paced stream — **unverified**.
+
 ## Software checks (simulation, jsdom + fake BLE)
+- `t22` (V1.8.0, 2026-12-10, jsdom): Museum transitions on every change / clocks / tag switches / preview, Community YOU / LIKED / week-month sort / tiny default / mods-only tags, Challenges tabs + Suggest to admins, Ideas exact mod, cloud file tags. Not tried in Bluefy.
 - `t4`, `t10`: pass on `index.html` and `multi/index.html` (2026-11-29).
 - `t11`, `t12`: pass on `multi/index.html` (registry, slots, GB0x flow control, Niimbot, ESC/POS, dry run, width fit).
 - `t13`: pass on `index.html` V1.3.2 (2026-11-30): filtered picker, ALL chip, auto-detect for M02X, MXW01, GB0x, M110, Niimbot, ESC/POS, unknown and unnamed devices; a test print through each new driver; GB0x flow control; dry run; manual override.

@@ -1,3 +1,21 @@
+## V1.8.0 BETA — owner tests of V1.7.9 + app feature list (2026-12-10, Claude)
+**Printers (all `unverified` until the owner prints again):**
+- **M110:** prints over ~10 cm stopped (log: `1a 0b b8` after a block over 64 KB). Now one `GS v 0` block per page up to 65535 bytes (1365 rows ≈ 17 cm), sent at about the print speed (first 300 rows fast, then paced). Density lowered to 1 (still dark at 2), speed 3.
+- **M02X:** "All data sent" is no longer called "complete": the note under the picture says the printer is still printing until it sends `1A 0F 0C`. Long prints (Optical) are paced at 70 rows/s, at most 600 rows ahead of the paper (noise at the end of a long strip = buffer overflow, our reading of the log).
+- **Paper question on connect** for label printers (M110, D-series, Niimbot without RFID info): roll / label sizes / auto, remembered per printer. B1: ±5 mm nudge sliders for the white strip (the 48 mm head on a 50 mm label is partly physical).
+- t20 golden bytes for M02X / C9 / GB / ESC/POS unchanged.
+
+**App:**
+- **Optical:** new default "Ever-changing (never repeats)"; the viewer shows the whole strip squeezed; export is the full length (up to 300 cm).
+- **Decoupage:** crop / zoom stays when you re-cut; the cut-out works only on the cropped part. People & faces uses the Face Blend face model (head + hair + shoulders), skin tones while it loads.
+- **Mural:** ● Live frame, 🎞 From roll (🧩 To mural on roll pictures), ＋ Current photo.
+- **Banner:** shown sideways, always printed the long way.
+- **Community:** new 🙋 YOU tab (public profile, your shared pictures with ★ gallery, your private cloud, your roll; ☆ Gallery makes a picture public after the agreement and a confirm). ★ Favorites → ♥ LIKED. Most liked this week / month / all time. Views tiny (default), small, infinite, large. Tag filter lists mods only. Cloud files now carry their roll tags in the file name.
+- **Museum:** rewritten. Two picture layers, so fade, slide and slow zoom run on every change (only the first one moved). Show-only is tag switches. 6 clocks (old quartz with a ticking second hand, minimal hands, digital, digital + seconds, flip, in words) and 5 backings. Live mini preview of your settings.
+- **Ideas:** "Take me there" opens the exact mod for each idea (Kids gathering opened the Zine Maker), scrolls twice and flashes the card. Approved community ideas listed under the built-in ones.
+- **Challenges:** tabs 🎯 Yours (day / week / month + the ones you took) · 💡 Suggest (goes to the admins: Admin → 🎯 Challenges, approve posts it to Challenges › Community and 💡 Ideas) · 👥 Community. Challenges show even with "Remind me above the picture" off. The calendar-doodle challenge is replaced by a 3-picture morning story.
+- Tests: new t22 (Museum, Community, Challenges, Ideas, cloud tags); full `npm test` passes. No database change.
+
 ## V1.7.9 BETA — owner tests of V1.7.8 (2026-12-09 late, Claude)
 - **Every log now starts with the build** ("FOTITAS V1.7.9 BETA ready"); it said "V1.1". The B1 log sent for V1.7.8 was from an older cached page (no RFID / label lines), so the B1 label reading is still untested.
 - **Printer and label info under the image** (not only in the log): label size and where it comes from, "set your label size", "no Niimbot roll".
