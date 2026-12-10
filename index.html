@@ -53,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.7 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.8 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -2798,7 +2798,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.7 BETA</p>
+      <p class="label">FOTITAS V1.7.8 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -2873,7 +2873,9 @@ html,body{touch-action:manipulation}
       <label class="sl"><input id="autoDisc" type="checkbox" style="width:auto"> M02X: disconnect after each print (waits until it has finished)</label>
       <label class="sl">Exact printer model (sets head width and protocol variant)<select id="printerVariant"></select></label>
       <div class="hint" id="printerEvidence" style="font-size:12px;opacity:.8"></div>
-      <label class="sl">Label paper (M110, Niimbot, D30)<select id="labelMedia"><option value="gap" selected>Labels with gaps</option><option value="continuous">Continuous roll</option><option value="mark">Black mark</option></select></label>
+      <label class="sl">Paper in the printer (M110, Niimbot, D30)<select id="labelMedia"><option value="auto" selected>Auto: labels when a label size is set, else continuous roll</option><option value="gap">Labels with gaps</option><option value="continuous">Continuous roll</option><option value="mark">Black mark</option></select></label>
+      <label class="sl">Fit every print to one label<select id="labelSize"><option value="off" selected>Off</option><option value="30x20">30 × 20 mm</option><option value="40x30">40 × 30 mm</option><option value="50x30">50 × 30 mm</option><option value="50x40">50 × 40 mm</option><option value="40x60">40 × 60 mm</option><option value="50x80">50 × 80 mm</option></select></label>
+      <div class="hint" id="labelLockInfo" style="font-size:12px;opacity:.8"></div>
       <label class="sl"><input id="m02xWaitDone" type="checkbox" style="width:auto"> M02X test: wait for the printer's own "done" signal (1A 0F 0C) instead of a timer before disconnecting</label>
       <label class="sl"><input id="poll" type="checkbox" style="width:auto"> Poll status while printing</label>
       <label class="sl">Feed rows after image <input id="feed" type="number" value="40" min="0" max="200"></label>
@@ -3226,12 +3228,35 @@ function updBurn(){
   b.className = 'burn-box ' + (pct > 100 ? 'hot' : pct >= 80 ? 'warn' : '');
   b.title = 'Share of the heat budget this print uses (whole image incl. frame). Above 100% risks overheating in one print.';
 }
+/* V1.7.8 label lock: every print becomes exactly one label (cover-fit, centred on the 384 px head). Source: the printer when
+   it reports its loaded label (Niimbot 0x59), else Advanced → "Fit every print to one label". A printer-reported size
+   cannot be changed while that printer is connected. */
+let labelLock = null;   /* {wMm, hMm, src: 'printer' | 'manual', name} */
+function setLabelLock(l){
+  labelLock = l && l.wMm > 0 && l.hMm > 0 ? l : null;
+  const sel = $('labelSize'), info = $('labelLockInfo');
+  if(sel){
+    let o = [...sel.options].find(x => x.value === 'printer');
+    if(labelLock && labelLock.src === 'printer'){ if(!o){ o = document.createElement('option'); o.value = 'printer'; sel.appendChild(o); } o.textContent = 'From the printer: '+labelLock.wMm+' × '+labelLock.hMm+' mm'; sel.value = 'printer'; sel.disabled = true; }
+    else { if(o) o.remove(); sel.disabled = false; if(!labelLock) sel.value = 'off'; }
+  }
+  if(info) info.textContent = labelLock ? 'Prints are fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label'+(labelLock.src === 'printer' ? ' (read from the printer'+(labelLock.name ? ', roll '+labelLock.name : '')+')' : '')+'.' : '';
+  try{ if(lastArgs) renderBitmapToView(...lastArgs); }catch(_){}
+}
+function labelFit(o){
+  if(!labelLock || !o || o.color || o.labelFit) return o;
+  const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8));
+  const s = Math.max(W / o.w, H / o.h), sw = W / s, sh = H / s, x0 = (o.w - sw) / 2, y0 = (o.h - sh) / 2, ox = (384 - W) >> 1;
+  const m = new Uint8Array(384 * H);
+  for(let y = 0; y < H; y++){ const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < W; x++){ const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); m[y * 384 + ox + x] = o.mono[sy * o.w + sx]; } }
+  return {mono: m, w: 384, h: H, labelFit: true};
+}
 async function heatWait(target, jobId){
   let first = true;
   while(!streamAbort && jobId === currentPrintJobId && heatTick() > target){
     const secs = Math.ceil(heatHalf() * Math.log2(heat.pct / Math.max(1, target)));
-    if(first){ log('Cooling: waiting ~'+secs+' s (est. heat '+Math.round(heat.pct)+'% → '+Math.round(target)+'%)','ok'); first = false; }
-    $('info').textContent = 'Cooling… ~'+secs+' s (heat '+Math.round(heat.pct)+'%)';
+    if(first){ log('FOTITAS heat guard (our estimate, not the printer): waiting ~'+secs+' s (est. heat '+Math.round(heat.pct)+'% → '+Math.round(target)+'%). Setting: Advanced → Heat-safe.','ok'); first = false; }
+    $('info').textContent = 'FOTITAS heat guard: cooling ~'+secs+' s (estimate '+Math.round(heat.pct)+'%)';
     await sleep(500);
   }
 }
@@ -3293,6 +3318,7 @@ async function attachDevice(targetDev){
   dev.addEventListener('gattserverdisconnected', () => {
     log('GATT disconnected','err');
     writable = []; catChars = {}; m02xChar = null; gatt = {}; lastTemp = null; regState.paused = false; fillWritable();
+    if(labelLock && labelLock.src === 'printer'){ setLabelLock(null); restoreLabelPrefs(); }
     setState(false);
   });
   updateCamSign(false);
@@ -3305,6 +3331,7 @@ async function attachDevice(targetDev){
   fillWritable();
   setState(true);
   if($('printerModel').value === 'cat' && catChars.ae01) getStatus().catch(()=>{});
+  if($('printerModel').value === 'niimbot' && !regDry() && REG.niimbot.find()){ nbState.info = null; nbIdentify(REG.niimbot.find(), 'connect').catch(e => log('Niimbot info: '+errStr(e), 'err')); }
 }
 
 async function autoReconnectKnown(){
@@ -3989,6 +4016,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 
 function renderBitmapToView(imgObj, tagNote, disp, ov){
   lastArgs = [imgObj, tagNote, disp, ov];
+  if(labelLock && !ov) imgObj = labelFit(imgObj);
   const dsrc = ov || imgObj;
   const w = dsrc.w, h = dsrc.h, m = dsrc.mono;
   /* disp = true: bitmap is printed sideways (rotated 90° CW); show it upright */
@@ -7631,7 +7659,7 @@ const phomemoDriver = {
       if(fp.ms){ const want = rows * fp.ms, spent = performance.now() - tb; if(spent < want) await sleep(want - spent); }
       sinceRest += rows;
       if(fp.rest && sinceRest >= fp.rows && y0 + rows < h){
-        log('Overheat guard: resting '+fp.rest+' s…'); $('info').textContent = 'Resting '+fp.rest+' s to cool the head…';
+        log('Mural rest (setting: Mural → rest): '+fp.rest+' s…'); $('info').textContent = 'Resting '+fp.rest+' s to cool the head…';
         await restSleep(fp.rest * 1000); sinceRest = 0;
       }
       $('info').textContent = 'Printing… '+Math.round((y0 + rows) * 100 / h)+'% · heat '+Math.round(heat.pct)+'%';
@@ -7802,7 +7830,7 @@ const REG = {
 /* ---------- V1.7.7 drivers (ports, see docs/PRINTER-CATALOGUE-COMPARISON.md §6). NOT printed by FOTITAS yet unless
    PRINTER_MODELS says 'owner'. M02X (phomemoDriver) and MXW01 (catDriver) above are untouched (tests/t20.js). ---------- */
 const modelOf = drv => (curModel && curModel.drv === drv) ? curModel : PRINTER_MODELS.find(m => m.drv === drv);
-const labelMedia = () => ($('labelMedia') && $('labelMedia').value) || 'gap';
+const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return v === 'auto' ? (labelLock ? 'gap' : 'continuous') : v; };
 async function regHeatGate(m, jobId){   /* one-block drivers cannot pause mid-label: wait before the job instead */
   if($('heatSafe').checked && !regDry() && heatTick() > 75) await heatWait(55, jobId);
   if(!regDry()) heatAdd(monoDots(m, 0, m.length));
@@ -7839,12 +7867,14 @@ REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
     const md = modelOf('m110'), f = fitHead(regRot(mono), w, h, md), ch = findFF02(), rb = f.w >> 3, media = labelMedia();
     const send = (b, tag) => regChunks(ch, b, 128, 20, tag, jobId);
     const dens = Math.max(1, Math.min(15, Math.ceil(regInten() / 255 * 15)));
-    log('M110 print start: '+f.w+' × '+f.h+' rows in ONE raster block, density '+dens+', paper '+media+' ['+md.label+']');
-    await regHeatGate(f.m, jobId);
-    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x03), 'speed'); await regPause(30);
+    const one = media !== 'continuous';
+    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+(one ? ' → ONE raster block (one label)' : ' → 255-row blocks')+', density '+dens+' ['+md.label+']');
+    if(one) await regHeatGate(f.m, jobId);
+    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x05), 'speed'); await regPause(30);
     await send(Uint8Array.of(0x1B, 0x4E, 0x04, dens), 'density'); await regPause(30);
     await send(Uint8Array.of(0x1F, 0x11, media === 'continuous' ? 0x0B : media === 'mark' ? 0x26 : 0x0A), 'media'); await regPause(30);
-    await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster');
+    if(one) await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster');
+    else await regBands(f.m, f.w, f.h, jobId, (y0, rows) => send(gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false)), 'raster'));
     await regPause(300);
     await send(Uint8Array.of(0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00), 'end');
   }};
@@ -7852,8 +7882,10 @@ REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
 /* Niimbot: port of MultiMote/niimbluelib (MIT) packet generator + print tasks. The task (job format) comes from the model
    id the printer reports (0x40/8), else from its name. V1.7.6 sent the old 1-byte print start + 4-byte page size to every
    model; the B1 needs 7 + 6 bytes (owner report: B1 connects but prints nothing). */
-const NB_RESP = {0xC1: 0xC2, 0x21: 0x31, 0x23: 0x33, 0x01: 0x02, 0x03: 0x04, 0x13: 0x14, 0x15: 0x16, 0xE3: 0xE4, 0xA3: 0xB3, 0xF3: 0xF4, 0x20: 0x30, 0x86: 0xD3, 0xA5: 0xB5, 0x40: 0x48, 0xDC: 0xDE};
+const NB_RESP = {0xC1: 0xC2, 0x21: 0x31, 0x23: 0x33, 0x01: 0x02, 0x03: 0x04, 0x13: 0x14, 0x15: 0x16, 0xE3: 0xE4, 0xA3: 0xB3, 0xF3: 0xF4, 0x20: 0x30, 0x86: 0xD3, 0xA5: 0xB5, 0x40: 0x48, 0xDC: 0xDE, 0x1A: 0x1B, 0x59: 0x69};
 const nbState = {buf: [], waiters: [], info: null};
+/* NiimBlueLib PrinterErrorCode (enumerations.ts) */
+const NB_ERR = {1: 'cover open', 2: 'no paper / label not detected', 3: 'battery low', 4: 'battery problem', 6: 'data error', 7: 'printer too hot', 8: 'paper out', 9: 'printer busy', 0x10: 'wrong paper', 0x11: 'could not set paper type', 0x14: 'label roll not recognised (RFID). Niimbot printers only print on Niimbot RFID-tagged labels; other paper is refused by the printer itself', 0x1C: 'check the paper'};
 function nbOnBytes(b){
   for(const x of b) nbState.buf.push(x);
   const q = nbState.buf;
@@ -7876,7 +7908,7 @@ async function nbAsk(c, cmd, data, jobId, ms){
   log('TX 0x'+cmd.toString(16)+': '+hex(p.subarray(0, 24)), 'tx');
   await regOut(c, p, 'nb 0x'+cmd.toString(16)); if(!regDry()) await sleep(10);
   const a = r ? await r : null;
-  if(a && a[2] === 0xDB) throw new Error('Niimbot error '+a[4]+(a[4] === 2 ? ' (no label / wrong label roll?)' : '')+' after 0x'+cmd.toString(16));
+  if(a && a[2] === 0xDB){ const why = NB_ERR[a[4]]; throw new Error('Niimbot error '+a[4]+(why ? ': '+why : '')+' (after 0x'+cmd.toString(16)+')'); }
   if(a && a[2] === 0x00) log('Niimbot: command 0x'+cmd.toString(16)+' not supported by this printer', 'err');
   return a && a[2] === want ? a.subarray(4, 4 + a[3]) : null;
 }
@@ -7917,11 +7949,22 @@ async function nbIdentify(c, jobId){
       if(res === 2) info.proto = 1;
       if(res === 3){ const s = await nbAsk(c, 0xA5, [1], jobId, 1500); if(s && s.length >= 13){ const v = s[11] * 100 + s[12]; info.proto = v >= 302 ? 5 : v >= 300 ? 4 : v >= 204 ? 3 : 0; } }
       const id = await nbAsk(c, 0x40, [8], jobId, 1500);
-      if(id){ const mid = id.length === 1 ? id[0] << 8 : (id[0] << 8) | id[1]; info.model = PRINTER_MODELS.find(m => m.drv === 'niimbot' && m.ids && m.ids.includes(mid)) || null; log('Niimbot reports model id '+mid+(info.model ? ' = '+info.model.label : ' (not in the table)')+', protocol v'+info.proto, 'ok'); }
+      if(id){ const mid = id.length === 1 ? id[0] << 8 : (id[0] << 8) | id[1]; info.mid = mid; info.model = PRINTER_MODELS.find(m => m.drv === 'niimbot' && m.ids && m.ids.includes(mid)) || null; log('Niimbot reports model id '+mid+(info.model ? ' = '+info.model.label : ' (not in the table)')+', protocol v'+info.proto, 'ok'); }
+      /* RFID label tag (0x1A → 0x1B, 1 data byte = no tag) and loaded paper (0x59 → 0x69, 18 bytes when known), parsePaperInfoResponse */
+      const rf = await nbAsk(c, 0x1A, [1], jobId, 1500);
+      if(rf){ if(rf.length <= 1){ info.rfid = null; log('Niimbot: no Niimbot label roll detected (no RFID tag). This printer refuses paper without a Niimbot tag.', 'err'); }
+        else { const bl = rf[8], bar = String.fromCharCode(...rf.subarray(9, 9 + bl)); info.rfid = {barcode: bar}; log('Niimbot: label roll '+bar+' detected', 'ok'); } }
+      const pi = await nbAsk(c, 0x59, [1], jobId, 1500);
+      if(pi && pi.length === 18){ const u = i => (pi[i] << 8) | pi[i + 1], gapPx = u(0), totPx = u(2), gap = u(5) / 10, tot = u(7) / 10, wMm = u(11) / 10, incl = info.mid === 785;
+        info.paper = {wMm, hMm: Math.round((incl ? tot - gap : tot) * 10) / 10, type: pi[4]};
+        log('Niimbot: loaded labels '+info.paper.wMm+' × '+info.paper.hMm+' mm (gap '+gap+' mm, type '+pi[4]+')', 'ok'); }
+      else if(pi) log('Niimbot: this printer does not report the label size ('+pi.length+' bytes). Set it in Advanced → "Fit every print to one label".', 'err');
     }catch(e){ log('Niimbot identify: '+errStr(e), 'err'); }
   }
   if(!info.model) info.model = modelMatches(n).find(m => m.drv === 'niimbot') || MODEL_BY_ID.nb_b1;
-  nbState.info = info; return info;
+  nbState.info = info;
+  if(info.paper && info.paper.wMm > 0 && info.paper.hMm > 0) setLabelLock({wMm: info.paper.wMm, hMm: info.paper.hMm, src: 'printer', name: info.rfid && info.rfid.barcode});
+  return info;
 }
 function nbTask(md, proto){
   const id = md.id.replace('nb_', '').toUpperCase();
@@ -8212,6 +8255,7 @@ async function doPrint(m, isReprint){
   try{
     if(!isReprint && m !== null && last === m) saveToHistory(m, true);
     const driver = curDriver();
+    if(labelLock && !m.labelFit && !m.color){ m = labelFit(m); log('Fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label', 'ok'); }
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
   }catch(e){
@@ -8515,6 +8559,11 @@ async function printOpticContinuous(){
 }
 
 /* ---------- Wiring & Initialization ---------- */
+function restoreLabelPrefs(){ try{ const p = JSON.parse(localStorage.getItem('fotitasLabelPrefs') || '{}'); if(p.media && $('labelMedia')) $('labelMedia').value = p.media; if(p.size && p.size !== 'off' && p.size !== 'printer'){ const [w, h] = p.size.split('x').map(Number); $('labelSize').value = p.size; setLabelLock({wMm: w, hMm: h, src: 'manual'}); } }catch(_){} }
+function saveLabelPrefs(){ try{ localStorage.setItem('fotitasLabelPrefs', JSON.stringify({media: $('labelMedia').value, size: $('labelSize').value})); }catch(_){} }
+$('labelSize') && $('labelSize').addEventListener('change', () => { const v = $('labelSize').value; if(v === 'off') setLabelLock(null); else if(v !== 'printer'){ const [w, h] = v.split('x').map(Number); setLabelLock({wMm: w, hMm: h, src: 'manual'}); } saveLabelPrefs(); });
+$('labelMedia') && $('labelMedia').addEventListener('change', saveLabelPrefs);
+restoreLabelPrefs();
 $('printerVariant') && $('printerVariant').addEventListener('change', () => { curModel = MODEL_BY_ID[$('printerVariant').value] || curModel; fillVariant(); log('Printer model set by hand: '+(curModel ? curModel.label : '?'), 'ok'); });
 $('printerModel').addEventListener('change', async () => {
   fillVariant();

@@ -12,8 +12,8 @@ Last updated 2026-12-09 (evening). Rule: a row changes only after a real print o
 | `gb0x` | GB01/02/03, GT01, YT01, MX05-MX10 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned |
 | `niimbot` | D11, D110, D101, B1, B18, B21 | main V1.3.2, MULTI 0.2 | no | V1.7.6: B1 prints nothing (owner) | Replaced in main V1.7.7; MULTI still has the old one |
 | `escpos` | GOOJPRT, Munbyn, Xprinter (BLE only) | main V1.3.2, MULTI 0.2 | no | no | Printer not owned. Many units are Classic-only |
-| `m110` (V1.7.7 rewrite) | M110 / M120 / M220 / M221 | main V1.7.7 | sim | **Owner: V1.7.6 printed in pieces (2026-12-09)**; V1.7.7 not tried | One raster block per label now |
-| `niimbot` (V1.7.7 rewrite) | ≈70 Niimbot models, 7 job formats | main V1.7.7 | sim | **Owner: B1 connected, printed nothing with V1.7.6**; V1.7.7 not tried | NiimBlueLib port; replies tested against real captures |
+| `m110` (V1.7.7 rewrite) | M110 / M120 / M220 / M221 | V1.7.7 (test link) | sim | **M110 (BLE name Q199E…): real print V1.7.7 on 58 mm roll, image OK but dark, ~10 cm blank after; long strips failed / endless white** (gap mode on a roll; V1.7.8 Auto paper, not re-tested) | One raster block per label now |
+| `niimbot` (V1.7.7 rewrite) | ≈70 Niimbot models, 7 job formats | V1.7.7 (test link) | sim | **B1: real print, V1.7.7, 2026-12-09 (owner log: model id 4096, protocol v3, task B1, status page 1)** on a Niimbot sticker roll, but across two stickers (fixed in V1.7.8, not re-tested). Generic 58 mm paper refused by the printer (error 0x14 RFID) | NiimBlueLib port; replies tested against real captures |
 | `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
@@ -149,3 +149,9 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Real prints: none. Everything new is simulation-tested (jsdom + fake BLE). Owner-working M02X and C9: byte-identical to main (t20).
 - Owner reports used: M110 printed in pieces, B1 did nothing (both V1.7.6). Fix reasons in CHANGELOG; both need a real print.
 - Tests: full `npm test` passes (t20, t21 added); the 2 `ERR` lines in t18 are the known jsdom noise, also on main.
+
+## 2026-12-09 night · owner tests of V1.7.7 (test link, Mac Chrome) → V1.7.8
+- Niimbot B1: printed (see table). Error 2 on the first try, error 0x14 on generic paper.
+- M110: printed photos on a 58 mm roll; blank after, long strips failed; one long print disconnected mid-job (GATT disconnected after ~7 s).
+- M02X: still prints with V1.7.7 (bytes unchanged by design). Its notifications seen on the owner's unit (fw `1A 07 01 00 03` = 1.0.3): `1A 0F 0C` after every raster block and at the end, `1A 06 88` / `89` when paper was out / back, `1A 04 3C`→`3A` during use (battery? not yet compared with the printer). sgrankin's meanings fit; still logged only.
+- "Cooling" pauses on long M02X prints = FOTITAS heat guard estimate (burn 148–222 %), not the printer.

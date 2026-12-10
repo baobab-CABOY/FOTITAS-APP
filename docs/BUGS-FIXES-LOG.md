@@ -2,6 +2,14 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.7.8 (owner tests of V1.7.7; fixes simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| B1 printed across two stickers (owner) | Label lock: printer-reported size (Niimbot 0x59) or Advanced "Fit every print to one label" | B1 may not report the size: then pick it by hand |
+| B1 on generic 58 mm paper: nothing (owner) | Not fixable: printer refuses non-Niimbot rolls (error 0x14). Clear messages | |
+| M110 ~10 cm blank, long strips endless white (owner, 58 mm roll) | Paper Auto = continuous unless a label size is set; banded on rolls; speed 5 | Cause: gap mode on continuous paper |
+| M02X long prints pause ("Cooling") (owner) | Log names the FOTITAS heat guard; default unchanged | Question to owner about using the printer's own heat flag instead |
+
 ## V1.7.7 printers (simulation only, nothing printed)
 | Item | Change | Notes |
 |---|---|---|

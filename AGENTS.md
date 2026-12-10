@@ -138,5 +138,6 @@ Keep the response concise and useful. Report:
 3. Tests run and their actual result (or why they were not run).
 4. What remains uncertain.
 5. The single most useful next action or exact log/screenshot needed.
+6. **Always end with the testing procedure** from `docs/TESTING.md`, filled in for this build: the test link, which printers, which steps, what to paste (owner request 2026-12-09).
 
 Always leave the repository in a state that the next AI session can pick up without reconstructing the conversation.

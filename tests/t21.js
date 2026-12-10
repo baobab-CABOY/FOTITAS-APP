@@ -33,11 +33,11 @@ setTimeout(async ()=>{
   const NBR={0xC1:0xC2,0x21:0x31,0x23:0x33,0x01:0x02,0x03:0x04,0x13:0x14,0x15:0x16,0xE3:0xE4,0xA3:0xB3,0xF3:0xF4,0x20:0x30,0x86:0xD3,0xA5:0xB5};
   const hx=s=>s.split(' ').map(x=>parseInt(x,16));
   window.mkNiim=(name,dump)=>{ const ch=mkChar(NBC,{writeWithoutResponse:true,notify:true},(b,c)=>{ if(b[0]===3) b=b.subarray(1); const cmd=b[2]; if(cmd===0x85||cmd===0x84||cmd===0x83) return;
-      let o; if(cmd===0xC1) o=hx(dump.c); else if(cmd===0xA5&&dump.s) o=hx(dump.s); else if(cmd===0x40) o=hx(dump.id); else { let data=[1]; if(cmd===0xA3) data=[0,1,100,100]; o=[0x55,0x55,NBR[cmd],data.length,...data]; let x=NBR[cmd]^data.length; data.forEach(v=>x^=v); o.push(x,0xaa,0xaa); }
+      let o; if(cmd===0xC1) o=hx(dump.c); else if(cmd===0xA5&&dump.s) o=hx(dump.s); else if(cmd===0x40) o=hx(dump.id); else if(cmd===0x1A) o=hx(dump.rf||'55 55 1b 01 00 1a aa aa'); else if(cmd===0x59) o=hx(dump.pi||'55 55 69 04 00 23 00 23 6d aa aa'); else { let data=[1]; if(cmd===0xA3) data=[0,1,100,100]; o=[0x55,0x55,NBR[cmd],data.length,...data]; let x=NBR[cmd]^data.length; data.forEach(v=>x^=v); o.push(x,0xaa,0xaa); }
       setTimeout(()=>c.emit(o),2); });
     return mkDev(name,[{uuid:NBS,chars:[ch]}]); };
-  window.DUMP={B1:{c:'55 55 c2 01 03 c0 aa aa',s:'55 55 b5 10 30 30 03 20 00 c8 00 00 00 0f 01 02 04 01 98 00 df aa aa',id:'55 55 48 02 10 00 5a aa aa'},
-    B21PRO:{c:'55 55 c2 01 03 c0 aa aa',s:'55 55 b5 10 30 30 07 d0 00 64 00 00 00 0f 01 03 02 03 f5 00 ef aa aa',id:'55 55 48 02 03 11 58 aa aa'},
+  window.DUMP={B1:{c:'55 55 c2 01 03 c0 aa aa',s:'55 55 b5 10 30 30 03 20 00 c8 00 00 00 0f 01 02 04 01 98 00 df aa aa',id:'55 55 48 02 10 00 5a aa aa',rf:'55 55 1b 27 88 1d 7e 4f d9 97 00 00 08 31 30 32 36 32 32 36 30 10 50 5a 31 47 32 32 31 33 32 32 30 30 34 32 30 35 01 14 00 99 01 3d aa aa'},
+    B21PRO:{c:'55 55 c2 01 03 c0 aa aa',s:'55 55 b5 10 30 30 07 d0 00 64 00 00 00 0f 01 03 02 03 f5 00 ef aa aa',id:'55 55 48 02 03 11 58 aa aa',pi:'55 55 69 12 00 46 03 0b 01 00 3c 02 94 01 d8 01 90 00 00 00 00 00 d6 aa aa'},
     D110:{c:'55 55 c2 01 02 c1 aa aa',id:'55 55 48 02 09 00 43 aa aa'}};
   window.mkFF=(name,notify)=>mkDev(name,[{uuid:'ff00',chars:[mkChar('ff01',{notify:true}),mkChar('ff02',{writeWithoutResponse:true,write:true}),mkChar('ff03',{notify:true})]}]);
   window.mkAE=(name,ae03)=>mkDev(name,[{uuid:'ae30',chars:[mkChar('ae01',{writeWithoutResponse:true}),mkChar('ae02',{notify:true}),...(ae03?[mkChar('ae03',{writeWithoutResponse:true})]:[])]}]);
@@ -76,23 +76,31 @@ setTimeout(async ()=>{
  T('M110 driver refused on an M02X',()=>{ if(ws.length) throw new Error(ws.length+' writes'); if(!ev(`logEl.textContent.includes('refused: this printer')`)) throw new Error('no message'); return 'ok'; });
  // 2. M110: ONE raster block, media byte, end bytes (OpenTLP phomemo-m110 + vivier order)
  await conn("mkFF('M110-1')"); ws=await printTest(); let a=cat(ws);
- T('M110 one GS v 0 block',()=>{ const k=find(a,[0x1D,0x76,0x30,0x00]); if(k.length!==1) throw new Error(k.length+' blocks'); const i=k[0]; if(a[i+4]!==48||a[i+6]!==200) throw new Error('header '+a.slice(i,i+8)); return 'header '+a.slice(i,i+8).map(x=>x.toString(16)).join(' ')});
- T('M110 setup + end',()=>{ if(find(a,[0x1F,0x11,0x0A]).length!==1) throw new Error('media gap'); if(find(a,[0x1B,0x4E,0x0D,0x03]).length!==1) throw new Error('speed'); if(find(a,[0x1F,0xF0,0x05,0x00,0x1F,0xF0,0x03,0x00]).length!==1) throw new Error('end'); return 'ok'; });
- ev(`$('labelMedia').value='continuous'`); a=cat(await printTest()); ev(`$('labelMedia').value='gap'`);
+ T('M110 auto paper, no label size → continuous, banded, speed 5',()=>{ if(find(a,[0x1F,0x11,0x0B]).length!==1) throw new Error('not continuous'); if(find(a,[0x1D,0x76,0x30,0x00]).length<2) throw new Error('one block'); if(find(a,[0x1B,0x4E,0x0D,0x05]).length!==1) throw new Error('speed'); return find(a,[0x1D,0x76,0x30,0x00]).length+' blocks'; });
+ ev(`$('labelSize').value='40x30'; $('labelSize').dispatchEvent(new Event('change'))`); ws=await printTest(); a=cat(ws);
+ T('label size 40x30 → labelFit = one label (384 × 240, ink only in the centre 320)',()=>ev(`(()=>{ const t=testPattern(), last=labelFit(t); if(!last||last.h!==240||!last.labelFit) throw new Error('last '+(last&&last.w)+'x'+(last&&last.h)); for(let y=0;y<240;y++) for(let x=0;x<32;x++) if(last.mono[y*384+x]||last.mono[y*384+383-x]) throw new Error('ink outside'); return 'ok'; })()`));
+ T('M110 one GS v 0 block',()=>{ const k=find(a,[0x1D,0x76,0x30,0x00]); if(k.length!==1) throw new Error(k.length+' blocks'); const i=k[0]; if(a[i+4]!==48||a[i+6]!==240) throw new Error('header '+a.slice(i,i+8)); return 'header '+a.slice(i,i+8).map(x=>x.toString(16)).join(' ')});
+ T('M110 setup + end',()=>{ if(find(a,[0x1F,0x11,0x0A]).length!==1) throw new Error('media gap'); if(find(a,[0x1B,0x4E,0x0D,0x05]).length!==1) throw new Error('speed'); if(find(a,[0x1F,0xF0,0x05,0x00,0x1F,0xF0,0x03,0x00]).length!==1) throw new Error('end'); return 'ok'; });
+ ev(`$('labelMedia').value='continuous'`); a=cat(await printTest()); ev(`$('labelMedia').value='auto'; $('labelSize').value='off'; $('labelSize').dispatchEvent(new Event('change'))`);
  T('M110 continuous media byte 0B',()=>{ if(find(a,[0x1F,0x11,0x0B]).length!==1) throw new Error('missing'); return 'ok'; });
 
  // 3. Niimbot B1 with real-dump replies: task B1, 7-byte print start, 6-byte page size, whole valid packets
  await conn("mkNiim('B1-G123',DUMP.B1)"); ws=await printTest();
+ T('B1 RFID roll read',()=>{ if(!ev(`logEl.textContent.includes('label roll 10262260 detected')`)) throw new Error('no'); return 'ok'; });
  T('B1 task + identify',()=>{ const m=ev(`logEl.textContent.match(/reports model id 4096 = Niimbot B1, protocol v(\\d)/)`); if(!m||m[1]!=='3') throw new Error(String(m)); if(!ev(`logEl.textContent.includes('task B1, 384 × 200')`)) throw new Error('task line'); return m[0]; });
  const pk=ws.map(x=>x[0]===3?x.slice(1):x);
  T('B1 every write is one whole packet with a valid checksum',()=>{ for(const p of pk){ if(p[0]!==0x55||p[1]!==0x55||p[p.length-1]!==0xAA||p[p.length-2]!==0xAA||p.length!==7+p[3]) throw new Error('bad '+p.slice(0,6)); let x=p[2]^p[3]; for(let i=4;i<4+p[3];i++) x^=p[i]; if(x!==p[4+p[3]]) throw new Error('checksum'); } return pk.length+' packets'; });
  T('B1 printStart7b = 00 01 00 00 00 00 00',()=>{ const p=pk.find(p=>p[2]===0x01); if(JSON.stringify(p.slice(4,4+p[3]))!==JSON.stringify([0,1,0,0,0,0,0])) throw new Error(p.slice(4,4+p[3])); return 'ok'; });
  T('B1 setPageSize6b = rows 200, cols 384, 1 copy',()=>{ const p=pk.find(p=>p[2]===0x13); if(JSON.stringify(p.slice(4,4+p[3]))!==JSON.stringify([0,200,1,128,0,1])) throw new Error(p.slice(4,4+p[3])); return 'ok'; });
- T('B1 order 21 23 01 03 13 rows E3 A3 F3',()=>{ const o=pk.map(p=>p[2]).filter(c=>![0x85,0x84,0x83,0xC1,0xA5,0x40].includes(c)); const s=o.map(c=>c.toString(16)).join(' '); if(!/^21 23 1 3 13 e3 (a3 )+f3$/.test(s)) throw new Error(s); return s; });
+ T('B1 order 21 23 01 03 13 rows E3 A3 F3',()=>{ const o=pk.map(p=>p[2]).filter(c=>![0x85,0x84,0x83,0xC1,0xA5,0x40,0x1A,0x59].includes(c)); const s=o.map(c=>c.toString(16)).join(' '); if(!/^21 23 1 3 13 e3 (a3 )+f3$/.test(s)) throw new Error(s); return s; });
  T('B1 rows: split pixel counts (NiimBlueLib "auto" with a 384 head)',()=>{ const r=pk.find(p=>p[2]===0x85); const row=r.slice(10,10+48); let c=[0,0,0]; row.forEach((v,i)=>{ for(let b=0;b<8;b++) if(v&(1<<b)) c[Math.floor(i/16)]++; }); if(JSON.stringify(r.slice(6,9))!==JSON.stringify(c)) throw new Error(r.slice(6,9)+' vs '+c); return 'counts '+c; });
  await conn("mkNiim('B21 PRO',DUMP.B21PRO)"); ws=await printTest();
+ T('B21 Pro reports 40 × 60 mm labels → stage locked to one label, select disabled',()=>{ if(!ev(`labelLock&&labelLock.src==='printer'&&labelLock.wMm===40&&labelLock.hMm===60`)) throw new Error(ev('JSON.stringify(labelLock)')); if(!ev(`$('labelSize').disabled`)) throw new Error('not locked'); return ev(`$('labelLockInfo').textContent`); });
  T('B21 Pro (model 785, protocol 302 → v5) → task D110M_V4, printStart9b + pageSize13b',()=>{ if(!ev(`logEl.textContent.includes('task D110M_V4')`)) throw new Error('task'); const pk2=ws.map(x=>x[0]===3?x.slice(1):x); const s=pk2.find(p=>p[2]===0x01), z=pk2.find(p=>p[2]===0x13); if(s[3]!==9||z[3]!==13) throw new Error(s[3]+' '+z[3]); return 'ok'; });
- await conn("mkNiim('D110-AB',DUMP.D110)"); ws=await printTest();
+ await conn("mkNiim('D110-AB',DUMP.D110)");
+ T('printer lock released on a new printer without label info',()=>{ if(ev(`labelLock&&labelLock.src==='printer'`)) throw new Error('still locked'); return 'ok'; });
+ T('no RFID tag → clear message',()=>{ if(!ev(`logEl.textContent.includes('no Niimbot label roll detected')`)) throw new Error('no'); return 'ok'; });
+ ws=await printTest();
  T('D110 (connect result 2) → task D110, 96 px, 20 + 15 commands',()=>{ if(!ev(`logEl.textContent.includes('task D110, 96 ×')`)) throw new Error('task'); const o=ws.map(x=>x[0]===3?x[3]:x[2]); if(!o.includes(0x20)||!o.includes(0x15)) throw new Error('missing 20/15'); return 'ok'; });
 
  // 4. other new drivers: first bytes and sanity
