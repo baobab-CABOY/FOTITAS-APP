@@ -41,6 +41,7 @@ setTimeout(async ()=>{
     D110:{c:'55 55 c2 01 02 c1 aa aa',id:'55 55 48 02 09 00 43 aa aa'}};
   window.mkFF=(name,notify)=>mkDev(name,[{uuid:'ff00',chars:[mkChar('ff01',{notify:true}),mkChar('ff02',{writeWithoutResponse:true,write:true}),mkChar('ff03',{notify:true})]}]);
   window.mkAE=(name,ae03)=>mkDev(name,[{uuid:'ae30',chars:[mkChar('ae01',{writeWithoutResponse:true}),mkChar('ae02',{notify:true}),...(ae03?[mkChar('ae03',{writeWithoutResponse:true})]:[])]}]);
+  window.mkDev=mkDev; window.mkChar=mkChar;
   window.mkPaperang=name=>mkDev(name,[{uuid:'49535343-fe7d-4ae5-8fa9-9fafd205e455',chars:[mkChar('49535343-6daa-4d02-abf6-19569aca69fe',{writeWithoutResponse:true,write:true})]}]);
   window.NEXT=null;
   Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:async o=>NEXT,getDevices:async()=>[]},configurable:true});
@@ -48,7 +49,7 @@ setTimeout(async ()=>{
  const conn=async expr=>{ ev(`if(dev&&dev.gatt.connected) disconnect(); nbState.info=null; NEXT=${expr}`); ev(`connect()`); await wait(250); };
  const done=async()=>{ for(let i=0;i<1600 && ev('isPrintingSessionActive');i++) await wait(50); };
  const printTest=async()=>{ ev(`WLOG.length=0; heat.pct=0`); ev(`$('btnTest').click()`); await wait(50); await done(); await wait(50); return JSON.parse(ev('JSON.stringify(WLOG)')); };
- const cat=ws=>[].concat(...ws);
+ const cat=ws=>[].concat(...ws); let ws;
  const find=(a,p)=>{ const r=[]; for(let i=0;i+p.length<=a.length;i++){ let ok=true; for(let j=0;j<p.length;j++) if(a[i+j]!==p[j]){ok=false;break;} if(ok) r.push(i);} return r; };
  const model=()=>ev(`$('printerModel').value+' / '+(curModel?curModel.id:'-')`);
  ev(`$('heatSafe').checked=true; $('poll').checked=false`);
@@ -65,8 +66,16 @@ setTimeout(async ()=>{
  ev(`$('printerModel').value='m02x'; $('printerModel').dispatchEvent(new Event('change'))`); await wait(50);
  T('picking a driver by hand re-enables printing',()=>{ if(ev(`$('btnTest').disabled`)) throw new Error('still disabled'); return model(); });
 
+ await conn("mkNiim('P1S-77',DUMP.B1)"); T('Niimbot P1S not blocked by the Marklife P1S row',()=>{ const g=model(); if(!g.startsWith('niimbot')) throw new Error(g); return g; });
+ await conn("mkFF('P1S')"); T('FF00 P1S (Marklife) blocked everywhere',()=>{ if(!ev(`$('btnTest').disabled`)) throw new Error('enabled'); if(ev(`modelReady($('printerModel').value)`)) throw new Error('modelReady true'); return model(); });
+ await conn("mkFF('PPG_P21+_X')"); T('PeriPage P21+ = no driver',()=>{ if(!ev(`$('btnTest').disabled`)) throw new Error('enabled'); return model(); });
+ await conn("mkFF('PPG_A6_HD')"); T('PeriPage A6 HD = 300 dpi model',()=>{ const g=model(); if(g!=='peripage / pp_hd') throw new Error(g); return g; });
+ await conn("mkDev('M02X',[{uuid:'ff00',chars:[mkChar('ff02',{writeWithoutResponse:true})]},{uuid:'ae30',chars:[mkChar('ae01',{writeWithoutResponse:true}),mkChar('ae03',{writeWithoutResponse:true})]}])");
+ T('M02X with AE30+AE03 still m02x (as main)',()=>{ const g=model(); if(!g.startsWith('m02x')) throw new Error(g); return g; });
+ await conn("mkFF('M02X')"); ev(`$('printerModel').value='m110'; $('printerModel').dispatchEvent(new Event('change'))`); await wait(50); ws=await printTest();
+ T('M110 driver refused on an M02X',()=>{ if(ws.length) throw new Error(ws.length+' writes'); if(!ev(`logEl.textContent.includes('refused: this printer')`)) throw new Error('no message'); return 'ok'; });
  // 2. M110: ONE raster block, media byte, end bytes (OpenTLP phomemo-m110 + vivier order)
- await conn("mkFF('M110-1')"); let ws=await printTest(), a=cat(ws);
+ await conn("mkFF('M110-1')"); ws=await printTest(); let a=cat(ws);
  T('M110 one GS v 0 block',()=>{ const k=find(a,[0x1D,0x76,0x30,0x00]); if(k.length!==1) throw new Error(k.length+' blocks'); const i=k[0]; if(a[i+4]!==48||a[i+6]!==200) throw new Error('header '+a.slice(i,i+8)); return 'header '+a.slice(i,i+8).map(x=>x.toString(16)).join(' ')});
  T('M110 setup + end',()=>{ if(find(a,[0x1F,0x11,0x0A]).length!==1) throw new Error('media gap'); if(find(a,[0x1B,0x4E,0x0D,0x03]).length!==1) throw new Error('speed'); if(find(a,[0x1F,0xF0,0x05,0x00,0x1F,0xF0,0x03,0x00]).length!==1) throw new Error('end'); return 'ok'; });
  ev(`$('labelMedia').value='continuous'`); a=cat(await printTest()); ev(`$('labelMedia').value='gap'`);
@@ -106,7 +115,7 @@ setTimeout(async ()=>{
  T('fitHead: ink outside → shrink, 300 dpi → resample + pad',()=>ev(`(()=>{const m=new Uint8Array(384*4).fill(1); const f=fitHead(m,384,4,{w:96,dpi:203}); if(f.w!==96||f.h!==1) throw new Error('shrink '+f.w+'x'+f.h); const g=fitHead(m,384,4,{w:576,dpi:300}); if(g.w!==576||g.h!==6) throw new Error('300dpi '+g.w+'x'+g.h); return 'ok'; })()`));
  // 7. M02X evidence + lab warning
  await conn("mkFF('M02X')");
- ev(`m02xNote(0x04,0x3a)`); T('M02X 1A 04 decoded as battery?',()=>{ if(!ev(`logEl.textContent.includes('battery? 58 %')`)) throw new Error('no'); return ev(`$('batTxt').textContent`); });
+ ev(`m02xNote(0x04,0x3a)`); T('M02X 1A 04 logged as battery? (log only)',()=>{ if(!ev(`logEl.textContent.includes('battery? 58 %')`)) throw new Error('no'); return 'ok'; });
  ev(`$('hexin').value='1f 11 20'; sendHex()`); T('lab refuses 1F 11 20 once',()=>{ if(ev(`WLOG.length`)!==0&&ev(`WLOG.some(x=>x[0]===0x1f&&x[2]===0x20)`)) throw new Error('sent'); if(!ev(`logEl.textContent.includes('STOP: 1F 11 20')`)) throw new Error('no warning'); return 'ok'; });
  console.log(fails?'t21: '+fails+' FAILED':'t21: all passed'); process.exit(fails?1:0);
 },50);

@@ -3025,7 +3025,7 @@ const PRINTER_MODELS = [
   /* Phomemo, ESC/POS-style on FF00 */
   {id: 'ph_m02x', label: 'Phomemo M02X', drv: 'm02x', names: ['M02X', 'M02D', 'M02E', 'MR2', 'M02A', 'KP-Q1'], w: 384, dpi: 203, ev: 'owner'},
   {id: 'ph_m02', label: 'Phomemo M02 / T02', drv: 'm02x', names: ['M02', 'M02C', 'Mr.in', 'T02', 'T02E', 'Q02E', 'C02E', 'Memoking', 'Phomemo'], w: 384, dpi: 203, ev: 'reported', note: 'same bytes as the working M02X path (vivier/phomemo-tools M02 sequence)'},
-  {id: 'ph_m02pro', label: 'Phomemo M02 Pro', drv: 'phomemo', v: 's04', names: ['M02 Pro', 'M02PRO', 'sandymaro'], w: 576, dpi: 300, ev: 'printed', note: 's04/phomemo, tested on an M02 Pro'},
+  {id: 'ph_m02pro', label: 'Phomemo M02 Pro', drv: 'phomemo', v: 's04', names: ['M02 Pro', 'M02PRO', 'sandymaro', 'Mr.in_M02 Pro', 'Mr.in_M02PRO'], w: 576, dpi: 300, ev: 'printed', note: 's04/phomemo, tested on an M02 Pro'},
   {id: 'ph_m02s', label: 'Phomemo M02S', drv: 'phomemo', v: 's04', names: ['M02S', 'Mr.in_M02S'], w: 576, dpi: 300, ev: 'reported', note: 'width disputed: 576 (s04, Photoboot), 512 (sgrankin), 384 (OpenTLP)'},
   {id: 'ph_p2', label: 'Phomemo P2 / P2S', drv: 'phomemo', v: 'p2', names: ['P2'], w: 552, dpi: 300, ev: 'printed', note: 'Photoboot builds and tests on a P2S'},
   {id: 'ph_m03', label: 'Phomemo M03', drv: 'phomemo', v: 'mseries', names: ['M03'], w: 432, dpi: 203, ev: 'reported'},
@@ -3050,7 +3050,9 @@ const PRINTER_MODELS = [
   {id: 'luck', label: 'LuckJingle D1 / L1 / S1, Crafts & Co, Lidl pocket printer', drv: 'luck', v: 'lujiang', names: ['LuckP_D1', 'LuckP_L1', 'LuckP_L3', 'LuckP_S1', 'LUCKJINGLE', 'DP_D1', 'DP_S1', 'DP-L1', 'C&Co', 'Seznik', 'Mini Pocket Printer', 'SILVERCREST', 'QIRUI'], w: 384, dpi: 203, ev: 'reported'},
   {id: 'ml_p50', label: 'Marklife P50', drv: 'luck', v: 'marklife', names: ['P50', 'LP50'], w: 384, dpi: 203, ev: 'reported'},
   {id: 'pp_a6p', label: 'PeriPage A6+ / C6+', drv: 'peripage', names: ['PeriPage+', 'PeriPage A6+', 'PPG A6+', 'PeriPage C6+', 'PPG C6+'], w: 576, dpi: 300, ev: 'reported', note: 'BLE path hardware-observed by ouor/my-bt-printers (via OpenTLP)'},
-  {id: 'pp_a6', label: 'PeriPage A6 / C6 / P21', drv: 'peripage', names: ['PeriPage', 'PPG'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'pp_a6', label: 'PeriPage A6 / C6 / P21', drv: 'peripage', names: ['PeriPage A6', 'PeriPage C6', 'PPG A6 SD', 'PPG P21 SD'], w: 384, dpi: 203, ev: 'reported'},
+  {id: 'pp_hd', label: 'PeriPage A6 / P21 HD (304 dpi)', drv: 'peripage', names: ['PPG A6 HD', 'PPG A6 UD', 'PPG A6 UHD', 'PPG P21 HD', 'PPG P21 UD', 'PPG P21 UHD'], w: 384, dpi: 300, ev: 'reported'},
+  {id: 'pp_p21p', label: 'PeriPage P21+ (compressed protocol)', drv: 'none', names: ['PPG P21+', 'PeriPage P21+'], w: 576, dpi: 300, ev: 'none'},
   {id: 'paperang', label: 'Paperang P1', drv: 'paperang', names: ['Paperang', 'MiaoMiaoJi'], w: 384, dpi: 203, ev: 'reported'},
   {id: 'paperang2', label: 'Paperang P2 / P2S', drv: 'paperang', names: ['Paperang_P2', 'Paperang P2'], w: 576, dpi: 300, ev: 'reported'},
   {id: 'marklife', label: 'Marklife label makers (P11 / P12 / P15 / L13 ...)', drv: 'none', names: ['P11', 'P15', 'P1S', 'P7', 'L13', 'L50', 'L80', 'LP15', 'LP90', 'LPC74', 'P50S', 'P80', 'P80S', 'D100', 'D200', 'D210', 'ET-Z0535', 'ET-Z0537'], w: 96, dpi: 203, ev: 'none'},
@@ -3140,6 +3142,7 @@ function modelMatches(name){
   PRINTER_MODELS.forEach(m => { let best = 0; m.res.forEach(r => { if(r.re.test(name) && r.len > best) best = r.len; }); if(best) out.push({m, len: best}); });
   return out.sort((a, b) => b.len - a.len).map(x => x.m);
 }
+modelMatches.len = (m, name) => { let best = 0; m.res.forEach(r => { if(r.re.test(name) && r.len > best) best = r.len; }); return best; };
 let curModel = null;
 
 const PRINTERS = [
@@ -3347,11 +3350,12 @@ function detectModel(){
   const fits = drv => drv === 'm02x' ? !!m02xChar : drv === 'cat' ? (ae01 && ae03) : !!(REG[drv] && REG[drv].find && REG[drv].find());
   const cands = modelMatches(n);
   curModel = null;
-  if(ae01 && ae03){ curModel = cands.find(m => m.drv === 'cat') || MODEL_BY_ID.cat_mxw01; return 'cat'; }
-  for(const m of cands){
-    if(m.drv === 'none'){ curModel = m; return null; }
-    if(m.drv === 'gb0x' && ae03) continue;
-    if(fits(m.drv)){ curModel = m; return m.drv; }
+  if(ae01 && ae03 && !(cands[0] && cands[0].drv === 'm02x' && m02xChar)){ curModel = cands.find(m => m.drv === 'cat') || MODEL_BY_ID.cat_mxw01; return 'cat'; }
+  for(let i = 0; i < cands.length;){   /* candidates grouped by matched prefix length, longest first; 'none' wins only inside its group */
+    const len = modelMatches.len(cands[i], n), group = []; while(i < cands.length && modelMatches.len(cands[i], n) === len) group.push(cands[i++]);
+    const ok = group.find(m => m.drv !== 'none' && !(m.drv === 'gb0x' && ae03) && fits(m.drv));
+    if(ok){ curModel = ok; return ok.drv; }
+    const none = group.find(m => m.drv === 'none'); if(none){ curModel = none; return null; }
   }
   if(scored){ curModel = PRINTER_MODELS.find(m => m.drv === scored) || null; log('Name "'+n+'" is not in the printer table: "'+scored+'" is a guess from its Bluetooth services. If printing fails, pick the model by hand and send a printer report.', 'err'); }
   return scored;
@@ -7569,7 +7573,6 @@ let m02xDoneWaiter = null;
 function m02xNote(t, v){
   const what = {0x04: 'battery? '+v+' % (answer to 1F 11 08; compare with the printer)', 0x03: v === 0xA9 ? 'TOO HOT' : v === 0xA8 ? 'temperature normal' : 'temperature flag '+v, 0x06: v === 0x88 ? 'NO PAPER' : v === 0x89 ? 'paper OK' : 'paper '+v, 0x05: v === 0x99 ? 'COVER OPEN' : v === 0x98 ? 'cover closed' : 'cover '+v, 0x0F: v === 0x0C ? 'print complete' : 'event '+v}[t];
   log('  M02X 1a '+t.toString(16).padStart(2, '0')+' '+v.toString(16).padStart(2, '0')+(what ? ' = '+what+' (meaning from sgrankin, unverified here)' : ''), 'rx');
-  if(t === 0x04 && v <= 100) setBatteryPct(v);
   if(t === 0x0F && v === 0x0C && m02xDoneWaiter){ m02xDoneWaiter(); m02xDoneWaiter = null; }
 }
 async function m02xEndJob(rowsSent){
@@ -7581,7 +7584,7 @@ async function m02xEndJob(rowsSent){
   await m02xWrite(m02xFooter());
   log('M02X: job data sent ('+rowsSent+' rows + '+feedRows+' feed)','ok');
   if($('m02xWaitDone') && $('m02xWaitDone').checked && !streamAbort){   /* opt-in test (off by default: default bytes and timing unchanged) */
-    const t0 = performance.now(), ok = await new Promise(r => { m02xDoneWaiter = () => r(true); setTimeout(() => r(false), 30000 + rowsSent * 15); });
+    const t0 = performance.now(), ok = await new Promise(r => { m02xDoneWaiter = () => r(true); const lim = 30000 + rowsSent * 15, iv = setInterval(() => { if(streamAbort || performance.now() - t0 > lim){ clearInterval(iv); r(false); } }, 200); });
     m02xDoneWaiter = null;
     log(ok ? 'M02X: printer said done (1A 0F 0C) after '+((performance.now() - t0) / 1000).toFixed(1)+' s' : 'M02X: no 1A 0F 0C within the timeout', ok ? 'ok' : 'err');
     if($('autoDisc') && $('autoDisc').checked){ if(!ok) await sleep(3000); disconnect(); }
@@ -7958,13 +7961,14 @@ REG.niimbot = {name: 'Niimbot labels', widthPx: 96, listen: [[NB_SVC, NB_CHR]],
       await regOut(c, pk[i], 'nb row'); if(!regDry()) await sleep(10);
       if((i & 15) === 0) $('info').textContent = 'Printing… '+Math.round(i * 100 / pk.length)+'%';
     }
-    if(regStop(jobId)) return;
+    if(regStop(jobId)){ try{ await ask(0xE3, [1], 800); await ask(0xF3, [1], 800); }catch(_){} log('Niimbot: stopped, page and job closed', 'err'); return; }
+    const pageIdx = task === 'D11_V1' && !regDry() ? nbWait(0xE0, 10000) : null;   /* register before E3: E0 may come first */
     if(task === 'B21_L2B'){ for(let i = 0; i < 20; i++){ const r = await ask(0xE3, [1]); if(regDry() || (r && r[0])) break; await sleep(500); } }
     else await ask(0xE3, [1]);
     if(regDry()) return;
     const until = Date.now() + 60000;
     if(task === 'B21_V1'){ while(Date.now() < until && !regStop(jobId)){ const r = await ask(0xF3, [1]); if(r && r[0]) break; await sleep(500); } log('Niimbot: print end', 'ok'); return; }
-    if(task === 'D11_V1'){ const r = await nbWait(0xE0, 8000); log(r ? 'Niimbot: page done' : 'Niimbot: no page-done notice within 8 s', r ? 'ok' : 'err'); }
+    if(task === 'D11_V1'){ const r = await pageIdx; log(r ? 'Niimbot: page done' : 'Niimbot: no page-done notice within 8 s', r ? 'ok' : 'err'); }
     else if(task !== 'B21_L2B'){ let ok = false; while(Date.now() < until && !regStop(jobId)){ await sleep(300); const s = await ask(0xA3, [1], 5000); if(s && s.length >= 4){ if(s.length >= 10 && s[6]) throw new Error('Niimbot print error '+s[6]); if(((s[0] << 8) | s[1]) >= 1){ ok = true; break; } } } log(ok ? 'Niimbot: page printed' : 'Niimbot: no "printed" status within 60 s', ok ? 'ok' : 'err'); }
     await ask(0xF3, [1]);
     if(task === 'D110M_V4') await regOut(c, nbPkt(0xDC, [1]), 'nb heartbeat');
@@ -7987,9 +7991,9 @@ REG.v5c = {name: 'Cat V5C / YTB01', widthPx: 384, listen: [['ae30', 'ae02']],
   rx(b){ if(b.length >= 7 && b[0] === 0x56 && b[1] === 0x88 && b[2] === 0xA7){ regState.paused = b[6] === 0x01; log('V5C flow control: '+(regState.paused ? 'PAUSE' : 'resume'), 'rx'); } },
   async print(mono, w, h, jobId){
     const m = regRot(mono), c = getC('ae30', 'ae01'), den = Math.max(1, Math.min(3, Math.round(regInten() / 82 * 2)));
-    const tx = async (k, tag) => { let t = 0; while(regState.paused && !regStop(jobId) && t < 10000){ await sleep(20); t += 20; } await regOut(c, k, tag); if(!regDry()) await sleep(4); };
+    const tx = async (k, tag) => { let t = 0; while(regState.paused && !regStop(jobId)){ if(t >= 10000) throw new Error('V5C: printer stayed paused for 10 s'); await sleep(20); t += 20; } await regOut(c, k, tag); if(!regDry()) await sleep(4); };
     log('V5C print start: '+w+' × '+h+', density '+den+' (OpenTLP port, unverified)');
-    await tx(p56(0xAA, [0]), 'init'); await regPause(100);
+    await regPause(600); await tx(p56(0xAA, [0]), 'init'); await regPause(100);
     await tx(p56(0xA2, [den, 2]), 'settings'); await tx(p56(0xA3, [1]), 'begin');
     await regBands(m, w, h, jobId, async (y0, rows) => { for(let y = y0; y < y0 + rows && !regStop(jobId); y++) await tx(p56(0xA4, regPack(m, w, y, 1, true)), 'row'); });
     await tx(p56(0xA6, [0x30, 0x00]), 'end'); await tx(p56(0xA1, [0]), 'status');
@@ -8020,7 +8024,7 @@ REG.phomemo = {name: 'Phomemo P2 / M02 Pro / M02S / M03 / M04', widthPx: 384, li
         $('info').textContent = 'Printing… '+Math.round((y0 + rows) * 100 / f.h)+'%';
       }
       if(v === 'p2'){ await send(Uint8Array.of(0x1B, 0x4A, 80), 'feed', 128, 0); return; }
-      const done = regDry() ? null : new Promise(r => { phDoneWaiter = r; setTimeout(r, 15000 + f.h * 12); });
+      const done = regDry() ? null : new Promise(r => { phDoneWaiter = r; const t0 = performance.now(), lim = 15000 + f.h * 12, iv = setInterval(() => { if(regStop(jobId) || performance.now() - t0 > lim){ clearInterval(iv); r(); } }, 200); });
       await send(Uint8Array.of(0x1B, 0x64, 0x03), 'feed');
       if(done){ await done; log(phDoneWaiter ? 'Phomemo: no 1A 0F 0C within the timeout' : 'Phomemo: print complete (1A 0F 0C)', phDoneWaiter ? 'err' : 'ok'); phDoneWaiter = null; }
       return;
@@ -8032,7 +8036,7 @@ REG.phomemo = {name: 'Phomemo P2 / M02 Pro / M02S / M03 / M04', widthPx: 384, li
       await send(Uint8Array.of(0x1F, 0x11, 0x0B), 'continuous'); await regPause(30);
       await send(Uint8Array.of(0x1F, 0x11, 0x35, 0x00), 'raw'); await regPause(30);
       await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster', 256, 20);
-      await regPause(300); await send(Uint8Array.of(0x1B, 0x64, 0x02), 'feed'); await regPause(500);
+      await regPause(300); await send(Uint8Array.of(0x1B, 0x64, 0x02), 'feed'); await regPause(30); await send(Uint8Array.of(0x1B, 0x64, 0x02), 'feed'); await regPause(500);
       return;
     }
     await send(Uint8Array.of(0x1B, 0x40), 'init'); await regPause(100);
@@ -8114,6 +8118,8 @@ Object.keys(REG).forEach(id => {
     if(!(dev && dev.gatt && dev.gatt.connected && d.find())) throw new Error(d.name+': not connected or its characteristic is missing');
     if(w !== 384) throw new Error('Width must be 384');
     if(regDry()) log('DRY RUN: nothing will be sent to the printer', 'ok');
+    { const top = modelMatches((dev && dev.name) || '')[0];   /* V1.7.7: these drivers send 1B 4E 04 / 1F 11 > 14, reported to jam or brick an M02X */
+      if(top && top.drv === 'm02x' && ['m110', 'dq', 'phomemo', 'peripage', 'luck'].includes(id)) throw new Error(d.name+' refused: this printer\'s name says M02 / M02X, and these bytes are reported to jam or brick it. Use the M02X driver.'); }
     regState.paused = false;
     await d.print(mono, w, h, jobId);
     regDryEnd();
@@ -8137,6 +8143,7 @@ async function regListen(){   /* subscribe to the characteristics the chosen dri
   }
 }
 function modelReady(model){
+  if(curModel && curModel.drv === 'none') return false;   /* V1.7.7: known printer without a driver: no path may print */
   if(model === 'm02x') return !!m02xChar;
   if(model === 'cat') return !!(catChars.ae01 && catChars.ae03);
   return !!regChar(model);

@@ -5,6 +5,7 @@
 - Head widths: the 384 px picture is centre-cropped / padded for same-dpi heads (labels keep their millimetres) and resampled for 300 dpi heads.
 - M02X (from sgrankin's notes, logged only): `1A 04 nn` = battery?, `1A 03 A8/A9` temperature, `1A 06` paper, `1A 05` cover, `1A 0F 0C` done. Opt-in Advanced switch: wait for `1A 0F 0C` instead of a timer. Raw hex / protocol lab refuses `1F 11` above `14` once (reported to brick an M02X).
 - **M02X and C9 bytes are unchanged**, proven by the new `tests/t20.js` (every byte of a test print compared with main `be16db2`; GB cat and 58 mm receipt locked too). New `tests/t21.js`: detection table, M110 single block, Niimbot replies from real printer captures (B1, B21 Pro, D110), byte checks per new driver, dry run, width fitting. Full `npm test` passes. Simulation only, nothing printed.
+- Independent review (fresh agent, against the upstream sources): all ported bytes match; fixed what it found: "no driver" printers are now blocked in every print path (also kiosk / Optic), an M02X that also exposes AE30 + AE03 stays on M02X (as main), a Niimbot P1S is no longer mistaken for a Marklife P1S, PeriPage names follow OpenTLP (P21+ = no driver, HD = 300 dpi), V5C stops after a 10 s pause, M110 / D30 / M04 / PeriPage / Luck drivers refuse to run on an M02-named printer, Stop now ends the done-waits and closes a Niimbot page, unverified `1A 04` battery is only logged.
 - MULTI fork not changed.
 
 ## 2026-12-09 evening · OpenTLP vs FOTITAS catalogue comparison (Claude, research only)
