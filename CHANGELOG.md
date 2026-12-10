@@ -1,3 +1,11 @@
+## V1.7.9 BETA — owner tests of V1.7.8 (2026-12-09 late, Claude)
+- **Every log now starts with the build** ("FOTITAS V1.7.9 BETA ready"); it said "V1.1". The B1 log sent for V1.7.8 was from an older cached page (no RFID / label lines), so the B1 label reading is still untested.
+- **Printer and label info under the image** (not only in the log): label size and where it comes from, "set your label size", "no Niimbot roll".
+- **Label preview shows only the label** (owner: white borders at the sides); the print stays centred on the head.
+- **M110 (owner, 58 mm roll):** separate raster blocks print as separate "stickers" even on a roll, so every page is now ONE block in every paper mode; images over 1100 rows (≈14 cm) are split into pages (the M110 answered `1a 0b b8` and fed white paper on 1372+ rows; 1107 rows printed). Darker with speed 5 → back to speed 3, density 5 → 2 (follows Advanced → Intensity).
+- **Heat guard defaults (owner decision, after a long M02X print with it off was fine):** heat budget 500 k dots, half-life 20 s, cool pause between prints 0 s (also in all Looks). Saved old defaults (200 / 40 / 1) move to the new ones once. When the guard pauses a print, a red note under the image says so and where to turn it off.
+- Tests: t21 (M110 one block + page split, heat defaults, red note); t20 golden M02X / C9 / GB / ESC/POS bytes unchanged; full `npm test` passes.
+
 ## V1.7.8 BETA — owner printer tests of V1.7.7 (2026-12-09 night, Claude)
 - **Niimbot B1 printed for real (owner, V1.7.7, Niimbot sticker roll).** It printed across two stickers: FOTITAS now reads the loaded label from Niimbot printers that report it (0x59 paper info, as NiimBlueLib) and locks every print to one label; the size cannot be changed while that printer is connected. Printers that do not report it (the B1 may not): Advanced → "Fit every print to one label" (30×20 … 50×80). The stage shows exactly the label; test prints follow it too.
 - **B1 on generic 58 mm paper: the printer refuses it** (error 0x14 = label roll not recognised; Niimbot printers only print on Niimbot RFID labels). Not fixable in software; the app now says so in plain words when it connects (RFID check) and on every Niimbot error (NiimBlueLib error names).

@@ -155,3 +155,8 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - M110: printed photos on a 58 mm roll; blank after, long strips failed; one long print disconnected mid-job (GATT disconnected after ~7 s).
 - M02X: still prints with V1.7.7 (bytes unchanged by design). Its notifications seen on the owner's unit (fw `1A 07 01 00 03` = 1.0.3): `1A 0F 0C` after every raster block and at the end, `1A 06 88` / `89` when paper was out / back, `1A 04 3C`→`3A` during use (battery? not yet compared with the printer). sgrankin's meanings fit; still logged only.
 - "Cooling" pauses on long M02X prints = FOTITAS heat guard estimate (burn 148–222 %), not the printer.
+
+## 2026-12-09 late · owner tests of V1.7.8 (Mac Chrome) → V1.7.9
+- B1: the log was from a cached older page (no `0x1A` / `0x59` lines), so RFID / label size is untested. Manual "Fit every print to one label" kept the print on one sticker (owner), with white side borders (preview now crops to the label).
+- M110 (Q199E…, 58 mm roll): gap and black-mark modes print continuously then feed a long white strip; continuous mode with 96-row heat bands printed each band as a ~1 cm "sticker" with ~0.5 mm gaps; 887 and 1107-row single blocks printed (mark mode); 1372 rows → notify `1a 0b b8`, then feeding white. V1.7.9: one block per page, ≤1100 rows per page. Speed 5 printed darker than speed 3.
+- M02X: owner printed a long job with Heat-safe off without problems ("the printer slows down by itself when hot").

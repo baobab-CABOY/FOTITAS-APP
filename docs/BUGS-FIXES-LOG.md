@@ -2,6 +2,16 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.7.9 (owner tests of V1.7.8; fixes simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| Log did not say which build made it (cached page) | First log line = build | |
+| M110 roll: 1 cm "stickers" with gaps | One GS v 0 per page in all modes | Banding was the cause |
+| M110 long images feed white | Pages of ≤ 1100 rows | Limit from owner logs (1107 ok, 1372 not); `1a 0b b8` meaning unknown |
+| M110 too dark | speed 3, density 2 | |
+| B1 white side borders | Preview crops to the label | Paper result not re-tested |
+| Cooling pauses on long prints | Owner defaults + red note | DECISIONS 2026-12-09 |
+
 ## V1.7.8 (owner tests of V1.7.7; fixes simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|

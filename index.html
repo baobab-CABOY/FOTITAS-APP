@@ -53,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.8 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.9 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -1581,6 +1581,8 @@ html,body{touch-action:manipulation}
       <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <p id="info">No photo yet.</p>
+    <p id="printerNote" style="font-size:13px;margin:2px 0" hidden></p>
+    <p id="heatNote" style="color:#dc2626;font-weight:700;font-size:13px;margin:2px 0" hidden></p>
   </div>
 </div>
 
@@ -2798,7 +2800,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.8 BETA</p>
+      <p class="label">FOTITAS V1.7.9 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -2852,8 +2854,8 @@ html,body{touch-action:manipulation}
       </div>
       <label class="sl">Intensity (0xA2 burn pulse) <b id="inv"></b><input id="inten" type="range" min="0" max="255" value="82"></label>
       <label class="sl"><input id="heatSafe" type="checkbox" checked style="width:auto"> Heat-safe: send long prints in bands and wait when estimated heat would pass 100%</label>
-      <label class="sl">Heat budget: k black dots = 100% (guess, tune it) <b id="hbv"></b><input id="heatBudget" type="range" min="40" max="800" step="10" value="200"></label>
-      <label class="sl">Cool-down half-life, s (guess, tune it) <b id="hhv"></b><input id="heatHalf" type="range" min="10" max="120" step="1" value="40"></label>
+      <label class="sl">Heat budget: k black dots = 100% (guess, tune it) <b id="hbv"></b><input id="heatBudget" type="range" min="40" max="800" step="10" value="500"></label>
+      <label class="sl">Cool-down half-life, s (guess, tune it) <b id="hhv"></b><input id="heatHalf" type="range" min="10" max="120" step="1" value="20"></label>
       <label class="sl">Cool pause between prints (sec) <b id="cpv"></b><input id="coolPause" type="range" min="0" max="45" step="1" value="0"></label>
       <label class="sl">CRC8 polynomial <select id="crcv"><option value="07">0x07 (PROTOCOL.md)</option><option value="31">0x31 (alt table)</option></select></label>
       <label class="sl">Request byte 3, hex <input id="rq3" value="30" autocomplete="off"></label>
@@ -3186,8 +3188,8 @@ let overheated = false, lastBattery = null, lastTemp = null, lastTempAt = 0, rxL
 
 /* ---- Heat estimator: OUR model (unverified). Heat = black dots sent / budget, decaying exponentially while idle. ---- */
 const heat = {pct: 0, t: performance.now()};
-function heatBudget(){ return (+$('heatBudget').value || 200) * 1000; }
-function heatHalf(){ return +$('heatHalf').value || 40; }
+function heatBudget(){ return (+$('heatBudget').value || 500) * 1000; }
+function heatHalf(){ return +$('heatHalf').value || 20; }
 function heatTick(){
   const n = performance.now();
   heat.pct *= Math.pow(0.5, (n - heat.t) / 1000 / heatHalf());
@@ -3232,6 +3234,7 @@ function updBurn(){
    it reports its loaded label (Niimbot 0x59), else Advanced → "Fit every print to one label". A printer-reported size
    cannot be changed while that printer is connected. */
 let labelLock = null;   /* {wMm, hMm, src: 'printer' | 'manual', name} */
+function setPrinterNote(t){ const e = $('printerNote'); if(!e) return; e.textContent = t || ''; e.hidden = !t; }
 function setLabelLock(l){
   labelLock = l && l.wMm > 0 && l.hMm > 0 ? l : null;
   const sel = $('labelSize'), info = $('labelLockInfo');
@@ -3241,6 +3244,8 @@ function setLabelLock(l){
     else { if(o) o.remove(); sel.disabled = false; if(!labelLock) sel.value = 'off'; }
   }
   if(info) info.textContent = labelLock ? 'Prints are fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label'+(labelLock.src === 'printer' ? ' (read from the printer'+(labelLock.name ? ', roll '+labelLock.name : '')+')' : '')+'.' : '';
+  if(labelLock) setPrinterNote('🏷 Label '+labelLock.wMm+' × '+labelLock.hMm+' mm'+(labelLock.src === 'printer' ? ' (read from the printer, locked)' : ' (Advanced → Fit every print to one label)')+': every print fits one label.');
+  else if($('printerNote') && /^🏷/.test($('printerNote').textContent)) setPrinterNote('');
   try{ if(lastArgs) renderBitmapToView(...lastArgs); }catch(_){}
 }
 function labelFit(o){
@@ -3249,7 +3254,7 @@ function labelFit(o){
   const s = Math.max(W / o.w, H / o.h), sw = W / s, sh = H / s, x0 = (o.w - sw) / 2, y0 = (o.h - sh) / 2, ox = (384 - W) >> 1;
   const m = new Uint8Array(384 * H);
   for(let y = 0; y < H; y++){ const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < W; x++){ const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); m[y * 384 + ox + x] = o.mono[sy * o.w + sx]; } }
-  return {mono: m, w: 384, h: H, labelFit: true};
+  return {mono: m, w: 384, h: H, labelFit: true, W};
 }
 async function heatWait(target, jobId){
   let first = true;
@@ -3257,6 +3262,7 @@ async function heatWait(target, jobId){
     const secs = Math.ceil(heatHalf() * Math.log2(heat.pct / Math.max(1, target)));
     if(first){ log('FOTITAS heat guard (our estimate, not the printer): waiting ~'+secs+' s (est. heat '+Math.round(heat.pct)+'% → '+Math.round(target)+'%). Setting: Advanced → Heat-safe.','ok'); first = false; }
     $('info').textContent = 'FOTITAS heat guard: cooling ~'+secs+' s (estimate '+Math.round(heat.pct)+'%)';
+    { const hn = $('heatNote'); if(hn){ hn.textContent = '🔥 FOTITAS cooling mode triggered: the print pauses to rest the head. Turn off in Advanced → Heat-safe.'; hn.hidden = false; } }
     await sleep(500);
   }
 }
@@ -4017,6 +4023,8 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 function renderBitmapToView(imgObj, tagNote, disp, ov){
   lastArgs = [imgObj, tagNote, disp, ov];
   if(labelLock && !ov) imgObj = labelFit(imgObj);
+  const printObj = imgObj;
+  if(imgObj && imgObj.labelFit && imgObj.W && imgObj.W < imgObj.w){ const W = imgObj.W, x0 = (imgObj.w - W) >> 1, mm = new Uint8Array(W * imgObj.h); for(let y = 0; y < imgObj.h; y++) mm.set(imgObj.mono.subarray(y * imgObj.w + x0, y * imgObj.w + x0 + W), y * W); imgObj = {mono: mm, w: W, h: imgObj.h, labelFit: true}; }
   const dsrc = ov || imgObj;
   const w = dsrc.w, h = dsrc.h, m = dsrc.mono;
   /* disp = true: bitmap is printed sideways (rotated 90° CW); show it upright */
@@ -4071,7 +4079,7 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
   view.width = cur.width; view.height = cur.height;
   view.getContext('2d').drawImage(cur, 0, 0);
   view.style.imageRendering = imgObj.color ? 'auto' : '';   /* colour photo (Off look) must stay smooth */
-  last = imgObj;
+  last = printObj && printObj.labelFit ? printObj : imgObj;
   applyZoom();
   updBurn();
   updPrint();
@@ -4497,12 +4505,12 @@ const LOOK_NAMES = {
 const LOOKS = {
   natural:   {mode:'atk',      br:0,   ct:0,   gm:1.0,  th:132, inv:false, inten:85, coolPause:0},
   portrait:  {mode:'fs',       br:0,   ct:0,   gm:1.22, th:136, inv:false, inten:82, coolPause:0},
-  cutest:    {mode:'stucki',   br:0,   ct:0,   gm:0.7,  th:134, inv:false, inten:76, coolPause:1},
+  cutest:    {mode:'stucki',   br:0,   ct:0,   gm:0.7,  th:134, inv:false, inten:76, coolPause:0},
   lines:     {mode:'lines',    br:8,   ct:15,  gm:1.0,  th:128, inv:false, inten:86, coolPause:0},
   gameboy:   {mode:'gameboy',  br:0,   ct:0,   gm:1.0,  th:128, inv:false, inten:88, coolPause:0},
   halftone:  {mode:'halftone', br:14,  ct:12,  gm:1.05, th:130, inv:false, inten:88, coolPause:0},
   ascii:     {mode:'ascii',    br:15,  ct:20,  gm:1.1,  th:128, inv:false, inten:92, coolPause:0},
-  blueprint: {mode:'stucki',   br:10,  ct:10,  gm:1.0,  th:128, inv:true,  inten:72, coolPause:1},
+  blueprint: {mode:'stucki',   br:10,  ct:10,  gm:1.0,  th:128, inv:true,  inten:72, coolPause:0},
   off:       {mode:'off',      br:0,   ct:0,   gm:1.0,  th:128, inv:false, inten:85, coolPause:0}
 };
 
@@ -7866,15 +7874,15 @@ REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
   async print(mono, w, h, jobId){
     const md = modelOf('m110'), f = fitHead(regRot(mono), w, h, md), ch = findFF02(), rb = f.w >> 3, media = labelMedia();
     const send = (b, tag) => regChunks(ch, b, 128, 20, tag, jobId);
-    const dens = Math.max(1, Math.min(15, Math.ceil(regInten() / 255 * 15)));
-    const one = media !== 'continuous';
-    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+(one ? ' → ONE raster block (one label)' : ' → 255-row blocks')+', density '+dens+' ['+md.label+']');
-    if(one) await regHeatGate(f.m, jobId);
-    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x05), 'speed'); await regPause(30);
+    const dens = Math.max(1, Math.min(15, Math.round(regInten() / 82 * 2)));   /* V1.7.9: default 2 (owner: 5 printed very dark) */
+    const PAGE = 1100, pages = Math.ceil(f.h / PAGE);
+    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+', '+(pages > 1 ? pages+' pages of ≤ '+PAGE+' rows (the M110 refuses longer ones)' : 'one raster block')+', density '+dens+' ['+md.label+']');
+    if(pages > 1) log('M110: long image printed as '+pages+' pages; expect a thin seam between them', 'err');
+    await regHeatGate(f.m, jobId);
+    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x03), 'speed'); await regPause(30);
     await send(Uint8Array.of(0x1B, 0x4E, 0x04, dens), 'density'); await regPause(30);
     await send(Uint8Array.of(0x1F, 0x11, media === 'continuous' ? 0x0B : media === 'mark' ? 0x26 : 0x0A), 'media'); await regPause(30);
-    if(one) await send(gsv0(rb, f.h, regPack(f.m, f.w, 0, f.h, false)), 'raster');
-    else await regBands(f.m, f.w, f.h, jobId, (y0, rows) => send(gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false)), 'raster'));
+    for(let y0 = 0; y0 < f.h && !regStop(jobId); y0 += PAGE){ const rows = Math.min(PAGE, f.h - y0); await send(gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false)), 'raster'); if(y0 + rows < f.h) await regPause(300); }
     await regPause(300);
     await send(Uint8Array.of(0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00), 'end');
   }};
@@ -7952,13 +7960,13 @@ async function nbIdentify(c, jobId){
       if(id){ const mid = id.length === 1 ? id[0] << 8 : (id[0] << 8) | id[1]; info.mid = mid; info.model = PRINTER_MODELS.find(m => m.drv === 'niimbot' && m.ids && m.ids.includes(mid)) || null; log('Niimbot reports model id '+mid+(info.model ? ' = '+info.model.label : ' (not in the table)')+', protocol v'+info.proto, 'ok'); }
       /* RFID label tag (0x1A → 0x1B, 1 data byte = no tag) and loaded paper (0x59 → 0x69, 18 bytes when known), parsePaperInfoResponse */
       const rf = await nbAsk(c, 0x1A, [1], jobId, 1500);
-      if(rf){ if(rf.length <= 1){ info.rfid = null; log('Niimbot: no Niimbot label roll detected (no RFID tag). This printer refuses paper without a Niimbot tag.', 'err'); }
+      if(rf){ if(rf.length <= 1){ info.rfid = null; log('Niimbot: no Niimbot label roll detected (no RFID tag). This printer refuses paper without a Niimbot tag.', 'err'); setPrinterNote('⚠️ No Niimbot label roll detected: Niimbot printers only print on Niimbot labels.'); }
         else { const bl = rf[8], bar = String.fromCharCode(...rf.subarray(9, 9 + bl)); info.rfid = {barcode: bar}; log('Niimbot: label roll '+bar+' detected', 'ok'); } }
       const pi = await nbAsk(c, 0x59, [1], jobId, 1500);
       if(pi && pi.length === 18){ const u = i => (pi[i] << 8) | pi[i + 1], gapPx = u(0), totPx = u(2), gap = u(5) / 10, tot = u(7) / 10, wMm = u(11) / 10, incl = info.mid === 785;
         info.paper = {wMm, hMm: Math.round((incl ? tot - gap : tot) * 10) / 10, type: pi[4]};
         log('Niimbot: loaded labels '+info.paper.wMm+' × '+info.paper.hMm+' mm (gap '+gap+' mm, type '+pi[4]+')', 'ok'); }
-      else if(pi) log('Niimbot: this printer does not report the label size ('+pi.length+' bytes). Set it in Advanced → "Fit every print to one label".', 'err');
+      else if(pi || info.rfid){ log('Niimbot: this printer does not report the label size'+(pi ? ' ('+pi.length+' bytes)' : '')+'. Set it in Advanced → "Fit every print to one label".', 'err'); if(!labelLock) setPrinterNote('🏷 '+(info.model ? info.model.label : 'Niimbot')+(info.rfid ? ' · roll '+info.rfid.barcode : '')+': set your label size in Advanced → "Fit every print to one label", or prints may run over two labels.'); }
     }catch(e){ log('Niimbot identify: '+errStr(e), 'err'); }
   }
   if(!info.model) info.model = modelMatches(n).find(m => m.drv === 'niimbot') || MODEL_BY_ID.nb_b1;
@@ -8255,6 +8263,7 @@ async function doPrint(m, isReprint){
   try{
     if(!isReprint && m !== null && last === m) saveToHistory(m, true);
     const driver = curDriver();
+    { const hn = $('heatNote'); if(hn) hn.hidden = true; }
     if(labelLock && !m.labelFit && !m.color){ m = labelFit(m); log('Fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label', 'ok'); }
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
@@ -8564,6 +8573,8 @@ function saveLabelPrefs(){ try{ localStorage.setItem('fotitasLabelPrefs', JSON.s
 $('labelSize') && $('labelSize').addEventListener('change', () => { const v = $('labelSize').value; if(v === 'off') setLabelLock(null); else if(v !== 'printer'){ const [w, h] = v.split('x').map(Number); setLabelLock({wMm: w, hMm: h, src: 'manual'}); } saveLabelPrefs(); });
 $('labelMedia') && $('labelMedia').addEventListener('change', saveLabelPrefs);
 restoreLabelPrefs();
+try{ if(!localStorage.getItem('fotitasHeatDefaults179')){ localStorage.setItem('fotitasHeatDefaults179', '1');
+  setTimeout(() => { if(+$('heatBudget').value === 200) $('heatBudget').value = 500; if(+$('heatHalf').value === 40) $('heatHalf').value = 20; if(+$('coolPause').value === 1){ $('coolPause').value = 0; $('cpv').textContent = '0s'; } ['heatBudget', 'heatHalf'].forEach(id => $(id).dispatchEvent(new Event('input'))); }, 1500); } }catch(_){}
 $('printerVariant') && $('printerVariant').addEventListener('change', () => { curModel = MODEL_BY_ID[$('printerVariant').value] || curModel; fillVariant(); log('Printer model set by hand: '+(curModel ? curModel.label : '?'), 'ok'); });
 $('printerModel').addEventListener('change', async () => {
   fillVariant();
@@ -8583,7 +8594,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('Zinester Print Lab FOTITAS V1.1 ready. UA: '+navigator.userAgent);
+log('FOTITAS V1.7.9 BETA ready (build shown in the title too). UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
