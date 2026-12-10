@@ -207,3 +207,71 @@ Web Bluetooth is BLE GATT only and has limited browser availability. Native Safa
 **Priority:** prototype escpos-web-print against a known BLE ESC/POS unit, compare with FOTITAS's current ESC/POS driver, then decide whether to reuse its encoder/transport or only its test ideas. In parallel, test RawBT/PrintHand as end-user compatibility references. Do not add dependencies to the single-file web app until a measured benefit is clear. No library/app in this shortlist has been tested with FOTITAS hardware in this research pass.
 
 Sources: https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter ; https://m.printhand.com/faq.php?lang=en ; https://github.com/hamzaabamboo/escpos-web-print ; https://github.com/Ashurali/pos-printer ; https://github.com/DantSu/ESCPOS-ThermalPrinter-Android ; https://github.com/shubhambelbase/mini-print-studio ; https://github.com/bbarreto/bt-printer-js ; https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API ; https://caniuse.com/web-bluetooth
+
+
+## 10. Deep dive: reusable printer databases and driver ecosystems (2026-12-09)
+
+### Executive finding
+
+The strongest reusable hardware catalogue found is **OpenTLP Table of Hardware**. Its public export is CC0-1.0 and its original driver code is MIT. It is a structured, source-linked catalogue, not a universal guarantee of working printers: at research time it listed 161 devices and 18 protocol families, but only 3 devices were marked verified. Many OpenTLP drivers are explicitly experimental. Use it as a high-value source of model aliases, protocol metadata and leads; do not copy its support labels into FOTITAS as verified.
+
+- Main repository (MIT code): https://github.com/opentlp/opentlp
+- Hardware catalogue source: https://github.com/opentlp/table-of-hardware
+- Searchable catalogue: https://opentlp.github.io/table-of-hardware/
+- Machine-readable device export (CC0): https://opentlp.github.io/table-of-hardware/devices.json
+- Machine-readable protocol-family export (CC0): https://opentlp.github.io/table-of-hardware/families.json
+- Hardware package / source records: https://github.com/opentlp/opentlp/tree/main/packages/hardware
+- Core driver package: https://github.com/opentlp/opentlp/tree/main/packages/core/src/drivers
+
+The catalogue schema records model IDs, brand/model, aliases and rebrands, protocol family, transport, print width, DPI, media, BLE UUIDs/name patterns, source evidence and per-project support level. It is the closest match found to a reusable printer registry. Its data website explicitly says IDs are permanent, JSON is the integration contract, and data is CC0.
+
+### Best codebases to inspect or reuse
+
+| Project | Useful material | Licence / evidence / fit |
+|---|---|---|
+| [OpenTLP](https://github.com/opentlp/opentlp) | Broad TypeScript driver ecosystem: Cat/Tiny, Cat V5X/V5G/V5C, Phomemo M02/M-series/DQ/M110/P12, Niimbot, Marklife, PeriPage raw GS v 0, Nelko, Funny LX, Orgsta; transport abstraction and hardware catalogue | MIT code; separate CC0 catalogue. 161 catalogue entries / 18 protocol families / 3 verified at research time. Many drivers experimental. Best overall source to study and selectively port. |
+| [Photoboot](https://github.com/marijnvandevoorde/photoboot) | Browser TypeScript Web Bluetooth printer drivers, model registry, automatic detection, BLE chunking/reconnect logic, fake-printer tests; particularly close to FOTITAS's current browser/Bluefy setup | MIT. Maintainer says real-hardware development/testing is on Phomemo P2S; most other listed printer models are marked as protocol-derived but not yet tried. Strong code reference, not a verified 20-model matrix. |
+| [thermal-label/labelife](https://github.com/thermal-label/labelife) | TypeScript TSPL-II and vendor-extended ESC/POS drivers; around 95 Aimo/Quyin OEM label-printer models across Phomemo, Munbyn, Wagtail, 123inkt and rebrands; Web Bluetooth, Web Serial, WebUSB and Node transports | MIT. Its published coverage table marks all 95 devices untested at research time. Valuable protocol/architecture source for the OEM label-printer family, not proof of compatibility. |
+| [thermal-label](https://github.com/thermal-label) | Modular TypeScript contracts/transports and 83-device Brother, DYMO and Marklife registry, including protocol references and a browser verification harness | MIT. Useful for future label-printer expansion and a good model for evidence collection; less focused on photo-pocket printers. |
+| [MeowPrinter](https://github.com/elyez-dev/MeowPrinter) | Python BLE driver, web UI, Android packaging and model-specific workarounds for GB/GT/YT/MX cat printers | Useful Cat-printer protocol reference; narrower scope than OpenTLP. Inspect exact model claims and tests before porting. |
+| [Phomemo M02X Go driver](https://github.com/sgrankin/phomemo) | Exact M02X protocol, GATT writes, packet construction, print completion/status; README says M02X is verified and differs from older M02/M02 Pro/M02S/T02 family | MIT. Real-hardware M02X evidence; Go/macOS/Linux implementation, so use as a protocol reference rather than a browser driver. |
+| [Phomemo M02 Pro Python driver](https://github.com/s04/phomemo) | M02 Pro BLE protocol, raster, status, cancel and completion handling | MIT. M02 Pro is hardware-tested; M02S/M02/T02 are listed as untested. Do not confuse with the distinct M02X protocol. |
+| [Phomymo](https://github.com/transcriptionstream/phomymo) | Browser Web Bluetooth/WebUSB implementation and a built-in Phomemo model registry; useful code for Phomemo models and label editing | The README says iOS is not supported; Chromium only. Phomemo-only, not a general database. |
+| [Cat Printer project index](https://github.com/JJJollyjim/catprinter) | Central index of cat-printer reverse-engineering projects, protocol write-ups and platform implementations | Research map rather than a driver/database. Helpful for finding independent corroboration. |
+| [ESC/POS Printer DB](https://github.com/receipt-print-hq/escpos-printer-db) | Structured capabilities database for conventional ESC/POS receipt printers | CC-BY-4.0; ESC/POS only. Does not cover proprietary pocket-photo printer families such as Cat, Phomemo M02X, Paperang or PeriPage. |
+| [DantSu Android ESC/POS](https://github.com/DantSu/ESCPOS-ThermalPrinter-Android) | Mature Android ESC/POS implementation for Bluetooth Classic, TCP and USB | MIT; Android-specific. Useful for a future native Android ESC/POS adapter, not the current Bluefy path. |
+| [KevinGong Swift Printer](https://github.com/KevinGong2013/Printer) | Swift ESC/POS encoder and BLE/TCP printer framework | MIT; useful for a future native iOS ESC/POS implementation. Standard ESC/POS only. |
+
+### Important model/protocol conflict: Phomemo M02 vs M02X
+
+Do not automatically group every M02-named printer into one driver. The independent [sgrankin/phomemo](https://github.com/sgrankin/phomemo) project explicitly says M02X uses a vendor-specific protocol that is similar to, but incompatible with, the older M02 / M02 Pro / M02S / T02 family. OpenTLP's current M02 driver/catalogue groups M02, M02S, M02X and M02 Pro under one experimental family, while [s04/phomemo](https://github.com/s04/phomemo) has hardware-tested M02 Pro but not M02X. FOTITAS already has an owner-reported working M02X path; preserve its known implementation and compare exact command bytes before any upstream driver replacement.
+
+### What this means for FOTITAS
+
+1. **Use OpenTLP's CC0 JSON as an upstream catalogue feed**, pinned to a reviewed revision or copied into a generated local snapshot. Do not depend on a live remote fetch during printer connection.
+2. **Keep FOTITAS's own evidence status.** Store these states distinctly: listed, protocol-derived, community-reported, FOTITAS-connected, FOTITAS-dry-run, and FOTITAS-real-print-verified. Upstream support is a lead, never automatic proof.
+3. **Compare and selectively port drivers**, prioritising Photoboot for browser Web Bluetooth and OpenTLP for broader protocol coverage / modular driver contracts. Avoid replacing the current working FOTITAS M02X or MXW01 paths without byte-level comparison and regression tests.
+4. **Reuse generic encoders only for genuinely standard command sets** such as ESC/POS or TSPL. Proprietary BLE services, packet framing, acknowledgements, pacing, flow control, raster geometry and firmware variants still require the correct family adapter.
+5. **Keep transport separate from protocol.** The same driver should consume a FOTITAS transport interface, with Web Bluetooth now and Capacitor/native BLE later. Classic SPP remains unavailable to iPhone browsers and needs a native Android path or bridge.
+6. **No source code should be copied until its exact licence and dependency notices are reviewed.** OpenTLP's hardware data is CC0 and original code MIT; third-party dependencies and referenced research retain their own licences. Labelife, Photoboot and the named driver projects declare MIT, while the ESC/POS database is CC-BY-4.0.
+
+### Evidence and trust rule
+
+A large model list is not the same as a trusted compatibility list. The public OpenTLP catalogue currently reports only 3 verified records; Labelife reports 95 models but 0 verified; Photoboot explicitly labels most of its broad model list as not yet tested. The correct FOTITAS strategy is to ingest model/protocol knowledge but show a printer as automatically supported only when the exact model/firmware/protocol combination has credible real-print evidence. For all other entries, expose a clearly labelled experimental path and request a printer report.
+
+### Sources reviewed
+
+- https://opentlp.github.io/table-of-hardware/
+- https://github.com/opentlp/opentlp
+- https://github.com/opentlp/table-of-hardware
+- https://github.com/marijnvandevoorde/photoboot
+- https://github.com/thermal-label/labelife
+- https://github.com/thermal-label
+- https://github.com/elyez-dev/MeowPrinter
+- https://github.com/sgrankin/phomemo
+- https://github.com/s04/phomemo
+- https://github.com/transcriptionstream/phomymo
+- https://github.com/JJJollyjim/catprinter
+- https://github.com/receipt-print-hq/escpos-printer-db
+- https://github.com/DantSu/ESCPOS-ThermalPrinter-Android
+- https://github.com/KevinGong2013/Printer
