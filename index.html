@@ -53,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.9 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.8.0 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -2090,7 +2090,8 @@ html,body{touch-action:manipulation}
           <label class="sl" style="margin-top:0">Total paper length (cm) <input id="opticLenCm" type="number" min="0" max="500" step="1" value="0" inputmode="decimal"></label>
           <label class="sl" style="margin-top:0">Repeat / Alter Mode
             <select id="opticFit">
-              <option value="repeat" selected>Mirror Tiles (Seamless)</option>
+              <option value="evolve" selected>Ever-changing (never repeats)</option>
+              <option value="repeat">Mirror Tiles (Seamless)</option>
               <option value="tile">Standard Tile Repeat</option>
               <option value="flipY">Alternating Flip-Y Tiles</option>
               <option value="brick">Offset Brick Shift</option>
@@ -2800,7 +2801,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.9 BETA</p>
+      <p class="label">FOTITAS V1.8.0 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -2876,6 +2877,8 @@ html,body{touch-action:manipulation}
       <label class="sl">Exact printer model (sets head width and protocol variant)<select id="printerVariant"></select></label>
       <div class="hint" id="printerEvidence" style="font-size:12px;opacity:.8"></div>
       <label class="sl">Paper in the printer (M110, Niimbot, D30)<select id="labelMedia"><option value="auto" selected>Auto: labels when a label size is set, else continuous roll</option><option value="gap">Labels with gaps</option><option value="continuous">Continuous roll</option><option value="mark">Black mark</option></select></label>
+      <label class="sl">Label position: left / right (mm) <b id="lnxv">0</b><input id="labelNudgeX" type="range" min="-5" max="5" step="0.5" value="0"></label>
+      <label class="sl">Label position: up / down (mm) <b id="lnyv">0</b><input id="labelNudgeY" type="range" min="-5" max="5" step="0.5" value="0"></label>
       <label class="sl">Fit every print to one label<select id="labelSize"><option value="off" selected>Off</option><option value="30x20">30 × 20 mm</option><option value="40x30">40 × 30 mm</option><option value="50x30">50 × 30 mm</option><option value="50x40">50 × 40 mm</option><option value="40x60">40 × 60 mm</option><option value="50x80">50 × 80 mm</option></select></label>
       <div class="hint" id="labelLockInfo" style="font-size:12px;opacity:.8"></div>
       <label class="sl"><input id="m02xWaitDone" type="checkbox" style="width:auto"> M02X test: wait for the printer's own "done" signal (1A 0F 0C) instead of a timer before disconnecting</label>
@@ -3252,8 +3255,8 @@ function labelFit(o){
   if(!labelLock || !o || o.color || o.labelFit) return o;
   const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8));
   const s = Math.max(W / o.w, H / o.h), sw = W / s, sh = H / s, x0 = (o.w - sw) / 2, y0 = (o.h - sh) / 2, ox = (384 - W) >> 1;
-  const m = new Uint8Array(384 * H);
-  for(let y = 0; y < H; y++){ const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < W; x++){ const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); m[y * 384 + ox + x] = o.mono[sy * o.w + sx]; } }
+  const m = new Uint8Array(384 * H), nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
+  for(let y = 0; y < H; y++){ const ty = y + ny; if(ty < 0 || ty >= H) continue; const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < W; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= 384) continue; const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); m[ty * 384 + tx] = o.mono[sy * o.w + sx]; } }
   return {mono: m, w: 384, h: H, labelFit: true, W};
 }
 async function heatWait(target, jobId){
@@ -3337,7 +3340,8 @@ async function attachDevice(targetDev){
   fillWritable();
   setState(true);
   if($('printerModel').value === 'cat' && catChars.ae01) getStatus().catch(()=>{});
-  if($('printerModel').value === 'niimbot' && !regDry() && REG.niimbot.find()){ nbState.info = null; nbIdentify(REG.niimbot.find(), 'connect').catch(e => log('Niimbot info: '+errStr(e), 'err')); }
+  if($('printerModel').value === 'niimbot' && !regDry() && REG.niimbot.find()){ nbState.info = null; nbIdentify(REG.niimbot.find(), 'connect').then(() => { if(!(labelLock && labelLock.src === 'printer')) askPaper(); }).catch(e => { log('Niimbot info: '+errStr(e), 'err'); askPaper(); }); }
+  else if(['m110', 'dq'].includes($('printerModel').value)) askPaper();
 }
 
 async function autoReconnectKnown(){
@@ -4430,8 +4434,18 @@ function exportCurrentImage(hd){
   const {sc, tag} = exportCanvas(hd);
   exportBlob(sc, tag);
 }
+/* V1.8.0: a long Optical strip exports at full length (owner: export was only a short part). Cap 300 cm for memory. */
+function opticFullCanvas(){
+  const cm = Math.min(opticLenCm(), 300), H = Math.round(cm * 80), P = opticParams(), {yMap} = opticMapping($('opticFit').value, H);
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
+  for(let y0 = 0; y0 < H; y0 += 192){ const rows = Math.min(192, H - y0), cv = applyOverallTextOverlay(opticPatternCanvas(P, rows, r => yMap(y0 + r), r => y0 + r), P), mono = lumToMono(canvasLum(cv), W, rows, y0), id = ox.createImageData(W, rows);
+    for(let i = 0, j = 0; i < mono.length; i++, j += 4){ const v = mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; } ox.putImageData(id, 0, y0); }
+  if(opticLenCm() > 300) log('Optical export capped at 300 cm (memory).', 'err');
+  return out;
+}
 function exportCanvas(hd){
   let sc, tag = '';
+  if(src && src.opticLong && opticLenCm() > 0){ try{ return {sc: opticFullCanvas(), tag: '-optical-'+Math.min(opticLenCm(), 300)+'cm'}; }catch(e){ log('Full-length Optical export failed: '+errStr(e), 'err'); } }
   if(hd === true){
     let r = null;
     try{ r = renderHD(); }catch(e){ log('HD export failed: '+errStr(e)+'. Exporting printer size.', 'err'); }
@@ -6184,7 +6198,8 @@ function opticParams(){
     txtBlend: $('opticTextBlend').value,
     txtX: +$('opticTextX').value || 0,
     txtY: +$('opticTextY').value || 0,
-    txtZoom: (+$('opticTextZoom').value || 100) / 100
+    txtZoom: (+$('opticTextZoom').value || 100) / 100,
+    evolve: $('opticFit').value === 'evolve'
   };
   $('opv1').textContent = P.f1;
   $('opv2').textContent = P.f2;
@@ -6212,8 +6227,9 @@ function opticLenCm(){
 }
 
 /* Draws the optical pattern (without repeating text per tile) */
-function opticPatternCanvas(P, totalH, yMap){
-  const {pat, f1, f2, ox, oy, warp, pinch, folds, phase, poster, cosT, sinT, foldSector} = P;
+function opticPatternCanvas(P, totalH, yMap, gOf){
+  let {pat, f1, f2, ox, oy, warp, pinch, folds, phase, poster, cosT, sinT, foldSector} = P;
+  const B = P;   /* V1.8.0 "evolve": every parameter drifts along the strip with unrelated periods, so it never repeats */
   const c = document.createElement('canvas'); c.width = W; c.height = totalH;
   const ctx = c.getContext('2d');
   const id = ctx.createImageData(W, totalH);
@@ -6222,6 +6238,11 @@ function opticPatternCanvas(P, totalH, yMap){
 
   for(let yy = 0; yy < totalH; yy++){
     const y = yMap(yy);
+    if(B.evolve){ const g = gOf ? gOf(yy) : yy;
+      f1 = B.f1 * (1 + 0.35 * Math.sin(g / 1310)); f2 = B.f2 * (1 + 0.3 * Math.sin(g / 1730 + 1));
+      warp = B.warp * (1 + 0.3 * Math.sin(g / 2110 + 2)); phase = B.phase + g * 0.0035;
+      ox = B.ox + 40 * Math.sin(g / 1090); oy = B.oy + 40 * Math.cos(g / 1490);
+      const tw = (B.twistDeg + 25 * Math.sin(g / 2570)) * Math.PI / 180; cosT = Math.cos(tw); sinT = Math.sin(tw); }
     for(let x = 0; x < W; x++){
       const dx0 = x - cx, dy0 = y - cy;
       let dx = dx0 * cosT - dy0 * sinT;
@@ -6379,7 +6400,7 @@ function opticMapping(fit, H){
       }
     };
   }
-  /* Default: mirror tiles */
+  /* Default (and "evolve", whose parameters drift instead): mirror tiles */
   return {
     yMap: g => {
       const t = ((g % 768) + 768) % 768;
@@ -6398,10 +6419,10 @@ function buildOpticArtCanvas(){
     return applyOverallTextOverlay(pat, P);
   }
   const H = Math.round(cm * 80);
-  const prevH = Math.min(H, 1100);
+  const prevH = Math.min(H, 1100), k = H / prevH;   /* V1.8.0: the preview shows the WHOLE strip, squeezed (owner: only a short part was shown) */
   const {yMap} = opticMapping(fit, H);
-  $('opticLenInfo').textContent = `${cm} cm = ${H} rows · Mode: ${fit}` + (prevH < H ? ` · preview scaled 1:${(H / prevH).toFixed(1)}` : '');
-  const pat = opticPatternCanvas(P, prevH, yMap);
+  $('opticLenInfo').textContent = `${cm} cm = ${H} rows · Mode: ${fit}` + (prevH < H ? ` · whole strip shown squeezed 1:${k.toFixed(1)} · Export saves it full size` : '');
+  const pat = opticPatternCanvas(P, prevH, yy => yMap(Math.floor(yy * k)), yy => Math.floor(yy * k));
   return applyOverallTextOverlay(pat, P);
 }
 
@@ -7605,11 +7626,12 @@ function rot180Mono(mono){ const r = new Uint8Array(mono.length); for(let i = 0;
 
 /* M02X notify meanings from sgrankin/phomemo PROTOCOL.md (one M02X, fw 1.0.3). Logged only: nothing acts on them except
    the opt-in "wait for done" switch. */
-let m02xDoneWaiter = null;
+let m02xDoneWaiter = null, m02xStillPrinting = false;
 function m02xNote(t, v){
   const what = {0x04: 'battery? '+v+' % (answer to 1F 11 08; compare with the printer)', 0x03: v === 0xA9 ? 'TOO HOT' : v === 0xA8 ? 'temperature normal' : 'temperature flag '+v, 0x06: v === 0x88 ? 'NO PAPER' : v === 0x89 ? 'paper OK' : 'paper '+v, 0x05: v === 0x99 ? 'COVER OPEN' : v === 0x98 ? 'cover closed' : 'cover '+v, 0x0F: v === 0x0C ? 'print complete' : 'event '+v}[t];
   log('  M02X 1a '+t.toString(16).padStart(2, '0')+' '+v.toString(16).padStart(2, '0')+(what ? ' = '+what+' (meaning from sgrankin, unverified here)' : ''), 'rx');
   if(t === 0x0F && v === 0x0C && m02xDoneWaiter){ m02xDoneWaiter(); m02xDoneWaiter = null; }
+  if(t === 0x0F && v === 0x0C && m02xStillPrinting){ m02xStillPrinting = false; setPrinterNote('✅ The printer says it has finished printing.'); log('M02X: printer finished printing (1A 0F 0C)', 'ok'); }
 }
 async function m02xEndJob(rowsSent){
   const feedRows = Math.max(0, +$('feed').value | 0);
@@ -7618,7 +7640,8 @@ async function m02xEndJob(rowsSent){
     await m02xWrite(m02xBlock(new Uint8Array(0), 384, 0, Math.min(255, feedRows - y), 0));
   }
   await m02xWrite(m02xFooter());
-  log('M02X: job data sent ('+rowsSent+' rows + '+feedRows+' feed)','ok');
+  log('M02X: job data sent ('+rowsSent+' rows + '+feedRows+' feed). The printer may still be printing.','ok');
+  m02xStillPrinting = true; setPrinterNote('🖨 All data sent. The printer is still printing…');
   if($('m02xWaitDone') && $('m02xWaitDone').checked && !streamAbort){   /* opt-in test (off by default: default bytes and timing unchanged) */
     const t0 = performance.now(), ok = await new Promise(r => { m02xDoneWaiter = () => r(true); const lim = 30000 + rowsSent * 15, iv = setInterval(() => { if(streamAbort || performance.now() - t0 > lim){ clearInterval(iv); r(false); } }, 200); });
     m02xDoneWaiter = null;
@@ -7874,15 +7897,23 @@ REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
   async print(mono, w, h, jobId){
     const md = modelOf('m110'), f = fitHead(regRot(mono), w, h, md), ch = findFF02(), rb = f.w >> 3, media = labelMedia();
     const send = (b, tag) => regChunks(ch, b, 128, 20, tag, jobId);
-    const dens = Math.max(1, Math.min(15, Math.round(regInten() / 82 * 2)));   /* V1.7.9: default 2 (owner: 5 printed very dark) */
-    const PAGE = 1100, pages = Math.ceil(f.h / PAGE);
-    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+', '+(pages > 1 ? pages+' pages of ≤ '+PAGE+' rows (the M110 refuses longer ones)' : 'one raster block')+', density '+dens+' ['+md.label+']');
+    const dens = Math.max(1, Math.min(15, Math.round(regInten() / 82)));   /* V1.8.0: default 1 (owner: 5 very dark, 2 still dark); Advanced → Intensity raises it */
+    const PAGE = Math.floor(65535 / rb), pages = Math.ceil(f.h / PAGE);   /* V1.8.0: one GS v 0 may carry ≤ 64 KB (1372+ rows × 48 B were refused with 1a 0b b8) */
+    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+', '+(pages > 1 ? pages+' blocks of ≤ '+PAGE+' rows (64 KB each, the M110 limit)' : 'one raster block')+', sent at ~60 rows/s (its print speed), density '+dens+' ['+md.label+']');
     if(pages > 1) log('M110: long image printed as '+pages+' pages; expect a thin seam between them', 'err');
     await regHeatGate(f.m, jobId);
     await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x03), 'speed'); await regPause(30);
     await send(Uint8Array.of(0x1B, 0x4E, 0x04, dens), 'density'); await regPause(30);
     await send(Uint8Array.of(0x1F, 0x11, media === 'continuous' ? 0x0B : media === 'mark' ? 0x26 : 0x0A), 'media'); await regPause(30);
-    for(let y0 = 0; y0 < f.h && !regStop(jobId); y0 += PAGE){ const rows = Math.min(PAGE, f.h - y0); await send(gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false)), 'raster'); if(y0 + rows < f.h) await regPause(300); }
+    /* pace: the M110 prints ~70 rows/s and drops data when its buffer overflows (owner: stopped at ~10 cm). First 300 rows fast, then 128 B / 45 ms ≈ 59 rows/s */
+    let sent = 0;
+    for(let y0 = 0; y0 < f.h && !regStop(jobId); y0 += PAGE){
+      const rows = Math.min(PAGE, f.h - y0), blk = gsv0(rb, rows, regPack(f.m, f.w, y0, rows, false));
+      const fast = Math.max(0, Math.min(blk.length, 8 + (300 - sent) * rb));
+      if(fast) await send(blk.subarray(0, fast), 'raster');
+      if(fast < blk.length) await regChunks(findFF02(), blk.subarray(fast), 128, 45, 'raster (paced)', jobId);
+      sent += rows;
+    }
     await regPause(300);
     await send(Uint8Array.of(0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00), 'end');
   }};
@@ -8490,7 +8521,7 @@ async function makeSink(jobId, segRows){
   if($('printerModel').value === 'm02x'){
     const flip = $('rot180').checked;
     await m02xWrite(m02xHeader());
-    let total = 0;
+    let total = 0; const t0 = performance.now();
     return {
       async push(mono, w, h){
         if(streamAbort) return;
@@ -8498,6 +8529,9 @@ async function makeSink(jobId, segRows){
         for(let y0 = 0; y0 < h; y0 += 255){
           if(streamAbort) return;
           await m02xWrite(m02xBlock(m, w, y0, Math.min(255, h - y0), h));
+          /* V1.8.0: never run more than ~600 rows ahead of the paper (M02X prints ~80 rows/s) */
+          const ahead = total + y0 + Math.min(255, h - y0) - (performance.now() - t0) / 1000 * 70;
+          if(ahead > 600 && !streamAbort) await sleep((ahead - 600) / 70 * 1000);
         }
         heatAdd(monoDots(m, 0, m.length));
         total += h;
@@ -8553,7 +8587,7 @@ async function printOpticContinuous(){
     for(const y0 of starts){
       if(opticAbort || streamAbort) break;
       const rows = Math.min(BAND, H - y0);
-      const bandPat = opticPatternCanvas(P, rows, r => yMap(y0 + r));
+      const bandPat = opticPatternCanvas(P, rows, r => yMap(y0 + r), r => y0 + r);
       const cv = applyOverallTextOverlay(bandPat, P);
       const mono = lumToMono(canvasLum(cv), W, rows, y0);
       await sink.push(mono, W, rows);
@@ -8568,10 +8602,24 @@ async function printOpticContinuous(){
 }
 
 /* ---------- Wiring & Initialization ---------- */
-function restoreLabelPrefs(){ try{ const p = JSON.parse(localStorage.getItem('fotitasLabelPrefs') || '{}'); if(p.media && $('labelMedia')) $('labelMedia').value = p.media; if(p.size && p.size !== 'off' && p.size !== 'printer'){ const [w, h] = p.size.split('x').map(Number); $('labelSize').value = p.size; setLabelLock({wMm: w, hMm: h, src: 'manual'}); } }catch(_){} }
-function saveLabelPrefs(){ try{ localStorage.setItem('fotitasLabelPrefs', JSON.stringify({media: $('labelMedia').value, size: $('labelSize').value})); }catch(_){} }
+function restoreLabelPrefs(){ try{ const p = JSON.parse(localStorage.getItem('fotitasLabelPrefs') || '{}'); if(p.nx !== undefined){ $('labelNudgeX').value = p.nx; $('lnxv').textContent = p.nx; } if(p.ny !== undefined){ $('labelNudgeY').value = p.ny; $('lnyv').textContent = p.ny; } if(p.media && $('labelMedia')) $('labelMedia').value = p.media; if(p.size && p.size !== 'off' && p.size !== 'printer'){ const [w, h] = p.size.split('x').map(Number); $('labelSize').value = p.size; setLabelLock({wMm: w, hMm: h, src: 'manual'}); } }catch(_){} }
+function saveLabelPrefs(){ try{ localStorage.setItem('fotitasLabelPrefs', JSON.stringify({media: $('labelMedia').value, size: $('labelSize').value, nx: $('labelNudgeX').value, ny: $('labelNudgeY').value})); }catch(_){} }
 $('labelSize') && $('labelSize').addEventListener('change', () => { const v = $('labelSize').value; if(v === 'off') setLabelLock(null); else if(v !== 'printer'){ const [w, h] = v.split('x').map(Number); setLabelLock({wMm: w, hMm: h, src: 'manual'}); } saveLabelPrefs(); });
 $('labelMedia') && $('labelMedia').addEventListener('change', saveLabelPrefs);
+['labelNudgeX', 'labelNudgeY'].forEach(id => $(id) && $(id).addEventListener('input', () => { $(id === 'labelNudgeX' ? 'lnxv' : 'lnyv').textContent = $(id).value; saveLabelPrefs(); if(labelLock) setLabelLock(labelLock); }));
+/* V1.8.0: label printers ask what is loaded when they connect (unless the printer reported it). Choice remembered per printer. */
+const PAPER_CHOICES = [['roll', 'Continuous roll'], ['30x20', '30×20'], ['40x30', '40×30'], ['50x30', '50×30'], ['50x40', '50×40'], ['40x60', '40×60'], ['50x80', '50×80'], ['auto', 'Auto / not sure']];
+function askPaper(){
+  const e = $('printerNote'); if(!e || !dev) return;
+  const key = 'fotitasPaper:' + (dev.name || '?'), last = (() => { try{ return localStorage.getItem(key); }catch(_){ return null; } })();
+  e.innerHTML = '🏷 What is in the printer? ' + PAPER_CHOICES.map(([v, t]) => '<button type="button" class="chip" data-paper="'+v+'" style="margin:2px'+(v === last ? ';outline:2px solid #ec4899' : '')+'">'+t+'</button>').join('');
+  e.hidden = false;
+  e.onclick = ev => { const b = ev.target.closest('button[data-paper]'); if(!b) return; const v = b.dataset.paper; try{ localStorage.setItem(key, v); }catch(_){}
+    if(v === 'roll'){ $('labelMedia').value = 'continuous'; $('labelSize').value = 'off'; setLabelLock(null); setPrinterNote('🧻 Continuous roll: prints are not cut to a label.'); }
+    else if(v === 'auto'){ $('labelMedia').value = 'auto'; $('labelSize').value = 'off'; setLabelLock(null); setPrinterNote('🏷 Auto: change it any time in Advanced → Paper.'); }
+    else { const [w, h] = v.split('x').map(Number); $('labelMedia').value = 'gap'; $('labelSize').value = v; setLabelLock({wMm: w, hMm: h, src: 'manual'}); }
+    saveLabelPrefs(); e.onclick = null; log('Paper in the printer: '+b.textContent, 'ok'); };
+}
 restoreLabelPrefs();
 try{ if(!localStorage.getItem('fotitasHeatDefaults179')){ localStorage.setItem('fotitasHeatDefaults179', '1');
   setTimeout(() => { if(+$('heatBudget').value === 200) $('heatBudget').value = 500; if(+$('heatHalf').value === 40) $('heatHalf').value = 20; if(+$('coolPause').value === 1){ $('coolPause').value = 0; $('cpv').textContent = '0s'; } ['heatBudget', 'heatHalf'].forEach(id => $(id).dispatchEvent(new Event('input'))); }, 1500); } }catch(_){}
@@ -8594,7 +8642,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.7.9 BETA ready (build shown in the title too). UA: '+navigator.userAgent);
+log('FOTITAS V1.8.0 BETA ready (build shown in the title too). UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
