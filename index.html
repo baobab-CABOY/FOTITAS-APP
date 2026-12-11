@@ -1196,7 +1196,8 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .mus-tags{display:flex;flex-wrap:wrap;gap:4px}.mus-tags .pill{font-size:12px;min-height:30px;padding:2px 8px}
 .mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
 .s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
-.flash-card{animation:flashCard 1.6s ease 2}@keyframes flashCard{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px #facc15}}
+.flash-card{animation:flashCard 1.6s ease 2}
+.dp-zoomed{overflow:auto!important;max-height:80vh}@keyframes flashCard{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px #facc15}}
 .you-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.you-tile{border:2px solid var(--line);border-radius:10px;padding:3px;background:var(--card)}.you-tile img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}.you-tile .comm-by{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.you-tile .pill{font-size:12px;min-height:30px;padding:2px 6px}
 .chal-rem{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border:2px solid var(--line);border-radius:14px;background:#fef9c3;color:#111;font-weight:700;font-size:13px}.chal-rem[hidden]{display:none}.chal-rem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chal-rem .pill{min-height:32px;padding:2px 10px;flex:0 0 auto}
 .idea-go{margin-top:6px}
@@ -1269,8 +1270,9 @@ html,body{touch-action:manipulation}
       <p><b id="acctWho"></b></p>
       <p class="bhint" id="acctInfo"></p>
       <div class="row"><button type="button" id="btnAcctSaveNow" class="pill">Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
+      <div class="acct-sec"><label class="px-switch"><input type="checkbox" id="chalOnAcct"><span class="px-knob" aria-hidden="true"></span><b>🔔 Challenge reminder above the picture</b></label></div>
       <div id="chalBox" class="acct-sec">
-        <label class="px-switch"><input type="checkbox" id="chalOn"><span class="px-knob" aria-hidden="true"></span><b>🎯 Challenges</b></label>
+        <label class="px-switch"><input type="checkbox" id="chalOn"><span class="px-knob" aria-hidden="true"></span><b>🔔 Remind me above the picture</b></label>
         <div id="chalList"></div>
       </div>
       <div id="pubBox" class="acct-sec" hidden>
@@ -8838,9 +8840,11 @@ undoSync();
    (the icon stays): tap it to switch the mod off and get the photo from before the mod back. */
 { const ao = document.getElementById('acctOverlay'); if(ao){ const f = () => document.body.classList.toggle('acct-open', !ao.hidden); new MutationObserver(f).observe(ao, {attributes: true, attributeFilter: ['hidden']}); f(); } }   /* Dec 9: profile scrolls, page behind stays still */
 { const cb = document.getElementById('chalBox'), cp = document.getElementById('chalPanel'); if(cb && cp) cp.appendChild(cb); }
-let lastPlainSrc = null;
+let lastPlainSrc = null, lastDrawnSrc = null; const modBase = new WeakMap();   /* V1.8.1: the picture shown before each mod, to go back to */
 { const _d2 = draw; draw = function(){
   if(src && !src.mod){ if(src !== lastPlainSrc) stkKeepBase = false; lastPlainSrc = src; }
+  if(src && src.mod && src !== lastDrawnSrc && lastDrawnSrc && !modBase.has(src)) modBase.set(src, lastDrawnSrc.mod && modBase.get(lastDrawnSrc) && lastDrawnSrc.mod === src.mod ? modBase.get(lastDrawnSrc) : lastDrawnSrc);
+  lastDrawnSrc = src;
   if(preFx && src && !src.mod && !src.pano){ try{ const el = src.el; const c0 = document.createElement('canvas'), [w0, h0] = dim(el); c0.width = w0; c0.height = h0; c0.getContext('2d').drawImage(el, 0, 0); const m = preFx(c0); src = {el: m, w: m.width, h: m.height, mod: 'mirror', base: src}; }catch(_){} }
   return _d2.apply(this, arguments); }; }
 const bmOn = bm => !!(src && src.mod === 'beta' && src.bm === bm);
@@ -8850,7 +8854,7 @@ const MOD_ON = {
   tabOpticCard: () => !!(src && src.mod === 'optic') || activeZineSubTab === 'p3Optic', tabCollageCard: () => !!(src && src.mod === 'collage'),
   tabPixelCard: () => !!(typeof PX !== 'undefined' && PX.on), tabWeirdCard: () => !!(src && src.mod === 'weird'), tabStereoCard: () => !!(src && src.mod === 'stereo'),
   tabStickerSheetCard: () => bmOn('sticker'), tabReceiptCard: () => bmOn('receipt'), tabSmearCard: () => bmOn('smear'), tabHaikuCard: () => bmOn('haiku'),
-  tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle'),
+  tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle') || document.body.classList.contains('doodling') || !!(src && src.doodled),
   tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
   tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!(src && src.mod === 'label')
 };
@@ -8861,7 +8865,11 @@ function modOff(id){
   else if(id === 'tabSketchCard'){ betaFx = null; }
   else if(id === 'tabFrameCard'){ $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); }
   else if(id === 'tabOpticCard'){ if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }
-  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){ src = lastPlainSrc && !lastPlainSrc.mod ? lastPlainSrc : null; if(src) src.keepView = true; }
+  else if(id === 'tabDoodleCard'){ try{ dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
+  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){
+    const back = (lastPlainSrc && !lastPlainSrc.mod) ? lastPlainSrc : (modBase.get(src) || null);
+    if(back) src = back; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
+    if(src) src.keepView = true; }
   if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
   if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
   modSwSync(); log((c ? c.querySelector('.chev .tn').textContent.trim() : 'Mod') + ' off', 'ok');
@@ -10089,8 +10097,8 @@ function chalToday(){ const d = new Date(), day = Math.floor((Date.UTC(d.getFull
   return {day: chalPick(CHAL_DAY, day * 37), week: chalPick(CHAL_WEEK, wk), month: chalPick(CHAL_MONTH, mo), keys: {day, wk, mo}}; }
 function chalOpenCard(id){ const c = $(id); if(!c) return false; if(c.hidden){ c.hidden = false; } let p = c.parentElement; while(p && p !== document.body){ if(p.hidden && p.id !== 'commPage') p.hidden = false; if(p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
   const b = c.querySelector('.tab-body'); if(b && b.hidden){ const tg = c.querySelector('.tab-toggle'); if(tg) tg.click(); else b.hidden = false; }
-  const go = () => c.scrollIntoView({block: 'start', behavior: 'auto'}); setTimeout(go, 120); setTimeout(go, 600);   /* V1.8.0: second pass after images and the comm page settle */
-  c.classList.remove('flash-card'); void c.offsetWidth; c.classList.add('flash-card'); return true; }
+  const tgt = c.querySelector(':scope > .tab-toggle') || c, go = () => { const r = tgt.getBoundingClientRect(); window.scrollTo({top: Math.max(0, scrollY + r.top - 70), behavior: 'auto'}); };   /* V1.8.1: .tab-card is display:contents (no box), so scroll to its button */ setTimeout(go, 120); setTimeout(go, 600);   /* V1.8.0: second pass after images and the comm page settle */
+  document.querySelectorAll('.flash-card').forEach(x => x.classList.remove('flash-card')); void tgt.offsetWidth; tgt.classList.add('flash-card'); setTimeout(() => tgt.classList.remove('flash-card'), 3400); return true; }
 function chalGo(action){
   ['acctOverlay'].forEach(id => $(id).hidden = true); if(!$('commPage').hidden) commClose();
   const [k, v] = action.split(':');
@@ -10118,12 +10126,15 @@ function chalRender(){
     const h = document.createElement('p'); h.className = 'label'; h.textContent = lab; card.appendChild(h);
     const p = document.createElement('p'); p.textContent = c[0]; card.appendChild(p);
     const row = document.createElement('div'); row.className = 'row';
-    const go = pillBtn('▶ Start'); go.addEventListener('click', () => chalGo(c[1]));
+    const go = pillBtn('▶ ' + (typeof chActLabel === 'function' ? chActLabel(c[1]) : 'Start')); go.addEventListener('click', () => chalGo(c[1]));
+    const rl = pillBtn('🎞 My roll'); rl.addEventListener('click', () => { if(!$('commPage').hidden) commClose(); const h = $('histList'); if(h){ const r = h.getBoundingClientRect(); window.scrollTo({top: scrollY + r.top - 80}); } }); row.appendChild(rl);
     const dn = pillBtn(chalDone(kind, key) ? '✓ Done' : '☐ Done'); dn.addEventListener('click', () => { try{ localStorage.setItem('fotitasChal:' + kind + ':' + key, chalDone(kind, key) ? '0' : '1'); }catch(_){} chalRender(); });
-    row.append(go, dn); card.appendChild(row); box.appendChild(card);
+    row.prepend(go); row.append(dn); card.appendChild(row); box.appendChild(card);
   });
 }
 $('chalOn').addEventListener('change', () => { try{ localStorage.setItem('fotitasChallenges', $('chalOn').checked ? '1' : '0'); }catch(_){} chalRender(); });
+$('chalOnAcct').addEventListener('change', () => { $('chalOn').checked = $('chalOnAcct').checked; $('chalOn').dispatchEvent(new Event('change')); });
+setInterval(() => { const a = $('chalOnAcct'); if(a) a.checked = chalOn(); }, 1000);
 
 /* ---------- Vote: Suggest · Vote · Poll ---------- */
 const SUG_CAT = {ideas: '💡 Ideas', mods: '🧩 Mods', bugs: '🐞 Bug fixes', printers: '🖨 Printers', improvements: '✨ Improvements', misc: '🎲 Misc', community: '👥 Community'};
@@ -11676,10 +11687,15 @@ function dpOverlay(){
 }
 function dpShow(on){
   const ov = dpOverlay(), v = $('view');
-  if(!on){ ov.hidden = true; document.body.classList.remove('doodling'); return; }
+  if(!on){ ov.hidden = true; document.body.classList.remove('doodling'); dpZoom(1); const zs = $('zoomSlider'); if(zs){ zs.value = 100; } return; }
   if(!src){ const c = mk(384, +$('dpH').value); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); src = {el: c, w: c.width, h: c.height}; rot = 0; mirror = false; draw(); }
+  if(!document.body.classList.contains('doodling')) DP2.base = (src && src.doodled && src.base) ? src.base : src;
   ov.width = v.width; ov.height = v.height; ov.hidden = false; document.body.classList.add('doodling'); DP2.undo = []; DP2.redo = []; dpSync(); scrollToStage();
 }
+/* V1.8.1: while doodling the side slider only magnifies the view (it used to crop and re-render: blurry, overlay out of place) */
+function dpZoom(z){ const ps = $('paperSheet'); if(!ps) return; z = Math.max(1, +z || 1); ps.style.transformOrigin = '50% 0'; ps.style.transform = z > 1.001 ? 'scale(' + z + ')' : ''; const host = ps.parentElement; if(host) host.classList.toggle('dp-zoomed', z > 1.001); const zv = $('zoomVal'); if(zv) zv.textContent = Math.round(z * 100) + '%'; }
+window.dpShow = dpShow; window.dpZoom = dpZoom;
+window.addEventListener('input', e => { if(e.target && e.target.id === 'zoomSlider' && document.body.classList.contains('doodling')){ e.stopImmediatePropagation(); dpZoom(+e.target.value / 100); } }, true);
 function dpSync(){ const ov = $('dpStage'), v = $('view'); if(!ov || ov.hidden) return; ov.style.left = v.offsetLeft + 'px'; ov.style.top = v.offsetTop + 'px'; ov.style.width = v.offsetWidth + 'px'; ov.style.height = v.offsetHeight + 'px';
   if(ov.width !== v.width || ov.height !== v.height){ const t = mk(ov.width, ov.height); t.getContext('2d').drawImage(ov, 0, 0); ov.width = v.width; ov.height = v.height; ov.getContext('2d').drawImage(t, 0, 0, ov.width, ov.height); } }
 window.addEventListener('resize', () => { try{ dpSync(); }catch(_){} }); setInterval(() => { try{ dpSync(); }catch(_){} }, 700);
@@ -11710,7 +11726,7 @@ function dpBake(){
   const ov = $('dpStage'); if(!ov || ov.hidden) return;
   const base = (src && src.mod === 'beta') ? src.el : current(1600); if(!base){ return; }
   const c = mk(base.width, base.height), x = c.getContext('2d'); x.drawImage(base, 0, 0); x.drawImage(ov, 0, 0, c.width, c.height);
-  ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); DP2.undo = []; send(c, 'Doodle');
+  ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); DP2.undo = []; send(c, 'Doodle'); if(src && src.el === c || (src && src.w === c.width && src.h === c.height)){ src.doodled = true; src.base = DP2.base || null; }
 }
 
 /* ---------- wiring ---------- */
@@ -13048,13 +13064,14 @@ function youSection(body, title, hint){ const h = document.createElement('p'); h
 function youTile(grid, url, sub){ const w = document.createElement('div'); w.className = 'you-tile'; const im = document.createElement('img'); im.src = url; im.loading = 'lazy'; w.appendChild(im);
   if(sub){ const s = document.createElement('span'); s.className = 'comm-by'; s.textContent = sub; w.appendChild(s); } const r = document.createElement('div'); r.className = 'row'; w.appendChild(r); grid.appendChild(w); return r; }
 async function youRender(){
-  const P = $('youPanel'); P.hidden = false; P.innerHTML = '';
+  const P = $('youPanel'); P.hidden = false; { const pb = $('pubBox'); if(pb && pb.parentNode === P){ pb.hidden = true; $('pubLink').after(pb); } } P.innerHTML = '';   /* V1.8.1: clearing destroyed the profile box (YOU vanished until restart) */
+  const tok = (youRender.tok = (youRender.tok || 0) + 1);
   if(!(COMM.store.name === 'cloud' && CLOUD.user)){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Sign in to your FOTITAS cloud account (👤) to have a public profile, a cloud and a gallery.'; P.appendChild(e);
     const b = pillBtn('👤 Sign in'); b.addEventListener('click', () => acctShow()); P.appendChild(b); return; }
-  const prof = $('pubBox'); P.appendChild(prof); prof.hidden = false; try{ await pubLoad(); }catch(_){} prof.hidden = false;
+  const prof = $('pubBox'); P.appendChild(prof); prof.hidden = false; try{ await pubLoad(); }catch(_){} if(tok !== youRender.tok) return; prof.hidden = false;
   /* 1. your public pictures: star = in your gallery */
   const g1 = youSection(P, '🌍 Your shared pictures', '★ puts a picture in the gallery on your public profile.');
-  try{ const posts = await COMM_CLOUD.list('art', {user: CLOUD.user.id, limit: 120});
+  try{ const posts = await COMM_CLOUD.list('art', {user: CLOUD.user.id, limit: 120}); if(tok !== youRender.tok) return;
     if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing shared yet.'; g1.appendChild(e); }
     posts.forEach(p => { const r = youTile(g1, p.image, (p.caption || '') + (p.mods ? ' · ' + p.mods : '')); const s = pillBtn(p.inGallery ? '★' : '☆'); s.title = 'In my gallery'; s.classList.toggle('active', p.inGallery);
       s.addEventListener('click', async () => { try{ await COMM_CLOUD.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; s.textContent = p.inGallery ? '★' : '☆'; s.classList.toggle('active', p.inGallery); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s); }); }

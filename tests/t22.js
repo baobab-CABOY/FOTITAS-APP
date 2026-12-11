@@ -57,7 +57,7 @@ setTimeout(async ()=>{
    ok(/Sign in/.test(P.querySelector('.c-msg').textContent)); ok(ev(`chMine().length`)===before); return 'ok'; });
  await T('admin has a 🎯 Challenges review tab', ()=>{ ok($('adminTabs').querySelector('[data-a=chal]')); return 'ok'; });
  await T('ideas: exact mod per idea', ()=>{ const m=ev(`JSON.stringify(IDEAS.map(i=>IDEA_ACT[i.t]||'?'))`); ok(!m.includes('?'),m); ok(ev(`IDEA_ACT['Kids gathering']`)==='selfo'); return m; });
- await T('chalOpenCard opens a hidden card and flashes it', ()=>{ const c=$('tabSelfoCard'); ok(ev(`chalOpenCard('tabSelfoCard')`)); ok(!c.hidden && c.classList.contains('flash-card')); return 'ok'; });
+ await T('chalOpenCard opens a hidden card and flashes it', ()=>{ const c=$('tabSelfoCard'); ok(ev(`chalOpenCard('tabSelfoCard')`)); ok(!c.hidden && c.querySelector('.tab-toggle').classList.contains('flash-card')); return 'ok'; });
  await T('version V1.8.0', ()=>{ ok(/V1\.8\.0/.test(w.document.title), w.document.title); return w.document.title; });
  console.log(fails?('t22: '+fails+' FAILED'):'t22: all passed'); process.exit(fails?1:0);
 },300);
