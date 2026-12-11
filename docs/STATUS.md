@@ -1,20 +1,35 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-09. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-11 (V1.8.1 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
 | Driver | Printers | In app | Dry run | Real print | Notes |
 |---|---|---|---|---|---|
-| `m02x` | Phomemo M02/M02S/M02X/T02 | main V1.3.1, MULTI 0.2 | no | **Owner reports M02X works** (version not stated) | MULTI 0.2 driver not yet run on hardware |
+| `m02x` | Phomemo M02/M02X/T02 (M02S moved to `phomemo` in V1.7.7) | main V1.3.1, MULTI 0.2 | no | **Owner reports M02X works** (version not stated) | MULTI 0.2 driver not yet run on hardware |
 | `mxw01` | MXW01 cat, JEPEErbz C9 | main V1.3.1 ("MXW01"), MULTI 0.2 | no | **Owner reports C9 works** (version not stated) | No log yet showing whether `AE03` exists. Bytes still `unverified` |
-| `m110` | Phomemo M110/M120/M220 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned |
+| `m110` | Phomemo M110/M120/M220 | main V1.3.2, MULTI 0.2 | no | V1.7.6: prints in pieces (owner) | Owner now owns an M110 (see V1.7.7 row) |
 | `gb0x` | GB01/02/03, GT01, YT01, MX05-MX10 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned |
-| `niimbot` | D11, D110, D101, B1, B18, B21 | main V1.3.2, MULTI 0.2 | no | no | Printer not owned. Newer 300 dpi firmware may differ |
+| `niimbot` | D11, D110, D101, B1, B18, B21 | main V1.3.2, MULTI 0.2 | no | V1.7.6: B1 prints nothing (owner) | Replaced in main V1.7.7; MULTI still has the old one |
 | `escpos` | GOOJPRT, Munbyn, Xprinter (BLE only) | main V1.3.2, MULTI 0.2 | no | no | Printer not owned. Many units are Classic-only |
+| `m110` (V1.7.7 rewrite) | M110 / M120 / M220 / M221 | V1.7.7 (test link) | sim | **M110 (BLE name Q199E…): real print V1.7.7 on 58 mm roll, image OK but dark, ~10 cm blank after; long strips failed / endless white** (gap mode on a roll; V1.7.8 Auto paper, not re-tested) | One raster block per label now |
+| `niimbot` (V1.7.7 rewrite) | ≈70 Niimbot models, 7 job formats | V1.7.7 (test link) | sim | **B1: real print, V1.7.7, 2026-12-09 (owner log: model id 4096, protocol v3, task B1, status page 1)** on a Niimbot sticker roll, but across two stickers (fixed in V1.7.8, not re-tested). Generic 58 mm paper refused by the printer (error 0x14 RFID) | NiimBlueLib port; replies tested against real captures |
+| `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
+| `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 
+### V1.8.1 (2026-12-11)
+- Owner report (M110, V1.8.0): small white gap on the side of 50 × 80 mm labels: physical (48 mm head on a 50 mm label); nudge available. Other printers not re-tested yet (away).
+- New: 🔌 Connect your own printer. Driver profiles it saves are evidence "your own test" / "community", **never** owner-verified; a model is verified only with a real-print log in this file.
+- Software only (jsdom + headless Chrome, no printer, no phone): Ideas scroll, YOU, mod-off, Doodle zoom, Optical preview = export (0 differing pixels), Museum, 11 generators, 11 shaders, themes, FR/ES. Not tried in Bluefy.
+
+### V1.8.0 printer state (2026-12-10, owner tests of V1.7.9, logs + 2 photos)
+- **B1 (V1.7.9):** labels print and stay on the printer; slight misalignment / white strip on 50x30 mm (photo and test card). V1.8.0 adds ±5 mm nudge. RFID / paper-size reading still **unverified** (the V1.7.8 log was from a cached page).
+- **M110 (V1.7.9):** under 10 cm OK; over 10 cm stopped at ~10 cm (`1a 0b b8`), still dark. V1.8.0: 64 KB pages, paced sending, density 1 — **unverified**.
+- **M02X (V1.7.9):** log said complete before the paper finished; long Optical ends in noise. V1.8.0: "still printing" note until `1A 0F 0C`, paced stream — **unverified**.
+
 ## Software checks (simulation, jsdom + fake BLE)
+- `t22` (V1.8.0, 2026-12-10, jsdom): Museum transitions on every change / clocks / tag switches / preview, Community YOU / LIKED / week-month sort / tiny default / mods-only tags, Challenges tabs + Suggest to admins, Ideas exact mod, cloud file tags. Not tried in Bluefy.
 - `t4`, `t10`: pass on `index.html` and `multi/index.html` (2026-11-29).
 - `t11`, `t12`: pass on `multi/index.html` (registry, slots, GB0x flow control, Niimbot, ESC/POS, dry run, width fit).
 - `t13`: pass on `index.html` V1.3.2 (2026-11-30): filtered picker, ALL chip, auto-detect for M02X, MXW01, GB0x, M110, Niimbot, ESC/POS, unknown and unnamed devices; a test print through each new driver; GB0x flow control; dry run; manual override.
@@ -134,3 +149,25 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Supabase migration `fotitas_v176_ideas_challenges_reports` applied. Suggestion pictures upload to the public `community` bucket: not tried from the phone.
 - `unverified` on the phone: live view size slider, Photobooth with Funny Mirror, Scanline long times (5 / 10 min) and new modes, kid Scan / Flip, imported fonts in Zine Maker, museum orientation on a TV, printer report "Scan" (Bluefy shows its own picker), clipboard copy in Bluefy.
 - Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks show no page errors.
+
+## 2026-12-09 evening · printer catalogue comparison (Claude, research only)
+- No row above changed: nothing was printed, no driver code changed.
+- `docs/PRINTER-CATALOGUE-COMPARISON.md`: OpenTLP (161 devices) vs FOTITAS. Static prediction: 28 devices map cleanly onto a FOTITAS driver family, 34 with caveats, 87 would get the wrong driver from today's auto-detect (FF00 / Niimbot service scored as M02X), 12 have no driver or no BLE.
+- Lead for the open M02X item: `1A 04 nn` is probably the battery answer to `1F 11 08` (sgrankin, one M02X). Still `unverified` here.
+- Found by reading the code (not fixed yet): `nbWidth()` gives a B18 384 px instead of 192 (see BUGS-FIXES-LOG).
+
+## 2026-12-09 evening · V1.7.7 BETA printers (Claude, branch feat/printers-v177)
+- Real prints: none. Everything new is simulation-tested (jsdom + fake BLE). Owner-working M02X and C9: byte-identical to main (t20).
+- Owner reports used: M110 printed in pieces, B1 did nothing (both V1.7.6). Fix reasons in CHANGELOG; both need a real print.
+- Tests: full `npm test` passes (t20, t21 added); the 2 `ERR` lines in t18 are the known jsdom noise, also on main.
+
+## 2026-12-09 night · owner tests of V1.7.7 (test link, Mac Chrome) → V1.7.8
+- Niimbot B1: printed (see table). Error 2 on the first try, error 0x14 on generic paper.
+- M110: printed photos on a 58 mm roll; blank after, long strips failed; one long print disconnected mid-job (GATT disconnected after ~7 s).
+- M02X: still prints with V1.7.7 (bytes unchanged by design). Its notifications seen on the owner's unit (fw `1A 07 01 00 03` = 1.0.3): `1A 0F 0C` after every raster block and at the end, `1A 06 88` / `89` when paper was out / back, `1A 04 3C`→`3A` during use (battery? not yet compared with the printer). sgrankin's meanings fit; still logged only.
+- "Cooling" pauses on long M02X prints = FOTITAS heat guard estimate (burn 148–222 %), not the printer.
+
+## 2026-12-09 late · owner tests of V1.7.8 (Mac Chrome) → V1.7.9
+- B1: the log was from a cached older page (no `0x1A` / `0x59` lines), so RFID / label size is untested. Manual "Fit every print to one label" kept the print on one sticker (owner), with white side borders (preview now crops to the label).
+- M110 (Q199E…, 58 mm roll): gap and black-mark modes print continuously then feed a long white strip; continuous mode with 96-row heat bands printed each band as a ~1 cm "sticker" with ~0.5 mm gaps; 887 and 1107-row single blocks printed (mark mode); 1372 rows → notify `1a 0b b8`, then feeding white. V1.7.9: one block per page, ≤1100 rows per page. Speed 5 printed darker than speed 3.
+- M02X: owner printed a long job with Heat-safe off without problems ("the printer slows down by itself when hot").

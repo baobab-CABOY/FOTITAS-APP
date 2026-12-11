@@ -1,3 +1,77 @@
+## V1.8.1 BETA — owner feedback on V1.8.0, new mods, languages (2026-12-11, Claude)
+**Fixes (owner reports):**
+- Ideas "Take me there" did nothing in Chrome: mod cards are `display: contents` (no box), so the scroll target is now the card's title button; it also unhides parents and flashes the button.
+- 🙋 YOU vanished after a while: re-rendering cleared the panel and destroyed the profile box, which broke the account screen until restart. Fixed.
+- Sticker Sheet off left an empty stage: turning any mod off now goes back to the picture shown before the mod (or keeps the current one).
+- Doodle: the side slider only magnifies the view while drawing (it used to crop and re-render); Doodle shows its ON switch after "Done", and off goes back to the photo before.
+- Challenges: the switch is only the reminder (also in 👤 Profile); each challenge has "▶ Open <mod>" and "🎞 My roll".
+- M110 1 mm white edges on 50 mm labels: physical (48 mm head). Use the ←→ nudge to put the white on one side.
+
+**Mods:**
+- Optical: a fresh random pattern each time you open it, 🎲 Surprise me, preview = export = print (same rows, same dither; first 60 cm on the stage, 🔍 whole strip viewer), new "Seamless repeat, every tile different", fade between tiles (default 0).
+- Museum: bedside quartz (red 7-segment) and LCD clocks, papery paper, 9 backgrounds + your own image, subtle slide (the leaving picture fades), small preview at the top, Hide chips (colour / black & white measured on the picture, framed, zines, pixel art, murals, doodles, receipts, very long), Show only chips with a big ✱ ALL and colours.
+- YOU: ✎ open any picture in the app, ☁ save roll pictures to the cloud, 🗑 delete (with confirm), ☆/★ gallery icon everywhere.
+- Ideas: 50 new ideas (64 in all) in 8 categories with the mod each one opens, filters by category and by mod.
+- Look: 4 new sliders (sharpen, open shadows, save highlights, vignette). Frame: text on the left, right or both sides; no teddy icons. Funny Mirror: tunnels without the white line (toggle), fade between layers, layers count, zoom in, spin, Kaleido 3/5/16/24, Swirl, Fisheye, Ripple, Slices, Melt. Sticker Sheet: spacing works for every layout, the stage shows the real A4 page.
+
+**New:**
+- 🔌 Connect your own printer (8 guided steps, tiny safe test prints, ruler, listen, raw bytes behind a confirm, report to the admins; a driver that prints is saved for that user; Admin → 🖨 Printers can publish it for everyone). SQL `docs/supabase/v181_printer_profiles.sql` (not run yet). Roadmap for an AI helper: `docs/AI-PRINTER-HELPER.md`.
+- 10 BETA mods: Colouring page, Journal card, Reflection cards, Name badges, People bingo, Calendar, Postcard, Song card, Jigsaw, Memory game. 🧪 Shader Lab: 11 effects that make their own dots (skips the Look).
+- 10 themes: Darkroom, Risograph, Herbarium, Y2K Chrome, Brutalist, Cosmos, Thermal Paper, Memphis 86, Abyss, Lava Lamp 70s.
+- Français and Español (👤 Profile → 🌐), including the text printed by the new mods. `docs/I18N.md`.
+- `docs/CRITICAL-REVIEW.md`.
+- Tests: t22 extended, new t23 (languages); t14/t19 updated for the new cards. Full `npm test` passes (jsdom only).
+
+## V1.8.0 BETA — owner tests of V1.7.9 + app feature list (2026-12-10, Claude)
+**Printers (all `unverified` until the owner prints again):**
+- **M110:** prints over ~10 cm stopped (log: `1a 0b b8` after a block over 64 KB). Now one `GS v 0` block per page up to 65535 bytes (1365 rows ≈ 17 cm), sent at about the print speed (first 300 rows fast, then paced). Density lowered to 1 (still dark at 2), speed 3.
+- **M02X:** "All data sent" is no longer called "complete": the note under the picture says the printer is still printing until it sends `1A 0F 0C`. Long prints (Optical) are paced at 70 rows/s, at most 600 rows ahead of the paper (noise at the end of a long strip = buffer overflow, our reading of the log).
+- **Paper question on connect** for label printers (M110, D-series, Niimbot without RFID info): roll / label sizes / auto, remembered per printer. B1: ±5 mm nudge sliders for the white strip (the 48 mm head on a 50 mm label is partly physical).
+- t20 golden bytes for M02X / C9 / GB / ESC/POS unchanged.
+
+**App:**
+- **Optical:** new default "Ever-changing (never repeats)"; the viewer shows the whole strip squeezed; export is the full length (up to 300 cm).
+- **Decoupage:** crop / zoom stays when you re-cut; the cut-out works only on the cropped part. People & faces uses the Face Blend face model (head + hair + shoulders), skin tones while it loads.
+- **Mural:** ● Live frame, 🎞 From roll (🧩 To mural on roll pictures), ＋ Current photo.
+- **Banner:** shown sideways, always printed the long way.
+- **Community:** new 🙋 YOU tab (public profile, your shared pictures with ★ gallery, your private cloud, your roll; ☆ Gallery makes a picture public after the agreement and a confirm). ★ Favorites → ♥ LIKED. Most liked this week / month / all time. Views tiny (default), small, infinite, large. Tag filter lists mods only. Cloud files now carry their roll tags in the file name.
+- **Museum:** rewritten. Two picture layers, so fade, slide and slow zoom run on every change (only the first one moved). Show-only is tag switches. 6 clocks (old quartz with a ticking second hand, minimal hands, digital, digital + seconds, flip, in words) and 5 backings. Live mini preview of your settings.
+- **Ideas:** "Take me there" opens the exact mod for each idea (Kids gathering opened the Zine Maker), scrolls twice and flashes the card. Approved community ideas listed under the built-in ones.
+- **Challenges:** tabs 🎯 Yours (day / week / month + the ones you took) · 💡 Suggest (goes to the admins: Admin → 🎯 Challenges, approve posts it to Challenges › Community and 💡 Ideas) · 👥 Community. Challenges show even with "Remind me above the picture" off. The calendar-doodle challenge is replaced by a 3-picture morning story.
+- Tests: new t22 (Museum, Community, Challenges, Ideas, cloud tags); full `npm test` passes. No database change.
+
+## V1.7.9 BETA — owner tests of V1.7.8 (2026-12-09 late, Claude)
+- **Every log now starts with the build** ("FOTITAS V1.7.9 BETA ready"); it said "V1.1". The B1 log sent for V1.7.8 was from an older cached page (no RFID / label lines), so the B1 label reading is still untested.
+- **Printer and label info under the image** (not only in the log): label size and where it comes from, "set your label size", "no Niimbot roll".
+- **Label preview shows only the label** (owner: white borders at the sides); the print stays centred on the head.
+- **M110 (owner, 58 mm roll):** separate raster blocks print as separate "stickers" even on a roll, so every page is now ONE block in every paper mode; images over 1100 rows (≈14 cm) are split into pages (the M110 answered `1a 0b b8` and fed white paper on 1372+ rows; 1107 rows printed). Darker with speed 5 → back to speed 3, density 5 → 2 (follows Advanced → Intensity).
+- **Heat guard defaults (owner decision, after a long M02X print with it off was fine):** heat budget 500 k dots, half-life 20 s, cool pause between prints 0 s (also in all Looks). Saved old defaults (200 / 40 / 1) move to the new ones once. When the guard pauses a print, a red note under the image says so and where to turn it off.
+- Tests: t21 (M110 one block + page split, heat defaults, red note); t20 golden M02X / C9 / GB / ESC/POS bytes unchanged; full `npm test` passes.
+
+## V1.7.8 BETA — owner printer tests of V1.7.7 (2026-12-09 night, Claude)
+- **Niimbot B1 printed for real (owner, V1.7.7, Niimbot sticker roll).** It printed across two stickers: FOTITAS now reads the loaded label from Niimbot printers that report it (0x59 paper info, as NiimBlueLib) and locks every print to one label; the size cannot be changed while that printer is connected. Printers that do not report it (the B1 may not): Advanced → "Fit every print to one label" (30×20 … 50×80). The stage shows exactly the label; test prints follow it too.
+- **B1 on generic 58 mm paper: the printer refuses it** (error 0x14 = label roll not recognised; Niimbot printers only print on Niimbot RFID labels). Not fixable in software; the app now says so in plain words when it connects (RFID check) and on every Niimbot error (NiimBlueLib error names).
+- **M110 on 58 mm roll: ~10 cm blank after each print and long strips printing endless white.** It was in "labels with gaps" mode on continuous paper, so it searched for a gap. New "Paper in the printer" = Auto: continuous roll unless a label size is set. On a roll, long prints are sent in 255-row blocks (heat-safe like the M02 family); on labels, one block per label. Speed 5 instead of 3 (upstream default; owner: much darker than other printers).
+- **M02X "Cooling" pauses** come from FOTITAS's own heat guard (an estimate, Advanced → Heat-safe), not from the printer and not from the Mural "rest" setting. The log now says which guard is waiting. Default unchanged (safety rule).
+- New `docs/TESTING.md`: the testing procedure, given at the end of every build reply (AGENTS.md).
+- Tests: t21 extended (RFID / paper info from real Niimbot captures, label lock, M110 roll vs label); t20 golden bytes for M02X / C9 / GB / ESC/POS unchanged; full `npm test` passes.
+
+## V1.7.7 BETA — printers (2026-12-09 evening, Claude)
+- **Your M110 and B1 (owner reports, V1.7.6):** M110 printed a bit, left a long gap, printed a bit: V1.7.6 cut every label into 96-row raster blocks and a label printer treats each block as its own label. Now one block per label, as vivier/phomemo-tools, OpenTLP and Photoboot do, plus a "Label paper" choice (gaps / continuous / black mark). Niimbot B1 connected but did nothing: V1.7.6 sent the old Niimbot job format (1-byte print start, 4-byte page size) to every model; the B1 needs the 7 + 6-byte format. The Niimbot driver is now a port of NiimBlueLib: it asks the printer for its model id and protocol version and picks one of the 7 job formats. **Both still need a real print on your units.**
+- **More printers recognised and driven** (all `unverified` by FOTITAS): Phomemo P2 / P2S (Photoboot prints with these bytes), M02 Pro (s04/phomemo, tested on an M02 Pro), M02S, M03, M200 / M250 / M260, M04S / M04AS, M220 / M221, D30 / D35 / D50 / Q30 / Q31 / Q32; every Niimbot model NiimBlueLib knows (≈70); PeriPage A6 / A6+ / C6 / P21 over Bluetooth LE; LuckJingle / Crafts & Co / Lidl pocket printers and Marklife P50; Paperang P1 / P2 over BLE; cat LY10 / LY11 / LP100 (12 51 78) and YTB01 (V5C); ~110 more MXW01 / V5X rebrand names; 80 mm receipt printers (image centred at true size).
+- **Detection is honest:** a model table (name, driver, head width, variant, evidence) decides first. Owner printers are protected: AE30 + AE03 is always the MXW01 driver, an unknown FF00 name still gets M02X (as before) but the log says it is a guess. A known printer with no driver yet (Marklife label makers, Phomemo P12, Funny LX, A4 cat) is named and Print stays off until a driver is chosen by hand. Advanced: "Exact printer model" (head width / variant) and its evidence line.
+- Head widths: the 384 px picture is centre-cropped / padded for same-dpi heads (labels keep their millimetres) and resampled for 300 dpi heads.
+- M02X (from sgrankin's notes, logged only): `1A 04 nn` = battery?, `1A 03 A8/A9` temperature, `1A 06` paper, `1A 05` cover, `1A 0F 0C` done. Opt-in Advanced switch: wait for `1A 0F 0C` instead of a timer. Raw hex / protocol lab refuses `1F 11` above `14` once (reported to brick an M02X).
+- **M02X and C9 bytes are unchanged**, proven by the new `tests/t20.js` (every byte of a test print compared with main `be16db2`; GB cat and 58 mm receipt locked too). New `tests/t21.js`: detection table, M110 single block, Niimbot replies from real printer captures (B1, B21 Pro, D110), byte checks per new driver, dry run, width fitting. Full `npm test` passes. Simulation only, nothing printed.
+- Independent review (fresh agent, against the upstream sources): all ported bytes match; fixed what it found: "no driver" printers are now blocked in every print path (also kiosk / Optic), an M02X that also exposes AE30 + AE03 stays on M02X (as main), a Niimbot P1S is no longer mistaken for a Marklife P1S, PeriPage names follow OpenTLP (P21+ = no driver, HD = 300 dpi), V5C stops after a 10 s pause, M110 / D30 / M04 / PeriPage / Luck drivers refuse to run on an M02-named printer, Stop now ends the done-waits and closes a Niimbot page, unverified `1A 04` battery is only logged.
+- MULTI fork not changed.
+
+## 2026-12-09 evening · OpenTLP vs FOTITAS catalogue comparison (Claude, research only)
+- New `docs/PRINTER-CATALOGUE-COMPARISON.md`: all 161 OpenTLP records (commit `cd3e4da`) against FOTITAS main's printer list and auto-detect, plus a driver reuse matrix (OpenTLP, Photoboot, sgrankin M02X, s04 M02 Pro, NiimBlueLib, Labelife, Phomymo, MeowPrinter) with source links, licences, effort and regression risk.
+- New `scripts/compare-opentlp.py` to redo it (read-only).
+- Main findings: today's auto-detect would give 87 upstream devices the wrong driver (FF00 / Niimbot service fall back to M02X); FOTITAS's working M02X bytes differ from the M02X specialists' (keep them); `1A 04` is probably M02X battery; PeriPage A6+ has a reported BLE path; MeowPrinter is GPL-3.0 and Phomymo's licence is unclear (no code from either); OpenTLP now has 4 verified records, not 3.
+- `PRINTER-PROTOCOLS.md` §11 corrections, STATUS / BUGS-FIXES-LOG / ROADMAP notes. No app code, driver or compatibility status changed; nothing printed.
+
 ## V1.7.6 BETA — Dec 9 afternoon owner list (2026-12-09, Claude)
 - **Long prints fixed:** banners stopped at ~45 cm (a 3600-row cap with a frame, 8000 without). Now one limit for everything: 24 000 rows ≈ 3 m. The Banner shows sideways on the stage (as you read it) and prints along the paper; its zoom only looks around (no crop). White on black warns about heat.
 - General: in Live the ← → slider sets how big the camera view is; the filter button is green when on / grey when off; Crop is orange when on; Reset is an ✕.

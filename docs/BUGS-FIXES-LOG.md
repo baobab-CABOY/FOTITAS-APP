@@ -2,6 +2,41 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.7.9 (owner tests of V1.7.8; fixes simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| Log did not say which build made it (cached page) | First log line = build | |
+| M110 roll: 1 cm "stickers" with gaps | One GS v 0 per page in all modes | Banding was the cause |
+| M110 long images feed white | Pages of ≤ 1100 rows | Limit from owner logs (1107 ok, 1372 not); `1a 0b b8` meaning unknown |
+| M110 too dark | speed 3, density 2 | |
+| B1 white side borders | Preview crops to the label | Paper result not re-tested |
+| Cooling pauses on long prints | Owner defaults + red note | DECISIONS 2026-12-09 |
+
+## V1.7.8 (owner tests of V1.7.7; fixes simulation-tested only)
+| Item | Change | Notes |
+|---|---|---|
+| B1 printed across two stickers (owner) | Label lock: printer-reported size (Niimbot 0x59) or Advanced "Fit every print to one label" | B1 may not report the size: then pick it by hand |
+| B1 on generic 58 mm paper: nothing (owner) | Not fixable: printer refuses non-Niimbot rolls (error 0x14). Clear messages | |
+| M110 ~10 cm blank, long strips endless white (owner, 58 mm roll) | Paper Auto = continuous unless a label size is set; banded on rolls; speed 5 | Cause: gap mode on continuous paper |
+| M02X long prints pause ("Cooling") (owner) | Log names the FOTITAS heat guard; default unchanged | Question to owner about using the printer's own heat flag instead |
+
+## V1.7.7 printers (simulation only, nothing printed)
+| Item | Change | Notes |
+|---|---|---|
+| M110 prints a bit, long gap, a bit (owner, V1.7.6) | One GS v 0 for the whole label instead of 96-row bands; Label paper choice | Cause from code + upstream comparison, not from a log. `t21` checks one block |
+| Niimbot B1 connects, prints nothing (owner, V1.7.6) | NiimBlueLib port: model id + protocol version → 7-byte print start, 6-byte page size, whole packets, pixel counts, status poll | `t21` replays real B1 / B21 Pro / D110 captures |
+| FF00 / Niimbot service guessed as M02X | Model table first; unknown names still M02X (owner safety) with a "guess" log; known printers without a driver block Print | |
+| `nbWidth()` B18 bug | Obsolete: Niimbot width now comes from the model table / printer id | |
+| Protocol lab could send `1F 11` > `14` | Refused once with a warning | |
+
+## 2026-12-09 printer catalogue comparison (found by code reading, NOT fixed, no hardware)
+| Item | Change | Notes |
+|---|---|---|
+| Any FF00 or `E7810A71…` printer is auto-detected as M02X (score 1) when its name is unknown | None yet | Affects Marklife, Phomemo D/Q/P12/M04/M-series, PeriPage A6+, unnamed Niimbot. Proposal M-A in `PRINTER-CATALOGUE-COMPARISON.md` §7 |
+| `nbWidth()`: `/^(B1\|…)/` is tested before `/^B18/`, so B18 gets 384 px; the 192 branch never runs | None yet | OpenTLP lists B18 at 96 dots; widths need a real log anyway |
+| `m110` driver sends `1B 4E 04 nn`, reported to jam an M02X | None (only reached if the user picks M110 for an M02X) | sgrankin PROTOCOL.md |
+| Printer protocol lab can send `1F 11 nn` above `0x14`, reported to brick an M02X | None yet | Add a warning (M-B) |
+
 ## V1.7.5 (simulation + headless Chromium only)
 | Item | Change | Notes |
 |---|---|---|
@@ -189,3 +224,5 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 - Open from the review: 3D ↻ turns both eye pictures (meant for photos taken sideways); deleting a post and posting again gets around the daily limit; votes on hidden suggestions are still counted.
 - 2026-12-08 review of the BETA mods: Fresh start brought the Face Blend picture back (`fbT` slider fired a re-blend). Fix: reset clears faces A/B and keeps `fbT` quiet; undo no longer touches the Face Blend slider; a Face Blend Roll item no longer downloads the face model while the mod is off. Open: a device profile saved before this release turns the BETA mods on when restored (its old "off" list has no BETA entries).
 - 2026-12-08 evening review: choosing ★ (custom printer profile) crashed the model-change handler and auto-detect replaced it after connecting: fixed (handler accepts 'custom', auto-detect skips it). ASCII cell 5 made a 385-dot picture that no driver could print: fixed (always 384). Zine Maker on phones squeezed Print to 13 px: fixed (Export / Library hide while the Zine Maker is open on phones, Print keeps ≥ 96 px). Kid unlock now only accepts the host account signed in on the device (a different typed account no longer replaces the session). Hex templates accept "0x1B 0x40".
+- **2026-12-10 V1.8.0.** Museum: only the first picture animated (the single `<img>` kept its end state, so later changes had nothing to transition from) → two layers, each new picture commits its start state before moving. Ideas: "Take me there" guessed the mod from the steps text (Kids gathering → Zine Maker) → explicit mod per idea. Challenges list hidden when the reminder switch was off → the switch is the reminder only. Cloud tag reader refused `_` in tag names (found by t22). M110 > 64 KB block refused (`1a 0b b8`) → page split. M02X "complete" logged at end of sending → note waits for `1A 0F 0C`.
+- **2026-12-11 V1.8.1.** "Take me there" no-op in Chrome: `.tab-card` is `display: contents`, `scrollIntoView` on it does nothing → scroll to `.tab-toggle`. YOU disappearing: `youRender` cleared `#youPanel` while `#pubBox` was inside it → box destroyed, `pubLoad` threw → move the box out before clearing. Sticker Sheet off → empty stage: `lastPlainSrc` was null when the photo came through Mirror/Live → `modBase` remembers the picture shown before each mod. Doodle side slider cropped/re-rendered under the overlay → view-only scale while doodling. Self-inflicted during the session: an Optical edit duplicated ~2,000 lines (slice indices in the wrong order); caught by the browser load check (`LOOK_NAMES already declared`), removed, verified by diff. Cloud tag parser refused `_`.

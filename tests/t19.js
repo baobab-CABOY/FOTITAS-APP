@@ -23,7 +23,7 @@ check(d.querySelectorAll('#emptyImg .lgP > g[transform] > g.lgIn').length === 7,
 check(!/#emptyImg \.lgP>g\{[^}]*animation/.test(html), 'Logo animation never sets transform on a tilted SVG group');
 check(d.querySelectorAll('#emptyImg text[textLength]').length === 2, 'Logo tagline widths are fixed so phone fonts cannot overflow the ribbon');
 const grid = d.getElementById('tabGrid');
-check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 25 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 25 module tabs (Look, Frame, Strip sit above in #lfGrid) sit in one grid; sub-tabs are never grid items');
+check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 26 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 26 module tabs (V1.8.1: + Connect your own printer; the 11 BETA generators are added at runtime) (Look, Frame, Strip sit above in #lfGrid) sit in one grid; sub-tabs are never grid items');
 check(html.includes('body.compact-mode #tabGrid{display:grid'), 'Compact mode uses a real 2-column grid');
 check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Sticker'") && html.includes("id: 'tabOpticCard'"), 'Mod Store lists Sticker, Optical and Zine Maker separately');
 check(html.includes("tabZineCard: {t: 'Sticker'") && html.includes("tabOpticCard: {t: 'Optical'"), 'Sticker and Optical have their own help');

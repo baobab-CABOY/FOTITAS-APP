@@ -262,3 +262,27 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Mod Store: `MOD_KITS` (localStorage `fotitasModKits`), `KIT_EDIT`, `kitsRender()`.
 - `<script id="dec9c">`: `#wizTop` (localStorage `fotitasWizTop`, `fotitasWizSeen`), tour `TOUR`, `BT_SEEN` (wraps `BT.request`), `window.__wn {openWN, buildReport, envInfo}`, `FOTI_HELP_EMAIL`.
 - `<script id="dec9d">`: `#commTag`, `#musTag/#musNot/#musFit/#musOrient/#musBg/#musFx/#musBW/#musClock`, `jumpSnap()` / `jumpApply()`, `CH9`, `chal9Render()`, `chReminder()` (`#chalRem`), localStorage `fotitasMyChal`; tables `user_challenges`, `printer_reports`, suggestions `images`, `jump`.
+
+### V1.7.7 (Dec 9 evening) printers
+- `PRINTER_MODELS` (index.html, "V1.7.7 printer model table"): id, label, `drv`, `names` (longest prefix wins; space / _ / - interchangeable), head `w`, `dpi`, `v` (variant / Niimbot task), `ev` (evidence), `note`. `modelMatches(name)`, `curModel`, `MODEL_BY_ID`, `EVIDENCE`.
+- `detectModel()` = table first, then the old `detectModelScores()`. `fillVariant(keep)` fills Advanced → `printerVariant` and `printerEvidence`.
+- New drivers in `REG`: `phomemo`, `dq`, `peripage`, `luck`, `paperang`, `v5c`; rewritten `m110`, `niimbot`; `gb0x` prefixed dialect; `escpos` 80 mm. Helpers `fitHead()`, `regResample()`, `regHeatGate()`, `gsv0()`, Niimbot `nbAsk/nbIdentify/nbImagePackets/nbTask`.
+- Advanced controls: `printerVariant`, `labelMedia` (gap / continuous / mark), `m02xWaitDone` (off by default). Top dropdown has the new driver ids.
+- `m02xNote(t, v)` logs `1A` notifies; `sendHex` refuses `1F 11` > `14` once.
+- Tests: `t20` golden bytes (M02X, MXW01, GB, ESC/POS 58 mm) vs main `be16db2` (`tests/golden/t20.json`); `t21` new drivers.
+
+### V1.8.0 (Dec 10)
+- Community tabs: Art · Museum · Ideas · ♥ LIKED · Vote · Challenges · 🙋 YOU · ADMIN. Feed tools: sort (week / month / all time / newest), view (tiny default / small / infinite / large), mods filter.
+- YOU (`youRender`): `#pubBox` moves in; shared posts with ★ (`posts.in_gallery`); private cloud (`cloud` bucket) and roll with ☆ Gallery (`youStar`: agreement → `COMM_CLOUD.post` → `setGallery`). Cloud files: `<time>__tag1-tag2.png` (`cloudTagSuffix` / `cloudNameTags`).
+- Museum (`musShow`, `musClockDraw`, `musTagsOn` in `fotitasMusTags`, `musPreviewStart` on `#musMini`): `.mus-stage` with crossing `img.mus-pic` layers; fx classes `enter-*` / `leave-*`, slow zoom `kb`. Clock types quartz / hands / digital / digsec / flip / words, backings none / card / dark / paper / frame.
+- Challenges (`chal9Render`): tabs today = 🎯 Yours (+ `chMineList`), yours = 💡 Suggest (insert `user_challenges` with `is_public:false, jump.suggest`), community. Admin tab `chal` approves (public `user_challenges` row + `suggestions` 'ideas') or rejects.
+- Ideas: `IDEA_ACT` title → action; `chalOpenCard` unhides parents, scrolls at 120 and 600 ms, `.flash-card`.
+
+### V1.8.1 (Dec 11)
+- `defineGen(def)` builds a BETA generator card (`tab<Id>GenCard`, `src.mod = 'gen:<id>'`, `GEN[id].run()`); ids coloring, journal, reflect, badge, bingo, calendar, postcard, song, jigsaw, memory, shader. `src.bypass` (Shader Lab) skips br/ct/gm/lookExtras and forces a hard threshold.
+- Printer wizard: `#tabPrinterWizCard`, `WZ`, `wzRender`, `wzPrint(drv, ruler)` (through `doPrint`), `addPrinterProfile`, `fotitasMyPrinters`, table `printer_profiles`, Admin tab `printers`.
+- Optical: `opticRowsCanvas` (one renderer for preview / export / print, fade), `opticFullCanvas(maxRows)`, `opticDice`, `#opticFade`, `#btnOpticWhole`.
+- Museum: `MUS_HIDE` + `fotitasMusHide`, `musSevenSeg`, `MUS.bgImg` (`fotitasMusBgImg`), `#musMini` at the top.
+- Mod off: `modBase` (WeakMap src → picture before the mod). Doodle: `dpZoom`, `src.doodled/base`.
+- Look: `#lkSharp #lkShadow #lkHigh #lkVig` → `lookExtras()`. Frame: `framePos` left / right / sides. Funny Mirror: `fmTunnel`, `fmSlices`, `#fmZoom #fmSpin #fmFade #fmLayers #fmLine`.
+- Languages: `window.__i18n` {tr, setLang, lang}, `#prefLang`, `fotitasLang`; canvas text via `T_()`.

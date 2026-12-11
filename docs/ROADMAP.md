@@ -37,6 +37,7 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 1. Phomemo M02X (owner reports it works): run MULTI 0.2 in dry run, then real; paste the debug log.
 2. Cat/MXW01 (JEPEErbz C9, owner reports it works): dump services, check for `AE03`, then MULTI 0.2 dry run, then real.
 3. Confirm what "doesn't work" on the live Pages site (version label + debug log).
+4. V1.7.7 printers (2026-12-09): real prints on the owner's M110 and B1 (logs), M02X with the "wait for done" switch once. Then buy/borrow in this order: a Phomemo P2/M02 Pro (photo, strong upstream evidence), a GB/MX cat, a PeriPage A6+.
 
 ## Face Blend tab
 Built in V1.4 BETA on branch `feat/face-blend` (PR #1, not merged into main yet). Details in `FACE-BLEND.md`, which arrives with that merge.
@@ -121,3 +122,9 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 - Batches 1–5 done on the branch (see CHANGELOG).
 - **Next:** apply `docs/supabase/v173_cloud_admin.sql` (owner confirms), then build ☁ Cloud (top bar next to Community; "Save to my cloud" in Export; send to Roll; 50 MB each, admins unlimited) and the Community **ADMIN** tab (Review · Flag · Accounts; unflag, hide, delete, ban + message at sign-in; first admin "bapou").
 - Then: owner tests on iPhone / Bluefy, then merge to main.
+
+## After V1.8.1 (from docs/CRITICAL-REVIEW.md, proposal)
+1. Real prints: M110 / B1 / M02X fixes, then the 🔌 wizard on 2–3 unknown printers.
+2. Onboarding "What do you want to make?" → opens the right mod.
+3. IndexedDB roll. 4. Split the file, native BLE wrapper. 5. Pro unlock + "works with" page.
+6. AI printer helper, phase 1 (docs/AI-PRINTER-HELPER.md).

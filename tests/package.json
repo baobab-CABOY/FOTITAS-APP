@@ -2,7 +2,7 @@
   "name": "fotitas-tests",
   "private": true,
   "scripts": {
-    "test": "node t4.js ../index.html && node t4.js ../multi/index.html && node t10.js ../index.html && node t10.js ../multi/index.html && node t11.js ../multi/index.html && node t12.js ../multi/index.html && node t13.js ../index.html && node t14.js ../index.html && node t15.js ../index.html && node t16.js ../index.html && node t17.js ../index.html && node t18.js ../index.html && node t19.js ../index.html"
+    "test": "node t4.js ../index.html && node t4.js ../multi/index.html && node t10.js ../index.html && node t10.js ../multi/index.html && node t11.js ../multi/index.html && node t12.js ../multi/index.html && node t13.js ../index.html && node t14.js ../index.html && node t15.js ../index.html && node t16.js ../index.html && node t17.js ../index.html && node t18.js ../index.html && node t19.js ../index.html && node t20.js ../index.html && node t21.js ../index.html && node t22.js ../index.html && node t23.js ../index.html"
   },
   "devDependencies": {
     "jsdom": "*",
