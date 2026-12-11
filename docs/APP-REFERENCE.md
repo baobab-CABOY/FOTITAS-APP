@@ -277,3 +277,12 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Museum (`musShow`, `musClockDraw`, `musTagsOn` in `fotitasMusTags`, `musPreviewStart` on `#musMini`): `.mus-stage` with crossing `img.mus-pic` layers; fx classes `enter-*` / `leave-*`, slow zoom `kb`. Clock types quartz / hands / digital / digsec / flip / words, backings none / card / dark / paper / frame.
 - Challenges (`chal9Render`): tabs today = 🎯 Yours (+ `chMineList`), yours = 💡 Suggest (insert `user_challenges` with `is_public:false, jump.suggest`), community. Admin tab `chal` approves (public `user_challenges` row + `suggestions` 'ideas') or rejects.
 - Ideas: `IDEA_ACT` title → action; `chalOpenCard` unhides parents, scrolls at 120 and 600 ms, `.flash-card`.
+
+### V1.8.1 (Dec 11)
+- `defineGen(def)` builds a BETA generator card (`tab<Id>GenCard`, `src.mod = 'gen:<id>'`, `GEN[id].run()`); ids coloring, journal, reflect, badge, bingo, calendar, postcard, song, jigsaw, memory, shader. `src.bypass` (Shader Lab) skips br/ct/gm/lookExtras and forces a hard threshold.
+- Printer wizard: `#tabPrinterWizCard`, `WZ`, `wzRender`, `wzPrint(drv, ruler)` (through `doPrint`), `addPrinterProfile`, `fotitasMyPrinters`, table `printer_profiles`, Admin tab `printers`.
+- Optical: `opticRowsCanvas` (one renderer for preview / export / print, fade), `opticFullCanvas(maxRows)`, `opticDice`, `#opticFade`, `#btnOpticWhole`.
+- Museum: `MUS_HIDE` + `fotitasMusHide`, `musSevenSeg`, `MUS.bgImg` (`fotitasMusBgImg`), `#musMini` at the top.
+- Mod off: `modBase` (WeakMap src → picture before the mod). Doodle: `dpZoom`, `src.doodled/base`.
+- Look: `#lkSharp #lkShadow #lkHigh #lkVig` → `lookExtras()`. Frame: `framePos` left / right / sides. Funny Mirror: `fmTunnel`, `fmSlices`, `#fmZoom #fmSpin #fmFade #fmLayers #fmLine`.
+- Languages: `window.__i18n` {tr, setLang, lang}, `#prefLang`, `fotitasLang`; canvas text via `T_()`.

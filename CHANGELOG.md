@@ -1,3 +1,27 @@
+## V1.8.1 BETA — owner feedback on V1.8.0, new mods, languages (2026-12-11, Claude)
+**Fixes (owner reports):**
+- Ideas "Take me there" did nothing in Chrome: mod cards are `display: contents` (no box), so the scroll target is now the card's title button; it also unhides parents and flashes the button.
+- 🙋 YOU vanished after a while: re-rendering cleared the panel and destroyed the profile box, which broke the account screen until restart. Fixed.
+- Sticker Sheet off left an empty stage: turning any mod off now goes back to the picture shown before the mod (or keeps the current one).
+- Doodle: the side slider only magnifies the view while drawing (it used to crop and re-render); Doodle shows its ON switch after "Done", and off goes back to the photo before.
+- Challenges: the switch is only the reminder (also in 👤 Profile); each challenge has "▶ Open <mod>" and "🎞 My roll".
+- M110 1 mm white edges on 50 mm labels: physical (48 mm head). Use the ←→ nudge to put the white on one side.
+
+**Mods:**
+- Optical: a fresh random pattern each time you open it, 🎲 Surprise me, preview = export = print (same rows, same dither; first 60 cm on the stage, 🔍 whole strip viewer), new "Seamless repeat, every tile different", fade between tiles (default 0).
+- Museum: bedside quartz (red 7-segment) and LCD clocks, papery paper, 9 backgrounds + your own image, subtle slide (the leaving picture fades), small preview at the top, Hide chips (colour / black & white measured on the picture, framed, zines, pixel art, murals, doodles, receipts, very long), Show only chips with a big ✱ ALL and colours.
+- YOU: ✎ open any picture in the app, ☁ save roll pictures to the cloud, 🗑 delete (with confirm), ☆/★ gallery icon everywhere.
+- Ideas: 50 new ideas (64 in all) in 8 categories with the mod each one opens, filters by category and by mod.
+- Look: 4 new sliders (sharpen, open shadows, save highlights, vignette). Frame: text on the left, right or both sides; no teddy icons. Funny Mirror: tunnels without the white line (toggle), fade between layers, layers count, zoom in, spin, Kaleido 3/5/16/24, Swirl, Fisheye, Ripple, Slices, Melt. Sticker Sheet: spacing works for every layout, the stage shows the real A4 page.
+
+**New:**
+- 🔌 Connect your own printer (8 guided steps, tiny safe test prints, ruler, listen, raw bytes behind a confirm, report to the admins; a driver that prints is saved for that user; Admin → 🖨 Printers can publish it for everyone). SQL `docs/supabase/v181_printer_profiles.sql` (not run yet). Roadmap for an AI helper: `docs/AI-PRINTER-HELPER.md`.
+- 10 BETA mods: Colouring page, Journal card, Reflection cards, Name badges, People bingo, Calendar, Postcard, Song card, Jigsaw, Memory game. 🧪 Shader Lab: 11 effects that make their own dots (skips the Look).
+- 10 themes: Darkroom, Risograph, Herbarium, Y2K Chrome, Brutalist, Cosmos, Thermal Paper, Memphis 86, Abyss, Lava Lamp 70s.
+- Français and Español (👤 Profile → 🌐), including the text printed by the new mods. `docs/I18N.md`.
+- `docs/CRITICAL-REVIEW.md`.
+- Tests: t22 extended, new t23 (languages); t14/t19 updated for the new cards. Full `npm test` passes (jsdom only).
+
 ## V1.8.0 BETA — owner tests of V1.7.9 + app feature list (2026-12-10, Claude)
 **Printers (all `unverified` until the owner prints again):**
 - **M110:** prints over ~10 cm stopped (log: `1a 0b b8` after a block over 64 KB). Now one `GS v 0` block per page up to 65535 bytes (1365 rows ≈ 17 cm), sent at about the print speed (first 300 rows fast, then paced). Density lowered to 1 (still dark at 2), speed 3.

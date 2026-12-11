@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-10 (V1.8.0 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-11 (V1.8.1 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -17,6 +17,11 @@ Last updated 2026-12-10 (V1.8.0 BETA on branch `feat/printers-v177`). Rule: a ro
 | `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
+
+### V1.8.1 (2026-12-11)
+- Owner report (M110, V1.8.0): small white gap on the side of 50 × 80 mm labels: physical (48 mm head on a 50 mm label); nudge available. Other printers not re-tested yet (away).
+- New: 🔌 Connect your own printer. Driver profiles it saves are evidence "your own test" / "community", **never** owner-verified; a model is verified only with a real-print log in this file.
+- Software only (jsdom + headless Chrome, no printer, no phone): Ideas scroll, YOU, mod-off, Doodle zoom, Optical preview = export (0 differing pixels), Museum, 11 generators, 11 shaders, themes, FR/ES. Not tried in Bluefy.
 
 ### V1.8.0 printer state (2026-12-10, owner tests of V1.7.9, logs + 2 photos)
 - **B1 (V1.7.9):** labels print and stay on the printer; slight misalignment / white strip on 50x30 mm (photo and test card). V1.8.0 adds ±5 mm nudge. RFID / paper-size reading still **unverified** (the V1.7.8 log was from a cached page).

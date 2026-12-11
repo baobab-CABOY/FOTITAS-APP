@@ -104,6 +104,8 @@ The repository must remain understandable across AI sessions. After any meaningf
 - `docs/STORE-PORT.md`: portability constraints and native bridge strategy.
 - `docs/MARKET-AND-TEST-PRINTERS.md`: sourced research, estimates, and purchase/testing plans.
 
+- `docs/I18N.md` + the language block in `index.html`: every new UI string needs a French and a Spanish line (owner request 2026-12-10; `tests/t23.js` checks it).
+
 Do not update every document mechanically. Update all that are materially affected. Keep dates current and distinguish sourced facts from estimates and assumptions. Never delete inconvenient history; append corrections or superseding decisions.
 
 Only `docs/STATUS.md` is mirrored to the Claude/ChatGPT Project (`claude/FOTITAS-STATUS.md`); update it when STATUS changes. The GitHub repo remains canonical.

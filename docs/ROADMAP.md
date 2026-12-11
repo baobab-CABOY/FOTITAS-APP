@@ -122,3 +122,9 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 - Batches 1–5 done on the branch (see CHANGELOG).
 - **Next:** apply `docs/supabase/v173_cloud_admin.sql` (owner confirms), then build ☁ Cloud (top bar next to Community; "Save to my cloud" in Export; send to Roll; 50 MB each, admins unlimited) and the Community **ADMIN** tab (Review · Flag · Accounts; unflag, hide, delete, ban + message at sign-in; first admin "bapou").
 - Then: owner tests on iPhone / Bluefy, then merge to main.
+
+## After V1.8.1 (from docs/CRITICAL-REVIEW.md, proposal)
+1. Real prints: M110 / B1 / M02X fixes, then the 🔌 wizard on 2–3 unknown printers.
+2. Onboarding "What do you want to make?" → opens the right mod.
+3. IndexedDB roll. 4. Split the file, native BLE wrapper. 5. Pro unlock + "works with" page.
+6. AI printer helper, phase 1 (docs/AI-PRINTER-HELPER.md).
