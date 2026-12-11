@@ -1175,7 +1175,9 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .museum img.mus-pic{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s ease,transform 1.2s ease;image-rendering:pixelated;background:#fff}
 .museum img.mus-pic.on{opacity:1;transform:none}
 .museum[data-fx=cut] img.mus-pic{transition:none}
-.museum img.mus-pic.enter-slide{transform:translateX(100%);opacity:1}.museum img.mus-pic.leave-slide{transform:translateX(-100%);opacity:1}
+.museum img.mus-pic.enter-slide{transform:translateX(6%);opacity:0}.museum img.mus-pic.leave-slide{transform:translateX(-3%);opacity:0}
+.museum[data-fx=slide] img.mus-pic{transition:opacity 1.4s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.museum[data-fit=trim] img.mus-pic{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;transform:scale(1.14)}.museum[data-fit=trim] img.mus-pic.on{transform:scale(1.14)}
 .museum img.mus-pic.enter-fade,.museum img.mus-pic.leave-fade{opacity:0}
 .museum img.mus-pic.enter-zoom{opacity:0}.museum img.mus-pic.leave-zoom{opacity:0}
 .museum img.mus-pic.kb{animation:musKB linear forwards}@keyframes musKB{from{transform:scale(1)}to{transform:scale(1.25)}}
@@ -1184,7 +1186,7 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .museum.mus-bw img.mus-pic{filter:grayscale(1) contrast(1.15)}
 @media (orientation:portrait){.museum:not(.mus-mini)[data-orient=h] .mus-stage{transform:rotate(90deg);width:100vh;height:100vw;inset:auto;left:calc(50% - 50vh);top:calc(50% - 50vw)}}
 @media (orientation:landscape){.museum:not(.mus-mini)[data-orient=v] .mus-stage{transform:rotate(-90deg);width:100vh;height:100vw;inset:auto;left:calc(50% - 50vh);top:calc(50% - 50vw)}}
-.museum.mus-mini{position:relative;inset:auto;z-index:auto;width:100%;aspect-ratio:16/9;border:3px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:block}
+.museum.mus-mini{position:relative;inset:auto;z-index:auto;width:min(240px,60%);margin:0 auto 8px;aspect-ratio:16/9;border:3px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:block}
 .museum.mus-mini .mus-cap{font-size:10px;bottom:4px}
 .mus-clock{position:absolute;top:14px;right:16px;z-index:2;font:700 26px/1 "Space Mono",monospace;color:#888;padding:6px 10px;border-radius:10px}
 .mus-clock canvas{width:120px;height:120px;display:block}.mus-clock.mini{transform:scale(.45);transform-origin:top right;top:6px;right:6px}
@@ -1193,10 +1195,23 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .mus-clock.type-hands.back-dark,.mus-clock.type-quartz.back-dark{border-radius:50%}
 .mus-clock.type-flip b{display:inline-block;background:#222;color:#fff;border-radius:4px;padding:4px 6px;margin:0 1px}.mus-clock.type-flip i{font-style:normal;padding:0 2px}
 .mus-clock.type-words{font:italic 20px Georgia,serif;max-width:220px;text-align:right}
+.museum[data-bg=paper],.mus-clock.back-paper{background-color:#efe6d2!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,40,.18),transparent 55%)!important}
+.museum[data-bg=kraft]{background-color:#b88f5e!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")!important}
+.museum[data-bg=wall]{background:#d9d6cf radial-gradient(ellipse at 50% 30%,#eceae4,#c9c5bb 75%)!important}
+.museum[data-bg=concrete]{background-color:#6d6d6a!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle at 20% 30%,rgba(255,255,255,.12),transparent 40%)!important}
+.museum[data-bg=velvet]{background:#4a0d12 radial-gradient(ellipse at 50% 40%,#7a1620,#2a0508 80%)!important}
+.museum[data-bg=wood]{background-color:#5b3a22!important;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 3px,transparent 3px 22px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")!important}
+.museum[data-bg=night]{background:#0c1430 radial-gradient(ellipse at 50% 20%,#1d2a5a,#060a18 80%)!important}
+.museum[data-bg=custom]{background-size:cover!important;background-position:center!important}
+.mus-clock canvas.ss{width:200px;height:75px}.mus-clock.mini canvas.ss{width:200px}.mus-clock.type-bedside,.mus-clock.type-lcd{padding:4px;background:none;box-shadow:none;border:0}
+.mus-tags .pill.active{background:#16a34a;color:#fff;border-color:#16a34a}.mus-tags .pill.mus-hide.active{background:#dc2626;border-color:#dc2626}
+.mus-tags .pill.mus-all{font-weight:800;font-size:13px;border-width:3px}.mus-tags .pill.mus-all.active{background:#111;color:#fff;border-color:#111}
 .mus-tags{display:flex;flex-wrap:wrap;gap:4px}.mus-tags .pill{font-size:12px;min-height:30px;padding:2px 8px}
 .mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
 .s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
 .flash-card{animation:flashCard 1.6s ease 2}
+.idea-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.idea-mod{background:#111;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px}.idea-cat{border:2px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px}
+.optic-whole{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);overflow:auto;padding:12px;text-align:center}.optic-whole .row{position:sticky;top:0;justify-content:space-between;color:#fff;background:#000;padding:6px}.optic-whole img{width:min(384px,90vw);image-rendering:pixelated;background:#fff}
 .dp-zoomed{overflow:auto!important;max-height:80vh}@keyframes flashCard{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px #facc15}}
 .you-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.you-tile{border:2px solid var(--line);border-radius:10px;padding:3px;background:var(--card)}.you-tile img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}.you-tile .comm-by{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.you-tile .pill{font-size:12px;min-height:30px;padding:2px 6px}
 .chal-rem{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;border:2px solid var(--line);border-radius:14px;background:#fef9c3;color:#111;font-weight:700;font-size:13px}.chal-rem[hidden]{display:none}.chal-rem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chal-rem .pill{min-height:32px;padding:2px 10px;flex:0 0 auto}
@@ -1430,21 +1445,24 @@ html,body{touch-action:manipulation}
   <div id="museumPanel" class="card comm-card" hidden>
     <p class="label">🏛 Museum</p>
     <p class="bhint">Full screen, one picture after another: turn this screen into a tiny museum. Tap the screen for the controls.</p>
+    <div id="musMini" class="museum mus-mini" title="Preview: tap to start"><div class="mus-stage"></div><p class="mus-cap"></p></div>
     <div class="grid2">
       <label class="sl">Change every<select id="musSpeed"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="60">1 min</option></select></label>
       <label class="sl">Order<select id="musOrder"><option value="new">Newest</option><option value="liked">Most liked</option><option value="random">Shuffle</option></select></label>
     </div>
     <div class="grid2">
       <label class="sl">Screen<select id="musOrient"><option value="auto" selected>Auto</option><option value="h">Horizontal (TV)</option><option value="v">Vertical (phone on a stand)</option></select></label>
-      <label class="sl">Size<select id="musFit"><option value="fit" selected>Whole picture</option><option value="80">80 % with a margin</option><option value="bleed">Full bleed</option><option value="crop">Full bleed + crop</option></select></label>
-            <label class="sl">Hide<select id="musNot"><option value="">Nothing</option><option value="Zine">No zines</option></select></label>
-      <label class="sl">Background<select id="musBg"><option value="#0d0d0d" selected>Black</option><option value="#ffffff">White</option><option value="#f5efe3">Paper</option></select></label>
+      <label class="sl">Size<select id="musFit"><option value="fit" selected>Whole picture</option><option value="80">80 % with a margin</option><option value="bleed">Full bleed</option><option value="crop">Full bleed + crop</option><option value="trim">Trim the border (hides most frames)</option></select></label>
+      <select id="musNot" hidden><option value="" selected></option></select>
+      <label class="sl">Background<select id="musBg"><option value="#0d0d0d" selected>Black</option><option value="#ffffff">White</option><option value="paper">Paper</option><option value="kraft">Kraft card</option><option value="wall">Gallery wall</option><option value="concrete">Concrete</option><option value="velvet">Red velvet</option><option value="wood">Wood</option><option value="night">Night blue</option><option value="custom">📷 Your own image…</option></select></label>
       <label class="sl">Change<select id="musFx"><option value="fade" selected>Fade</option><option value="cut">Cut</option><option value="slide">Slide</option><option value="zoom">Slow zoom</option></select></label>
     </div>
-    <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="musBW" checked><i></i>Black &amp; white only</label><label class="cute-sw"><input type="checkbox" id="musInfo" checked><i></i>Title and name</label><label class="cute-sw"><input type="checkbox" id="musClock"><i></i>Clock</label></div>
-    <div class="grid2" id="musClkRow" hidden><label class="sl">Clock<select id="musClkType"><option value="quartz" selected>Old quartz (ticking)</option><option value="hands">Minimal hands</option><option value="digital">Digital</option><option value="digsec">Digital + seconds</option><option value="flip">Flip</option><option value="words">In words</option></select></label><label class="sl">Clock backing<select id="musClkBack"><option value="none">None</option><option value="card" selected>White card</option><option value="dark">Dark disc</option><option value="paper">Paper</option><option value="frame">Thick frame</option></select></label></div>
+    <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="musBW"><i></i>Show in grey (no colour)</label><label class="cute-sw"><input type="checkbox" id="musInfo" checked><i></i>Title and name</label><label class="cute-sw"><input type="checkbox" id="musClock"><i></i>Clock</label></div>
+    <div class="grid2" id="musClkRow" hidden><label class="sl">Clock<select id="musClkType"><option value="bedside" selected>Bedside quartz (7-segment)</option><option value="lcd">Bedside LCD</option><option value="quartz">Classic analog (ticking)</option><option value="hands">Minimal hands</option><option value="digital">Digital</option><option value="digsec">Digital + seconds</option><option value="flip">Flip</option><option value="words">In words</option></select></label><label class="sl">Clock backing<select id="musClkBack"><option value="none">None</option><option value="card" selected>White card</option><option value="dark">Dark disc</option><option value="paper">Paper</option><option value="frame">Thick frame</option></select></label></div>
+    <input type="file" id="musBgFile" accept="image/*" hidden>
+    <p class="label" style="margin-top:8px">Hide (tap to hide)</p><div id="musHide" class="mus-tags"></div>
     <p class="label" style="margin-top:8px">Show only (tap tags to switch them on)</p><div id="musTags" class="mus-tags"></div><p class="bhint" id="musTagsHint"></p>
-    <p class="label" style="margin-top:8px">Preview (tap to start)</p><div id="musMini" class="museum mus-mini"><div class="mus-stage"></div><p class="mus-cap"></p></div>
+
     <button type="button" id="btnMuseum" class="pill cap-start">▶ Start the museum</button>
   </div>
   <div id="votePanel" hidden></div>
@@ -1720,6 +1738,10 @@ html,body{touch-action:manipulation}
       <label class="sl">Gamma <b id="gmv"></b><input id="gm" type="range" min="0.5" max="2.5" step="0.05" value="1.22"></label>
       <label class="sl">Threshold <b id="thv"></b><input id="th" type="range" min="0" max="255" value="136"></label>
       <label class="sl" id="softRow">Softness (soft threshold) <b id="sfv"></b><input id="sf" type="range" min="0" max="100" value="60"></label>
+      <label class="sl">Sharpen <b id="lkSharpV">0</b><input id="lkSharp" type="range" min="0" max="100" value="0"></label>
+      <label class="sl">Open the shadows <b id="lkShadowV">0</b><input id="lkShadow" type="range" min="0" max="100" value="0"></label>
+      <label class="sl">Save the highlights <b id="lkHighV">0</b><input id="lkHigh" type="range" min="0" max="100" value="0"></label>
+      <label class="sl">Vignette <b id="lkVigV">0</b><input id="lkVig" type="range" min="-100" max="100" value="0" title="Right: darker corners · Left: lighter corners"></label>
       </div>
       </div>
 </div>
@@ -1738,11 +1760,11 @@ html,body{touch-action:manipulation}
           <option value="comic">Comic panel</option>
           <option value="circle">Round badge</option>
           <option value="heart">Heart shape</option>
-          <option value="kidFaces">🧸 Funny faces</option>
-          <option value="kidMonsters">🧸 Little monsters</option>
-          <option value="kidClouds">🧸 Clouds</option>
-          <option value="kidCrown">🧸 Crown &amp; stars</option>
-          <option value="kidBubbles">🧸 Bubbles WOW</option>
+          <option value="kidFaces">Funny faces</option>
+          <option value="kidMonsters">Little monsters</option>
+          <option value="kidClouds">Clouds</option>
+          <option value="kidCrown">Crown &amp; stars</option>
+          <option value="kidBubbles">Bubbles WOW</option>
           <option value="ticket">Cinema Stub</option>
           <option value="film">35mm Sprocket Strip</option>
           <option value="simple">Thin border</option>
@@ -1775,7 +1797,7 @@ html,body{touch-action:manipulation}
       </div>
       <div class="grid2" style="margin-top:4px">
         <label class="sl">Border <b id="frameThickV">6</b><input id="frameThick" type="range" min="1" max="30" value="6"></label>
-        <label class="sl">Text goes<select id="framePos"><option value="bottom" selected>Below</option><option value="top">Above</option></select></label>
+        <label class="sl">Text goes<select id="framePos"><option value="bottom" selected>Below</option><option value="top">Above</option><option value="left">Left side (up)</option><option value="right">Right side (down)</option><option value="sides">Both sides</option></select></label>
       </div>
       </div>
 </div>
@@ -2122,7 +2144,8 @@ html,body{touch-action:manipulation}
           <label class="sl" style="margin-top:0">Total paper length (cm) <input id="opticLenCm" type="number" min="0" max="500" step="1" value="0" inputmode="decimal"></label>
           <label class="sl" style="margin-top:0">Repeat / Alter Mode
             <select id="opticFit">
-              <option value="evolve" selected>Ever-changing (never repeats)</option>
+              <option value="evolve" selected>Ever-changing flow (never repeats)</option>
+              <option value="seamless">Seamless repeat, every tile different</option>
               <option value="repeat">Mirror Tiles (Seamless)</option>
               <option value="tile">Standard Tile Repeat</option>
               <option value="flipY">Alternating Flip-Y Tiles</option>
@@ -2131,6 +2154,8 @@ html,body{touch-action:manipulation}
             </select>
           </label>
         </div>
+        <label class="sl">Fade between tiles <b id="opticFadeV">0%</b><input id="opticFade" type="range" min="0" max="100" step="5" value="0"></label>
+        <div class="row"><button type="button" id="btnOpticDice" class="pill">🎲 Surprise me</button><button type="button" id="btnOpticWhole" class="pill">🔍 Whole strip, as printed</button></div>
         <p id="opticLenInfo" style="font-size:11.5px;color:var(--mut);margin:6px 0 0">0 = single square (4.8 cm). Enter e.g. 300 for a continuous 3 m strip.</p>
       </div>
 
@@ -2650,7 +2675,12 @@ html,body{touch-action:manipulation}
     <div id="fmModes" class="row fm-modes"><button type="button" id="btnFmLive" class="fm-live" title="Live camera"><span class="live-dot"></span>LIVE</button></div>
     <div class="grid2"><label class="sl" id="fmAmtRow">Strength <b id="fmAmtV">60</b><input id="fmAmt" type="range" min="0" max="100" value="60"></label>
     <label class="sl" id="fmXRow" hidden>Centre ← → <b id="fmXV">50</b><input id="fmX" type="range" min="0" max="100" value="50"></label>
-    <label class="sl" id="fmPosRow"><span id="fmPosL">Where (up ↔ down)</span> <b id="fmPosV">35</b><input id="fmPos" type="range" min="0" max="100" value="35"></label></div>
+    <label class="sl" id="fmPosRow"><span id="fmPosL">Where (up ↔ down)</span> <b id="fmPosV">35</b><input id="fmPos" type="range" min="0" max="100" value="35"></label>
+    <label class="sl">Zoom in <b id="fmZoomV">100%</b><input id="fmZoom" type="range" min="100" max="300" step="5" value="100"></label>
+    <label class="sl" id="fmSpinRow" hidden>Spin <b id="fmSpinV">0°</b><input id="fmSpin" type="range" min="-180" max="180" value="0"></label>
+    <label class="sl" id="fmFadeRow" hidden>Fade between layers <b id="fmFadeV">0</b><input id="fmFade" type="range" min="0" max="100" value="0"></label>
+    <label class="sl" id="fmLayersRow" hidden>Layers <b id="fmLayersV">auto</b><input id="fmLayers" type="range" min="0" max="14" value="0"></label></div>
+    <div class="chkrow" id="fmLineRow" hidden><label class="chk"><input type="checkbox" id="fmLine"> White line between layers</label></div>
   </div>
 </div>
 
@@ -3009,7 +3039,7 @@ document.querySelectorAll('.tab-toggle').forEach(btn => {
       if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab();
       if(activeZineSubTab !== 'p3Fav') updateZineLivePreview();
     }
-    if(btn.dataset.target === 'tabOpticBody' && willOpen){ activeZineSubTab = 'p3Optic'; updateZineLivePreview(); }
+    if(btn.dataset.target === 'tabOpticBody' && willOpen){ activeZineSubTab = 'p3Optic'; if(!(src && src.mod === 'optic')) opticDice(true); updateZineLivePreview(); }   /* V1.8.1: a fresh random pattern each time you open it */
     if(btn.dataset.target === 'tabBookletBody' && typeof window.z8Mode === 'function') window.z8Mode(willOpen);
     if(btn.dataset.target === 'tabStripBody') setTimeout(stripCardSync, 0);
   });
@@ -3946,11 +3976,11 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 
   let padTop = 0, padSide = 0, padBot = 0;
   const tsz = Math.max(8, +(($('frameSize') || {}).value || 13));   /* V1.7.3 text size; the text strip grows with it */
-  const tTop0 = ($('framePos') || {}).value === 'top';
-  if(frame === 'polaroid'){ padTop = 18; padSide = 18; padBot = Math.max(54, Math.round(tsz * 2.6)); }
+  const tTop0 = ($('framePos') || {}).value === 'top', tSide = ['left', 'right', 'sides'].includes(($('framePos') || {}).value), taS = Math.max(26, Math.round(tsz * 2));   /* V1.8.1: text on the sides */
+  if(frame === 'polaroid'){ padTop = 18; padSide = 18; padBot = Math.max(54, Math.round(tsz * 2.6)); if(tSide && (cap || stamp)){ padSide += taS; padBot = 54; } }
   else if(frame === 'ticket'){ padTop = 26; padSide = 22; padBot = Math.max(40, Math.round(tsz * 2.2 + 12)); }
   else if(frame === 'film'){ padTop = 14; padSide = 32; padBot = Math.max(28, Math.round(tsz * 1.9)); }
-  else if(stamp || cap){ const ta = Math.max(26, Math.round(tsz * 2)); if(tTop0) padTop = ta; else padBot = ta; }   /* Dec 9b: text gets its own strip (never on the picture), above or below, date or not */
+  else if(stamp || cap){ const ta = Math.max(26, Math.round(tsz * 2)); if(tSide) padSide = ta; else if(tTop0) padTop = ta; else padBot = ta; }   /* Dec 9b: text gets its own strip (never on the picture), above or below, date or not */
   /* V1.7.3 more frames: one margin around the photo, text strip below or above */
   const NEWF = ['simple', 'thick', 'rounded', 'double', 'dots', 'stamp', 'receipt', 'comic', 'circle', 'heart', 'hearts', 'stars', 'tape', 'torn', 'kidFaces', 'kidMonsters', 'kidClouds', 'kidCrown', 'kidBubbles'];
   const thick = Math.max(1, +(($('frameThick') || {}).value || 6)), isNew = NEWF.includes(frame), tTop = ($('framePos') || {}).value === 'top';
@@ -3958,7 +3988,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
     const deco = {hearts: 30, stars: 30, stamp: 22, receipt: 18, tape: 22, torn: 18, comic: 14, circle: 16, heart: 16, kidFaces: 40, kidMonsters: 40, kidClouds: 34, kidCrown: 40, kidBubbles: 36}[frame] || 0;
     const m = Math.max(deco, thick * 2 + 8);
     padSide = m; padTop = m; padBot = m + (frame === 'comic' ? thick : 0);
-    if(cap || stamp){ const ta = Math.round(tsz * 2.2); if(tTop) padTop += ta; else padBot += ta; }
+    if(cap || stamp){ const ta = Math.round(tsz * 2.2); if(tSide) padSide += ta; else if(tTop) padTop += ta; else padBot += ta; }
     padSide = padSide; /* scaled below */
   }
 
@@ -4029,7 +4059,15 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
   if(isNew) drawFrameDeco(ctx, frame, outW, outH, padSide, padTop, innerW, innerH, T, S);
 
   const displayLabel = stamp || cap || '';
-  if(displayLabel){
+  if(displayLabel && tSide && frame !== 'film' && frame !== 'ticket'){
+    ctx.fillStyle = '#000'; const fk = ($('frameFont') || {}).value || 'mono', px = Math.max(8, Math.round(tsz * scaleFactor));
+    ctx.font = (typeof LBL_FONTS !== 'undefined' && fk !== 'mono' && LBL_FONTS[fk]) ? LBL_FONTS[fk].replace('{s}', px) : 'bold ' + px + 'px monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const pos = $('framePos').value, cx = Math.round(taS * scaleFactor / 2 + 4 * scaleFactor), len = innerH - 8 * scaleFactor;
+    const side = (x, a) => { ctx.save(); ctx.translate(x, padTop + innerH / 2); ctx.rotate(a); ctx.fillText(displayLabel, 0, 0, len); ctx.restore(); };
+    if(pos === 'left' || pos === 'sides') side(cx, -Math.PI / 2);
+    if(pos === 'right' || pos === 'sides') side(outW - cx, Math.PI / 2);
+  }
+  else if(displayLabel){
     ctx.fillStyle = frame === 'film' ? '#fff' : '#000';
     const fk = ($('frameFont') || {}).value || 'mono', px = Math.max(8, Math.round(tsz * scaleFactor));
     ctx.font = (typeof LBL_FONTS !== 'undefined' && fk !== 'mono' && LBL_FONTS[fk]) ? LBL_FONTS[fk].replace('{s}', px) : 'bold ' + px + 'px monospace';
@@ -4210,7 +4248,17 @@ function computeGrayForSize(targetW, targetH, reg){
     v = v < 0 ? 0 : v > 255 ? 255 : v;
     g[i] = 255 * Math.pow(v / 255, 1 / gm);
   }
+  lookExtras(g, targetW, targetH);
   return g;
+}
+/* V1.8.1 Look: sharpen, open shadows, save highlights, vignette (on the grey picture, before the dither) */
+function lookExtras(g, w, h){
+  const sh = +(($('lkSharp') || {}).value || 0) / 100, lo = +(($('lkShadow') || {}).value || 0) / 100, hi = +(($('lkHigh') || {}).value || 0) / 100, vg = +(($('lkVig') || {}).value || 0) / 100;
+  if(lo || hi){ for(let i = 0; i < g.length; i++){ let v = g[i] / 255; if(lo) v += lo * 0.6 * v * (1 - v) * (1 - v) * 2.2; if(hi) v -= hi * 0.6 * v * v * (1 - v) * 2.2; g[i] = v < 0 ? 0 : v > 1 ? 255 : v * 255; } }
+  if(sh && w > 2 && h > 2){ const o = Float32Array.from(g), k = sh * 1.6;
+    for(let y = 1; y < h - 1; y++) for(let x = 1, i = y * w + 1; x < w - 1; x++, i++){ const b = (o[i - 1] + o[i + 1] + o[i - w] + o[i + w] + o[i]) / 5, v = o[i] + k * (o[i] - b); g[i] = v < 0 ? 0 : v > 255 ? 255 : v; } }
+  if(vg){ const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy);
+    for(let y = 0; y < h; y++) for(let x = 0, i = y * w; x < w; x++, i++){ const r = Math.hypot(x - cx, y - cy) / R, f = Math.max(0, (r - 0.45) / 0.55); const e = f * f * Math.abs(vg); g[i] = vg > 0 ? g[i] * (1 - 0.85 * e) : g[i] + (255 - g[i]) * 0.85 * e; } }
 }
 
 /* One tile = one printed piece, always cut from the original region and filtered AFTER cutting.
@@ -4470,14 +4518,6 @@ function exportCurrentImage(hd){
   exportBlob(sc, tag);
 }
 /* V1.8.0: a long Optical strip exports at full length (owner: export was only a short part). Cap 300 cm for memory. */
-function opticFullCanvas(){
-  const cm = Math.min(opticLenCm(), 300), H = Math.round(cm * 80), P = opticParams(), {yMap} = opticMapping($('opticFit').value, H);
-  const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
-  for(let y0 = 0; y0 < H; y0 += 192){ const rows = Math.min(192, H - y0), cv = applyOverallTextOverlay(opticPatternCanvas(P, rows, r => yMap(y0 + r), r => y0 + r), P), mono = lumToMono(canvasLum(cv), W, rows, y0), id = ox.createImageData(W, rows);
-    for(let i = 0, j = 0; i < mono.length; i++, j += 4){ const v = mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; } ox.putImageData(id, 0, y0); }
-  if(opticLenCm() > 300) log('Optical export capped at 300 cm (memory).', 'err');
-  return out;
-}
 function exportCanvas(hd){
   let sc, tag = '';
   if(src && src.opticLong && opticLenCm() > 0){ try{ return {sc: opticFullCanvas(), tag: '-optical-'+Math.min(opticLenCm(), 300)+'cm'}; }catch(e){ log('Full-length Optical export failed: '+errStr(e), 'err'); } }
@@ -6100,6 +6140,12 @@ $('stkSets').addEventListener('click', e => { const b = e.target.closest('[data-
 /* Optical lives in its own card now: editing it makes it the active generator; editing the Sticker card switches back */
 function stickerTab(){ const b = $('p3Tabs').querySelector('button.active'); return b && b.dataset.tab !== 'p3Fav' ? b.dataset.tab : 'p3Sticker'; }
 $('p3Optic').addEventListener('input', () => { activeZineSubTab = 'p3Optic'; }, true);
+$('opticFade').addEventListener('input', () => { $('opticFadeV').textContent = $('opticFade').value + '%'; });
+$('btnOpticDice').addEventListener('click', () => { activeZineSubTab = 'p3Optic'; opticDice(); updateZineLivePreview(); });
+$('btnOpticWhole').addEventListener('click', () => { if(!opticLenCm()){ log('Optical: set a length in cm first (0 = one square, already all on the stage).', 'warn'); return; }
+  let c; try{ c = opticFullCanvas(); }catch(e){ log('Whole strip: ' + errStr(e), 'err'); return; }
+  const ov = document.createElement('div'); ov.className = 'optic-whole'; ov.innerHTML = '<div class="row"><b>Whole strip · ' + Math.min(opticLenCm(), 300) + ' cm, exactly as printed and exported</b><button type="button" class="pill">✕ Close</button></div>';
+  const im = new Image(); im.src = c.toDataURL('image/png'); ov.appendChild(im); ov.querySelector('button').addEventListener('click', () => ov.remove()); document.body.appendChild(ov); });
 $('tabZineBody').addEventListener('input', () => { if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }, true);
 
 
@@ -6241,7 +6287,7 @@ function opticParams(){
     txtX: +$('opticTextX').value || 0,
     txtY: +$('opticTextY').value || 0,
     txtZoom: (+$('opticTextZoom').value || 100) / 100,
-    evolve: $('opticFit').value === 'evolve'
+    evolve: $('opticFit').value === 'evolve' || $('opticFit').value === 'seamless', seamless: $('opticFit').value === 'seamless'
   };
   $('opv1').textContent = P.f1;
   $('opv2').textContent = P.f2;
@@ -6280,7 +6326,10 @@ function opticPatternCanvas(P, totalH, yMap, gOf){
 
   for(let yy = 0; yy < totalH; yy++){
     const y = yMap(yy);
-    if(B.evolve){ const g = gOf ? gOf(yy) : yy;
+    if(B.seamless){ const g = gOf ? gOf(yy) : yy, i = Math.floor(g / 384), t = (g - i * 384) / 384, sm = t * t * (3 - 2 * t), R = (k, n) => { const v = Math.sin((i + n) * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }, L = k => R(k, 0) + (R(k, 1) - R(k, 0)) * sm;
+      f1 = B.f1 * (1 + 0.4 * L(1)); f2 = B.f2 * (1 + 0.4 * L(2)); warp = B.warp * (1 + 0.35 * L(3)); phase = B.phase + 3 * L(4); ox = B.ox + 60 * L(5); oy = B.oy + 60 * L(6);
+      const tw = (B.twistDeg + 60 * L(7)) * Math.PI / 180; cosT = Math.cos(tw); sinT = Math.sin(tw); }
+    else if(B.evolve){ const g = gOf ? gOf(yy) : yy;
       f1 = B.f1 * (1 + 0.35 * Math.sin(g / 1310)); f2 = B.f2 * (1 + 0.3 * Math.sin(g / 1730 + 1));
       warp = B.warp * (1 + 0.3 * Math.sin(g / 2110 + 2)); phase = B.phase + g * 0.0035;
       ox = B.ox + 40 * Math.sin(g / 1090); oy = B.oy + 40 * Math.cos(g / 1490);
@@ -6460,12 +6509,41 @@ function buildOpticArtCanvas(){
     const pat = opticPatternCanvas(P, 384, g => g);
     return applyOverallTextOverlay(pat, P);
   }
-  const H = Math.round(cm * 80);
-  const prevH = Math.min(H, 1100), k = H / prevH;   /* V1.8.0: the preview shows the WHOLE strip, squeezed (owner: only a short part was shown) */
-  const {yMap} = opticMapping(fit, H);
-  $('opticLenInfo').textContent = `${cm} cm = ${H} rows · Mode: ${fit}` + (prevH < H ? ` · whole strip shown squeezed 1:${k.toFixed(1)} · Export saves it full size` : '');
-  const pat = opticPatternCanvas(P, prevH, yy => yMap(Math.floor(yy * k)), yy => Math.floor(yy * k));
-  return applyOverallTextOverlay(pat, P);
+  const H = Math.round(cm * 80), prevH = Math.min(H, 4800);   /* V1.8.1: preview = the same pixels as the print and the export (owner: the squeezed preview looked compressed); first 60 cm */
+  $('opticLenInfo').textContent = `${cm} cm = ${H} rows · Mode: ${fit}` + (prevH < H ? ` · stage shows the first 60 cm exactly as printed · 🔍 shows the whole strip` : '');
+  return opticFullCanvas(prevH, true);
+}
+
+/* one renderer for preview, export and print: the same rows, the same dither (V1.8.1) */
+/* 🎲: random pattern and settings inside each slider's range */
+function opticDice(quiet){
+  const R = (a, b) => a + Math.random() * (b - a), set = (id, v) => { const e = $(id); if(e){ e.value = v; } };
+  const pats = [...$('opticPattern').options].map(o => o.value); $('opticPattern').value = pats[Math.floor(Math.random() * pats.length)];
+  set('opticFreq', Math.round(R(8, 40))); set('opticFreq2', Math.round(R(8, 40))); set('opticOffX', Math.round(R(-90, 90))); set('opticOffY', Math.round(R(-90, 90)));
+  set('opticTwist', Math.round(R(-120, 120))); set('opticWarp', R(0.7, 2.2).toFixed(1)); set('opticPinch', R(-1.5, 1.5).toFixed(1)); set('opticFolds', Math.random() < .45 ? 1 : Math.round(R(2, 10)));
+  set('opticPhase', R(0, 6.2).toFixed(1)); set('opticPoster', Math.random() < .6 ? 0 : Math.round(R(2, 8)));
+  if(!quiet) log('🎲 New Optical pattern: ' + $('opticPattern').selectedOptions[0].textContent, 'ok');
+}
+function opticFadeRows(){ const v = +(($('opticFade') || {}).value || 0); return Math.round(v / 100 * 192); }
+function opticRowsCanvas(P, y0, rows, fit, H){
+  const {yMap} = opticMapping(fit, H), F = opticFadeRows(), tiled = fit !== 'evolve';
+  const A = applyOverallTextOverlay(opticPatternCanvas(P, rows, r => yMap(y0 + r), r => y0 + r), P);
+  if(!F || !tiled) return A;
+  /* fade: the last F rows of each tile cross-fade into the next tile's start, continued backwards (seamless) */
+  const yNext = g => { const i = Math.floor(g / 384), d = (i + 1) * 384 - g, s0 = yMap((i + 1) * 384), dir = Math.sign(yMap((i + 1) * 384 + 1) - s0) || 1; return s0 - d * dir; };
+  const B = applyOverallTextOverlay(opticPatternCanvas(P, rows, r => yNext(y0 + r), r => y0 + r), P);
+  const xa = A.getContext('2d'), da = xa.getImageData(0, 0, A.width, rows), db = B.getContext('2d').getImageData(0, 0, B.width, rows);
+  for(let r = 0; r < rows; r++){ const g = y0 + r, loc = ((g % 384) + 384) % 384, t = loc >= 384 - F ? (loc - (384 - F)) / F : 0; if(!t) continue;
+    const w = t * t * (3 - 2 * t); for(let x = 0, j = r * A.width * 4; x < A.width; x++, j += 4) for(let c = 0; c < 3; c++) da.data[j + c] = da.data[j + c] * (1 - w) + db.data[j + c] * w; }
+  xa.putImageData(da, 0, 0); return A;
+}
+function opticFullCanvas(maxRows, quiet){
+  const full = Math.round(Math.min(opticLenCm(), 300) * 80), H = maxRows ? Math.min(maxRows, full) : full, P = opticParams(), fit = $('opticFit').value;
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
+  for(let y0 = 0; y0 < H; y0 += 192){ const rows = Math.min(192, H - y0), cv = opticRowsCanvas(P, y0, rows, fit, full), mono = lumToMono(canvasLum(cv), W, rows, y0), id = ox.createImageData(W, rows);
+    for(let i = 0, j = 0; i < mono.length; i++, j += 4){ const v = mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; } ox.putImageData(id, 0, y0); }
+  if(!quiet && opticLenCm() > 300) log('Optical export capped at 300 cm (memory).', 'err');
+  return out;
 }
 
 
@@ -7170,6 +7248,7 @@ $('btnFlip').addEventListener('click', () => { if(stereoEyeOp('flip')) return; m
 $('stEyeShape').addEventListener('change', () => { if(stereoL && stereoR && src && src.mod === 'stereo') autoAlignAndComposeStereo(!lastAlign); });
 ['fCam','fLib'].forEach(id => $(id).addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; }));
 ['mode','frame','stampOpt','br','ct','gm','th','sf','invert'].forEach(id => $(id).addEventListener('input', schedule));
+['lkSharp','lkShadow','lkHigh','lkVig'].forEach(id => $(id).addEventListener('input', () => { $(id + 'V').textContent = $(id).value; schedule(); }));
 $('caption').addEventListener('input', schedule);
 ['mode','br','ct','gm','th','invert'].forEach(id => { $(id).addEventListener('input', refreshLookBadge); $(id).addEventListener('change', refreshLookBadge); });
 blank(); applyLook('portrait');
@@ -7407,7 +7486,7 @@ function renderHistory(){
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
     const btn = document.createElement('button'); btn.textContent = 'Load'; btn.addEventListener('click', () => rollLoadAsked(it, wrap)); bt.appendChild(btn);
-    if(signed && typeof youStar === 'function'){ const gb = document.createElement('button'); gb.textContent = '☆ Gallery'; gb.title = 'Share it and put it in the gallery on your public profile'; armed(gb, 'Make public?', () => youStar(rollItemCanvas(it), rollTags(it), gb)); bt.appendChild(gb); }
+    if(signed && typeof youStar === 'function'){ const gb = document.createElement('button'); gb.textContent = '☆'; gb.title = 'Share it and put it in the gallery on your public profile'; armed(gb, 'Public?', () => youStar(rollItemCanvas(it), rollTags(it), gb)); bt.appendChild(gb); }
     if(signed && !it.cloud){ const cb = document.createElement('button'); cb.textContent = '☁ Send'; cb.title = 'Send to your cloud'; cb.addEventListener('click', () => rollToCloud(it, cb)); bt.appendChild(cb); }
     if(typeof panoOpen === 'function' && panoOpen()){ const mb = document.createElement('button'); mb.textContent = '🧩 To mural'; mb.title = 'Add as the next Mural frame';
       mb.addEventListener('click', () => { const c = rollItemCanvas(it); if(c && addPanoCanvas(c)) log('Mural frame #'+panoFrames.length+' from the roll', 'ok'); }); bt.appendChild(mb); }
@@ -8632,8 +8711,7 @@ async function printOpticContinuous(){
     for(const y0 of starts){
       if(opticAbort || streamAbort) break;
       const rows = Math.min(BAND, H - y0);
-      const bandPat = opticPatternCanvas(P, rows, r => yMap(y0 + r), r => y0 + r);
-      const cv = applyOverallTextOverlay(bandPat, P);
+      const cv = opticRowsCanvas(P, y0, rows, fit, H);   /* V1.8.1: same rows as preview + export (fade included) */
       const mono = lumToMono(canvasLum(cv), W, rows, y0);
       await sink.push(mono, W, rows);
       done += rows;
@@ -9788,7 +9866,7 @@ function commCard(p, mine){
     if(COMM.store.block && p.authorId){ const blk = pillBtn('🚫', 'comm-report'); blk.title = 'Block this person';
       armed(blk, 'Block?', async () => { try{ await COMM.store.block(p.authorId); log('Blocked ' + (p.author || 'that person') + ': you will not see their posts.', 'ok'); commRender(); }catch(e){ log('Block: ' + errStr(e), 'err'); } }); row.appendChild(blk); }
   } else {
-    if(COMM.store.setGallery){ const gal = pillBtn(p.inGallery ? '★ In my gallery' : '☆ To my gallery'); gal.addEventListener('click', async () => { try{ await COMM.store.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; gal.textContent = p.inGallery ? '★ In my gallery' : '☆ To my gallery'; }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); row.appendChild(gal); }
+    if(COMM.store.setGallery){ const gal = pillBtn(p.inGallery ? '★' : '☆'); gal.title = 'My gallery'; gal.classList.toggle('active', !!p.inGallery); gal.addEventListener('click', async () => { try{ await COMM.store.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; gal.textContent = p.inGallery ? '★' : '☆'; gal.classList.toggle('active', p.inGallery); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); row.appendChild(gal); }
     const del = pillBtn('🗑'); del.title = 'Delete my post'; armed(del, 'Delete?', async () => { try{ await COMM.store.remove(p.id); card.remove(); }catch(e){ log('Delete: ' + errStr(e), 'err'); } }); row.appendChild(del);
   }
   card.appendChild(row);
@@ -9827,7 +9905,7 @@ async function commRender(){
   if(g === 'admin'){ list.hidden = true; $('adminPanel').hidden = false; return adminRender(); }
   if(g === 'chal'){ list.hidden = true; $('commNote').hidden = true; const cb = $('chalBox'); if(cb && cb.parentNode !== $('chalPanel')) $('chalPanel').appendChild(cb); if(cb) cb.hidden = false; $('chalPanel').hidden = false; return; }   /* Dec 9: challenges live in Community */
   if(g === 'vote'){ list.hidden = true; $('votePanel').hidden = false; if(typeof voteRender === 'function') voteRender(); return; }
-  if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; $('musClkRow').hidden = !$('musClock').checked; musTagsRender(); musPreviewStart(true); return; }
+  if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; $('musClkRow').hidden = !$('musClock').checked; musTagsRender(); musHideRender(); musPreviewStart(true); return; }
   if(g === 'ideas'){
     IDEAS.forEach(idea => {
       const card = document.createElement('div'); card.className = 'card comm-card idea-card';
@@ -9856,9 +9934,11 @@ $('commView').addEventListener('change', () => { COMM.view = $('commView').value
 const MUS = {items: [], i: 0, t: 0, playing: true, hideT: 0, clk: 0, prev: {items: [], i: 0, t: 0, clk: 0}};
 function musOpts(){ return {fit: $('musFit').value, fx: $('musFx').value, orient: $('musOrient').value, bw: $('musBW').checked, bg: $('musBg').value, info: $('musInfo').checked,
   clock: $('musClock').checked, clkType: $('musClkType').value, clkBack: $('musClkBack').value, speed: (+$('musSpeed').value || 5)}; }
+const MUS_DARK = new Set(['#0d0d0d', 'velvet', 'wood', 'night', 'concrete']);
 function musApply(root, o){
-  root.dataset.fit = o.fit; root.dataset.fx = o.fx; root.dataset.orient = o.orient; root.classList.toggle('mus-bw', o.bw); root.style.background = o.bg;
-  const cap = root.querySelector('.mus-cap'); if(cap){ cap.style.color = o.bg === '#0d0d0d' ? '#eee' : '#222'; cap.hidden = !o.info; }
+  root.dataset.fit = o.fit; root.dataset.fx = o.fx; root.dataset.orient = o.orient; root.classList.toggle('mus-bw', o.bw);
+  root.dataset.bg = o.bg.startsWith('#') ? '' : o.bg; root.style.background = o.bg.startsWith('#') ? o.bg : ''; root.style.backgroundImage = o.bg === 'custom' && MUS.bgImg ? 'url(' + MUS.bgImg + ')' : '';
+  const cap = root.querySelector('.mus-cap'); if(cap){ cap.style.color = MUS_DARK.has(o.bg) || (o.bg === 'custom') ? '#eee' : '#222'; cap.hidden = !o.info; }
 }
 /* show item p in root (cross-over between the two layers) */
 function musShow(root, p, o){
@@ -9882,11 +9962,12 @@ function musClockDraw(root, o){
   if(!ck){ ck = document.createElement('div'); ck.className = 'mus-clock'; root.appendChild(ck); }
   ck.hidden = false; ck.className = 'mus-clock back-' + o.clkBack + ' type-' + o.clkType + (root.classList.contains('mus-mini') ? ' mini' : '');
   const d = new Date(), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds(), pad = x => String(x).padStart(2, '0');
+  if(o.clkType === 'bedside' || o.clkType === 'lcd'){ musSevenSeg(ck, o, h, m, s); return; }
   if(o.clkType === 'digital' || o.clkType === 'digsec'){ ck.textContent = pad(h) + ':' + pad(m) + (o.clkType === 'digsec' ? ':' + pad(s) : ''); return; }
   if(o.clkType === 'flip'){ ck.innerHTML = [pad(h), pad(m)].map(t => '<b>' + t[0] + '</b><b>' + t[1] + '</b>').join('<i>:</i>'); return; }
   if(o.clkType === 'words'){ const mm = Math.round(m / 5) * 5, hh = (h + (mm > 30 ? 1 : 0)) % 12, nm = {0: '', 5: 'five past', 10: 'ten past', 15: 'quarter past', 20: 'twenty past', 25: 'twenty-five past', 30: 'half past', 35: 'twenty-five to', 40: 'twenty to', 45: 'quarter to', 50: 'ten to', 55: 'five to', 60: ''}[mm];
     ck.textContent = 'it is ' + (nm ? nm + ' ' : '') + MUS_WORDS[hh] + (mm === 0 || mm === 60 ? " o'clock" : ''); return; }
-  let cv = ck.querySelector('canvas'); if(!cv){ ck.innerHTML = ''; cv = document.createElement('canvas'); cv.width = cv.height = 240; ck.appendChild(cv); }
+  let cv = ck.querySelector('canvas.an'); if(!cv){ ck.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'an'; cv.width = cv.height = 240; ck.appendChild(cv); }
   const x = cv.getContext('2d'), R = 112, dark = o.clkBack === 'dark' || (o.clkBack === 'none' && o.bg === '#0d0d0d'), ink = dark ? '#eee' : '#111';
   x.clearRect(0, 0, 240, 240); x.save(); x.translate(120, 120); x.strokeStyle = ink; x.fillStyle = ink; x.lineCap = 'round';
   if(o.clkType === 'quartz'){ x.lineWidth = 4; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke();
@@ -9898,13 +9979,43 @@ function musClockDraw(root, o){
   if(o.clkType === 'quartz'){ hand(s * Math.PI / 30, R * .88, 2, '#dc2626'); x.fillStyle = '#dc2626'; }
   x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); x.restore();
 }
+/* V1.8.1 hide chips: colour / black & white are measured on the picture (cached), the rest come from the "Made with" tags */
+const MUS_HIDE = [['colour', '🌈 Colour pictures'], ['bw', '⚫ Black & white pictures'], ['frame', '🖼 Framed pictures'], ['zine', '📖 Zines'], ['pixel art', '👾 Pixel art'], ['mural', '🧩 Murals'], ['doodle', '🖍 Doodles'], ['receipt', '🧾 Receipts & text'], ['long', '📜 Very long strips']];
+function musHideOn(){ try{ return JSON.parse(localStorage.getItem('fotitasMusHide') || '[]') || []; }catch(_){ return []; } }
+const MUS_COL = new Map();
+function musIsColour(p){ if(MUS_COL.has(p.image)) return MUS_COL.get(p.image); const pr = new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let sat = 0;
+      for(let i = 0; i < d.length; i += 4){ const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]); if(mx - mn > 40) sat++; } p._h = im.naturalHeight / Math.max(1, im.naturalWidth); res(sat > 40); }catch(_){ res(false); } };
+    im.onerror = () => res(false); im.src = p.image; }); MUS_COL.set(p.image, pr); return pr; }
+async function musItemsFilterAsync(all){
+  const hide = new Set(musHideOn()), base = musItemsFilter(all); if(!hide.size) return base;
+  const out = []; for(const p of base){ const m = (p.mods || '').toLowerCase();
+    if(hide.has('frame') && /frame/.test(m)) continue; if(hide.has('zine') && (/zine/.test(m) || p.gallery === 'zine' || p.zine)) continue;
+    if(hide.has('pixel art') && /pixel/.test(m)) continue; if(hide.has('mural') && /mural/.test(m)) continue; if(hide.has('doodle') && /doodle/.test(m)) continue; if(hide.has('receipt') && /receipt|haiku|label/.test(m)) continue;
+    if(hide.has('colour') || hide.has('bw') || hide.has('long')){ const col = await musIsColour(p); if(hide.has('colour') && col) continue; if(hide.has('bw') && !col) continue; if(hide.has('long') && p._h > 3) continue; }
+    out.push(p); } return out; }
+function musHideRender(){ const box = $('musHide'); if(!box) return; const on = new Set(musHideOn()); box.innerHTML = '';
+  MUS_HIDE.forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill mus-hide' + (on.has(k) ? ' active' : ''); b.textContent = (on.has(k) ? '🚫 ' : '') + t;
+    b.addEventListener('click', () => { on.has(k) ? on.delete(k) : on.add(k); if(k === 'colour' && on.has('colour')) on.delete('bw'); if(k === 'bw' && on.has('bw')) on.delete('colour'); try{ localStorage.setItem('fotitasMusHide', JSON.stringify([...on])); }catch(_){} musHideRender(); musPreviewStart(true); }); box.appendChild(b); }); }
 function musItemsFilter(all){
-  const on = musTagsOn(), not = $('musNot').value.toLowerCase();
-  return all.filter(p => !(p.reports >= 3) && p.image && !(not && ((p.mods || '').toLowerCase().includes(not) || p.gallery === 'zine' || (not === 'zine' && p.zine)))
-    && (!on.length || on.some(t => (p.mods || '').toLowerCase().includes(t.toLowerCase()))));
+  const on = musTagsOn();
+  return all.filter(p => !(p.reports >= 3) && p.image && (!on.length || on.some(t => (p.mods || '').toLowerCase().includes(t.toLowerCase()))));
+}
+/* 7-segment bedside clock (red LED or grey LCD), drawn on a canvas */
+function musSevenSeg(ck, o, h, m, s){
+  let cv = ck.querySelector('canvas.ss'); if(!cv){ ck.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'ss'; cv.width = 400; cv.height = 150; ck.appendChild(cv); }
+  const x = cv.getContext('2d'), lcd = o.clkType === 'lcd', on = lcd ? '#1d2a1d' : '#ff2b1c', off = lcd ? 'rgba(0,0,0,.07)' : 'rgba(255,40,20,.08)';
+  x.clearRect(0, 0, 400, 150); if(lcd){ x.fillStyle = '#b9c7a3'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 388, 138, 14) : x.rect(6, 6, 388, 138); x.fill(); } else { x.fillStyle = '#0b0b0b'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 388, 138, 18) : x.rect(6, 6, 388, 138); x.fill(); }
+  const SEG = {0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'};
+  const dig = (n, ox) => { const w = 62, hh = 100, t = 11, y0 = 25, seg = {a: [ox + t, y0, w - 2 * t, t], d: [ox + t, y0 + hh - t, w - 2 * t, t], g: [ox + t, y0 + hh / 2 - t / 2, w - 2 * t, t], f: [ox, y0 + t, t, hh / 2 - 1.5 * t], b: [ox + w - t, y0 + t, t, hh / 2 - 1.5 * t], e: [ox, y0 + hh / 2 + t / 2, t, hh / 2 - 1.5 * t], c: [ox + w - t, y0 + hh / 2 + t / 2, t, hh / 2 - 1.5 * t]};
+    Object.entries(seg).forEach(([k, r]) => { const lit = n !== null && SEG[n].includes(k); x.fillStyle = lit ? on : off; if(lit && !lcd){ x.shadowColor = '#ff3b2a'; x.shadowBlur = 10; } else x.shadowBlur = 0;
+      const [a, b, c, d] = r, k2 = Math.min(c, d) / 2; x.beginPath(); if(c > d){ x.moveTo(a, b + k2); x.lineTo(a + k2, b); x.lineTo(a + c - k2, b); x.lineTo(a + c, b + k2); x.lineTo(a + c - k2, b + d); x.lineTo(a + k2, b + d); } else { x.moveTo(a + k2, b); x.lineTo(a + c, b + k2); x.lineTo(a + c, b + d - k2); x.lineTo(a + k2, b + d); x.lineTo(a, b + d - k2); x.lineTo(a, b + k2); } x.closePath(); x.fill(); }); x.shadowBlur = 0; };
+  const H12 = h % 12 || 12; dig(H12 >= 10 ? 1 : null, 30); dig(H12 % 10, 105); dig(Math.floor(m / 10), 215); dig(m % 10, 290);
+  x.fillStyle = s % 2 ? on : off; [[190, 55], [190, 95]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); });
+  x.fillStyle = on; x.font = 'bold 16px sans-serif'; x.fillText(h < 12 ? 'AM' : 'PM', 360, 40);
 }
 async function museumStart(){
-  try{ MUS.items = musItemsFilter(await COMM.store.list('art', {offset: 0, limit: 200, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})); }
+  try{ MUS.items = await musItemsFilterAsync(await COMM.store.list('art', {offset: 0, limit: 200, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})); }
   catch(e){ log('Museum: ' + errStr(e), 'err'); return; }
   if(!MUS.items.length){ log('Museum: no pictures with these tags yet.', 'err'); return; }
   if($('musOrder').value === 'random') MUS.items.sort(() => Math.random() - 0.5);
@@ -9929,7 +10040,9 @@ function musTagsOn(){ try{ return JSON.parse(localStorage.getItem('fotitasMusTag
 function musTagsRender(){
   const box = $('musTags'); if(!box) return; const on = new Set(musTagsOn()); box.innerHTML = '';
   const all = (typeof tagList === 'function' ? tagList() : []).filter(t => !/^Look: |^Frame$/.test(t));
-  all.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (on.has(t) ? ' active' : ''); b.textContent = t;
+  { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill mus-all' + (on.size ? '' : ' active'); b.textContent = on.size ? '✱ ALL (show everything)' : '✱ ALL ✓';
+    b.addEventListener('click', () => { try{ localStorage.setItem('fotitasMusTags', '[]'); }catch(_){} musTagsRender(); musPreviewStart(true); }); box.appendChild(b); }
+  all.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (on.has(t) ? ' active' : ''); b.textContent = (on.has(t) ? '✓ ' : '') + t;
     b.addEventListener('click', () => { on.has(t) ? on.delete(t) : on.add(t); try{ localStorage.setItem('fotitasMusTags', JSON.stringify([...on])); }catch(_){} musTagsRender(); musPreviewStart(true); }); box.appendChild(b); });
   const hint = $('musTagsHint'); if(hint) hint.textContent = on.size ? 'Showing only: ' + [...on].join(', ') : 'Showing everything (switch tags on to narrow it down)';
 }
@@ -9940,14 +10053,18 @@ function musDemo(i){ const c = document.createElement('canvas'); c.width = 384; 
 async function musPreviewStart(refetch){
   const R = $('musMini'); if(!R || R.closest('[hidden]')) return;
   if(refetch || !MUS.prev.items.length){
-    try{ MUS.prev.items = musItemsFilter(await COMM.store.list('art', {offset: 0, limit: 40, sort: $('musOrder').value === 'liked' ? 'top' : 'new'})).slice(0, 6); }catch(_){ MUS.prev.items = []; }
-    if(!MUS.prev.items.length) MUS.prev.items = [0, 1, 2].map(musDemo);
+    if(!MUS.prev.items.length) MUS.prev.items = [0, 1, 2].map(musDemo);   /* V1.8.1: samples at once, real pictures when they arrive */
+    const tk = (MUS.prev.tk = (MUS.prev.tk || 0) + 1);
+    (async () => { try{ const it = (await musItemsFilterAsync(await COMM.store.list('art', {offset: 0, limit: 40, sort: $('musOrder').value === 'liked' ? 'top' : 'new'}))).slice(0, 6); if(tk === MUS.prev.tk && it.length) MUS.prev.items = it; }catch(_){} })();
   }
   const step = () => { if(R.closest('[hidden]')){ musPreviewStop(); return; } const o = musOpts(); musApply(R, o); musShow(R, MUS.prev.items[MUS.prev.i % MUS.prev.items.length], Object.assign({}, o, {speed: Math.min(o.speed, 3)})); MUS.prev.i++; clearTimeout(MUS.prev.t); MUS.prev.t = setTimeout(step, Math.min(o.speed, 3) * 1000); };
   clearInterval(MUS.prev.clk); MUS.prev.clk = setInterval(() => musClockDraw(R, musOpts()), 1000); musClockDraw(R, musOpts());
   step();
 }
 function musPreviewStop(){ clearTimeout(MUS.prev.t); clearInterval(MUS.prev.clk); }
+$('musBgFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { MUS.bgImg = r.result; try{ localStorage.setItem('fotitasMusBgImg', r.result.length < 1500000 ? r.result : ''); }catch(_){} musPreviewStart(); }; r.readAsDataURL(f); });
+try{ MUS.bgImg = localStorage.getItem('fotitasMusBgImg') || ''; }catch(_){}
+$('musBg').addEventListener('change', () => { if($('musBg').value === 'custom' && !MUS.bgImg) $('musBgFile').click(); });
 ['musSpeed', 'musOrder', 'musOrient', 'musFit', 'musNot', 'musBg', 'musFx', 'musBW', 'musInfo', 'musClock', 'musClkType', 'musClkBack'].forEach(id => { const e = $(id); if(e) e.addEventListener('change', () => { $('musClkRow').hidden = !$('musClock').checked; musPreviewStart(id === 'musOrder' || id === 'musNot'); }); });
 $('btnMuseum').addEventListener('click', museumStart);
 $('museum').addEventListener('pointerdown', museumBar);
@@ -11408,9 +11525,9 @@ function collage(list, layout, gap, bg, tall){
   const Wd = 384, Ht = Math.round(Wd * (tall === 'tall' ? 1.5 : tall === 'sq' ? 1 : 1.25)), c = mk(Wd, Ht), x = c.getContext('2d');
   x.fillStyle = bg === 'black' ? '#000' : '#fff'; x.fillRect(0, 0, Wd, Ht);
   if(layout === 'pile'){
-    const r = rnd(7), n = Math.min(5, list.length), cw = 200, ch = 236;
+    const r = rnd(7), n = Math.min(5, list.length), cw = 200, ch = 236, spread = 30 + gap * 2.5;   /* V1.8.1: spacing spreads the pile */
     for(let i = 0; i < n; i++){
-      const cx = 192 + (i - (n - 1) / 2) * (n > 1 ? 60 : 0), cy = Ht / 2 + (r() - .5) * 80, a = (r() - .5) * .5;
+      const cx = 192 + (i - (n - 1) / 2) * (n > 1 ? Math.min(spread, 160 / Math.max(1, (n - 1) / 2)) : 0), cy = Ht / 2 + (r() - .5) * 80, a = (r() - .5) * .5;
       x.save(); x.translate(cx, cy); x.rotate(a); x.fillStyle = '#fff'; x.fillRect(-cw / 2, -ch / 2, cw, ch);
       cover(x, list[i], -cw / 2 + 10, -ch / 2 + 10, cw - 20, cw - 20); x.lineWidth = 4; x.strokeStyle = '#000'; x.strokeRect(-cw / 2, -ch / 2, cw, ch); x.lineWidth = 2; x.strokeRect(-cw / 2 + 10, -ch / 2 + 10, cw - 20, cw - 20); x.restore();
     }
@@ -11418,7 +11535,7 @@ function collage(list, layout, gap, bg, tall){
   }
   const cells = LAYOUTS[layout] || LAYOUTS.g22;
   cells.forEach((q, i) => {
-    const px = Math.round(q[0] * Wd + gap / 2), py = Math.round(q[1] * Ht + gap / 2), pw = Math.round(q[2] * Wd - gap), ph = Math.round(q[3] * Ht - gap);
+    const iw = Wd - gap, ih = Ht - gap, px = Math.round(gap + q[0] * iw), py = Math.round(gap + q[1] * ih), pw = Math.round(q[2] * iw - gap), ph = Math.round(q[3] * ih - gap);   /* V1.8.1: same gap between photos and at the edges */
     cover(x, list[i % list.length], px, py, pw, ph); if(gap >= 6){ x.lineWidth = 2; x.strokeStyle = bg === 'black' ? '#fff' : '#000'; x.strokeRect(px, py, pw, ph); }
   });
   return c;
@@ -11530,13 +11647,20 @@ function stkRebuild(){
   ['stkShape', 'stkCols', 'stkRows', 'stkCut', 'stkFill'].forEach(id => { const l = $(id).closest('label'); if(l) l.style.opacity = isGrid ? '' : '.45'; });
   $('btnStkPdf').hidden = o.out !== 'pdf';
   const list = stkList(); if(!list.length){ $('stkSizeInfo').textContent = 'Add photos (or load one on the stage).'; return; }
-  if(!isGrid){ send(collage(list, o.layout, Math.max(0, o.gap / 2 | 0), 'white', '54'), 'Collage', true); $('stkSizeInfo').textContent = 'Collage: 48 mm wide on the thermal roll.'; return; }
+  if(o.out === 'pdf'){ const a4 = stkA4(list, o), pv = mk(1240, 1754); pv.getContext('2d').drawImage(a4, 0, 0, 1240, 1754); send(pv, 'A4 sheet', true); $('stkSizeInfo').textContent = 'A4 sheet (210 × 297 mm), exactly what the PDF exports.' + (isGrid ? ' Each sticker ' + a4.cellMm.toFixed(1) + ' mm.' : ''); return; }   /* V1.8.1: the stage shows the A4 page */
+  if(!isGrid){ send(collage(list, o.layout, Math.max(0, o.gap), 'white', '54'), 'Collage', true); $('stkSizeInfo').textContent = 'Collage: 48 mm wide on the thermal roll.'; return; }
   const th = stickerSheet2(list, Object.assign({}, o, {out: 'thermal'})), pd = stickerSheet2(list, Object.assign({}, o, {out: 'pdf'}));
   $('stkSizeInfo').textContent = 'Each sticker: ' + th.cellMm.toFixed(1) + ' mm on the thermal roll (' + th.cells + ' stickers, ' + (th.height / 8).toFixed(0) + ' mm of paper) · ' + pd.cellMm.toFixed(1) + ' mm on an A4 PDF (' + pd.cells + ' per page).';
   send(th, 'Sticker sheet', true);
 }
+function stkA4(list, o){
+  const P = mk(2480, 3508), x = P.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 2480, 3508); let cellMm = 0;
+  if(o.layout === 'stickers'){ const c = stickerSheet2(list, Object.assign({}, o, {out: 'pdf'})); x.drawImage(c, 0, 0, 2480, Math.min(3508, c.height), 0, 0, 2480, Math.min(3508, c.height)); cellMm = c.cellMm; }
+  else { const c = collage(list, o.layout, Math.max(0, o.gap), 'white', '54'), m = 140, s = Math.min((2480 - m * 2) / c.width, (3508 - m * 2) / c.height); x.imageSmoothingQuality = 'high'; x.drawImage(c, (2480 - c.width * s) / 2, m, c.width * s, c.height * s); }
+  P.cellMm = cellMm; return P;
+}
 function stkPdf(){
-  const list = stkList(); if(!list.length) return; const c = stickerSheet2(list, Object.assign(stkOpts(), {out: 'pdf'})), url = c.toDataURL('image/png'), w = window.open('', '_blank');
+  const list = stkList(); if(!list.length) return; const c = stkA4(list, stkOpts()), url = c.toDataURL('image/png'), w = window.open('', '_blank');
   if(!w){ msg('Allow pop-ups to open the PDF.'); return; }
   w.document.write('<!doctype html><html><head><title>FOTITAS sticker sheet</title><style>@page{size:A4;margin:0}html,body{margin:0}img{width:210mm;display:block}</style></head><body><img src="' + url + '"><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
   w.document.close();
@@ -11637,21 +11761,48 @@ function haikuCard2(photo, h, shape){
 
 /* ---------- Funny Mirror ---------- */
 const FM_MODES = [['bulge', '🎈 Big head'], ['pinch', '🤏 Tiny head'], ['tall', '🦒 Tall'], ['wide', '🐸 Wide'], ['wave', '〰 Wobbly'], ['splitL', '◧ Left twin'], ['splitR', '◨ Right twin'], ['splitT', '⬒ Top twin'], ['quad', '❖ Kaleido 4'],
-  ['k6', '✳ Kaleido 6'], ['k8', '❋ Kaleido 8'], ['k12', '✺ Kaleido 12'], ['tunnel', '▣ Tunnel'], ['tunnelO', '◎ Round tunnel'], ['diag', '⟍ Diagonal twin']];
-const FM_USES = {bulge: 'ap', pinch: 'ap', tall: 'ap', wide: 'ap', wave: 'a', tunnel: 'a', tunnelO: 'a', k6: 'px', k8: 'px', k12: 'px'};   /* a = strength slider, p = position slider */
+  ['k3', '△ Kaleido 3'], ['k5', '⬠ Kaleido 5'], ['k6', '✳ Kaleido 6'], ['k8', '❋ Kaleido 8'], ['k12', '✺ Kaleido 12'], ['k16', '✹ Kaleido 16'], ['k24', '❂ Kaleido 24'], ['tunnel', '▣ Tunnel'], ['tunnelO', '◎ Round tunnel'], ['diag', '⟍ Diagonal twin'],
+  ['swirl', '🌀 Swirl'], ['fisheye', '🐟 Fisheye'], ['ripple', '💧 Ripple'], ['slices', '▥ Slices'], ['melt', '🫠 Melt']];
+const FM_USES = {bulge: 'ap', pinch: 'ap', tall: 'ap', wide: 'ap', wave: 'a', tunnel: 'aflr', tunnelO: 'aflr', k3: 'pxs', k5: 'pxs', k6: 'pxs', k8: 'pxs', k12: 'pxs', k16: 'pxs', k24: 'pxs', swirl: 'aps', fisheye: 'ap', ripple: 'ap', slices: 'afl', melt: 'ap'};   /* a strength, p position, x centre, f fade, l white line, r layers, s spin; zoom for all */   /* a = strength slider, p = position slider */
 let FM_X = 50;
 function fmKaleido(a, W, H, n, cyf, cxf){
-  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W * (cxf || .5), cy = H * cyf, seg = Math.PI * 2 / n;
+  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W * (cxf || .5), cy = H * cyf, seg = Math.PI * 2 / n, spin = +(($('fmSpin') || {}).value || 0) * Math.PI / 180;
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
-    const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); let t = Math.atan2(dy, dx) - Math.PI / 2; t = ((t % seg) + seg) % seg; if(t > seg / 2) t = seg - t;
+    const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); let t = Math.atan2(dy, dx) - Math.PI / 2 + spin; t = ((t % seg) + seg) % seg; if(t > seg / 2) t = seg - t;
     const sx = Math.min(W - 1, Math.max(0, Math.round(cx + Math.sin(t) * r))), sy = Math.min(H - 1, Math.max(0, Math.round(cy - Math.cos(t) * r))), q = (sy * W + sx) * 4, p = (y * W + xx) * 4;
     od.data[p] = ad[q]; od.data[p + 1] = ad[q + 1]; od.data[p + 2] = ad[q + 2]; od.data[p + 3] = 255; }
   x.putImageData(od, 0, 0); return c;
 }
+/* V1.8.1 tunnels, pixel by pixel: optional white line, fade between layers, layer count */
+function fmTunnel(a, W, H, round, k){
+  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W / 2, cy = H / 2;
+  const lay = +(($('fmLayers') || {}).value || 0), n = lay || 3 + Math.round(k * 6), f = round ? .74 : .72, lf = Math.log(f), fade = +(($('fmFade') || {}).value || 0) / 100, line = !!($('fmLine') || {}).checked;
+  const smp = (xx, y, sc) => { const sx = Math.min(W - 1, Math.max(0, Math.round(cx + (xx - cx) / sc))), sy = Math.min(H - 1, Math.max(0, Math.round(cy + (y - cy) / sc))); return (sy * W + sx) * 4; };
+  for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
+    const nx = (xx - cx) / (W / 2), ny = (y - cy) / (H / 2), d = round ? Math.hypot(nx, ny) : Math.max(Math.abs(nx), Math.abs(ny)), p = (y * W + xx) * 4;
+    let i = 0, u = 1; if(d < 1 && d > 0){ const L = Math.log(d) / lf; i = Math.min(n - 1, Math.floor(L)); u = L - i; if(i >= n - 1) u = 1; }
+    const q = smp(xx, y, Math.pow(f, i)); let r = ad[q], g = ad[q + 1], b = ad[q + 2];
+    if(i > 0 && fade > 0 && u < fade){ const w = 1 - u / fade, ws = w * w * (3 - 2 * w), q2 = smp(xx, y, Math.pow(f, i - 1)); r += (ad[q2] - r) * ws; g += (ad[q2 + 1] - g) * ws; b += (ad[q2 + 2] - b) * ws; }
+    if(line && i > 0 && u * -lf * d * Math.min(W, H) / 2 < 2.2){ r = g = b = 255; }
+    od.data[p] = r; od.data[p + 1] = g; od.data[p + 2] = b; od.data[p + 3] = 255; }
+  x.putImageData(od, 0, 0); return c;
+}
+/* slices: vertical stripes, every other one mirrored; fade softens the seams, the line marks them */
+function fmSlices(a, W, H, k){
+  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), sw = Math.max(6, Math.round(W / (3 + k * 14))), fade = +(($('fmFade') || {}).value || 0) / 100, line = !!($('fmLine') || {}).checked;
+  for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){ const s0 = Math.floor(xx / sw), lx = xx - s0 * sw, sx = s0 % 2 ? s0 * sw + (sw - 1 - lx) : xx, p = (y * W + xx) * 4, q = (y * W + Math.min(W - 1, sx)) * 4;
+    let r = ad[q], g = ad[q + 1], b = ad[q + 2]; const e = Math.min(lx, sw - 1 - lx) / (sw / 2);
+    if(fade > 0 && e < fade){ const w = (1 - e / fade) * .5, q2 = p; r += (ad[q2] - r) * w; g += (ad[q2 + 1] - g) * w; b += (ad[q2 + 2] - b) * w; }
+    if(line && (lx === 0) && xx) r = g = b = 255; od.data[p] = r; od.data[p + 1] = g; od.data[p + 2] = b; od.data[p + 3] = 255; }
+  x.putImageData(od, 0, 0); return c;
+}
 function funnyMirror(src0, mode, amt, pos){
   const W = Math.min(640, src0.width), H = Math.max(2, Math.round(W * src0.height / src0.width)), a = mk(W, H); a.getContext('2d').drawImage(src0, 0, 0, W, H);
+  { const z = +(($('fmZoom') || {}).value || 100) / 100; if(z > 1.001){ const t = mk(W, H); t.getContext('2d').drawImage(a, W * (1 - 1 / z) / 2, H * (1 - 1 / z) / 2, W / z, H / z, 0, 0, W, H); a.getContext('2d').drawImage(t, 0, 0); } }   /* V1.8.1 zoom in */
   const c = mk(W, H), x = c.getContext('2d'), k = amt / 100;
-  if(mode === 'k6' || mode === 'k8' || mode === 'k12') return fmKaleido(a, W, H, +mode.slice(1), Math.max(.05, Math.min(.95, pos / 100)), Math.max(.05, Math.min(.95, (typeof FM_X === 'number' ? FM_X : 50) / 100)));
+  if(mode === 'tunnel' || mode === 'tunnelO') return fmTunnel(a, W, H, mode === 'tunnelO', k);
+  if(mode === 'slices') return fmSlices(a, W, H, k);
+  if(/^k\d+$/.test(mode)) return fmKaleido(a, W, H, +mode.slice(1), Math.max(.05, Math.min(.95, pos / 100)), Math.max(.05, Math.min(.95, (typeof FM_X === 'number' ? FM_X : 50) / 100)));
   if(mode === 'diag'){   /* Dec 9b: a true mirror along the diagonal (top-left → bottom-right) */
     const ad = a.getContext('2d').getImageData(0, 0, W, H).data, od = x.createImageData(W, H);
     for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){ let sx = xx, sy = y; if(y / H > xx / W){ sx = Math.min(W - 1, Math.round(y / H * W)); sy = Math.min(H - 1, Math.round(xx / W * H)); } const p = (y * W + xx) * 4, q = (sy * W + sx) * 4; od.data[p] = ad[q]; od.data[p + 1] = ad[q + 1]; od.data[p + 2] = ad[q + 2]; od.data[p + 3] = 255; }
@@ -11672,6 +11823,10 @@ function funnyMirror(src0, mode, amt, pos){
     else if(mode === 'tall'){ const f = 1 - k * .5; sx = cx + (xx - cx) / f * 1; sx = cx + (xx - cx) * (1 + k * .35); sy = cy + (y - cy) * (1 - k * .15); }   /* Dec 9b: softer */
     else if(mode === 'wide'){ sx = cx + (xx - cx) * (1 - k * .2); sy = cy + (y - cy) * (1 + k * .25); }
     else if(mode === 'wave'){ sx = xx + Math.sin(y / 18) * 14 * k; sy = y + Math.sin(xx / 22) * 10 * k; }
+    else if(mode === 'swirl'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const an = (k * 5 + (+(($('fmSpin') || {}).value || 0)) / 45) * (1 - r) * (1 - r), cs = Math.cos(an), sn = Math.sin(an); sx = cx + dx * cs - dy * sn; sy = cy + dx * sn + dy * cs; } }
+    else if(mode === 'fisheye'){ const R2 = Math.hypot(W, H) / 2, dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R2; if(r > 0 && r < 1){ const f = Math.pow(r, 1 + k * 1.5) / r; sx = cx + dx * f; sy = cy + dy * f; } }
+    else if(mode === 'ripple'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); if(r > 0){ const o = Math.sin(r / 7) * 9 * k; sx = xx + dx / r * o; sy = y + dy / r * o; } }
+    else if(mode === 'melt'){ const t = Math.max(0, (y - cy) / Math.max(1, H - cy)); sy = y - t * t * H * 0.35 * k * (0.6 + 0.4 * Math.sin(xx / 13) * Math.sin(xx / 31)); }
     sx = Math.min(W - 1, Math.max(0, Math.round(sx))); sy = Math.min(H - 1, Math.max(0, Math.round(sy)));
     const p = (y * W + xx) * 4, q = (sy * W + sx) * 4; od.data[p] = ad.data[q]; od.data[p + 1] = ad.data[q + 1]; od.data[p + 2] = ad.data[q + 2]; od.data[p + 3] = 255;
   }
@@ -11798,13 +11953,13 @@ function init(){
   let fmMode = 'bulge';
   const fmMake = () => { const f = cv => funnyMirror(cv, fmMode, +$('fmAmt').value, +$('fmPos').value); f.mod = 'mirror'; return f; };
   const fmApply = () => {
-    const u = FM_USES[fmMode] || ''; $('fmAmtRow').hidden = !u.includes('a'); $('fmPosRow').hidden = !u.includes('p'); $('fmXRow').hidden = !u.includes('x'); $('fmPosL').textContent = u.includes('x') ? 'Centre ↑ ↓' : 'Where (up ↔ down)'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value;
+    const u = FM_USES[fmMode] || ''; $('fmSpinRow').hidden = !u.includes('s'); $('fmFadeRow').hidden = !u.includes('f'); $('fmLayersRow').hidden = !u.includes('r'); $('fmLineRow').hidden = !u.includes('l'); $('fmAmtRow').hidden = !u.includes('a'); $('fmPosRow').hidden = !u.includes('p'); $('fmXRow').hidden = !u.includes('x'); $('fmPosL').textContent = u.includes('x') ? 'Centre ↑ ↓' : 'Where (up ↔ down)'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value;
     preFx = fmMake(); if(betaFx && betaFx.mod === 'sketch'){} 
     if(src && src.mod === 'mirror' && src.base) src = src.base;
     if(src) draw(); if(stream){ liveFxStart(); }
   };
   FM_MODES.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.fm = k; b.classList.toggle('active', k === fmMode); b.addEventListener('click', () => { if(/^k\d/.test(k) && !/^k\d/.test(fmMode)){ $('fmPos').value = 50; $('fmX').value = 50; } fmMode = k; document.querySelectorAll('#fmModes [data-fm]').forEach(x => x.classList.toggle('active', x.dataset.fm === k)); fmApply(); }); $('fmModes').appendChild(b); });
-  let fmT = 0; ['fmAmt', 'fmPos', 'fmX'].forEach(i => on(i, 'input', () => { FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value; clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
+  let fmT = 0; ['fmAmt', 'fmPos', 'fmX', 'fmZoom', 'fmSpin', 'fmFade', 'fmLayers', 'fmLine'].forEach(i => on(i, i === 'fmLine' ? 'change' : 'input', () => { $('fmZoomV').textContent = $('fmZoom').value + '%'; $('fmSpinV').textContent = $('fmSpin').value + '°'; $('fmFadeV').textContent = $('fmFade').value; $('fmLayersV').textContent = +$('fmLayers').value ? $('fmLayers').value : 'auto'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value; clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
   on('btnFmLive', 'click', () => { if(!preFx) fmApply(); if(!stream) $('btnLive').click(); else liveFxStart(); });
   document.querySelector('#tabMirrorCard > .tab-toggle').addEventListener('click', () => { if($('tabMirrorCard').classList.contains('open') && !preFx){ backToPhoto(); fmApply(); } });
   /* a new mod starts from the photo, not from the previous mod's result (receipt, sheet…) */
@@ -12971,7 +13126,7 @@ function jumpApply(j){
 const IDEA_ACT = {'Party photomaton': 'selfo', 'Kids gathering': 'selfo', 'Portrait gifts': 'look:portrait', 'Crops': 'crop', 'Festival gifting': 'frame', 'Texture hunt': 'stickersheet', 'Golden-hour silhouettes': 'look:halftone', 'Collage day': 'decoupage', 'Mandala together': 'live', 'Photowalk': 'live', 'Cheap macro': 'live', 'Postcard chain': 'live', 'Print swap': 'live', 'One-minute portraits': 'live'};
 const IDEA_GO = t => /selfomaton/i.test(t) ? 'selfo' : /zine maker|zine/i.test(t) ? 'zine' : /crop/i.test(t) ? 'crop' : /double/i.test(t) ? 'dexp' : /haiku/i.test(t) ? 'haiku' : /pixel/i.test(t) ? 'pixel' : /mural/i.test(t) ? 'mural' : /sticker/i.test(t) ? 'icons' : /polaroid|high-key/i.test(t) ? 'look:portrait' : 'live';
 { const _cr = commRender; commRender = function(){ const r = _cr.apply(this, arguments);
-  try{ if(COMM.gallery === 'ideas') document.querySelectorAll('#commList .idea-card').forEach((card, i) => { if(card.querySelector('.idea-go') || !IDEAS[i]) return; const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); const act = IDEA_ACT[IDEAS[i].t] || IDEA_GO(IDEAS[i].steps.join(' ')); go.addEventListener('click', () => jumpApply({action: act})); card.appendChild(go); }); }catch(_){}
+  try{ if(COMM.gallery === 'ideas') document.querySelectorAll('#commList .idea-card').forEach((card, i) => { if(card.querySelector('.idea-go') || !IDEAS[i]) return; const go = pillBtn('▶ Take me there'); go.classList.add('idea-go', 'cap-start'); const act = IDEAS[i].a || IDEA_ACT[IDEAS[i].t] || IDEA_GO(IDEAS[i].steps.join(' ')); go.addEventListener('click', () => jumpApply({action: act})); card.appendChild(go); }); }catch(_){}
   try{ if(COMM.gallery === 'chal') chal9Render(); }catch(_){}
   $('commTag').hidden = !['art', 'favs', 'gift'].includes(COMM.gallery);
   return r; }; }
@@ -13051,13 +13206,20 @@ chReminder(); setInterval(chReminder, 60000);
 async function youStar(canvas, tags, btn){
   if(!(COMM_CLOUD && CLOUD.user)){ log('Sign in to your FOTITAS cloud account (👤) to have a gallery.', 'err'); acctShow(); return false; }
   if(!(await agreeHas()) && !(await agreeAsk())){ log('A gallery picture is public: it needs the agreement. Nothing was shared.', 'warn'); return false; }
-  try{ if(btn){ btn.disabled = true; btn.textContent = '★ …'; }
+  try{ if(btn){ btn.disabled = true; btn.textContent = '…'; }
     const c = canvas.height > 2400 ? fitCanvas(canvas, 2400) : canvas;
     const id = await COMM_CLOUD.post({caption: '', settings: '', mods: (tags || []).join(', '), image: c.toDataURL('image/png'), author: CLOUD.display});
     if(id) await COMM_CLOUD.setGallery(id, true);
-    if(btn) btn.textContent = '★ In my gallery'; log('★ Shared and added to your gallery.', 'ok'); return true; }
-  catch(e){ if(btn){ btn.disabled = false; btn.textContent = '☆ Gallery'; } log('Gallery: ' + errStr(e), 'err'); return false; }
+    if(btn){ btn.textContent = STAR_ON; btn.classList.add('active'); } log('★ Shared and added to your gallery.', 'ok'); return true; }
+  catch(e){ if(btn){ btn.disabled = false; btn.textContent = STAR_OFF; } log('Gallery: ' + errStr(e), 'err'); return false; }
 }
+/* V1.8.1: open a picture from YOU on the stage, with every mod and the printer (asks first if work would be lost) */
+async function youOpen(canvasOrPromise, anchor){
+  const go = async () => { const c = await canvasOrPromise; if(!c) return; commClose(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height}; rot = 0; mirror = false; draw(); scrollToStage(); log('✎ Opened on the stage: print it or change it with any mod.', 'ok'); };
+  if(typeof workInProgress === 'function' && workInProgress() && typeof rollAsk === 'function') rollAsk(anchor, 'Open this picture? What is on the stage now will be replaced.', [['💾 Save mine to the roll, then open', () => { try{ saveToHistory(null, false); }catch(_){} go(); }, 'cap-start'], ['Open without saving', go], ['Cancel', null]]);
+  else go(); }
+const urlToCanvas = u => new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); res(c); }; im.onerror = () => rej(new Error('could not load the picture')); im.src = u; });
+const STAR_OFF = '☆', STAR_ON = '★';
 function youSection(body, title, hint){ const h = document.createElement('p'); h.className = 'label'; h.style.marginTop = '12px'; h.textContent = title; body.appendChild(h);
   if(hint){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = hint; body.appendChild(p); }
   const g = document.createElement('div'); g.className = 'you-grid'; body.appendChild(g); return g; }
@@ -13070,25 +13232,32 @@ async function youRender(){
     const b = pillBtn('👤 Sign in'); b.addEventListener('click', () => acctShow()); P.appendChild(b); return; }
   const prof = $('pubBox'); P.appendChild(prof); prof.hidden = false; try{ await pubLoad(); }catch(_){} if(tok !== youRender.tok) return; prof.hidden = false;
   /* 1. your public pictures: star = in your gallery */
-  const g1 = youSection(P, '🌍 Your shared pictures', '★ puts a picture in the gallery on your public profile.');
+  const g1 = youSection(P, '🌍 Your shared pictures', '★ in the gallery on your public profile · ✎ open in the app · 🗑 delete.');
   try{ const posts = await COMM_CLOUD.list('art', {user: CLOUD.user.id, limit: 120}); if(tok !== youRender.tok) return;
     if(!posts.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Nothing shared yet.'; g1.appendChild(e); }
     posts.forEach(p => { const r = youTile(g1, p.image, (p.caption || '') + (p.mods ? ' · ' + p.mods : '')); const s = pillBtn(p.inGallery ? '★' : '☆'); s.title = 'In my gallery'; s.classList.toggle('active', p.inGallery);
-      s.addEventListener('click', async () => { try{ await COMM_CLOUD.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; s.textContent = p.inGallery ? '★' : '☆'; s.classList.toggle('active', p.inGallery); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s); }); }
+      s.addEventListener('click', async () => { try{ await COMM_CLOUD.setGallery(p.id, !p.inGallery); p.inGallery = !p.inGallery; s.textContent = p.inGallery ? '★' : '☆'; s.classList.toggle('active', p.inGallery); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s);
+      const op = pillBtn('✎'); op.title = 'Open in the app (print it, change it)'; op.addEventListener('click', () => youOpen(urlToCanvas(p.image), op)); r.appendChild(op);
+      const dl = pillBtn('🗑'); dl.title = 'Delete this shared picture'; armed(dl, 'Delete?', async () => { try{ await COMM_CLOUD.remove(p.id); dl.closest('.you-tile').remove(); log('Shared picture deleted.', 'ok'); }catch(e){ log('Delete: ' + errStr(e), 'err'); } }); r.appendChild(dl); }); }
   catch(e){ g1.textContent = noServer(e) ? SERVER_SOON : errStr(e); }
   /* 2. your private cloud: ☆ shares it to your gallery (asks first, it becomes public) */
-  const g2 = youSection(P, '☁ Your private cloud', 'Only you see these. ☆ Gallery makes one public and puts it in your gallery (you confirm first).');
+  const g2 = youSection(P, '☁ Your private cloud', 'Only you see these. ☆ makes one public and puts it in your gallery (you confirm first) · ✎ open in the app · 🗑 delete.');
   try{ const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
     if(!files.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your cloud is empty: in the Roll, tap ☁ Send.'; g2.appendChild(e); }
     const urls = files.length ? sbOk(await sb.storage.from('cloud').createSignedUrls(files.map(f => uid + '/' + f.name), 3600)) || [] : [];
     files.forEach((f, i) => { const u = urls[i] && urls[i].signedUrl; if(!u) return; const tags = cloudNameTags(f.name); const r = youTile(g2, u, tags.map(t => '#' + t.replace(/ /g, '')).join(' '));
-      const s = pillBtn('☆ Gallery'); armed(s, 'Make public?', async () => { try{ const c = await blobToCanvas(sbOk(await sb.storage.from('cloud').download(uid + '/' + f.name))); await youStar(c, tags, s); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s); }); }
+      const s = pillBtn(STAR_OFF); s.title = 'Make it public and put it in your gallery'; armed(s, 'Public?', async () => { try{ const c = await blobToCanvas(sbOk(await sb.storage.from('cloud').download(uid + '/' + f.name))); await youStar(c, tags, s); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s);
+      const op = pillBtn('✎'); op.title = 'Open in the app'; op.addEventListener('click', () => youOpen((async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(uid + '/' + f.name))))(), op)); r.appendChild(op);
+      const dl = pillBtn('🗑'); dl.title = 'Delete from my cloud'; armed(dl, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([uid + '/' + f.name])); dl.closest('.you-tile').remove(); historyQueue.forEach(h => { if(h.cloud === uid + '/' + f.name) h.cloud = null; }); log('Deleted from your cloud.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } }); r.appendChild(dl); }); }
   catch(e){ g2.textContent = noServer(e) ? SERVER_SOON : errStr(e); }
   /* 3. from your roll on this phone */
-  const g3 = youSection(P, '🎞 From your roll (this phone)', '☆ Gallery shares a roll picture and puts it in your gallery.');
+  const g3 = youSection(P, '🎞 From your roll (this phone)', '☆ gallery · ☁ save to your cloud · ✎ open in the app · 🗑 delete.');
   if(!historyQueue.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your roll is empty.'; g3.appendChild(e); }
   historyQueue.slice(0, 60).forEach(it => { let u = ''; try{ u = it.thumb.toDataURL('image/jpeg', .7); }catch(_){} const r = youTile(g3, u, rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' '));
-    const s = pillBtn('☆ Gallery'); armed(s, 'Make public?', () => youStar(rollItemCanvas(it), rollTags(it), s)); r.appendChild(s); });
+    const s = pillBtn(STAR_OFF); s.title = 'Make it public and put it in your gallery'; armed(s, 'Public?', () => youStar(rollItemCanvas(it), rollTags(it), s)); r.appendChild(s);
+    if(!it.cloud){ const cb = pillBtn('☁'); cb.title = 'Save to my cloud'; cb.addEventListener('click', async () => { cb.disabled = true; try{ await rollToCloud(it, cb); cb.remove(); }catch(e){ cb.disabled = false; log('Cloud: ' + errStr(e), 'err'); } }); r.appendChild(cb); }
+    const op = pillBtn('✎'); op.title = 'Open in the app'; op.addEventListener('click', () => { commClose(); rollLoadAsked(it, op); scrollToStage(); }); r.appendChild(op);
+    const dl = pillBtn('🗑'); dl.title = 'Delete from the roll'; armed(dl, it.cloud ? 'Delete? (cloud copy stays)' : 'Delete for good?', () => { const k = historyQueue.indexOf(it); if(k >= 0) historyQueue.splice(k, 1); try{ renderHistory(); }catch(_){} dl.closest('.you-tile').remove(); }); r.appendChild(dl); });
 }
 /* tags in cloud file names: <time>__tag1-tag2.png (so cloud pictures are tagged too, no server change needed) */
 function cloudNameTags(name){ const m = /__([a-z0-9_-]+)\.png$/i.exec(name || ''); return m ? m[1].split('-').filter(Boolean).map(t => t.replace(/_/g, ' ')) : []; }
@@ -13126,6 +13295,107 @@ function cloudTagSuffix(tags){ const t = (tags || []).map(x => String(x).toLower
       const no = pillBtn('✕ Reject'); armed(no, 'Reject?', async () => { try{ sbOk(await sb.from('user_challenges').delete().eq('id', r.id)); c.remove(); }catch(e){ log('Reject: ' + errStr(e), 'err'); } });
       c.querySelector('.row').append(ok, no); box.appendChild(c); }); }
   catch(e){ box.innerHTML = ''; const t = document.createElement('p'); t.className = 'bhint'; t.textContent = errStr(e); box.appendChild(t); } }; }
+
+/* ===================== V1.8.1 Ideas: 50 more, categories, the mod each one uses, filters ===================== */
+const IDEA_CATS = [['therapy', '🌿 Therapeutic art'], ['community', '🤝 Community building'], ['free', '🎨 Free art making'], ['self', '🪞 Self exploration'], ['roll', '🎞 Roll & curating'], ['gift', '🎁 Gifts & everyday'], ['kids', '🧸 Kids & family'], ['lab', '🧪 Experiments']];
+const IDEA_CAT_OLD = {'Party photomaton': 'community', 'Kids gathering': 'kids', 'Portrait gifts': 'gift', 'Crops': 'free', 'Festival gifting': 'community', 'Texture hunt': 'free', 'Golden-hour silhouettes': 'free', 'Collage day': 'free', 'Mandala together': 'therapy', 'Photowalk': 'community', 'Cheap macro': 'lab', 'Postcard chain': 'community', 'Print swap': 'community', 'One-minute portraits': 'community'};
+const I = (cat, a, t, s, steps, need) => ({cat, a, t, s, steps, need: need || 'Your phone and the printer'});
+const IDEAS_MORE = [
+  /* 🌿 Therapeutic art */
+  I('therapy', 'doodle', 'Worry, then let go', 'Draw what weighs on you, then change it.', ['Open 🖍 Doodle on a blank page.', 'Draw the worry as a shape, not words.', 'Print it.', 'Tear it, fold it, or glue a nicer picture over it.'], 'Paper bin or a notebook'),
+  I('therapy', 'live', 'Five things I can see', 'A grounding walk for anxious moments.', ['Look around and find 5 things you can see.', 'Photograph each with the 📸 camera.', 'Print the five as a strip.', 'Write one word under each.']),
+  I('therapy', 'haiku', 'Feelings haiku', 'Three lines for one feeling.', ['Take a picture of something that matches your mood.', 'Open 🌸 Haiku and write 5-7-5 syllables about the feeling.', 'Print it and keep it in a journal.']),
+  I('therapy', 'look:halftone', 'Slow photo', 'One picture, ten slow minutes.', ['Pick one object near you.', 'Take 10 photos, moving very slowly around it.', 'Keep only the one that feels calm.', 'Print it with the Halftone look.']),
+  I('therapy', 'optic', 'Breathing pattern', 'A pattern to breathe with.', ['Open 🌀 Optical, set 30 cm.', 'Pick a slow pattern (rings or waves).', 'Print it.', 'Follow the rings with your finger: in on one, out on the next.']),
+  I('therapy', 'decoupage', 'Safe place collage', 'Build a place where you feel safe.', ['Collect 4 photos of calm things (plants, light, a cup, a pet).', 'Cut them out in ✂️ Decoupage.', 'Arrange them as one room.', 'Print and keep it near your bed.'], 'Photos of calm things'),
+  I('therapy', 'mirror', 'Be silly for one minute', 'Laughing at yourself, kindly.', ['Open 🪞 Funny Mirror.', 'Try three styles on your own face.', 'Print the one that makes you smile.', 'Give it to someone who needs a laugh.']),
+  I('therapy', 'timesmear', 'Time passing', 'A picture of a moment you want to slow down.', ['Open Time Smear.', 'Film something moving slowly: steam, leaves, people walking.', 'Print the smear.', 'Write what you want to keep from today.']),
+  I('therapy', 'zine', 'Gratitude zine', 'Eight pages, eight small good things.', ['Open 📖 Zine Maker.', 'One page per good thing from this week.', 'A photo or a doodle on each.', 'Fold it and read it on a hard day.'], 'One sheet of paper, scissors'),
+  I('therapy', 'zine', 'Letter to future me', 'A small book to open in a year.', ['Open 📖 Zine Maker.', 'Pictures of today and what you hope for.', 'Print, fold, date it, put it away for a year.']),
+  I('therapy', 'stickersheet', 'Kind words stickers', 'Stickers that talk nicely to you.', ['Take photos of your favourite places.', 'Open 🔖 Sticker Sheet.', 'Add short kind words on each (Frame → caption).', 'Stick them where you look every day.'], 'Sticker paper'),
+  /* 🤝 Community building */
+  I('community', 'share', 'First post', 'Share one picture with everyone.', ['Make any picture you like.', 'Tap 🌍 Community → Share.', 'Write one line about where it was taken.', 'Like two pictures of other people.']),
+  I('community', 'chal', 'Do the challenge of the day', 'Same subject, many people.', ['Open Challenges → 🎯 Yours.', 'Do today’s challenge.', 'Share it with the challenge name as caption.', 'Look at how others did it.']),
+  I('community', 'booth', 'Neighbour portraits', 'Meet the people on your street.', ['Ask 5 neighbours for a photobooth strip.', 'Print two: one for them, one for you.', 'Make a wall of the street.'], 'A friendly hello'),
+  I('community', 'mural', 'Group mural', 'Everyone adds a piece.', ['Open 🧩 Mural.', 'Each person adds one frame from their phone or the live camera.', 'Print the long mural.', 'Hang it where you met.'], 'A wall, tape'),
+  I('community', 'receipts', 'Pop-up shop receipts', 'A fake little shop for a party.', ['Open 🧾 Receipts.', 'Add silly items (one hug, two stories).', 'Print a receipt for each guest.']),
+  I('community', 'vote', 'Vote for the next mod', 'Shape the app with everyone.', ['Open Community → Vote.', 'Read the ideas.', 'Vote for two, suggest one.']),
+  I('community', 'museum', 'Café museum', 'Turn a screen into a small gallery.', ['Open Community → Museum.', 'Pick tags (Show only) and a clock.', 'Put a tablet or TV on a wall for an evening.']),
+  I('community', 'banner', 'Welcome banner', 'A long banner for a gathering.', ['Open 📜 Banner.', 'Type WELCOME or the group’s name.', 'Print it the long way.', 'Everyone signs it.']),
+  /* 🎨 Free art making */
+  I('free', 'banner', 'One-word banner', 'A giant word on a tiny printer.', ['Open 📜 Banner.', 'Type one word that sums up your day.', 'Print it.', 'Tape it above your door.']),
+  I('free', 'mural', 'Panorama of your room', 'Your whole room on one strip.', ['Open 🧩 Mural.', 'Turn slowly, add a frame every step.', 'Print the strip and roll it like a scroll.']),
+  I('free', 'dexp', 'Two places in one', 'Double exposure of two places you love.', ['Open 👥 Double exposure.', 'Take one picture of a face, one of a place.', 'Print the blend.']),
+  I('free', 'pixel', 'Pixel self-portrait', 'You, in big pixels.', ['Open 👾 Pixel art.', 'Take a selfie.', 'Try 3 sizes and print the one with most character.']),
+  I('free', 'sketch', 'Sketchbook day', 'Photos that look drawn.', ['Open ✏️ Sketch.', 'Photograph 6 everyday objects.', 'Print them as a sketchbook page.']),
+  I('free', 'optic', 'Endless wallpaper', 'A strip that never repeats.', ['Open 🌀 Optical.', 'Set 100 cm and "Ever-changing flow".', 'Tap 🎲 until you love it, print.']),
+  I('free', 'stereo', '3D card', 'A picture that pops out.', ['Open 3D.', 'Take two pictures a step apart.', 'Print and look cross-eyed or with a viewer.']),
+  I('free', 'blend', 'Two faces, one person', 'Blend two faces you know.', ['Open 🎭 Face Blend.', 'Pick two faces (with their OK).', 'Print the blend and guess who’s who.']),
+  /* 🪞 Self exploration */
+  I('self', 'booth', 'Four moods', 'Your face in four feelings.', ['Open the photobooth strip.', 'One picture each: calm, angry, silly, sad.', 'Print and notice which was easiest.']),
+  I('self', 'zine', 'Me in 8 pages', 'A tiny book about you.', ['Open 📖 Zine Maker.', 'Pages: where I live, what I love, what I fear, what I hope…', 'Print and share it only if you want.']),
+  I('self', 'roll', 'My year in 12 pictures', 'Pick the picture of each month.', ['Open your 🎞 Roll.', 'Choose one picture per month.', 'Print them as a strip or a zine.']),
+  I('self', 'live', 'Hands', 'Your hands tell your story.', ['Photograph your hands doing 5 things you do every day.', 'Print them.', 'Write what each hand knows how to do.']),
+  I('self', 'blend', 'Then and now', 'Blend an old photo of you with today.', ['Scan an old photo of yourself.', 'Open 🎭 Face Blend with a new selfie.', 'Print the in-between you.']),
+  I('self', 'haiku', 'Morning pages', 'One haiku every morning for a week.', ['Each morning: one photo, one 🌸 haiku.', 'Print it.', 'At the end of the week, read them in a row.']),
+  /* 🎞 Roll & curating */
+  I('roll', 'roll', 'Clean your roll', 'Keep only the best.', ['Open your 🎞 Roll.', 'Delete doubles and blurry ones.', 'Tag the keepers.', 'Send the best to ☁ the cloud.']),
+  I('roll', 'you', 'Make your gallery', 'Your public best-of.', ['Open Community → 🙋 YOU.', 'Star (☆) your 6 best pictures.', 'Check your public profile.']),
+  I('roll', 'roll', 'Re-edit a favourite', 'One picture, a new life.', ['Open a favourite from the 🎞 Roll.', 'Try a new Look and a frame.', 'Save the new version next to the old one.']),
+  I('roll', 'roll', 'Send to a friend', 'A picture as a message.', ['Pick a picture in the Roll.', 'Export it (↓).', 'Send it with one sentence about why.']),
+  I('roll', 'museum', 'Theme night', 'Your own museum, one theme.', ['Tag 10 pictures with the same word.', 'Open the Museum, Show only that tag.', 'Watch it with a friend.']),
+  I('roll', 'mural', 'Roll to mural', 'Your best roll pictures side by side.', ['Open 🧩 Mural.', 'Tap 🎞 From roll.', 'Add 6 pictures that go together, print.']),
+  /* 🎁 Gifts & everyday */
+  I('gift', 'label', 'Pantry labels', 'Jars with style.', ['Open 🏷 Label.', 'Type each jar’s name.', 'Print on sticker paper.'], 'Sticker paper'),
+  I('gift', 'frame', 'Thank-you card', 'A photo with a message.', ['Take a photo of the person or the gift.', 'Frame → caption: thank you!', 'Print and fold into a card.']),
+  I('gift', 'useful', 'Fridge list', 'Shopping list with a picture.', ['Open 🗒 Useful.', 'Make a checklist.', 'Print and stick it on the fridge.']),
+  I('gift', 'stickersheet', 'Pet stickers', 'Your pet on a sheet.', ['Take 6 photos of your pet.', 'Open 🔖 Sticker Sheet, circles.', 'Print and share with the family.'], 'Sticker paper'),
+  I('gift', 'banner', 'Birthday banner', 'A long happy birthday.', ['Open 📜 Banner.', 'Type the name.', 'Print the long way, decorate it.']),
+  /* 🧸 Kids & family */
+  I('kids', 'kid', 'Kid mode afternoon', 'Kids take the pictures.', ['Turn on 🧸 Kid mode.', 'Let them take photos of their toys.', 'Print the best and make a toy museum.']),
+  I('kids', 'doodle', 'Draw on family photos', 'Hats, beards and wings.', ['Open a family photo.', 'Open 🖍 Doodle and add funny things.', 'Print a set for the grandparents.']),
+  I('kids', 'icons', 'Treasure hunt stickers', 'Clues as stickers.', ['Open ⭐ Sticker.', 'Make one sticker per clue.', 'Hide them around the house.']),
+  I('kids', 'mirror', 'Funny mirror family', 'Everyone in the funny mirror.', ['Open 🪞 Funny Mirror.', 'One photo per person, a different style each.', 'Print and guess who is who.']),
+  /* 🧪 Experiments */
+  I('lab', 'scan', 'Scanline dance', 'Move while it scans.', ['Open the Scanline camera.', 'Move slowly while the line passes.', 'Print the stretched, strange result.']),
+  I('lab', 'look:ascii', 'Text-only picture', 'A photo made of letters.', ['Pick the ASCII look.', 'Photograph something with strong shapes.', 'Print and look from far away.']),
+];
+IDEAS_MORE.forEach(x => IDEAS.push(x));
+IDEAS.forEach(x => { if(!x.cat) x.cat = IDEA_CAT_OLD[x.t] || 'free'; if(!x.a) x.a = IDEA_ACT[x.t] || IDEA_GO(x.steps.join(' ')); });
+const ACT_EXTRA = {roll: '🎞 Roll', share: '🌍 Share', you: '🙋 YOU', vote: '🗳 Vote', chal: '🎯 Challenges', museum: '🏛 Museum', mural: '🧩 Mural', decoupage: '✂️ Decoupage', stickersheet: '🔖 Sticker Sheet', optic: '🌀 Optical', frame: '🖼 Frame', doodle: '🖍 Doodle',
+  timesmear: '⏳ Time Smear', stereo: '🕶 3D', selfo: '🤳 Selfomaton', strip: '🎞 Strip', 'look:portrait': '🎨 Portrait look'};
+function ideaActLabel(a){ return ACT_EXTRA[a] || (typeof chActLabel === 'function' ? chActLabel(a) : a); }
+/* new actions for chalGo */
+{ const _cg = chalGo; chalGo = function(action){
+    const go = id => { const e = $(id); if(e){ const r = e.getBoundingClientRect(); window.scrollTo({top: scrollY + r.top - 80}); } };
+    if(action === 'roll'){ if(!$('commPage').hidden) commClose(); go('histList'); return; }
+    if(action === 'share'){ commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 150); return; }
+    if(['you', 'vote', 'chal'].includes(action)){ commOpen(); const t = $('commTabs').querySelector('[data-g="' + action + '"]'); if(t) t.click(); return; }
+    return _cg.apply(this, arguments); }; }
+const IDEA_F = {cat: '', mod: ''};
+function ideasDecorate(){
+  const list = $('commList'); if(!list || COMM.gallery !== 'ideas') return;
+  const cards = [...list.querySelectorAll('.idea-card')];
+  cards.forEach((card, i) => { const idea = IDEAS[i]; if(!idea || card.dataset.dec) return; card.dataset.dec = '1'; card.dataset.cat = idea.cat; card.dataset.mod = idea.a;
+    const tags = document.createElement('div'); tags.className = 'idea-tags';
+    const m = document.createElement('span'); m.className = 'idea-mod'; m.textContent = ideaActLabel(idea.a); m.title = 'The mod this idea opens';
+    const c = document.createElement('span'); c.className = 'idea-cat'; c.textContent = (IDEA_CATS.find(x => x[0] === idea.cat) || [0, ''])[1];
+    tags.append(m, c); card.insertBefore(tags, card.firstChild); });
+  if(!$('ideaFilters')){
+    const f = document.createElement('div'); f.id = 'ideaFilters'; f.className = 'card comm-card';
+    f.innerHTML = '<p class="label">Filter ideas</p><div class="mus-tags" id="ideaCats"></div><label class="sl">Mod<select id="ideaMod"><option value="">All mods</option></select></label><p class="bhint" id="ideaCount"></p>';
+    list.insertBefore(f, list.firstChild);
+    const cb = f.querySelector('#ideaCats'); [['', '✱ ALL'], ...IDEA_CATS].forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (k === IDEA_F.cat ? ' active' : '') + (k ? '' : ' mus-all'); b.textContent = t; b.dataset.k = k;
+      b.addEventListener('click', () => { IDEA_F.cat = k; cb.querySelectorAll('.pill').forEach(x => x.classList.toggle('active', x.dataset.k === k)); ideasFilter(); }); cb.appendChild(b); });
+    const sel = f.querySelector('#ideaMod'); [...new Set(IDEAS.map(x => x.a))].sort((a, b) => ideaActLabel(a).localeCompare(ideaActLabel(b))).forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = ideaActLabel(a); sel.appendChild(o); });
+    sel.value = IDEA_F.mod; sel.addEventListener('change', () => { IDEA_F.mod = sel.value; ideasFilter(); });
+  }
+  ideasFilter();
+}
+function ideasFilter(){ let n = 0; document.querySelectorAll('#commList .idea-card[data-cat]').forEach(c => { const ok = (!IDEA_F.cat || c.dataset.cat === IDEA_F.cat) && (!IDEA_F.mod || c.dataset.mod === IDEA_F.mod); c.hidden = !ok; if(ok) n++; });
+  const e = $('ideaCount'); if(e) e.textContent = n + ' ideas'; }
+{ const _cr4 = commRender; commRender = function(){ const r = _cr4.apply(this, arguments); try{ if(COMM.gallery === 'ideas') ideasDecorate(); }catch(e){ log('Ideas: ' + errStr(e), 'err'); } return r; }; }
+
 /* Ideas: the approved community ideas under the built-in ones */
 { const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);
   if(COMM.gallery === 'ideas' && COMM.store.name === 'cloud'){ const tok = COMM.tok; (async () => { try{ const sb = await cloud();

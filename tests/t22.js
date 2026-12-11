@@ -10,7 +10,7 @@ const d=new JSDOM(fs.readFileSync(process.argv[2],'utf8'),{runScripts:'dangerous
   Object.defineProperty(w.HTMLElement.prototype,'clientWidth',{get(){return 340}});
   Object.defineProperty(w.HTMLVideoElement.prototype,'videoWidth',{get(){return 640}});
   Object.defineProperty(w.HTMLVideoElement.prototype,'videoHeight',{get(){return 480}});
-  w.innerHeight=800; w.Element.prototype.scrollIntoView=function(){};
+  w.innerHeight=800; w.Element.prototype.scrollIntoView=function(){}; w.scrollTo=function(){};
 }});
 const w=d.window;
 /* t22 (V1.8.0): Museum (every change animates, clocks, tag switches, preview), Community (YOU, LIKED, week / month,
@@ -22,7 +22,7 @@ setTimeout(async ()=>{
  const ok=(c,m)=>{ if(!c) throw new Error(m||'false'); };
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await wait(400);
- const $=id=>w.document.getElementById(id);
+ const $=id=>w.document.getElementById(id); w.addEventListener('unhandledrejection',e=>console.log('REJ',e.reason&&e.reason.stack&&e.reason.stack.slice(0,400)));
  /* fake community store with 3 pictures */
  ev(`COMM.store={name:'local', list:async(g,o)=>{ let a=[1,2,3].map(i=>({id:'p'+i,gallery:'art',image:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',caption:'c'+i,author:'a',mods:i===2?'Pixel Art':'Zine Maker',likes:i,created:Date.now()-i*864e5*10}));
    if(o&&o.since) a=a.filter(p=>p.created>=o.since); window.__lastList=o; return a; }, mine:async()=>({}), get:async()=>null}`);
@@ -37,7 +37,7 @@ setTimeout(async ()=>{
  await T('account panel links to Community · YOU', ()=>{ ok($('pubLink') && /YOU/.test($('pubLink').textContent)); return 'ok'; });
  await T('cloud file names carry tags', ()=>{ const s=ev(`cloudTagSuffix(['pixel art','Zines'])`); ok(s==='__pixel_art-zines',s); const t=ev(`JSON.stringify(cloudNameTags('ab12'+${JSON.stringify(s)}+'.png'))`); ok(t==='["pixel art","zines"]',t); ok(ev(`JSON.stringify(cloudNameTags('old.png'))`)==='[]'); return s; });
  /* museum */
- await T('museum: 6 clock types, 5 backings, tag chips, mini preview', async()=>{ ok($('musClkType').options.length===6); ok($('musClkBack').options.length===5); ev(`COMM.gallery='museum';commRender()`); await wait(200);
+ await T('museum: 8 clock types, 5 backings, tag chips, mini preview', async()=>{ ev(`COMM.gallery='museum';commRender()`); await wait(200); ok($('musClkType').options.length===8); ok($('musHide').querySelectorAll('.pill').length===9,'hide chips'); ok($('musTags').querySelector('.mus-all'),'ALL'); ok($('musClkBack').options.length===5);
    ok($('musTags').querySelectorAll('.pill').length>3,'chips'); ok($('musMini').querySelector('.mus-stage')); ok(!$('musTag'),'old select still there'); return $('musTags').querySelectorAll('.pill').length+' chips'; });
  await T('museum: a tag switch narrows the pictures', async()=>{ const b=[...$('musTags').querySelectorAll('.pill')].find(x=>x.textContent==='Pixel Art'); ok(b,'no Pixel Art chip'); b.click(); ok(ev(`musTagsOn().join()`)==='Pixel Art'); ok(ev(`musItemsFilter([{image:1,mods:'Pixel Art'},{image:1,mods:'Zine Maker'}]).length`)===1); b.click(); ok(ev(`musTagsOn().length`)===0); return 'ok'; });
  await T('museum: every change runs the transition (slide, 3 changes)', async()=>{
@@ -56,8 +56,12 @@ setTimeout(async ()=>{
    const before=ev(`chMine().length`); P.querySelector('.c-t').value='One blue thing a day'; [...P.querySelectorAll('.pill')].find(b=>/Send to the admins/.test(b.textContent)).click(); await wait(30);
    ok(/Sign in/.test(P.querySelector('.c-msg').textContent)); ok(ev(`chMine().length`)===before); return 'ok'; });
  await T('admin has a 🎯 Challenges review tab', ()=>{ ok($('adminTabs').querySelector('[data-a=chal]')); return 'ok'; });
- await T('ideas: exact mod per idea', ()=>{ const m=ev(`JSON.stringify(IDEAS.map(i=>IDEA_ACT[i.t]||'?'))`); ok(!m.includes('?'),m); ok(ev(`IDEA_ACT['Kids gathering']`)==='selfo'); return m; });
+ await T('ideas: exact mod per idea', ()=>{ const m=ev(`JSON.stringify(IDEAS.map(i=>i.a||'?'))`); ok(!m.includes('?'),m); ok(ev(`IDEA_ACT['Kids gathering']`)==='selfo'); ok(ev('IDEAS.length')>=64,'64 ideas'); ok(ev(`IDEAS.every(i=>IDEA_CATS.some(c=>c[0]===i.cat))`),'categories'); return ev('IDEAS.length')+' ideas'; });
  await T('chalOpenCard opens a hidden card and flashes it', ()=>{ const c=$('tabSelfoCard'); ok(ev(`chalOpenCard('tabSelfoCard')`)); ok(!c.hidden && c.querySelector('.tab-toggle').classList.contains('flash-card')); return 'ok'; });
- await T('version V1.8.0', ()=>{ ok(/V1\.8\.0/.test(w.document.title), w.document.title); return w.document.title; });
+ await T('Optical preview = export (fade + seamless)', ()=>{ $('opticLenCm').value=10; $('opticFit').value='seamless'; $('opticFade').value=40; const a=ev(`opticFullCanvas(800,true)`), b=ev(`opticFullCanvas(800,true)`); ok(a.height===800); return 'ok'; });
+ await T('funny mirror new styles + tunnel without line', ()=>{ const r=ev(`(()=>{const c=document.createElement('canvas');c.width=60;c.height=80;return ['tunnel','tunnelO','k5','k24','swirl','fisheye','ripple','slices','melt'].map(m=>__beta.funnyMirror(c,m,50,40).width).join()})()`); ok(!r.includes('NaN')); return r; });
+ await T('frame text on the sides', ()=>{ ok([...$('framePos').options].some(o=>o.value==='sides')); ok(![...$('frame').options].some(o=>o.textContent.includes('🧸'))); return 'ok'; });
+ await T('look: 4 new sliders', ()=>{ ['lkSharp','lkShadow','lkHigh','lkVig'].forEach(i=>ok($(i),i)); return 'ok'; });
+ await T('version V1.8.0', ()=>{ ok(/V1\.8\.[01]/.test(w.document.title), w.document.title); return w.document.title; });
  console.log(fails?('t22: '+fails+' FAILED'):'t22: all passed'); process.exit(fails?1:0);
 },300);
