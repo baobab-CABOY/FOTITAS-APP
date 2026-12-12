@@ -27,6 +27,11 @@ After M1: M2 accounts and optional cloud sync; M3 real community and moderation;
 - NEXT: owner runs `schema.sql` + email template; first real sign-in and post from Bluefy and from a second device.
 - THEN: Roll sync across devices (needs storage budget: 1 GB free), privacy page + terms (store requirement), owner moderation page in the app, Sign in with Apple/Google (if added, Apple also requires Sign in with Apple), own SMTP before launch, Pro plan ($25/month) before launch (free projects pause after a week idle).
 - Selfomaton will grow: more modes, print counter, guest gallery, QR to send the digital copy.
+- Security before launch (added 2026-12-11):
+  - DONE 2026-12-11: audit of every admin function. All 8 `admin_*` functions refuse non-admins on their first line (`is_admin()`); no one can add themselves to `admins` (read-own policy only, no insert policy). Advisor warnings for these are expected.
+  - OWNER: turn on leaked-password protection (Supabase dashboard → Authentication → password security). Supabase offers it on the Pro plan, so do it together with the $25/month upgrade.
+  - Small open items from the audit: the public `community` bucket serves a hidden post's picture to anyone who still has its link (move hidden/removed files or make the bucket private + signed URLs); a user can edit the text of their own warning while marking it seen (low risk).
+- Terms of use v2 (started 2026-12-11): full draft at `terms.html` (CC0 sharing, user responsibility, indemnity, liability limits, safety, Québec law). Before it goes in force: operator legal name + contact email, French version (Québec rule for consumer contracts), lawyer review, then switch the app's agreement to v2 (app `AGREE_V` + the posts insert policy that checks `version = 'v1'`). Privacy policy page next.
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (market evidence and conservative first-revenue baseline), `PLATFORM-STRATEGY.md` (platform business strategy, expanded financial scenarios, acquisition and 36-month product roadmap).
 
 ## Order of work
