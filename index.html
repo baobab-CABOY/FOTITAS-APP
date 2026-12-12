@@ -1018,7 +1018,7 @@ body.live-on button.master-stop-btn{background:#e11d48;animation:livePulse 1.4s 
 .mp-view{gap:4px}.mp-view .active,.fm-modes .active,.dp-tools .active{background:var(--fg)!important;color:var(--bg)!important}
 .fm-modes,.dp-tools{flex-wrap:wrap;gap:4px}.fm-modes button,.dp-tools button{font-size:12px;padding:5px 8px}
 #paperSheet{position:relative}.dp-stage{position:absolute;z-index:6;touch-action:none;cursor:crosshair;outline:2px dashed #e11d48}
-.dp-stage.dp-grid{background-image:linear-gradient(rgba(0,0,0,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.12) 1px,transparent 1px);background-size:6.25% 6.25%}
+.dp-stage.dp-grid{background-image:linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px)}
 /* ===== V1.7.3 Dec 8: Zine Maker + icon library + roll ===== */
 #z8ViewPhoto{display:none!important}
 @media (min-width:900px){.z8-pages{grid-template-columns:repeat(8,minmax(0,1fr))!important}}
@@ -1280,6 +1280,7 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
 .s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
 .flash-card{animation:flashCard 1.6s ease 2}
+.lp-orient{gap:6px;margin:8px 0}.lp-orient .pill.active{background:var(--fg);color:var(--bg)}
 .gen-ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.gen-ctl .chk{align-self:center}.gen-ctl textarea,.gen-ctl label.sl:has(textarea){grid-column:1/-1}.gen-btns{margin-top:8px}
 .wz-step2{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.wz-step2.done{border-color:#16a34a}.wz-step2 .wz-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wz-q{width:100%;margin-top:6px}.wz-try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.wz-tree{max-height:180px;overflow:auto;font-size:10.5px;background:var(--card);border:1px solid var(--line);padding:6px;white-space:pre-wrap;width:100%}.wz-step2 input{width:100%}
 .idea-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.idea-mod{background:#111;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px}.idea-cat{border:2px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px}
@@ -1707,6 +1708,7 @@ html,body{touch-action:manipulation}
       <button type="button" id="btnCanvas" class="icon-only" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)" aria-label="Crop">⬚</button>
       <button type="button" id="btnLiveFx" class="icon-only" title="Filter on / off" aria-label="Filter on / off">◐</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
+      <button id="btnOrient" class="icon-only" title="Label: portrait / landscape (turns the label, not the picture)" aria-label="Portrait or landscape label" hidden>▯</button>
       <button id="btnFlip" class="icon-only" title="Mirror horizontal" aria-label="Mirror horizontal">⇄</button>
       <button type="button" id="btnReset" class="icon-only" title="Back to a fresh start (keeps your theme, profile and Roll)" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -2709,10 +2711,13 @@ html,body{touch-action:manipulation}
         <label class="sl">Size <b id="dpSizeV">6</b><input id="dpSize" type="range" min="1" max="40" value="6"></label>
         <label class="sl">Guide<select id="dpGuide"><option value="none" selected>Free hand</option><option value="line">Straight lines (ruler)</option><option value="sym">Mirror symmetry</option><option value="quad">4-way symmetry</option><option value="grid">Grid snap</option></select></label>
         <label class="sl">Smoothing <b id="dpSmoothV">3</b><input id="dpSmooth" type="range" min="0" max="8" value="3"></label>
+        <label class="sl">Stabilizer (streamline) <b id="dpStabV">0</b><input id="dpStab" type="range" min="0" max="40" value="0"></label>
         <label class="sl">Page<select id="dpH"><option value="384" selected>Square</option><option value="576">Tall</option><option value="768">Very tall</option></select></label>
       </div>
-      <div class="row"><button type="button" id="dpUndo">↶</button><button type="button" id="dpRedo">↷</button><button type="button" id="dpClear">Clear</button><button type="button" id="dpBlank">⬜ Blank page</button></div>
-      <div class="row" style="margin-top:6px"><button type="button" id="dpSend" class="pill cap-start">✓ Done: keep the drawing</button></div>
+      <div class="grid2" id="dpGridRow" hidden><label class="sl">Grid size <b id="dpGsV">16</b><input id="dpGs" type="range" min="6" max="64" value="16"></label><label class="sl">Grid shift ← → <b id="dpGxV">0</b><input id="dpGx" type="range" min="0" max="63" value="0"></label><label class="sl">Grid shift ↑ ↓ <b id="dpGyV">0</b><input id="dpGy" type="range" min="0" max="63" value="0"></label></div>
+      <div class="row"><button type="button" id="dpClear">Clear</button><button type="button" id="dpBlank">⬜ Blank page</button></div>
+      <p class="bhint">↶ ↷ on the picture undo your strokes. Your drawing stays when you close Doodle; open it again to keep drawing.</p>
+      <button type="button" id="dpUndo" hidden></button><button type="button" id="dpRedo" hidden></button><button type="button" id="dpSend" hidden></button>
       <canvas id="dpCv" width="384" height="384" hidden></canvas>
     </div>
   </div>
@@ -2867,21 +2872,21 @@ html,body{touch-action:manipulation}
 <div class="card tab-card" id="tabPaperCard">
   <button type="button" class="tab-toggle" data-target="tabPaperBody"><span class="chev">📏 Paper &amp; labels</span><span class="tab-dot"></span></button>
   <div class="tab-body" id="tabPaperBody" hidden>
+    <p class="bhint">What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.</p>
     <div class="grid2">
-      <label class="sl" style="margin-top:0">Paper<select id="ppPreset"><option value="roll">Roll 58 mm</option><option value="l4030" selected>Label 40 × 30</option><option value="l5030">Label 50 × 30</option><option value="l5040">Label 50 × 40 (B1)</option><option value="l4060">Label 40 × 60 (B1)</option><option value="l5080">Label 50 × 80</option><option value="l3020">Label 30 × 20</option><option value="t15">Tape 15 mm</option><option value="custom">Custom…</option></select></label>
-      <label class="sl" style="margin-top:0" id="ppKindRow">What<select id="ppKind"><option value="text">Text</option><option value="qr" selected>QR code</option><option value="qrtext">QR + text</option><option value="c128">Barcode · Code 128</option><option value="ean13">Barcode · EAN-13</option><option value="upca">Barcode · UPC-A</option></select></label>
+      <label class="sl" style="margin-top:0">Paper<select id="lpPaper"><option value="roll">Roll (continuous)</option><option value="30x20">Label 30 × 20</option><option value="30x50">Label 30 × 50</option><option value="40x30" selected>Label 40 × 30</option><option value="50x30">Label 50 × 30</option><option value="50x40">Label 50 × 40</option><option value="40x60">Label 40 × 60</option><option value="50x80">Label 50 × 80</option><option value="custom">Custom…</option></select></label>
+      <label class="sl" style="margin-top:0">The printer finds labels by<select id="lpMedia"><option value="auto">Auto</option><option value="gap">Gaps between labels</option><option value="mark">Black marks</option><option value="continuous">Nothing (continuous)</option></select></label>
     </div>
-    <div class="grid2" id="ppCustom" hidden><label class="sl">Width mm<input id="ppW" type="number" min="10" max="48" value="40"></label><label class="sl">Height mm<input id="ppH" type="number" min="10" max="200" value="30"></label></div>
-    <textarea id="ppText" rows="1" maxlength="600">https://baobab-caboy.github.io/FOTITAS-APP/</textarea>
-    <div id="ppText2Row" hidden><textarea id="ppText2" rows="2" maxlength="120" placeholder="Text next to the QR"></textarea></div>
+    <div class="grid2" id="lpCustom" hidden><label class="sl">Width mm<input id="lpW" type="number" min="10" max="80" value="40"></label><label class="sl">Length mm<input id="lpH" type="number" min="10" max="200" value="30"></label></div>
+    <div class="row lp-orient"><button type="button" class="pill" data-o="P">▯ Portrait</button><button type="button" class="pill" data-o="L">▭ Landscape</button></div>
     <div class="grid2">
-      <label class="sl">Font<select id="ppFont"><option value="mono">Mono</option></select></label>
-      <label class="sl" id="ppRotRow">Turn<select id="ppRot"><option value="0" selected>0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
-      <label class="sl">Copies <b id="ppCopiesV">1</b><input id="ppCopies" type="range" min="1" max="20" value="1"></label>
-      <label class="sl" id="ppGapRow">Gap between labels <b id="ppGapV">3 mm</b><input id="ppGap" type="range" min="0" max="8" value="3"></label>
+      <label class="sl">Safe margin (overshoot) <b id="lpBleedV">1 mm</b><input id="lpBleed" type="range" min="0" max="3" step="0.5" value="1"></label>
+      <label class="sl">Lighter for this printer <b id="lpLightV">0 %</b><input id="lpLight" type="range" min="0" max="80" step="5" value="0"></label>
+      <label class="sl">Move left / right <b id="lpNxV">0 mm</b><input id="lpNx" type="range" min="-5" max="5" step="0.5" value="0"></label>
+      <label class="sl">Move up / down <b id="lpNyV">0 mm</b><input id="lpNy" type="range" min="-5" max="5" step="0.5" value="0"></label>
     </div>
-    <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="ppCap" checked><i></i>Caption</label><label class="cute-sw"><input type="checkbox" id="ppCut"><i></i>Cut marks</label><label class="cute-sw"><input type="checkbox" id="ppEdge"><i></i>Label edge</label></div>
-    <p id="ppErr" class="bhint pp-err"></p><p id="ppInfo" class="bhint pp-info"></p>
+    <div class="row"><button type="button" class="pill cap-start" id="lpTest">🖨 Print an alignment test</button></div>
+    <p class="bhint" id="lpInfo"></p>
   </div>
 </div>
 
@@ -3030,7 +3035,7 @@ html,body{touch-action:manipulation}
       <label class="sl">Paper in the printer (M110, Niimbot, D30)<select id="labelMedia"><option value="auto" selected>Auto: labels when a label size is set, else continuous roll</option><option value="gap">Labels with gaps</option><option value="continuous">Continuous roll</option><option value="mark">Black mark</option></select></label>
       <label class="sl">Label position: left / right (mm) <b id="lnxv">0</b><input id="labelNudgeX" type="range" min="-5" max="5" step="0.5" value="0"></label>
       <label class="sl">Label position: up / down (mm) <b id="lnyv">0</b><input id="labelNudgeY" type="range" min="-5" max="5" step="0.5" value="0"></label>
-      <label class="sl">Fit every print to one label<select id="labelSize"><option value="off" selected>Off</option><option value="30x20">30 × 20 mm</option><option value="40x30">40 × 30 mm</option><option value="50x30">50 × 30 mm</option><option value="50x40">50 × 40 mm</option><option value="40x60">40 × 60 mm</option><option value="50x80">50 × 80 mm</option></select></label>
+      <label class="sl">Fit every print to one label<select id="labelSize"><option value="off" selected>Off</option><option value="30x20">30 × 20 mm</option><option value="40x30">40 × 30 mm</option><option value="50x30">50 × 30 mm</option><option value="50x40">50 × 40 mm</option><option value="40x60">40 × 60 mm</option><option value="50x80">50 × 80 mm</option><option value="30x50">30 × 50 mm</option></select></label>
       <div class="hint" id="labelLockInfo" style="font-size:12px;opacity:.8"></div>
       <label class="sl"><input id="m02xWaitDone" type="checkbox" style="width:auto"> M02X test: wait for the printer's own "done" signal (1A 0F 0C) instead of a timer before disconnecting</label>
       <label class="sl"><input id="poll" type="checkbox" style="width:auto"> Poll status while printing</label>
@@ -3108,8 +3113,8 @@ function setLiveCountdown(text){
 
 /* ---------- Collapsible Drawers & Console ---------- */
 let stereoTabOpen = false, dexpTabOpen = false, dexpCamWanted = false;
-document.querySelectorAll('.tab-toggle').forEach(btn => {
-  btn.addEventListener('click', () => {
+/* V1.8.2: one handler, also used by cards made later (BETA generators, community mods) */
+function tabToggleClick(btn){
     const target = $(btn.dataset.target);
     const card = btn.closest('.tab-card');
     const willOpen = target.hidden;
@@ -3131,8 +3136,9 @@ document.querySelectorAll('.tab-toggle').forEach(btn => {
     if(btn.dataset.target === 'tabOpticBody' && willOpen){ activeZineSubTab = 'p3Optic'; if(!(src && src.mod === 'optic')) opticDice(true); updateZineLivePreview(); }   /* V1.8.1: a fresh random pattern each time you open it */
     if(btn.dataset.target === 'tabBookletBody' && typeof window.z8Mode === 'function') window.z8Mode(willOpen);
     if(btn.dataset.target === 'tabStripBody') setTimeout(stripCardSync, 0);
-  });
-});
+}
+function wireTabToggle(btn){ if(btn.dataset.wired) return; btn.dataset.wired = '1'; btn.addEventListener('click', () => tabToggleClick(btn)); }
+document.querySelectorAll('.tab-toggle').forEach(wireTabToggle);
 
 $('btnToggleConsole').addEventListener('click', () => {
   const body = $('advConsoleBody');
@@ -3404,13 +3410,38 @@ function setLabelLock(l){
 }
 const LABEL_DRIVERS = ['m110', 'niimbot', 'dq'];
 const labelOn = () => !!labelLock && LABEL_DRIVERS.includes($('printerModel').value);
+/* V1.8.2 labels: the canvas is the label. LBL.orient 'L' turns the label (not the picture), LBL.bleed overshoots like a
+   book's safe margin so small misalignment never shows white, LBL.panX/Y choose which part of the picture is on the label. */
+const LBL = (() => { try{ return Object.assign({orient: 'P', bleed: 1, panX: .5, panY: .5}, JSON.parse(localStorage.getItem('fotitasLabel2') || '{}')); }catch(_){ return {orient: 'P', bleed: 1, panX: .5, panY: .5}; } })();
+function lblSave(){ try{ localStorage.setItem('fotitasLabel2', JSON.stringify(LBL)); }catch(_){} }
 function labelFit(o){
   if(!labelOn() || !o || o.color || o.labelFit) return o;
-  const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8));
-  const s = Math.max(W / o.w, H / o.h), sw = W / s, sh = H / s, x0 = (o.w - sw) / 2, y0 = (o.h - sh) / 2, ox = (384 - W) >> 1;
-  const m = new Uint8Array(384 * H), nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
-  for(let y = 0; y < H; y++){ const ty = y + ny; if(ty < 0 || ty >= H) continue; const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < W; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= 384) continue; const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); m[ty * 384 + tx] = o.mono[sy * o.w + sx]; } }
-  return {mono: m, w: 384, h: H, labelFit: true, W};
+  const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8)), bp = Math.round((+LBL.bleed || 0) * 8);
+  const PW = Math.min(384, W + 2 * bp), PH = H + bp;   /* printed area: wider on both sides (up to the head), a little longer at the end */
+  const L = LBL.orient === 'L', CW = L ? PH : PW, CH = L ? PW : PH;   /* the composition, as the person sees the label */
+  const s = Math.max(CW / o.w, CH / o.h), sw = CW / s, sh = CH / s, x0 = (o.w - sw) * Math.min(1, Math.max(0, LBL.panX)), y0 = (o.h - sh) * Math.min(1, Math.max(0, LBL.panY));
+  const comp = new Uint8Array(CW * CH);
+  for(let y = 0; y < CH; y++){ const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < CW; x++){ const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); comp[y * CW + x] = o.mono[sy * o.w + sx]; } }
+  const m = new Uint8Array(384 * PH), ox = (384 - PW) >> 1, nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
+  for(let y = 0; y < PH; y++){ const ty = y + ny; if(ty < 0 || ty >= PH) continue;
+    for(let x = 0; x < PW; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= 384) continue; const v = L ? comp[(CH - 1 - x) * CW + y] : comp[y * CW + x]; m[ty * 384 + tx] = v; } }   /* landscape: turned 90° for the head */
+  /* the view: the composition cut to the real label (bleed hidden), upright */
+  const vb = Math.round((PW - W) / 2), vw = L ? H : W, vh = L ? W : H, view = new Uint8Array(vw * vh);
+  for(let y = 0; y < vh; y++) for(let x = 0; x < vw; x++){ const cx = L ? x : x + vb, cy = L ? y + vb : y; view[y * vw + x] = comp[Math.min(CH - 1, cy) * CW + Math.min(CW - 1, cx)]; }
+  return {mono: m, w: 384, h: PH, labelFit: true, W: PW, view: {mono: view, w: vw, h: vh}};
+}
+/* darkness compensation: thin the dots in dense areas just before printing (label stock spreads heat: owner, M110 "very too dark") */
+function lighterFor(drv){ const d = {m110: 35, dq: 30, niimbot: 20}; try{ const v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); if(v[drv] != null) return +v[drv]; }catch(_){} return d[drv] || 0; }
+function darkComp(o, amt){
+  if(!o || !o.mono || amt <= 0) return o; const w = o.w, h = o.h, M = o.mono, I = new Uint32Array((w + 1) * (h + 1));
+  for(let y = 0; y < h; y++){ let r = 0; for(let x = 0; x < w; x++){ r += M[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + r; } }
+  const B = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+  const out = new Uint8Array(M), k = amt / 100, R = 2;
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const i = y * w + x; if(!M[i]) continue;
+    const xa = Math.max(0, x - R), xb = Math.min(w, x + R + 1), ya = Math.max(0, y - R), yb = Math.min(h, y + R + 1);
+    const d = (I[yb * (w + 1) + xb] - I[ya * (w + 1) + xb] - I[yb * (w + 1) + xa] + I[ya * (w + 1) + xa]) / ((xb - xa) * (yb - ya));
+    if(d > .3 && B[(y & 7) * 8 + (x & 7)] / 64 < k * (d - .3) / .7 * .75) out[i] = 0; }
+  return Object.assign({}, o, {mono: out});
 }
 async function heatWait(target, jobId){
   let first = true;
@@ -3727,7 +3758,7 @@ let currentZoom = 100, cropCx = 0.5, cropCy = 0.5, lastSrcRef = null, lastArgs =
 let canvasMode = false, canvasW = 1, canvasH = 1;
 const CANVAS_MIN = 0.15;
 /* Mural, single-frame mural and the 3D card: zoom only looks closer, it never crops the print */
-function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.mod === 'banner' || src.stereoCard)); }   /* Dec 9b: banner zoom = look around, not crop */
+function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.mod === 'banner' || src.mod === 'optic' || src.stereoCard)); }   /* V1.8.2: Optical zoom = look closer, never crop the strip */   /* Dec 9b: banner zoom = look around, not crop */
 const PRINT_MAX_ROWS = 24000;   /* Dec 9b: ~3 m; was 3600 with a frame and 8000 without (banners stopped midway) */
 function canvasAllowed(){ return !!src && !viewOnlyZoom() && !sidewaysBanner; }
 function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}; }
@@ -3777,6 +3808,7 @@ function applyZoom(){
     $('panX').value = enX ? Math.round((cropCx - hx) / (1 - 2*hx) * 1000) : 500;
     $('panY').value = enY ? Math.round((cropCy - hy) / (1 - 2*hy) * 1000) : 500;
   }
+  if(labelOn() && !cv && currentZoom <= 100){ $('panX').disabled = false; $('panY').disabled = false; $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }   /* V1.8.2 */
   $('stageBox').classList.add('centered');
   fitView();
 }
@@ -3792,11 +3824,13 @@ $('zoomSlider').addEventListener('input', e => {
   applyZoom(); zoomChanged();
 });
 $('panX').addEventListener('input', e => {
+  if(labelOn() && !canvasMode && currentZoom <= 100){ LBL.panX = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }   /* V1.8.2: label mode: choose the part of the picture on the label */
   if(canvasMode && canvasAllowed()){ canvasW = CANVAS_MIN + (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
   const h = 0.5 * cvF().w / (currentZoom / 100);
   cropCx = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
 });
 $('panY').addEventListener('input', e => {
+  if(labelOn() && !canvasMode && currentZoom <= 100){ LBL.panY = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }
   if(canvasMode && canvasAllowed()){ canvasH = 1 - (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
   const h = 0.5 * cvF().h / (currentZoom / 100);
   cropCy = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
@@ -4189,7 +4223,8 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
   lastArgs = [imgObj, tagNote, disp, ov];
   if(labelOn() && !ov) imgObj = labelFit(imgObj);
   const printObj = imgObj;
-  if(imgObj && imgObj.labelFit && imgObj.W && imgObj.W < imgObj.w){ const W = imgObj.W, x0 = (imgObj.w - W) >> 1, mm = new Uint8Array(W * imgObj.h); for(let y = 0; y < imgObj.h; y++) mm.set(imgObj.mono.subarray(y * imgObj.w + x0, y * imgObj.w + x0 + W), y * W); imgObj = {mono: mm, w: W, h: imgObj.h, labelFit: true}; }
+  if(imgObj && imgObj.labelFit && imgObj.view){ imgObj = Object.assign({labelFit: true}, imgObj.view); }
+  else if(imgObj && imgObj.labelFit && imgObj.W && imgObj.W < imgObj.w){ const W = imgObj.W, x0 = (imgObj.w - W) >> 1, mm = new Uint8Array(W * imgObj.h); for(let y = 0; y < imgObj.h; y++) mm.set(imgObj.mono.subarray(y * imgObj.w + x0, y * imgObj.w + x0 + W), y * W); imgObj = {mono: mm, w: W, h: imgObj.h, labelFit: true}; }
   const dsrc = ov || imgObj;
   const w = dsrc.w, h = dsrc.h, m = dsrc.mono;
   /* disp = true: bitmap is printed sideways (rotated 90° CW); show it upright */
@@ -8509,6 +8544,7 @@ async function doPrint(m, isReprint){
     const driver = curDriver();
     { const hn = $('heatNote'); if(hn) hn.hidden = true; }
     if(labelOn() && !m.labelFit && !m.color){ m = labelFit(m); log('Fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label', 'ok'); }
+    { const lv = lighterFor($('printerModel').value); if(lv > 0 && !m.color){ m = darkComp(m, lv); log('Lighter for this printer / paper: '+lv+' % (Paper & labels)', 'ok'); } }
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
   }catch(e){
@@ -8885,7 +8921,7 @@ const MODS = [
   {id: 'tabKidCard',      icon: '🧸', name: 'Kid mode',         desc: 'One giant button for little ones', cat: 'make'},
   {id: 'tabBannerCard',   icon: '📜', name: 'Banner',           desc: 'A long sideways message with icons', cat: 'make'},
   {id: 'tabUsefulCard',   icon: '🗒', name: 'Useful',           desc: 'Quick notes, to-do, shopping, habits, week plan', cat: 'make'},
-  {id: 'tabPaperCard',    icon: '📏', name: 'Paper & labels',   desc: 'Label sizes, real QR and barcodes, less waste', cat: 'make'},
+  {id: 'tabPaperCard',    icon: '📏', name: 'Paper & labels',   desc: 'What paper is in the printer: size, alignment, safe margin, darkness', cat: 'make'},
   {id: 'tabFontCard',     icon: '🔤', name: 'Fonts',            desc: 'One font for all mods, import your own', cat: 'transform'},
   {id: 'tabWizCard',      icon: '🧭', name: 'First print',      desc: 'Find your printer and print a test', cat: 'make'},
   {id: 'tabPrinterWizCard', icon: '🔌', name: 'Connect your own printer', desc: 'Guided tests to make any printer work, shared with everyone', cat: 'make'},
@@ -8984,7 +9020,7 @@ function undoPush(){
   UNDO.stack = UNDO.stack.slice(0, UNDO.i + 1); UNDO.stack.push(s); if(UNDO.stack.length > UNDO.max) UNDO.stack.shift(); UNDO.i = UNDO.stack.length - 1; undoSync();
 }
 function undoLater(){ clearTimeout(UNDO.t); UNDO.t = setTimeout(undoPush, 450); }
-function undoSync(){ $('btnUndo').disabled = UNDO.i <= 0; $('btnRedo').disabled = UNDO.i >= UNDO.stack.length - 1; }
+function undoSync(){ if(document.body.classList.contains('doodling')){ $('btnUndo').disabled = false; $('btnRedo').disabled = false; return; } $('btnUndo').disabled = UNDO.i <= 0; $('btnRedo').disabled = UNDO.i >= UNDO.stack.length - 1; }
 function undoGo(d){
   const n = UNDO.i + d; if(n < 0 || n >= UNDO.stack.length) return; clearTimeout(UNDO.t);
   const s = UNDO.stack[n]; UNDO.busy = true; UNDO.i = n;
@@ -8997,7 +9033,7 @@ function undoGo(d){
     draw();
   } finally { UNDO.busy = false; undoSync(); }
 }
-$('btnUndo').addEventListener('click', () => undoGo(-1)); $('btnRedo').addEventListener('click', () => undoGo(1));
+$('btnUndo').addEventListener('click', e => { if(document.body.classList.contains('doodling')){ $('dpUndo').click(); return; } undoGo(-1); }); $('btnRedo').addEventListener('click', e => { if(document.body.classList.contains('doodling')){ $('dpRedo').click(); return; } undoGo(1); });   /* V1.8.2: ↶ ↷ undo strokes while doodling */
 document.addEventListener('keydown', e => { if(!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; e.preventDefault(); undoGo(e.shiftKey ? 1 : -1); });
 ['input', 'change'].forEach(ev => { $('lfGrid').addEventListener(ev, undoLater); $('tabGrid').addEventListener(ev, undoLater); });
 { const _d = draw; let lastS = null; draw = function(){ const r = _d.apply(this, arguments); if(src && src !== lastS && !UNDO.busy && !stream){ lastS = src; undoLater(); } return r; }; }
@@ -9024,7 +9060,7 @@ const MOD_ON = {
   tabStickerSheetCard: () => bmOn('sticker'), tabReceiptCard: () => bmOn('receipt'), tabSmearCard: () => bmOn('smear'), tabHaikuCard: () => bmOn('haiku'),
   tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle') || document.body.classList.contains('doodling') || !!(src && src.doodled),
   tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
-  tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!(src && src.mod === 'label')
+  tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!labelLock
 };
 function modOff(id){
   const c = $(id);
@@ -9033,10 +9069,11 @@ function modOff(id){
   else if(id === 'tabSketchCard'){ betaFx = null; }
   else if(id === 'tabFrameCard'){ $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); }
   else if(id === 'tabOpticCard'){ if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }
-  else if(id === 'tabDoodleCard'){ try{ dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
+  else if(id === 'tabDoodleCard'){ try{ DP2_noKeep(); dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
   if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){
     const back = (lastPlainSrc && !lastPlainSrc.mod) ? lastPlainSrc : (modBase.get(src) || null);
-    if(back) src = back; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
+    const made = /^(banner|useful|label|fonts|optic|receipt|haiku)$|^gen:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
+    if(back) src = back; else if(made) src = null; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
     if(src) src.keepView = true; }
   if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
   if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
@@ -9045,7 +9082,7 @@ function modOff(id){
 function modSwSync(){
   Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c) return; let on = false; try{ on = MOD_ON[id](); }catch(_){} c.classList.toggle('mod-on', on); });
 }
-document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle, #lfGrid > .tab-card > .tab-toggle').forEach(t => {
+function decorateTabToggle(t){
   const c = t.closest('.tab-card'), ch = t.querySelector('.chev');
   if(ch && !ch.querySelector('.tn')){   /* icon and name in two boxes: a second line starts under the name, not under the icon */
     const first = ch.firstChild; let icon = '';
@@ -9057,7 +9094,8 @@ document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle, #lfGrid > .tab-ca
   const sw = document.createElement('span'); sw.className = 'mod-sw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', 'true'); sw.title = 'ON: tap to switch it off'; sw.innerHTML = '<i></i><b>ON</b>';
   sw.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); modOff(c.id); });
   ch.after(sw);
-});
+}
+document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle, #lfGrid > .tab-card > .tab-toggle').forEach(decorateTabToggle);
 document.querySelectorAll('#lfGrid > .tab-card > .tab-toggle .chev').forEach(ch => { if(ch.querySelector('.tn')) return; const first = ch.firstChild; let icon = '';
   if(first && first.nodeType === 1 && first.tagName.toLowerCase() === 'svg'){ icon = first.outerHTML; first.remove(); } else { const m = ch.textContent.match(/^\s*(\S+)\s+/); if(m){ icon = m[1]; ch.firstChild.textContent = ch.firstChild.textContent.replace(/^\s*\S+\s+/, ''); } }
   ch.innerHTML = '<i class="ti">' + icon + '</i><span class="tn">' + ch.innerHTML + '</span>'; });
@@ -10304,7 +10342,10 @@ function chalToday(){ const d = new Date(), day = Math.floor((Date.UTC(d.getFull
   return {day: chalPick(CHAL_DAY, day * 37), week: chalPick(CHAL_WEEK, wk), month: chalPick(CHAL_MONTH, mo), keys: {day, wk, mo}}; }
 function chalOpenCard(id){ const c = $(id); if(!c) return false; if(c.hidden){ c.hidden = false; } let p = c.parentElement; while(p && p !== document.body){ if(p.hidden && p.id !== 'commPage') p.hidden = false; if(p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
   const b = c.querySelector('.tab-body'); if(b && b.hidden){ const tg = c.querySelector('.tab-toggle'); if(tg) tg.click(); else b.hidden = false; }
-  const tgt = c.querySelector(':scope > .tab-toggle') || c, go = () => { const r = tgt.getBoundingClientRect(); window.scrollTo({top: Math.max(0, scrollY + r.top - 70), behavior: 'auto'}); };   /* V1.8.1: .tab-card is display:contents (no box), so scroll to its button */ setTimeout(go, 120); setTimeout(go, 600);   /* V1.8.0: second pass after images and the comm page settle */
+  const tgt = c.querySelector(':scope > .tab-toggle') || c, go = () => { if(chalOpenCard.user) return; const r = tgt.getBoundingClientRect(); window.scrollTo({top: Math.max(0, scrollY + r.top - 70), behavior: 'auto'}); };   /* V1.8.1: .tab-card is display:contents (no box), so scroll to its button */
+  chalOpenCard.user = false; const stop = () => { chalOpenCard.user = true; ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(ev => removeEventListener(ev, stop, true)); };
+  setTimeout(() => ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, stop, true)), 150);
+  [120, 600, 1200, 2000, 3000].forEach(t => setTimeout(go, t)); setTimeout(stop, 3200);   /* V1.8.2: keep the title on top while the mod's own action (which may scroll to the stage) finishes */   /* V1.8.0: second pass after images and the comm page settle */
   document.querySelectorAll('.flash-card').forEach(x => x.classList.remove('flash-card')); void tgt.offsetWidth; tgt.classList.add('flash-card'); setTimeout(() => tgt.classList.remove('flash-card'), 3400); return true; }
 function chalGo(action){
   ['acctOverlay'].forEach(id => $(id).hidden = true); if(!$('commPage').hidden) commClose();
@@ -11932,20 +11973,25 @@ function dpOverlay(){
 }
 function dpShow(on){
   const ov = dpOverlay(), v = $('view');
-  if(!on){ ov.hidden = true; document.body.classList.remove('doodling'); dpZoom(1); const zs = $('zoomSlider'); if(zs){ zs.value = 100; } return; }
+  if(!on){ if(!ov.hidden && !DP2.noKeep) dpKeep(ov); DP2.noKeep = false; ov.hidden = true; document.body.classList.remove('doodling'); try{ undoSync(); }catch(_){} dpZoom(1); const zs = $('zoomSlider'); if(zs){ zs.value = 100; } return; }
   if(!src){ const c = mk(384, +$('dpH').value); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); src = {el: c, w: c.width, h: c.height}; rot = 0; mirror = false; draw(); }
-  if(!document.body.classList.contains('doodling')) DP2.base = (src && src.doodled && src.base) ? src.base : src;
-  ov.width = v.width; ov.height = v.height; ov.hidden = false; document.body.classList.add('doodling'); DP2.undo = []; DP2.redo = []; dpSync(); scrollToStage();
+  let layer = null;
+  if(!document.body.classList.contains('doodling')){ if(src && src.doodled && src.base){ layer = src.dpLayer || null; DP2.base = src.base; src = src.base; src.keepView = true; draw(); } else DP2.base = src; }
+  ov.width = v.width; ov.height = v.height; ov.hidden = false; document.body.classList.add('doodling'); DP2.undo = []; DP2.redo = [];
+  if(layer){ ov.getContext('2d').drawImage(layer, 0, 0, ov.width, ov.height); }   /* V1.8.2: carry on where you left off */
+  try{ undoSync(); }catch(_){}
+  dpSync(); scrollToStage();
 }
 /* V1.8.1: while doodling the side slider only magnifies the view (it used to crop and re-render: blurry, overlay out of place) */
 function dpZoom(z){ const ps = $('paperSheet'); if(!ps) return; z = Math.max(1, +z || 1); ps.style.transformOrigin = '50% 0'; ps.style.transform = z > 1.001 ? 'scale(' + z + ')' : ''; const host = ps.parentElement; if(host) host.classList.toggle('dp-zoomed', z > 1.001); const zv = $('zoomVal'); if(zv) zv.textContent = Math.round(z * 100) + '%'; }
-window.dpShow = dpShow; window.dpZoom = dpZoom;
+window.dpShow = dpShow; window.dpZoom = dpZoom; window.DP2_noKeep = () => { DP2.noKeep = true; };
 window.addEventListener('input', e => { if(e.target && e.target.id === 'zoomSlider' && document.body.classList.contains('doodling')){ e.stopImmediatePropagation(); dpZoom(+e.target.value / 100); } }, true);
 function dpSync(){ const ov = $('dpStage'), v = $('view'); if(!ov || ov.hidden) return; ov.style.left = v.offsetLeft + 'px'; ov.style.top = v.offsetTop + 'px'; ov.style.width = v.offsetWidth + 'px'; ov.style.height = v.offsetHeight + 'px';
+  { const k = v.offsetWidth / Math.max(1, v.width), g = (+$('dpGs').value || 16) * k; ov.style.backgroundSize = g + 'px ' + g + 'px'; ov.style.backgroundPosition = ((+$('dpGx').value || 0) % (+$('dpGs').value || 16)) * k + 'px ' + ((+$('dpGy').value || 0) % (+$('dpGs').value || 16)) * k + 'px'; }
   if(ov.width !== v.width || ov.height !== v.height){ const t = mk(ov.width, ov.height); t.getContext('2d').drawImage(ov, 0, 0); ov.width = v.width; ov.height = v.height; ov.getContext('2d').drawImage(t, 0, 0, ov.width, ov.height); } }
 window.addEventListener('resize', () => { try{ dpSync(); }catch(_){} }); setInterval(() => { try{ dpSync(); }catch(_){} }, 700);
 function dpPt(ov, e){ const r = ov.getBoundingClientRect(); let px = (e.clientX - r.left) * ov.width / r.width, py = (e.clientY - r.top) * ov.height / r.height;
-  if($('dpGuide').value === 'grid'){ const g = 16; px = Math.round(px / g) * g; py = Math.round(py / g) * g; } return [px, py]; }
+  if($('dpGuide').value === 'grid'){ const g = +$('dpGs').value || 16, gx = (+$('dpGx').value || 0) % g, gy = (+$('dpGy').value || 0) % g; px = Math.round((px - gx) / g) * g + gx; py = Math.round((py - gy) / g) * g + gy; } return [px, py]; }   /* V1.8.2: snaps to exactly the drawn grid */
 function dpDot(x, p, sz){ const t = DP2.tool;
   if(t === 'spray'){ for(let i = 0; i < sz * 2; i++){ const a = Math.random() * 6.283, r = Math.random() * sz * 1.6; x.fillRect(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, 1.2, 1.2); } return; }
   if(t === 'pencil'){ for(let i = 0; i < sz * 1.5; i++){ if(Math.random() < .55) x.fillRect(p[0] + (Math.random() - .5) * sz, p[1] + (Math.random() - .5) * sz, 1, 1); } return; }
@@ -11961,12 +12007,16 @@ function dpSeg(ov, a, b){
 }
 function dpWire2(ov){
   ov.addEventListener('pointerdown', e => { e.preventDefault(); ov.setPointerCapture(e.pointerId); const x = ov.getContext('2d'); DP2.undo.push(x.getImageData(0, 0, ov.width, ov.height)); if(DP2.undo.length > 30) DP2.undo.shift(); DP2.redo = [];
-    DP2.drawing = true; DP2.start = dpPt(ov, e); DP2.last = DP2.start; DP2.sm = DP2.start; DP2.base = DP2.undo[DP2.undo.length - 1]; dpSeg(ov, DP2.start, DP2.start); });
+    DP2.drawing = true; DP2.start = dpPt(ov, e); DP2.last = DP2.start; DP2.sm = DP2.start; DP2.lz = DP2.start; DP2.base = DP2.undo[DP2.undo.length - 1]; dpSeg(ov, DP2.start, DP2.start); });
   ov.addEventListener('pointermove', e => { if(!DP2.drawing) return; e.preventDefault(); const p = dpPt(ov, e);
     if($('dpGuide').value === 'line'){ ov.getContext('2d').putImageData(DP2.base, 0, 0); dpSeg(ov, DP2.start, p); return; }
-    const s = +$('dpSmooth').value, k = 1 / (1 + s), q = [DP2.sm[0] + (p[0] - DP2.sm[0]) * k, DP2.sm[1] + (p[1] - DP2.sm[1]) * k]; dpSeg(ov, DP2.sm, q); DP2.sm = q; });
+    let tp = p; const R = (+$('dpStab').value || 0) * ov.width / 384; if(R > 0){ DP2.lz = DP2.lz || DP2.sm; const dx = p[0] - DP2.lz[0], dy = p[1] - DP2.lz[1], d = Math.hypot(dx, dy); if(d <= R) return; DP2.lz = [DP2.lz[0] + dx * (1 - R / d), DP2.lz[1] + dy * (1 - R / d)]; tp = DP2.lz; }   /* V1.8.2 stabilizer: the brush follows on a string */
+    const s = +$('dpSmooth').value, k = 1 / (1 + s), q = [DP2.sm[0] + (tp[0] - DP2.sm[0]) * k, DP2.sm[1] + (tp[1] - DP2.sm[1]) * k]; dpSeg(ov, DP2.sm, q); DP2.sm = q; });
   const end = () => { DP2.drawing = false; }; ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
 }
+/* V1.8.2: leaving Doodle bakes the strokes into the picture and keeps the layer, so reopening lets you edit them */
+function dpKeep(ov){ const x = ov.getContext('2d'); let ink = false; try{ const d = x.getImageData(0, 0, ov.width, ov.height).data; for(let i = 3; i < d.length; i += 16) if(d[i]){ ink = true; break; } }catch(_){}
+  if(!ink) return; const layer = mk(ov.width, ov.height); layer.getContext('2d').drawImage(ov, 0, 0); const base = DP2.base; dpBake(); if(src && src.doodled){ src.base = base || src.base; src.dpLayer = layer; } }
 function dpBake(){
   const ov = $('dpStage'); if(!ov || ov.hidden) return;
   const base = (src && src.mod === 'beta') ? src.el : current(1600); if(!base){ return; }
@@ -12017,12 +12067,17 @@ function init(){
   /* 7 Doodle on the stage */
   DP_TOOLS.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.tool = k; b.classList.toggle('active', k === DP2.tool); b.addEventListener('click', () => { DP2.tool = k; document.querySelectorAll('#dpTools [data-tool]').forEach(x => x.classList.toggle('active', x.dataset.tool === k)); }); $('dpTools').appendChild(b); });
   on('dpSize', 'input', () => { $('dpSizeV').textContent = $('dpSize').value; }); on('dpSmooth', 'input', () => { $('dpSmoothV').textContent = $('dpSmooth').value; });
-  on('dpGuide', 'change', () => { const ov = $('dpStage'); if(ov) ov.classList.toggle('dp-grid', $('dpGuide').value === 'grid'); });
+  on('dpGuide', 'change', () => { const ov = $('dpStage'), gr = $('dpGuide').value === 'grid'; if(ov) ov.classList.toggle('dp-grid', gr); $('dpGridRow').hidden = !gr; try{ dpSync(); }catch(_){} });
   on('dpUndo', 'click', () => { const ov = $('dpStage'); if(!ov || !DP2.undo.length) return; const x = ov.getContext('2d'); DP2.redo.push(x.getImageData(0, 0, ov.width, ov.height)); x.putImageData(DP2.undo.pop(), 0, 0); });
   on('dpRedo', 'click', () => { const ov = $('dpStage'); if(!ov || !DP2.redo.length) return; const x = ov.getContext('2d'); DP2.undo.push(x.getImageData(0, 0, ov.width, ov.height)); x.putImageData(DP2.redo.pop(), 0, 0); });
   on('dpClear', 'click', () => { const ov = $('dpStage'); if(!ov) return; const x = ov.getContext('2d'); DP2.undo.push(x.getImageData(0, 0, ov.width, ov.height)); x.clearRect(0, 0, ov.width, ov.height); });
   on('dpBlank', 'click', () => { const c = mk(384, +$('dpH').value), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); src = {el: c, w: c.width, h: c.height}; rot = 0; mirror = false; draw(); dpShow(true); });
-  on('dpH', 'change', () => { $('dpBlank').click(); });
+  on('dpH', 'change', () => { const ov = $('dpStage'), H = +$('dpH').value, old = src && src.el; if(!old){ $('dpBlank').click(); return; }   /* V1.8.2: changing the page keeps the picture and the drawing */
+    const layer = ov && !ov.hidden ? (() => { const l = mk(ov.width, ov.height); l.getContext('2d').drawImage(ov, 0, 0); return l; })() : null;
+    const c = mk(384, H), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 384, H); const s0 = 384 / old.width, h0 = old.height * s0; x.drawImage(old, 0, 0, 384, h0);
+    if(layer) x.drawImage(layer, 0, 0, 384, h0); src = {el: c, w: 384, h: H}; DP2.base = src; rot = 0; mirror = false; draw(); if(ov) ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); setTimeout(() => { try{ dpSync(); }catch(_){} }, 60); });
+  on('dpStab', 'input', () => { $('dpStabV').textContent = $('dpStab').value; });
+  ['dpGs', 'dpGx', 'dpGy'].forEach(i => on(i, 'input', () => { $(i + 'V').textContent = $(i).value; try{ dpSync(); }catch(_){} }));
   on('dpSend', 'click', guard('Doodle', async () => { dpBake(); dpShow(true); }));
   /* 10 Sketch: live */
   const skApply = () => {
@@ -12968,7 +13023,7 @@ function ppSheet(one, copies, gap, cutMarks){
   if($d('ppEdge').checked){ x.strokeStyle = '#000'; x.lineWidth = 1; for(let i = 0; i < copies; i++) x.strokeRect(ox + .5, i * (one.height + gap) + .5, one.width - 1, one.height - 1); }
   return c;
 }
-const ppApply = () => { if(!$d('tabPaperCard') || $d('tabPaperBody').hidden) return; const c = buildPaper(); toStage(c, 'label'); const S = ppSize(); $d('ppInfo').textContent = (S.h ? S.w + ' × ' + S.h + ' mm' : S.w + ' mm wide') + ' · ' + (c.height / 8).toFixed(0) + ' mm of paper'; };
+const ppApply = () => { return; if(!$d('tabPaperCard') || $d('tabPaperBody').hidden) return;   /* V1.8.2: the QR / text maker left this mod (QR stays in Sticker → QR) */ const c = buildPaper(); toStage(c, 'label'); const S = ppSize(); $d('ppInfo').textContent = (S.h ? S.w + ' × ' + S.h + ' mm' : S.w + ' mm wide') + ' · ' + (c.height / 8).toFixed(0) + ' mm of paper'; };
 function ppSync(){ const k = $d('ppPreset').value, kd = $d('ppKind').value; $d('ppCustom').hidden = k !== 'custom'; $d('ppGapRow').hidden = k === 'roll' || k === 't15'; $d('ppText2Row').hidden = kd !== 'qrtext';
   $d('ppKindRow').hidden = k === 't15'; $d('ppRotRow').hidden = k === 't15';
   $d('ppText').placeholder = kd === 'ean13' ? '12 digits' : kd === 'upca' ? '11 digits' : kd === 'text' ? 'Your label text' : 'Link or text'; }
@@ -13678,6 +13733,8 @@ function defineGen(def){
   let tm = 0; box.addEventListener('input', () => { if(!(src && src.mod === 'gen:' + def.id)) return; clearTimeout(tm); tm = setTimeout(() => run(true), 120); });
   box.addEventListener('change', () => { if(!(src && src.mod === 'gen:' + def.id)) return; clearTimeout(tm); tm = setTimeout(() => run(true), 60); });
   const anchor = $('tabMirrorCard'); anchor.parentNode.insertBefore(card, anchor);
+  MOD_ON[cardId] = () => !!(src && src.mod === 'gen:' + def.id);
+  { const tg = card.querySelector('.tab-toggle'); wireTabToggle(tg); try{ decorateTabToggle(tg); }catch(_){} }   /* V1.8.2: the cards could not be opened (wired at startup only) */
   card.querySelector('.tab-toggle').addEventListener('click', () => setTimeout(() => { if(card.classList.contains('open') && def.autorun !== false && !(src && src.mod === 'gen:' + def.id)) run(true); }, 30));
   MODS.push({id: cardId, icon: def.icon, name: def.name, desc: def.desc, cat: 'beta', beta: true});
   MOD_ON[cardId] = () => !!(src && src.mod === 'gen:' + def.id);
@@ -13862,6 +13919,49 @@ defineGen({id: 'shader', icon: '🧪', name: 'Shader Lab', desc: '11 wild dot ef
   MODS.filter(m => m.beta && !seen.includes(m.id)).forEach(m => { if(!modsOff.includes(m.id)) modsOff.push(m.id); seen.push(m.id); });
   try{ localStorage.setItem('fotitasBetaSeen', JSON.stringify(seen)); localStorage.setItem('fotitasModsOff', JSON.stringify(modsOff)); }catch(_){} }
 try{ modsApply(); }catch(_){}
+
+
+/* ===================== V1.8.2 📏 PAPER & LABELS: one place for the paper in the printer =====================
+   Drives the same settings the print job uses (labelSize → labelLock, labelMedia, nudges) plus orientation, safe margin and
+   darkness compensation. ON = a label size is active; the switch turns it off (roll). */
+function lpSetSize(w, h){ const sel = $('labelSize'), v = w + 'x' + h; if(![...sel.options].some(o => o.value === v)){ const o = document.createElement('option'); o.value = v; o.textContent = w + ' × ' + h + ' mm'; sel.appendChild(o); }
+  sel.value = v; sel.dispatchEvent(new Event('change')); }
+function lpSync(){
+  const drv = $('printerModel').value, lab = LABEL_DRIVERS.includes(drv);
+  $('lpBleedV').textContent = $('lpBleed').value + ' mm'; $('lpLightV').textContent = $('lpLight').value + ' %'; $('lpNxV').textContent = $('lpNx').value + ' mm'; $('lpNyV').textContent = $('lpNy').value + ' mm';
+  document.querySelectorAll('.lp-orient .pill').forEach(b => b.classList.toggle('active', b.dataset.o === LBL.orient));
+  $('btnOrient').hidden = !labelOn(); $('btnOrient').textContent = LBL.orient === 'L' ? '▭' : '▯';
+  $('lpInfo').textContent = labelLock ? (lab ? 'Every print: one ' + labelLock.wMm + ' × ' + labelLock.hMm + ' mm label, ' + (LBL.orient === 'L' ? 'landscape' : 'portrait') + ', +' + LBL.bleed + ' mm safe margin. Labels wider than 48 mm keep a thin white edge (the head prints 48 mm).' : 'Labels are used by label printers (M110, Niimbot, D-series). This printer prints the roll.') : 'Roll: prints as long as the picture.';
+}
+function lpLoad(){ const ls = labelLock; $('lpPaper').value = !ls ? 'roll' : ([...$('lpPaper').options].some(o => o.value === ls.wMm + 'x' + ls.hMm) ? ls.wMm + 'x' + ls.hMm : 'custom'); $('lpCustom').hidden = $('lpPaper').value !== 'custom';
+  if(ls){ $('lpW').value = ls.wMm; $('lpH').value = ls.hMm; } $('lpMedia').value = $('labelMedia').value; $('lpNx').value = $('labelNudgeX').value; $('lpNy').value = $('labelNudgeY').value;
+  $('lpBleed').value = LBL.bleed; $('lpLight').value = lighterFor($('printerModel').value); lpSync(); }
+$('lpPaper').addEventListener('change', () => { const v = $('lpPaper').value; $('lpCustom').hidden = v !== 'custom';
+  if(v === 'roll'){ $('labelSize').value = 'off'; $('labelSize').dispatchEvent(new Event('change')); $('labelMedia').value = 'continuous'; }
+  else { if($('labelMedia').value === 'continuous') $('labelMedia').value = 'auto'; const [w, h] = v === 'custom' ? [+$('lpW').value || 40, +$('lpH').value || 30] : v.split('x').map(Number); lpSetSize(w, h); }
+  $('labelMedia').dispatchEvent(new Event('change')); try{ saveLabelPrefs(); }catch(_){} lpLoad(); });
+['lpW', 'lpH'].forEach(id => $(id).addEventListener('change', () => { if($('lpPaper').value === 'custom') lpSetSize(Math.max(10, Math.min(80, +$('lpW').value || 40)), Math.max(10, Math.min(200, +$('lpH').value || 30))); lpSync(); }));
+$('lpMedia').addEventListener('change', () => { $('labelMedia').value = $('lpMedia').value; $('labelMedia').dispatchEvent(new Event('change')); try{ saveLabelPrefs(); }catch(_){} });
+[['lpNx', 'labelNudgeX'], ['lpNy', 'labelNudgeY']].forEach(([a, b]) => $(a).addEventListener('input', () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('input')); lpSync(); if(lastArgs) renderBitmapToView(...lastArgs); }));
+$('lpBleed').addEventListener('input', () => { LBL.bleed = +$('lpBleed').value; lblSave(); lpSync(); if(lastArgs) renderBitmapToView(...lastArgs); });
+$('lpLight').addEventListener('input', () => { let v = {}; try{ v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); }catch(_){} v[$('printerModel').value] = +$('lpLight').value; try{ localStorage.setItem('fotitasLighter', JSON.stringify(v)); }catch(_){} lpSync(); });
+const lpOrient = o => { LBL.orient = o; lblSave(); lpSync(); try{ applyZoom(); }catch(_){} if(lastArgs) renderBitmapToView(...lastArgs); };
+document.querySelectorAll('.lp-orient .pill').forEach(b => b.addEventListener('click', () => lpOrient(b.dataset.o)));
+$('btnOrient').addEventListener('click', () => lpOrient(LBL.orient === 'L' ? 'P' : 'L'));
+/* alignment test: the label outline, a centre cross and ticks every 5 mm, through the normal label path (bleed hidden) */
+$('lpTest').addEventListener('click', async () => {
+  if(!labelLock){ log('Choose a label size first.', 'warn'); return; } if(!printerReady()){ log('Connect the printer first.', 'warn'); return; }
+  const L = LBL.orient === 'L', W = Math.min(384, labelLock.wMm * 8), H = labelLock.hMm * 8, vw = L ? H : W, vh = L ? W : H, c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, vw, vh); x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, vw - 3, vh - 3); x.beginPath(); x.moveTo(vw / 2, vh / 2 - 20); x.lineTo(vw / 2, vh / 2 + 20); x.moveTo(vw / 2 - 20, vh / 2); x.lineTo(vw / 2 + 20, vh / 2); x.stroke();
+  for(let mm = 5; mm * 8 < vw; mm += 5){ x.fillStyle = '#000'; x.fillRect(mm * 8, 0, 2, mm % 10 ? 8 : 16); } x.font = 'bold 14px monospace'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(labelLock.wMm + '×' + labelLock.hMm, vw / 2, vh / 2 + 40);
+  const d = x.getImageData(0, 0, vw, vh).data, mono = new Uint8Array(vw * vh); for(let i = 0; i < mono.length; i++) mono[i] = d[i * 4] < 128 ? 1 : 0;
+  const save = LBL.bleed; LBL.bleed = 0; const pr = labelFit({mono, w: vw, h: vh}); LBL.bleed = save;
+  log('Alignment test: the frame should sit exactly on the label edges. Move left/right/up/down until it does.', 'ok'); await doPrint(pr, true);
+});
+$('printerModel').addEventListener('change', () => setTimeout(lpLoad, 30));
+{ const t = document.querySelector('#tabPaperCard > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(lpLoad, 30)); }
+{ const _sl = setLabelLock; setLabelLock = function(l){ const r = _sl.apply(this, arguments); try{ lpSync(); applyZoom(); }catch(_){} return r; }; }
+setTimeout(() => { try{ lpLoad(); }catch(_){} }, 300);
 
 /* Ideas: the approved community ideas under the built-in ones */
 { const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);
