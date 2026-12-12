@@ -3,7 +3,9 @@
    It is data, never code: no script, no web address, no picture from outside, no access to the app or the printer.
    The engine below is the only thing that runs, so a mod can only change the picture (format: docs/MOD-FORMAT.md). */
 const UMOD = (() => {
-  const LIM = {bytes: 65536, steps: 40, controls: 8, str: 200, side: 1600};
+  const LIM = {bytes: 65536, steps: 40, controls: 8, str: 200, side: 1000, heavy: 12};   /* review: 1000 px and 12 full-picture warps keep an iPhone responsive */
+  const HEAVY = new Set(['sharpen', 'emboss', 'edges', 'kaleido', 'wave', 'swirl', 'halftone', 'blur']);
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const COL = ['black', 'white'];
   const N = (min, max, def) => ({t: 'n', min, max, def}), E = (vals, def) => ({t: 'e', vals, def}), S = (max, def) => ({t: 's', max, def});
   const FONTS = ['mono', 'typewriter', 'courier', 'cutive', 'zmarker', 'scrawl', 'bangers', 'glitch', 'graffiti', 'scribble', 'dynamo', 'serif', 'sans'];
@@ -31,12 +33,13 @@ const UMOD = (() => {
     if(text.length > LIM.bytes) bad('The file is too big (64 KB max).');
     let j; try{ j = JSON.parse(text); }catch(_){ bad('This is not a .fotitas mod (it is not valid JSON).'); }
     if(!j || typeof j !== 'object' || j.fotitas_mod !== 1) bad('This is not a .fotitas mod (missing "fotitas_mod": 1).');
-    const m = {fotitas_mod: 1, id: str(j.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, ''), name: str(j.name, 40).trim(), icon: str(j.icon || '🧩', 4),
+    const m = {fotitas_mod: 1, id: str(j.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, ''), name: str(j.name, 40).trim(), icon: Array.from(str(j.icon || '🧩', 16)).slice(0, 2).join('') || '🧩',
       author: str(j.author || 'someone', 32), desc: str(j.desc, LIM.str), version: str(j.version || '1', 10), controls: [], steps: []};
     if(!m.id) bad('The mod needs an "id" (letters, numbers, dashes).'); if(!m.name) bad('The mod needs a "name".');
     const ctl = Array.isArray(j.controls) ? j.controls : [];
     if(ctl.length > LIM.controls) bad('Too many controls (8 max).');
-    ctl.forEach((c, i) => { const id = str(c && c.id, 20).replace(/[^a-zA-Z0-9_]/g, ''); if(!id) bad('Control ' + (i + 1) + ' needs an "id".');
+    const seen = new Set(), RES = /^(__proto__|constructor|prototype|toString|valueOf|hasOwnProperty)$/;
+    ctl.forEach((c, i) => { const id = str(c && c.id, 20).replace(/[^a-zA-Z0-9_]/g, ''); if(!id) bad('Control ' + (i + 1) + ' needs an "id".'); if(RES.test(id) || seen.has(id)) bad('Control id "' + id + '" is reserved or used twice.'); seen.add(id);
       const type = ['slider', 'toggle', 'choice'].includes(c.type) ? c.type : 'slider', o = {id, type, label: str(c.label || id, 40)};
       if(type === 'slider'){ o.min = num(c.min, 0); o.max = num(c.max, 100); if(o.max <= o.min) o.max = o.min + 1; o.step = Math.max(0.01, num(c.step, 1)); o.value = clamp(num(c.value, o.min), o.min, o.max); }
       else if(type === 'toggle') o.value = c.value ? 1 : 0;
@@ -45,16 +48,17 @@ const UMOD = (() => {
     const steps = Array.isArray(j.steps) ? j.steps : bad('The mod needs a "steps" list.');
     if(!steps.length) bad('The mod has no steps.'); if(steps.length > LIM.steps) bad('Too many steps (40 max).');
     const ids = new Set(m.controls.map(c => c.id));
-    steps.forEach((s, i) => { const op = s && s.op, spec = OPS[op]; if(!spec) bad('Step ' + (i + 1) + ': unknown "' + str(op, 20) + '". Allowed: ' + Object.keys(OPS).join(', ') + '.');
+    steps.forEach((s, i) => { const op = s && s.op, spec = typeof op === 'string' && has(OPS, op) ? OPS[op] : null; if(!spec) bad('Step ' + (i + 1) + ': unknown "' + str(op, 20) + '". Allowed: ' + Object.keys(OPS).join(', ') + '.');
       const o = {op};
       Object.keys(s).forEach(k => { if(k === 'op') return;
         if(k === 'if'){ const r = ref(s.if); if(!r || !ids.has(r.c)) bad('Step ' + (i + 1) + ': "if" must name a control.'); o.if = r; return; }
-        const p = spec[k]; if(!p) bad('Step ' + (i + 1) + ' (' + op + '): unknown setting "' + str(k, 20) + '".');
+        const p = has(spec, k) ? spec[k] : null; if(!p) bad('Step ' + (i + 1) + ' (' + op + '): unknown setting "' + str(k, 20) + '".');
         const r = ref(s[k]); if(r){ if(!ids.has(r.c)) bad('Step ' + (i + 1) + ': no control called "' + r.c + '".'); o[k] = r; return; }
         if(p.t === 'n'){ if(typeof s[k] !== 'number' || !isFinite(s[k])) bad('Step ' + (i + 1) + ' (' + op + '): "' + k + '" must be a number.'); o[k] = clamp(s[k], p.min, p.max); }
         else if(p.t === 'e'){ if(!p.vals.includes(s[k])) bad('Step ' + (i + 1) + ' (' + op + '): "' + k + '" must be one of ' + p.vals.join(', ') + '.'); o[k] = s[k]; }
         else o[k] = str(s[k], p.max); });
       m.steps.push(o); });
+    if(m.steps.filter(s => HEAVY.has(s.op)).length > LIM.heavy) bad('Too many heavy steps (blur, sharpen, emboss, edges, halftone, kaleido, wave, swirl): ' + LIM.heavy + ' max.');
     return m;
   }
   function num(v, d){ return typeof v === 'number' && isFinite(v) ? v : d; }
@@ -63,7 +67,7 @@ const UMOD = (() => {
     if(v && typeof v === 'object' && typeof v.control === 'string') return {c: v.control.slice(0, 20), times: num(v.times, 1), plus: num(v.plus, 0)}; return null; }
   function val(step, k, vals){ const spec = OPS[step.op][k]; let v = step[k];
     if(v === undefined) v = spec.def;
-    else if(v && typeof v === 'object' && v.c){ const x = vals[v.c]; v = typeof x === 'number' ? x * v.times + v.plus : x; }
+    else if(v && typeof v === 'object' && v.c){ const x = has(vals, v.c) ? vals[v.c] : spec.def; v = typeof x === 'number' ? x * v.times + v.plus : x; }
     if(spec.t === 'n') return clamp(+v || 0, spec.min, spec.max);
     if(spec.t === 'e'){ if(spec.vals.includes(v)) return v; const n = +v; return spec.vals.includes(n) ? n : spec.def; }
     return str(v, spec.max);
@@ -90,7 +94,11 @@ const UMOD = (() => {
     levels: (c, p) => { const a = Math.min(p.black, p.white - 1), b = Math.max(p.white, a + 1); return lut(c, v => (v - a) * 255 / (b - a)); },
     threshold: (c, p) => px(c, d => { for(let i = 0; i < d.length; i += 4){ const v = lum(d, i) >= p.level ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; } }),
     posterize: (c, p) => { const n = Math.round(p.levels) - 1; return lut(c, v => Math.round(v / 255 * n) * 255 / n); },
-    blur: (c, p) => draw(c.width, c.height, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.filter = 'blur(' + p.radius + 'px)'; x.drawImage(c, 0, 0); }),
+    blur: (c, p) => { const r = Math.round(p.radius); if(r < 1) return c;   /* review: ctx.filter is missing on iPhone, so a hand box blur (3 passes ≈ gaussian) */
+      return px(c, (d, w, h) => { const t = new Uint8ClampedArray(d.length); for(let pass = 0; pass < 3; pass++){ for(let y = 0; y < h; y++) for(let ch = 0; ch < 3; ch++){ let a = 0; for(let x = -r; x <= r; x++) a += d[(y * w + clamp(x, 0, w - 1)) * 4 + ch];
+        for(let x = 0; x < w; x++){ t[(y * w + x) * 4 + ch] = a / (2 * r + 1); a += d[(y * w + Math.min(w - 1, x + r + 1)) * 4 + ch] - d[(y * w + Math.max(0, x - r)) * 4 + ch]; } }
+        for(let x = 0; x < w; x++) for(let ch = 0; ch < 3; ch++){ let a = 0; for(let y = -r; y <= r; y++) a += t[(clamp(y, 0, h - 1) * w + x) * 4 + ch];
+        for(let y = 0; y < h; y++){ d[(y * w + x) * 4 + ch] = a / (2 * r + 1); a += t[(Math.min(h - 1, y + r + 1) * w + x) * 4 + ch] - t[(Math.max(0, y - r) * w + x) * 4 + ch]; } } } }); },
     sharpen: (c, p) => { const a = p.amount / 100; return conv(c, [0, -a, 0, -a, 1 + 4 * a, -a, 0, -a, 0], 0); },
     emboss: c => conv(c, [-2, -1, 0, -1, 1, 1, 0, 1, 2], 0),
     edges: (c, p) => { const e = conv(RUN.grayscale(c), [-1, -1, -1, -1, 8, -1, -1, -1, -1], 0), a = p.amount / 100; return px(e, d => { for(let i = 0; i < d.length; i += 4){ const v = 255 - d[i] * a; d[i] = d[i + 1] = d[i + 2] = v; } }); },
@@ -121,7 +129,7 @@ const UMOD = (() => {
     shift: (c, p) => draw(c.width, c.height, x => { const dx = Math.round(c.width * p.x / 100), dy = Math.round(c.height * p.y / 100); for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++) x.drawImage(c, dx + i * c.width, dy + j * c.height); }),
     border: (c, p) => { const b = Math.round(Math.min(c.width, c.height) * p.size / 400); return draw(c.width, c.height, x => { x.fillStyle = p.color === 'white' ? '#fff' : '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(c, b, b, c.width - 2 * b, c.height - 2 * b); }); },
     mix: (c, p, orig) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); x.globalAlpha = p.amount / 100; x.globalCompositeOperation = p.mode === 'normal' ? 'source-over' : p.mode;
-      if(p.with === 'flip-h'){ x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); } else if(p.with === 'flip-v'){ x.translate(0, c.height); x.scale(1, -1); x.drawImage(c, 0, 0); } else x.drawImage(orig, 0, 0, c.width, c.height); }),
+      if(p.with === 'flip-h'){ x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); } else if(p.with === 'flip-v'){ x.translate(0, c.height); x.scale(1, -1); x.drawImage(c, 0, 0); } else { const s = Math.max(c.width / orig.width, c.height / orig.height), sw = c.width / s, sh = c.height / s; x.drawImage(orig, (orig.width - sw) / 2, (orig.height - sh) / 2, sw, sh, 0, 0, c.width, c.height); } }),   /* review: cover-fit after rotate / crop */
     text: (c, p) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); const s = Math.round(p.size * c.width / 384), fs = (typeof LBL_FONTS !== 'undefined' && LBL_FONTS[p.font]) || (p.font === 'serif' ? 'bold {s}px Georgia,serif' : 'bold {s}px Arial,sans-serif');
       x.font = fs.replace('{s}', s); x.textAlign = 'center'; x.textBaseline = 'middle'; const X = c.width * p.x / 100, Y = c.height * p.y / 100;
       if(p.outline > 0){ x.lineWidth = p.outline * c.width / 384; x.lineJoin = 'round'; x.strokeStyle = p.color === 'white' ? '#000' : '#fff'; x.strokeText(p.text, X, Y); }
@@ -130,8 +138,8 @@ const UMOD = (() => {
   function run(m, img, vals){
     const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, LIM.side / Math.max(w0, h0));
     let c = cv(w0 * k, h0 * k); { const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); }
-    const orig = c; vals = Object.assign({}, ...m.controls.map(ct => ({[ct.id]: ct.value})), vals || {});
-    for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); c = RUN[s.op](c, p, orig) || c; }
+    const orig = c, V = Object.create(null); m.controls.forEach(ct => V[ct.id] = has(vals || {}, ct.id) ? vals[ct.id] : ct.value); vals = V;
+    for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; if(!has(RUN, s.op)) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); const r = RUN[s.op](c, p, orig); if(r && r.getContext) c = r; }
     return c;
   }
   return {parse, run, OPS, LIM};

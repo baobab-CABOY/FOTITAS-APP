@@ -311,3 +311,7 @@ What each new driver sends, and from where. All `unverified` by FOTITAS. Byte-le
 | `paperang` | P1, P2 | `02 cmd 00 len payload crc32(0x35769521) 03`: heat 25, rows 0, feed 26 | Photoboot paperang.ts |
 | `v5c` | YTB01 | `56 88` + crc8: AA, A2, A3, A4 rows, A6, A1; A7 pause | OpenTLP catprinter-v5c |
 | `gb0x` prefixed | LY10, LY11, LP100 | GB bytes with `12` before each packet | OpenTLP catprinter-tiny, Photoboot |
+
+## V1.8.2 notes (2026-12-12, software only)
+- M110 density `1B 4E 04 n`: the app's intensity → n mapping clamped to 1, so it never went lighter. V1.8.2 keeps the bytes and thins dots in software (`darkComp`, M110 35 %). Whether a real lower `n` lightens the M110 is **unverified**.
+- Labels: bitmap is always 384 dots wide; the label image is centred at W + 2 × safe margin (default 1 mm ≈ 8 dots) and H + margin rows. Media byte from Paper & labels (`1F 11 0A` gaps, `0B` continuous, `26` black marks) — **unverified** beyond the earlier gap-label prints.

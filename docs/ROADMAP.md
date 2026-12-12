@@ -133,3 +133,8 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 2. Onboarding "What do you want to make?" → opens the right mod.
 3. IndexedDB roll. 4. Split the file, native BLE wrapper. 5. Pro unlock + "works with" page.
 6. AI printer helper, phase 1 (docs/AI-PRINTER-HELPER.md).
+
+## Next ideas (owner, 2026-12-12)
+- **Automated newsletter**: monthly email with the community's best prints, new mods and challenges (needs an email provider + opt-in; owner decision on provider before any work).
+- Community mods: report button + admin review tab; more steps in the mod engine (curves, dither choice, frames) when people ask.
+- Onboarding with real demo photos / short clips once the owner picks them (now: animated canvas demos).

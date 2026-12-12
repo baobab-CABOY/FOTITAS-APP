@@ -2,6 +2,14 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.8.2 (owner list 2026-12-12; fixes simulation / headless-Chrome tested only)
+- **BETA generator cards would not open.** Cause: tab listeners were bound once at start-up, before `defineGen` added its cards. Fix: `wireTabToggle()` / `decorateTabToggle()` called for each new card. Checked in Chrome (Journal, Shader open).
+- **M110 Intensity did nothing.** Cause: density byte = round(intensity/82) clamped to ≥1, so every lower value sent the same byte. Fix: software dot thinning `darkComp()` per driver (`fotitasLighter`). Unverified on paper.
+- **Font buttons (import, test page) and the Useful/Banner wiring after Paper were dead since stage A.** Cause: `wire()` threw on the removed `ppPreset` element and stopped. Fix: null-safe. Found by `t18` ("no errors in log").
+- **Banner picture stayed after closing; Doodle lost the image on page-size change; grid snap ignored the grid; Optical zoom cropped; Ideas landed at the bottom of the mod.** Fixed (see CHANGELOG).
+- **Reviewer pass (fresh agent, 2026-12-12) found and we fixed:** a mod could name `toString` / `constructor` as a step and crash the stage (now own-key checks + every step must return a picture); labels on 96-dot heads (D30/D110) would shrink (label width now capped at the head); labels printed 1 mm longer than the label (now the overshoot is cut at both ends, never longer); the test card was thinned and label-fitted (now printed as is); heavy mods could freeze a phone (1000 px, 12 heavy steps max); `blur` used `ctx.filter` (missing on iPhone) → hand box blur; `mix` stretched after rotate/crop; a community mod could replace yours with the same id (renamed now); re-sharing a mod failed (upsert + update policy; server checks the listing matches the file; no votes on hidden mods).
+- Regression coverage: t14 (tab order + My mods), t19 (27 tabs), t21 (label 384 × H+bleed, M110 rows), t22/t21 version, t23 (FR/ES). Photobooth / video / search / mods checked with Playwright scripts (not in the suite).
+
 ## V1.7.9 (owner tests of V1.7.8; fixes simulation-tested only)
 | Item | Change | Notes |
 |---|---|---|

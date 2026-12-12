@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-11 (V1.8.1 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-12 (V1.8.2 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -17,6 +17,11 @@ Last updated 2026-12-11 (V1.8.1 BETA on branch `feat/printers-v177`). Rule: a ro
 | `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
+
+### V1.8.2 (2026-12-12)
+- Owner report (M110, V1.8.1 tests): still very dark by default; Advanced → Intensity did nothing; 50×80 white strip on the left; 40×30 white bar on top; 30×50 slightly skewed with white around. Asked for a "safe margin".
+- Changes: software lightener (35 % default for M110), safe margin 1 mm overshoot, label orientation, centred label bitmap (384 wide, ink W+2·bleed), alignment test print. **All unverified on paper**: next step is the alignment test on 40×30, 50×80, 30×50 with the debug log.
+- Software only (jsdom suite + headless Chrome, no printer, no phone): search, My mods engine (all 33 ops run, bad files refused), photobooth with a fake camera, 15 s recording (mp4 in Chrome), onboarding, 3D view, Museum modes, FR/ES coverage.
 
 ### V1.8.1 (2026-12-11)
 - Owner report (M110, V1.8.0): small white gap on the side of 50 × 80 mm labels: physical (48 mm head on a 50 mm label); nudge available. Other printers not re-tested yet (away).

@@ -286,3 +286,13 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Mod off: `modBase` (WeakMap src → picture before the mod). Doodle: `dpZoom`, `src.doodled/base`.
 - Look: `#lkSharp #lkShadow #lkHigh #lkVig` → `lookExtras()`. Frame: `framePos` left / right / sides. Funny Mirror: `fmTunnel`, `fmSlices`, `#fmZoom #fmSpin #fmFade #fmLayers #fmLine`.
 - Languages: `window.__i18n` {tr, setLang, lang}, `#prefLang`, `fotitasLang`; canvas text via `T_()`.
+
+
+## V1.8.2 additions (2026-12-12)
+- Top bar: `#btnSearch` → `#searchOverlay` (`#searchQ`, `#searchRes`; `srchBuild/srchRender/srchOpen`), Ctrl/⌘ K.
+- 🧩 My mods `#tabUserModCard`: `#umList`, `#umCtl`, `#btnUmApply/Off/Share/Export/Del`, `#fUserMod`; engine `UMOD.parse/run` (source `tools/umod-engine.js`, inlined); storage `localStorage.fotitasUserMods` (max 30); src.mod `umod:<id>`. Mod Store `#msMyMods`, `#btnMsImport`, `#btnMsCommunity`. Community tab `data-g="cmods"` → `cmodsRender` (tables `community_mods`, `community_mod_votes`, rpc `community_mod_download`). Format: `docs/MOD-FORMAT.md`.
+- 🌀 `#tabBoothCard`: photobooth overlay `#pbOv` (`PB`, ring buffer 96 frames 240×320, modes down/up/side/mirror/melt), video `vrStart/vrStop` (15 s, canvas.captureStream + MediaRecorder), `#btnVidRec` under the shutter while LIVE.
+- Onboarding `obShow(force)` (`fotitasOnboarded`). Admin `data-a="stats"` → `admStats`.
+- Paper & labels: `#lpPaper`, `#lpMedia`, `#lpW/#lpH`, `.lp-orient`, `#lpBleed`, `#lpLight`, `#lpNx/#lpNy`, `#lpTest`; state `LBL` in `fotitasLabel2`; `labelFit()` returns 384 × (H+bleed) with `view` for the preview; `darkComp()` + `lighterFor()` (`fotitasLighter`). `#btnOrient` next to rotate.
+- 3D: `#stAdjY/#stAdjR/#stAdjX` fine-tune, `#btnStView`, `#btnStFull` (`stShow`). Museum: `.mus-mode` (`fotitasMusMode`), `#musLcdCol`. Profile: `#prefLayout` (normal/compact/minimal, `fotitasLayout`).
+- Fonts: `fonts/*.woff2` (OFL/Apache, `fonts/LICENSES.md`), new keys typewriter, courier, cutive, zmarker, scrawl, bangers, glitch, graffiti, scribble; Dymo uses Saira Extra Condensed; one-time default list `fotitasFonts182`.

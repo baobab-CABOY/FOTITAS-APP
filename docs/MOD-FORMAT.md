@@ -50,7 +50,7 @@ It is **data, not code**: FOTITAS reads the list and runs its own built-in steps
 | `mix` | `with` original / flip-h / flip-v (original), `amount` 0…100 (50), `mode` normal / multiply / screen / difference (normal) |
 | `text` | `text` (max 60), `size` 8…200 (40), `x` 0…100 (50), `y` 0…100 (90), `color` black / white (white), `font` mono / typewriter / courier / cutive / zmarker / scrawl / bangers / glitch / graffiti / scribble / dynamo / serif / sans (mono), `outline` 0…20 (4) |
 
-Sizes are for a 384-dot-wide picture and scale with the picture. Steps run top to bottom; `mix` with `original` blends with the picture as it was before step 1. Pictures are worked on at up to 1600 px on the long side.
+Sizes are for a 384-dot-wide picture and scale with the picture. Steps run top to bottom; `mix` with `original` blends with the picture as it was before step 1. Pictures are worked on at up to 1000 px on the long side, and a mod can have at most 12 heavy steps (blur, sharpen, emboss, edges, halftone, kaleido, wave, swirl) so phones stay smooth.
 
 ## Safety (why a mod cannot hurt anyone)
 

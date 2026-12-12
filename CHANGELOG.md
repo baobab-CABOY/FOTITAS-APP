@@ -1,3 +1,25 @@
+## V1.8.2 BETA — owner list of 2026-12-12 (2026-12-12, Claude)
+**Printers / paper (software only, nothing printed yet):**
+- 📏 Paper & labels rebuilt: paper size (roll, 30×20 … 50×80, custom), how the printer finds labels (gaps / black marks / continuous), portrait / landscape (turns the label, not the picture), **safe margin (overshoot, default 1 mm)** like bleed in book printing, **"Lighter for this printer"** (M110 35 %, DQ 30 %, Niimbot 20 %), ←→ ↑↓ nudge and a printed alignment test. The QR / text options are gone. While ON it sets the canvas and the printer media command.
+- M110 was still very dark and Advanced → Intensity did nothing: the printer density value was clamped to its minimum, so lowering it never changed the bytes. A software lightener now thins the dots before sending (log line "Lighter for this printer / paper: N %"). **Unverified on paper.**
+- Label mode: the side sliders choose which part of the picture shows; new ▯/▭ button next to rotate turns the label.
+
+**Mods and screens:**
+- 🔍 Search at the top (also Ctrl/⌘ K): mods, settings, ideas, themes and actions.
+- 🧩 **Build your own mod**: `.fotitas` mod files (JSON steps from a fixed menu, up to 8 sliders/switches/choices; data only, cannot run code, go online or touch the printer). 🧩 My mods card, Mod Store → My mods (import), Community → 🧩 Mods (most downloaded / most voted / newest, get, vote, share). Guide for people and AI agents: `docs/MOD-FORMAT.md`; example `docs/mods/zine-xerox.fotitas`; server SQL `docs/supabase/v182_community_mods.sql` (not run yet).
+- 🌀 **Photobooth & video**: slit-scan photobooth (time falls / rises / slides / mirror / melt) and ⏺ 15-second videos of LIVE with the live look and mods (mp4 where the browser can, otherwise webm; shared or saved).
+- 👋 First opening: animated welcome (dots, time-bending, a print coming out) with "Try the crazy photobooth". Search → "Welcome tour" shows it again.
+- Light movement: mods open with a soft drop, pop-ins for panels (off when the phone asks for reduced motion).
+- Fonts: real typewriter fonts (Special Elite worn, Courier Prime, Cutive Mono), zine fonts (marker, scrawl, comic, glitch, graffiti, handwriting), Dymo = embossed tape look; boring / look-alike fonts start off; the test page uses your own words.
+- Stereo 3D: 👓 View for glasses (the card horizontal, as in the viewer; the print is unchanged), ⛶ full screen, Auto-Align is brightness-proof and finer (1 px, ¼°), 🔧 fine-tune up/down, tilt, depth.
+- Museum: ✨ Basic / 🛠 Advanced; quartz and LCD clocks with or without backing; LCD colour (red, green, blue, amber, white).
+- Doodle: changing the page size keeps the picture and drawing; grid snap follows the grid, with grid size and shift; stabilizer (streamline); undo/redo moved to the main buttons; the drawing is kept when you leave (no "keep" button).
+- Optical: zoom looks closer instead of cropping. Banner: closing it no longer leaves the banner picture. Ideas "Take me there" lands on the mod title.
+- 👤 Profile: shorter texts, a ⚙️ Settings section, delete buttons folded under "Account"; Mods layout: roomy / compact / **minimal (4 per line, icons only)**.
+- Community button: bigger, colourful; BETA tiles light orange; BETA cards open again (they were wired at start-up only).
+- Admin → 📈 Stats: counts from existing Community tables (accounts, posts, likes, suggestions, printer reports, mods, challenges) and posts per day. No new tracking.
+- French and Spanish lines for every new string.
+
 ## V1.8.1 BETA — owner feedback on V1.8.0, new mods, languages (2026-12-11, Claude)
 **Fixes (owner reports):**
 - Ideas "Take me there" did nothing in Chrome: mod cards are `display: contents` (no box), so the scroll target is now the card's title button; it also unhides parents and flashes the button.

@@ -57,3 +57,25 @@ create or replace function public.community_mod_download(m uuid) returns void la
 $$;
 revoke execute on function public.cmods_limit(), public.cmods_votes() from public, anon, authenticated;
 grant execute on function public.community_mod_download(uuid) to anon, authenticated;
+
+-- review fixes: share again = update your own row (counters stay), no votes on hidden mods, name / text must match the file
+drop policy if exists "cmods update own" on public.community_mods;
+create policy "cmods update own" on public.community_mods for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create or replace function public.cmods_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and not public.is_admin() then
+    new.downloads := old.downloads; new.votes := old.votes; new.reports := old.reports; new.hidden := old.hidden; new.user_id := old.user_id; new.created_at := old.created_at;
+  end if;
+  begin
+    if (new.body::jsonb ->> 'fotitas_mod') is distinct from '1' or (new.body::jsonb ->> 'id') is distinct from new.mod_id or (new.body::jsonb ->> 'name') is distinct from new.name then
+      raise exception 'The listing must match the mod file (id and name).'; end if;
+  exception when invalid_text_representation then raise exception 'Not a valid mod file.'; end;
+  return new;
+end $$;
+drop trigger if exists cmods_guard on public.community_mods;
+create trigger cmods_guard before insert or update on public.community_mods for each row execute function public.cmods_guard();
+revoke execute on function public.cmods_guard() from public, anon, authenticated;
+drop policy if exists "cmvotes own" on public.community_mod_votes;
+create policy "cmvotes own" on public.community_mod_votes for all to authenticated using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and exists (select 1 from public.community_mods m where m.id = mod_id and not m.hidden));
+-- note: download counts are a rough popularity signal (anyone can add 1); votes need an account.
