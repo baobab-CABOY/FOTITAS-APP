@@ -37,6 +37,9 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 ## Order of work
 1. **Prove the core:** real-print verification, first-print onboarding and reliability. 2. **Validate demand:** landing page, 30 interviews, 300 qualified signups and creator experiments. 3. **Monetise Studio:** free core, Pro and a small audited creative library. 4. **Grow repeat use:** packs and membership only when recurring value is proven. 5. **Expand reach:** native iOS/Android after demand and transport/hardware gates. 6. **Build the platform:** curated creators, organisations and manufacturer partnerships. See `PLATFORM-STRATEGY.md` for stage gates and financial assumptions. Engineering details below remain subordinate to these product gates.
 
+## TiMini port (2026-12-12)
+Done: catalogue + `tiny` default recipe (V1.7.7). Next, in order of models covered: `luck_normal_a4` + `luck_normal` (22), `v5g` (14), `tiny` variants `line_eight` / `professional`, 576 px tiny models, then the small families. Each: port → golden bytes from TiMini → t20 case → dry run → real print. Ask the owner / helpers for a printer of each family. Partnership email to InAJiffy.eu: owner to approve and send.
+
 ## Now: verification (blocks everything else)
 
 1. Phomemo M02X (owner reports it works): run MULTI 0.2 in dry run, then real; paste the debug log.

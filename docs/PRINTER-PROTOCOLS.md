@@ -277,3 +277,32 @@ A large model list is not the same as a trusted compatibility list. The public O
 - https://github.com/receipt-print-hq/escpos-printer-db
 - https://github.com/DantSu/ESCPOS-ThermalPrinter-Android
 - https://github.com/KevinGong2013/Printer
+
+## 11. TiMini Print Community: catalogue imported, `tiny` family ported (2026-12-12)
+
+Source: https://github.com/Dejniel/TiMini-Print (Apache-2.0, (c) 2026 Daniel Banecki), commit 41ee2847 (2026-12-02). The free "Community" desktop app is open source; the paid Android app (timiniprint.com, InAJiffy.eu) adds more printers and custom drivers and is closed.
+
+**Why it lists "hundreds" of printers:** the open catalogue is 144 models / 131 profiles / **15 protocol families**, reached through 349 Bluetooth names plus 265 prefix rules. Every model records the vendor Android app it was taken from (`origin_ids`, e.g. `com.frogtosea.tinyPrint`), i.e. the names and settings were read out of the official apps. Many brands are the same OEM hardware.
+
+| Family (TiMini) | Models | FOTITAS |
+|---|---|---|
+| `tiny` (51 78, cat) | 79 | **ported** for the default recipe at 384 px (47 models); variants `line_eight`, `professional` not yet |
+| `luck_normal_a4` + `luck_normal` (Luck Jingle / Fichero / DP_…) | 22 | not yet |
+| `v5g` | 14 | not yet |
+| `phomemo_esc` | 7 | own `m02x` / `m110` drivers |
+| `v5x` (MXW01 family) | 5 | own `cat` driver |
+| `tiny_prefixed`, `niimbot`, `toprint_hprt_esc`, `yk_astra_p1`, `instaprint_core`, `funny_lx`, `v5c`, `eleph_tspl`, `toprint_tspl` | 1–4 each | not yet (`niimbot`: own driver) |
+
+`tiny` default job (from `_builders.py`): `A4 30+blackening` · `AF energy` (low for darkness 1–2, middle 3, high 4–5; omitted if 0) · `BE 00` · `BD speed` · per row `BF` RLE (run = colour<<7 | count ≤127) if it fits in width/8 bytes, else `A2` raw (LSB first unless `a4xii`) · `BD speed` after every 200 rows · `BD 00` · `A1 30 00` (`48 00` at 300 dpi) × post-print feeds · `BD 00` · `A3 00`. Flow control notify `5178AE0101001070FF` pause / `…0000FF` resume. Stream sent in `chunk_size` pieces with `delay_ms` (e.g. GB03 83 B / 6 ms).
+
+Differences from our older `gb0x` guess: no `A6` lattice start/end, darkness via `A4`, image mode `BE 00` (we sent 01), speed 10 (we sent 0x23), RLE rows, `A1`/`A3` ending. Not proven better until printed.
+
+Conflicts with our tables: TiMini puts MX05–MX13 and X6 in `v5x` (MXW01 family, rows on AE03), not GB0x. `use_spp` = TiMini *prefers* Classic for that profile and falls back to BLE when the unit offers it, so it is not "Classic only".
+
+Detection in FOTITAS uses names only: TiMini's MAC-prefix and manufacturer-data rules are not exported (the browser does not give them reliably). 25 trigger names are ambiguous in TiMini itself and are left out.
+
+## 12. Can a store app reach Classic Bluetooth? (2026-12-12)
+- **iPhone / iPad (App Store):** no for cheap printers. iOS apps use Core Bluetooth (BLE only). Classic SPP needs the External Accessory framework, which only talks to MFi-certified accessories (Epson TM, Star, Zebra models carry MFi; cat printers, Peripage, Paperang do not). Route: the ESP32 bridge.
+- **Android (Google Play):** yes. Native apps open RFCOMM/SPP sockets to paired printers (TiMini's Android app does this). Needs a native plugin in the Capacitor build.
+- **Desktop Chrome:** Web Serial over Bluetooth RFCOMM (printer paired in the OS first), untested.
+- "Print to anything" therefore = BLE everywhere + native Classic on Android + MFi SDKs (Epson ePOS, StarPRNT) on iOS + a bridge for Wi-Fi/USB/Classic on iPhone.

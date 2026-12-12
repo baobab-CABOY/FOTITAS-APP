@@ -53,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.7.6 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.7.7 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -1193,6 +1193,7 @@ html,body{touch-action:manipulation}
       <option value="m110">M110 ?</option>
       <option value="niimbot">Niimbot ?</option>
       <option value="escpos">ESC/POS ?</option>
+      <option value="tiny">Cat TiMini ?</option>
     </select>
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
@@ -2792,7 +2793,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.7.6 BETA</p>
+      <p class="label">FOTITAS V1.7.7 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -2889,6 +2890,7 @@ html,body{touch-action:manipulation}
   </div>
 </div>
 
+<script src="vendor/timini/catalog.js"></script>
 <script>
 'use strict';
 /* ---------- Helpers ---------- */
@@ -3006,9 +3008,26 @@ const PRINTERS = [
   {id: 'gb0x',    label: 'Cat GB01/02/03, GT01, YT01, MX05-MX10', status: 'unverified',           names: ['GB0', 'GT01', 'YT01', 'MX05', 'MX06', 'MX08', 'MX09', 'MX10', 'MX11', 'X6', 'CAT', 'Cat']},
   {id: 'm110',    label: 'Phomemo M110/M120/M220 labels',      status: 'unverified',               names: ['M110', 'M120', 'M220']},
   {id: 'niimbot', label: 'Niimbot D11/D110/D101/B1/B18/B21',   status: 'unverified',               names: ['NIIMBOT', 'Niimbot', 'D11', 'D101', 'D110', 'B1', 'B18', 'B21', 'B203', 'B3S', 'B50']},
-  {id: 'escpos',  label: 'Generic BLE ESC/POS receipt (58 mm)', status: 'unverified',              names: ['GOOJPRT', 'MTP', 'PT-210', 'PT210', 'Munbyn', 'MUNBYN', 'RPP', 'Xprinter', 'XP-', 'HPRT', 'PSF', 'MPT', 'BlueTooth Printer', 'Bluetooth Printer', 'BT Printer', 'Printer', 'POS', 'Thermal']}
+  {id: 'escpos',  label: 'Generic BLE ESC/POS receipt (58 mm)', status: 'unverified',              names: ['GOOJPRT', 'MTP', 'PT-210', 'PT210', 'Munbyn', 'MUNBYN', 'RPP', 'Xprinter', 'XP-', 'HPRT', 'PSF', 'MPT', 'BlueTooth Printer', 'Bluetooth Printer', 'BT Printer', 'Printer', 'POS', 'Thermal']},
+  /* V1.7.7: cat family with the per-model recipe from the TiMini Print catalogue (vendor/timini/catalog.js). Picked by
+     timiniMatch(name) after connecting, never by the picker list (the AE30 service filter already lists these printers). */
+  {id: 'tiny',    label: 'Cat family, TiMini recipe',          status: 'unverified',               names: []}
 ];
-PRINTERS.forEach(p => { p.re = new RegExp('^(' + p.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); });
+PRINTERS.forEach(p => { p.re = p.names.length ? new RegExp('^(' + p.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i') : /$^/; });
+/* TiMini Print catalogue lookup (Apache-2.0 data, see vendor/timini/NOTICE). Exact name first (as TiMini itself decides),
+   then case-insensitive, then without spaces, then the longest known prefix. Returns {key, m} or null. UNVERIFIED. */
+function timiniMatch(name){
+  const C = window.TIMINI_CATALOG; if(!C || !name) return null;
+  const hit = k => k && C.models[k] ? {key: k, m: C.models[k]} : null;
+  const n = String(name).trim(), up = n.toUpperCase(), ns = up.replace(/\s+/g, '');
+  if(C.names[n]) return hit(C.names[n]);
+  for(const k in C.names){ const K = k.toUpperCase(); if(K === up || K.replace(/\s+/g, '') === ns) return hit(C.names[k]); }
+  /* names TiMini itself finds ambiguous stay unknown; short prefixes (P1, D1, X6…) are too loose to auto-pick */
+  if((C.ambiguous || []).some(a => a.toUpperCase() === up)) return null;
+  for(const [pfx, k] of C.prefixes) if(pfx.length >= 4 && up.startsWith(pfx.toUpperCase())) return hit(k);
+  return null;
+}
+const timiniReady = r => !!(r && r.m.f === 'tiny' && !r.m.v && r.m.w === 384 && /^tiny_(raw|rle)$/.test(r.m.enc));
 const printerById = id => PRINTERS.find(p => p.id === id) || null;
 const printerByName = n => n ? PRINTERS.find(p => p.re.test(n)) || null : null;   /* first match wins: m02x before m110 is fixed by detectModel() */
 /* advertised services that are printer-specific enough to list a device with an unknown name (generic UART UUIDs are left out on purpose) */
@@ -3185,8 +3204,11 @@ function detectModel(){
     cat:     ae01 && ae03 ? (is('cat') ? 3 : 2) : 0,
     gb0x:    ae01 && !ae03 ? (is('gb0x') ? 3 : 2) : 0,
     niimbot: nb && is('niimbot') ? 3 : 0,
-    escpos:  es ? (is('escpos') ? 2 : (es[0] === '18f0' || es[0].length > 4 ? 1 : 0.5)) : 0
+    escpos:  es ? (is('escpos') ? 2 : (es[0] === '18f0' || es[0].length > 4 ? 1 : 0.5)) : 0,
+    tiny:    ae01 && !ae03 && timiniReady(timiniMatch(n)) ? 4 : 0   /* beats gb0x: per-model recipe instead of one guess */
   };
+  const tm = timiniMatch(n);
+  if(tm) log('TiMini catalogue: "'+n+'" = '+tm.key+' (family '+tm.m.f+(tm.m.v ? ' / '+tm.m.v : '')+', '+tm.m.w+' px, '+(tm.m.spp ? 'Classic preferred' : 'BLE')+', from '+tm.m.o.join(', ')+')'+(timiniReady(tm) ? '' : ' · this family is not ported to FOTITAS yet'));
   let best = null, bs = 0;
   for(const id in sc) if(sc[id] > bs){ bs = sc[id]; best = id; }
   log('Detect: name "'+n+'" · ae01 '+ae01+' ae03 '+ae03+' ff02 '+ff+' niimbot '+nb+' escpos '+!!es+' → '+(best || 'none')+' ('+bs+')');
@@ -7519,6 +7541,42 @@ const findFF = () => getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR);
 const LAT_START = [0xaa, 0x55, 0x17, 0x38, 0x44, 0x5f, 0x5f, 0x5f, 0x44, 0x38, 0x2c], LAT_END = [0xaa, 0x55, 0x17, 0, 0, 0, 0, 0, 0, 0, 0x17];
 const nbWidth = n => /^(B1|B21|B203|B3S|B50)/i.test(n) ? 384 : /^B18/i.test(n) ? 192 : 96;
 
+/* ---------- V1.7.7: TiMini "tiny" family (cat printers, 51 78 framing), ported from TiMini Print Community
+   (github.com/Dejniel/TiMini-Print, Apache-2.0, (c) 2026 Daniel Banecki): protocol/_builders.py, encoding.py,
+   _prefixed_commands.py. Byte-for-byte equal to TiMini on tests/fixtures/timini_tiny_golden.json (tests/t20.js).
+   That proves the port, NOT that a printer accepts it: UNVERIFIED until a real print. Licence: vendor/timini/LICENSE + NOTICE. ---------- */
+function tinyRle(line){   /* run = colour<<7 | count (max 127); an all-white line still gets one run */
+  const out = [], run = (c, k) => { while(k > 127){ out.push((c << 7) | 127); k -= 127; } if(k > 0) out.push((c << 7) | k); };
+  let prev = line[0], k = 1, black = prev ? 1 : 0;
+  for(let i = 1; i < line.length; i++){ const p = line[i]; if(p) black = 1; if(p === prev) k++; else { run(prev, k); prev = p; k = 1; } }
+  if(black || !out.length) run(prev, k);
+  return out;
+}
+const tinyEnergy = (m, blk) => { const e = m.energy; if(!e) return 0; const b = Math.max(1, Math.min(5, blk)); return b <= 2 ? e[0] : b >= 4 ? e[2] : e[1]; };
+function tinyHead(m, blk){
+  const p = [p51(0xA4, [0x30 + Math.max(1, Math.min(5, blk))])], en = tinyEnergy(m, blk);
+  if(en > 0) p.push(p51(0xAF, [en & 255, (en >> 8) & 255]));
+  p.push(p51(0xBE, [0]), p51(0xBD, [m.speed & 255]));
+  return p;
+}
+function tinyRow(m, mono, w, y){
+  const line = mono.subarray(y * w, (y + 1) * w), wb = (w + 7) >> 3;
+  if(m.enc === 'tiny_rle'){ const r = tinyRle(line); if(r.length <= wb) return p51(0xBF, r); }
+  return p51(0xA2, regPack(mono, w, y, 1, m.lsb !== false));
+}
+function tinyTail(m){
+  const p = [p51(0xBD, [0])];
+  for(let i = 0; i < Math.max(0, m.ppf | 0); i++) p.push(p51(0xA1, m.dpi === 300 ? [0x48, 0] : [0x30, 0]));
+  p.push(p51(0xBD, [0]), p51(0xA3, [0]));
+  return p;
+}
+function tinyJob(m, mono, w, h, blk){   /* whole job as one byte stream (used by tests and the dry-run total) */
+  const parts = tinyHead(m, blk);
+  for(let y = 0; y < h; y++){ parts.push(tinyRow(m, mono, w, y)); if((y + 1) % 200 === 0) parts.push(p51(0xBD, [m.speed & 255])); }
+  parts.push(...tinyTail(m));
+  const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; }); return out;
+}
+
 const REG = {
   /* Phomemo M110 / M120 / M220 labels: vivier/phomemo-tools bytes as quoted in public notes; head width assumed 384 */
   m110: {name: 'Phomemo M110 (unverified)', widthPx: 384, listen: [],
@@ -7553,6 +7611,30 @@ const REG = {
       const feed = Math.max(0, +$('feed').value | 0), blank = p51(0xA2, new Uint8Array(48));
       for(let y = 0; y < feed && !regStop(jobId); y++){ await flow(); await regChunks(c1, blank, sz, dl, 'a2 blank', jobId); }
       await tx(0xA6, LAT_END);
+      if(!regDry()) await sleep(300);
+    }},
+  /* Cat family with the TiMini per-model recipe (speed, energy, RLE, end feeds, chunk size + pacing) */
+  tiny: {name: 'Cat TiMini recipe (unverified)', widthPx: 384, listen: [['ae30', 'ae02']],
+    find: () => getC('ae30', 'ae01'),
+    rx(b){ REG.gb0x.rx(b); },   /* same 51 78 AE pause/resume notify (TiMini: 5178AE0101001070FF / ...0000FF) */
+    async print(mono, w, h, jobId){
+      const tm = timiniMatch((dev && dev.name) || '');
+      if(!timiniReady(tm)) throw new Error('No TiMini recipe for "'+((dev && dev.name) || '')+'": pick GB0x instead');
+      const m = tm.m, mm = regRot(mono), c1 = getC('ae30', 'ae01'), blk = Math.max(1, Math.min(3, Math.ceil(regInten() / 255 * 5)));   /* heat cap: never above TiMini's default darkness 3 (middle energy) */
+      const size = Math.max(20, m.chunk || regChunk()), dl = Math.max(m.delay | 0, +$('delay').value | 0);   /* your Delay can only slow it down */
+      log('TiMini '+tm.key+' print start: '+w+' × '+h+', blackening '+blk+' → energy '+tinyEnergy(m, blk)+', speed '+m.speed+', '+m.enc+', chunks '+size+' B / '+dl+' ms (unverified)');
+      const flow = async () => { let t = 0; while(regState.paused && !regStop(jobId) && t < 3000){ await sleep(20); t += 20; } };
+      const send = async (parts, tag) => {
+        const all = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0; parts.forEach(b => { all.set(b, o); o += b.length; });
+        for(let i = 0; i < all.length && !regStop(jobId); i += size){ await flow(); await regOut(c1, all.subarray(i, Math.min(all.length, i + size)), tag); if(dl && !regDry()) await sleep(dl); }
+      };
+      const head = tinyHead(m, blk); head.forEach(k => log('TX ae01: '+hex(k), 'tx')); await send(head, 'head');
+      await regBands(mm, w, h, jobId, async (y0, rows) => {
+        const parts = [];
+        for(let y = y0; y < y0 + rows; y++){ parts.push(tinyRow(m, mm, w, y)); if((y + 1) % 200 === 0) parts.push(p51(0xBD, [m.speed & 255])); }
+        await send(parts, 'rows');
+      });
+      if(!regStop(jobId)) await send(tinyTail(m), 'tail');
       if(!regDry()) await sleep(300);
     }},
   /* Niimbot D11/D110/D101 (96 px), B1/B21 (384 px), B18 (192 px): command order from the NiimBlue/niimprint libraries, from notes */

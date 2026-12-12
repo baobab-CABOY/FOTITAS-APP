@@ -16,9 +16,10 @@ Single-file web app (`FOTITAS-V1.1.html`, vanilla JS, inline CSS, no libraries).
 
 - Width 384 px (48 bytes per row). Burn = 1 = black. Bit order and command sequence must be verified from the debug log.
 - Rows per cm ≈ 80 (`cm = rows / 80`).
-- Printer model (`printerModel`): M02X / MXW01 / GB0x ? / M110 ? / Niimbot ? / ESC/POS ? (`?` = unverified). Auto-set after connect by `detectModel()` (services + name); changing it by hand keeps the connection.
+- Printer model (`printerModel`): M02X / MXW01 / GB0x ? / M110 ? / Niimbot ? / ESC/POS ? / Cat TiMini ? (`?` = unverified). Auto-set after connect by `detectModel()` (services + name); changing it by hand keeps the connection.
 - Connect (`connect()`): `BT.request` with `pickerFilters()` (from `PRINTERS`) unless the ALL chip (`bleAll`) is on, then `acceptAllDevices`. `optionalServices` = `SERVICES`.
-- New drivers live in `REG` (`m110`, `gb0x`, `niimbot`, `escpos`), with `regDry()` dry run (`bleDry`), `regInten()` 70% cap, `regBands()` heat banding. `curDriver()` / `modelReady()` choose and check the driver everywhere (print, stream sink, optical).
+- TiMini catalogue (V1.7.7): `vendor/timini/catalog.js` sets `window.TIMINI_CATALOG` {source, models, names, prefixes, ambiguous}; `timiniMatch(name)` → `{key, m}`; `timiniReady(r)` = tiny family, default recipe, 384 px. `tinyJob/tinyHead/tinyRow/tinyTail` build the bytes; `REG.tiny` sends them per heat band. If the file fails to load, everything else works and `tiny` is never picked.
+- New drivers live in `REG` (`m110`, `gb0x`, `niimbot`, `escpos`, `tiny`), with `regDry()` dry run (`bleDry`), `regInten()` 70% cap, `regBands()` heat banding. `curDriver()` / `modelReady()` choose and check the driver everywhere (print, stream sink, optical).
 
 ## 3. Pipeline
 capture → `src` → crop/rotate/mirror → resize to 384 → adjust (brightness, contrast, gamma, threshold, invert) → dither (Dot: Floyd-Steinberg / Atkinson; Normal: threshold) → `last = {mono, w, h}` → driver `printBitmap`.
