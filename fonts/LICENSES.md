@@ -1,0 +1,15 @@
+# Fonts in this folder (V1.8.2)
+From Google Fonts, packaged by Fontsource (npm `@fontsource/*`). Latin subset, woff2.
+| File | Font | Licence |
+|---|---|---|
+| special-elite.woff2 | Special Elite (Astigmatic) | Apache 2.0 |
+| courier-prime*.woff2 | Courier Prime (Alan Dague-Greene) | SIL OFL 1.1 |
+| cutive-mono.woff2 | Cutive Mono (Vernon Adams) | SIL OFL 1.1 |
+| permanent-marker.woff2 | Permanent Marker (Font Diner) | Apache 2.0 |
+| rock-salt.woff2 | Rock Salt (Font Diner) | Apache 2.0 |
+| bangers.woff2 | Bangers (Vernon Adams) | SIL OFL 1.1 |
+| rubik-glitch.woff2 | Rubik Glitch (Hubert & Fischer, NaN) | SIL OFL 1.1 |
+| sedgwick-ave-display.woff2 | Sedgwick Ave Display (Kevin Burke, Pedro Vergani) | SIL OFL 1.1 |
+| reenie-beanie.woff2 | Reenie Beanie (James Grieshaber) | SIL OFL 1.1 |
+| saira-extra-condensed.woff2 | Saira Extra Condensed 700 (Omnibus-Type) | SIL OFL 1.1 |
+All may be used, embedded and redistributed in apps (including paid store apps); OFL fonts may not be sold on their own.

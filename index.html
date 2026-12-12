@@ -135,6 +135,8 @@ button.micro{
   font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
   cursor:pointer;box-shadow:1.5px 1.5px 0 var(--line);
 }
+button.micro.comm-btn{width:56px;min-height:56px;flex:0 0 56px;padding:2px;border-radius:14px;background:linear-gradient(135deg,#fff7c2,#ffd6ec 50%,#c8f1ff);border-width:2px;box-shadow:2.5px 2.5px 0 var(--line);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+button.micro.comm-btn:hover{transform:rotate(-4deg) scale(1.06)}.comm-ico{width:100%;height:100%;display:block}
 button.micro:active:not(:disabled){transform:translate(1px,1px);box-shadow:0.5px 0.5px 0 var(--line)}
 button.micro:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
 .acct-btn.on{background:var(--fg);color:var(--bg)}
@@ -924,6 +926,12 @@ body.compact-mode #tabGrid{display:grid;grid-template-columns:repeat(2,minmax(0,
 #lfGrid>.tab-card{min-width:0;margin-right:0}#lfGrid>.tab-card.open{grid-column:1/-1}
 #lfGrid>.tab-card .tab-toggle{min-height:46px;padding:8px 6px;font-size:11px;gap:3px}#lfGrid .poster-badge{display:none}
 body.compact-mode #tabGrid>.tab-card{margin-right:0;min-width:0}
+body.minimal-mode #tabGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;column-gap:7px!important}
+body.minimal-mode #tabGrid>.tab-card>.tab-toggle{min-height:62px!important;padding:6px 2px!important;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+body.minimal-mode #tabGrid>.tab-card>.tab-toggle .tn,body.minimal-mode #tabGrid>.tab-card>.tab-toggle .tab-help,body.minimal-mode #tabGrid>.tab-card>.tab-toggle .help-q,body.minimal-mode #tabGrid>.tab-card>.tab-toggle .tab-dot{display:none!important}
+body.minimal-mode #tabGrid>.tab-card>.tab-toggle .chev{margin:0;justify-content:center}body.minimal-mode #tabGrid>.tab-card>.tab-toggle .ti{font-size:26px;line-height:1;margin:0}body.minimal-mode #tabGrid>.tab-card>.tab-toggle .ti svg{width:26px;height:26px}
+body.minimal-mode #tabGrid>.tab-card.mod-on:not(.open)>.tab-toggle .mod-sw{margin:0;transform:scale(.8)}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .tn{display:block!important;position:absolute;left:0;right:0;bottom:-2px;font-size:9px;text-align:center}
 body.compact-mode #tabGrid>.tab-card.open{grid-column:1/-1}
 body.compact-mode #tabGrid>.tab-card .tab-toggle{min-height:46px;padding:8px 6px 8px 9px;font-size:11px;gap:4px}
 body.compact-mode #tabGrid>.tab-card .tab-toggle .chev{min-width:0;overflow-wrap:anywhere;line-height:1.2}
@@ -1211,7 +1219,7 @@ body.live-size #vidWrap{width:calc(100% * var(--liveScale,1));margin:0 auto;max-
 #tabGrid > .tab-card[data-cat=make] > .tab-toggle,.mod-item[data-cat=make]{background:#fff4dc!important;border-color:#f59e0b!important}
 #tabGrid > .tab-card[data-cat=transform] > .tab-toggle,.mod-item[data-cat=transform]{background:#e0f4fd!important;border-color:#0ea5e9!important}
 #tabGrid > .tab-card[data-cat=creative] > .tab-toggle,.mod-item[data-cat=creative]{background:#f3e8ff!important;border-color:#a855f7!important}
-#tabGrid > .tab-card[data-cat=beta] > .tab-toggle,.mod-item[data-cat=beta]{background:#eef1f5!important;border-color:#64748b!important}
+#tabGrid > .tab-card[data-cat=beta] > .tab-toggle,.mod-item[data-cat=beta]{background:#ffdcbc!important;border-color:#f97316!important}   /* V1.8.2: BETA = light orange (owner) */
 html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .mod-item{background:var(--card)!important}
 #tabGrid > .tab-card[data-cat] > .tab-toggle{color:#111}
 .mod-item{border:2px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;min-height:92px;padding:10px!important;color:#111}
@@ -1279,7 +1287,30 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .mus-tags{display:flex;flex-wrap:wrap;gap:4px}.mus-tags .pill{font-size:12px;min-height:30px;padding:2px 8px}
 .mus-clk{position:absolute;top:12px;right:16px;margin:0;font:700 20px/1 "Space Mono",monospace;color:#888}
 .s-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.s-thumbs img{width:64px;height:64px;object-fit:cover;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+/* V1.8.2 real fonts (OFL / Apache 2.0, from Google Fonts via Fontsource; files in fonts/, see fonts/LICENSES.md) */
+@font-face{font-family:'FT Special Elite';src:url('fonts/special-elite.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Courier Prime';src:url('fonts/courier-prime.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Courier Prime';src:url('fonts/courier-prime-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'FT Cutive Mono';src:url('fonts/cutive-mono.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Permanent Marker';src:url('fonts/permanent-marker.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Rock Salt';src:url('fonts/rock-salt.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Bangers';src:url('fonts/bangers.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Rubik Glitch';src:url('fonts/rubik-glitch.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Sedgwick';src:url('fonts/sedgwick-ave-display.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Reenie Beanie';src:url('fonts/reenie-beanie.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'FT Saira XC';src:url('fonts/saira-extra-condensed.woff2') format('woff2');font-weight:700;font-display:swap}
 .flash-card{animation:flashCard 1.6s ease 2}
+.um-list{flex-wrap:wrap;gap:6px}.um-list .pill.active{background:var(--fg);color:var(--bg)}.um-ctl .sl,.um-ctl .chk{display:block;margin-top:6px}.cmods-bar{gap:6px;margin-bottom:6px}
+.st-view-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,10,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;animation:popIn .2s ease}.st-view-ov[hidden]{display:none}
+.st-view-ov .help-x{position:absolute;top:10px;right:12px;color:#fff;background:#222}.st-view-in{width:100%;display:flex;justify-content:center}.st-view-cv{max-width:min(96vw,640px);max-height:70vh;width:auto;height:auto;image-rendering:pixelated;background:#fff;box-shadow:0 6px 30px #000}
+.st-view-ov.full .st-view-cv{max-width:100vw;max-height:88vh}.st-view-tip{color:#ddd;text-align:center;max-width:520px}
+.mus-hidden{display:none!important}.mus-mode{gap:6px;justify-content:center;margin:4px 0 8px}.mus-mode .pill.active{background:var(--fg);color:var(--bg)}
+.search-ov{align-items:flex-start;padding-top:8vh}.search-box{width:min(560px,94vw);max-height:80vh;display:flex;flex-direction:column;animation:popIn .22s cubic-bezier(.2,1.4,.4,1)}
+.search-in{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line);padding-bottom:8px}.search-in input{flex:1;font-size:17px;border:0;background:transparent;outline:none;color:var(--fg)}.search-in .help-x{position:static}
+.search-res{overflow:auto;margin-top:6px}.search-hit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent);background:none;padding:8px 4px;color:var(--fg);box-shadow:none!important}
+.search-hit:hover,.search-hit:focus{background:color-mix(in srgb,var(--accent) 12%,transparent)}.sh-ic{width:26px;text-align:center;font-size:18px}.sh-t{flex:1;min-width:0;display:flex;flex-direction:column}.sh-t small{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sh-k{font-style:normal;font-size:10px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;opacity:.75}
+@keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.acct-h{margin:14px 0 2px;font-size:13px;letter-spacing:.08em}.acct-danger{margin-top:8px;font-size:12px;opacity:.8}.acct-danger summary{cursor:pointer}
 .lp-orient{gap:6px;margin:8px 0}.lp-orient .pill.active{background:var(--fg);color:var(--bg)}
 .gen-ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.gen-ctl .chk{align-self:center}.gen-ctl textarea,.gen-ctl label.sl:has(textarea){grid-column:1/-1}.gen-btns{margin-top:8px}
 .wz-step2{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.wz-step2.done{border-color:#16a34a}.wz-step2 .wz-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wz-q{width:100%;margin-top:6px}.wz-try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.wz-tree{max-height:180px;overflow:auto;font-size:10.5px;background:var(--card);border:1px solid var(--line);padding:6px;white-space:pre-wrap;width:100%}.wz-step2 input{width:100%}
@@ -1316,8 +1347,9 @@ html,body{touch-action:manipulation}
       <option value="v5c">YTB01 ?</option>
     </select>
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
+    <button id="btnSearch" type="button" class="micro" title="Search: mods, settings, ideas…" aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
-    <button id="btnCommunity" type="button" class="micro" title="Community" aria-label="Community">👥</button>
+    <button id="btnCommunity" type="button" class="micro comm-btn" title="Community" aria-label="Community"><svg class="comm-ico" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#111" stroke-width="2.4" stroke-linejoin="round"><path d="M3 44c0-9 5-14 11-14s11 5 11 14z" fill="#4fc3f7"/><circle cx="14" cy="21" r="6.5" fill="#ffd54f"/><path d="M23 44c0-9 5-14 11-14s11 5 11 14z" fill="#ff7eb6"/><circle cx="34" cy="21" r="6.5" fill="#ffb74d"/><path d="M12 44c0-11 5-17 12-17s12 6 12 17z" fill="#b388ff"/><circle cx="24" cy="17" r="7.5" fill="#fff59d"/></g><path d="M24 5.5c-1.6-2.6-6-1.9-6 1.4 0 3 6 6.6 6 6.6s6-3.6 6-6.6c0-3.3-4.4-4-6-1.4z" fill="#ff3d7f" stroke="#111" stroke-width="1.6"/><circle cx="21.6" cy="16.3" r="1" fill="#111"/><circle cx="26.4" cy="16.3" r="1" fill="#111"/><path d="M21.4 19.4q2.6 2.2 5.2 0" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round"/></svg></button>
     <button id="btnCloud" type="button" class="micro" title="My cloud: your saved images" aria-label="My cloud">☁</button>
     <button id="btnHelpToggle" type="button" class="micro help-tog on" title="How FOTITAS works" aria-label="How FOTITAS works">?</button>
   </div>
@@ -1337,16 +1369,16 @@ html,body{touch-action:manipulation}
 <div id="acctOverlay" class="acct-overlay" hidden>
   <div class="acct-box card">
     <h2 class="acct-title">FOTITAS</h2>
-    <p class="bhint" id="acctLead">Sign in to keep your settings and your Roll on this phone.</p>
+    <p class="bhint" id="acctLead">Sign in, or just start making.</p>
     <div id="acctForm">
       <div id="cloudBox" class="cloud-box" hidden>
-        <p class="label">☁️ FOTITAS account: your settings follow you to any device</p>
+        <p class="label">☁️ FOTITAS account · all your devices</p>
         <input id="cloudUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20">
         <input id="cloudPass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" maxlength="72" style="margin-top:6px">
         <input id="cloudRecovery" type="email" placeholder="Recovery email (optional, private)" autocomplete="email" autocapitalize="off" maxlength="200" style="margin-top:6px" hidden>
         <div class="row" style="margin-top:6px"><button type="button" id="btnCloudIn" class="pill">Sign in</button><button type="button" id="btnCloudNew" class="pill">Create account</button><button type="button" id="btnCloudForgot" class="pill">Forgot?</button></div>
         <p id="cloudMsg" class="bhint" style="min-height:1.2em"></p>
-        <p class="label" style="margin-top:8px">Or a profile on this phone only</p>
+        <p class="label" style="margin-top:8px">Or this phone only</p>
       </div>
       <input id="acctName" type="text" placeholder="Name" autocomplete="username" maxlength="32" autocapitalize="off">
       <input id="acctPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="64" style="margin-top:6px">
@@ -1358,7 +1390,7 @@ html,body{touch-action:manipulation}
       <p><b id="acctWho"></b></p>
       <p class="bhint" id="acctInfo"></p>
       <div class="row"><button type="button" id="btnAcctSaveNow" class="pill">Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
-      <div class="acct-sec"><label class="px-switch"><input type="checkbox" id="chalOnAcct"><span class="px-knob" aria-hidden="true"></span><b>🔔 Challenge reminder above the picture</b></label></div>
+      <div class="acct-sec"><label class="px-switch"><input type="checkbox" id="chalOnAcct"><span class="px-knob" aria-hidden="true"></span><b>🔔 Daily challenge reminder</b></label></div>
       <div id="chalBox" class="acct-sec">
         <label class="px-switch"><input type="checkbox" id="chalOn"><span class="px-knob" aria-hidden="true"></span><b>🔔 Remind me above the picture</b></label>
         <div id="chalList"></div>
@@ -1373,13 +1405,13 @@ html,body{touch-action:manipulation}
         <p class="label" style="margin-top:8px">⭐ Saved profiles</p>
         <div id="savedList" class="row saved-list"></div>
       </div>
-      <div class="row" style="margin-top:6px"><button type="button" id="btnAcctDel" class="pill">Delete this profile</button></div>
-      <div class="row" id="cloudDelRow" style="margin-top:6px" hidden><button type="button" id="btnCloudDel" class="pill">Delete my cloud account</button></div>
+      <details class="acct-danger"><summary>Account</summary><div class="row" style="margin-top:6px"><button type="button" id="btnAcctDel" class="pill">Delete this profile</button></div>
+      <div class="row" id="cloudDelRow" style="margin-top:6px" hidden><button type="button" id="btnCloudDel" class="pill">Delete my cloud account</button></div></details>
     </div>
-    <p class="bhint" id="acctFoot" style="margin-top:10px">Stored only in this browser on this device (nothing is uploaded). The password keeps others out of the app here; it is not encryption. Use Roll → Export as a backup.</p>
-    <div class="sub-box" style="margin-top:10px">
-      <p class="label">🎨 Your FOTITAS look</p>
-      <button id="btnStyling" type="button" class="pill">Choose a theme</button>
+    <p class="bhint" id="acctFoot" style="margin-top:10px">Phone-only profiles stay on this device. Back up with Roll → Export.</p>
+    <p class="label acct-h">⚙️ Settings</p>
+    <div class="sub-box" style="margin-top:4px">
+      <button id="btnStyling" type="button" class="pill">🎨 Theme</button>
       <div id="stylePanel" class="style-grid" hidden>
         <button type="button" data-theme="zine"><i style="background:linear-gradient(135deg,#f4efe6 50%,#d9385a 50%)"></i>Zine</button>
         <button type="button" data-theme="gameboy"><i style="background:linear-gradient(135deg,#c7c5c1 50%,#8b1e57 50%)"></i>Game Boy</button>
@@ -1408,14 +1440,20 @@ html,body{touch-action:manipulation}
         <button type="button" data-theme="lava"><i style="background:radial-gradient(circle at 30% 30%,#ffb03b,#c2410c 50%,#4a1d0a)"></i>Lava Lamp 70s</button>
       </div>
     </div>
-    <div class="pref-row"><label class="chk" style="margin-top:0"><input type="checkbox" id="prefCompact"> Compact mode · two modules across</label></div>
-    <div class="pref-row"><label class="chk" style="margin-top:0"><input type="checkbox" id="prefHelp" checked> Show the <b>?</b> help next to each tab</label></div>
+    <div class="pref-row"><label class="sl" style="margin-top:0">Mods layout<select id="prefLayout"><option value="normal">Roomy · one per line</option><option value="compact">Compact · two per line</option><option value="minimal">Minimal · four per line, icons only</option></select></label><input type="checkbox" id="prefCompact" hidden></div>
+    <div class="pref-row"><label class="chk" style="margin-top:0"><input type="checkbox" id="prefHelp" checked> <b>?</b> help on each mod</label></div>
     <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
   </div>
 </div>
 
 
 <!-- V1.4.0 overlays: help card, Community page, Selfomaton kiosk -->
+<div id="searchOverlay" class="acct-overlay search-ov" hidden>
+  <div class="acct-box card search-box">
+    <div class="search-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="searchQ" type="search" placeholder="Search mods, settings, ideas…" autocomplete="off" enterkeyhint="go"><button type="button" class="help-x" id="btnSearchClose" aria-label="Close">✕</button></div>
+    <div id="searchRes" class="search-res"></div>
+  </div>
+</div>
 <div id="helpOverlay" class="acct-overlay" hidden>
   <div class="acct-box card help-box">
     <button type="button" class="help-x" id="btnHelpClose" aria-label="Close">✕</button>
@@ -1507,6 +1545,7 @@ html,body{touch-action:manipulation}
     <button type="button" data-g="favs">★ Favorites</button>
     <button type="button" data-g="vote">🗳 Vote</button>
     <button type="button" data-g="chal">🎯 Challenges</button>
+    <button type="button" data-g="cmods">🧩 Mods</button>
     <button type="button" data-g="admin" id="commAdminTab" hidden>🛡 ADMIN</button>
   </div>
   <div id="adminPanel" hidden>
@@ -1541,7 +1580,7 @@ html,body{touch-action:manipulation}
       <label class="sl">Change<select id="musFx"><option value="fade" selected>Fade</option><option value="cut">Cut</option><option value="slide">Slide</option><option value="zoom">Slow zoom</option></select></label>
     </div>
     <div class="row" style="gap:14px;flex-wrap:wrap"><label class="cute-sw"><input type="checkbox" id="musBW"><i></i>Show in grey (no colour)</label><label class="cute-sw"><input type="checkbox" id="musInfo" checked><i></i>Title and name</label><label class="cute-sw"><input type="checkbox" id="musClock"><i></i>Clock</label></div>
-    <div class="grid2" id="musClkRow" hidden><label class="sl">Clock<select id="musClkType"><option value="bedside" selected>Bedside quartz (7-segment)</option><option value="lcd">Bedside LCD</option><option value="quartz">Classic analog (ticking)</option><option value="hands">Minimal hands</option><option value="digital">Digital</option><option value="digsec">Digital + seconds</option><option value="flip">Flip</option><option value="words">In words</option></select></label><label class="sl">Clock backing<select id="musClkBack"><option value="none">None</option><option value="card" selected>White card</option><option value="dark">Dark disc</option><option value="paper">Paper</option><option value="frame">Thick frame</option></select></label></div>
+    <div class="grid2" id="musClkRow" hidden><label class="sl">Clock<select id="musClkType"><option value="bedside" selected>Bedside quartz (7-segment)</option><option value="lcd">Bedside LCD</option><option value="quartz">Classic analog (ticking)</option><option value="hands">Minimal hands</option><option value="digital">Digital</option><option value="digsec">Digital + seconds</option><option value="flip">Flip</option><option value="words">In words</option></select></label><label class="sl">Display colour<select id="musLcdCol"><option value="red" selected>Red</option><option value="green">Green</option><option value="blue">Blue</option><option value="amber">Amber</option><option value="white">White</option></select></label><label class="sl">Clock backing<select id="musClkBack"><option value="none">None</option><option value="card" selected>White card</option><option value="dark">Dark disc</option><option value="paper">Paper</option><option value="frame">Thick frame</option></select></label></div>
     <input type="file" id="musBgFile" accept="image/*" hidden>
     <p class="label" style="margin-top:8px">Hide (tap to hide)</p><div id="musHide" class="mus-tags"></div>
     <p class="label" style="margin-top:8px">Show only (tap tags to switch them on)</p><div id="musTags" class="mus-tags"></div><p class="bhint" id="musTagsHint"></p>
@@ -2124,7 +2163,7 @@ html,body{touch-action:manipulation}
           <select id="lblFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select>
         </label>
         <label class="sl" style="margin-top:0">Style
-          <select id="lblStyle"><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
+          <select id="lblStyle"><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="dymo">Dymo tape (embossed)</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
         </label>
         <label class="sl">Align
           <select id="lblAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select>
@@ -2580,6 +2619,13 @@ html,body{touch-action:manipulation}
         <input id="stereoWindow" type="range" min="-24" max="24" value="0">
       </label>
     </div>
+    <details class="st-adj" style="margin-top:6px"><summary>🔧 Fine-tune the alignment</summary>
+      <label class="sl">Up / down <b id="stAdjYV">0px</b><input id="stAdjY" type="range" min="-40" max="40" value="0"></label>
+      <label class="sl">Tilt <b id="stAdjRV">0.0°</b><input id="stAdjR" type="range" min="-30" max="30" value="0"></label>
+      <label class="sl">Depth (left / right) <b id="stAdjXV">0px</b><input id="stAdjX" type="range" min="-40" max="40" value="0"></label>
+      <button type="button" id="btnStAdj0" class="pill">Reset fine-tune</button>
+    </details>
+    <div class="row" style="margin-top:6px"><button type="button" id="btnStView" class="pill" title="See the card the way you hold it in the viewer">👓 View for glasses</button><button type="button" id="btnStFull" class="pill">⛶ Full screen</button></div>
     <p class="label" style="margin-top:10px">📥 Import a 3D photo</p>
     <div class="row">
       <select id="stereoImportType" aria-label="3D photo type" style="flex:1 1 auto">
@@ -2896,7 +2942,7 @@ html,body{touch-action:manipulation}
     <label class="sl" style="margin-top:0">Font for every mod<select id="fnGlobal"><option value="mono">Mono</option></select></label>
     <div class="row"><button type="button" id="fnImport" class="pill">＋ Import .ttf / .otf</button><button type="button" id="fnTest" class="pill">🖨 Test page</button></div>
     <input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
-    <input id="fnSample" maxlength="60" value="Be bold, italicize!" placeholder="Test text">
+    <input id="fnSample" maxlength="60" value="Be bold, italicize!" placeholder="Your words for the test page">
     <p class="label" style="margin-top:8px">Fonts in the app <small>(switch off the ones you don't want in the lists)</small></p><div id="fnAll" class="fn-mine"></div>
     <p class="label" style="margin-top:8px">My fonts</p><p id="fnNone" class="bhint">None yet. Fonts you import stay on this device.</p><div id="fnMine" class="fn-mine"></div>
   </div>
@@ -2916,6 +2962,17 @@ html,body{touch-action:manipulation}
 </div>
 
 <!-- Mod Store (BETA): choose which modules show in the app -->
+<div class="card tab-card" id="tabUserModCard">
+  <button type="button" class="tab-toggle" data-target="tabUserModBody"><span class="chev">🧩 My mods</span></button>
+  <div class="tab-body" id="tabUserModBody" hidden>
+    <p class="bhint">Mods made by you or the community (.fotitas files). They can only change the picture.</p>
+    <div id="umList" class="row um-list"></div>
+    <div id="umCtl" class="um-ctl"></div>
+    <div class="row" id="umBtns" hidden><button type="button" id="btnUmApply" class="pill cap-start">▶ Apply</button><button type="button" id="btnUmOff" class="pill">Off</button><button type="button" id="btnUmShare" class="pill">🌍 Share</button><button type="button" id="btnUmExport" class="pill">💾 File</button><button type="button" id="btnUmDel" class="pill">🗑</button></div>
+    <div class="row" style="margin-top:6px"><button type="button" id="btnUmImport" class="pill">📥 Import a .fotitas file</button><a class="pill" href="https://github.com/baobab-CABOY/FOTITAS-APP/blob/main/docs/MOD-FORMAT.md" target="_blank" rel="noopener">📖 Make your own</a></div>
+    <input type="file" id="fUserMod" accept=".fotitas,.json,application/json" multiple hidden>
+  </div>
+</div>
 <div class="card tab-card mod-card" id="tabModCard">
   <button type="button" class="tab-toggle" data-target="tabModBody">
     <span class="chev">🧩 Mod Store <small class="beta-tag">BETA</small></span>
@@ -2926,6 +2983,8 @@ html,body{touch-action:manipulation}
     <div id="modCats" class="mod-cats"></div>
     <div id="modGrid" class="mod-grid"></div>
     <div class="row mod-kits" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button><span id="modKits"></span></div>
+    <p class="label" style="margin-top:12px">🧩 My mods</p><div id="msMyMods" class="row um-list"></div>
+    <div class="row"><button type="button" id="btnMsImport" class="pill">📥 Import</button><button type="button" id="btnMsCommunity" class="pill">🌍 Community mods</button></div>
     <div id="modKitEdit" class="mod-kit-edit" hidden><input id="modKitName" maxlength="20"><span>Tap the mods for this kit</span><button type="button" id="btnKitSave" class="pill cap-start">✓ Save kit</button><button type="button" id="btnKitCancel" class="pill">Cancel</button></div>
   </div>
 </div>
@@ -5849,18 +5908,20 @@ function computeStereoAlignment(cvL, cvR){
     ctx.rotate(deg * Math.PI / 180);
     ctx.drawImage(cv, -aw/2, -ah/2, aw, ah);
     const d = ctx.getImageData(0, 0, aw, ah).data;
-    const g = new Float32Array(aw * ah);
-    for(let i = 0; i < g.length; i++) g[i] = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2];
+    const g = new Float32Array(aw * ah); let m = 0, q = 0;
+    for(let i = 0; i < g.length; i++){ const v = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2]; g[i] = v; m += v; q += v * v; }
+    /* V1.8.2: zero mean, unit contrast, so two eyes with different exposure still match */
+    m /= g.length; const sd = Math.sqrt(Math.max(1, q / g.length - m * m)); for(let i = 0; i < g.length; i++) g[i] = (g[i] - m) / sd * 40;
     return g;
   };
 
   const gL = getGray(cvL, 0);
   let bestScore = Infinity, bestDx = 0, bestDy = 0, bestDeg = 0;
 
-  for(let deg = -4; deg <= 4; deg += 1){
+  const tryAt = (degs, dys, dxs) => { for(const deg of degs){
     const gR = getGray(cvR, deg);
-    for(let dy = -16; dy <= 16; dy += 2){
-      for(let dx = -26; dx <= 26; dx += 2){
+    for(const dy of dys){
+      for(const dx of dxs){
         let sad = 0, cnt = 0;
         for(let y = 20; y < ah - 20; y += 2){
           const ry = y + dy;
@@ -5876,7 +5937,10 @@ function computeStereoAlignment(cvL, cvR){
         if(meanErr < bestScore){ bestScore = meanErr; bestDx = dx; bestDy = dy; bestDeg = deg; }
       }
     }
-  }
+  } };
+  const rng = (a, b, st) => { const r = []; for(let v = a; v <= b + 1e-9; v += st) r.push(Math.round(v * 100) / 100); return r; };
+  tryAt(rng(-4, 4, 1), rng(-16, 16, 2), rng(-26, 26, 2));                                                        /* coarse */
+  tryAt(rng(bestDeg - 0.5, bestDeg + 0.5, 0.25), rng(bestDy - 2, bestDy + 2, 1), rng(bestDx - 2, bestDx + 2, 1));  /* fine: 1 px, 0.25° */
 
   const scaleToFull = cvL.width / aw;
   return {
@@ -5901,6 +5965,10 @@ function autoAlignAndComposeStereo(recompute = true){
 
   const winShift = +$('stereoWindow').value || 0;
   $('swv').textContent = winShift + 'px';
+  /* V1.8.2 fine-tune on top of Auto-Align: up/down, tilt, left/right */
+  const adY = +(($('stAdjY') || {}).value || 0), adR = +(($('stAdjR') || {}).value || 0) / 10, adX = +(($('stAdjX') || {}).value || 0);
+  if($('stAdjYV')){ $('stAdjYV').textContent = adY + 'px'; $('stAdjRV').textContent = adR.toFixed(1) + '°'; $('stAdjXV').textContent = adX + 'px'; }
+  const AL = {dx: lastAlign.dx + adX, dy: lastAlign.dy + adY, rotDeg: lastAlign.rotDeg + adR};
 
   if(stereoR.width !== stereoL.width || stereoR.height !== stereoL.height){
     /* eyes from different sources: bring R to L's size so pixels match */
@@ -5908,8 +5976,8 @@ function autoAlignAndComposeStereo(recompute = true){
     c.getContext('2d').drawImage(stereoR, 0, 0, c.width, c.height); stereoR = c;
   }
   const fw = stereoL.width, fh = stereoL.height, kS = fw / 480, ws = Math.round(winShift * kS);
-  const cropX = Math.min(Math.round(72 * kS), Math.abs(lastAlign.dx) + Math.abs(ws) + Math.round(12 * kS));
-  const cropY = Math.min(Math.round(54 * kS), Math.abs(lastAlign.dy) + Math.round(10 * kS));
+  const cropX = Math.min(Math.round(72 * kS), Math.abs(AL.dx) + Math.abs(ws) + Math.round(12 * kS));
+  const cropY = Math.min(Math.round(54 * kS), Math.abs(AL.dy) + Math.round(10 * kS));
   const z = Math.max(1, (+$('stZoom').value || 100) / 100), pxo = (+$('stPanX').value || 0) / 100, pyo = (+$('stPanY').value || 0) / 100;
   $('stZoomV').textContent = Math.round(z * 100) + '%'; $('stPanXV').textContent = $('stPanX').value; $('stPanYV').textContent = $('stPanY').value;
   let cw0 = fw - cropX * 2, ch0 = fh - cropY * 2, ox = 0, oy = 0;
@@ -5927,8 +5995,8 @@ function autoAlignAndComposeStereo(recompute = true){
   const rctx = rectR.getContext('2d');
   rctx.save();
   rctx.translate(cw/2, ch/2);
-  rctx.rotate(lastAlign.rotDeg * Math.PI / 180);
-  rctx.drawImage(stereoR, cropX + zx + lastAlign.dx + ws, cropY + zy + lastAlign.dy, cw, ch, -cw/2, -ch/2, cw, ch);
+  rctx.rotate(AL.rotDeg * Math.PI / 180);
+  rctx.drawImage(stereoR, cropX + zx + AL.dx + ws, cropY + zy + AL.dy, cw, ch, -cw/2, -ch/2, cw, ch);
   rctx.restore();
 
   const mode = $('stereoMode').value;
@@ -7178,9 +7246,11 @@ $('stkMix').addEventListener('click', () => {   /* each tap = a new random mix f
 });
 
 /* Label: one line by default, label sheets in a grid (owner V1.7.3 review) */
-const LBL_FONTS = {mono: 'bold {s}px "Space Mono","Courier New",monospace', typewriter: 'bold {s}px "American Typewriter","Courier New",monospace', impact: '{s}px Impact,"Arial Black",sans-serif',
+const LBL_FONTS = {mono: 'bold {s}px "Space Mono","Courier New",monospace', typewriter: '{s}px "FT Special Elite","American Typewriter","Courier New",monospace',
+  courier: '{s}px "FT Courier Prime","Courier New",monospace', cutive: '{s}px "FT Cutive Mono","Courier New",monospace', zmarker: '{s}px "FT Permanent Marker","Marker Felt",cursive', scrawl: '{s}px "FT Rock Salt","Bradley Hand",cursive',
+  bangers: '{s}px "FT Bangers",Impact,sans-serif', glitch: '{s}px "FT Rubik Glitch",Impact,sans-serif', graffiti: '{s}px "FT Sedgwick","Marker Felt",cursive', scribble: '{s}px "FT Reenie Beanie","Bradley Hand",cursive', impact: '{s}px Impact,"Arial Black",sans-serif',
   sans: 'bold {s}px Arial,Helvetica,sans-serif', georgia: 'italic bold {s}px Georgia,serif', marker: 'bold {s}px "Marker Felt","Comic Sans MS",cursive', hand: '{s}px "Bradley Hand","Comic Sans MS",cursive',
-  comic: 'bold {s}px "Comic Sans MS",cursive', dynamo: '900 {s}px Impact,"Arial Black",sans-serif', steno: '{s}px "OCR A Std","OCR A Extended","Courier New",monospace', serif: '{s}px Georgia,"Times New Roman",serif', script: '{s}px "Snell Roundhand","Brush Script MT",cursive', chalk: 'bold {s}px "Chalkboard SE",Chalkboard,"Comic Sans MS",cursive', note: '{s}px Noteworthy,"Bradley Hand",cursive', didot: 'bold {s}px Didot,"Bodoni 72",Georgia,serif', futura: 'bold {s}px Futura,"Century Gothic",sans-serif', avenir: '{s}px "Avenir Next",Avenir,Arial,sans-serif', copper: '{s}px Copperplate,"Copperplate Gothic Light",serif', rockwell: 'bold {s}px Rockwell,"Courier New",serif', papyrus: '{s}px Papyrus,fantasy', party: '{s}px "Party LET","Comic Sans MS",cursive', symbols: '{s}px Wingdings,"Zapf Dingbats","Arial Unicode MS",sans-serif', stencil: 'bold {s}px "Stencil","Arial Black",sans-serif', round: 'bold {s}px "Arial Rounded MT Bold","Arial Rounded MT",Arial,sans-serif'};
+  comic: 'bold {s}px "Comic Sans MS",cursive', dynamo: '700 {s}px "FT Saira XC",Impact,"Arial Narrow",sans-serif', steno: '{s}px "OCR A Std","OCR A Extended","Courier New",monospace', serif: '{s}px Georgia,"Times New Roman",serif', script: '{s}px "Snell Roundhand","Brush Script MT",cursive', chalk: 'bold {s}px "Chalkboard SE",Chalkboard,"Comic Sans MS",cursive', note: '{s}px Noteworthy,"Bradley Hand",cursive', didot: 'bold {s}px Didot,"Bodoni 72",Georgia,serif', futura: 'bold {s}px Futura,"Century Gothic",sans-serif', avenir: '{s}px "Avenir Next",Avenir,Arial,sans-serif', copper: '{s}px Copperplate,"Copperplate Gothic Light",serif', rockwell: 'bold {s}px Rockwell,"Courier New",serif', papyrus: '{s}px Papyrus,fantasy', party: '{s}px "Party LET","Comic Sans MS",cursive', symbols: '{s}px Wingdings,"Zapf Dingbats","Arial Unicode MS",sans-serif', stencil: 'bold {s}px "Stencil","Arial Black",sans-serif', round: 'bold {s}px "Arial Rounded MT Bold","Arial Rounded MT",Arial,sans-serif'};
 const LBL_SUGG = ['make art, not war', 'WARNING', 'DANGER', 'PILLS\nmorning · noon · night', 'EXPIRY DATE: __ / __ / __', 'I love you !', 'OPENED ON: __ / __', 'LEFTOVERS\ndo not eat ♥',
   'PRIVATE · knock first', 'RETURN TO: ____________', 'FRAGILE · handle with care', 'HANDMADE WITH ♥', 'SPICY !!', 'FREE HUGS', 'THIS IS NOT A DRILL', 'water me on Sundays'];
 function lblFit(x, lines, fontKey, size, maxW, maxH){
@@ -7202,15 +7272,18 @@ function buildLabelCanvas(){
     else if(style === 'double'){ x.lineWidth = 3; x.strokeRect(2, 2, lw - 4, lh - 4); x.lineWidth = 1.2; x.strokeRect(7, 7, lw - 14, lh - 14); }
     else if(style === 'rounded'){ x.lineWidth = 3; stkRR(x, 2, 2, lw - 4, lh - 4, Math.min(18, lh / 3)); x.stroke(); }
     else if(style === 'banner'){ stkRR(x, 1, 1, lw - 2, lh - 2, 6); x.fill(); }
+    else if(style === 'dymo'){ stkRR(x, 1, 1, lw - 2, lh - 2, Math.min(10, lh / 4)); x.fill(); x.fillStyle = '#fff'; for(let i = 0; i < lw * lh / 140; i++) x.fillRect(Math.random() * lw, Math.random() * lh, 1, 1); x.fillStyle = '#000'; }   /* V1.8.2: a real-looking embossed tape (grain, then letters that wobble) */
     else if(style === 'cut'){ x.lineWidth = 2; x.setLineDash([8, 6]); x.strokeRect(1, 1, lw - 2, lh - 2); x.setLineDash([]); }
     else if(style === 'tag'){ x.lineWidth = 3; x.beginPath(); x.moveTo(lh * 0.35, 2); x.lineTo(lw - 2, 2); x.lineTo(lw - 2, lh - 2); x.lineTo(lh * 0.35, lh - 2); x.lineTo(2, lh / 2); x.closePath(); x.stroke(); x.beginPath(); x.arc(lh * 0.3, lh / 2, Math.min(7, lh / 8), 0, Math.PI * 2); x.stroke(); }
     const tagPad = style === 'tag' ? lh * 0.45 : 0;
     const bw = (vert ? lh : lw) - pad * 2 - tagPad, bh = (vert ? lw : lh) - pad * 2;
     const s = lblFit(x, lines, font, +$('lblSize').value || 28, bw, bh);
-    x.fillStyle = style === 'banner' ? '#fff' : '#000'; x.textBaseline = 'middle';
+    const dymo = style === 'dymo'; x.fillStyle = style === 'banner' || dymo ? '#fff' : '#000'; x.textBaseline = 'middle';
     x.translate(tagPad + (lw - tagPad) / 2, lh / 2); if(vert) x.rotate(-Math.PI / 2);
     x.textAlign = align; const ax = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 : 0;
-    lines.forEach((l, i) => x.fillText(l, ax, (i - (lines.length - 1) / 2) * s * 1.18));
+    if(dymo){ x.font = fontCss('dynamo', s); lines.forEach((l, i) => { const yy = (i - (lines.length - 1) / 2) * s * 1.18, up = l.toUpperCase(), tw = x.measureText(up).width * 1.08; let cx = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 - tw : -tw / 2;
+        for(const ch of up){ const cw = x.measureText(ch).width * 1.08; x.save(); x.translate(cx + cw / 2, yy + (Math.random() - .5) * s * .08); x.rotate((Math.random() - .5) * .06); x.textAlign = 'center'; x.fillText(ch, 0, 0); x.restore(); cx += cw; } }); }
+    else lines.forEach((l, i) => x.fillText(l, ax, (i - (lines.length - 1) / 2) * s * 1.18));
     x.restore();
   }
   return c;
@@ -8931,6 +9004,7 @@ const MODS = [
   {id: 'tabSmearCard',    icon: '🌊', name: 'Time Smear',       desc: 'Record once, smear time 9 ways', cat: 'creative'},
   {id: 'tabMirrorCard',   icon: '🪞', name: 'Funny Mirror',     desc: 'Big head, tall, twins, kaleido', cat: 'creative'},
   {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
+  {id: 'tabUserModCard',  icon: '🧩', name: 'My mods',          desc: 'Run mods made by you or the community (.fotitas files)', cat: 'make'},
   {id: 'tabDoodleCard',   icon: '🖍', name: 'Doodle',           desc: 'Draw on the picture, rulers and symmetry', cat: 'beta', beta: true},
   {id: 'tabBlendCard',    icon: '🎭', name: 'Face Blend',       desc: 'Two faces become one (face model downloads when opened)', cat: 'creative'}
 ];
@@ -9072,7 +9146,7 @@ function modOff(id){
   else if(id === 'tabDoodleCard'){ try{ DP2_noKeep(); dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
   if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){
     const back = (lastPlainSrc && !lastPlainSrc.mod) ? lastPlainSrc : (modBase.get(src) || null);
-    const made = /^(banner|useful|label|fonts|optic|receipt|haiku)$|^gen:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
+    const made = /^(banner|useful|label|fonts|optic|receipt|haiku)$|^gen:|^umod:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
     if(back) src = back; else if(made) src = null; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
     if(src) src.keepView = true; }
   if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
@@ -9234,6 +9308,10 @@ async function acctDelete(){
   $('prefCompact').checked = localStorage.getItem('fotitasCompactMode') !== '0';
   document.body.classList.toggle('compact-mode', $('prefCompact').checked);
   $('prefCompact').addEventListener('change', e => { document.body.classList.toggle('compact-mode', e.target.checked); try{localStorage.setItem('fotitasCompactMode',e.target.checked?'1':'0');}catch(_){} });
+  /* V1.8.2: three layouts; minimal = 4 icons per line, the green ON stays visible */
+  { let lay = 'compact'; try{ lay = localStorage.getItem('fotitasLayout') || ($('prefCompact').checked ? 'compact' : 'normal'); }catch(_){}
+    const setLay = v => { $('prefLayout').value = v; document.body.classList.toggle('minimal-mode', v === 'minimal'); $('prefCompact').checked = v !== 'normal'; document.body.classList.toggle('compact-mode', v !== 'normal'); try{ localStorage.setItem('fotitasLayout', v); localStorage.setItem('fotitasCompactMode', v !== 'normal' ? '1' : '0'); }catch(_){} };
+    setLay(lay); $('prefLayout').addEventListener('change', e => setLay(e.target.value)); }
 $('btnAccount').addEventListener('click', acctShow);
 $('btnAcctIn').addEventListener('click', () => acctSignIn(false));
 $('btnAcctNew').addEventListener('click', () => acctSignIn(true));
@@ -10032,6 +10110,7 @@ async function commRender(){
   $('commNote').textContent = cloudComm ? (CLOUD.user ? 'Shared with everyone using FOTITAS (public domain, CC0). Be kind: report or block anything that is not OK.' : 'Shared with everyone using FOTITAS. Sign in (👤) to post, like, report or block.') : 'Preview: posts are saved on this phone only.';
   if(g === 'admin'){ list.hidden = true; $('adminPanel').hidden = false; return adminRender(); }
   if(g === 'chal'){ list.hidden = true; $('commNote').hidden = true; const cb = $('chalBox'); if(cb && cb.parentNode !== $('chalPanel')) $('chalPanel').appendChild(cb); if(cb) cb.hidden = false; $('chalPanel').hidden = false; return; }   /* Dec 9: challenges live in Community */
+  if(g === 'cmods') return cmodsRender(list);
   if(g === 'vote'){ list.hidden = true; $('votePanel').hidden = false; if(typeof voteRender === 'function') voteRender(); return; }
   if(g === 'museum'){ list.hidden = true; $('museumPanel').hidden = false; $('musClkRow').hidden = !$('musClock').checked; musTagsRender(); musHideRender(); musPreviewStart(true); return; }
   if(g === 'ideas'){
@@ -10130,13 +10209,14 @@ function musItemsFilter(all){
   return all.filter(p => !(p.reports >= 3) && p.image && (!on.length || on.some(t => (p.mods || '').toLowerCase().includes(t.toLowerCase()))));
 }
 /* 7-segment bedside clock (red LED or grey LCD), drawn on a canvas */
+const MUS_LCD = {red: ['#ff2b1c', '#ff3b2a'], green: ['#3dff6e', '#3dff6e'], blue: ['#36b7ff', '#36b7ff'], amber: ['#ffb000', '#ffb000'], white: ['#f4f4f4', '#ffffff']};
 function musSevenSeg(ck, o, h, m, s){
   let cv = ck.querySelector('canvas.ss'); if(!cv){ ck.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'ss'; cv.width = 400; cv.height = 150; ck.appendChild(cv); }
-  const x = cv.getContext('2d'), lcd = o.clkType === 'lcd', on = lcd ? '#1d2a1d' : '#ff2b1c', off = lcd ? 'rgba(0,0,0,.07)' : 'rgba(255,40,20,.08)';
-  x.clearRect(0, 0, 400, 150); if(lcd){ x.fillStyle = '#b9c7a3'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 388, 138, 14) : x.rect(6, 6, 388, 138); x.fill(); } else { x.fillStyle = '#0b0b0b'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 388, 138, 18) : x.rect(6, 6, 388, 138); x.fill(); }
+  const col = MUS_LCD[($('musLcdCol') || {}).value || 'red'] || MUS_LCD.red, lcd = o.clkType === 'lcd', bare = o.clkBack === 'none', x = cv.getContext('2d'), on = lcd && !bare ? '#1d2a1d' : col[0], off = lcd && !bare ? 'rgba(0,0,0,.07)' : col[0] + '14', glow = col[1];   /* V1.8.2: backing or not, any colour */
+  x.clearRect(0, 0, 400, 150); if(bare){} else if(lcd){ x.fillStyle = '#b9c7a3'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 388, 138, 14) : x.rect(6, 6, 388, 138); x.fill(); } else { x.fillStyle = '#0b0b0b'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 388, 138, 18) : x.rect(6, 6, 388, 138); x.fill(); }
   const SEG = {0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'};
   const dig = (n, ox) => { const w = 62, hh = 100, t = 11, y0 = 25, seg = {a: [ox + t, y0, w - 2 * t, t], d: [ox + t, y0 + hh - t, w - 2 * t, t], g: [ox + t, y0 + hh / 2 - t / 2, w - 2 * t, t], f: [ox, y0 + t, t, hh / 2 - 1.5 * t], b: [ox + w - t, y0 + t, t, hh / 2 - 1.5 * t], e: [ox, y0 + hh / 2 + t / 2, t, hh / 2 - 1.5 * t], c: [ox + w - t, y0 + hh / 2 + t / 2, t, hh / 2 - 1.5 * t]};
-    Object.entries(seg).forEach(([k, r]) => { const lit = n !== null && SEG[n].includes(k); x.fillStyle = lit ? on : off; if(lit && !lcd){ x.shadowColor = '#ff3b2a'; x.shadowBlur = 10; } else x.shadowBlur = 0;
+    Object.entries(seg).forEach(([k, r]) => { const lit = n !== null && SEG[n].includes(k); x.fillStyle = lit ? on : off; if(lit && (!lcd || bare)){ x.shadowColor = glow; x.shadowBlur = 10; } else x.shadowBlur = 0;
       const [a, b, c, d] = r, k2 = Math.min(c, d) / 2; x.beginPath(); if(c > d){ x.moveTo(a, b + k2); x.lineTo(a + k2, b); x.lineTo(a + c - k2, b); x.lineTo(a + c, b + k2); x.lineTo(a + c - k2, b + d); x.lineTo(a + k2, b + d); } else { x.moveTo(a + k2, b); x.lineTo(a + c, b + k2); x.lineTo(a + c, b + d - k2); x.lineTo(a + k2, b + d); x.lineTo(a, b + d - k2); x.lineTo(a, b + k2); } x.closePath(); x.fill(); }); x.shadowBlur = 0; };
   const H12 = h % 12 || 12; dig(H12 >= 10 ? 1 : null, 30); dig(H12 % 10, 105); dig(Math.floor(m / 10), 215); dig(m % 10, 290);
   x.fillStyle = s % 2 ? on : off; [[190, 55], [190, 95]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); });
@@ -12836,9 +12916,15 @@ function fqrDraw(x, text, bx, by, sz){
    the print pipeline and the ON switch (MOD_ON) work for them like for every other mod. */
 (() => {
 const $d = id => document.getElementById(id);
-const FONT_LIST = [['mono', 'Mono'], ['typewriter', 'Typewriter'], ['impact', 'Impact'], ['dynamo', 'Dynamo (heavy)'], ['sans', 'Clean sans'], ['avenir', 'Avenir'], ['futura', 'Futura'], ['round', 'Rounded'], ['serif', 'Serif'], ['georgia', 'Serif italic'], ['didot', 'Didot'], ['copper', 'Copperplate'], ['rockwell', 'Rockwell'],
+const FONT_LIST = [['mono', 'Mono'], ['typewriter', 'Typewriter (worn, real)'], ['courier', 'Typewriter (clean)'], ['cutive', 'Typewriter (old office)'], ['dynamo', 'Dymo label (embossed)'], ['zmarker', 'Zine marker'], ['scrawl', 'Zine scrawl'], ['scribble', 'Zine handwriting'], ['bangers', 'Zine comic'], ['graffiti', 'Graffiti'], ['glitch', 'Glitch'], ['impact', 'Impact'], ['sans', 'Clean sans'], ['avenir', 'Avenir'], ['futura', 'Futura'], ['round', 'Rounded'], ['serif', 'Serif'], ['georgia', 'Serif italic'], ['didot', 'Didot'], ['copper', 'Copperplate'], ['rockwell', 'Rockwell'],
   ['marker', 'Marker'], ['hand', 'Handwritten'], ['note', 'Noteworthy'], ['script', 'Script'], ['chalk', 'Chalkboard'], ['comic', 'Comic'], ['party', 'Party'], ['papyrus', 'Papyrus'], ['stencil', 'Stencil'], ['steno', 'Stenographer (OCR)'], ['symbols', 'Symbols']];
 let FONT_ON = null; try{ FONT_ON = JSON.parse(localStorage.getItem('fotitasFontsOn') || 'null'); }catch(_){}
+/* V1.8.2: a curated set by default (owner: switch off the boring ones and the look-alikes); the new real fonts join saved lists once */
+{ const NEW = ['typewriter', 'courier', 'cutive', 'dynamo', 'zmarker', 'scrawl', 'scribble', 'bangers', 'graffiti', 'glitch'];
+  let done = false; try{ done = localStorage.getItem('fotitasFonts182') === '1'; }catch(_){}
+  if(!done){ if(!FONT_ON) FONT_ON = ['mono', ...NEW, 'impact', 'sans', 'serif', 'script', 'stencil', 'symbols']; else NEW.forEach(k => { if(!FONT_ON.includes(k)) FONT_ON.push(k); });
+    try{ localStorage.setItem('fotitasFontsOn', JSON.stringify(FONT_ON)); localStorage.setItem('fotitasFonts182', '1'); }catch(_){} } }
+if(document.fonts && document.fonts.load) setTimeout(() => { Promise.all(['FT Special Elite', 'FT Courier Prime', 'FT Cutive Mono', 'FT Permanent Marker', 'FT Rock Salt', 'FT Bangers', 'FT Rubik Glitch', 'FT Sedgwick', 'FT Reenie Beanie'].map(f => document.fonts.load('20px "' + f + '"').catch(() => {})).concat(document.fonts.load('700 20px "FT Saira XC"').catch(() => {}))).then(() => { try{ if(src) draw(); }catch(_){} }); }, 500);
 const fontActive = k => !FONT_ON || FONT_ON.includes(k) || k === 'mono';
 window.fontFam9 = k => { const t = LBL_FONTS[k]; return t ? t.replace(/^.*\{s\}px\s*/, '') : ''; };
 const FONT_SELECTS = ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal', 'z8Font', 'hkFont'];
@@ -12889,7 +12975,7 @@ function fontTestPage(){
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.textBaseline = 'top';
   x.font = 'bold 18px "Space Mono",monospace'; x.fillText('FONT TEST · ' + new Date().toISOString().slice(0, 10), 10, 10);
   all.forEach(([k, n], i) => { const y = 40 + i * rowH; x.fillRect(10, y - 4, W - 20, 1); x.font = '11px "Space Mono",monospace'; x.fillText(n + (k === FONT_GLOBAL ? '  ★ used everywhere' : ''), 10, y);
-    x.font = fontCss(k, 26); x.fillText('Aa Bb Gg 123 !? ♥', 10, y + 16, W - 20); });
+    x.font = fontCss(k, 26); x.fillText(($d('fnSample').value || 'Aa Bb Gg 123 !? ♥').slice(0, 60), 10, y + 16, W - 20); });   /* V1.8.2: your own words */
   toStage(c, 'fonts');
 }
 
@@ -13103,7 +13189,7 @@ function wire(){
   $d('unTpl').addEventListener('change', () => { unTplSet(); unApply(); });
   $d('unShuffle').addEventListener('click', () => { if($d('unTpl').value !== 'thought'){ $d('unTpl').value = 'thought'; unTplSet(); } $d('unBody').value = UN_THOUGHTS[Math.floor(Math.random() * UN_THOUGHTS.length)]; unApply(); });
   const pp = deb(ppApply); on2(['ppText', 'ppText2', 'ppKind', 'ppCap', 'ppRot', 'ppCopies', 'ppGap', 'ppW', 'ppH', 'ppFont', 'ppCut', 'ppEdge'], () => { ppSync(); pp(); });
-  $d('ppPreset').addEventListener('change', () => { ppSync(); ppApply(); });
+  if($d('ppPreset')) $d('ppPreset').addEventListener('change', () => { ppSync(); ppApply(); });   /* V1.8.2: the old Paper panel is gone */
   ['bnSize', 'unSize', 'unRows', 'ppCopies', 'ppGap'].forEach(id => { const e = $d(id), v = $d(id + 'V'); if(e && v){ const f = () => v.textContent = e.value + (id === 'bnSize' ? '%' : id === 'ppGap' ? ' mm' : ''); e.addEventListener('input', f); f(); } });
   [['tabBannerCard', bnApply], ['tabUsefulCard', unApply], ['tabPaperCard', ppApply]].forEach(([id, fn]) => { const t = document.querySelector('#' + id + ' > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(() => { if($d(id).classList.contains('open') && !(src && src.mod === MOD_KIND[id])) fn(); }, 30)); });
   $d('fnGlobal').addEventListener('change', () => { if(FONT_GLOBAL !== $d('fnGlobal').value) fontGlobalSet($d('fnGlobal').value); });
@@ -13120,7 +13206,7 @@ function wire(){
   $d('fnSample').addEventListener('input', fnPreview); $d('fnGlobal').addEventListener('change', () => setTimeout(fnPreview, 30));
   document.querySelector('#tabFontCard > .tab-toggle').addEventListener('click', () => setTimeout(fnPreview, 40));
   $d('wzGo').addEventListener('click', wzRun);
-  unTplSet(); ppSync();
+  unTplSet(); try{ if($d('ppPreset')) ppSync(); }catch(_){}
 }
 const MOD_KIND = {tabBannerCard: 'banner', tabUsefulCard: 'useful', tabPaperCard: 'label'};
 FONT_SELECTS.forEach(fontOpts);
@@ -13962,6 +14048,302 @@ $('printerModel').addEventListener('change', () => setTimeout(lpLoad, 30));
 { const t = document.querySelector('#tabPaperCard > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(lpLoad, 30)); }
 { const _sl = setLabelLock; setLabelLock = function(l){ const r = _sl.apply(this, arguments); try{ lpSync(); applyZoom(); }catch(_){} return r; }; }
 setTimeout(() => { try{ lpLoad(); }catch(_){} }, 300);
+
+
+/* ===================== V1.8.2 🔍 SEARCH: type to find a mod, a setting, an idea, a theme or an action ===================== */
+const SRCH = {idx: null};
+function srchNorm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function srchBuild(){
+  const I = [], T = t => (window.__i18n ? window.__i18n.tr(t) : t), add = (kind, name, desc, go, icon) => I.push({kind, name: T(name), desc: T(desc || ''), en: name + ' ' + (desc || ''), go, icon: icon || ''});
+  MODS.forEach(m => add('Mod', m.name, m.desc, () => { if(modsOff.includes(m.id)){ modsOff.splice(modsOff.indexOf(m.id), 1); try{ localStorage.setItem('fotitasModsOff', JSON.stringify(modsOff)); }catch(_){} modsApply(); log(m.name + ' added to your mods.', 'ok'); } chalOpenCard(m.id); }, m.icon));
+  const adv = $('advConsoleBody'), openAdv = () => { if(adv.hidden) $('btnToggleConsole').click(); };
+  const seen = new Set();
+  document.querySelectorAll('#advConsoleBody label.sl, #advConsoleBody label.chk, #advConsoleBody label.cute-sw, #acctOverlay .pref-row label, #tabPaperBody label.sl').forEach(l => {
+    const tx = (l.childNodes[0] && l.childNodes[0].nodeType === 3 ? l.childNodes[0].nodeValue : l.textContent).trim().replace(/\s+/g, ' ').slice(0, 70); if(!tx || seen.has(tx)) return; seen.add(tx);
+    const inAdv = !!l.closest('#advConsoleBody'), inPaper = !!l.closest('#tabPaperBody');
+    add('Setting', tx, inAdv ? 'Advanced & Debug' : inPaper ? 'Paper & labels' : 'Profile', () => { if(inAdv){ openAdv(); } else if(inPaper){ chalOpenCard('tabPaperCard'); } else { acctShow(); } setTimeout(() => { l.scrollIntoView({block: 'center'}); l.classList.add('flash-card'); setTimeout(() => l.classList.remove('flash-card'), 3200); }, 250); }, '⚙️'); });
+  (typeof IDEAS !== 'undefined' ? IDEAS : []).forEach((it, i) => add('Idea', it.t, it.s, () => { commOpen(); $('commTabs').querySelector('[data-g="ideas"]').click(); setTimeout(() => { const c = document.querySelectorAll('#commList .idea-card')[i]; if(c){ c.hidden = false; c.scrollIntoView({block: 'center'}); c.classList.add('flash-card'); } }, 400); }, '💡'));
+  document.querySelectorAll('#stylePanel [data-theme]').forEach(b => add('Theme', b.textContent.trim(), 'theme', () => { try{ setTheme(b.dataset.theme); }catch(_){ b.click(); } }, '🎨'));
+  [['Connect the printer', 'Bluetooth', () => $('btnConnect').click(), '🔗'], ['Live camera', 'camera', () => $('btnLive').click(), '🔴'], ['Open a photo', 'library gallery picture', () => $('btnLib').click(), '🖼'],
+   ['My roll', 'saved pictures history', () => chalGo('roll'), '🎞'], ['Community', 'share likes museum', () => commOpen(), '🌍'], ['Museum', 'slideshow full screen', () => { commOpen(); $('commTabs').querySelector('[data-g="museum"]').click(); }, '🏛'],
+   ['Challenges', 'daily challenge', () => { commOpen(); $('commTabs').querySelector('[data-g="chal"]').click(); }, '🎯'], ['My cloud', 'saved online', () => $('btnCloud').click(), '☁'], ['Profile & settings', 'account language theme layout', () => acctShow(), '👤'],
+   ['Advanced & Debug', 'log printer model heat memory', () => { if($('advConsoleBody').hidden) $('btnToggleConsole').click(); $('btnToggleConsole').scrollIntoView({block: 'start'}); }, '⚙️'], ['Mod store', 'add remove mods kits', () => chalOpenCard('tabModCard'), '🧩'],
+   ['Stop everything', 'emergency stop', () => { try{ panicStop(); }catch(_){} }, '⏹']].forEach(([n, d, f, ic]) => add('Action', n, d, f, ic));
+  I.forEach(o => o.key = srchNorm(o.name + ' ' + o.desc + ' ' + o.en)); return I;
+}
+function srchRender(){
+  const q = srchNorm($('searchQ').value), box = $('searchRes'); box.innerHTML = ''; if(!SRCH.idx) SRCH.idx = srchBuild();
+  const words = q.split(' ').filter(Boolean);
+  let res = !words.length ? SRCH.idx.filter(o => o.kind === 'Action') : SRCH.idx.map(o => { let sc = 0; for(const w of words){ const i = o.key.indexOf(w); if(i < 0) return null; sc += (srchNorm(o.name).startsWith(w) ? 5 : 0) + (srchNorm(o.name).includes(w) ? 3 : 1); } return [sc + (o.kind === 'Mod' ? 2 : o.kind === 'Action' ? 1 : 0), o]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  res.slice(0, 40).forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.className = 'search-hit'; b.innerHTML = '<span class="sh-ic"></span><span class="sh-t"><b></b><small></small></span><i class="sh-k"></i>';
+    b.querySelector('.sh-ic').textContent = o.icon; b.querySelector('b').textContent = o.name; b.querySelector('small').textContent = o.desc; b.querySelector('.sh-k').textContent = (window.__i18n ? window.__i18n.tr(o.kind) : o.kind);
+    b.addEventListener('click', () => { srchClose(); setTimeout(o.go, 60); }); box.appendChild(b); });
+  if(!res.length){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = (window.__i18n ? window.__i18n.tr('Nothing found. Try another word.') : 'Nothing found. Try another word.'); box.appendChild(p); }
+}
+function srchOpen(){ SRCH.idx = null; $('searchOverlay').hidden = false; $('searchQ').value = ''; srchRender(); setTimeout(() => $('searchQ').focus(), 50); }
+function srchClose(){ $('searchOverlay').hidden = true; }
+$('btnSearch').addEventListener('click', srchOpen); $('btnSearchClose').addEventListener('click', srchClose);
+$('searchQ').addEventListener('input', srchRender);
+$('searchQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ const h = $('searchRes').querySelector('.search-hit'); if(h) h.click(); } if(e.key === 'Escape') srchClose(); });
+$('searchOverlay').addEventListener('click', e => { if(e.target === $('searchOverlay')) srchClose(); });
+document.addEventListener('keydown', e => { if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); srchOpen(); } });
+
+
+/* V1.8.2 Museum: Basic (a good-looking default, 4 settings) / Advanced (everything) */
+{ const P = $('museumPanel'), bar = document.createElement('div'); bar.className = 'row mus-mode'; bar.innerHTML = '<button type="button" class="pill" data-m="basic">✨ Basic</button><button type="button" class="pill" data-m="adv">🛠 Advanced</button>';
+  const mini = $('musMini'); mini.after(bar);
+  const ADV = ['musOrder', 'musOrient', 'musFit', 'musBW', 'musInfo', 'musClkType', 'musLcdCol', 'musClkBack', 'musHide', 'musTags', 'musTagsHint', 'musBgFile'];
+  const rowOf = id => { const e = $(id); if(!e) return null; return e.closest('label') || e; };
+  const setM = m => { let v = m; try{ localStorage.setItem('fotitasMusMode', v); }catch(_){} bar.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.m === v));
+    ADV.forEach(id => { const r = rowOf(id); if(r) r.classList.toggle('mus-hidden', v === 'basic'); });
+    P.querySelectorAll('#musHide, #musTags').forEach(e => { const lab = e.previousElementSibling; if(lab && lab.classList.contains('label')) lab.classList.toggle('mus-hidden', v === 'basic'); });
+    if(v === 'basic' && $('musClock').checked) $('musClkRow').hidden = true; else $('musClkRow').hidden = !$('musClock').checked; };
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(b) setM(b.dataset.m); });
+  let m0 = 'basic'; try{ m0 = localStorage.getItem('fotitasMusMode') || 'basic'; }catch(_){}
+  setM(m0); $('musLcdCol').addEventListener('change', () => { try{ musPreviewStart(); }catch(_){} }); }
+
+
+/* V1.8.2 3D: fine-tune sliders; "View for glasses" shows the card horizontal (the print stays as it is); full screen */
+['stAdjY', 'stAdjR', 'stAdjX'].forEach(id => $(id).addEventListener('input', () => { if(stereoL && stereoR) autoAlignAndComposeStereo(false); }));
+$('btnStAdj0').addEventListener('click', () => { ['stAdjY', 'stAdjR', 'stAdjX'].forEach(id => $(id).value = 0); if(stereoL && stereoR) autoAlignAndComposeStereo(false); });
+function stCardCanvas(){
+  /* the card as you look at it: the printed (sideways) card turned back to horizontal, dithered like the print */
+  if(!(src && src.stereoCard)) return null;
+  const b = (typeof lastArgs !== 'undefined' && lastArgs && lastArgs[0]) ? lastArgs[0] : null, c = document.createElement('canvas');
+  if(b && b.mono && b.w && b.h){ const t = document.createElement('canvas'); t.width = b.w; t.height = b.h; const id = t.getContext('2d').createImageData(b.w, b.h);
+    for(let i = 0; i < b.w * b.h; i++){ const v = b.mono[i] ? 0 : 255; id.data[i*4] = id.data[i*4+1] = id.data[i*4+2] = v; id.data[i*4+3] = 255; } t.getContext('2d').putImageData(id, 0, 0);
+    c.width = b.h; c.height = b.w; const x = c.getContext('2d'); x.translate(0, c.height); x.rotate(-Math.PI / 2); x.drawImage(t, 0, 0); return c; }
+  c.width = src.h; c.height = src.w; const x = c.getContext('2d'); x.translate(0, c.height); x.rotate(-Math.PI / 2); x.drawImage(src.el, 0, 0); return c;
+}
+function stShow(full){
+  const c = stCardCanvas(); if(!c){ log('Build a 3D card first (🎯 Auto-Align & Build, Sideways card).', 'err'); return; }
+  let ov = $('stViewOv'); if(!ov){ ov = document.createElement('div'); ov.id = 'stViewOv'; ov.className = 'st-view-ov';
+    ov.innerHTML = '<button type="button" class="help-x" aria-label="Close">✕</button><div class="st-view-in"></div><p class="bhint st-view-tip"></p>';
+    document.body.appendChild(ov); ov.addEventListener('click', e => { if(e.target === ov || e.target.closest('.help-x')){ ov.hidden = true; if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); } }); }
+  const box = ov.querySelector('.st-view-in'); box.innerHTML = ''; c.className = 'st-view-cv'; box.appendChild(c);
+  ov.querySelector('.st-view-tip').textContent = (window.__i18n ? window.__i18n.tr('Left eye on the left. Hold the phone at arm’s length, or use a stereo viewer.') : 'Left eye on the left. Hold the phone at arm’s length, or use a stereo viewer.');
+  ov.classList.toggle('full', !!full); ov.hidden = false;
+  if(full && ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+}
+$('btnStView').addEventListener('click', () => stShow(false));
+$('btnStFull').addEventListener('click', () => stShow(true));
+
+/* ===================== V1.8.2 BUILD YOUR OWN MOD (.fotitas) =====================
+   A .fotitas file is plain JSON: a list of image steps from a fixed menu, plus up to 8 sliders/switches/choices.
+   It is data, never code: no script, no web address, no picture from outside, no access to the app or the printer.
+   The engine below is the only thing that runs, so a mod can only change the picture (format: docs/MOD-FORMAT.md). */
+const UMOD = (() => {
+  const LIM = {bytes: 65536, steps: 40, controls: 8, str: 200, side: 1600};
+  const COL = ['black', 'white'];
+  const N = (min, max, def) => ({t: 'n', min, max, def}), E = (vals, def) => ({t: 'e', vals, def}), S = (max, def) => ({t: 's', max, def});
+  const FONTS = ['mono', 'typewriter', 'courier', 'cutive', 'zmarker', 'scrawl', 'bangers', 'glitch', 'graffiti', 'scribble', 'dynamo', 'serif', 'sans'];
+  /* the whole menu: op → its settings (anything else is refused) */
+  const OPS = {
+    grayscale: {}, invert: {}, emboss: {},
+    brightness: {amount: N(-100, 100, 0)}, contrast: {amount: N(-100, 100, 0)}, gamma: {amount: N(0.2, 5, 1)},
+    levels: {black: N(0, 254, 0), white: N(1, 255, 255)}, threshold: {level: N(0, 255, 128)}, posterize: {levels: N(2, 16, 4)},
+    blur: {radius: N(0, 20, 2)}, sharpen: {amount: N(0, 300, 100)}, noise: {amount: N(0, 100, 20), seed: N(1, 99999, 7)},
+    pixelate: {size: N(1, 64, 8)}, edges: {amount: N(0, 100, 100)},
+    mirror: {side: E(['left', 'right', 'top', 'bottom'], 'left')}, flip: {axis: E(['h', 'v'], 'h')}, rotate: {deg: E([90, 180, 270], 90)},
+    crop: {aspect: E(['square', '4:3', '3:4', '16:9', '9:16'], 'square')},
+    vignette: {amount: N(0, 100, 50)}, scanlines: {gap: N(2, 20, 4), thickness: N(1, 10, 1), darkness: N(0, 100, 60)},
+    halftone: {size: N(3, 24, 6)}, kaleido: {segments: N(2, 16, 6)},
+    wave: {amp: N(0, 60, 10), freq: N(0.1, 20, 3), axis: E(['x', 'y'], 'x')}, swirl: {amount: N(-720, 720, 180)},
+    tile: {n: N(1, 8, 2)}, shift: {x: N(-100, 100, 0), y: N(-100, 100, 0)},
+    border: {size: N(0, 100, 10), color: E(COL, 'black')},
+    mix: {with: E(['original', 'flip-h', 'flip-v'], 'original'), amount: N(0, 100, 50), mode: E(['normal', 'multiply', 'screen', 'difference'], 'normal')},
+    text: {text: S(60, 'FOTITAS'), size: N(8, 200, 40), x: N(0, 100, 50), y: N(0, 100, 90), color: E(COL, 'white'), font: E(FONTS, 'mono'), outline: N(0, 20, 4)}
+  };
+  const bad = m => { const e = new Error(m); e.umod = true; throw e; };
+  const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, max);
+  function parse(text){
+    if(typeof text !== 'string') bad('Not a text file.');
+    if(text.length > LIM.bytes) bad('The file is too big (64 KB max).');
+    let j; try{ j = JSON.parse(text); }catch(_){ bad('This is not a .fotitas mod (it is not valid JSON).'); }
+    if(!j || typeof j !== 'object' || j.fotitas_mod !== 1) bad('This is not a .fotitas mod (missing "fotitas_mod": 1).');
+    const m = {fotitas_mod: 1, id: str(j.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, ''), name: str(j.name, 40).trim(), icon: str(j.icon || '🧩', 4),
+      author: str(j.author || 'someone', 32), desc: str(j.desc, LIM.str), version: str(j.version || '1', 10), controls: [], steps: []};
+    if(!m.id) bad('The mod needs an "id" (letters, numbers, dashes).'); if(!m.name) bad('The mod needs a "name".');
+    const ctl = Array.isArray(j.controls) ? j.controls : [];
+    if(ctl.length > LIM.controls) bad('Too many controls (8 max).');
+    ctl.forEach((c, i) => { const id = str(c && c.id, 20).replace(/[^a-zA-Z0-9_]/g, ''); if(!id) bad('Control ' + (i + 1) + ' needs an "id".');
+      const type = ['slider', 'toggle', 'choice'].includes(c.type) ? c.type : 'slider', o = {id, type, label: str(c.label || id, 40)};
+      if(type === 'slider'){ o.min = num(c.min, 0); o.max = num(c.max, 100); if(o.max <= o.min) o.max = o.min + 1; o.step = Math.max(0.01, num(c.step, 1)); o.value = clamp(num(c.value, o.min), o.min, o.max); }
+      else if(type === 'toggle') o.value = c.value ? 1 : 0;
+      else { o.options = (Array.isArray(c.options) ? c.options : []).slice(0, 12).map(v => typeof v === 'number' ? v : str(v, 30)); if(!o.options.length) bad('Choice "' + id + '" needs "options".'); o.value = o.options.includes(c.value) ? c.value : o.options[0]; }
+      m.controls.push(o); });
+    const steps = Array.isArray(j.steps) ? j.steps : bad('The mod needs a "steps" list.');
+    if(!steps.length) bad('The mod has no steps.'); if(steps.length > LIM.steps) bad('Too many steps (40 max).');
+    const ids = new Set(m.controls.map(c => c.id));
+    steps.forEach((s, i) => { const op = s && s.op, spec = OPS[op]; if(!spec) bad('Step ' + (i + 1) + ': unknown "' + str(op, 20) + '". Allowed: ' + Object.keys(OPS).join(', ') + '.');
+      const o = {op};
+      Object.keys(s).forEach(k => { if(k === 'op') return;
+        if(k === 'if'){ const r = ref(s.if); if(!r || !ids.has(r.c)) bad('Step ' + (i + 1) + ': "if" must name a control.'); o.if = r; return; }
+        const p = spec[k]; if(!p) bad('Step ' + (i + 1) + ' (' + op + '): unknown setting "' + str(k, 20) + '".');
+        const r = ref(s[k]); if(r){ if(!ids.has(r.c)) bad('Step ' + (i + 1) + ': no control called "' + r.c + '".'); o[k] = r; return; }
+        if(p.t === 'n'){ if(typeof s[k] !== 'number' || !isFinite(s[k])) bad('Step ' + (i + 1) + ' (' + op + '): "' + k + '" must be a number.'); o[k] = clamp(s[k], p.min, p.max); }
+        else if(p.t === 'e'){ if(!p.vals.includes(s[k])) bad('Step ' + (i + 1) + ' (' + op + '): "' + k + '" must be one of ' + p.vals.join(', ') + '.'); o[k] = s[k]; }
+        else o[k] = str(s[k], p.max); });
+      m.steps.push(o); });
+    return m;
+  }
+  function num(v, d){ return typeof v === 'number' && isFinite(v) ? v : d; }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function ref(v){ if(typeof v === 'string' && /^\$[a-zA-Z0-9_]{1,20}$/.test(v)) return {c: v.slice(1), times: 1, plus: 0};
+    if(v && typeof v === 'object' && typeof v.control === 'string') return {c: v.control.slice(0, 20), times: num(v.times, 1), plus: num(v.plus, 0)}; return null; }
+  function val(step, k, vals){ const spec = OPS[step.op][k]; let v = step[k];
+    if(v === undefined) v = spec.def;
+    else if(v && typeof v === 'object' && v.c){ const x = vals[v.c]; v = typeof x === 'number' ? x * v.times + v.plus : x; }
+    if(spec.t === 'n') return clamp(+v || 0, spec.min, spec.max);
+    if(spec.t === 'e'){ if(spec.vals.includes(v)) return v; const n = +v; return spec.vals.includes(n) ? n : spec.def; }
+    return str(v, spec.max);
+  }
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  const ctx = c => c.getContext('2d', {willReadFrequently: true});
+  const px = (c, fn) => { const x = ctx(c), id = x.getImageData(0, 0, c.width, c.height); fn(id.data, c.width, c.height); x.putImageData(id, 0, 0); return c; };
+  const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  const lut = (c, f) => { const t = new Uint8ClampedArray(256); for(let i = 0; i < 256; i++) t[i] = f(i); return px(c, d => { for(let i = 0; i < d.length; i += 4){ d[i] = t[d[i]]; d[i + 1] = t[d[i + 1]]; d[i + 2] = t[d[i + 2]]; } }); };
+  const conv = (c, k, add) => { const w = c.width, h = c.height, s = ctx(c).getImageData(0, 0, w, h).data, o = cv(w, h);
+    return px(o, d => { for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ let r = 0, g = 0, b = 0, n = 0;
+      for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++){ const q = ((clamp(y + j, 0, h - 1)) * w + clamp(x + i, 0, w - 1)) * 4, kk = k[n++]; r += s[q] * kk; g += s[q + 1] * kk; b += s[q + 2] * kk; }
+      const p = (y * w + x) * 4; d[p] = r + add; d[p + 1] = g + add; d[p + 2] = b + add; d[p + 3] = 255; } }); };
+  const remap = (c, f) => { const w = c.width, h = c.height, s = ctx(c).getImageData(0, 0, w, h).data, o = cv(w, h);
+    return px(o, d => { for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const [u, v] = f(x, y, w, h), sx = clamp(Math.round(u), 0, w - 1), sy = clamp(Math.round(v), 0, h - 1), q = (sy * w + sx) * 4, p = (y * w + x) * 4;
+      d[p] = s[q]; d[p + 1] = s[q + 1]; d[p + 2] = s[q + 2]; d[p + 3] = 255; } }); };
+  const draw = (w, h, fn) => { const o = cv(w, h), x = o.getContext('2d'); fn(x, o); return o; };
+  const RUN = {
+    grayscale: c => px(c, d => { for(let i = 0; i < d.length; i += 4){ const v = lum(d, i); d[i] = d[i + 1] = d[i + 2] = v; } }),
+    invert: c => lut(c, v => 255 - v),
+    brightness: (c, p) => lut(c, v => v + p.amount * 2.55),
+    contrast: (c, p) => { const f = (259 * (p.amount * 2.55 + 255)) / (255 * (259 - p.amount * 2.55)); return lut(c, v => f * (v - 128) + 128); },
+    gamma: (c, p) => lut(c, v => 255 * Math.pow(v / 255, 1 / p.amount)),
+    levels: (c, p) => { const a = Math.min(p.black, p.white - 1), b = Math.max(p.white, a + 1); return lut(c, v => (v - a) * 255 / (b - a)); },
+    threshold: (c, p) => px(c, d => { for(let i = 0; i < d.length; i += 4){ const v = lum(d, i) >= p.level ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; } }),
+    posterize: (c, p) => { const n = Math.round(p.levels) - 1; return lut(c, v => Math.round(v / 255 * n) * 255 / n); },
+    blur: (c, p) => draw(c.width, c.height, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.filter = 'blur(' + p.radius + 'px)'; x.drawImage(c, 0, 0); }),
+    sharpen: (c, p) => { const a = p.amount / 100; return conv(c, [0, -a, 0, -a, 1 + 4 * a, -a, 0, -a, 0], 0); },
+    emboss: c => conv(c, [-2, -1, 0, -1, 1, 1, 0, 1, 2], 0),
+    edges: (c, p) => { const e = conv(RUN.grayscale(c), [-1, -1, -1, -1, 8, -1, -1, -1, -1], 0), a = p.amount / 100; return px(e, d => { for(let i = 0; i < d.length; i += 4){ const v = 255 - d[i] * a; d[i] = d[i + 1] = d[i + 2] = v; } }); },
+    noise: (c, p) => { let s = Math.round(p.seed) || 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const a = p.amount * 2.55;
+      return px(c, d => { for(let i = 0; i < d.length; i += 4){ const n = (r() - 0.5) * a; d[i] += n; d[i + 1] += n; d[i + 2] += n; } }); },
+    pixelate: (c, p) => { const s = Math.max(1, Math.round(p.size)), t = cv(Math.ceil(c.width / s), Math.ceil(c.height / s)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+      return draw(c.width, c.height, x => { x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, t.width * s, t.height * s); }); },
+    mirror: (c, p) => draw(c.width, c.height, x => { const w = c.width, h = c.height; x.drawImage(c, 0, 0);
+      if(p.side === 'left'){ x.translate(w, 0); x.scale(-1, 1); x.drawImage(c, 0, 0, w / 2, h, 0, 0, w / 2, h); }
+      else if(p.side === 'right'){ x.translate(w, 0); x.scale(-1, 1); x.drawImage(c, w / 2, 0, w / 2, h, w / 2, 0, w / 2, h); }
+      else if(p.side === 'top'){ x.translate(0, h); x.scale(1, -1); x.drawImage(c, 0, 0, w, h / 2, 0, 0, w, h / 2); }
+      else { x.translate(0, h); x.scale(1, -1); x.drawImage(c, 0, h / 2, w, h / 2, 0, h / 2, w, h / 2); } }),
+    flip: (c, p) => draw(c.width, c.height, x => { if(p.axis === 'h'){ x.translate(c.width, 0); x.scale(-1, 1); } else { x.translate(0, c.height); x.scale(1, -1); } x.drawImage(c, 0, 0); }),
+    rotate: (c, p) => { const q = p.deg !== 180; return draw(q ? c.height : c.width, q ? c.width : c.height, (x, o) => { x.translate(o.width / 2, o.height / 2); x.rotate(p.deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); }); },
+    crop: (c, p) => { const a = {square: 1, '4:3': 4 / 3, '3:4': 3 / 4, '16:9': 16 / 9, '9:16': 9 / 16}[p.aspect]; let w = c.width, h = c.height; if(w / h > a) w = h * a; else h = w / a;
+      return draw(w, h, x => x.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, 0, 0, w, h)); },
+    vignette: (c, p) => draw(c.width, c.height, x => { const w = c.width, h = c.height; x.drawImage(c, 0, 0); const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.hypot(w, h) / 2);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + p.amount / 100 + ')'); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
+    scanlines: (c, p) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); x.fillStyle = 'rgba(0,0,0,' + p.darkness / 100 + ')'; const g = Math.round(p.gap), t = Math.min(g, Math.round(p.thickness)); for(let y = 0; y < c.height; y += g) x.fillRect(0, y, c.width, t); }),
+    halftone: (c, p) => { const s = Math.round(p.size), d = ctx(c).getImageData(0, 0, c.width, c.height).data;
+      return draw(c.width, c.height, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+        for(let y = 0; y < c.height; y += s) for(let X = 0; X < c.width; X += s){ const cx = Math.min(c.width - 1, X + s / 2 | 0), cy = Math.min(c.height - 1, y + s / 2 | 0), v = lum(d, (cy * c.width + cx) * 4), r = (1 - v / 255) * s * 0.72;
+          if(r > 0.3){ x.beginPath(); x.arc(X + s / 2, y + s / 2, r, 0, Math.PI * 2); x.fill(); } } }); },
+    kaleido: (c, p) => { const n = Math.round(p.segments), seg = Math.PI * 2 / n; return remap(c, (x, y, w, h) => { const dx = x - w / 2, dy = y - h / 2, r = Math.hypot(dx, dy); let a = Math.atan2(dy, dx); a = ((a % seg) + seg) % seg; if(a > seg / 2) a = seg - a; return [w / 2 + r * Math.cos(a), h / 2 + r * Math.sin(a)]; }); },
+    wave: (c, p) => remap(c, (x, y, w, h) => p.axis === 'x' ? [x + Math.sin(y / h * Math.PI * 2 * p.freq) * p.amp, y] : [x, y + Math.sin(x / w * Math.PI * 2 * p.freq) * p.amp]),
+    swirl: (c, p) => remap(c, (x, y, w, h) => { const dx = x - w / 2, dy = y - h / 2, R = Math.min(w, h) / 2, r = Math.hypot(dx, dy); if(r >= R) return [x, y]; const a = Math.atan2(dy, dx) + (1 - r / R) * p.amount * Math.PI / 180; return [w / 2 + r * Math.cos(a), h / 2 + r * Math.sin(a)]; }),
+    tile: (c, p) => { const n = Math.round(p.n); return draw(c.width, c.height, x => { const w = c.width / n, h = c.height / n; for(let j = 0; j < n; j++) for(let i = 0; i < n; i++) x.drawImage(c, i * w, j * h, w, h); }); },
+    shift: (c, p) => draw(c.width, c.height, x => { const dx = Math.round(c.width * p.x / 100), dy = Math.round(c.height * p.y / 100); for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++) x.drawImage(c, dx + i * c.width, dy + j * c.height); }),
+    border: (c, p) => { const b = Math.round(Math.min(c.width, c.height) * p.size / 400); return draw(c.width, c.height, x => { x.fillStyle = p.color === 'white' ? '#fff' : '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(c, b, b, c.width - 2 * b, c.height - 2 * b); }); },
+    mix: (c, p, orig) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); x.globalAlpha = p.amount / 100; x.globalCompositeOperation = p.mode === 'normal' ? 'source-over' : p.mode;
+      if(p.with === 'flip-h'){ x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); } else if(p.with === 'flip-v'){ x.translate(0, c.height); x.scale(1, -1); x.drawImage(c, 0, 0); } else x.drawImage(orig, 0, 0, c.width, c.height); }),
+    text: (c, p) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); const s = Math.round(p.size * c.width / 384), fs = (typeof LBL_FONTS !== 'undefined' && LBL_FONTS[p.font]) || (p.font === 'serif' ? 'bold {s}px Georgia,serif' : 'bold {s}px Arial,sans-serif');
+      x.font = fs.replace('{s}', s); x.textAlign = 'center'; x.textBaseline = 'middle'; const X = c.width * p.x / 100, Y = c.height * p.y / 100;
+      if(p.outline > 0){ x.lineWidth = p.outline * c.width / 384; x.lineJoin = 'round'; x.strokeStyle = p.color === 'white' ? '#000' : '#fff'; x.strokeText(p.text, X, Y); }
+      x.fillStyle = p.color === 'white' ? '#fff' : '#000'; x.fillText(p.text, X, Y); })
+  };
+  function run(m, img, vals){
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, LIM.side / Math.max(w0, h0));
+    let c = cv(w0 * k, h0 * k); { const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); }
+    const orig = c; vals = Object.assign({}, ...m.controls.map(ct => ({[ct.id]: ct.value})), vals || {});
+    for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); c = RUN[s.op](c, p, orig) || c; }
+    return c;
+  }
+  return {parse, run, OPS, LIM};
+})();
+
+const UMOD_SAMPLE = "{\n  \"fotitas_mod\": 1,\n  \"id\": \"zine-xerox\",\n  \"name\": \"Zine Xerox\",\n  \"icon\": \"📠\",\n  \"author\": \"FOTITAS\",\n  \"version\": \"1\",\n  \"desc\": \"A photocopy-of-a-photocopy look: crushed contrast, toner grain, a wobble and a stamped title.\",\n  \"controls\": [\n    {\"id\": \"crush\", \"label\": \"Toner (contrast)\", \"type\": \"slider\", \"min\": 0, \"max\": 90, \"value\": 55},\n    {\"id\": \"grain\", \"label\": \"Grain\", \"type\": \"slider\", \"min\": 0, \"max\": 80, \"value\": 30},\n    {\"id\": \"wobble\", \"label\": \"Copier wobble\", \"type\": \"slider\", \"min\": 0, \"max\": 12, \"value\": 3},\n    {\"id\": \"lines\", \"label\": \"Scan lines\", \"type\": \"toggle\", \"value\": 1},\n    {\"id\": \"title\", \"label\": \"Title\", \"type\": \"choice\", \"options\": [\"ZINE\", \"NO. 1\", \"COPY\", \"FOTITAS\"], \"value\": \"ZINE\"}\n  ],\n  \"steps\": [\n    {\"op\": \"grayscale\"},\n    {\"op\": \"contrast\", \"amount\": \"$crush\"},\n    {\"op\": \"noise\", \"amount\": \"$grain\", \"seed\": 42},\n    {\"op\": \"wave\", \"amp\": \"$wobble\", \"freq\": 2, \"axis\": \"x\"},\n    {\"op\": \"scanlines\", \"gap\": 5, \"thickness\": 1, \"darkness\": 35, \"if\": \"$lines\"},\n    {\"op\": \"border\", \"size\": 6, \"color\": \"white\"},\n    {\"op\": \"text\", \"text\": \"$title\", \"size\": 54, \"x\": 50, \"y\": 88, \"color\": \"black\", \"font\": \"typewriter\", \"outline\": 6}\n  ]\n}\n";
+/* V1.8.2 My mods: install .fotitas files, run them on the picture, share them in Community → 🧩 Mods */
+const UM = {list: [], cur: null, vals: {}, t: 0};
+function umLoad(){ UM.list = []; let raw = []; try{ raw = JSON.parse(localStorage.getItem('fotitasUserMods') || '[]'); }catch(_){}
+  raw.forEach(t => { try{ UM.list.push({text: t, mod: UMOD.parse(t)}); }catch(_){} }); }
+function umSave(){ try{ localStorage.setItem('fotitasUserMods', JSON.stringify(UM.list.map(x => x.text))); }catch(e){ log('Could not save your mods: ' + errStr(e), 'err'); } }
+function umInstall(text, quiet){
+  let m; try{ m = UMOD.parse(text); }catch(e){ log('Mod not installed: ' + (e.umod ? e.message : errStr(e)), 'err'); return null; }
+  const i = UM.list.findIndex(x => x.mod.id === m.id); if(i >= 0) UM.list[i] = {text, mod: m}; else { if(UM.list.length >= 30){ log('30 mods max: remove one first.', 'err'); return null; } UM.list.push({text, mod: m}); }
+  umSave(); umRender(); if(!quiet) log('🧩 ' + m.name + ' installed (by ' + m.author + ').', 'ok'); return m;
+}
+function umPick(id){ const x = UM.list.find(y => y.mod.id === id); UM.cur = x ? x.mod : null; UM.vals = {}; umRender(); }
+function umRun(quiet){
+  const m = UM.cur; if(!m) return; const base = genPhoto(); if(!base){ log('Open a photo first, then run the mod.', 'err'); return; }
+  let c; try{ c = UMOD.run(m, base, UM.vals); }catch(e){ log(m.name + ': ' + errStr(e), 'err'); return; }
+  try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; rot = 0; src = {el: c, w: c.width, h: c.height, mod: 'umod:' + m.id}; draw(); try{ updTabDots(); }catch(_){}
+  if(!quiet){ scrollToStage(); log('🧩 ' + m.name + ' applied.', 'ok'); }
+}
+function umRender(){
+  const L = $('umList'), C = $('umCtl'), S = $('msMyMods'); if(!L) return;
+  [L, S].forEach(box => { if(!box) return; box.innerHTML = ''; if(!UM.list.length){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = 'No mods yet: import a .fotitas file, or get one in Community → 🧩 Mods.'; box.appendChild(p); }
+    UM.list.forEach(x => { const b = pillBtn(x.mod.icon + ' ' + x.mod.name); b.title = x.mod.desc + ' · by ' + x.mod.author; if(UM.cur && UM.cur.id === x.mod.id) b.classList.add('active');
+      b.addEventListener('click', () => { umPick(x.mod.id); if(box === S) chalOpenCard('tabUserModCard'); umRun(false); }); box.appendChild(b); }); });
+  C.innerHTML = ''; $('umBtns').hidden = !UM.cur; if(!UM.cur) return;
+  const head = document.createElement('p'); head.className = 'bhint'; head.textContent = UM.cur.desc + ' · by ' + UM.cur.author; C.appendChild(head);
+  UM.cur.controls.forEach(ct => { const v = UM.vals[ct.id] !== undefined ? UM.vals[ct.id] : ct.value, lab = document.createElement('label'); let inp;
+    if(ct.type === 'toggle'){ lab.className = 'chk'; inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!v; lab.appendChild(inp); lab.append(' ' + ct.label); inp.addEventListener('change', () => { UM.vals[ct.id] = inp.checked ? 1 : 0; umLive(); }); }
+    else if(ct.type === 'choice'){ lab.className = 'sl'; lab.textContent = ct.label; inp = document.createElement('select'); ct.options.forEach(o => { const op = document.createElement('option'); op.value = String(o); op.textContent = String(o); inp.appendChild(op); }); inp.value = String(v); lab.appendChild(inp);
+      inp.addEventListener('change', () => { const o = ct.options.find(z => String(z) === inp.value); UM.vals[ct.id] = o; umLive(); }); }
+    else { lab.className = 'sl'; lab.textContent = ct.label + ' '; const bv = document.createElement('b'); bv.textContent = v; lab.appendChild(bv); inp = document.createElement('input'); inp.type = 'range'; inp.min = ct.min; inp.max = ct.max; inp.step = ct.step; inp.value = v; lab.appendChild(inp);
+      inp.addEventListener('input', () => { UM.vals[ct.id] = +inp.value; bv.textContent = inp.value; umLive(); }); }
+    C.appendChild(lab); });
+}
+function umLive(){ if(!(src && UM.cur && src.mod === 'umod:' + UM.cur.id)) return; clearTimeout(UM.t); UM.t = setTimeout(() => umRun(true), 120); }
+function umImportClick(){ $('fUserMod').click(); }
+$('fUserMod').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; for(const f of fs){ if(f.size > UMOD.LIM.bytes){ log(f.name + ': too big for a mod (64 KB max).', 'err'); continue; } const m = umInstall(await f.text()); if(m){ umPick(m.id); umRun(false); } } });
+['btnUmImport', 'btnMsImport'].forEach(id => $(id).addEventListener('click', umImportClick));
+$('btnUmApply').addEventListener('click', () => umRun(false));
+$('btnUmOff').addEventListener('click', () => modOff('tabUserModCard'));
+armed($('btnUmDel'), 'Remove?', () => { if(!UM.cur) return; UM.list = UM.list.filter(x => x.mod.id !== UM.cur.id); UM.cur = null; umSave(); umRender(); });
+$('btnUmExport').addEventListener('click', () => { const x = UM.list.find(y => UM.cur && y.mod.id === UM.cur.id); if(!x) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([x.text], {type: 'application/json'})); a.download = x.mod.id + '.fotitas'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+$('btnUmShare').addEventListener('click', () => umShare());
+$('btnMsCommunity').addEventListener('click', () => { commOpen(); $('commTabs').querySelector('[data-g="cmods"]').click(); });
+MOD_ON.tabUserModCard = () => !!(src && /^umod:/.test(src.mod || ''));
+async function umShare(){
+  const x = UM.list.find(y => UM.cur && y.mod.id === UM.cur.id); if(!x) return;
+  if(!CLOUD.user){ log('Sign in (👤 → FOTITAS account) to share a mod with the community.', 'err'); return; }
+  if(badWords(x.mod.name + ' ' + x.mod.desc)){ log('Please remove the rude words from the mod name or description.', 'err'); return; }
+  try{ const sb = await cloud(); sbOk(await sb.from('community_mods').insert({user_id: CLOUD.user.id, author: (CLOUD.display || x.mod.author).slice(0, 32), mod_id: x.mod.id, name: x.mod.name, icon: x.mod.icon, descr: x.mod.desc, body: x.text}));
+    log('🌍 ' + x.mod.name + ' shared: it is in Community → 🧩 Mods.', 'ok'); }
+  catch(e){ log(noServer(e) ? SERVER_SOON : errStr(e), 'err'); }
+}
+async function cmodsRender(list){
+  const bar = document.createElement('div'); bar.className = 'row cmods-bar'; bar.innerHTML = '<select id="cmSort" aria-label="Sort"><option value="downloads">Most downloaded</option><option value="votes">Most voted</option><option value="new">Newest</option></select><button type="button" class="pill" id="cmImport">📥 Import a file</button>';
+  list.appendChild(bar); bar.querySelector('#cmSort').value = UM.sort || 'downloads'; bar.querySelector('#cmSort').addEventListener('change', e => { UM.sort = e.target.value; commRender(); }); bar.querySelector('#cmImport').addEventListener('click', umImportClick);
+  const note = document.createElement('p'); note.className = 'bhint'; note.textContent = 'Mods made by people using FOTITAS. A mod can only change the picture: it cannot read your photos, go online or touch the printer.'; list.appendChild(note);
+  const box = document.createElement('div'); list.appendChild(box); const tok = COMM.tok;
+  try{ const sb = await cloud(), col = {downloads: 'downloads', votes: 'votes', new: 'created_at'}[UM.sort || 'downloads'];
+    const rows = sbOk(await sb.from('community_mods').select('id,user_id,author,mod_id,name,icon,descr,downloads,votes,created_at').order(col, {ascending: false}).limit(60)) || [];
+    if(tok !== COMM.tok) return;
+    const mine = new Set(); if(CLOUD.user && rows.length) (sbOk(await sb.from('community_mod_votes').select('mod_id').eq('user_id', CLOUD.user.id).in('mod_id', rows.map(r => r.id))) || []).forEach(r => mine.add(r.mod_id));
+    if(!rows.length){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = 'No community mods yet: make one (see the guide) and share it from 🧩 My mods.'; box.appendChild(p); }
+    rows.forEach(r => { const c = document.createElement('div'); c.className = 'card comm-card cmod-card'; c.innerHTML = '<p class="label"></p><p class="s-b"></p><span class="comm-by"></span><div class="row comm-actions"></div>';
+      c.querySelector('.label').textContent = (r.icon || '🧩') + ' ' + r.name; c.querySelector('.s-b').textContent = r.descr || ''; c.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ⬇ ' + r.downloads + ' · ▲ ' + r.votes;
+      const act = c.querySelector('.comm-actions'), have = UM.list.some(x => x.mod.id === r.mod_id);
+      const dl = pillBtn(have ? '✓ Installed · try' : '⬇ Get'); dl.classList.add('cap-start'); dl.addEventListener('click', async () => {
+        try{ const one = sbOk(await sb.from('community_mods').select('body').eq('id', r.id).single()); const m = umInstall(one.body); if(!m) return; try{ await sb.rpc('community_mod_download', {m: r.id}); }catch(_){}
+          umPick(m.id); commClose(); chalOpenCard('tabUserModCard'); umRun(false); }catch(e){ log(errStr(e), 'err'); } });
+      const vt = pillBtn(mine.has(r.id) ? '▲ Voted' : '▲ Vote'); vt.addEventListener('click', async () => { if(!CLOUD.user){ log('Sign in to vote.', 'err'); return; }
+        try{ if(mine.has(r.id)){ sbOk(await sb.from('community_mod_votes').delete().eq('mod_id', r.id).eq('user_id', CLOUD.user.id)); mine.delete(r.id); vt.textContent = '▲ Vote'; }
+          else { sbOk(await sb.from('community_mod_votes').insert({mod_id: r.id, user_id: CLOUD.user.id})); mine.add(r.id); vt.textContent = '▲ Voted'; } }catch(e){ log(errStr(e), 'err'); } });
+      act.appendChild(dl); act.appendChild(vt); box.appendChild(c); });
+  }catch(e){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = noServer(e) ? SERVER_SOON : 'Could not load the community mods: ' + errStr(e); box.appendChild(p); }
+}
+umLoad();
+if(!UM.list.length) umInstall(UMOD_SAMPLE, true);   /* one example so the card is never empty */
+umRender();
 
 /* Ideas: the approved community ideas under the built-in ones */
 { const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);

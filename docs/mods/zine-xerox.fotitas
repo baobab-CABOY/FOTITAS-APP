@@ -1,0 +1,25 @@
+{
+  "fotitas_mod": 1,
+  "id": "zine-xerox",
+  "name": "Zine Xerox",
+  "icon": "📠",
+  "author": "FOTITAS",
+  "version": "1",
+  "desc": "A photocopy-of-a-photocopy look: crushed contrast, toner grain, a wobble and a stamped title.",
+  "controls": [
+    {"id": "crush", "label": "Toner (contrast)", "type": "slider", "min": 0, "max": 90, "value": 55},
+    {"id": "grain", "label": "Grain", "type": "slider", "min": 0, "max": 80, "value": 30},
+    {"id": "wobble", "label": "Copier wobble", "type": "slider", "min": 0, "max": 12, "value": 3},
+    {"id": "lines", "label": "Scan lines", "type": "toggle", "value": 1},
+    {"id": "title", "label": "Title", "type": "choice", "options": ["ZINE", "NO. 1", "COPY", "FOTITAS"], "value": "ZINE"}
+  ],
+  "steps": [
+    {"op": "grayscale"},
+    {"op": "contrast", "amount": "$crush"},
+    {"op": "noise", "amount": "$grain", "seed": 42},
+    {"op": "wave", "amp": "$wobble", "freq": 2, "axis": "x"},
+    {"op": "scanlines", "gap": 5, "thickness": 1, "darkness": 35, "if": "$lines"},
+    {"op": "border", "size": 6, "color": "white"},
+    {"op": "text", "text": "$title", "size": 54, "x": 50, "y": 88, "color": "black", "font": "typewriter", "outline": 6}
+  ]
+}
