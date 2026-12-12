@@ -1,3 +1,7 @@
+## 2026-12-11 · Security check + terms of use draft (Claude)
+- Security: checked every admin database function and the table rules; all admin actions refuse non-admins. Results and the remaining items are in `docs/STATUS.md` and `docs/ROADMAP.md`.
+- New `terms.html`: comprehensive draft terms of use (v2) with plain-language summaries: CC0 public-domain sharing, the sharer's full responsibility, community rules, moderation, indemnity, liability limits, printer heat safety, Québec law. Marked draft; not in force and not linked from the app yet.
+
 ## V1.7.6 BETA — Dec 9 afternoon owner list (2026-12-09, Claude)
 - **Long prints fixed:** banners stopped at ~45 cm (a 3600-row cap with a frame, 8000 without). Now one limit for everything: 24 000 rows ≈ 3 m. The Banner shows sideways on the stage (as you read it) and prints along the paper; its zoom only looks around (no crop). White on black warns about heat.
 - General: in Live the ← → slider sets how big the camera view is; the filter button is green when on / grey when off; Crop is orange when on; Reset is an ✕.

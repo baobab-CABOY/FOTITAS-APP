@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-09. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-11. Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -134,3 +134,10 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Supabase migration `fotitas_v176_ideas_challenges_reports` applied. Suggestion pictures upload to the public `community` bucket: not tried from the phone.
 - `unverified` on the phone: live view size slider, Photobooth with Funny Mirror, Scanline long times (5 / 10 min) and new modes, kid Scan / Flip, imported fonts in Zine Maker, museum orientation on a TV, printer report "Scan" (Bluefy shows its own picker), clipboard copy in Bluefy.
 - Tests: full `npm test` + t13_faceblend pass; headless Chromium 375 px checks show no page errors.
+
+## 2026-12-11 · Security check + terms draft (Claude)
+- Supabase security advisor run on project FOTITAS: 13 "signed-in users can call SECURITY DEFINER" + 2 "anonymous can call" (`poll_results`, `profile_stats`: public data, intended) + leaked-password protection off.
+- Read the body of every SECURITY DEFINER function: all 8 `admin_*` functions start with `if not public.is_admin() then raise exception`. `delete_me` and `cloud_used` only touch the caller's own rows. Trigger functions cannot be called through the API. **Result: no admin function is open to non-admins.**
+- Table policies checked: RLS on every public table; `admins` has a read-own policy only (no way to self-promote); `profiles_guard` stops users changing their own tier; likes / reports / poll votes are one per user (primary keys).
+- Open: leaked-password protection (dashboard setting, Pro plan); public `community` bucket keeps hidden posts' files reachable by direct link; users can edit their own warning text when marking it seen (low risk).
+- `terms.html` added: draft terms of use v2, marked "not in force". The app still uses agreement v1. Rendered in headless Chrome at phone width; not linked from the app yet.
