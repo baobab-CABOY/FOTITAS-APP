@@ -1,3 +1,44 @@
+## V1.8.3 BETA — owner list of 2026-12-13 (2026-12-13, Claude)
+**Printers / paper (software only; nothing printed with this build yet):**
+- 🏷 Labels are now dithered at the label's own size, straight from the photo. Before, the finished dots were stretched to the label, which made moiré, odd contrast and darker prints. The preview shows exactly this.
+- A label size now always sends **gap** media (or black marks). The owner's 50×30 test was sent as "continuous" and drifted.
+- "Lighter for this printer" is now a tone curve before the dots, shown in the preview. Default is 0 % for every printer and old values are reset; at 60 % the ink drops by about 40 % in a test image.
+- Safe margin up to 5 mm; left/right and up/down move up to 10 mm. Settings that do nothing on a roll are hidden.
+- New alignment test: 5 frames 1 mm apart, so you can read how many mm each side loses.
+- Turning Paper & labels off asks first, then goes back to the continuous roll with default settings. Before, it did nothing.
+- M110: long prints are sent in blocks of ≤ 1200 rows. In the owner's log, 1200 rows printed but a 1360-row block was refused (1a 0b b8) and the printer dropped. Several blocks in one job are still **unverified**.
+**Fixes:**
+- No more arrow sticker on start-up. The sticker library loads its drawings in the background and was putting a sticker on the stage; it now only does that while Sticker is open.
+- Signing in no longer brings back mod settings (sticker, Funny Mirror, filters). The account keeps only Look, printer and Advanced settings; old saved settings are filtered too.
+- The Mod Store can hide mods again. A hidden card stayed visible because of its `display: contents` layout.
+- The Video card opens. It had the same ID as the Photomaton card. It is renamed **🎬 Video**.
+- People bingo keeps your own prompts. They were shuffled into 50 built-in ones and mostly lost.
+**New:**
+- 👋 Sign-in, step by step:
+  - Language first (guessed from the device).
+  - Then 🔑 Sign in, ✨ Create my account (3 steps: username, password, optional recovery email) or 👀 Just try it (pictures are not kept).
+  - The "this phone only" profile is gone.
+- 👤 Profile has no more long account texts. 🗑 Delete my account asks for your password and the word DELETE (accounts have no real email to send a code to).
+- 📸 The first opening has the language buttons and a big SNAP button (same look as Print) that opens the photobooth without options.
+- 👣 Guided tour (? page → "Take the guided tour", or Search): 17 steps with a spotlight and a bubble.
+- 🦌 **Mask & Fawn**:
+  - Finger blur, dodge, burn and pixels, applied everywhere, on the subject only or on the background only.
+  - The subject is found by AI (MediaPipe Selfie Segmentation, people only, ≈ 6 MB, first use) or painted. Edge softness, grow/shrink and swap.
+  - Backgrounds: white, black, blurred, pixels, dots, or another picture (from the Roll or a photo) behind the subject or inside it.
+- 🧩 **DIY mods** (was My mods):
+  - ON/OFF button and ON switch.
+  - 📖 the AI guide downloads as a .md file from the app (rewritten for AI agents: what to ask, rules, steps, checks, example).
+  - A ? help with the 6 steps.
+- Optical: zooming makes a long strip wider until it fills the stage, then looks closer. View only, the print is unchanged.
+- Look and feel:
+  - The ? sits inside each open mod (top left).
+  - An open mod keeps its colour with no line under its button.
+  - Minimal view: centred icons, and an active mod shows its ON switch in place of the icon.
+- 🌍 The Community button is as tall as 👤 and twice as wide, with a new icon.
+- Sticker → Label style "Impact Label tape (look-alike)". The real Impact Label font could not be downloaded here.
+- French and Spanish for the new strings.
+**Merged:** main's V1.7.7 TiMini catalogue + `tiny` driver (other session). A TiMini per-model recipe beats the generic GB0x guess; its test runs as t24.
+
 ## V1.8.2 BETA — owner list of 2026-12-12 (2026-12-12, Claude)
 **Printers / paper (software only, nothing printed yet):**
 - 📏 Paper & labels rebuilt: paper size (roll, 30×20 … 50×80, custom), how the printer finds labels (gaps / black marks / continuous), portrait / landscape (turns the label, not the picture), **safe margin (overshoot, default 1 mm)** like bleed in book printing, **"Lighter for this printer"** (M110 35 %, DQ 30 %, Niimbot 20 %), ←→ ↑↓ nudge and a printed alignment test. The QR / text options are gone. While ON it sets the canvas and the printer media command.

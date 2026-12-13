@@ -62,6 +62,6 @@ setTimeout(async ()=>{
  await T('funny mirror new styles + tunnel without line', ()=>{ const r=ev(`(()=>{const c=document.createElement('canvas');c.width=60;c.height=80;return ['tunnel','tunnelO','k5','k24','swirl','fisheye','ripple','slices','melt'].map(m=>__beta.funnyMirror(c,m,50,40).width).join()})()`); ok(!r.includes('NaN')); return r; });
  await T('frame text on the sides', ()=>{ ok([...$('framePos').options].some(o=>o.value==='sides')); ok(![...$('frame').options].some(o=>o.textContent.includes('🧸'))); return 'ok'; });
  await T('look: 4 new sliders', ()=>{ ['lkSharp','lkShadow','lkHigh','lkVig'].forEach(i=>ok($(i),i)); return 'ok'; });
- await T('version V1.8.0', ()=>{ ok(/V1\.8\.[012]/.test(w.document.title), w.document.title); return w.document.title; });
+ await T('version V1.8.0', ()=>{ ok(/V1\.8\.[0-3]/.test(w.document.title), w.document.title); return w.document.title; });
  console.log(fails?('t22: '+fails+' FAILED'):'t22: all passed'); process.exit(fails?1:0);
 },300);

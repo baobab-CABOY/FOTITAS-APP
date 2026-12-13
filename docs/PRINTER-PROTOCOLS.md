@@ -343,3 +343,8 @@ Detection in FOTITAS uses names only: TiMini's MAC-prefix and manufacturer-data 
 - **Android (Google Play):** yes. Native apps open RFCOMM/SPP sockets to paired printers (TiMini's Android app does this). Needs a native plugin in the Capacitor build.
 - **Desktop Chrome:** Web Serial over Bluetooth RFCOMM (printer paired in the OS first), untested.
 - "Print to anything" therefore = BLE everywhere + native Classic on Android + MFi SDKs (Epson ePOS, StarPRNT) on iOS + a bridge for Wi-Fi/USB/Classic on iPhone.
+
+## V1.8.3 notes (2026-12-13, owner log, M110 serial Q199E4CU2480580)
+- `1a 0b b8` arrives about 0.15 s after the start of a GS v 0 block of 1360 rows (65 280 B) or 1365 rows: the M110 refuses it. 1200 rows (57 600 B) printed. The app now sends ≤ 1200 rows per block. **Unverified:** whether several blocks in one job print without a gap.
+- Label prints in V1.8.2 were sent with media `0x0B` (continuous) even with a 50×30 label chosen. From V1.8.3 a label size always sends `0x0A` (gap) or `0x26` (marks).
+- The density byte was 1 (lowest) in every job and prints were still dark. Lighter prints now come from the image (tone curve), not the printer.

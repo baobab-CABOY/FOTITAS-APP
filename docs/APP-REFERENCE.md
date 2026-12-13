@@ -297,3 +297,25 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - Paper & labels: `#lpPaper`, `#lpMedia`, `#lpW/#lpH`, `.lp-orient`, `#lpBleed`, `#lpLight`, `#lpNx/#lpNy`, `#lpTest`; state `LBL` in `fotitasLabel2`; `labelFit()` returns 384 × (H+bleed) with `view` for the preview; `darkComp()` + `lighterFor()` (`fotitasLighter`). `#btnOrient` next to rotate.
 - 3D: `#stAdjY/#stAdjR/#stAdjX` fine-tune, `#btnStView`, `#btnStFull` (`stShow`). Museum: `.mus-mode` (`fotitasMusMode`), `#musLcdCol`. Profile: `#prefLayout` (normal/compact/minimal, `fotitasLayout`).
 - Fonts: `fonts/*.woff2` (OFL/Apache, `fonts/LICENSES.md`), new keys typewriter, courier, cutive, zmarker, scrawl, bangers, glitch, graffiti, scribble; Dymo uses Saira Extra Condensed; one-time default list `fotitasFonts182`.
+
+
+## V1.8.3 additions (2026-12-13)
+- Sign-in (`#acctOverlay`):
+  - `#acctLangStep` (`acctGuessLangs`, `acctLangRender`), `#acctHome` (`#btnGoIn`, `#btnGoNew`, `#btnGoTry`).
+  - `#cloudBox` steps (`ACF`, `acctFlow`, `acctStep`, `#btnCloudNext`, `#btnCloudBack`).
+  - `#acctLocal` (old phone profile, only when the server is off).
+  - `#acctDelZone` (`#btnCloudDel`, `#delPass`, `#delWord`, `#btnDelGo`).
+- Tour: `TOUR` list, `tourStart/tourGo/tourPlace`, `#tourOv`, button `#btnTourGo` in `#aboutOverlay`.
+- 🦌 `#tabMaskCard`:
+  - `MF` state, maps blur/dodge/burn/pix + `MF.mask`.
+  - Functions: `mfCompose`, `mfApply`, `mfSegmenter` (`vendor/selfie`), `mfMaskFromSeg`.
+  - Controls: `#mfTools`, `#mfSize`, `#mfStr`, `#mfTarget`, `#mfAmt`, `#mfAuto`, `#mfModel`, `#mfFeather`, `#mfGrow`, `#mfCut`, `#mfBg`, `#mfShow`, `#mfOrder`, `#mfRoll`.
+  - src.mod `maskfawn`.
+- 🎬 `#tabVideoCard` (was the duplicate `tabBoothCard`). 🧩 DIY mods: `#btnUmGuide` (embedded `UMOD_GUIDE` = docs/MOD-FORMAT.md), `#btnUmOnOff`, `addModSwitch(id)`.
+- Labels:
+  - `labelFit(o, nat)` dithers at label size when `labelNativeOK()`.
+  - `labelMedia()` = gap/mark whenever `labelOn()`.
+  - `lighterNow()` tone curve in `computeGrayForSize`; `fotitasLighter183` reset.
+  - `#lpLabelOnly` wraps the label-only settings.
+  - `modOff('tabPaperCard')` asks first, then resets.
+- `acctKeep(id)` / `acctForm` filter account settings. `updateZineLivePreview(force)` guard. `.tab-card[hidden]` CSS.

@@ -2,6 +2,30 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.8.3 (owner list 2026-12-13; fixes simulation / headless-Chrome tested only)
+- **Arrow sticker on every start-up.** Cause: the Tabler library thumbnails call `updateZineLivePreview()` when they load, and that replaced the stage with a sticker. Fix: it runs only while Sticker or Optical is open, or the stage already shows a sticker.
+- **Mods / filters back after signing in.** Cause: the account stored every form field, mod controls included. Fix: `acctForm` keeps fields outside mod cards, plus Look.
+- **Mod Store could not hide mods.** Cause: `.tab-card{display:contents}` beats the `[hidden]` default. Fix: `.tab-card[hidden]{display:none!important}`.
+- **Photobooth/Video card would not open.** Cause: duplicate ID `tabBoothCard` (Photomaton). Fix: `tabVideoCard`.
+- **Labels: odd contrast, dark, never on the paper.** Causes:
+  - Dots were re-sampled after dithering.
+  - The media type stayed "continuous" with a label size.
+  - The lightener thinned dots after dithering.
+  - Fix: see CHANGELOG. Unverified on paper.
+- **M110 Optical > 15 cm.** Cause: blocks of 1365 rows (64 KB). The M110 refused 1360 rows with `1a 0b b8`. Fix: ≤ 1200 rows per block.
+- **Paper & labels switch did nothing.** Fix: `modOff('tabPaperCard')` asks first, then resets to the roll.
+- **People bingo dropped your prompts.** Fix: your prompts come first.
+- **Reviewer pass (fresh agent, 2026-12-13), all fixed:**
+  - **Passwords could be stored with settings.** `collectForm` read every input, so a typed password could reach the synced settings and Roll items. Password fields and the sign-in boxes are now never collected. Clean-up SQL: `docs/supabase/v183_scrub_passwords.sql`.
+  - **Mask & Fawn rebuilt its base on every stroke**, losing the earlier strokes and the AI mask.
+  - **Mask & Fawn made too many canvases** for an iPhone. Scratch canvases are now reused.
+  - **Stale sign-in step after creating an account.**
+  - **Shader Lab pictures were dithered twice on labels.**
+  - **Global font and poster settings were dropped from the account.**
+  - **Mask & Fawn timer could turn it back on after Off.**
+  - **t21 expectations** updated for the 1200-row blocks and gap media.
+- Regression coverage: t14 (tab order: Video, DIY mods), t21 (label path), t22/t21 version; Playwright checks for tour, sign-in, Mask & Fawn, Mod Store hide.
+
 ## V1.8.2 (owner list 2026-12-12; fixes simulation / headless-Chrome tested only)
 - **BETA generator cards would not open.** Cause: tab listeners were bound once at start-up, before `defineGen` added its cards. Fix: `wireTabToggle()` / `decorateTabToggle()` called for each new card. Checked in Chrome (Journal, Shader open).
 - **M110 Intensity did nothing.** Cause: density byte = round(intensity/82) clamped to ≥1, so every lower value sent the same byte. Fix: software dot thinning `darkComp()` per driver (`fotitasLighter`). Unverified on paper.

@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-12 (V1.8.2 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-13 (V1.8.3 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -18,6 +18,26 @@ Last updated 2026-12-12 (V1.8.2 BETA on branch `feat/printers-v177`). Rule: a ro
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
+
+### V1.8.3 (2026-12-13)
+- **Owner test, V1.8.2, M110 (Chrome Mac):**
+  - Logs pasted. Photos:
+    - 50×80: white edge on one side, and the alignment frame lost its left and top lines.
+    - 50×30: four alignment tests with different nudges never fit fully. The prints were sent as **continuous**, not gap.
+  - Optical 15 cm (1200 rows) printed. 17 cm (1360 rows, one block) and 20 cm (2 blocks of 1365) were refused at once with `1a 0b b8`; the printer then fed white or disconnected.
+  - Still too dark, and the old "Lighter" did little.
+  - M02X Optical 22 cm (1760 rows) printed fine.
+- **Changes (unverified on paper):**
+  - Gap media whenever a label is set.
+  - Label-size dithering.
+  - Tone-curve Lighter.
+  - M110 blocks ≤ 1200 rows.
+  - 0–4 mm alignment frames.
+- **Next:**
+  - 50×30 and 50×80 alignment tests.
+  - Lighter 0 / 30 / 60 on the same photo.
+  - Optical 20 cm on the M110.
+- **Software only** (jsdom suite + headless Chrome, no printer): sign-in flow, tour, Mask & Fawn (AI mask ran in headless Chrome on a drawn test picture, not on a real photo), Mod Store hide, Video card, startup with no sticker.
 
 ### V1.8.2 (2026-12-12)
 - Owner report (M110, V1.8.1 tests): still very dark by default; Advanced → Intensity did nothing; 50×80 white strip on the left; 40×30 white bar on top; 30×50 slightly skewed with white around. Asked for a "safe margin".

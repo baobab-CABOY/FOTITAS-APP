@@ -149,3 +149,31 @@ Branch: `feat/8-page-zine-profile-compact-ui`; main remains V1.6.0 until this br
 - **Automated newsletter**: monthly email with the community's best prints, new mods and challenges (needs an email provider + opt-in; owner decision on provider before any work).
 - Community mods: report button + admin review tab; more steps in the mod engine (curves, dither choice, frames) when people ask.
 - Onboarding with real demo photos / short clips once the owner picks them (now: animated canvas demos).
+
+## Next update: mod reorganization (owner spec, 2026-12-13)
+Pipeline: **Source (MAKE) → Transforms (TRANSFORM, stacked) → Layout (SHAPE) → Look/dither (DEVELOP) → Print.**
+- **Rules:**
+  - MAKE: exactly 1 active; it is the base image. Opening another one replaces it (with Undo).
+  - TRANSFORM: 0 to 3, stacked, reorderable by dragging. Always re-rendered from the original (non-destructive, memory-safe).
+  - Live = Camera (a MAKE) + transforms. "From scratch" = Blank canvas + transform.
+  - SHAPE: 0 or 1, needs an image underneath.
+  - DEVELOP: Look, always on, not a mod.
+  - EXPERIENCES take over the app and pause the pipeline.
+  - ROOT: app, printer and media settings.
+- **MAKE:** Camera/Photo (default), Blank canvas (new), Photomaton, Mural, Double Exposure, Face Blend, Time Smear, Endless, Optical, Sticker (useful, cute, QR, barcode), Banner, Useful, Receipts.
+- **TRANSFORM:** Sketch, Pixel Art, Funny Mirror, Decoupage, Doodle (beta), Mask & Fawn.
+- **SHAPE:** Frame, Sticker Sheet (collage mode may pull from the Roll), Haiku.
+- **DEVELOP:** Look.
+- **EXPERIENCES:** Zine Maker, Stereoscopic 3D, Selfomaton, Kid mode.
+- **ROOT:** First print, Paper & labels (media sizes only; QR/barcode moves to Sticker), Fonts, Strip/Poster (output split), Printer lab, Mod Store.
+- **UI:**
+  - Mod Store pills: MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT · BETA LAB.
+  - Chain chips on the stage ([Camera] → [Sketch] → [Pixel Art] → [Frame]); drag to reorder, × to remove.
+  - A second MAKE/SHAPE replaces the current one (Undo).
+  - A 4th TRANSFORM shows "Max 3 effects. Remove one first."
+- **Build order:**
+  1. Category tags + pills.
+  2. Blank canvas MAKE; move live Funny Mirror / Doodle / Pixel Art onto Camera/Blank + transform.
+  3. Stacking engine (one re-render chain, max 3, reorder, memory gates).
+  4. Chain chips.
+- Also: Impact Label font (needs the font file from the owner, or a host allowed for download); keep Community posts after account deletion (owner decision + SQL).

@@ -24,7 +24,7 @@ setTimeout(async ()=>{
  await T('version label',()=>{ if(!/V1\.\d+\.\d+ BETA/.test(ev(`document.title`))) throw new Error(ev('document.title')); });
  await T('cloud is configured, community uses the server',()=>{ const r=ev(`[cloudOn(), COMM.store.name]`); if(r.join()!=='true,cloud') throw new Error(r); });
  ev(`acctShow()`);
- await T('account box shown on the sign-in card',()=>{ if(ev(`$('cloudBox').hidden`)) throw new Error('hidden'); if(!/username and community posts are public/.test(ev(`$('acctFoot').textContent`))) throw new Error('foot'); });
+ await T('V1.8.3 sign-in card: language, then Sign in / Create / Just try',()=>{ if(ev(`$('acctHome').hidden`)) throw new Error('home hidden'); if(!ev(`$('acctLangs').children.length`)) throw new Error('no languages'); ev(`$('btnGoIn').click()`); if(ev(`$('cloudBox').hidden`)) throw new Error('cloud box hidden'); });
  const auth=async (u,p,create,rec)=>{ ev(`$('cloudUser').value=${JSON.stringify(u)}; $('cloudPass').value=${JSON.stringify(p)}`); if(create){ ev(`if(!cloudCreating) $('btnCloudNew').click()`); ev(`$('cloudRecovery').value=${JSON.stringify(rec||'')}`); ev(`$('btnCloudNew').click()`); } else ev(`$('btnCloudIn').click()`); await wait(300); return ev(`$('cloudMsg').textContent`); };
  await T('first tap on Create shows the recovery field',()=>{ ev(`$('btnCloudNew').click()`); const r=[ev(`$('cloudRecovery').hidden`), ev(`$('btnCloudNew').textContent`)]; if(r[0]||r[1]!=='Create it') throw new Error(r); });
  await T('bad username refused',async ()=>{ const m=await auth('a b','password1',true); if(!/Username: 3 to 20/.test(m)) throw new Error(m); });
@@ -89,8 +89,8 @@ setTimeout(async ()=>{
  await auth('ana','password1',false);
  await w.eval(`COMM.store.post({gallery:'gift', author:'x', caption:'g', settings:'', image:__png, gift:null})`);
  ev(`acctShow()`);
- await T('delete-account button visible when signed in to an account',()=>{ if(ev(`$('cloudDelRow').hidden`)) throw new Error('hidden'); });
- ev(`$('btnCloudDel').click()`); ev(`$('btnCloudDel').click()`); await wait(400);
+ await T('delete-account button visible when signed in to an account',()=>{ if(ev(`$('acctDelZone').hidden`)) throw new Error('hidden'); });
+ ev(`$('btnCloudDel').click(); $('delPass').value='password1'; $('delWord').value='delete'; $('btnDelGo').click()`); await wait(600);
  await T('delete account: rpc called, my files removed, signed out',()=>{ const r=[F.deleted.includes('u1'), Object.keys(F.files).filter(k=>k.startsWith('u1/')).length, ev(`!!CLOUD.user`), ev(`ACCT.user`)]; if(!r[0]||r[1]!==0||r[2]||r[3]) throw new Error(JSON.stringify(r)); });
  console.log(fails? 'T17 FAILURES: '+fails : 'T17 all passed');
  process.exit(fails?1:0);
