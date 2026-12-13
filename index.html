@@ -135,8 +135,8 @@ button.micro{
   font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
   cursor:pointer;box-shadow:1.5px 1.5px 0 var(--line);
 }
-button.micro.comm-btn{width:56px;min-height:56px;flex:0 0 56px;padding:2px;border-radius:14px;background:linear-gradient(135deg,#fff7c2,#ffd6ec 50%,#c8f1ff);border-width:2px;box-shadow:2.5px 2.5px 0 var(--line);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
-button.micro.comm-btn:hover{transform:rotate(-4deg) scale(1.06)}.comm-ico{width:100%;height:100%;display:block}
+button.micro.comm-btn{padding:3px 6px;align-self:center;background:linear-gradient(135deg,#ffe58a,#ff9ec7 55%,#9fdcff);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}   /* V1.8.3: same height as 👤, twice as wide */
+button.micro.comm-btn:hover{transform:rotate(-3deg)}.comm-ico{width:100%;height:100%;display:block;color:#1a1a1a}
 button.micro:active:not(:disabled){transform:translate(1px,1px);box-shadow:0.5px 0.5px 0 var(--line)}
 button.micro:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
 .acct-btn.on{background:var(--fg);color:var(--bg)}
@@ -1300,6 +1300,28 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 @font-face{font-family:'FT Reenie Beanie';src:url('fonts/reenie-beanie.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'FT Saira XC';src:url('fonts/saira-extra-condensed.woff2') format('woff2');font-weight:700;font-display:swap}
 .flash-card{animation:flashCard 1.6s ease 2}
+/* V1.8.3 an open mod reads as one piece: same colour as its button, no line between */
+#tabGrid > .tab-card.open > .tab-toggle{grid-column:1/-1;border-bottom-color:transparent!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0}
+#tabGrid > .tab-card.open > .tab-body{border-top:0!important;border-top-left-radius:0;border-top-right-radius:0;margin-top:-10px!important;padding-top:14px}
+#tabGrid > .tab-card[data-cat=make].open > .tab-body{background:#fff4dc;border-color:#f59e0b}#tabGrid > .tab-card[data-cat=transform].open > .tab-body{background:#e0f4fd;border-color:#0ea5e9}
+#tabGrid > .tab-card[data-cat=creative].open > .tab-body{background:#f3e8ff;border-color:#a855f7}#tabGrid > .tab-card[data-cat=beta].open > .tab-body{background:#ffdcbc;border-color:#f97316}
+#tabGrid > .tab-card[data-cat=make].open > .tab-body{border-left:6px solid #f59e0b}#tabGrid > .tab-card[data-cat=transform].open > .tab-body{border-left:6px solid #0ea5e9}#tabGrid > .tab-card[data-cat=creative].open > .tab-body{border-left:6px solid #a855f7}#tabGrid > .tab-card[data-cat=beta].open > .tab-body{border-left:6px solid #f97316}
+.qhelp.qin{float:left;margin:0 8px 4px 0;opacity:.6}
+/* V1.8.3 minimal view: centred icons; an active mod shows its ON switch in place of the icon */
+body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center;position:relative}
+body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .chev{width:100%;display:flex!important;justify-content:center;align-items:center;margin:0!important;padding:0!important;flex:0 0 auto}
+body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .ti{display:flex;align-items:center;justify-content:center;width:100%;margin:0!important}
+body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .qhelp,body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .poster-badge,body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .beta-badge{display:none!important}
+body.minimal-mode #tabGrid>.tab-card.mod-on:not(.open)>.tab-toggle .chev{display:none!important}
+body.minimal-mode #tabGrid>.tab-card.mod-on:not(.open)>.tab-toggle .mod-sw{margin:0 auto!important;transform:none!important}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle{flex-direction:row!important;justify-content:flex-start!important;min-height:46px!important;padding:8px 10px!important}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .tn{display:inline!important;position:static!important;font-size:12px!important;text-align:left!important}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .ti{font-size:20px!important;margin-right:6px!important}
+.acct-step{display:flex;flex-direction:column;gap:8px}.acct-step[hidden]{display:none}.acct-q{font-size:28px;margin:0;text-align:center}
+.acct-langs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.acct-langs button{font-size:16px;padding:10px 16px;border-radius:99px}.acct-langs button.active{background:var(--fg);color:var(--bg)}
+.acct-big{font-size:18px!important;padding:14px!important;border-radius:16px!important;width:100%;font-weight:700}.acct-big-new{background:linear-gradient(135deg,#ffd166,#ff8fab)!important;color:#111!important}.acct-big-try{opacity:.85}
+.acct-try-note{margin:0;text-align:center}.acct-dots{margin:0;letter-spacing:4px;font-size:14px}.acct-del{color:#b91c1c!important;border-color:#b91c1c!important}
+#acctDelZone{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
 .tab-card[hidden],#tabGrid .tab-card[hidden],.lf-card[hidden]{display:none!important}   /* V1.8.3: Mod Store remove works again (display:contents ignored [hidden]) */
 .adm-stats{width:100%;border-collapse:collapse;font-size:13px}.adm-stats th,.adm-stats td{padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);text-align:right}.adm-stats tbody th{text-align:left;font-weight:600}.adm-chart{margin-top:10px;max-width:100%}
 .pb-ov{position:fixed;inset:0;z-index:9500;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px calc(14px + env(safe-area-inset-bottom));overflow:auto;animation:popIn .25s ease}.pb-ov[hidden]{display:none}
@@ -1312,6 +1334,8 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .ob-ov.ob-out{opacity:0;transform:scale(1.04)}.ob-box{max-width:560px;text-align:center;color:#111}.ob-h{font-size:clamp(40px,12vw,72px);margin:0;letter-spacing:.04em;animation:obBounce 1.2s cubic-bezier(.2,1.6,.4,1)}
 .ob-sub{font-size:17px;margin:4px 0 14px}.ob-cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ob-card{margin:0;width:150px;animation:obUp .6s ease both}.ob-card:nth-child(2){animation-delay:.12s}.ob-card:nth-child(3){animation-delay:.24s}
 .ob-card canvas{width:150px;height:190px;border-radius:12px;border:3px solid #111;background:#fff;box-shadow:4px 4px 0 #111}.ob-card figcaption{font-size:12px;margin-top:6px}
+.ob-snap{display:flex!important;margin:14px auto 18px;width:min(320px,80vw);min-height:64px;font-size:26px!important;letter-spacing:.12em}.ob-snap .star-edge:first-of-type{display:inline-block!important}.ob-langs{margin-bottom:8px}
+.pb-simple .pb-modes,.pb-simple .pb-sl,.pb-simple #pbVid{display:none!important}
 .ob-go{margin-top:18px;font-size:19px;padding:14px 22px;border-radius:99px;background:#111;color:#fff;border:0;box-shadow:0 6px 0 #e8566c;animation:obPulse 1.6s ease-in-out infinite}.ob-row{justify-content:center;gap:8px;margin-top:12px}
 @keyframes obBounce{from{transform:translateY(-30px) scale(.8);opacity:0}to{transform:none;opacity:1}}@keyframes obUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@keyframes obPulse{50%{transform:scale(1.05)}}
 /* V1.8.2 light movement: mods open with a soft drop, switches feel springy */
@@ -1368,7 +1392,7 @@ html,body{touch-action:manipulation}
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnSearch" type="button" class="micro" title="Search: mods, settings, ideas…" aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
-    <button id="btnCommunity" type="button" class="micro comm-btn" title="Community" aria-label="Community"><svg class="comm-ico" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#111" stroke-width="2.4" stroke-linejoin="round"><path d="M3 44c0-9 5-14 11-14s11 5 11 14z" fill="#4fc3f7"/><circle cx="14" cy="21" r="6.5" fill="#ffd54f"/><path d="M23 44c0-9 5-14 11-14s11 5 11 14z" fill="#ff7eb6"/><circle cx="34" cy="21" r="6.5" fill="#ffb74d"/><path d="M12 44c0-11 5-17 12-17s12 6 12 17z" fill="#b388ff"/><circle cx="24" cy="17" r="7.5" fill="#fff59d"/></g><path d="M24 5.5c-1.6-2.6-6-1.9-6 1.4 0 3 6 6.6 6 6.6s6-3.6 6-6.6c0-3.3-4.4-4-6-1.4z" fill="#ff3d7f" stroke="#111" stroke-width="1.6"/><circle cx="21.6" cy="16.3" r="1" fill="#111"/><circle cx="26.4" cy="16.3" r="1" fill="#111"/><path d="M21.4 19.4q2.6 2.2 5.2 0" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    <button id="btnCommunity" type="button" class="micro comm-btn" title="Community" aria-label="Community"><svg class="comm-ico" viewBox="0 0 64 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="11" r="5"/><path d="M10 27c1-6 5-9 10-9s9 3 10 9"/><circle cx="40" cy="11" r="5"/><path d="M30 27c1-6 5-9 10-9s9 3 10 9"/><path d="M53 6l1.4 3 3 1.4-3 1.4L53 15l-1.4-3.2-3-1.4 3-1.4z" fill="currentColor" stroke-width="1"/></svg></button>
     <button id="btnCloud" type="button" class="micro" title="My cloud: your saved images" aria-label="My cloud">☁</button>
     <button id="btnHelpToggle" type="button" class="micro help-tog on" title="How FOTITAS works" aria-label="How FOTITAS works">?</button>
   </div>
@@ -1388,21 +1412,34 @@ html,body{touch-action:manipulation}
 <div id="acctOverlay" class="acct-overlay" hidden>
   <div class="acct-box card">
     <h2 class="acct-title">FOTITAS</h2>
+    <div id="acctLangStep" class="acct-step" data-noi18n>
+      <p class="acct-q">🌐</p>
+      <div class="acct-langs" id="acctLangs"></div>
+    </div>
     <p class="bhint" id="acctLead">Sign in, or just start making.</p>
     <div id="acctForm">
-      <div id="cloudBox" class="cloud-box" hidden>
-        <p class="label">☁️ FOTITAS account · all your devices</p>
+      <div id="acctHome" class="acct-step">
+        <button type="button" class="acct-big" id="btnGoIn">🔑 Sign in</button>
+        <button type="button" class="acct-big acct-big-new" id="btnGoNew">✨ Create my account</button>
+        <button type="button" class="acct-big acct-big-try" id="btnGoTry">👀 Just try it</button>
+        <p class="bhint acct-try-note">Without an account, your pictures are not kept in your Roll after you close the app.</p>
+      </div>
+      <div id="cloudBox" class="cloud-box acct-step" hidden>
+        <p class="label" id="cloudStepT">🔑 Sign in</p>
+        <p class="acct-dots" id="cloudDots"></p>
         <input id="cloudUser" type="text" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20">
         <input id="cloudPass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" maxlength="72" style="margin-top:6px">
         <input id="cloudRecovery" type="email" placeholder="Recovery email (optional, private)" autocomplete="email" autocapitalize="off" maxlength="200" style="margin-top:6px" hidden>
-        <div class="row" style="margin-top:6px"><button type="button" id="btnCloudIn" class="pill">Sign in</button><button type="button" id="btnCloudNew" class="pill">Create account</button><button type="button" id="btnCloudForgot" class="pill">Forgot?</button></div>
+        <p class="bhint" id="cloudStepHint"></p>
+        <div class="row" style="margin-top:6px"><button type="button" id="btnCloudBack" class="pill">← Back</button><button type="button" id="btnCloudIn" class="pill cap-start">Sign in</button><button type="button" id="btnCloudNext" class="pill cap-start" hidden>Next →</button><button type="button" id="btnCloudNew" class="pill cap-start" hidden>Create my account</button><button type="button" id="btnCloudForgot" class="pill">Forgot?</button></div>
         <p id="cloudMsg" class="bhint" style="min-height:1.2em"></p>
-        <p class="label" style="margin-top:8px">Or this phone only</p>
       </div>
-      <input id="acctName" type="text" placeholder="Name" autocomplete="username" maxlength="32" autocapitalize="off">
-      <input id="acctPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="64" style="margin-top:6px">
-      <label class="chk" style="margin-top:6px"><input type="checkbox" id="acctStay" checked> Keep me signed in</label>
-      <div class="row" style="margin-top:8px"><button type="button" id="btnAcctIn" class="pill">Sign in</button><button type="button" id="btnAcctNew" class="pill">Create profile</button></div>
+      <div id="acctLocal" hidden>
+        <input id="acctName" type="text" placeholder="Name" autocomplete="username" maxlength="32" autocapitalize="off">
+        <input id="acctPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="64" style="margin-top:6px">
+        <label class="chk" style="margin-top:6px"><input type="checkbox" id="acctStay" checked> Keep me signed in</label>
+        <div class="row" style="margin-top:8px"><button type="button" id="btnAcctIn" class="pill">Sign in</button><button type="button" id="btnAcctNew" class="pill">Create profile</button></div>
+      </div>
       <p id="acctMsg" class="bhint" style="min-height:1.2em"></p>
     </div>
     <div id="acctSigned" hidden>
@@ -1424,10 +1461,10 @@ html,body{touch-action:manipulation}
         <p class="label" style="margin-top:8px">⭐ Saved profiles</p>
         <div id="savedList" class="row saved-list"></div>
       </div>
-      <details class="acct-danger"><summary>Account</summary><div class="row" style="margin-top:6px"><button type="button" id="btnAcctDel" class="pill">Delete this profile</button></div>
-      <div class="row" id="cloudDelRow" style="margin-top:6px" hidden><button type="button" id="btnCloudDel" class="pill">Delete my cloud account</button></div></details>
+      <button type="button" id="btnAcctDel" class="pill" hidden>Delete this profile</button>
+      <div id="cloudDelRow" hidden></div>
     </div>
-    <p class="bhint" id="acctFoot" style="margin-top:10px">Phone-only profiles stay on this device. Back up with Roll → Export.</p>
+    <p class="bhint" id="acctFoot" hidden></p>
     <p class="label acct-h">⚙️ Settings</p>
     <div class="sub-box" style="margin-top:4px">
       <button id="btnStyling" type="button" class="pill">🎨 Theme</button>
@@ -1462,6 +1499,17 @@ html,body{touch-action:manipulation}
     <div class="pref-row"><label class="sl" style="margin-top:0">Mods layout<select id="prefLayout"><option value="normal">Roomy · one per line</option><option value="compact">Compact · two per line</option><option value="minimal">Minimal · four per line, icons only</option></select></label><input type="checkbox" id="prefCompact" hidden></div>
     <div class="pref-row"><label class="chk" style="margin-top:0"><input type="checkbox" id="prefHelp" checked> <b>?</b> help on each mod</label></div>
     <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
+    <div id="acctDelZone" hidden>
+      <button type="button" id="btnCloudDel" class="pill acct-del">🗑 Delete my account</button>
+      <div id="acctDelBox" class="acct-sec" hidden>
+        <p><b>Delete my account for good</b></p>
+        <p class="bhint">This removes your account, your settings, your cloud pictures and the pictures you shared in Community. It cannot be undone.</p>
+        <input id="delPass" type="password" placeholder="Your password" autocomplete="current-password" maxlength="72">
+        <input id="delWord" type="text" placeholder="Type DELETE" autocapitalize="characters" maxlength="10" style="margin-top:6px">
+        <div class="row" style="margin-top:6px"><button type="button" id="btnDelCancel" class="pill">Keep my account</button><button type="button" id="btnDelGo" class="pill acct-del">Delete for good</button></div>
+        <p id="delMsg" class="bhint"></p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2985,22 +3033,23 @@ html,body{touch-action:manipulation}
 </div>
 
 <!-- Mod Store (BETA): choose which modules show in the app -->
-<div class="card tab-card" id="tabBoothCard">
-  <button type="button" class="tab-toggle" data-target="tabBoothBody"><span class="chev">🌀 Photobooth &amp; video</span></button>
-  <div class="tab-body" id="tabBoothBody" hidden>
+<div class="card tab-card" id="tabVideoCard">
+  <button type="button" class="tab-toggle" data-target="tabVideoBody"><span class="chev">🎬 Video</span></button>
+  <div class="tab-body" id="tabVideoBody" hidden>
     <p class="bhint">Photobooth: every line of the picture comes from a different moment. Move, wave, turn your head.</p>
     <div class="row"><button type="button" id="btnPbCard" class="pill cap-start">🌀 Open the photobooth</button><button type="button" id="btnVidCard" class="pill">⏺ Record 15 s of LIVE</button></div>
     <p class="bhint">The video keeps the live look and mods you have on. 15 seconds max, saved or shared from your phone.</p>
   </div>
 </div>
 <div class="card tab-card" id="tabUserModCard">
-  <button type="button" class="tab-toggle" data-target="tabUserModBody"><span class="chev">🧩 My mods</span></button>
+  <button type="button" class="tab-toggle" data-target="tabUserModBody"><span class="chev">🧩 DIY mods</span></button>
   <div class="tab-body" id="tabUserModBody" hidden>
-    <p class="bhint">Mods made by you or the community (.fotitas files). They can only change the picture.</p>
+    <p class="bhint">Make your own mod with any AI, or get one from the community. A mod can only change the picture.</p>
+    <div class="row"><button type="button" id="btnUmGuide" class="pill">📖 Download the AI guide (.md)</button><button type="button" id="btnUmOnOff" class="pill"></button></div>
     <div id="umList" class="row um-list"></div>
     <div id="umCtl" class="um-ctl"></div>
     <div class="row" id="umBtns" hidden><button type="button" id="btnUmApply" class="pill cap-start">▶ Apply</button><button type="button" id="btnUmOff" class="pill">Off</button><button type="button" id="btnUmShare" class="pill">🌍 Share</button><button type="button" id="btnUmExport" class="pill">💾 File</button><button type="button" id="btnUmDel" class="pill">🗑</button></div>
-    <div class="row" style="margin-top:6px"><button type="button" id="btnUmImport" class="pill">📥 Import a .fotitas file</button><a class="pill" href="https://github.com/baobab-CABOY/FOTITAS-APP/blob/main/docs/MOD-FORMAT.md" target="_blank" rel="noopener">📖 Make your own</a></div>
+    <div class="row" style="margin-top:6px"><button type="button" id="btnUmImport" class="pill">📥 Import a .fotitas file</button></div>
     <input type="file" id="fUserMod" accept=".fotitas,.json,application/json" multiple hidden>
   </div>
 </div>
@@ -3014,7 +3063,7 @@ html,body{touch-action:manipulation}
     <div id="modCats" class="mod-cats"></div>
     <div id="modGrid" class="mod-grid"></div>
     <div class="row mod-kits" style="margin-top:8px"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button><span id="modKits"></span></div>
-    <p class="label" style="margin-top:12px">🧩 My mods</p><div id="msMyMods" class="row um-list"></div>
+    <p class="label" style="margin-top:12px">🧩 DIY mods</p><div id="msMyMods" class="row um-list"></div>
     <div class="row"><button type="button" id="btnMsImport" class="pill">📥 Import</button><button type="button" id="btnMsCommunity" class="pill">🌍 Community mods</button></div>
     <div id="modKitEdit" class="mod-kit-edit" hidden><input id="modKitName" maxlength="20"><span>Tap the mods for this kit</span><button type="button" id="btnKitSave" class="pill cap-start">✓ Save kit</button><button type="button" id="btnKitCancel" class="pill">Cancel</button></div>
   </div>
@@ -9133,8 +9182,8 @@ const MODS = [
   {id: 'tabSmearCard',    icon: '🌊', name: 'Time Smear',       desc: 'Record once, smear time 9 ways', cat: 'creative'},
   {id: 'tabMirrorCard',   icon: '🪞', name: 'Funny Mirror',     desc: 'Big head, tall, twins, kaleido', cat: 'creative'},
   {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
-  {id: 'tabBoothCard',     icon: '🌀', name: 'Photobooth & video', desc: 'Time-bending photobooth and 15-second videos of the live view', cat: 'make'},
-  {id: 'tabUserModCard',  icon: '🧩', name: 'My mods',          desc: 'Run mods made by you or the community (.fotitas files)', cat: 'make'},
+  {id: 'tabVideoCard',     icon: '🎬', name: 'Video', desc: '15-second videos of the live view with your mods, and the time-bending photobooth', cat: 'make'},
+  {id: 'tabUserModCard',  icon: '🧩', name: 'DIY mods',         desc: 'Make your own mod with an AI, or get one from the community (.fotitas files)', cat: 'make'},
   {id: 'tabDoodleCard',   icon: '🖍', name: 'Doodle',           desc: 'Draw on the picture, rulers and symmetry', cat: 'beta', beta: true},
   {id: 'tabBlendCard',    icon: '🎭', name: 'Face Blend',       desc: 'Two faces become one (face model downloads when opened)', cat: 'creative'}
 ];
@@ -9519,6 +9568,9 @@ const HELP = {
   tabDoodleCard: {t: 'Doodle (BETA)', what: 'Draw on the main picture with ink, pencil, marker or spray, with rulers, symmetry and a grid.', pic: HSVG('<path d="M30 90c20-40 40-50 60-20s40 10 60-40"/>'), ideas: ['Moustaches on everyone.', 'A symmetrical mandala.']},
   tabBannerCard: {t: 'Banner', what: 'Type a message: it prints sideways along the paper, as long as it needs. Outline or filled letters, icons between the words or along the edges.', pic: HSVG('<rect x="20" y="40" width="160" height="40"/>'), ideas: ['HAPPY BIRTHDAY across the door.', 'A shop sign for a lemonade stand.']},
   tabUsefulCard: {t: 'Useful', what: 'Quick notes and templates: to-do, shopping list, habit tracker, weekly plan, thought of the day, lined and dot paper, a month calendar, tickets and name tags. Heading, date, emoji and font are yours.', pic: HSVG('<rect x="60" y="20" width="80" height="90"/>'), ideas: ['A habit tracker on the fridge.', 'The shopping list, printed.']},
+  tabUserModCard: {t: 'DIY mods', what: 'Build your own effect with any AI (ChatGPT, Claude…), then import it here. 1. Download the guide (.md). 2. Give the file to your AI and tell it, in plain words, what your mod should do. 3. Save what it answers as a .fotitas file. 4. Import it here and try it. 5. Not perfect? Tell the AI what to change and import the new file. 6. Love it? Share it with the community.',
+    pic: HSVG('<rect x="22" y="22" width="44" height="54" rx="6"/><path d="M32 38h24M32 50h24M32 62h14"/><path d="M78 49h24"/><path d="M96 41l8 8-8 8"/><circle cx="140" cy="49" r="22"/><path d="M130 49l7 7 14-14"/>'),
+    ideas: ['"A mod that makes my photo look like a 90s fax, with a date stamp."', '"Big halftone dots and a pink-zine title I can choose."', 'Share your best one in Community → 🧩 Mods.']},
   tabPaperCard: {t: 'Paper & labels', what: 'Pick the paper (roll, label sizes, 15 mm tape): the print is cut to that size, no blank paper wasted. Real QR codes and barcodes (Code 128, EAN-13, UPC-A) that phones and scanners read. Turn, copies, gap, cut marks.', pic: HSVG('<rect x="50" y="30" width="100" height="70"/>'), ideas: ['QR label to your website.', 'Price tags for a garage sale.']},
   tabFontCard: {t: 'Fonts', what: 'Choose the font every mod uses (labels, frame caption, banner, notes). Import your own .ttf or .otf: it stays on this device. Test page prints every font.', pic: HSVG('<text x="100" y="80" font-size="60" text-anchor="middle">Aa</text>'), ideas: ['Your handwriting font everywhere.']},
   tabWizCard: {t: 'First print', what: 'Step by step: turn the printer on, find it, print a test card, check it. Use it with a new printer.', pic: HSVG('<circle cx="100" cy="60" r="40"/>'), ideas: ['Setting up a friend\'s printer.']},
@@ -9567,7 +9619,8 @@ Object.keys(HELP).forEach(id => {
   if(!tg) return;
   const q = document.createElement('span'); q.className = 'qhelp'; q.textContent = '?'; q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'What is '+HELP[id].t+'?');
   q.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); helpOpen(id); });
-  const chev = tg.querySelector('.chev'); chev.after(q);
+  /* V1.8.3: the ? lives inside the open mod, top left (owner), not next to the icon */
+  const body = card.querySelector(':scope > .tab-body'); if(body && card.closest('#tabGrid, #lfGrid')){ q.classList.add('qin'); body.prepend(q); } else { const chev = tg.querySelector('.chev'); chev.after(q); }
 });
 /* V1.6.0: the top ? opens "How FOTITAS works" (+ Reset); the per-tab ? are switched on / off in the Profile card */
 /* ====================== Dec 8 evening: Printer protocol lab (Advanced & Debug) ======================
@@ -11097,7 +11150,7 @@ const COMM_CLOUD = {
 { const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings().catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
 { const _load = acctLoad; acctLoad = async function(rec){ await _load.apply(this, arguments); if(rec && rec.cloud && ACCT.user) ACCT.user.cloud = true; }; }
 { const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'FOTITAS account @' + CLOUD.username + ': your settings sync to every device you sign in on. ' : 'FOTITAS account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
-{ const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudBox').hidden = !cloudOn(); $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user);
+{ const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudDelRow').hidden = true; acctFlow(); if(false)
   if(cloudOn()) $('acctFoot').textContent = 'A FOTITAS account keeps your settings on our server (Supabase) so they load on any device; your username and community posts are public; the recovery email is private. A profile on this phone only stays in this browser (nothing uploaded). Your Roll stays on this device: use Roll → Export as a backup.'; }; }
 $('btnAccount').addEventListener('click', () => acctShow());
 $('btnAcctOut').addEventListener('click', () => { cloudSignOut(); });
@@ -11105,11 +11158,19 @@ $('btnCloudIn').addEventListener('click', () => cloudAuth(false));
 $('btnCloudNew').addEventListener('click', () => cloudAuth(true));
 $('cloudPass').addEventListener('keydown', e => { if(e.key === 'Enter') cloudAuth(cloudCreating); });
 $('btnCloudForgot').addEventListener('click', () => cloudMsg('Automatic reset by email is coming. For now, contact the FOTITAS team with your username and the recovery email you saved; we reset it by hand.'));
-let cloudDelArmed = 0;
-$('btnCloudDel').addEventListener('click', async () => {
-  if(Date.now() - cloudDelArmed > 5000){ cloudDelArmed = Date.now(); $('btnCloudDel').textContent = 'Tap again: delete account, posts and settings for good'; return; }
-  $('btnCloudDel').textContent = 'Delete my cloud account';
-  try{ await cloudDeleteAccount(); }catch(e){ log('Cloud: account delete failed: '+errStr(e), 'err'); }
+/* V1.8.3: delete my account: password + the word DELETE (accounts have no real email to send a code to) */
+$('btnCloudDel').addEventListener('click', () => { $('acctDelBox').hidden = false; $('btnCloudDel').hidden = true; $('delPass').value = ''; $('delWord').value = ''; $('delMsg').textContent = ''; $('delPass').focus(); });
+$('btnDelCancel').addEventListener('click', () => { $('acctDelBox').hidden = true; $('btnCloudDel').hidden = false; });
+$('btnDelGo').addEventListener('click', async () => {
+  const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
+  if($('delWord').value.trim().toUpperCase() !== 'DELETE'){ $('delMsg').textContent = T('Type DELETE to confirm.'); return; }
+  if(!CLOUD.user){ $('delMsg').textContent = T('Sign in first.'); return; }
+  $('btnDelGo').disabled = true; $('delMsg').textContent = T('Checking your password…');
+  try{ const sb = await cloud(), r = await sb.auth.signInWithPassword({email: CLOUD.username + '@' + CLOUD_USER_DOMAIN, password: $('delPass').value});
+    if(r.error) throw new Error(T('Wrong password.'));
+    await cloudDeleteAccount(); $('acctDelBox').hidden = true; $('btnCloudDel').hidden = false; }
+  catch(e){ $('delMsg').textContent = errStr(e).replace(/^Error:\s*/, ''); }
+  $('btnDelGo').disabled = false;
 });
 if(cloudOn()){
   COMM.store = COMM_CLOUD;
@@ -14234,7 +14295,7 @@ function srchBuild(){
    ['My roll', 'saved pictures history', () => chalGo('roll'), '🎞'], ['Community', 'share likes museum', () => commOpen(), '🌍'], ['Museum', 'slideshow full screen', () => { commOpen(); $('commTabs').querySelector('[data-g="museum"]').click(); }, '🏛'],
    ['Challenges', 'daily challenge', () => { commOpen(); $('commTabs').querySelector('[data-g="chal"]').click(); }, '🎯'], ['My cloud', 'saved online', () => $('btnCloud').click(), '☁'], ['Profile & settings', 'account language theme layout', () => acctShow(), '👤'],
    ['Advanced & Debug', 'log printer model heat memory', () => { if($('advConsoleBody').hidden) $('btnToggleConsole').click(); $('btnToggleConsole').scrollIntoView({block: 'start'}); }, '⚙️'], ['Mod store', 'add remove mods kits', () => chalOpenCard('tabModCard'), '🧩'],
-   ['Photobooth', 'slit scan time camera crazy', () => pbOpen(), '🌀'], ['Record a video', '15 s live movie', () => chalOpenCard('tabBoothCard'), '⏺'], ['Welcome tour', 'onboarding intro help', () => obShow(true), '👋'],
+   ['Photobooth', 'slit scan time camera crazy', () => pbOpen(), '🌀'], ['Record a video', '15 s live movie', () => chalOpenCard('tabVideoCard'), '⏺'], ['Welcome tour', 'onboarding intro help', () => obShow(true), '👋'],
    ['Stop everything', 'emergency stop', () => { try{ panicStop(); }catch(_){} }, '⏹']].forEach(([n, d, f, ic]) => add('Action', n, d, f, ic));
   I.forEach(o => o.key = srchNorm(o.name + ' ' + o.desc + ' ' + o.en)); return I;
 }
@@ -14507,7 +14568,7 @@ async function cmodsRender(list){
     const rows = sbOk(await sb.from('community_mods').select('id,user_id,author,mod_id,name,icon,descr,downloads,votes,created_at').order(col, {ascending: false}).limit(60)) || [];
     if(tok !== COMM.tok) return;
     const mine = new Set(); if(CLOUD.user && rows.length) (sbOk(await sb.from('community_mod_votes').select('mod_id').eq('user_id', CLOUD.user.id).in('mod_id', rows.map(r => r.id))) || []).forEach(r => mine.add(r.mod_id));
-    if(!rows.length){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = 'No community mods yet: make one (see the guide) and share it from 🧩 My mods.'; box.appendChild(p); }
+    if(!rows.length){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = 'No community mods yet: make one (see the guide) and share it from 🧩 DIY mods.'; box.appendChild(p); }
     rows.forEach(r => { const c = document.createElement('div'); c.className = 'card comm-card cmod-card'; c.innerHTML = '<p class="label"></p><p class="s-b"></p><span class="comm-by"></span><div class="row comm-actions"></div>';
       c.querySelector('.label').textContent = (r.icon || '🧩') + ' ' + r.name; c.querySelector('.s-b').textContent = r.descr || ''; c.querySelector('.comm-by').textContent = 'by ' + r.author + ' · ⬇ ' + r.downloads + ' · ▲ ' + r.votes;
       const act = c.querySelector('.comm-actions'), have = UM.list.some(x => x.mod.id === r.mod_id);
@@ -14547,8 +14608,8 @@ async function pbCam(){
   try{ PB.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: PB.facing || 'user'}, width: {ideal: 640}, height: {ideal: 480}}, audio: false}); PB.vid.srcObject = PB.stream; await PB.vid.play(); return true; }
   catch(e){ log('Photobooth: no camera (' + errStr(e) + '). It needs HTTPS and camera permission.', 'err'); return false; }
 }
-async function pbOpen(){
-  pbBuild(); try{ if(stream) stopCam(); }catch(_){}
+async function pbOpen(simple){
+  pbBuild(); $('pbOv').classList.toggle('pb-simple', !!simple); if(simple){ PB.mode = 'down'; PB.N = 48; } try{ if(stream) stopCam(); }catch(_){}
   $('pbOv').hidden = false; document.body.classList.add('pb-open'); PB.on = true; PB.buf = [];
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !(await pbCam())){ pbDemo(); return; }
   cancelAnimationFrame(PB.raf); PB.raf = requestAnimationFrame(pbTick);
@@ -14613,7 +14674,7 @@ async function vrDone(blob, file){
 $('btnVidRec').addEventListener('click', () => VR.rec ? vrStop() : vrStart(null, 'live'));
 $('btnPbCard').addEventListener('click', pbOpen);
 $('btnVidCard').addEventListener('click', async () => { if(!stream){ await startCam(); } setTimeout(() => VR.rec ? vrStop() : vrStart(null, 'live'), 400); });
-MOD_ON.tabBoothCard = () => !!VR.rec;
+MOD_ON.tabVideoCard = () => !!VR.rec;
 /* ---- first opening: something cool right away ---- */
 function obDemo(cv, kind){
   const x = cv.getContext('2d'), w = cv.width, h = cv.height; let raf = 0; const B = [];
@@ -14636,20 +14697,82 @@ function obShow(force){
   if(seen && !force) return;
   const ov = document.createElement('div'); ov.id = 'obOv'; ov.className = 'ob-ov';
   const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
-  ov.innerHTML = '<div class="ob-box"><h2 class="ob-h">FOTITAS</h2><p class="ob-sub"></p><div class="ob-cards">' +
+  ov.innerHTML = '<div class="ob-box"><div class="acct-langs ob-langs" id="obLangs" data-noi18n></div><h2 class="ob-h">FOTITAS</h2><p class="ob-sub"></p>' +
+    '<button type="button" class="zinester-print ob-snap" id="obBooth"><span class="star-edge">✦</span><span>SNAP</span><span class="star-edge">★</span></button><div class="ob-cards">' +
     ['dither', 'slit', 'print'].map(k => '<figure class="ob-card"><canvas width="150" height="190" data-k="' + k + '"></canvas><figcaption></figcaption></figure>').join('') +
-    '</div><button type="button" class="ob-go" id="obBooth"></button><div class="row ob-row"><button type="button" class="pill" id="obPhoto"></button><button type="button" class="pill" id="obSkip"></button></div></div>';
+    '</div><div class="row ob-row"><button type="button" class="pill" id="obPhoto"></button><button type="button" class="pill" id="obSkip"></button></div></div>';
   document.body.appendChild(ov);
   ov.querySelector('.ob-sub').textContent = T('Photos → tiny black & white prints. Wild ones.');
   const caps = ['Any photo becomes printer dots', 'Bend time with the photobooth', 'Out comes a real little print']; ov.querySelectorAll('figcaption').forEach((f, i) => f.textContent = T(caps[i]));
-  $('obBooth').textContent = T('🌀 Try the crazy photobooth'); $('obPhoto').textContent = T('🖼 Open a photo'); $('obSkip').textContent = T('Skip');
+  $('obPhoto').textContent = T('🖼 Open a photo'); $('obSkip').textContent = T('Skip');
+  { const box = $('obLangs'), names = {en: 'English', fr: 'Français', es: 'Español'}, draw = () => { box.innerHTML = ''; const cur = window.__i18n ? window.__i18n.lang : 'en';
+      acctGuessLangs().forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (k === cur ? ' active' : ''); b.textContent = names[k];
+        b.addEventListener('click', () => { if(window.__i18n) window.__i18n.setLang(k); draw(); ov.querySelector('.ob-sub').textContent = T('Photos → tiny black & white prints. Wild ones.'); }); box.appendChild(b); }); }; draw(); }
   ov.querySelectorAll('canvas').forEach(c => obDemo(c, c.dataset.k));
   const done = () => { try{ localStorage.setItem('fotitasOnboarded', '1'); }catch(_){} ov.classList.add('ob-out'); setTimeout(() => ov.remove(), 350); const a = $('acctOverlay'); if(a && !force) a.hidden = true; };
-  $('obBooth').addEventListener('click', () => { done(); pbOpen(); });
+  $('obBooth').addEventListener('click', () => { done(); pbOpen(true); });   /* V1.8.3: one big SNAP, no options */
   $('obPhoto').addEventListener('click', () => { done(); $('btnLib').click(); });
   $('obSkip').addEventListener('click', done);
 }
 setTimeout(() => obShow(false), 400);
+
+
+/* ===================== V1.8.3 SIGN-IN, STEP BY STEP: language → sign in / create / just try ===================== */
+const ACF = {mode: 'home', step: 0};
+function acctGuessLangs(){ const out = []; try{ (navigator.languages || [navigator.language || 'en']).forEach(l => { const k = String(l).slice(0, 2).toLowerCase(); if(['en', 'fr', 'es'].includes(k) && !out.includes(k)) out.push(k); }); }catch(_){}
+  try{ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if(/Montreal|Paris|Brussels|Dakar|Abidjan|Algiers|Tunis|Casablanca/.test(tz) && !out.includes('fr')) out.unshift('fr'); if(/Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas/.test(tz) && !out.includes('es')) out.unshift('es'); }catch(_){}
+  ['en', 'fr', 'es'].forEach(k => { if(!out.includes(k)) out.push(k); }); return out; }
+function acctLangRender(){
+  const box = $('acctLangs'); if(!box) return; box.innerHTML = ''; const cur = window.__i18n ? window.__i18n.lang : 'en', names = {en: 'English', fr: 'Français', es: 'Español'};
+  acctGuessLangs().forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (k === cur ? ' active' : ''); b.textContent = names[k];
+    b.addEventListener('click', () => { if(window.__i18n) window.__i18n.setLang(k); acctLangRender(); }); box.appendChild(b); });
+}
+function acctFlow(){
+  const signed = !!ACCT.user, co = cloudOn();
+  $('acctLangStep').hidden = signed; $('acctLead').hidden = signed || ACF.mode !== 'home';
+  $('acctHome').hidden = signed || ACF.mode !== 'home' || !co; $('cloudBox').hidden = signed || ACF.mode === 'home' || !co; $('acctLocal').hidden = co || signed;
+  $('btnAcctSkip').hidden = !signed && co;   /* "Just try it" replaces it on the start screen */
+  $('acctDelZone').hidden = !(signed && ACCT.user.cloud && CLOUD.user);
+  if(!signed && ACF.mode !== 'home') acctStep();
+  acctLangRender();
+}
+function acctStep(){
+  const T = t => (window.__i18n ? window.__i18n.tr(t) : t), cr = ACF.mode === 'new', st = ACF.step;
+  $('cloudStepT').textContent = cr ? T('✨ Create my account') : T('🔑 Sign in');
+  $('cloudDots').textContent = cr ? ['●○○', '●●○', '●●●'][st] : '';
+  $('cloudUser').hidden = cr && st !== 0; $('cloudPass').hidden = cr && st !== 1; $('cloudRecovery').hidden = !(cr && st === 2);
+  $('cloudStepHint').textContent = !cr ? '' : [T('Step 1 of 3: pick a username. It is shown on what you share (letters, numbers, . - _).'), T('Step 2 of 3: a password, 8 characters or more.'), T('Step 3 of 3 (optional): an email, only to help you if you forget your password. Nobody else sees it.')][st];
+  $('btnCloudIn').hidden = cr; $('btnCloudForgot').hidden = cr; $('btnCloudNext').hidden = !cr || st === 2; $('btnCloudNew').hidden = !cr || st !== 2;
+  $('cloudPass').autocomplete = cr ? 'new-password' : 'current-password';
+  setTimeout(() => { const f = cr ? [$('cloudUser'), $('cloudPass'), $('cloudRecovery')][st] : $('cloudUser'); try{ f.focus(); }catch(_){} }, 50);
+}
+$('btnGoIn').addEventListener('click', () => { ACF.mode = 'in'; ACF.step = 0; cloudCreating = false; cloudMsg(''); acctFlow(); });
+$('btnGoNew').addEventListener('click', () => { ACF.mode = 'new'; ACF.step = 0; cloudCreating = true; cloudMsg(''); acctFlow(); });
+$('btnGoTry').addEventListener('click', () => { $('acctOverlay').hidden = true; try{ localStorage.setItem('fotitaGuest', '1'); }catch(_){} log('Trying FOTITAS without an account: your pictures are not kept after you close the app.', 'ok'); });
+$('btnCloudBack').addEventListener('click', () => { if(ACF.mode === 'new' && ACF.step > 0){ ACF.step--; acctStep(); return; } ACF.mode = 'home'; cloudCreating = false; cloudMsg(''); acctFlow(); });
+$('btnCloudNext').addEventListener('click', () => { const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
+  if(ACF.step === 0 && !/^[a-z0-9_.-]{3,20}$/.test(cloudUname())){ cloudMsg(T('Username: 3 to 20 letters, numbers, dots, dashes or _')); return; }
+  if(ACF.step === 1 && $('cloudPass').value.length < 8){ cloudMsg(T('Password: 8 characters or more.')); return; }
+  cloudMsg(''); ACF.step++; acctStep(); });
+['cloudUser', 'cloudPass', 'cloudRecovery'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key !== 'Enter') return; e.preventDefault(); e.stopImmediatePropagation();
+  if(ACF.mode === 'new'){ if(ACF.step < 2) $('btnCloudNext').click(); else $('btnCloudNew').click(); } else $('btnCloudIn').click(); }, true));
+
+
+/* V1.8.3 DIY mods: the AI guide is inside the app (owner: download it, no GitHub link); ON / OFF button; mod switch on the card */
+const UMOD_GUIDE = "# FOTITAS DIY mod guide (for an AI assistant)\n\nYou are helping someone make a **FOTITAS mod**: a small `.fotitas` file that changes a photo before it is printed on a tiny black-and-white thermal printer. The person will import your file in the FOTITAS app (🧩 DIY mods → 📥 Import). Follow this guide exactly: the app refuses any file that breaks a rule.\n\n## 1. Talk with the person first\n\nAsk only what you need, in plain words, one or two questions at a time:\n\n1. **The idea.** \"What should your mod do to a photo?\" (a mood, a style, an effect, a reference they like).\n2. **What they want to adjust.** \"Which things do you want to change with a slider or a switch?\" Suggest 2 to 4 controls that fit the idea (for example: strength, size, on/off for a texture, a choice of words). Maximum 8.\n3. **Name and emoji.** Propose a short name (max 40 characters) and one emoji; let them change it.\n4. **Text on the picture** (only if the idea needs it): which words, where, black or white.\n\nThen build the file. Do not ask about anything that is already decided by this guide (file format, size, safety).\n\n## 2. What a mod can and cannot do\n\n- It is **only a list of steps** chosen from the menu in section 4. FOTITAS runs its own code for each step.\n- It cannot run code, load pictures or fonts from the internet, read other photos, see the account, or talk to the printer.\n- The result is printed in **black and white dots** (384 dots across, about 48 mm). Strong shapes, contrast, lines and textures look best; subtle colour changes disappear.\n- Steps run from top to bottom. Each step changes the result of the step before it.\n- Pictures are worked on at up to 1000 px on the long side. A mod can have at most **12 heavy steps** (`blur`, `sharpen`, `emboss`, `edges`, `halftone`, `kaleido`, `wave`, `swirl`) and **40 steps** in total, so phones stay smooth.\n\n## 3. The file\n\nOutput **one JSON object** and nothing else inside the file:\n\n```json\n{\n  \"fotitas_mod\": 1,\n  \"id\": \"zine-xerox\",\n  \"name\": \"Zine Xerox\",\n  \"icon\": \"📠\",\n  \"author\": \"the person's name or nickname\",\n  \"version\": \"1\",\n  \"desc\": \"One sentence that says what it does (max 200 characters).\",\n  \"controls\": [ ... 0 to 8 controls ... ],\n  \"steps\": [ ... 1 to 40 steps ... ]\n}\n```\n\nRules:\n- `\"fotitas_mod\": 1` exactly.\n- `id`: lowercase letters, numbers and dashes only, max 40 (e.g. `\"neon-ghost\"`).\n- `name` max 40 characters, `icon` one emoji, `desc` max 200 characters. No `<` or `>` anywhere.\n- Max file size 64 KB. No URLs, no code, no pictures inside.\n\n### Controls (what the person moves in the app)\n\nThree kinds. Each `id` is letters, numbers or `_`, unique, and not `constructor`, `prototype`, `__proto__`, `toString`, `valueOf` or `hasOwnProperty`.\n\n```json\n{\"id\": \"strength\", \"label\": \"Strength\", \"type\": \"slider\", \"min\": 0, \"max\": 100, \"value\": 50, \"step\": 1}\n{\"id\": \"lines\", \"label\": \"Scan lines\", \"type\": \"toggle\", \"value\": 1}\n{\"id\": \"title\", \"label\": \"Title\", \"type\": \"choice\", \"options\": [\"ZINE\", \"NO. 1\", \"COPY\"], \"value\": \"ZINE\"}\n```\n\n- A slider shows `label` and its number; `value` is where it starts. Keep the slider range inside the range of the setting it drives (section 4), or use `times` / `plus` (below).\n- A toggle is a switch: `1` on, `0` off. Use it with `\"if\"` on a step.\n- A choice is a menu of up to 12 options (numbers or short words).\n\n### Steps (what happens to the picture)\n\nEach step is `{\"op\": \"<name>\", ...settings}` using only the settings listed for that op. A setting can be:\n- a fixed value: `\"amount\": 40`;\n- a control: `\"amount\": \"$strength\"`;\n- a scaled control: `\"amount\": {\"control\": \"strength\", \"times\": 2, \"plus\": -50}` (gives strength × 2 − 50).\n\nNumbers outside a range are clamped to it. Any step can have `\"if\": \"$toggleId\"` so it runs only while that switch is on.\n\n## 4. Steps menu\n\n| op | settings (range, default) | what it does |\n|---|---|---|\n| `grayscale` | none | black and white |\n| `invert` | none | negative |\n| `emboss` | none | raised relief look (heavy) |\n| `brightness` | `amount` −100…100 (0) | lighter / darker |\n| `contrast` | `amount` −100…100 (0) | more / less contrast |\n| `gamma` | `amount` 0.2…5 (1) | above 1 brightens mid-greys |\n| `levels` | `black` 0…254 (0), `white` 1…255 (255) | crush shadows / highlights |\n| `threshold` | `level` 0…255 (128) | pure black and white, no grey |\n| `posterize` | `levels` 2…16 (4) | flat bands of grey |\n| `blur` | `radius` 0…20 (2) | soft (heavy) |\n| `sharpen` | `amount` 0…300 (100) | crisper (heavy) |\n| `noise` | `amount` 0…100 (20), `seed` 1…99999 (7) | grain / toner speckle |\n| `pixelate` | `size` 1…64 (8) | big square pixels |\n| `edges` | `amount` 0…100 (100) | black outlines on white (heavy) |\n| `mirror` | `side` left / right / top / bottom (left) | copies one half onto the other |\n| `flip` | `axis` h / v (h) | flips the picture |\n| `rotate` | `deg` 90 / 180 / 270 (90) | turns the picture |\n| `crop` | `aspect` square / 4:3 / 3:4 / 16:9 / 9:16 (square) | cuts to a shape, centred |\n| `vignette` | `amount` 0…100 (50) | dark corners |\n| `scanlines` | `gap` 2…20 (4), `thickness` 1…10 (1), `darkness` 0…100 (60) | TV lines |\n| `halftone` | `size` 3…24 (6) | newspaper dots (heavy) |\n| `kaleido` | `segments` 2…16 (6) | kaleidoscope (heavy) |\n| `wave` | `amp` 0…60 (10), `freq` 0.1…20 (3), `axis` x / y (x) | wobbly lines (heavy) |\n| `swirl` | `amount` −720…720 (180) | twist from the centre (heavy) |\n| `tile` | `n` 1…8 (2) | repeats the picture n × n |\n| `shift` | `x` −100…100 (0), `y` −100…100 (0) | slides the picture (% of its size), wraps around |\n| `border` | `size` 0…100 (10), `color` black / white (black) | frame around |\n| `mix` | `with` original / flip-h / flip-v (original), `amount` 0…100 (50), `mode` normal / multiply / screen / difference (normal) | blends with the photo as it was before step 1, or with a flipped copy |\n| `text` | `text` (max 60), `size` 8…200 (40), `x` 0…100 (50), `y` 0…100 (90), `color` black / white (white), `font` mono / typewriter / courier / cutive / zmarker / scrawl / bangers / glitch / graffiti / scribble / dynamo / serif / sans (mono), `outline` 0…20 (4) | writes on the picture; `x`, `y` are % of width / height |\n\nSizes (text `size`, `border`, `outline`) are for a picture 384 dots wide and scale with the picture.\n\n## 5. Tips for mods that print well\n\n- Start with `grayscale`, then `contrast` (20 to 60). Thermal paper loves contrast.\n- For texture: `noise` (10 to 40), `scanlines`, `halftone`.\n- For a strong graphic look: `threshold` or `posterize` (2 to 4 levels) near the end.\n- Text reads best with `outline` 4 to 8 and `bangers`, `typewriter` or `dynamo`.\n- Put the heavy steps after `crop` / `pixelate` when possible.\n\n## 6. Check before you answer\n\n- [ ] Only ops and settings from section 4; every `\"$name\"` matches a control `id`.\n- [ ] `\"fotitas_mod\": 1`, a valid `id`, a `name`, 1 to 40 steps, max 12 heavy steps, max 8 controls.\n- [ ] No URL, no code, no `<` `>`.\n- [ ] Valid JSON (double quotes, no comments, no trailing commas).\n\n## 7. How to give the file\n\nGive the JSON in one code block and say: \"Save this as `<id>.fotitas` (or copy it into a text file with that name), then in FOTITAS open 🧩 DIY mods → 📥 Import.\" If your chat can create downloadable files, create the `.fotitas` file directly.\n\nAfter the person tries it, ask what to change (\"too dark?\", \"bigger dots?\") and send a corrected full file each time.\n\n## 8. Example\n\n```json\n{\n  \"fotitas_mod\": 1,\n  \"id\": \"zine-xerox\",\n  \"name\": \"Zine Xerox\",\n  \"icon\": \"📠\",\n  \"author\": \"FOTITAS\",\n  \"version\": \"1\",\n  \"desc\": \"A photocopy-of-a-photocopy look: crushed contrast, toner grain, a wobble and a stamped title.\",\n  \"controls\": [\n    {\"id\": \"crush\", \"label\": \"Toner (contrast)\", \"type\": \"slider\", \"min\": 0, \"max\": 90, \"value\": 55},\n    {\"id\": \"grain\", \"label\": \"Grain\", \"type\": \"slider\", \"min\": 0, \"max\": 80, \"value\": 30},\n    {\"id\": \"wobble\", \"label\": \"Copier wobble\", \"type\": \"slider\", \"min\": 0, \"max\": 12, \"value\": 3},\n    {\"id\": \"lines\", \"label\": \"Scan lines\", \"type\": \"toggle\", \"value\": 1},\n    {\"id\": \"title\", \"label\": \"Title\", \"type\": \"choice\", \"options\": [\"ZINE\", \"NO. 1\", \"COPY\", \"FOTITAS\"], \"value\": \"ZINE\"}\n  ],\n  \"steps\": [\n    {\"op\": \"grayscale\"},\n    {\"op\": \"contrast\", \"amount\": \"$crush\"},\n    {\"op\": \"noise\", \"amount\": \"$grain\", \"seed\": 42},\n    {\"op\": \"wave\", \"amp\": \"$wobble\", \"freq\": 2, \"axis\": \"x\"},\n    {\"op\": \"scanlines\", \"gap\": 5, \"thickness\": 1, \"darkness\": 35, \"if\": \"$lines\"},\n    {\"op\": \"border\", \"size\": 6, \"color\": \"white\"},\n    {\"op\": \"text\", \"text\": \"$title\", \"size\": 54, \"x\": 50, \"y\": 88, \"color\": \"black\", \"font\": \"typewriter\", \"outline\": 6}\n  ]\n}\n```\n\n---\nFor developers: the engine is `tools/umod-engine.js` (inlined in `index.html`); community sharing SQL is `docs/supabase/v182_community_mods.sql`. New steps can be added later; `fotitas_mod: 1` files keep their meaning.\n";
+$('btnUmGuide').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([UMOD_GUIDE], {type: 'text/markdown'})); a.download = 'FOTITAS-DIY-mod-guide.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  log('📖 Guide downloaded: give it to any AI and tell it, in plain words, what your mod should do.', 'ok'); });
+function umOnOffSync(){ const on = MOD_ON.tabUserModCard(); $('btnUmOnOff').textContent = on ? '⏻ Turn off' : '⏻ Turn on'; $('btnUmOnOff').classList.toggle('active', on); }
+$('btnUmOnOff').addEventListener('click', () => { if(MOD_ON.tabUserModCard()){ modOff('tabUserModCard'); } else { if(!UM.cur && UM.list[0]) umPick(UM.list[0].mod.id); umRun(false); } umOnOffSync(); });
+function addModSwitch(id){ const c = $(id), t = c && c.querySelector(':scope > .tab-toggle'); if(!t || t.querySelector('.mod-sw') || !MOD_ON[id]) return; const ch = t.querySelector('.chev');
+  const sw = document.createElement('span'); sw.className = 'mod-sw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', 'true'); sw.title = 'ON: tap to switch it off'; sw.innerHTML = '<i></i><b>ON</b>';
+  sw.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); modOff(id); try{ umOnOffSync(); }catch(_){} }); (ch || t.firstChild).after(sw); }
+['tabUserModCard', 'tabVideoCard'].forEach(addModSwitch); setInterval(() => { try{ umOnOffSync(); modSwSync(); }catch(_){} }, 1500);
+
+
+/* V1.8.3 Community button: exactly as tall as 👤 and twice as wide, whatever the theme */
+{ const a = $('btnAccount'), c = $('btnCommunity'), fit = () => { const h = a.offsetHeight, w = a.offsetWidth; if(!h || !w) return; c.style.setProperty('height', h + 'px', 'important'); c.style.setProperty('min-height', h + 'px', 'important'); c.style.setProperty('width', (2 * w) + 'px', 'important'); c.style.setProperty('flex', '0 0 ' + (2 * w) + 'px', 'important'); };
+  fit(); try{ new ResizeObserver(fit).observe(a); }catch(_){ addEventListener('resize', fit); } }
 
 /* Ideas: the approved community ideas under the built-in ones */
 { const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);

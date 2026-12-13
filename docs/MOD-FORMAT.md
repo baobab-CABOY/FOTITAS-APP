@@ -1,62 +1,159 @@
-# Build your own FOTITAS mod (`.fotitas` mod file)
+# FOTITAS DIY mod guide (for an AI assistant)
 
-A mod is a small text file (JSON) that lists image steps from a fixed menu, plus up to 8 controls (sliders, switches, choices) that people can move in the app.
-It is **data, not code**: FOTITAS reads the list and runs its own built-in steps. A mod cannot run scripts, load anything from the internet, read other photos, see your account, or talk to the printer. It only turns the current picture into a new picture.
+You are helping someone make a **FOTITAS mod**: a small `.fotitas` file that changes a photo before it is printed on a tiny black-and-white thermal printer. The person will import your file in the FOTITAS app (🧩 DIY mods → 📥 Import). Follow this guide exactly: the app refuses any file that breaks a rule.
 
-- Install: 🧩 My mods → 📥 Import, or Mod Store → 🧩 My mods → Import, or Community → 🧩 Mods → ⬇ Get.
-- Share: pick your mod in 🧩 My mods → 🌍 Share (needs a FOTITAS account). It appears in Community → 🧩 Mods, where people can sort by most downloaded, most voted or newest, download and vote.
-- Example: [`docs/mods/zine-xerox.fotitas`](mods/zine-xerox.fotitas) (installed by default).
+## 1. Talk with the person first
 
-## Writing one with an AI (copy this whole section to ChatGPT, Claude, etc.)
+Ask only what you need, in plain words, one or two questions at a time:
 
-> You are writing a FOTITAS mod file. Output ONLY a JSON object, nothing else. Rules:
-> 1. Top level: `"fotitas_mod": 1`, `"id"` (lowercase letters, numbers, dashes, max 40), `"name"` (max 40), `"icon"` (one emoji), `"author"`, `"desc"` (max 200), `"version"`, `"controls"` (0–8), `"steps"` (1–40).
-> 2. Each step is `{"op": "<name>", ...settings}` using ONLY the ops and settings in the table below. Any other key is refused. Numbers outside a range are clamped.
-> 3. A setting can be a fixed value, or `"$controlId"` to follow a control, or `{"control": "controlId", "times": 2, "plus": 10}` to scale it.
-> 4. Any step can have `"if": "$toggleId"` to run only when that switch is on.
-> 5. Controls: `{"id", "label", "type": "slider", "min", "max", "value", "step"}`, `{"id", "label", "type": "toggle", "value": 0|1}`, or `{"id", "label", "type": "choice", "options": [...], "value"}`.
-> 6. The result is printed in black and white on a 384-dot thermal printer: strong shapes, contrast and texture print best; subtle colour does not.
-> 7. Max file size 64 KB. No URLs, no code, no images inside.
+1. **The idea.** "What should your mod do to a photo?" (a mood, a style, an effect, a reference they like).
+2. **What they want to adjust.** "Which things do you want to change with a slider or a switch?" Suggest 2 to 4 controls that fit the idea (for example: strength, size, on/off for a texture, a choice of words). Maximum 8.
+3. **Name and emoji.** Propose a short name (max 40 characters) and one emoji; let them change it.
+4. **Text on the picture** (only if the idea needs it): which words, where, black or white.
 
-## Steps menu
+Then build the file. Do not ask about anything that is already decided by this guide (file format, size, safety).
 
-| op | settings (range, default) |
-|---|---|
-| `grayscale`, `invert`, `emboss` | none |
-| `brightness` | `amount` −100…100 (0) |
-| `contrast` | `amount` −100…100 (0) |
-| `gamma` | `amount` 0.2…5 (1) |
-| `levels` | `black` 0…254 (0), `white` 1…255 (255) |
-| `threshold` | `level` 0…255 (128) |
-| `posterize` | `levels` 2…16 (4) |
-| `blur` | `radius` 0…20 (2) |
-| `sharpen` | `amount` 0…300 (100) |
-| `noise` | `amount` 0…100 (20), `seed` 1…99999 (7) |
-| `pixelate` | `size` 1…64 (8) |
-| `edges` | `amount` 0…100 (100): black lines on white |
-| `mirror` | `side` left / right / top / bottom (left): copies one half onto the other |
-| `flip` | `axis` h / v (h) |
-| `rotate` | `deg` 90 / 180 / 270 (90) |
-| `crop` | `aspect` square / 4:3 / 3:4 / 16:9 / 9:16 (square) |
-| `vignette` | `amount` 0…100 (50) |
-| `scanlines` | `gap` 2…20 (4), `thickness` 1…10 (1), `darkness` 0…100 (60) |
-| `halftone` | `size` 3…24 (6): newspaper dots |
-| `kaleido` | `segments` 2…16 (6) |
-| `wave` | `amp` 0…60 (10), `freq` 0.1…20 (3), `axis` x / y (x) |
-| `swirl` | `amount` −720…720 (180) |
-| `tile` | `n` 1…8 (2) |
-| `shift` | `x` −100…100 (0), `y` −100…100 (0): % of the picture, wraps around |
-| `border` | `size` 0…100 (10), `color` black / white (black) |
-| `mix` | `with` original / flip-h / flip-v (original), `amount` 0…100 (50), `mode` normal / multiply / screen / difference (normal) |
-| `text` | `text` (max 60), `size` 8…200 (40), `x` 0…100 (50), `y` 0…100 (90), `color` black / white (white), `font` mono / typewriter / courier / cutive / zmarker / scrawl / bangers / glitch / graffiti / scribble / dynamo / serif / sans (mono), `outline` 0…20 (4) |
+## 2. What a mod can and cannot do
 
-Sizes are for a 384-dot-wide picture and scale with the picture. Steps run top to bottom; `mix` with `original` blends with the picture as it was before step 1. Pictures are worked on at up to 1000 px on the long side, and a mod can have at most 12 heavy steps (blur, sharpen, emboss, edges, halftone, kaleido, wave, swirl) so phones stay smooth.
+- It is **only a list of steps** chosen from the menu in section 4. FOTITAS runs its own code for each step.
+- It cannot run code, load pictures or fonts from the internet, read other photos, see the account, or talk to the printer.
+- The result is printed in **black and white dots** (384 dots across, about 48 mm). Strong shapes, contrast, lines and textures look best; subtle colour changes disappear.
+- Steps run from top to bottom. Each step changes the result of the step before it.
+- Pictures are worked on at up to 1000 px on the long side. A mod can have at most **12 heavy steps** (`blur`, `sharpen`, `emboss`, `edges`, `halftone`, `kaleido`, `wave`, `swirl`) and **40 steps** in total, so phones stay smooth.
 
-## Safety (why a mod cannot hurt anyone)
+## 3. The file
 
-- The file is read with `JSON.parse` only; every op and setting is checked against the menu above and anything else refuses the whole file with a plain message.
-- Texts are cleaned (no control characters or `<` `>`) and are only ever drawn on the picture or shown with `textContent`.
-- No step can fetch, store, read the camera roll, change settings or send printer bytes. Printing still goes through the normal pipeline with its heat limits and Stop.
-- Community uploads: 5 a day per account, 64 KB max, admins can hide; votes and downloads are counted on the server (`docs/supabase/v182_community_mods.sql`).
+Output **one JSON object** and nothing else inside the file:
 
-New ops can be added to the engine later (`tools/umod-engine.js`, inlined in `index.html`); old files keep working because `fotitas_mod: 1` never changes meaning.
+```json
+{
+  "fotitas_mod": 1,
+  "id": "zine-xerox",
+  "name": "Zine Xerox",
+  "icon": "📠",
+  "author": "the person's name or nickname",
+  "version": "1",
+  "desc": "One sentence that says what it does (max 200 characters).",
+  "controls": [ ... 0 to 8 controls ... ],
+  "steps": [ ... 1 to 40 steps ... ]
+}
+```
+
+Rules:
+- `"fotitas_mod": 1` exactly.
+- `id`: lowercase letters, numbers and dashes only, max 40 (e.g. `"neon-ghost"`).
+- `name` max 40 characters, `icon` one emoji, `desc` max 200 characters. No `<` or `>` anywhere.
+- Max file size 64 KB. No URLs, no code, no pictures inside.
+
+### Controls (what the person moves in the app)
+
+Three kinds. Each `id` is letters, numbers or `_`, unique, and not `constructor`, `prototype`, `__proto__`, `toString`, `valueOf` or `hasOwnProperty`.
+
+```json
+{"id": "strength", "label": "Strength", "type": "slider", "min": 0, "max": 100, "value": 50, "step": 1}
+{"id": "lines", "label": "Scan lines", "type": "toggle", "value": 1}
+{"id": "title", "label": "Title", "type": "choice", "options": ["ZINE", "NO. 1", "COPY"], "value": "ZINE"}
+```
+
+- A slider shows `label` and its number; `value` is where it starts. Keep the slider range inside the range of the setting it drives (section 4), or use `times` / `plus` (below).
+- A toggle is a switch: `1` on, `0` off. Use it with `"if"` on a step.
+- A choice is a menu of up to 12 options (numbers or short words).
+
+### Steps (what happens to the picture)
+
+Each step is `{"op": "<name>", ...settings}` using only the settings listed for that op. A setting can be:
+- a fixed value: `"amount": 40`;
+- a control: `"amount": "$strength"`;
+- a scaled control: `"amount": {"control": "strength", "times": 2, "plus": -50}` (gives strength × 2 − 50).
+
+Numbers outside a range are clamped to it. Any step can have `"if": "$toggleId"` so it runs only while that switch is on.
+
+## 4. Steps menu
+
+| op | settings (range, default) | what it does |
+|---|---|---|
+| `grayscale` | none | black and white |
+| `invert` | none | negative |
+| `emboss` | none | raised relief look (heavy) |
+| `brightness` | `amount` −100…100 (0) | lighter / darker |
+| `contrast` | `amount` −100…100 (0) | more / less contrast |
+| `gamma` | `amount` 0.2…5 (1) | above 1 brightens mid-greys |
+| `levels` | `black` 0…254 (0), `white` 1…255 (255) | crush shadows / highlights |
+| `threshold` | `level` 0…255 (128) | pure black and white, no grey |
+| `posterize` | `levels` 2…16 (4) | flat bands of grey |
+| `blur` | `radius` 0…20 (2) | soft (heavy) |
+| `sharpen` | `amount` 0…300 (100) | crisper (heavy) |
+| `noise` | `amount` 0…100 (20), `seed` 1…99999 (7) | grain / toner speckle |
+| `pixelate` | `size` 1…64 (8) | big square pixels |
+| `edges` | `amount` 0…100 (100) | black outlines on white (heavy) |
+| `mirror` | `side` left / right / top / bottom (left) | copies one half onto the other |
+| `flip` | `axis` h / v (h) | flips the picture |
+| `rotate` | `deg` 90 / 180 / 270 (90) | turns the picture |
+| `crop` | `aspect` square / 4:3 / 3:4 / 16:9 / 9:16 (square) | cuts to a shape, centred |
+| `vignette` | `amount` 0…100 (50) | dark corners |
+| `scanlines` | `gap` 2…20 (4), `thickness` 1…10 (1), `darkness` 0…100 (60) | TV lines |
+| `halftone` | `size` 3…24 (6) | newspaper dots (heavy) |
+| `kaleido` | `segments` 2…16 (6) | kaleidoscope (heavy) |
+| `wave` | `amp` 0…60 (10), `freq` 0.1…20 (3), `axis` x / y (x) | wobbly lines (heavy) |
+| `swirl` | `amount` −720…720 (180) | twist from the centre (heavy) |
+| `tile` | `n` 1…8 (2) | repeats the picture n × n |
+| `shift` | `x` −100…100 (0), `y` −100…100 (0) | slides the picture (% of its size), wraps around |
+| `border` | `size` 0…100 (10), `color` black / white (black) | frame around |
+| `mix` | `with` original / flip-h / flip-v (original), `amount` 0…100 (50), `mode` normal / multiply / screen / difference (normal) | blends with the photo as it was before step 1, or with a flipped copy |
+| `text` | `text` (max 60), `size` 8…200 (40), `x` 0…100 (50), `y` 0…100 (90), `color` black / white (white), `font` mono / typewriter / courier / cutive / zmarker / scrawl / bangers / glitch / graffiti / scribble / dynamo / serif / sans (mono), `outline` 0…20 (4) | writes on the picture; `x`, `y` are % of width / height |
+
+Sizes (text `size`, `border`, `outline`) are for a picture 384 dots wide and scale with the picture.
+
+## 5. Tips for mods that print well
+
+- Start with `grayscale`, then `contrast` (20 to 60). Thermal paper loves contrast.
+- For texture: `noise` (10 to 40), `scanlines`, `halftone`.
+- For a strong graphic look: `threshold` or `posterize` (2 to 4 levels) near the end.
+- Text reads best with `outline` 4 to 8 and `bangers`, `typewriter` or `dynamo`.
+- Put the heavy steps after `crop` / `pixelate` when possible.
+
+## 6. Check before you answer
+
+- [ ] Only ops and settings from section 4; every `"$name"` matches a control `id`.
+- [ ] `"fotitas_mod": 1`, a valid `id`, a `name`, 1 to 40 steps, max 12 heavy steps, max 8 controls.
+- [ ] No URL, no code, no `<` `>`.
+- [ ] Valid JSON (double quotes, no comments, no trailing commas).
+
+## 7. How to give the file
+
+Give the JSON in one code block and say: "Save this as `<id>.fotitas` (or copy it into a text file with that name), then in FOTITAS open 🧩 DIY mods → 📥 Import." If your chat can create downloadable files, create the `.fotitas` file directly.
+
+After the person tries it, ask what to change ("too dark?", "bigger dots?") and send a corrected full file each time.
+
+## 8. Example
+
+```json
+{
+  "fotitas_mod": 1,
+  "id": "zine-xerox",
+  "name": "Zine Xerox",
+  "icon": "📠",
+  "author": "FOTITAS",
+  "version": "1",
+  "desc": "A photocopy-of-a-photocopy look: crushed contrast, toner grain, a wobble and a stamped title.",
+  "controls": [
+    {"id": "crush", "label": "Toner (contrast)", "type": "slider", "min": 0, "max": 90, "value": 55},
+    {"id": "grain", "label": "Grain", "type": "slider", "min": 0, "max": 80, "value": 30},
+    {"id": "wobble", "label": "Copier wobble", "type": "slider", "min": 0, "max": 12, "value": 3},
+    {"id": "lines", "label": "Scan lines", "type": "toggle", "value": 1},
+    {"id": "title", "label": "Title", "type": "choice", "options": ["ZINE", "NO. 1", "COPY", "FOTITAS"], "value": "ZINE"}
+  ],
+  "steps": [
+    {"op": "grayscale"},
+    {"op": "contrast", "amount": "$crush"},
+    {"op": "noise", "amount": "$grain", "seed": 42},
+    {"op": "wave", "amp": "$wobble", "freq": 2, "axis": "x"},
+    {"op": "scanlines", "gap": 5, "thickness": 1, "darkness": 35, "if": "$lines"},
+    {"op": "border", "size": 6, "color": "white"},
+    {"op": "text", "text": "$title", "size": 54, "x": 50, "y": 88, "color": "black", "font": "typewriter", "outline": 6}
+  ]
+}
+```
+
+---
+For developers: the engine is `tools/umod-engine.js` (inlined in `index.html`); community sharing SQL is `docs/supabase/v182_community_mods.sql`. New steps can be added later; `fotitas_mod: 1` files keep their meaning.
