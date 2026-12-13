@@ -1300,6 +1300,7 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 @font-face{font-family:'FT Reenie Beanie';src:url('fonts/reenie-beanie.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'FT Saira XC';src:url('fonts/saira-extra-condensed.woff2') format('woff2');font-weight:700;font-display:swap}
 .flash-card{animation:flashCard 1.6s ease 2}
+.tab-card[hidden],#tabGrid .tab-card[hidden],.lf-card[hidden]{display:none!important}   /* V1.8.3: Mod Store remove works again (display:contents ignored [hidden]) */
 .adm-stats{width:100%;border-collapse:collapse;font-size:13px}.adm-stats th,.adm-stats td{padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);text-align:right}.adm-stats tbody th{text-align:left;font-weight:600}.adm-chart{margin-top:10px;max-width:100%}
 .pb-ov{position:fixed;inset:0;z-index:9500;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px calc(14px + env(safe-area-inset-bottom));overflow:auto;animation:popIn .25s ease}.pb-ov[hidden]{display:none}
 .pb-top{width:100%;display:flex;justify-content:space-between;align-items:center}.pb-top .help-x{position:static;background:#222;color:#fff;width:38px!important;height:38px;flex:0 0 38px!important;padding:0}.pb-top b{font-size:18px}
@@ -2941,17 +2942,19 @@ html,body{touch-action:manipulation}
     <p class="bhint">What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.</p>
     <div class="grid2">
       <label class="sl" style="margin-top:0">Paper<select id="lpPaper"><option value="roll">Roll (continuous)</option><option value="30x20">Label 30 × 20</option><option value="30x50">Label 30 × 50</option><option value="40x30" selected>Label 40 × 30</option><option value="50x30">Label 50 × 30</option><option value="50x40">Label 50 × 40</option><option value="40x60">Label 40 × 60</option><option value="50x80">Label 50 × 80</option><option value="custom">Custom…</option></select></label>
-      <label class="sl" style="margin-top:0">The printer finds labels by<select id="lpMedia"><option value="auto">Auto</option><option value="gap">Gaps between labels</option><option value="mark">Black marks</option><option value="continuous">Nothing (continuous)</option></select></label>
+      <label class="sl lp-lab" style="margin-top:0">The printer finds labels by<select id="lpMedia"><option value="gap">Gaps between labels</option><option value="mark">Black marks</option></select></label>
     </div>
     <div class="grid2" id="lpCustom" hidden><label class="sl">Width mm<input id="lpW" type="number" min="10" max="80" value="40"></label><label class="sl">Length mm<input id="lpH" type="number" min="10" max="200" value="30"></label></div>
+    <div id="lpLabelOnly">
     <div class="row lp-orient"><button type="button" class="pill" data-o="P">▯ Portrait</button><button type="button" class="pill" data-o="L">▭ Landscape</button></div>
     <div class="grid2">
-      <label class="sl">Safe margin (overshoot) <b id="lpBleedV">1 mm</b><input id="lpBleed" type="range" min="0" max="3" step="0.5" value="1"></label>
-      <label class="sl">Lighter for this printer <b id="lpLightV">0 %</b><input id="lpLight" type="range" min="0" max="80" step="5" value="0"></label>
-      <label class="sl">Move left / right <b id="lpNxV">0 mm</b><input id="lpNx" type="range" min="-5" max="5" step="0.5" value="0"></label>
-      <label class="sl">Move up / down <b id="lpNyV">0 mm</b><input id="lpNy" type="range" min="-5" max="5" step="0.5" value="0"></label>
+      <label class="sl">Safe margin (overshoot) <b id="lpBleedV">1 mm</b><input id="lpBleed" type="range" min="0" max="5" step="0.5" value="1"></label>
+      <label class="sl">Move left / right <b id="lpNxV">0 mm</b><input id="lpNx" type="range" min="-10" max="10" step="0.5" value="0"></label>
+      <label class="sl">Move up / down <b id="lpNyV">0 mm</b><input id="lpNy" type="range" min="-10" max="10" step="0.5" value="0"></label>
     </div>
     <div class="row"><button type="button" class="pill cap-start" id="lpTest">🖨 Print an alignment test</button></div>
+    </div>
+    <label class="sl">Lighter for this printer <b id="lpLightV">0 %</b><input id="lpLight" type="range" min="0" max="100" step="5" value="0"></label>
     <p class="bhint" id="lpInfo"></p>
   </div>
 </div>
@@ -3120,8 +3123,8 @@ html,body{touch-action:manipulation}
       <label class="sl">Exact printer model (sets head width and protocol variant)<select id="printerVariant"></select></label>
       <div class="hint" id="printerEvidence" style="font-size:12px;opacity:.8"></div>
       <label class="sl">Paper in the printer (M110, Niimbot, D30)<select id="labelMedia"><option value="auto" selected>Auto: labels when a label size is set, else continuous roll</option><option value="gap">Labels with gaps</option><option value="continuous">Continuous roll</option><option value="mark">Black mark</option></select></label>
-      <label class="sl">Label position: left / right (mm) <b id="lnxv">0</b><input id="labelNudgeX" type="range" min="-5" max="5" step="0.5" value="0"></label>
-      <label class="sl">Label position: up / down (mm) <b id="lnyv">0</b><input id="labelNudgeY" type="range" min="-5" max="5" step="0.5" value="0"></label>
+      <label class="sl">Label position: left / right (mm) <b id="lnxv">0</b><input id="labelNudgeX" type="range" min="-10" max="10" step="0.5" value="0"></label>
+      <label class="sl">Label position: up / down (mm) <b id="lnyv">0</b><input id="labelNudgeY" type="range" min="-10" max="10" step="0.5" value="0"></label>
       <label class="sl">Fit every print to one label<select id="labelSize"><option value="off" selected>Off</option><option value="30x20">30 × 20 mm</option><option value="40x30">40 × 30 mm</option><option value="50x30">50 × 30 mm</option><option value="50x40">50 × 40 mm</option><option value="40x60">40 × 60 mm</option><option value="50x80">50 × 80 mm</option><option value="30x50">30 × 50 mm</option></select></label>
       <div class="hint" id="labelLockInfo" style="font-size:12px;opacity:.8"></div>
       <label class="sl"><input id="m02xWaitDone" type="checkbox" style="width:auto"> M02X test: wait for the printer's own "done" signal (1A 0F 0C) instead of a timer before disconnecting</label>
@@ -3519,7 +3522,8 @@ const labelOn = () => !!labelLock && LABEL_DRIVERS.includes($('printerModel').va
    book's safe margin so small misalignment never shows white, LBL.panX/Y choose which part of the picture is on the label. */
 const LBL = (() => { try{ return Object.assign({orient: 'P', bleed: 1, panX: .5, panY: .5}, JSON.parse(localStorage.getItem('fotitasLabel2') || '{}')); }catch(_){ return {orient: 'P', bleed: 1, panX: .5, panY: .5}; } })();
 function lblSave(){ try{ localStorage.setItem('fotitasLabel2', JSON.stringify(LBL)); }catch(_){} }
-function labelFit(o){
+function labelNativeOK(){ return !!(src && src.el && !betaFx && !sidewaysBanner && !src.opticLong && $('mode').value !== 'off' && selectedStrips <= 1 && $('frame').value === 'none' && !getStampText() && !$('caption').value.trim()); }
+function labelFit(o, nat){
   if(!labelOn() || !o || o.color || o.labelFit) return o;
   const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8)), bp = Math.round((+LBL.bleed || 0) * 8);
   /* V1.8.2 review: never wider than this printer's head (D30 / D110: 96 dots), and never longer than the label (the overshoot is cut at both ends) */
@@ -3527,18 +3531,26 @@ function labelFit(o){
   const PW = Math.min(HW, W + 2 * bp), PH = H, LH = H + 2 * bp;
   const L = LBL.orient === 'L', CW = L ? LH : PW, CH = L ? PW : LH;   /* the composition with its safe margin, as the person sees the label */
   const s = Math.max(CW / o.w, CH / o.h), sw = CW / s, sh = CH / s, x0 = (o.w - sw) * Math.min(1, Math.max(0, LBL.panX)), y0 = (o.h - sh) * Math.min(1, Math.max(0, LBL.panY));
-  const comp = new Uint8Array(CW * CH);
-  for(let y = 0; y < CH; y++){ const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < CW; x++){ const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); comp[y * CW + x] = o.mono[sy * o.w + sx]; } }
+  let comp = null, native = false;
+  if(nat && labelNativeOK()){ try{   /* V1.8.3: dither at the label's own size from the photo (was: re-sampling the finished dots = moiré, odd contrast, darker) */
+    const R0 = cropRect(), a = CW / CH; let R = Object.assign({}, R0);
+    if(R0.w / R0.h > a){ R.w = R0.h * a; R.x = R0.x + (R0.w - R.w) * Math.min(1, Math.max(0, LBL.panX)); } else { R.h = R0.w / a; R.y = R0.y + (R0.h - R.h) * Math.min(1, Math.max(0, LBL.panY)); }
+    const g = computeGrayForSize(CW, CH, R); comp = ditherGrayToMono(g, CW, CH, $('mode').value, +$('th').value, +$('sf').value, 0, 1);
+    if($('invert').checked) for(let i = 0; i < comp.length; i++) comp[i] ^= 1; native = true; }catch(e){ comp = null; } }
+  if(!comp){ comp = new Uint8Array(CW * CH);
+  for(let y = 0; y < CH; y++){ const sy = Math.min(o.h - 1, Math.max(0, Math.floor(y0 + y / s))); for(let x = 0; x < CW; x++){ const sx = Math.min(o.w - 1, Math.max(0, Math.floor(x0 + x / s))); comp[y * CW + x] = o.mono[sy * o.w + sx]; } } }
   const m = new Uint8Array(384 * PH), ox = (384 - PW) >> 1, nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
   for(let y = 0; y < PH; y++){ const ty = y + ny; if(ty < 0 || ty >= PH) continue;
     for(let x = 0; x < PW; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= 384) continue; const yy = y + bp, v = L ? comp[(CH - 1 - x) * CW + yy] : comp[yy * CW + x]; m[ty * 384 + tx] = v; } }   /* landscape: turned 90° for the head */
   /* the view: the composition cut to the real label (bleed hidden), upright */
   const vb = Math.round((PW - W) / 2), vw = L ? H : W, vh = L ? W : H, view = new Uint8Array(vw * vh);
   for(let y = 0; y < vh; y++) for(let x = 0; x < vw; x++){ const cx = L ? x + bp : x + vb, cy = L ? y + vb : y + bp; view[y * vw + x] = comp[Math.min(CH - 1, cy) * CW + Math.min(CW - 1, cx)]; }
-  return {mono: m, w: 384, h: PH, labelFit: true, W: PW, view: {mono: view, w: vw, h: vh}};
+  return {mono: m, w: 384, h: PH, labelFit: true, native, W: PW, view: {mono: view, w: vw, h: vh}};
 }
 /* darkness compensation: thin the dots in dense areas just before printing (label stock spreads heat: owner, M110 "very too dark") */
-function lighterFor(drv){ const d = {m110: 35, dq: 30, niimbot: 20}; try{ const v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); if(v[drv] != null) return +v[drv]; }catch(_){} return d[drv] || 0; }
+function lighterFor(drv){ const d = {};   /* V1.8.3: default 0 for every printer (owner: the 35 % dot thinning did not help) */ try{ const v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); if(v[drv] != null) return +v[drv]; }catch(_){} return d[drv] || 0; }
+try{ if(!localStorage.getItem('fotitasLighter183')){ localStorage.setItem('fotitasLighter183', '1'); localStorage.removeItem('fotitasLighter'); } }catch(_){}   /* old values were dot-thinning % */
+function lighterNow(){ try{ return Math.max(0, Math.min(100, lighterFor($('printerModel').value))) / 100; }catch(_){ return 0; } }
 function darkComp(o, amt){
   if(!o || !o.mono || amt <= 0) return o; const w = o.w, h = o.h, M = o.mono, I = new Uint32Array((w + 1) * (h + 1));
   for(let y = 0; y < h; y++){ let r = 0; for(let x = 0; x < w; x++){ r += M[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + r; } }
@@ -4332,7 +4344,7 @@ function composeWithFrame(photoMono, pw, ph, targetW, photoCv){   /* photoCv: co
 
 function renderBitmapToView(imgObj, tagNote, disp, ov){
   lastArgs = [imgObj, tagNote, disp, ov];
-  if(labelOn() && !ov) imgObj = labelFit(imgObj);
+  if(labelOn() && !ov) imgObj = labelFit(imgObj, !!(imgObj && imgObj.fromDraw));
   const printObj = imgObj;
   if(imgObj && imgObj.labelFit && imgObj.view){ imgObj = Object.assign({labelFit: true}, imgObj.view); }
   else if(imgObj && imgObj.labelFit && imgObj.W && imgObj.W < imgObj.w){ const W = imgObj.W, x0 = (imgObj.w - W) >> 1, mm = new Uint8Array(W * imgObj.h); for(let y = 0; y < imgObj.h; y++) mm.set(imgObj.mono.subarray(y * imgObj.w + x0, y * imgObj.w + x0 + W), y * W); imgObj = {mono: mm, w: W, h: imgObj.h, labelFit: true}; }
@@ -4484,6 +4496,7 @@ function computeGrayForSize(targetW, targetH, reg){
     g[i] = 255 * Math.pow(v / 255, 1 / gm);
   }
   if(!byp) lookExtras(g, targetW, targetH);
+  { const lk = byp ? 0 : lighterNow(); if(lk > 0){ const e = 1 / (1 + 1.6 * lk), lift = 0.22 * lk; for(let i = 0; i < g.length; i++){ let v = 255 * Math.pow(Math.max(0, Math.min(255, g[i])) / 255, e); g[i] = v + (255 - v) * lift; } } }   /* V1.8.3 Lighter: a tone curve before the dots (was: thinning dots after) */
   return g;
 }
 /* V1.8.1 Look: sharpen, open shadows, save highlights, vignette (on the grey picture, before the dither) */
@@ -4719,7 +4732,7 @@ function draw(){
     try{ drawFx(); return; }catch(e){ log('Live effect failed: ' + (e && e.message || e), 'err'); betaFx = null; }
   }
   if($('mode').value === 'off' && !(src && src.bypass)){ drawOff(); return; }
-  const chosen = buildPosterStrips(cropRect(), selectedStrips);
+  const chosen = buildPosterStrips(cropRect(), selectedStrips); if(chosen) chosen.fromDraw = true;
   renderBitmapToView(chosen, (selectedStrips > 1 ? 'Strip '+(activeStripIdx+1)+'/'+selectedStrips+' selected' : '') + (sidewaysBanner ? ' Sideways' : ''), sidewaysBanner, posterOverview);
 }
 
@@ -7402,7 +7415,11 @@ $('favGrid').addEventListener('click', e => {
 $('btnFavAdd').addEventListener('click', favAdd);
 stkRenderPicker();
 
-function updateZineLivePreview(){
+function updateZineLivePreview(force){
+  /* V1.8.3: only when Sticker / Optical is open or already on the stage. The icon library loads its drawings in the
+     background and its onload used to put a sticker on the stage (owner: every session started with an arrow sticker). */
+  const isOpen = id => { const c = $(id); return !!(c && c.classList.contains('open')); };
+  if(!force && !isOpen('tabZineCard') && !isOpen('tabOpticCard') && !(src && /^(zine|optic)$/.test(src.mod || ''))) return;
   clearInterval(wiggleTimer);
   stkRememberPhoto(); stkSync();
   let c, long = false;
@@ -8294,7 +8311,7 @@ const REG = {
 /* ---------- V1.7.7 drivers (ports, see docs/PRINTER-CATALOGUE-COMPARISON.md §6). NOT printed by FOTITAS yet unless
    PRINTER_MODELS says 'owner'. M02X (phomemoDriver) and MXW01 (catDriver) above are untouched (tests/t20.js). ---------- */
 const modelOf = drv => (curModel && curModel.drv === drv) ? curModel : PRINTER_MODELS.find(m => m.drv === drv);
-const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return v === 'auto' ? (labelOn() ? 'gap' : 'continuous') : v; };
+const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return labelOn() ? (v === 'mark' ? 'mark' : 'gap') : 'continuous'; };   /* V1.8.3: a label size always means gap (or marks); owner 50×30 test was sent as continuous and drifted */
 async function regHeatGate(m, jobId){   /* one-block drivers cannot pause mid-label: wait before the job instead */
   if($('heatSafe').checked && !regDry() && heatTick() > 75) await heatWait(55, jobId);
   if(!regDry()) heatAdd(monoDots(m, 0, m.length));
@@ -8331,8 +8348,8 @@ REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
     const md = modelOf('m110'), f = fitHead(regRot(mono), w, h, md), ch = findFF02(), rb = f.w >> 3, media = labelMedia();
     const send = (b, tag) => regChunks(ch, b, 128, 20, tag, jobId);
     const dens = Math.max(1, Math.min(15, Math.round(regInten() / 82)));   /* V1.8.0: default 1 (owner: 5 very dark, 2 still dark); Advanced → Intensity raises it */
-    const PAGE = Math.floor(65535 / rb), pages = Math.ceil(f.h / PAGE);   /* V1.8.0: one GS v 0 may carry ≤ 64 KB (1372+ rows × 48 B were refused with 1a 0b b8) */
-    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+', '+(pages > 1 ? pages+' blocks of ≤ '+PAGE+' rows (64 KB each, the M110 limit)' : 'one raster block')+', sent at ~60 rows/s (its print speed), density '+dens+' ['+md.label+']');
+    const PAGE = Math.min(1200, Math.floor(65535 / rb)), pages = Math.ceil(f.h / PAGE);   /* V1.8.3: owner log 2026-12-13: 1200 rows printed, 1360 rows (65 280 B) refused at once with 1a 0b b8 and the printer dropped; blocks of ≤ 1200 rows */
+    log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+', '+(pages > 1 ? pages+' blocks of ≤ '+PAGE+' rows (the M110 refuses bigger ones, unverified for several blocks)' : 'one raster block')+', sent at ~60 rows/s (its print speed), density '+dens+' ['+md.label+']');
     if(pages > 1) log('M110: long image printed as '+pages+' pages; expect a thin seam between them', 'err');
     await regHeatGate(f.m, jobId);
     await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x03), 'speed'); await regPause(30);
@@ -8729,7 +8746,7 @@ async function doPrint(m, isReprint){
     const driver = curDriver();
     { const hn = $('heatNote'); if(hn) hn.hidden = true; }
     if(labelOn() && !m.labelFit && !m.color && !m.isTest){ m = labelFit(m); log('Fitted to one '+labelLock.wMm+' × '+labelLock.hMm+' mm label', 'ok'); }
-    { const lv = lighterFor($('printerModel').value); if(lv > 0 && !m.color && !m.isTest){ m = darkComp(m, lv); log('Lighter for this printer / paper: '+lv+' % (Paper & labels)', 'ok'); } }
+    { const lv = lighterFor($('printerModel').value); if(lv > 0 && !m.color && !m.isTest) log('Lighter for this printer: '+lv+' % (tone curve, already in the preview)', 'ok'); }
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
   }catch(e){
@@ -9251,6 +9268,16 @@ const MOD_ON = {
 };
 function modOff(id){
   const c = $(id);
+  if(id === 'tabPaperCard'){   /* V1.8.3: turning Paper & labels off = back to the roll, with its defaults (asks first) */
+    if(labelLock && !confirm((window.__i18n ? window.__i18n.tr('Turn off labels and go back to the continuous roll with default settings?') : 'Turn off labels and go back to the continuous roll with default settings?'))) { modSwSync(); return; }
+    $('labelSize').value = 'off'; $('labelMedia').value = 'continuous'; setLabelLock(null);
+    ['labelNudgeX', 'labelNudgeY'].forEach(k => { $(k).value = 0; $(k).dispatchEvent(new Event('input')); });
+    Object.assign(LBL, {orient: 'P', bleed: 1, panX: .5, panY: .5}); lblSave(); try{ saveLabelPrefs(); }catch(_){}
+    try{ const v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); delete v[$('printerModel').value]; localStorage.setItem('fotitasLighter', JSON.stringify(v)); }catch(_){}
+    try{ lpLoad(); }catch(_){} if(src) draw();
+    if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
+    modSwSync(); log('Paper & labels off: continuous roll, default settings.', 'ok'); return;
+  }
   if(id === 'tabPixelCard'){ if(typeof pxLiveStop === 'function' && PX.live){ pxLiveStop(); if(stream) stopCam(); } pxPower(false); }
   else if(id === 'tabMirrorCard'){ preFx = null; if(src && src.mod === 'mirror' && src.base) src = src.base; if(stream) liveFxStart(); }
   else if(id === 'tabSketchCard'){ betaFx = null; }
@@ -9316,7 +9343,10 @@ async function acctHash(pass, salt){
 const acctKey = n => String(n || '').trim().toLowerCase();
 /* V1.7.3: text and frame belong to one picture (kept in its Roll item), not to the account: a fresh start is blank */
 const PER_PICTURE = ['caption', 'frame', 'stampOpt', 'stCap'];
-function acctForm(f){ f = Object.assign({}, f || {}); PER_PICTURE.forEach(k => delete f[k]); return f; }
+/* V1.8.3: an account keeps only app-wide settings (Look, printer, Advanced). Mod controls stayed in it before, so signing in
+   brought back a sticker, a Funny Mirror or a filter on start-up (owner report 2026-12-13). Old saved settings are filtered too. */
+function acctKeep(id){ const el = $(id); if(!el) return false; const card = el.closest('.tab-card'); return !card || card.id === 'tabLookCard'; }
+function acctForm(f){ f = Object.assign({}, f || {}); PER_PICTURE.forEach(k => delete f[k]); Object.keys(f).forEach(k => { if(!acctKeep(k)) delete f[k]; }); return f; }
 function acctSettings(){
   let theme = 'zine'; try{ theme = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){}
   return {form: acctForm(collectForm()), theme, modsOff: modsOff.slice(), printerModel: $('printerModel').value, look: currentLookKey};
@@ -14150,20 +14180,21 @@ function lpSync(){
   $('lpBleedV').textContent = $('lpBleed').value + ' mm'; $('lpLightV').textContent = $('lpLight').value + ' %'; $('lpNxV').textContent = $('lpNx').value + ' mm'; $('lpNyV').textContent = $('lpNy').value + ' mm';
   document.querySelectorAll('.lp-orient .pill').forEach(b => b.classList.toggle('active', b.dataset.o === LBL.orient));
   $('btnOrient').hidden = !labelOn(); $('btnOrient').textContent = LBL.orient === 'L' ? '▭' : '▯';
+  { const on = !!labelLock; $('lpLabelOnly').hidden = !on; document.querySelectorAll('#tabPaperBody .lp-lab').forEach(e => e.hidden = !on); }   /* V1.8.3: only the settings that do something right now */
   $('lpInfo').textContent = labelLock ? (lab ? 'Every print: one ' + labelLock.wMm + ' × ' + labelLock.hMm + ' mm label, ' + (LBL.orient === 'L' ? 'landscape' : 'portrait') + ', +' + LBL.bleed + ' mm safe margin. Labels wider than 48 mm keep a thin white edge (the head prints 48 mm).' : 'Labels are used by label printers (M110, Niimbot, D-series). This printer prints the roll.') : 'Roll: prints as long as the picture.';
 }
 function lpLoad(){ const ls = labelLock; $('lpPaper').value = !ls ? 'roll' : ([...$('lpPaper').options].some(o => o.value === ls.wMm + 'x' + ls.hMm) ? ls.wMm + 'x' + ls.hMm : 'custom'); $('lpCustom').hidden = $('lpPaper').value !== 'custom';
-  if(ls){ $('lpW').value = ls.wMm; $('lpH').value = ls.hMm; } $('lpMedia').value = $('labelMedia').value; $('lpNx').value = $('labelNudgeX').value; $('lpNy').value = $('labelNudgeY').value;
+  if(ls){ $('lpW').value = ls.wMm; $('lpH').value = ls.hMm; } $('lpMedia').value = $('labelMedia').value === 'mark' ? 'mark' : 'gap'; $('lpNx').value = $('labelNudgeX').value; $('lpNy').value = $('labelNudgeY').value;
   $('lpBleed').value = LBL.bleed; $('lpLight').value = lighterFor($('printerModel').value); lpSync(); }
 $('lpPaper').addEventListener('change', () => { const v = $('lpPaper').value; $('lpCustom').hidden = v !== 'custom';
   if(v === 'roll'){ $('labelSize').value = 'off'; $('labelSize').dispatchEvent(new Event('change')); $('labelMedia').value = 'continuous'; }
-  else { if($('labelMedia').value === 'continuous') $('labelMedia').value = 'auto'; const [w, h] = v === 'custom' ? [+$('lpW').value || 40, +$('lpH').value || 30] : v.split('x').map(Number); lpSetSize(w, h); }
+  else { if($('labelMedia').value !== 'mark') $('labelMedia').value = 'gap'; const [w, h] = v === 'custom' ? [+$('lpW').value || 40, +$('lpH').value || 30] : v.split('x').map(Number); lpSetSize(w, h); }
   $('labelMedia').dispatchEvent(new Event('change')); try{ saveLabelPrefs(); }catch(_){} lpLoad(); });
 ['lpW', 'lpH'].forEach(id => $(id).addEventListener('change', () => { if($('lpPaper').value === 'custom') lpSetSize(Math.max(10, Math.min(80, +$('lpW').value || 40)), Math.max(10, Math.min(200, +$('lpH').value || 30))); lpSync(); }));
 $('lpMedia').addEventListener('change', () => { $('labelMedia').value = $('lpMedia').value; $('labelMedia').dispatchEvent(new Event('change')); try{ saveLabelPrefs(); }catch(_){} });
 [['lpNx', 'labelNudgeX'], ['lpNy', 'labelNudgeY']].forEach(([a, b]) => $(a).addEventListener('input', () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('input')); lpSync(); if(lastArgs) renderBitmapToView(...lastArgs); }));
 $('lpBleed').addEventListener('input', () => { LBL.bleed = +$('lpBleed').value; lblSave(); lpSync(); if(lastArgs) renderBitmapToView(...lastArgs); });
-$('lpLight').addEventListener('input', () => { let v = {}; try{ v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); }catch(_){} v[$('printerModel').value] = +$('lpLight').value; try{ localStorage.setItem('fotitasLighter', JSON.stringify(v)); }catch(_){} lpSync(); });
+$('lpLight').addEventListener('input', () => { let v = {}; try{ v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); }catch(_){} v[$('printerModel').value] = +$('lpLight').value; try{ localStorage.setItem('fotitasLighter', JSON.stringify(v)); }catch(_){} lpSync(); clearTimeout(lpLoad.t); lpLoad.t = setTimeout(() => { if(src) draw(); }, 120); });
 const lpOrient = o => { LBL.orient = o; lblSave(); lpSync(); try{ applyZoom(); }catch(_){} if(lastArgs) renderBitmapToView(...lastArgs); };
 document.querySelectorAll('.lp-orient .pill').forEach(b => b.addEventListener('click', () => lpOrient(b.dataset.o)));
 $('btnOrient').addEventListener('click', () => lpOrient(LBL.orient === 'L' ? 'P' : 'L'));
@@ -14171,11 +14202,13 @@ $('btnOrient').addEventListener('click', () => lpOrient(LBL.orient === 'L' ? 'P'
 $('lpTest').addEventListener('click', async () => {
   if(!labelLock){ log('Choose a label size first.', 'warn'); return; } if(!printerReady()){ log('Connect the printer first.', 'warn'); return; }
   const L = LBL.orient === 'L', W = Math.min(384, labelLock.wMm * 8), H = labelLock.hMm * 8, vw = L ? H : W, vh = L ? W : H, c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, vw, vh); x.strokeStyle = '#000'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, vw - 3, vh - 3); x.beginPath(); x.moveTo(vw / 2, vh / 2 - 20); x.lineTo(vw / 2, vh / 2 + 20); x.moveTo(vw / 2 - 20, vh / 2); x.lineTo(vw / 2 + 20, vh / 2); x.stroke();
-  for(let mm = 5; mm * 8 < vw; mm += 5){ x.fillStyle = '#000'; x.fillRect(mm * 8, 0, 2, mm % 10 ? 8 : 16); } x.font = 'bold 14px monospace'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(labelLock.wMm + '×' + labelLock.hMm, vw / 2, vh / 2 + 40);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, vw, vh); x.strokeStyle = '#000';
+  for(let k = 0; k <= 4; k++){ x.lineWidth = k ? 1 : 2; x.strokeRect(k * 8 + (k ? 0.5 : 1), k * 8 + (k ? 0.5 : 1), vw - k * 16 - (k ? 1 : 2), vh - k * 16 - (k ? 1 : 2)); }   /* V1.8.3: frames at 0, 1, 2, 3, 4 mm: count the missing lines on each side */
+  x.lineWidth = 2; x.beginPath(); x.moveTo(vw / 2, vh / 2 - 20); x.lineTo(vw / 2, vh / 2 + 20); x.moveTo(vw / 2 - 20, vh / 2); x.lineTo(vw / 2 + 20, vh / 2); x.stroke();
+  x.font = 'bold 14px monospace'; x.textAlign = 'center'; x.fillStyle = '#000'; x.fillText(labelLock.wMm + '×' + labelLock.hMm, vw / 2, vh / 2 + 40);
   const d = x.getImageData(0, 0, vw, vh).data, mono = new Uint8Array(vw * vh); for(let i = 0; i < mono.length; i++) mono[i] = d[i * 4] < 128 ? 1 : 0;
   const save = LBL.bleed; LBL.bleed = 0; const pr = labelFit({mono, w: vw, h: vh}); LBL.bleed = save;
-  log('Alignment test: the frame should sit exactly on the label edges. Move left/right/up/down until it does.', 'ok'); await doPrint(pr, true);
+  log('Alignment test: 5 frames, 1 mm apart. On each side, count the frames you cannot see: that is how many mm are cut there. Move the picture that many mm the other way, then raise the safe margin to hide the rest.', 'ok'); await doPrint(pr, true);
 });
 $('printerModel').addEventListener('change', () => setTimeout(lpLoad, 30));
 { const t = document.querySelector('#tabPaperCard > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(lpLoad, 30)); }
