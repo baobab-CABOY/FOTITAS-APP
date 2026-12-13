@@ -1300,6 +1300,10 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 @font-face{font-family:'FT Reenie Beanie';src:url('fonts/reenie-beanie.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'FT Saira XC';src:url('fonts/saira-extra-condensed.woff2') format('woff2');font-weight:700;font-display:swap}
 .flash-card{animation:flashCard 1.6s ease 2}
+.tour-ov{position:fixed;inset:0;z-index:9700;pointer-events:none}.tour-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,10,25,.62),0 0 0 3px #ffd166;transition:all .35s cubic-bezier(.3,1.2,.4,1);pointer-events:none}
+.tour-bub{position:fixed;pointer-events:auto;height:auto!important;min-height:0!important;bottom:auto!important;right:auto!important;max-height:60vh;overflow:auto;background:var(--card,#fff);color:var(--fg,#111);border:2px solid var(--line,#111);border-radius:16px;padding:12px 14px;box-shadow:4px 4px 0 var(--line,#111);transition:top .35s,left .35s;animation:popIn .25s ease}
+.tour-bub h3{margin:2px 0 4px;font-size:17px}.tour-bub .tour-t{margin:0 0 10px;font-size:14px;line-height:1.35}.tour-n{margin:0;font-size:11px;opacity:.6}.tour-btns{gap:6px;justify-content:flex-end}
+.tour-go{display:flex!important;margin:6px auto 12px;width:min(320px,90%);min-height:48px}.tour-go .star-edge:first-of-type{display:inline-block!important}
 /* V1.8.3 an open mod reads as one piece: same colour as its button, no line between */
 #tabGrid > .tab-card.open > .tab-toggle{grid-column:1/-1;border-bottom-color:transparent!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0}
 #tabGrid > .tab-card.open > .tab-body{border-top:0!important;border-top-left-radius:0;border-top-right-radius:0;margin-top:-10px!important;padding-top:14px}
@@ -1536,6 +1540,7 @@ html,body{touch-action:manipulation}
   <div class="acct-box card help-box">
     <button type="button" class="help-x" id="btnAboutClose" aria-label="Close">✕</button>
     <h2 class="help-title">How FOTITAS works</h2>
+    <button type="button" class="zinester-print tour-go" id="btnTourGo"><span class="star-edge">✦</span><span>Take the guided tour</span><span class="star-edge">★</span></button>
     <ol class="about-steps">
       <li><b>Get a picture</b>: Live, 📷 Camera or 🖼 Library (or a module like Mural, Collage, 3D).</li>
       <li><b>Make it yours</b>: pick a Look, crop with zoom or ⬚ Crop, open a module tab.</li>
@@ -2232,7 +2237,7 @@ html,body{touch-action:manipulation}
           <select id="lblFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select>
         </label>
         <label class="sl" style="margin-top:0">Style
-          <select id="lblStyle"><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="dymo">Dymo tape (embossed)</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
+          <select id="lblStyle"><option value="impact">Impact Label tape (look-alike)</option><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="dymo">Dymo tape (embossed)</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
         </label>
         <label class="sl">Align
           <select id="lblAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select>
@@ -4433,7 +4438,10 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
   /* Preview: halve step by step (box-like averaging) so downscaled dither stays smooth, never a noisy skip-sample */
   if(viewOnlyZoom() && currentZoom > 100){
     /* Fresco view zoom: show a window of the finished print (crisp dots), the print itself is untouched */
-    const z = currentZoom / 100, cw = Math.max(1, Math.round(vw / z)), ch = Math.max(1, Math.round(vh / z));
+    const z = currentZoom / 100, hFill = vw * stageMaxH() / Math.max(1, stageW());
+    let cw = Math.max(1, Math.round(vw / z)), ch = Math.max(1, Math.round(vh / z));
+    if(vh > hFill * 1.05){   /* V1.8.3: a tall strip (Optical, long prints) gets wider as you zoom, until it fills the stage; then it looks closer. View only. */
+      const r = (vh / z) / hFill; if(r >= 1){ cw = vw; ch = Math.round(vh / z); } else { cw = Math.max(1, Math.round(vw * r)); ch = Math.max(1, Math.round(hFill * r)); } }
     const sx = Math.round(Math.min(vw - cw, Math.max(0, cropCx * vw - cw / 2))), sy = Math.round(Math.min(vh - ch, Math.max(0, cropCy * vh - ch / 2)));
     const cc = document.createElement('canvas'); cc.width = cw; cc.height = ch;
     const cx = cc.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(full, sx, sy, cw, ch, 0, 0, cw, ch);
@@ -7386,17 +7394,19 @@ function buildLabelCanvas(){
     else if(style === 'double'){ x.lineWidth = 3; x.strokeRect(2, 2, lw - 4, lh - 4); x.lineWidth = 1.2; x.strokeRect(7, 7, lw - 14, lh - 14); }
     else if(style === 'rounded'){ x.lineWidth = 3; stkRR(x, 2, 2, lw - 4, lh - 4, Math.min(18, lh / 3)); x.stroke(); }
     else if(style === 'banner'){ stkRR(x, 1, 1, lw - 2, lh - 2, 6); x.fill(); }
-    else if(style === 'dymo'){ stkRR(x, 1, 1, lw - 2, lh - 2, Math.min(10, lh / 4)); x.fill(); x.fillStyle = '#fff'; for(let i = 0; i < lw * lh / 140; i++) x.fillRect(Math.random() * lw, Math.random() * lh, 1, 1); x.fillStyle = '#000'; }   /* V1.8.2: a real-looking embossed tape (grain, then letters that wobble) */
+    else if(style === 'dymo' || style === 'impact'){ stkRR(x, 1, 1, lw - 2, lh - 2, Math.min(style === 'impact' ? 4 : 10, lh / 4)); x.fill(); x.fillStyle = '#fff'; for(let i = 0; i < lw * lh / 140; i++) x.fillRect(Math.random() * lw, Math.random() * lh, 1, 1); x.fillStyle = '#000'; }   /* V1.8.2: a real-looking embossed tape (grain, then letters that wobble) */
     else if(style === 'cut'){ x.lineWidth = 2; x.setLineDash([8, 6]); x.strokeRect(1, 1, lw - 2, lh - 2); x.setLineDash([]); }
     else if(style === 'tag'){ x.lineWidth = 3; x.beginPath(); x.moveTo(lh * 0.35, 2); x.lineTo(lw - 2, 2); x.lineTo(lw - 2, lh - 2); x.lineTo(lh * 0.35, lh - 2); x.lineTo(2, lh / 2); x.closePath(); x.stroke(); x.beginPath(); x.arc(lh * 0.3, lh / 2, Math.min(7, lh / 8), 0, Math.PI * 2); x.stroke(); }
     const tagPad = style === 'tag' ? lh * 0.45 : 0;
     const bw = (vert ? lh : lw) - pad * 2 - tagPad, bh = (vert ? lw : lh) - pad * 2;
     const s = lblFit(x, lines, font, +$('lblSize').value || 28, bw, bh);
-    const dymo = style === 'dymo'; x.fillStyle = style === 'banner' || dymo ? '#fff' : '#000'; x.textBaseline = 'middle';
+    const dymo = style === 'dymo' || style === 'impact', imp = style === 'impact'; x.fillStyle = style === 'banner' || dymo ? '#fff' : '#000'; x.textBaseline = 'middle';
     x.translate(tagPad + (lw - tagPad) / 2, lh / 2); if(vert) x.rotate(-Math.PI / 2);
     x.textAlign = align; const ax = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 : 0;
     if(dymo){ x.font = fontCss('dynamo', s); lines.forEach((l, i) => { const yy = (i - (lines.length - 1) / 2) * s * 1.18, up = l.toUpperCase(), tw = x.measureText(up).width * 1.08; let cx = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 - tw : -tw / 2;
-        for(const ch of up){ const cw = x.measureText(ch).width * 1.08; x.save(); x.translate(cx + cw / 2, yy + (Math.random() - .5) * s * .08); x.rotate((Math.random() - .5) * .06); x.textAlign = 'center'; x.fillText(ch, 0, 0); x.restore(); cx += cw; } }); }
+        for(const ch of up){ const cw = x.measureText(ch).width * 1.08; x.save(); x.translate(cx + cw / 2, yy + (Math.random() - .5) * s * .08); x.rotate((Math.random() - .5) * .06); x.textAlign = 'center';
+          if(imp){ x.lineJoin = 'round'; x.lineCap = 'round'; x.lineWidth = Math.max(1.5, s * .07); x.strokeStyle = '#fff'; x.strokeText(ch, 0, 0); x.fillText(ch, 0, 0); x.fillStyle = '#000'; x.globalAlpha = .55; x.fillRect(-cw / 2 + s * .08, -s * .03, cw - s * .16, Math.max(1, s * .03)); x.globalAlpha = 1; x.fillStyle = '#fff'; }   /* V1.8.3 Impact Label look-alike: rounded, punched, a press line through the middle */
+          else x.fillText(ch, 0, 0); x.restore(); cx += cw; } }); }
     else lines.forEach((l, i) => x.fillText(l, ax, (i - (lines.length - 1) / 2) * s * 1.18));
     x.restore();
   }
@@ -14125,11 +14135,11 @@ const BINGO = ['has a plant at home', 'speaks 3 languages', 'was born in winter'
 defineGen({id: 'bingo', icon: '🎯', name: 'People bingo', desc: 'Icebreaker: find someone who…', go: '🎲 New card',
   controls: [{k: 'size', t: 'select', l: 'Grid', o: [['3', '3 × 3'], ['4', '4 × 4'], ['5', '5 × 5']], v: '4'}, {k: 'title', t: 'text', l: 'Title', v: 'FIND SOMEONE WHO…', max: 30}, {k: 'own', t: 'area', l: 'Your own prompts (one per line, optional)', ph: 'has been to Japan\nloves spicy food'}, {k: 'free', t: 'check', l: 'Free square in the middle', v: true}],
   render(o){ const n = +o.size, W = 384, cell = Math.floor((W - 16) / n), H = 70 + cell * n + 30, c = genCv(W, H), x = c.getContext('2d');
-    const own = (o.own || '').split('\n').map(s => s.trim()).filter(Boolean), pool = genShuffle(own.length >= n * n ? own : [...own, ...genShuffle(BINGO)]);
+    const own = (o.own || '').split('\n').map(s => s.trim()).filter(Boolean), pool = [...genShuffle(own), ...genShuffle(BINGO.filter(b => !own.includes(b)))].slice(0, n * n);   /* V1.8.3: your prompts always come first (they were shuffled into 50 built-in ones and mostly lost) */
     x.font = genFont(22); x.textAlign = 'center'; x.fillText(T_(o.title || ''), W / 2, 40); x.lineWidth = 2; let k = 0;
     for(let r = 0; r < n; r++) for(let q = 0; q < n; q++){ const X = 8 + q * cell, Y = 60 + r * cell; x.strokeRect(X, Y, cell, cell); const mid = o.free && n % 2 && r === (n - 1) / 2 && q === (n - 1) / 2;
       if(mid){ x.font = genFont(18); x.fillText('★ ' + T_('FREE'), X + cell / 2, Y + cell / 2 + 6); continue; }
-      const t = T_(pool[k++ % pool.length]); let px = n === 5 ? 11 : n === 4 ? 13 : 16; x.font = genFont(px, 'normal'); const lines = Math.ceil(x.measureText(t).width / (cell - 10)); genWrap(x, t, X + cell / 2, Y + cell / 2 - (lines - 1) * (px + 2) / 2 + 4, cell - 10, px + 2); }
+      const raw = pool[k++ % pool.length], t = own.includes(raw) ? raw : T_(raw); let px = n === 5 ? 11 : n === 4 ? 13 : 16; x.font = genFont(px, 'normal'); const lines = Math.ceil(x.measureText(t).width / (cell - 10)); genWrap(x, t, X + cell / 2, Y + cell / 2 - (lines - 1) * (px + 2) / 2 + 4, cell - 10, px + 2); }
     x.font = genFont(11, 'normal'); x.fillText(T_('Write their name in the square · first full line wins'), W / 2, H - 10); return c; }});
 
 /* 6. 📅 Calendar with a photo */
@@ -14296,6 +14306,7 @@ function srchBuild(){
    ['Challenges', 'daily challenge', () => { commOpen(); $('commTabs').querySelector('[data-g="chal"]').click(); }, '🎯'], ['My cloud', 'saved online', () => $('btnCloud').click(), '☁'], ['Profile & settings', 'account language theme layout', () => acctShow(), '👤'],
    ['Advanced & Debug', 'log printer model heat memory', () => { if($('advConsoleBody').hidden) $('btnToggleConsole').click(); $('btnToggleConsole').scrollIntoView({block: 'start'}); }, '⚙️'], ['Mod store', 'add remove mods kits', () => chalOpenCard('tabModCard'), '🧩'],
    ['Photobooth', 'slit scan time camera crazy', () => pbOpen(), '🌀'], ['Record a video', '15 s live movie', () => chalOpenCard('tabVideoCard'), '⏺'], ['Welcome tour', 'onboarding intro help', () => obShow(true), '👋'],
+   ['Guided tour', 'help tutorial how to learn start', () => tourStart(), '👣'],
    ['Stop everything', 'emergency stop', () => { try{ panicStop(); }catch(_){} }, '⏹']].forEach(([n, d, f, ic]) => add('Action', n, d, f, ic));
   I.forEach(o => o.key = srchNorm(o.name + ' ' + o.desc + ' ' + o.en)); return I;
 }
@@ -14773,6 +14784,53 @@ function addModSwitch(id){ const c = $(id), t = c && c.querySelector(':scope > .
 /* V1.8.3 Community button: exactly as tall as 👤 and twice as wide, whatever the theme */
 { const a = $('btnAccount'), c = $('btnCommunity'), fit = () => { const h = a.offsetHeight, w = a.offsetWidth; if(!h || !w) return; c.style.setProperty('height', h + 'px', 'important'); c.style.setProperty('min-height', h + 'px', 'important'); c.style.setProperty('width', (2 * w) + 'px', 'important'); c.style.setProperty('flex', '0 0 ' + (2 * w) + 'px', 'important'); };
   fit(); try{ new ResizeObserver(fit).observe(a); }catch(_){ addEventListener('resize', fit); } }
+
+
+/* ===================== V1.8.3 GUIDED TOUR: a spotlight on each part of the app, with a bubble that says what it does ===================== */
+const TOUR = [
+  ['#btnConnect', '🔗 Connect', 'Tap here, then pick your printer in the list. Turn the printer on first, and close its own app.'],
+  ['#printerModel', '🖨 Your printer', 'FOTITAS finds the model by itself. If it guessed wrong, pick yours here.'],
+  ['#btnLive', '🔴 LIVE', 'The camera, with your look and effects on top. Tap the big button again to take the picture.'],
+  ['#btnLib', '🖼 Library', 'Or open a photo you already have.'],
+  ['#view', '🎞 The stage', 'What you see here is exactly what prints: black and white dots. Pinch or use the side sliders to zoom and move.'],
+  ['#tabLookCard > .tab-toggle', '🎨 Look', 'How the dots are made: contrast, brightness and the dither style. Try a few: it changes everything.'],
+  ['#tabFrameCard > .tab-toggle', '🖼 Frame', 'Add a frame, a date stamp or a caption around your picture.'],
+  ['#btnPrint', '★ Print', 'Sends the picture to the printer. Long pictures print in one go; the ■ button stops everything.'],
+  ['#btnSaveRoll', '🎞 Save to Roll', 'Keeps the picture in your Roll, with all its settings, so you can print it again later.'],
+  ['#btnSave', '⬆ Export / share', 'Saves an image file (printer size or HD) or shares it.'],
+  ['#histList', '🗂 Your Roll', 'Everything you saved or printed. Tap one to get it back exactly as it was.'],
+  ['#tabGrid', '🧩 Mods', 'Each tile is a mod: stickers, strips, collages, effects… Open one, play, and its ON switch shows it is active.'],
+  ['#tabModCard > .tab-toggle', '🧩 Mod Store', 'Add or hide mods so the app shows only what you use.'],
+  ['#btnCommunity', '🌍 Community', 'See what others print, like it, visit the Museum, get Ideas and Challenges, and share your own mods.'],
+  ['#btnSearch', '🔍 Search', 'Type any word to find a mod, a setting or an idea.'],
+  ['#btnAccount', '👤 Profile', 'Your account, language, theme and how the mods are laid out.'],
+  ['#btnMasterStop', '■ Stop', 'Stops a print, the camera or anything running, right away.']
+];
+const TR = {i: 0, el: null};
+function tourStop(){ const o = $('tourOv'); if(o) o.remove(); document.removeEventListener('keydown', tourKey, true); }
+function tourKey(e){ if(e.key === 'Escape') tourStop(); else if(e.key === 'ArrowRight') tourGo(TR.i + 1); else if(e.key === 'ArrowLeft') tourGo(TR.i - 1); }
+function tourStart(){ $('aboutOverlay').hidden = true; ['acctOverlay', 'helpOverlay', 'searchOverlay'].forEach(id => { if($(id)) $(id).hidden = true; });
+  tourStop(); const o = document.createElement('div'); o.id = 'tourOv'; o.className = 'tour-ov';
+  o.innerHTML = '<div class="tour-spot"></div><div class="tour-bub" role="dialog" aria-live="polite"><p class="tour-n"></p><h3></h3><p class="tour-t"></p><div class="row tour-btns"><button type="button" class="pill" data-a="skip">Skip</button><button type="button" class="pill" data-a="back">← Back</button><button type="button" class="pill cap-start" data-a="next">Next →</button></div></div>';
+  document.body.appendChild(o); o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if(!b) return; const a = b.dataset.a; if(a === 'skip') tourStop(); else tourGo(TR.i + (a === 'next' ? 1 : -1)); });
+  document.addEventListener('keydown', tourKey, true); tourGo(0); }
+function tourGo(i){
+  const T = t => (window.__i18n ? window.__i18n.tr(t) : t), o = $('tourOv'); if(!o) return;
+  if(i >= TOUR.length){ tourStop(); log('🎉 Tour done. Tap ? any time to see it again.', 'ok'); return; } if(i < 0) i = 0;
+  let k = i, el = null; while(k < TOUR.length){ el = document.querySelector(TOUR[k][0]); if(el && el.offsetParent !== null && el.getClientRects().length) break; k++; } if(k >= TOUR.length){ tourStop(); return; }
+  TR.i = k; TR.el = el; el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  const [, h, t] = TOUR[k]; o.querySelector('h3').textContent = T(h); o.querySelector('.tour-t').textContent = T(t); o.querySelector('.tour-n').textContent = (k + 1) + ' / ' + TOUR.length;
+  o.querySelector('[data-a="back"]').disabled = k === 0; o.querySelector('[data-a="next"]').textContent = k === TOUR.length - 1 ? T('Done ✓') : T('Next →');
+  setTimeout(tourPlace, 380);
+}
+function tourPlace(){ const o = $('tourOv'); if(!o || !TR.el) return; const r = TR.el.getBoundingClientRect(), p = 8, sp = o.querySelector('.tour-spot'), bub = o.querySelector('.tour-bub');
+  Object.assign(sp.style, {left: (r.left - p) + 'px', top: (r.top - p) + 'px', width: (r.width + 2 * p) + 'px', height: (Math.min(r.height, innerHeight * .6) + 2 * p) + 'px'});
+  const bw = Math.min(320, innerWidth - 24), below = r.bottom + 14 + 170 < innerHeight; bub.style.width = bw + 'px';
+  bub.style.left = Math.max(12, Math.min(innerWidth - bw - 12, r.left + r.width / 2 - bw / 2)) + 'px';
+  bub.style.top = below ? (Math.min(r.bottom, r.top + innerHeight * .6) + 14) + 'px' : Math.max(12, r.top - 14 - bub.offsetHeight) + 'px';
+  bub.classList.toggle('up', !below); }
+addEventListener('resize', () => tourPlace()); addEventListener('scroll', () => { if($('tourOv')) tourPlace(); }, {passive: true});
+$('btnTourGo').addEventListener('click', tourStart);
 
 /* Ideas: the approved community ideas under the built-in ones */
 { const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);
