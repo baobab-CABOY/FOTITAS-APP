@@ -31,11 +31,22 @@ After M1: M2 accounts and optional cloud sync; M3 real community and moderation;
   - DONE 2026-12-11: audit of every admin function. All 8 `admin_*` functions refuse non-admins on their first line (`is_admin()`); no one can add themselves to `admins` (read-own policy only, no insert policy). Advisor warnings for these are expected.
   - OWNER: turn on leaked-password protection (Supabase dashboard → Authentication → password security). Supabase offers it on the Pro plan, so do it together with the $25/month upgrade.
   - Small open items from the audit: the public `community` bucket serves a hidden post's picture to anyone who still has its link (move hidden/removed files or make the bucket private + signed URLs); a user can edit the text of their own warning while marking it seen (low risk).
+- **Full pre-launch checklist: `LAUNCH-CHECKLIST.md`** (2026-12-13: privacy policy + officer, contact, French, age decision, moderation, store rules, taxes, trademark).
+- Legal traps checklist before launch (owner idea, 2026-12-13, from an Instagram reel by adilet.fndr: https://www.instagram.com/reel/DdyqycEINNe/). The reel's fine amounts and court cases are its claims, **not verified**, and are US/EU rules; FOTITAS is run from Québec, so check the Canadian equivalents too (Law 25 privacy, CASL anti-spam). Lawyer review together with the terms.
+  1. Age gate at account creation (COPPA, under 13). Relevant: Kid mode exists and Community takes uploads. Not done.
+  2. Fonts self-hosted, not loaded from Google's servers (GDPR, visitor IP). Quick check 2026-12-13: no Google Fonts URL found in `index.html`, `multi/index.html` or `terms.html`; recheck before launch and on the future Vite app.
+  3. No session replay / keystroke recording (CIPA). None today; if analytics is ever added: consent + input masking.
+  4. Every marketing email (Resend, "we launched", newsletter) has an unsubscribe link and a postal address (CAN-SPAM; CASL in Canada also needs consent). No marketing email sent yet.
+  5. Pro / membership checkout: renewal terms right next to the subscribe button (California auto-renewal law). Applies when Stripe / RevenueCat arrive.
+  6. Register a DMCA agent with the US Copyright Office (about $6) before Community uploads go public, and add a takedown contact to the terms. Not done.
 - Terms of use v2 (started 2026-12-11): full draft at `terms.html` (CC0 sharing, user responsibility, indemnity, liability limits, safety, Québec law). Before it goes in force: operator legal name + contact email, French version (Québec rule for consumer contracts), lawyer review, then switch the app's agreement to v2 (app `AGREE_V` + the posts insert policy that checks `version = 'v1'`). Privacy policy page next.
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (market evidence and conservative first-revenue baseline), `PLATFORM-STRATEGY.md` (platform business strategy, expanded financial scenarios, acquisition and 36-month product roadmap).
 
 ## Order of work
 1. **Prove the core:** real-print verification, first-print onboarding and reliability. 2. **Validate demand:** landing page, 30 interviews, 300 qualified signups and creator experiments. 3. **Monetise Studio:** free core, Pro and a small audited creative library. 4. **Grow repeat use:** packs and membership only when recurring value is proven. 5. **Expand reach:** native iOS/Android after demand and transport/hardware gates. 6. **Build the platform:** curated creators, organisations and manufacturer partnerships. See `PLATFORM-STRATEGY.md` for stage gates and financial assumptions. Engineering details below remain subordinate to these product gates.
+
+## TiMini port (2026-12-12)
+Done: catalogue + `tiny` default recipe (V1.7.7). Next, in order of models covered: `luck_normal_a4` + `luck_normal` (22), `v5g` (14), `tiny` variants `line_eight` / `professional`, 576 px tiny models, then the small families. Each: port → golden bytes from TiMini → t20 case → dry run → real print. Ask the owner / helpers for a printer of each family. Partnership email to InAJiffy.eu: owner to approve and send.
 
 ## Now: verification (blocks everything else)
 

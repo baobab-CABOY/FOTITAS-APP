@@ -17,6 +17,7 @@ Last updated 2026-12-12 (V1.8.2 BETA on branch `feat/printers-v177`). Rule: a ro
 | `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
+| `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
 
 ### V1.8.2 (2026-12-12)
 - Owner report (M110, V1.8.1 tests): still very dark by default; Advanced → Intensity did nothing; 50×80 white strip on the left; 40×30 white bar on top; 30×50 slightly skewed with white around. Asked for a "safe margin".
@@ -182,3 +183,9 @@ Branch: `feat/8-page-zine-profile-compact-ui` (not merged to main).
 - Table policies checked: RLS on every public table; `admins` has a read-own policy only (no way to self-promote); `profiles_guard` stops users changing their own tier; likes / reports / poll votes are one per user (primary keys).
 - Open: leaked-password protection (dashboard setting, Pro plan); public `community` bucket keeps hidden posts' files reachable by direct link; users can edit their own warning text when marking it seen (low risk).
 - `terms.html` added: draft terms of use v2, marked "not in force". The app still uses agreement v1. Rendered in headless Chrome at phone width; not linked from the app yet.
+
+## 2026-12-12 · V1.7.7 BETA TiMini catalogue + `tiny` driver (Claude)
+- Implemented in `index.html` (main only; `multi/` not changed): catalogue lookup `timiniMatch`, driver `REG.tiny`, detection score 4 (beats GB0x) when the catalogue knows the name and the printer has AE01 without AE03.
+- Checked: `tests/t20.js` all pass: 8 golden jobs byte-for-byte equal to TiMini Print Community commit 41ee2847 (`PrinterProtocol.build_job`), names, ambiguous/short-prefix names refused, detection, a 450-row heat-banded dry run equal to `tinyJob`, dry run writes 0 bytes. Fresh-agent review done: fixed energy cap (darkness ≤ 3), loose prefix matching, Delay override, verbatim upstream NOTICE. Full `npm test` passes (t18's `ERR … reading '0'` line is the known jsdom noise).
+- **Not checked:** any real printer, Bluefy. The catalogue's `use_spp` flag (83 of 131 TiMini profiles) means TiMini prefers Classic Bluetooth for those models; whether each also offers BLE is unknown.
+- Conflict to settle on hardware: TiMini maps MX05–MX13 and X6 to the MXW01 family (`v5x`); our GB0x list includes them. Detection already sends AE03 printers to the MXW01 driver.
