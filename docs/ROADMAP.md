@@ -176,4 +176,24 @@ Pipeline: **Source (MAKE) → Transforms (TRANSFORM, stacked) → Layout (SHAPE)
   2. Blank canvas MAKE; move live Funny Mirror / Doodle / Pixel Art onto Camera/Blank + transform.
   3. Stacking engine (one re-render chain, max 3, reorder, memory gates).
   4. Chain chips.
-- Also: Impact Label font (needs the font file from the owner, or a host allowed for download); keep Community posts after account deletion (owner decision + SQL).
+- Also: ~~Impact Label font~~ (done V1.8.4, owner file); ~~keep Community posts after account deletion~~ (done V1.8.4: app + `docs/supabase/v184_keep_posts.sql`, owner must run it).
+- **V1.8.4 status:** step 1 done (pipeline categories on every mod + Mod Store pills MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT · BETA LAB · DIY). Steps 2–4 are next.
+
+## Owner list 2026-12-14 (after V1.8.3 tests)
+**Fix later (printers):**
+- **M110 long prints:** find a fix. Blocks of ≤ 1200 rows (V1.8.3) are still unverified on paper for jobs longer than one block. The owner reports that stickers and sizes now work on the M110.
+- **B1 on a continuous roll:** the picture looks distorted; labels (gap media) look right. Suspects (unverified): the line width or the rows per block differ between continuous and gap jobs, or the paper-feed compensation. Need: a log plus a photo of the same picture on a roll and on a label.
+- **B1 cooling:** done in V1.8.4. Niimbot printers get twice the heat budget before the cool-down starts. Unverified on long jobs.
+
+**To do:**
+- **Print copies:** a button next to Print to print the same thing N times, with a pause in between (heat guard still on).
+- **Contact:** In a Jiffy, https://inajiffy.eu/ (owner lead; purpose not stated yet, ask the owner).
+- **Font dive:** look for better open fonts (OFL / Apache). The owner will pay for the ones they like. Build a preselected good set of 10. Check every licence for app-store use (see LAUNCH-CHECKLIST).
+- **World map in Community → Art:** see where pictures were taken, zoom in, see the pictures.
+  - Needs: opt-in location per post (rounded to about 1 km, never exact), a map that works offline or from an allowed tile host, and a privacy line in the agreement.
+  - Owner decision needed on the privacy rules and the map source before any work.
+- **Mods as separate files:** each mod in `mods/<name>.js` with the contract of `docs/MODS.md`. Proposal, needs the owner's OK: the app is one file on purpose until the store port.
+- **Pipeline steps 2–4:** Blank canvas MAKE, the stacking engine (max 3 transforms, reorder, re-render from the source), and chain chips on the stage.
+- **My skin v2:** share skins in Community, skins for Kid mode, an animated background.
+- **Video v2:** record the photobooth and Kid mode, choose the frame rate, print a "flip book" strip from a clip.
+- **Short story v2:** a zine layout (8 pages) from a story, and a story from the Roll in one tap.

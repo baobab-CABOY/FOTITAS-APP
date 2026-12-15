@@ -13,3 +13,9 @@ From Google Fonts, packaged by Fontsource (npm `@fontsource/*`). Latin subset, w
 | reenie-beanie.woff2 | Reenie Beanie (James Grieshaber) | SIL OFL 1.1 |
 | saira-extra-condensed.woff2 | Saira Extra Condensed 700 (Omnibus-Type) | SIL OFL 1.1 |
 All may be used, embedded and redistributed in apps (including paid store apps); OFL fonts may not be sold on their own.
+
+## Not Google Fonts (V1.8.4)
+| File | Font | Licence |
+|---|---|---|
+| impact-label.ttf, impact-label-reversed.ttf | Impact Label (Michael Tension, Tension Type), owner-supplied file 2026-12-14 | Tension Type Free Font licence (`impact-label-licence.txt`): free for personal and commercial work, web embedding allowed, files must stay unmodified and travel with the licence. **Distribution for profit as part of a product needs Tension Type's permission**: ask (mtension@gmail.com) before a paid App Store / Play release. |
+

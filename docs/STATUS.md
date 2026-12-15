@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-13 (V1.8.3 BETA on branch `feat/printers-v177`). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -18,6 +18,24 @@ Last updated 2026-12-13 (V1.8.3 BETA on branch `feat/printers-v177`). Rule: a ro
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
+
+### V1.8.4 (2026-12-14)
+- **Owner report (V1.8.3 test link, Chrome Mac, M110):** stickers and label sizes now print right. No log pasted, so the row stays "owner reports", not log-verified. Still open: longer M110 prints.
+- **Owner report (B1):** cooling starts too early. A picture on the continuous roll looks distorted; labels look right.
+- **Changes (unverified on paper):** Niimbot heat budget ×2. No printer protocol bytes changed in V1.8.4.
+- **Software only** (headless Chrome 430 px + jsdom, no printer, no phone):
+  - Reset / start-up / sign-in leave every mod off.
+  - Session save and the Continue pop-up.
+  - Tiles stay in place in minimal and compact view.
+  - `e2e_mods.py`: 22/22 mods consistent.
+  - Tour (15 steps, opens and closes mods).
+  - Fonts (Impact Label loads, no scroll jump).
+  - Cloud Back, Ideas & challenges (FR).
+  - Museum: only the stage turns.
+  - Short story strip (3 panels).
+  - Video (fake camera): REC → mp4 kept, ▶ in the Roll.
+  - My skin kept after a reload.
+  - Decoupage AI ran on a drawn picture (no person, so "No person found"; real photos not tried).
 
 ### V1.8.3 (2026-12-13)
 - **Owner test, V1.8.2, M110 (Chrome Mac):**

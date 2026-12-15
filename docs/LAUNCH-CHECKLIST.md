@@ -40,6 +40,8 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 - Renewal terms next to the subscribe button, easy cancel (ROADMAP "Legal traps" #5); Québec consumer protection rules for distance contracts. (lawyer)
 - Refund policy; receipts.
 
+- [ ] **Impact Label font (V1.8.4):** its licence allows free use and web embedding, but distributing it "for profit … as part of your own product" needs Tension Type's permission. Ask by email before charging, or remove the font from paid builds (fonts/LICENSES.md).
+
 ## E. Marketing and brand
 
 - **Trademark search / filing for "FOTITAS"** (Canada, then US) before spending on marketing. Also protects the name under the French-language rules (registered trademarks get an exemption).

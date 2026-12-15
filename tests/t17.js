@@ -90,8 +90,9 @@ setTimeout(async ()=>{
  await w.eval(`COMM.store.post({gallery:'gift', author:'x', caption:'g', settings:'', image:__png, gift:null})`);
  ev(`acctShow()`);
  await T('delete-account button visible when signed in to an account',()=>{ if(ev(`$('acctDelZone').hidden`)) throw new Error('hidden'); });
+ const keepPaths=new Set(F.tables.posts.filter(p=>p.user_id==='u1').flatMap(p=>[p.image_path,p.gift_path]).filter(Boolean));   /* V1.8.4: post images stay */
  ev(`$('btnCloudDel').click(); $('delPass').value='password1'; $('delWord').value='delete'; $('btnDelGo').click()`); await wait(600);
- await T('delete account: rpc called, my files removed, signed out',()=>{ const r=[F.deleted.includes('u1'), Object.keys(F.files).filter(k=>k.startsWith('u1/')).length, ev(`!!CLOUD.user`), ev(`ACCT.user`)]; if(!r[0]||r[1]!==0||r[2]||r[3]) throw new Error(JSON.stringify(r)); });
+ await T('delete account: rpc called, my files removed except my Community post images (V1.8.4), signed out',()=>{ const keep=keepPaths; const r=[F.deleted.includes('u1'), Object.keys(F.files).filter(k=>k.startsWith('u1/')&&!keep.has(k)).length, ev(`!!CLOUD.user`), ev(`ACCT.user`)]; if(!r[0]||r[1]!==0||r[2]||r[3]) throw new Error(JSON.stringify(r)); return 'kept '+keep.size; });
  console.log(fails? 'T17 FAILURES: '+fails : 'T17 all passed');
  process.exit(fails?1:0);
 },400);

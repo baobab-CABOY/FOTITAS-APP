@@ -319,3 +319,27 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
   - `#lpLabelOnly` wraps the label-only settings.
   - `modOff('tabPaperCard')` asks first, then resets.
 - `acctKeep(id)` / `acctForm` filter account settings. `updateZineLivePreview(force)` guard. `.tab-card[hidden]` CSS.
+
+## V1.8.4 additions (2026-12-14)
+- **Clean start / Reset:** `allModsOff()` (script `#v184`), `window.fotQuiet` (timestamp; apply functions return early before it).
+- **Session:** `sessionSave()` every 5 s, when the page is hidden, and on `pagehide`. It writes the IndexedDB `fotita` → `roll` key `['\u0001session', 0]`: a Roll-style item plus `open` (open card IDs). `sessionOffer()` runs after the welcome and sign-in screens: a `fotiAsk` with Continue / Fresh start. `sessionClear()` runs on Reset. Sessions older than 14 days are dropped.
+- **Layout:** an open `#tabGrid` tile keeps its grid cell (`grid-column:auto`) and extends 12 px into its `.tab-body` (folder tab).
+- **Categories:** `MODS[].cat` ∈ make · transform · shape · experience · root · diy (+ `beta`). Mod Store pills come from `MOD_CATS`. The DIY pill shows only `#msDiyBox`. Kits are on top (`.mod-top`), `kitSaveNow()` saves at every tap.
+- **Tour:** `TOUR` entries are `[selector, title, text, cardToOpen?]`. `tourStart()` / `tourGo(i)` / `tourCloseOpened()` (it turns a mod off again if the tour switched it on). It is started after the first SNAP (`fotitasTourAfterSnap`), from 👤 `#btnProfTour`, and by `#prefTourNext` (start once at the next start).
+- **First print:** not pinned on top unless `fotitasWizTop === '1'`.
+- **Fonts:** `fonts/impact-label.ttf`, `fonts/impact-label-reversed.ttf` (+ licence). Keys `implabel` and `implabelrev`. Your fonts are listed first. A new font is switched on and used everywhere at once. `keepScroll()` wraps font list rebuilds.
+- **Community:** the "💡 Ideas & challenges" tab with `#ideasSwitch` (`COMM.ideasSub` = ideas | chal). `#commList.ideas-list` grid. The hidden `data-g="chal"` button still works and maps to the switch.
+- **☁ My cloud:** `#btnCloudPageBack`, `#cloudView` (tiny / small / infinite / large, saved in `fotitasCloudView`). Each picture has 🌍 (Community Art share box) and ★ (public gallery via `youStar`).
+- **📚 Short story** (`#tabStoryCard`, `SS`, MAKE): `ssAddEl`, `ssPanel(it, i)` (one panel W wide), `ssStrip()`, `ssApply()`.
+  - `#ssStrip` prints one strip (`src.mod = 'story'`).
+  - `#ssEach` prints each panel with `doPrint(last)` and waits `#ssDelay` seconds. Stop = the same button or ■.
+- **🎬 Video** (`#tabVideoCard`, `window.VID`):
+  - Opening starts LIVE and `vidMode(true)`. `#btnPrint` becomes ⏺ REC / ⏹ STOP; a capture handler runs before the photo handler.
+  - Countdown: `#vidCount` on the stage. Clips go to IndexedDB `fotitasVideos`/`v` (20 max) and into the Roll as an image item with `video: id` and a ▶ Play button.
+  - Player: `#vidPlayer` (Download / Share-camera roll / Delete / Close).
+- **🎨 My skin** (`#tabSkinCard`, `SKIN`, ROOT):
+  - Base theme, CSS vars on `<html>` (`--bg --card --fg --line --accent`), background picture (≤ 1280 px JPEG), a texture (`html.skin-tex body::after`), corners, shadow, outline, app font, tile style, icon size.
+  - Generated `<style id="skinStyle">`. Stored in `fotitasSkin` (current) and `fotitasSkins` (6 saved). Export / import `.json` (`magic: FOTITAS-SKIN`, known keys and safe values only).
+- **Decoupage:** `#cutAlgo` default `ai` (`cutAIRun()` uses `mfSegmenter()`; the mask is passed as `opt.aiMask` to `cutoutCanvas`).
+- **Heat:** `HEAT_MULT = {niimbot: 2}` multiplies `heatBudget()`.
+- **Account deletion:** keeps the images of the user's posts (`posts.image_path` / `gift_path`); see `docs/supabase/v184_keep_posts.sql`.

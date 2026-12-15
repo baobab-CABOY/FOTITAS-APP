@@ -2,6 +2,23 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## V1.8.4 (owner list 2026-12-14; fixes checked in headless Chrome + jsdom only, nothing printed)
+- **Reset (and start-up) switched Funny Mirror and Optical back on.**
+  - Cause: Reset fires `input` on every slider so the labels show the defaults. The Funny Mirror slider handler calls `fmApply()` 120 ms later (mirror ON), and the Optical panel's capture handler sets `activeZineSubTab = 'p3Optic'` (Optical ON). Reset never cleared `preFx` or `activeZineSubTab`.
+  - Fix: `allModsOff()`, called by Reset (twice, also after the delayed re-renders), by sign-in and cloud settings, and at start-up. A `window.fotQuiet` window makes the apply functions (mirror, beta `send`, Mask & Fawn, Short story) ignore re-fired sliders.
+- **Minimal and compact view: opening a mod moved every other mod.** Cause: a V1.8.3 rule (`#tabGrid > .tab-card.open > .tab-toggle{grid-column:1/-1}`) made the open tile take a whole row. Fix: the tile stays in its cell and grows down into its settings like a folder tab (same colour, no line between). Checked: no tile changes place in its row.
+- **Mods that could not come back on after OFF.**
+  - Pixel Art switched on only the first time it was opened.
+  - Mask & Fawn: the sliders did nothing after OFF.
+  - Fix: opening turns Pixel Art on every time. Mask & Fawn re-applies when it is reopened or when a control changes.
+  - New check `tests/e2e_mods.py`: 22/22 mods pass.
+- **Ticking a font scrolled the page to the bottom (Chrome).** Cause: rebuilding the Sticker font list (`lblFont`) made Chrome scroll. The hidden checkbox also had no positioned parent. Fix: `keepScroll()` around the font list rebuilds, and `.cute-sw{position:relative}`.
+- **☁ My cloud ← Back did nothing.** Cause: duplicate ID `btnCloudBack`; the sign-in card's button got the handler. Fix: `btnCloudPageBack`.
+- **Guided tour "failed in Chrome".** The First print card's "Show me around" started an old tour whose bubble had no position on screen. Fix: one tour (`tourStart`), started after the first SNAP, from the profile, ?, Search and First print.
+- **Museum vertical: every picture turned from horizontal to vertical during its transition.** Cause: an old per-picture `rotate(±90deg)` rule animated with each fade, on top of the whole-stage rotation. Fix: only the stage turns, once.
+- **Ideas: text cut and boxes too narrow.** Cause: the Ideas list kept the Art feed's "tiny" 5-column class. Fix: its own grid (cards ≥ 260 px, text wraps), and filters on top.
+- **Custom kits "did not save and erased everything".** Causes: the edit bar was at the bottom, out of view; a new kit started empty; tapping a kit applied it at once and hid every other mod. Fix: kits are on top, saved at every tap, and a new kit starts from the installed mods. Applying a kit asks first.
+
 ## V1.8.3 (owner list 2026-12-13; fixes simulation / headless-Chrome tested only)
 - **Arrow sticker on every start-up.** Cause: the Tabler library thumbnails call `updateZineLivePreview()` when they load, and that replaced the stage with a sticker. Fix: it runs only while Sticker or Optical is open, or the stage already shows a sticker.
 - **Mods / filters back after signing in.** Cause: the account stored every form field, mod controls included. Fix: `acctForm` keeps fields outside mod cards, plus Look.
