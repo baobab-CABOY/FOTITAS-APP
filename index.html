@@ -1150,6 +1150,10 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .vid-player .row{gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}.vid-player .pill{background:#fff;color:#111}
 .vid-count{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:7;background:#dc2626;color:#fff;font:900 22px/1 "Space Mono",monospace;padding:6px 14px;border-radius:999px;box-shadow:0 2px 0 #000;pointer-events:none}.vid-count[hidden]{display:none}.vid-count::before{content:'● ';animation:vidBlink 1s steps(2) infinite}@keyframes vidBlink{50%{opacity:0}}
 body.vid-mode #btnPrint{background:#dc2626!important;color:#fff!important}
+/* V1.8.4 My skin */
+.skin-cols{display:flex;flex-wrap:wrap;gap:8px}.skin-cols label{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px}.skin-cols input[type=color]{width:44px;height:36px;padding:0;border:2px solid var(--line);border-radius:10px;background:none}
+.skin-saved{gap:6px;flex-wrap:wrap;margin:6px 0}
+html.skin-tex body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;background-image:var(--skTex);opacity:var(--skTexOp,.25);mix-blend-mode:multiply}
 /* ===== Dec 9: mods open like Look · Frame · Strip (bubbles stay put, settings appear underneath) ===== */
 #tabGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row dense!important;column-gap:8px!important;row-gap:8px!important}
 #tabGrid > .tab-card{display:contents!important}
@@ -1596,6 +1600,7 @@ html,body{touch-action:manipulation}
   </div>
   <p id="cloudUse" class="comm-note"></p>
   <div id="cloudMeter" class="cloud-meter"><i></i></div>
+  <div class="comm-tools"><select id="cloudView" aria-label="View"><option value="tiny">░ Tiny</option><option value="small" selected>▦ Small</option><option value="infinite">∞ Infinite scroll</option><option value="large">▢ Large</option></select></div>
   <div id="cloudList" class="comm-list cloud-list"></div>
 </div>
 <div id="fotiAsk" class="foti-ask" hidden role="dialog" aria-modal="true"><div class="foti-ask-box"><b id="fotiAskT"></b><p id="fotiAskP"></p><div id="fotiAskBtns" class="foti-ask-btns"></div></div></div>
@@ -3072,6 +3077,37 @@ html,body{touch-action:manipulation}
 </div>
 
 <!-- Mod Store (BETA): choose which modules show in the app -->
+<div class="card tab-card" id="tabSkinCard">
+  <button type="button" class="tab-toggle" data-target="tabSkinBody"><span class="chev">🎨 My skin</span></button>
+  <div class="tab-body" id="tabSkinBody" hidden>
+    <p class="bhint">Make the app yours: start from a theme, then change colours, background, texture, buttons and how the mods look. Saved on this phone.</p>
+    <label class="sl" style="margin-top:0">Start from a theme<select id="skBase"></select></label>
+    <p class="label" style="margin-top:8px">Colours</p>
+    <div class="skin-cols"><label>Background<input type="color" id="skBg"></label><label>Cards<input type="color" id="skCard"></label><label>Text<input type="color" id="skFg"></label><label>Lines<input type="color" id="skLine"></label><label>Accent<input type="color" id="skAcc"></label></div>
+    <p class="label" style="margin-top:8px">Background picture</p>
+    <div class="row"><button type="button" id="skBgPick" class="pill">🖼 My picture</button><button type="button" id="skBgNone" class="pill">✕ None</button><select id="skBgFit" aria-label="Background fit"><option value="cover" selected>Fill the screen</option><option value="tile">Tile</option><option value="top">Banner on top</option></select></div>
+    <label class="sl">Picture strength <b id="skBgOpV">100%</b><input id="skBgOp" type="range" min="10" max="100" value="100"></label>
+    <p class="label" style="margin-top:8px">Texture on top</p>
+    <div class="row"><select id="skTex" aria-label="Texture"><option value="none" selected>None</option><option value="grain">Paper grain</option><option value="dots">Dots</option><option value="grid">Grid</option><option value="lines">Lines</option><option value="scan">Scanlines</option><option value="mine">My texture</option></select><button type="button" id="skTexPick" class="pill">🖼 My texture</button></div>
+    <label class="sl">Texture strength <b id="skTexOpV">25%</b><input id="skTexOp" type="range" min="5" max="80" value="25"></label>
+    <p class="label" style="margin-top:8px">Buttons &amp; cards</p>
+    <div class="grid2">
+      <label class="sl">Corners<select id="skRad"><option value="">Theme</option><option value="0">Square</option><option value="8">Soft</option><option value="18">Round</option><option value="999">Pill</option><option value="blob">Blob</option></select></label>
+      <label class="sl">Shadow<select id="skSh"><option value="">Theme</option><option value="none">None</option><option value="hard">Hard (zine)</option><option value="soft">Soft</option><option value="glow">Glow</option></select></label>
+      <label class="sl">Outline<select id="skBw"><option value="">Theme</option><option value="0">None</option><option value="1">Thin</option><option value="2">Normal</option><option value="4">Bold</option></select></label>
+      <label class="sl">App font<select id="skFont"><option value="">Theme</option><option value='"Space Mono","Courier New",monospace'>Mono</option><option value='"FT Special Elite","Courier New",monospace'>Typewriter</option><option value='"FT Permanent Marker",cursive'>Marker</option><option value='"FT Bangers",Impact,sans-serif'>Comic</option><option value='Georgia,serif'>Serif</option><option value='-apple-system,system-ui,sans-serif'>Clean</option></select></label>
+    </div>
+    <p class="label" style="margin-top:8px">How the mods look</p>
+    <div class="grid2">
+      <label class="sl">Tiles<select id="skTile"><option value="">Theme</option><option value="filled">Filled with colour</option><option value="sticker">Stickers (tilted)</option><option value="glass">Glass</option><option value="flat">Flat</option></select></label>
+      <label class="sl">Icon size <b id="skIconV">100%</b><input id="skIcon" type="range" min="70" max="160" value="100"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><input id="skName" maxlength="20" placeholder="Skin name" aria-label="Skin name"><button type="button" id="skSave" class="pill cap-start">💾 Save skin</button></div>
+    <div id="skSaved" class="row skin-saved"></div>
+    <div class="row"><button type="button" id="skExport" class="pill">⬆ Export</button><button type="button" id="skImport" class="pill">⬇ Import</button><button type="button" id="skReset" class="pill">↺ Back to the theme</button></div>
+    <input type="file" id="skFile" accept="image/*" hidden><input type="file" id="skJson" accept=".json,.fotitas-skin,application/json" hidden>
+  </div>
+</div>
 <div class="card tab-card" id="tabStoryCard">
   <button type="button" class="tab-toggle" data-target="tabStoryBody"><span class="chev">📚 Short story</span></button>
   <div class="tab-body" id="tabStoryBody" hidden>
@@ -9293,6 +9329,7 @@ const MODS = [
   {id: 'tabSmearCard',    icon: '🌊', name: 'Time Smear',       desc: 'Record once, smear time 9 ways', cat: 'make'},
   {id: 'tabMirrorCard',   icon: '🪞', name: 'Funny Mirror',     desc: 'Big head, tall, twins, kaleido', cat: 'transform'},
   {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
+  {id: 'tabSkinCard',     icon: '🎨', name: 'My skin',  desc: 'Your own look for the app: colours, background picture, texture, buttons, how the mods look', cat: 'root'},
   {id: 'tabStoryCard',    icon: '📚', name: 'Short story',  desc: 'Pictures with one or two lines of text each, printed as one long strip or one by one', cat: 'make'},
   {id: 'tabMaskCard',     icon: '🦌', name: 'Mask & Fawn', desc: 'Blur, dodge, burn and pixels with your finger; cut out the subject; put it on another picture', cat: 'transform'},
   {id: 'tabVideoCard',     icon: '🎬', name: 'Video', desc: '15-second videos of the live view with your mods, and the time-bending photobooth', cat: 'experience'},
@@ -10968,7 +11005,7 @@ async function cloudSaveCurrent(){
   }catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your cloud is full (50 MB).' : errStr(e)), 'err'); }
 }
 async function cloudRender(){
-  const list = $('cloudList'); list.innerHTML = '';
+  const list = $('cloudList'); list.innerHTML = ''; list.className = 'comm-list cloud-list comm-view-' + ($('cloudView') ? $('cloudView').value : 'small');   /* V1.8.4: same views as Community → Art */
   if(!CLOUD.user){ $('cloudUse').textContent = 'Sign in to your FOTITAS account (👤) to keep your images here.'; return; }
   $('cloudUse').textContent = 'Loading…';
   try{
@@ -10993,7 +11030,11 @@ async function cloudRender(){
       const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
         try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path])); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      row.append(toRoll, dl, del); card.appendChild(row); list.appendChild(card);
+      const getC = async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(path)));
+      const toComm = pillBtn('🌍'); toComm.title = 'Share to Community (Art)'; toComm.addEventListener('click', async () => {   /* V1.8.4 */
+        try{ const c = await getC(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); cloudClose(); commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 200); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      const toGal = pillBtn('★'); toGal.title = 'Put it in the gallery on your public profile'; armed(toGal, 'Public?', async () => { try{ const c = await getC(); if(typeof youStar === 'function') await youStar(c, ['cloud'], toGal); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      row.append(toRoll, toComm, toGal, dl, del); card.appendChild(row); list.appendChild(card);
     });
   }catch(e){ $('cloudUse').textContent = 'Could not load your cloud: ' + errStr(e); }
 }
@@ -11001,6 +11042,7 @@ function cloudOpen(){ if(!$('commPage').hidden) commClose(); $('cloudPage').hidd
 function cloudClose(){ $('cloudPage').hidden = true; document.body.classList.remove('comm-open'); }
 $('btnCloud').addEventListener('click', cloudOpen);
 $('btnCloudPageBack').addEventListener('click', cloudClose);
+{ const cv = $('cloudView'); try{ cv.value = localStorage.getItem('fotitasCloudView') || 'small'; }catch(_){} cv.addEventListener('change', () => { try{ localStorage.setItem('fotitasCloudView', cv.value); }catch(_){} cloudRender(); }); }
 $('btnExportCloud').addEventListener('click', () => { $('exportMenu').hidden = true; cloudSaveCurrent(); });
 
 /* ---------- Ban notice + admin check at sign-in ---------- */
@@ -15393,6 +15435,70 @@ document.querySelector('#tabVideoCard > .tab-toggle').addEventListener('click', 
 { const _mo = modOff; modOff = function(id){ if(id === 'tabVideoCard'){ vidMode(false); try{ updPrint(); }catch(_){} } return _mo.apply(this, arguments); }; }
 $('btnPbCard').addEventListener('click', () => { if(VID.on){ vidMode(false); try{ updPrint(); }catch(_){} } }, true);
 vidListRender();
+
+/* ===================== V1.8.4 🎨 MY SKIN: your own look (ROOT mod) =====================
+   A skin = a base theme + overrides (CSS variables on <html>, one generated <style id="skinStyle">). Pictures are kept small (≤ 1280 px JPEG).
+   Stored in localStorage "fotitasSkin" (current) and "fotitasSkins" (up to 6 saved). Export / import as .json. */
+const SKIN_KEYS = ['base', 'bg', 'card', 'fg', 'line', 'acc', 'bgImg', 'bgFit', 'bgOp', 'tex', 'texImg', 'texOp', 'rad', 'sh', 'bw', 'font', 'tile', 'icon'];
+let SKIN = {}; try{ SKIN = JSON.parse(localStorage.getItem('fotitasSkin') || '{}') || {}; }catch(_){ SKIN = {}; }
+const SKIN_TEX = {grain: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+  dots: 'radial-gradient(#000 1px, transparent 1.6px) 0 0/10px 10px', grid: 'linear-gradient(#0003 1px, transparent 1px) 0 0/16px 16px, linear-gradient(90deg, #0003 1px, transparent 1px) 0 0/16px 16px',
+  lines: 'repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 22px)', scan: 'repeating-linear-gradient(0deg, #0004 0 1px, transparent 1px 3px)'};
+function skinSmall(file, max){ return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = () => rej(new Error('not an image')); im.src = u; }); }
+function skinApply(){
+  const R = document.documentElement, S = SKIN;
+  if(S.base){ try{ setTheme(S.base, true); }catch(_){} }
+  [['--bg', S.bg], ['--card', S.card], ['--fg', S.fg], ['--line', S.line], ['--accent', S.acc]].forEach(([k, v]) => { if(v) R.style.setProperty(k, v); else R.style.removeProperty(k); });
+  let css = '';
+  if(S.bgImg){ const fit = S.bgFit || 'cover', op = (S.bgOp || 100) / 100;
+    css += 'body{background-image:linear-gradient(rgba(255,255,255,' + (1 - op).toFixed(2) + '),rgba(255,255,255,' + (1 - op).toFixed(2) + ')),url(' + S.bgImg + ')!important;background-attachment:fixed!important;' + (fit === 'tile' ? 'background-size:auto,320px!important;background-repeat:repeat!important;' : fit === 'top' ? 'background-size:auto,100% auto!important;background-repeat:no-repeat!important;background-position:top center!important;' : 'background-size:auto,cover!important;background-position:center!important;') + '}'; }
+  const tex = S.tex === 'mine' && S.texImg ? 'url(' + S.texImg + ')' : SKIN_TEX[S.tex];
+  R.classList.toggle('skin-tex', !!tex); if(tex){ R.style.setProperty('--skTex', tex); R.style.setProperty('--skTexOp', ((S.texOp || 25) / 100).toFixed(2)); }
+  const btn = '.pill,button.pill,.tab-toggle,.zinester-print,.icon-only,.card,.comm-card';
+  if(S.rad !== undefined && S.rad !== ''){ css += S.rad === 'blob' ? btn + '{border-radius:22px 8px 18px 10px / 10px 18px 8px 22px!important}' : btn + '{border-radius:' + (+S.rad) + 'px!important}'; }
+  if(S.sh){ css += btn + '{box-shadow:' + ({none: 'none', hard: '3px 3px 0 var(--line)', soft: '0 4px 14px rgba(0,0,0,.18)', glow: '0 0 0 2px var(--accent),0 0 14px var(--accent)'}[S.sh]) + '!important}'; }
+  if(S.bw !== undefined && S.bw !== ''){ css += btn + '{border-width:' + (+S.bw) + 'px!important}'; }
+  if(S.font){ css += 'body,button,input,select,textarea{font-family:' + S.font + '!important}'; }
+  if(S.tile === 'filled') css += '#tabGrid>.tab-card>.tab-toggle{background:color-mix(in srgb,var(--accent) 22%,var(--card))!important}';
+  if(S.tile === 'sticker') css += '#tabGrid>.tab-card:not(.open)>.tab-toggle{transform:rotate(-1.5deg)}#tabGrid>.tab-card:nth-child(even):not(.open)>.tab-toggle{transform:rotate(1.8deg)}#tabGrid>.tab-card>.tab-toggle{box-shadow:3px 3px 0 var(--line)!important;border-width:3px!important}';
+  if(S.tile === 'glass') css += '#tabGrid>.tab-card>.tab-toggle{background:color-mix(in srgb,var(--card) 55%,transparent)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}';
+  if(S.tile === 'flat') css += '#tabGrid>.tab-card>.tab-toggle{box-shadow:none!important;border-left-width:2px!important}';
+  if(S.icon && +S.icon !== 100) css += '#tabGrid>.tab-card>.tab-toggle .ti{font-size:' + (+S.icon / 100 * 1.3).toFixed(2) + 'em!important}#tabGrid>.tab-card>.tab-toggle .ti svg{transform:scale(' + (+S.icon / 100).toFixed(2) + ')}';
+  let st = $('skinStyle'); if(!st){ st = document.createElement('style'); st.id = 'skinStyle'; document.head.appendChild(st); } st.textContent = css;
+  try{ localStorage.setItem('fotitasSkin', JSON.stringify(SKIN)); }catch(e){ log('My skin: this device is out of space (try a smaller picture).', 'err'); }
+}
+function skinUI(){
+  const sel = $('skBase'); if(!sel.options.length){ document.querySelectorAll('#stylePanel button[data-theme]').forEach(b => { const o = document.createElement('option'); o.value = b.dataset.theme; o.textContent = b.textContent.trim(); sel.appendChild(o); }); }
+  let cur = 'zine'; try{ cur = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){} sel.value = SKIN.base || cur;
+  const cs = getComputedStyle(document.documentElement), hex = v => { v = (v || '').trim(); if(/^#[0-9a-f]{6}$/i.test(v)) return v; if(/^#[0-9a-f]{3}$/i.test(v)) return '#' + [...v.slice(1)].map(c => c + c).join(''); const m = v.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : '#000000'; };
+  [['skBg', '--bg'], ['skCard', '--card'], ['skFg', '--fg'], ['skLine', '--line'], ['skAcc', '--accent']].forEach(([id, k]) => { $(id).value = hex(cs.getPropertyValue(k)); });
+  $('skBgFit').value = SKIN.bgFit || 'cover'; $('skBgOp').value = SKIN.bgOp || 100; $('skBgOpV').textContent = $('skBgOp').value + '%'; $('skTex').value = SKIN.tex || 'none'; $('skTexOp').value = SKIN.texOp || 25; $('skTexOpV').textContent = $('skTexOp').value + '%';
+  ['rad', 'sh', 'bw', 'font', 'tile'].forEach(k => { const e = $('sk' + k[0].toUpperCase() + k.slice(1)); if(e) e.value = SKIN[k] || ''; }); $('skIcon').value = SKIN.icon || 100; $('skIconV').textContent = $('skIcon').value + '%';
+  skinSavedRender();
+}
+function skinSavedRender(){ const box = $('skSaved'); box.innerHTML = ''; let L = []; try{ L = JSON.parse(localStorage.getItem('fotitasSkins') || '[]') || []; }catch(_){}
+  L.forEach((k, i) => { const w = document.createElement('span'); w.className = 'kit-pill'; const a = pillBtn(k.name || 'Skin ' + (i + 1)); a.addEventListener('click', () => { SKIN = Object.assign({}, k.skin); skinApply(); skinUI(); log('🎨 Skin: ' + (k.name || ''), 'ok'); });
+    const x = pillBtn('✕'); x.addEventListener('click', () => { L.splice(i, 1); try{ localStorage.setItem('fotitasSkins', JSON.stringify(L)); }catch(_){} skinSavedRender(); }); w.append(a, x); box.appendChild(w); }); }
+$('skBase').addEventListener('change', () => { SKIN = {base: $('skBase').value}; skinApply(); skinUI(); });   /* a new base starts clean */
+[['skBg', 'bg'], ['skCard', 'card'], ['skFg', 'fg'], ['skLine', 'line'], ['skAcc', 'acc']].forEach(([id, k]) => $(id).addEventListener('input', () => { SKIN[k] = $(id).value; skinApply(); }));
+[['skRad', 'rad'], ['skSh', 'sh'], ['skBw', 'bw'], ['skFont', 'font'], ['skTile', 'tile'], ['skBgFit', 'bgFit'], ['skTex', 'tex']].forEach(([id, k]) => $(id).addEventListener('change', () => { SKIN[k] = $(id).value; if(k === 'tex' && SKIN.tex === 'mine' && !SKIN.texImg){ $('skFile').dataset.for = 'tex'; $('skFile').click(); } skinApply(); }));
+[['skBgOp', 'bgOp', '%'], ['skTexOp', 'texOp', '%'], ['skIcon', 'icon', '%']].forEach(([id, k, u]) => $(id).addEventListener('input', () => { SKIN[k] = +$(id).value; $(id + 'V').textContent = $(id).value + u; skinApply(); }));
+$('skBgPick').addEventListener('click', () => { $('skFile').dataset.for = 'bg'; $('skFile').click(); });
+$('skTexPick').addEventListener('click', () => { $('skFile').dataset.for = 'tex'; $('skFile').click(); });
+$('skBgNone').addEventListener('click', () => { delete SKIN.bgImg; skinApply(); });
+$('skFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; try{ const forTex = $('skFile').dataset.for === 'tex', d = await skinSmall(f, forTex ? 512 : 1280);
+    if(forTex){ SKIN.texImg = d; SKIN.tex = 'mine'; $('skTex').value = 'mine'; } else SKIN.bgImg = d; skinApply(); }catch(err){ log('My skin: ' + errStr(err), 'err'); } });
+$('skSave').addEventListener('click', () => { let L = []; try{ L = JSON.parse(localStorage.getItem('fotitasSkins') || '[]') || []; }catch(_){} const name = ($('skName').value || '').trim() || ('Skin ' + (L.length + 1));
+  L = L.filter(k => k.name !== name); L.unshift({name, skin: Object.assign({}, SKIN)}); L = L.slice(0, 6); try{ localStorage.setItem('fotitasSkins', JSON.stringify(L)); log('🎨 Skin saved: ' + name, 'ok'); }catch(_){ log('My skin: this device is out of space (use smaller pictures).', 'err'); } skinSavedRender(); });
+$('skExport').addEventListener('click', () => { const b = new Blob([JSON.stringify({magic: 'FOTITAS-SKIN', version: 1, name: ($('skName').value || 'my skin'), skin: SKIN})], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'fotitas-skin.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+$('skImport').addEventListener('click', () => $('skJson').click());
+$('skJson').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; try{ const o = JSON.parse(await f.text()); if(o.magic !== 'FOTITAS-SKIN' || typeof o.skin !== 'object') throw new Error('not a FOTITAS skin');
+    const sk = {}; SKIN_KEYS.forEach(k => { const v = o.skin[k]; if(v == null) return; if(/Img$/.test(k)){ if(typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 3e6) sk[k] = v; } else if(typeof v === 'string' ? v.length < 120 && !/[<>{};]|url\(|expression/i.test(v) : typeof v === 'number') sk[k] = v; });   /* review: only known keys, safe values */
+    SKIN = sk; skinApply(); skinUI(); log('🎨 Skin imported: ' + (o.name || ''), 'ok'); }catch(err){ log('My skin: ' + errStr(err), 'err'); } });
+$('skReset').addEventListener('click', () => { const b = SKIN.base; SKIN = b ? {base: b} : {}; skinApply(); skinUI(); });
+document.querySelector('#tabSkinCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabSkinCard').classList.contains('open')) skinUI(); }, 40));
+$('stylePanel').addEventListener('click', e => { if(e.target.closest('button[data-theme]') && Object.keys(SKIN).length){ SKIN = {}; skinApply(); } }, true);   /* picking a plain theme in the profile drops the skin */
+if(Object.keys(SKIN).length) skinApply();
 
 /* ---------- Community: Ideas & challenges in one tab ---------- */
 { const sw = $('ideasSwitch'); if(sw && $('commTools')) $('commTools').after(sw); if(sw) sw.addEventListener('click', e => { const b = e.target.closest('[data-is]'); if(!b) return; COMM.ideasSub = b.dataset.is; COMM.gallery = 'ideas'; commRender(); }); }
