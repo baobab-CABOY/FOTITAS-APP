@@ -1,8 +1,19 @@
 # FOTITAS roadmap
 
-Last updated 2026-12-03. Current: **V1.6.0 BETA** main app (V1.6.0 fun theme-coloured logo, Canvas crop, live filter, Reset, HD export, Mural align tools, new Collage edge finder + hand fixes, 3D photo import + zoom; email sign-in with settings on every device + live Community on Supabase; V1.4.1 memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-12-14 (iOS-first path added). Earlier: 2026-12-03. Current: **V1.6.0 BETA** main app (V1.6.0 fun theme-coloured logo, Canvas crop, live filter, Reset, HD export, Mural align tools, new Collage edge finder + hand fixes, 3D photo import + zoom; email sign-in with settings on every device + live Community on Supabase; V1.4.1 memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue), `TECHNICAL-ARCHITECTURE.md` (approved cross-platform architecture and M1).
+
+## iOS first (owner, 2026-12-14) — full plan in `IOS-PATH.md`
+
+The first store app is **iOS**, built and run from **Xcode** on the owner's iPhone, with native Bluetooth (CoreBluetooth via Capacitor plugin). Same approved stack; this changes the order, not the tools. Native moves up from "after demand gates" to the next engineering track, running next to printer verification.
+
+1. **I0 Ground:** `apps/ios-shell/`, CI on GitHub Actions, SQL moved to `supabase/migrations/` + staging.
+2. **I1 Hello printer:** today's `index.html` bundled offline in Capacitor; `BT` gets a native BLE backend; M02X + C9 print from the Xcode build.
+3. **I2 Native feel:** camera, photo picker, share sheet, background-safe printing, SQLite + files for the Roll.
+4. **I3 Accounts + data:** same Supabase; Sign in with Apple; Pro plan (backups); additive migrations + `min_app_version`.
+5. **I4 Apple review pack:** checklist in `IOS-PATH.md` §4, TestFlight with real testers and printers, Pro via In-App Purchase.
+6. **I5 Everywhere:** web build from the same code, Android (`android/`), Mac (iPad app on Apple silicon); React/TS migration (M1) continues inside it.
 
 ## Platform architecture (owner-approved 2026-12-01)
 
