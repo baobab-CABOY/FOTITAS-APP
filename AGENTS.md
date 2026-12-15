@@ -105,6 +105,7 @@ The repository must remain understandable across AI sessions. After any meaningf
 - `docs/MARKET-AND-TEST-PRINTERS.md`: sourced research, estimates, and purchase/testing plans.
 
 - `docs/I18N.md` + the language block in `index.html`: every new UI string needs a French and a Spanish line (owner request 2026-12-10; `tests/t23.js` checks it).
+- `docs/MODS.md`: the contract every mod follows (open = ON, OFF = back to before, reopen = ON, Reset = OFF, own state, FR/ES). Run `python3 tests/e2e_mods.py` after any change to a mod (owner request 2026-12-14).
 
 Do not update every document mechanically. Update all that are materially affected. Keep dates current and distinguish sourced facts from estimates and assumptions. Never delete inconvenient history; append corrections or superseding decisions.
 

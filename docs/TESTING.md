@@ -30,6 +30,11 @@ Printer: …     Paper: …
 + the pasted log
 ```
 
+## 2b. Software checks the agent runs (no printer)
+- `cd tests && npm test`: jsdom suite (t4…t24).
+- `python3 tests/e2e_mods.py`: real headless Chrome; every mod open → OFF → reopen → slider → Reset (V1.8.4, see docs/MODS.md).
+- These prove the code runs, not that a printer prints.
+
 ## 3. Rules the agent follows with your results
 - A printer becomes "works" in `docs/STATUS.md` only with a real print + log + build number.
 - "Printed but …" is recorded as a bug with the log, not as "works".

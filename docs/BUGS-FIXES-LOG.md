@@ -11,12 +11,19 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
   - Pixel Art switched on only the first time it was opened.
   - Mask & Fawn: the sliders did nothing after OFF.
   - Fix: opening turns Pixel Art on every time. Mask & Fawn re-applies when it is reopened or when a control changes.
-  - New check `tests/e2e_mods.py`: 22/22 mods pass.
+  - New check `tests/e2e_mods.py`: 23/23 mods pass.
 - **Ticking a font scrolled the page to the bottom (Chrome).** Cause: rebuilding the Sticker font list (`lblFont`) made Chrome scroll. The hidden checkbox also had no positioned parent. Fix: `keepScroll()` around the font list rebuilds, and `.cute-sw{position:relative}`.
 - **☁ My cloud ← Back did nothing.** Cause: duplicate ID `btnCloudBack`; the sign-in card's button got the handler. Fix: `btnCloudPageBack`.
 - **Guided tour "failed in Chrome".** The First print card's "Show me around" started an old tour whose bubble had no position on screen. Fix: one tour (`tourStart`), started after the first SNAP, from the profile, ?, Search and First print.
 - **Museum vertical: every picture turned from horizontal to vertical during its transition.** Cause: an old per-picture `rotate(±90deg)` rule animated with each fade, on top of the whole-stage rotation. Fix: only the stage turns, once.
 - **Ideas: text cut and boxes too narrow.** Cause: the Ideas list kept the Art feed's "tiny" 5-column class. Fix: its own grid (cards ≥ 260 px, text wraps), and filters on top.
+- **Reviewer pass (fresh agent, data formats) — fixed before push:**
+  - Session: the change check missed a new photo of the same size; it now tracks the picture and the whole form. Another profile's session is never offered, and sign-out / delete clear it. Only Look / Frame / Strip reopen on restore.
+  - Videos: a full storage quota now falls back to share / download (the IndexedDB abort was not handled).
+  - Skin import: whitelist only (hex colours, known options, clamped numbers, data: images). Before, a value could load a remote image.
+  - Account deletion: if the posts query fails, nothing is deleted (it used to fail open). Orphan posts get no profile / block target.
+  - SQL: the foreign key is now found by column, plus a check for an old storage-owner key.
+  - Short story waits for the head instead of skipping a picture.
 - **Custom kits "did not save and erased everything".** Causes: the edit bar was at the bottom, out of view; a new kit started empty; tapping a kit applied it at once and hid every other mod. Fix: kits are on top, saved at every tap, and a new kit starts from the installed mods. Applying a kit asks first.
 
 ## V1.8.3 (owner list 2026-12-13; fixes simulation / headless-Chrome tested only)

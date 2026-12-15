@@ -36,7 +36,7 @@ A mod is one card in `#tabGrid` (`<div class="card tab-card" id="tab<Name>Card">
 
 - `python3 tests/e2e_mods.py` (real headless Chrome). For every mod with an ON switch it does: open → ON? · OFF → off? · reopen → ON? · move a slider → still ON? · Reset → off?
   - Mods that need input first only have to pass OFF and Reset. They are listed in `NEEDS_INPUT` in the test.
-  - V1.8.4: 22/22 mods pass.
+  - V1.8.4: 23/23 mods pass.
 - `node tests/t23.js index.html` checks the translations.
 - Full suite before a release: `cd tests && npm test`.
 - A new mod adds itself to `MODS`, `MOD_ON` and, if it needs input first, to `NEEDS_INPUT`.

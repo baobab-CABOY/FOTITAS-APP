@@ -9637,7 +9637,7 @@ async function acctSignOut(){
   if(!ACCT.user) return;
   await acctSaveSettings().catch(()=>{}); await acctSyncRoll();
   log('Signed out: '+ACCT.user.display, 'ok');
-  ACCT.user = null; ACCT.saved = new Set();
+  ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   historyQueue.length = 0; renderHistory();
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on'); $('btnAccount').title = 'Your profile';
@@ -9649,7 +9649,7 @@ async function acctDelete(){
   await idb('profiles', 'readwrite', st => st.delete(key));
   for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t]));
   log('Profile deleted: '+ACCT.user.display+' (the Roll on screen is kept until you reload)', 'ok');
-  ACCT.user = null; ACCT.saved = new Set();
+  ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on'); acctShow();
 }
@@ -11244,7 +11244,7 @@ async function cloudDeleteAccount(){
   if(!CLOUD.user) return;
   const sb = await cloud(), uid = CLOUD.user.id;
   try{   /* V1.8.4 owner decision: your Community posts stay after you delete your account (docs/supabase/v184_keep_posts.sql); their images are kept */
-    let keep = new Set(); try{ const rows = sbOk(await sb.from('posts').select('image_path,gift_path').eq('user_id', uid).limit(5000)) || []; rows.forEach(r => { if(r.image_path) keep.add(r.image_path); if(r.gift_path) keep.add(r.gift_path); }); }catch(_){}
+    const keep = new Set(), rows = sbOk(await sb.from('posts').select('image_path,gift_path').eq('user_id', uid).limit(5000)) || []; rows.forEach(r => { if(r.image_path) keep.add(r.image_path); if(r.gift_path) keep.add(r.gift_path); });   /* review: if this query fails we remove nothing (the catch below) */
     const files = (sbOk(await sb.storage.from('community').list(uid, {limit: 1000})) || []).map(f => uid + '/' + f.name).filter(f => !keep.has(f));
     if(files.length) sbOk(await sb.storage.from('community').remove(files));
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
@@ -11252,7 +11252,7 @@ async function cloudDeleteAccount(){
   const key = 'cloud:' + uid;
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t])); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set();
+  CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on');
   log('Cloud account deleted (settings, likes and private images removed; your Community posts stay).', 'ok');
@@ -11288,7 +11288,7 @@ const COMM_CLOUD = {
     }
     this.cache = {};
     return rows.filter(r => !blocked.has(r.user_id)).map(r => {
-      const p = {id: r.id, gallery: r.gallery, author: r.author, authorKey: 'cloud:' + r.user_id, authorId: r.user_id, caption: r.caption, settings: r.settings,
+      const p = {id: r.id, gallery: r.gallery, author: r.author, authorKey: r.user_id ? 'cloud:' + r.user_id : '', authorId: r.user_id || null,   /* V1.8.4: user_id null = account deleted, post kept */ caption: r.caption, settings: r.settings,
         image: this.url(r.image_path), giftUrl: r.gift_path && String(r.settings || '').startsWith('8-page zine') ? this.url(r.gift_path) : null, gift: null, likes: r.likes || 0, reports: 0,
         mods: r.mods || '', inGallery: !!r.in_gallery,
         created: Date.parse(r.created_at), paths: [r.image_path, r.gift_path].filter(Boolean)};
@@ -15256,12 +15256,15 @@ setTimeout(() => { if(!src) allModsOff(); }, 1200);
 
 /* ---------- session: keep the work in progress ---------- */
 const SESSION_KEY = ['\u0001session', 0];
-let sessSig = '', sessEnc = null, sessBusy = false, sessOff = false;
+let sessSig = '', sessEnc = null, sessBusy = false, sessOff = false; const sessIds = new WeakMap(); let sessN = 0;
+const sessId = o => { if(!o || typeof o !== 'object') return 0; if(!sessIds.has(o)) sessIds.set(o, ++sessN); return sessIds.get(o); };
+const sessHash = t => { let h = 0; for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; };
 function sessionOpenCards(){ return [...document.querySelectorAll('#tabGrid > .tab-card.open, #lfGrid > .tab-card.open')].map(c => c.id).filter(Boolean); }
 async function sessionSave(force){
-  if(sessBusy || sessOff || !last || !src) return;
+  if(sessOff && $('fotiAsk').hidden) sessOff = false;   /* the pop-up was replaced by another one */
+  if((sessBusy && !force) || sessOff || !last || !src) return;
   if(document.querySelector('#kiosk:not([hidden]), .pb-ov:not([hidden])')) return;
-  const open = sessionOpenCards(), sig = [historyQueue.length, src && (src.w + 'x' + src.h + (src.mod || '')), JSON.stringify(collectForm()).length, open.join(','), rot, mirror, currentZoom, selectedStrips].join('|');
+  const open = sessionOpenCards(), sig = [historyQueue.length, sessId(src), sessId(src && src.el), sessHash(JSON.stringify(collectForm())), open.join(','), rot, mirror, currentZoom, cropCx, cropCy, selectedStrips].join('|');
   if(!force && sig === sessSig) return;
   sessBusy = true;
   try{
@@ -15283,11 +15286,12 @@ async function sessionOffer(){
   const o = await sessionGet(); if(!o || !o.kind || !o.saved) return;
   if(Date.now() - o.saved > 1000 * 3600 * 24 * 14){ sessionClear(); return; }   /* older than two weeks: drop it */
   if(src) return;   /* already working on something */
+  const me = (typeof ACCT !== 'undefined' && ACCT.user) ? ACCT.user.key : ''; if((o.user || '') !== me) return;   /* review: never offer another profile's picture */
   const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
   sessOff = true;
   fotiAsk('↩ ' + T('Continue where you left off?'), T('Your last picture and its settings were saved on this phone.'), [
     ['↩ ' + T('Continue'), async () => { sessOff = false; try{ const it = await deserializeItem(o); if(!it) return; await loadRollItem(it);
-        (o.open || []).forEach(id => { const c = $(id); const t = c && c.querySelector(':scope > .tab-toggle'); if(t && !c.classList.contains('open')) t.click(); });
+        (o.open || []).filter(id => { const c = $(id); return c && c.closest('#lfGrid'); }).forEach(id => { const c = $(id); const t = c.querySelector(':scope > .tab-toggle'); if(t && !c.classList.contains('open')) t.click(); });   /* review: only Look / Frame / Strip reopen; a mod reopened by a click would re-run and replace the restored picture */
         log('Session restored: back where you left off.', 'ok'); }catch(e){ log('Could not restore the last session: ' + errStr(e), 'err'); } }],
     ['✨ ' + T('Fresh start'), () => { sessOff = false; sessionClear(); }]]);
 }
@@ -15366,6 +15370,8 @@ $('ssEach').addEventListener('click', async () => {
   try{
     for(let i = 0; i < SS.items.length && !SS.stop; i++){
       const p = ssPanel(SS.items[i], i); sidewaysBanner = false; rot = 0; src = {el: p, w: p.width, h: p.height, mod: 'story'}; draw();
+      while((isPrintingSessionActive || overheated) && !SS.stop) await new Promise(r => setTimeout(r, 500));   /* review: wait for the head, never skip a picture silently */
+      if(SS.stop) break;
       $('ssMsg').textContent = T('Printing picture') + ' ' + (i + 1) + ' / ' + SS.items.length; await doPrint(last);
       while(isPrintingSessionActive && !SS.stop) await new Promise(r => setTimeout(r, 300));
       for(let w = +$('ssDelay').value; w > 0 && i < SS.items.length - 1 && !SS.stop; w--){ $('ssMsg').textContent = T('Next picture in') + ' ' + w + ' s'; await new Promise(r => setTimeout(r, 1000)); }
@@ -15384,7 +15390,7 @@ MOD_ON.tabStoryCard = () => !!(src && src.mod === 'story'); try{ addModSwitch('t
    Clips are kept on this device (IndexedDB "fotitasVideos", 20 max), listed in the mod and in the Roll (▶ Play). Export = share (iPhone: Save Video) or download. */
 const VID = window.VID = {on: false, list: []};
 const vdb = () => new Promise((res, rej) => { const r = indexedDB.open('fotitasVideos', 1); r.onupgradeneeded = () => r.result.createObjectStore('v', {keyPath: 'id'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-async function vdbDo(mode, fn){ const db = await vdb(); return new Promise((res, rej) => { const t = db.transaction('v', mode), st = t.objectStore('v'); const q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); }
+async function vdbDo(mode, fn){ const db = await vdb(); return new Promise((res, rej) => { const t = db.transaction('v', mode), st = t.objectStore('v'); const q = fn(st); t.oncomplete = () => { db.close(); res(q && q.result); }; t.onerror = () => { db.close(); rej(t.error); }; t.onabort = () => { db.close(); rej(t.error || new Error('storage full')); }; }); }   /* review: a full quota aborts: fall back to share/download */
 async function vidAll(){ try{ return (await vdbDo('readonly', st => st.getAll())) || []; }catch(_){ return []; } }
 function vidPoster(){ const fx = $('liveFxCv'), s0 = fx && !fx.hidden ? fx : vid, w = s0.videoWidth || s0.width, h = s0.videoHeight || s0.height; if(!w) return null; const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(s0, 0, 0, c.width, c.height); return c; }
 async function vidKeep(blob, file){
@@ -15441,10 +15447,20 @@ vidListRender();
    Stored in localStorage "fotitasSkin" (current) and "fotitasSkins" (up to 6 saved). Export / import as .json. */
 const SKIN_KEYS = ['base', 'bg', 'card', 'fg', 'line', 'acc', 'bgImg', 'bgFit', 'bgOp', 'tex', 'texImg', 'texOp', 'rad', 'sh', 'bw', 'font', 'tile', 'icon'];
 let SKIN = {}; try{ SKIN = JSON.parse(localStorage.getItem('fotitasSkin') || '{}') || {}; }catch(_){ SKIN = {}; }
+try{ SKIN = skinClean(SKIN); }catch(_){ SKIN = {}; }
 const SKIN_TEX = {grain: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
   dots: 'radial-gradient(#000 1px, transparent 1.6px) 0 0/10px 10px', grid: 'linear-gradient(#0003 1px, transparent 1px) 0 0/16px 16px, linear-gradient(90deg, #0003 1px, transparent 1px) 0 0/16px 16px',
   lines: 'repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 22px)', scan: 'repeating-linear-gradient(0deg, #0004 0 1px, transparent 1px 3px)'};
 function skinSmall(file, max){ return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = () => rej(new Error('not an image')); im.src = u; }); }
+/* review: an imported skin keeps only known keys with values from our own lists (no remote images, no CSS tricks) */
+function skinClean(o){ const sk = {}, opt = id => [...$(id).options].map(x => x.value), themes = [...document.querySelectorAll('#stylePanel button[data-theme]')].map(b => b.dataset.theme);
+  const num = (v, a, b) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : undefined;
+  ['bg', 'card', 'fg', 'line', 'acc'].forEach(k => { if(typeof o[k] === 'string' && /^#[0-9a-f]{3,8}$/i.test(o[k])) sk[k] = o[k]; });
+  if(themes.includes(o.base)) sk.base = o.base;
+  [['bgFit', 'skBgFit'], ['tex', 'skTex'], ['rad', 'skRad'], ['sh', 'skSh'], ['bw', 'skBw'], ['font', 'skFont'], ['tile', 'skTile']].forEach(([k, id]) => { if(o[k] != null && opt(id).includes(String(o[k]))) sk[k] = String(o[k]); });
+  [['bgOp', 10, 100], ['texOp', 5, 80], ['icon', 70, 160]].forEach(([k, a, b]) => { const v = num(o[k], a, b); if(v !== undefined && o[k] != null) sk[k] = v; });
+  ['bgImg', 'texImg'].forEach(k => { const v = o[k]; if(typeof v === 'string' && v.length < 3e6 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) sk[k] = v; });
+  return sk; }
 function skinApply(){
   const R = document.documentElement, S = SKIN;
   if(S.base){ try{ setTheme(S.base, true); }catch(_){} }
@@ -15452,7 +15468,7 @@ function skinApply(){
   let css = '';
   if(S.bgImg){ const fit = S.bgFit || 'cover', op = (S.bgOp || 100) / 100;
     css += 'body{background-image:linear-gradient(rgba(255,255,255,' + (1 - op).toFixed(2) + '),rgba(255,255,255,' + (1 - op).toFixed(2) + ')),url(' + S.bgImg + ')!important;background-attachment:fixed!important;' + (fit === 'tile' ? 'background-size:auto,320px!important;background-repeat:repeat!important;' : fit === 'top' ? 'background-size:auto,100% auto!important;background-repeat:no-repeat!important;background-position:top center!important;' : 'background-size:auto,cover!important;background-position:center!important;') + '}'; }
-  const tex = S.tex === 'mine' && S.texImg ? 'url(' + S.texImg + ')' : SKIN_TEX[S.tex];
+  const tex = S.tex === 'mine' && S.texImg ? 'url(' + S.texImg + ')' : (Object.prototype.hasOwnProperty.call(SKIN_TEX, S.tex) ? SKIN_TEX[S.tex] : '');
   R.classList.toggle('skin-tex', !!tex); if(tex){ R.style.setProperty('--skTex', tex); R.style.setProperty('--skTexOp', ((S.texOp || 25) / 100).toFixed(2)); }
   const btn = '.pill,button.pill,.tab-toggle,.zinester-print,.icon-only,.card,.comm-card';
   if(S.rad !== undefined && S.rad !== ''){ css += S.rad === 'blob' ? btn + '{border-radius:22px 8px 18px 10px / 10px 18px 8px 22px!important}' : btn + '{border-radius:' + (+S.rad) + 'px!important}'; }
@@ -15493,7 +15509,7 @@ $('skSave').addEventListener('click', () => { let L = []; try{ L = JSON.parse(lo
 $('skExport').addEventListener('click', () => { const b = new Blob([JSON.stringify({magic: 'FOTITAS-SKIN', version: 1, name: ($('skName').value || 'my skin'), skin: SKIN})], {type: 'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'fotitas-skin.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
 $('skImport').addEventListener('click', () => $('skJson').click());
 $('skJson').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; try{ const o = JSON.parse(await f.text()); if(o.magic !== 'FOTITAS-SKIN' || typeof o.skin !== 'object') throw new Error('not a FOTITAS skin');
-    const sk = {}; SKIN_KEYS.forEach(k => { const v = o.skin[k]; if(v == null) return; if(/Img$/.test(k)){ if(typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 3e6) sk[k] = v; } else if(typeof v === 'string' ? v.length < 120 && !/[<>{};]|url\(|expression/i.test(v) : typeof v === 'number') sk[k] = v; });   /* review: only known keys, safe values */
+    const sk = skinClean(o.skin);
     SKIN = sk; skinApply(); skinUI(); log('🎨 Skin imported: ' + (o.name || ''), 'ok'); }catch(err){ log('My skin: ' + errStr(err), 'err'); } });
 $('skReset').addEventListener('click', () => { const b = SKIN.base; SKIN = b ? {base: b} : {}; skinApply(); skinUI(); });
 document.querySelector('#tabSkinCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabSkinCard').classList.contains('open')) skinUI(); }, 40));

@@ -27,7 +27,7 @@ Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real pri
   - Reset / start-up / sign-in leave every mod off.
   - Session save and the Continue pop-up.
   - Tiles stay in place in minimal and compact view.
-  - `e2e_mods.py`: 22/22 mods consistent.
+  - `e2e_mods.py`: 23/23 mods consistent.
   - Tour (15 steps, opens and closes mods).
   - Fonts (Impact Label loads, no scroll jump).
   - Cloud Back, Ideas & challenges (FR).

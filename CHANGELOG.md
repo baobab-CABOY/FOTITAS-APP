@@ -1,3 +1,53 @@
+## V1.8.4 BETA — owner list of 2026-12-14 (2026-12-14, Claude)
+**Owner test of V1.8.3:** the M110 now prints stickers at the right size.
+
+**Fixes:**
+- ↺ **Reset is a real fresh start.** It clears the picture and every mod. Before, it switched Funny Mirror and Optical back on, because it re-fires every slider. Start-up and sign-in also leave every mod off.
+- 💾 **Your work is saved** on the phone every 5 seconds. At the next start (after closing the app or a crash): "↩ Continue where you left off?" → Continue / Fresh start.
+- **Minimal and compact view:** opening a mod no longer moves the others. The open tile joins its settings like a folder tab (a V1.8.3 rule had broken this).
+- **Mods can always come back on:**
+  - Pixel Art now turns on at every opening.
+  - Mask & Fawn works again after OFF.
+  - New check: every mod is tested open → OFF → reopen → slider → Reset (23/23).
+- 🔤 Ticking a font no longer scrolls the page to the bottom (Chrome).
+- ☁ My cloud: ← Back works. It had the same ID as the sign-in card's Back.
+- 👤 A tap outside the profile closes it.
+- 🏛 Museum vertical: the screen turns once. Before, each picture spun from horizontal to vertical during its fade.
+- 💡 Ideas: cards grow with their text (no more cut words).
+
+**Changes:**
+- First run: "Small photos, big impressions." The First print card is no longer on top at start (it stays in the mods).
+- 👣 **Guided tour:**
+  - Starts after your first SNAP.
+  - Bubbles sit next to each part, and it opens Look, Frame, a mod and the Mod Store to show how they work, then closes them.
+  - Progress bar.
+  - In 👤 Profile: "Guided tour of the app" and "Show the guided tour at the next start".
+  - "Show me around" in First print now starts the same tour (the old one failed in Chrome).
+- 🧩 **Mod Store:**
+  - Install all · Minimal kit · your kits are on top.
+  - Custom kits save at every tap, start from what you have, and ask before hiding the other mods.
+  - New category pills: MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT · BETA LAB · DIY. Every mod has its pipeline category.
+- 💡🎯 **Ideas & challenges** share one Community tab, and all 120 challenges are in French and Spanish.
+- ✂️ **Decoupage** finds people with the Mask & Fawn AI. For objects and animals, pick "Subject (background colours)".
+- 🏷 B1 (Niimbot): the cool-down starts after twice as much printing (owner request; unverified on long jobs).
+- 🗑 Deleting your own account keeps your Community posts and their pictures (owner decision). The server needs `docs/supabase/v184_keep_posts.sql`.
+
+**New:**
+- 🔤 **Impact Label** and **Impact Label reversed** (the real fonts, owner file; licence in `fonts/`). The Impact Label tape uses the real font. A font you add is switched on and used at once, and your fonts are listed first.
+- 📚 **Short story** mod:
+  - One picture with one or two lines of text, as many as you like.
+  - Print as one strip, or one picture at a time with a wait you choose.
+  - Picture shape, text above or below, font, size, gap, frame, numbers.
+- 🎬 **Video**, redone:
+  - Opening it starts LIVE, and the big button becomes a red ⏺ REC with a 15-second countdown on the stage.
+  - Clips are kept in 🎞 My videos and in the Roll (▶ Play), and play on the stage.
+  - ⬇ Download or ↗ Share / camera roll.
+- ☁ **My cloud:** Tiny / Small / Infinite / Large views (like Art), 🌍 share to Community, ★ put in your public gallery.
+- 🎨 **My skin** mod:
+  - Start from a theme, then change the colours, add your own background picture and a texture (or your own), and pick corners, shadows, outlines, the app font, the tile style and the icon size.
+  - Save up to 6 skins, export / import them.
+- 📄 `docs/MODS.md`: the rules every mod follows ("consistent mods") and how they are checked.
+
 ## V1.8.3 BETA — owner list of 2026-12-13 (2026-12-13, Claude)
 **Printers / paper (software only; nothing printed with this build yet):**
 - 🏷 Labels are now dithered at the label's own size, straight from the photo. Before, the finished dots were stretched to the label, which made moiré, odd contrast and darker prints. The preview shows exactly this.
