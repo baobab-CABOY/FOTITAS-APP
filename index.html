@@ -1140,6 +1140,10 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .mod-top{margin:0 0 10px!important;padding:8px;border:2px dashed var(--line);border-radius:14px;gap:6px;flex-wrap:wrap}
 #modKitEdit:not([hidden]){position:sticky;top:6px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:14px;background:#fff7cc;margin:0 0 10px}
 #msDiyBox[hidden],#modGrid[hidden]{display:none!important}
+/* V1.8.4 Short story */
+.ss-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}.ss-item{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;padding:6px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.ss-item canvas{width:72px;height:auto;border-radius:6px;border:1px solid var(--line);display:block}.ss-item .ss-txt{display:flex;flex-direction:column;gap:4px;min-width:0}.ss-item input{width:100%;min-width:0}
+.ss-item .ss-btns{display:flex;flex-direction:column;gap:3px}.ss-item .ss-btns button{min-height:0;padding:3px 8px;font-size:12px}.ss-item b.ss-n{position:absolute}
 /* ===== Dec 9: mods open like Look · Frame · Strip (bubbles stay put, settings appear underneath) ===== */
 #tabGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row dense!important;column-gap:8px!important;row-gap:8px!important}
 #tabGrid > .tab-card{display:contents!important}
@@ -3062,6 +3066,28 @@ html,body{touch-action:manipulation}
 </div>
 
 <!-- Mod Store (BETA): choose which modules show in the app -->
+<div class="card tab-card" id="tabStoryCard">
+  <button type="button" class="tab-toggle" data-target="tabStoryBody"><span class="chev">📚 Short story</span></button>
+  <div class="tab-body" id="tabStoryBody" hidden>
+    <div class="row"><button type="button" id="ssAdd" class="pill cap-start">＋ Add a picture</button><button type="button" id="ssAddCur" class="pill">＋ The picture on the stage</button></div>
+    <input type="file" id="ssFile" accept="image/*" multiple hidden>
+    <div id="ssList" class="ss-list"></div>
+    <p id="ssEmpty" class="bhint">One picture, one or two lines of text, as many as you like: a little story that prints top to bottom.</p>
+    <div class="grid2">
+      <label class="sl">Picture shape<select id="ssShape"><option value="free" selected>As taken</option><option value="sq">Square</option><option value="43">Wide 4:3</option><option value="34">Tall 3:4</option></select></label>
+      <label class="sl">Text<select id="ssPos"><option value="below" selected>Below the picture</option><option value="above">Above the picture</option></select></label>
+      <label class="sl">Font<select id="ssFont"><option value="typewriter" selected>Typewriter</option></select></label>
+      <label class="sl">Text size <b id="ssSizeV">22</b><input id="ssSize" type="range" min="12" max="44" value="22"></label>
+      <label class="sl">Space between <b id="ssGapV">6 mm</b><input id="ssGap" type="range" min="0" max="20" value="6"></label>
+      <label class="sl">Frame<select id="ssFrame"><option value="none">None</option><option value="thin" selected>Thin line</option><option value="bold">Bold</option><option value="film">Film strip</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="ssNum" checked> Number the pictures (1, 2, 3…)</label>
+    <p class="label" style="margin-top:8px">Print</p>
+    <div class="row"><button type="button" id="ssStrip" class="pill cap-start">📜 As one strip</button><button type="button" id="ssEach" class="pill">🎞 One picture at a time</button></div>
+    <label class="sl">Wait between pictures <b id="ssDelayV">10 s</b><input id="ssDelay" type="range" min="0" max="120" step="5" value="10"></label>
+    <p id="ssMsg" class="bhint"></p>
+  </div>
+</div>
 <div class="card tab-card" id="tabMaskCard">
   <button type="button" class="tab-toggle" data-target="tabMaskBody"><span class="chev">🦌 Mask &amp; Fawn</span></button>
   <div class="tab-body" id="tabMaskBody" hidden>
@@ -9260,6 +9286,7 @@ const MODS = [
   {id: 'tabSmearCard',    icon: '🌊', name: 'Time Smear',       desc: 'Record once, smear time 9 ways', cat: 'make'},
   {id: 'tabMirrorCard',   icon: '🪞', name: 'Funny Mirror',     desc: 'Big head, tall, twins, kaleido', cat: 'transform'},
   {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
+  {id: 'tabStoryCard',    icon: '📚', name: 'Short story',  desc: 'Pictures with one or two lines of text each, printed as one long strip or one by one', cat: 'make'},
   {id: 'tabMaskCard',     icon: '🦌', name: 'Mask & Fawn', desc: 'Blur, dodge, burn and pixels with your finger; cut out the subject; put it on another picture', cat: 'transform'},
   {id: 'tabVideoCard',     icon: '🎬', name: 'Video', desc: '15-second videos of the live view with your mods, and the time-bending photobooth', cat: 'experience'},
   {id: 'tabUserModCard',  icon: '🧩', name: 'DIY mods',         desc: 'Make your own mod with an AI, or get one from the community (.fotitas files)', cat: 'diy'},
@@ -9419,7 +9446,7 @@ function modOff(id){
   else if(id === 'tabDoodleCard'){ try{ DP2_noKeep(); dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
   if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){
     const back = (lastPlainSrc && !lastPlainSrc.mod) ? lastPlainSrc : (modBase.get(src) || null);
-    const made = /^(banner|useful|label|fonts|optic|receipt|haiku)$|^gen:|^umod:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
+    const made = /^(banner|useful|label|fonts|optic|receipt|haiku|story)$|^gen:|^umod:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
     if(back) src = back; else if(made) src = null; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
     if(src) src.keepView = true; }
   if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
@@ -15218,6 +15245,88 @@ async function sessionOffer(){
   if(busy && n < 120) return setTimeout(() => sessionWait(n + 1), 1000);
   setTimeout(sessionOffer, 600);
 })(0);
+
+/* ===================== V1.8.4 📚 SHORT STORY: one picture + one or two lines, as many as you like =====================
+   MAKE mod. Output: one vertical strip (src.mod = 'story'), or each picture printed on its own with a wait in between. */
+const SS = {items: [], printing: false, stop: false, reset(){ this.items = []; this.stop = true; ssRender(); }};
+function ssThumb(el){ const c = document.createElement('canvas'), k = 144 / Math.max(el.width || el.naturalWidth, 1); c.width = 144; c.height = Math.max(1, Math.round((el.height || el.naturalHeight) * k)); c.getContext('2d').drawImage(el, 0, 0, c.width, c.height); return c; }
+function ssAddEl(el){ const c = fitCanvas(el, 1400); SS.items.push({el: c, t1: '', t2: '', th: ssThumb(c)}); ssRender(); ssApply(); }
+function ssRender(){
+  const box = $('ssList'); if(!box) return; box.innerHTML = ''; $('ssEmpty').hidden = SS.items.length > 0;
+  SS.items.forEach((it, i) => { const r = document.createElement('div'); r.className = 'ss-item';
+    const tx = document.createElement('div'); tx.className = 'ss-txt';
+    const a = document.createElement('input'); a.maxLength = 60; a.placeholder = (i + 1) + ' · ' + (window.__i18n ? window.__i18n.tr('Line 1') : 'Line 1'); a.value = it.t1;
+    const b = document.createElement('input'); b.maxLength = 60; b.placeholder = window.__i18n ? window.__i18n.tr('Line 2 (optional)') : 'Line 2 (optional)'; b.value = it.t2;
+    let tm = 0; const upd = () => { it.t1 = a.value; it.t2 = b.value; clearTimeout(tm); tm = setTimeout(() => ssApply(true), 250); }; a.addEventListener('input', upd); b.addEventListener('input', upd);
+    tx.append(a, b);
+    const bt = document.createElement('div'); bt.className = 'ss-btns';
+    [['↑', () => { if(i){ [SS.items[i - 1], SS.items[i]] = [SS.items[i], SS.items[i - 1]]; ssRender(); ssApply(true); } }], ['↓', () => { if(i < SS.items.length - 1){ [SS.items[i + 1], SS.items[i]] = [SS.items[i], SS.items[i + 1]]; ssRender(); ssApply(true); } }],
+     ['✕', () => { SS.items.splice(i, 1); ssRender(); if(SS.items.length) ssApply(true); else modOff('tabStoryCard'); }]].forEach(([t, f]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'pill'; x.textContent = t; x.addEventListener('click', f); bt.appendChild(x); });
+    r.append(it.th, tx, bt); box.appendChild(r); });
+}
+const ssFont = (px) => (LBL_FONTS[$('ssFont').value] || LBL_FONTS.typewriter || LBL_FONTS.mono).replace('{s}', Math.round(px));
+function ssPanel(it, i){   /* one picture + its lines, W wide */
+  const m = 10, iw = W - m * 2, shp = $('ssShape').value, src0 = it.el, sw = src0.width, sh = src0.height;
+  const ar = shp === 'sq' ? 1 : shp === '43' ? 3 / 4 : shp === '34' ? 4 / 3 : sh / sw, ih = Math.round(iw * ar);
+  const fs = +$('ssSize').value, meas = document.createElement('canvas').getContext('2d'); meas.font = ssFont(fs);
+  const lines = []; [it.t1, it.t2].forEach(t => { t = (t || '').trim(); if(t) wrapCanvasText(meas, t, iw).forEach(l => lines.push(l)); });
+  if($('ssNum').checked && !lines.length) lines.push('');
+  const th = lines.length ? Math.round(lines.length * fs * 1.25 + 10) : 0, fr = $('ssFrame').value, film = fr === 'film' ? 16 : 0;
+  const c = document.createElement('canvas'); c.width = W; c.height = ih + th + m * 2 + film * 2; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  const above = $('ssPos').value === 'above', iy = m + film + (above ? th : 0);
+  const k = Math.max(iw / sw, ih / sh), cw = iw / k, ch = ih / k; x.drawImage(src0, (sw - cw) / 2, (sh - ch) / 2, cw, ch, m, iy, iw, ih);
+  x.fillStyle = '#000'; x.strokeStyle = '#000';
+  if(fr === 'thin' || fr === 'bold'){ x.lineWidth = fr === 'bold' ? 5 : 2; x.strokeRect(m + x.lineWidth / 2, iy + x.lineWidth / 2, iw - x.lineWidth, ih - x.lineWidth); }
+  if(film){ x.fillRect(0, iy - film, W, film); x.fillRect(0, iy + ih, W, film); x.fillStyle = '#fff'; for(let px = 8; px < W; px += 22){ x.fillRect(px, iy - film + 4, 10, 8); x.fillRect(px, iy + ih + 4, 10, 8); } x.fillStyle = '#000'; }
+  if($('ssNum').checked){ const ns = Math.max(14, Math.round(fs * .9)); x.font = 'bold ' + ns + 'px "Space Mono",monospace'; const t = String(i + 1), tw = x.measureText(t).width + 12; x.fillStyle = '#000'; x.fillRect(m, iy, tw, ns + 8); x.fillStyle = '#fff'; x.textBaseline = 'top'; x.fillText(t, m + 6, iy + 4); x.fillStyle = '#000'; }
+  x.font = ssFont(fs); x.textBaseline = 'top'; x.textAlign = 'center';
+  const ty = above ? m + film : iy + ih + film + 6; lines.forEach((l, j) => x.fillText(l, W / 2, ty + j * fs * 1.25, iw));
+  return c;
+}
+function ssStrip(){
+  const gap = Math.round(+$('ssGap').value * 8), ps = SS.items.map(ssPanel), h = ps.reduce((a, p) => a + p.height, 0) + gap * Math.max(0, ps.length - 1);
+  const c = document.createElement('canvas'); c.width = W; c.height = Math.max(1, Math.min(h, (typeof PRINT_MAX_ROWS !== 'undefined' ? PRINT_MAX_ROWS : 24000))); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height);
+  let y = 0; ps.forEach(p => { x.drawImage(p, 0, y); y += p.height + gap; if(gap){ x.setLineDash([4, 6]); x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, y - gap / 2); x.lineTo(W, y - gap / 2); x.stroke(); x.setLineDash([]); } });
+  return c;
+}
+function ssApply(quiet){
+  if(window.fotQuiet && Date.now() < window.fotQuiet) return;
+  if(!SS.items.length){ $('ssMsg').textContent = window.__i18n ? window.__i18n.tr('Add a picture first.') : 'Add a picture first.'; return; }
+  try{ if(stream) stopCam(); }catch(_){}
+  const c = ssStrip(); sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'story', keepView: !!quiet}; draw(); try{ modSwSync(); }catch(_){}
+  $('ssMsg').textContent = SS.items.length + ' × · ' + Math.round(c.height / 8 / 10) + ' cm';
+  if(!quiet) scrollToStage();
+}
+$('ssAdd').addEventListener('click', async () => {
+  if(stream && vid && vid.videoWidth){ const c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext('2d').drawImage(vid, 0, 0); ssAddEl(c); log('Short story: picture ' + SS.items.length + ' taken from the camera', 'ok'); return; }
+  $('ssFile').click(); });
+$('ssFile').addEventListener('change', async e => { for(const f of [...e.target.files]){ try{ const u = URL.createObjectURL(f), im = new Image(); im.src = u; await im.decode(); ssAddEl(im); URL.revokeObjectURL(u); }catch(err){ log('Short story: could not read ' + f.name, 'err'); } } e.target.value = ''; });
+$('ssAddCur').addEventListener('click', () => { const b = (src && src.mod === 'story') ? null : (src && src.el ? src.el : (lastPlainSrc && lastPlainSrc.el)); if(!b){ $('ssMsg').textContent = window.__i18n ? window.__i18n.tr('Open a photo first (Library or LIVE), then come back here.') : 'Open a photo first (Library or LIVE), then come back here.'; return; } ssAddEl(b); });
+['ssShape', 'ssPos', 'ssFont', 'ssFrame', 'ssNum'].forEach(id => $(id).addEventListener('change', () => { if(SS.items.length) ssApply(true); }));
+[['ssSize', 'ssSizeV', ''], ['ssGap', 'ssGapV', ' mm'], ['ssDelay', 'ssDelayV', ' s']].forEach(([a, b, u]) => $(a).addEventListener('input', () => { $(b).textContent = $(a).value + u; if(a !== 'ssDelay' && SS.items.length){ clearTimeout(SS.t); SS.t = setTimeout(() => ssApply(true), 150); } }));
+$('ssStrip').addEventListener('click', () => { ssApply(); if(SS.items.length) $('btnPrint').click(); });
+$('ssEach').addEventListener('click', async () => {
+  const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
+  if(SS.printing){ SS.stop = true; return; }
+  if(!SS.items.length){ $('ssMsg').textContent = T('Add a picture first.'); return; }
+  if(!printerReady()){ $('ssMsg').textContent = T('Connect the printer first (Bluetooth button).'); return; }
+  SS.printing = true; SS.stop = false; $('ssEach').textContent = '■ ' + T('Stop');
+  try{
+    for(let i = 0; i < SS.items.length && !SS.stop; i++){
+      const p = ssPanel(SS.items[i], i); sidewaysBanner = false; rot = 0; src = {el: p, w: p.width, h: p.height, mod: 'story'}; draw();
+      $('ssMsg').textContent = T('Printing picture') + ' ' + (i + 1) + ' / ' + SS.items.length; await doPrint(last);
+      while(isPrintingSessionActive && !SS.stop) await new Promise(r => setTimeout(r, 300));
+      for(let w = +$('ssDelay').value; w > 0 && i < SS.items.length - 1 && !SS.stop; w--){ $('ssMsg').textContent = T('Next picture in') + ' ' + w + ' s'; await new Promise(r => setTimeout(r, 1000)); }
+    }
+    $('ssMsg').textContent = SS.stop ? T('Stopped.') : '✓ ' + T('All pictures printed.');
+  } finally { SS.printing = false; $('ssEach').textContent = '🎞 ' + T('One picture at a time'); }
+});
+$('btnMasterStop').addEventListener('click', () => { SS.stop = true; });
+document.querySelector('#tabStoryCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabStoryCard').classList.contains('open')) return;
+  const fs = $('ssFont'), ref = $('lblFont'); if(ref && fs.options.length < 3){ const cur = fs.value; fs.innerHTML = ref.innerHTML; fs.value = [...fs.options].some(o => o.value === 'typewriter') ? 'typewriter' : (cur || fs.options[0].value); }
+  if(SS.items.length && !(src && src.mod === 'story')) ssApply(true); }, 40));
+MOD_ON.tabStoryCard = () => !!(src && src.mod === 'story'); try{ addModSwitch('tabStoryCard'); }catch(_){}
 
 /* ---------- Community: Ideas & challenges in one tab ---------- */
 { const sw = $('ideasSwitch'); if(sw && $('commTools')) $('commTools').after(sw); if(sw) sw.addEventListener('click', e => { const b = e.target.closest('[data-is]'); if(!b) return; COMM.ideasSub = b.dataset.is; COMM.gallery = 'ideas'; commRender(); }); }
