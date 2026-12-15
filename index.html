@@ -1144,6 +1144,12 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 .ss-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}.ss-item{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;padding:6px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
 .ss-item canvas{width:72px;height:auto;border-radius:6px;border:1px solid var(--line);display:block}.ss-item .ss-txt{display:flex;flex-direction:column;gap:4px;min-width:0}.ss-item input{width:100%;min-width:0}
 .ss-item .ss-btns{display:flex;flex-direction:column;gap:3px}.ss-item .ss-btns button{min-height:0;padding:3px 8px;font-size:12px}.ss-item b.ss-n{position:absolute}
+/* V1.8.4 Video mod */
+.vid-list{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.vid-th{flex:0 0 auto;width:96px;padding:2px!important;border-radius:10px!important;position:relative;min-height:0!important}.vid-th img{width:100%;display:block;border-radius:8px}.vid-th b{position:absolute;left:4px;bottom:4px;background:#000c;color:#fff;font-size:11px;border-radius:6px;padding:1px 5px}
+.vid-player{position:absolute;inset:0;z-index:6;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:inherit}.vid-player[hidden]{display:none}.vid-player video{max-width:100%;max-height:calc(100% - 46px);background:#000}
+.vid-player .row{gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}.vid-player .pill{background:#fff;color:#111}
+.vid-count{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:7;background:#dc2626;color:#fff;font:900 22px/1 "Space Mono",monospace;padding:6px 14px;border-radius:999px;box-shadow:0 2px 0 #000;pointer-events:none}.vid-count[hidden]{display:none}.vid-count::before{content:'● ';animation:vidBlink 1s steps(2) infinite}@keyframes vidBlink{50%{opacity:0}}
+body.vid-mode #btnPrint{background:#dc2626!important;color:#fff!important}
 /* ===== Dec 9: mods open like Look · Frame · Strip (bubbles stay put, settings appear underneath) ===== */
 #tabGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row dense!important;column-gap:8px!important;row-gap:8px!important}
 #tabGrid > .tab-card{display:contents!important}
@@ -3128,9 +3134,9 @@ html,body{touch-action:manipulation}
 <div class="card tab-card" id="tabVideoCard">
   <button type="button" class="tab-toggle" data-target="tabVideoBody"><span class="chev">🎬 Video</span></button>
   <div class="tab-body" id="tabVideoBody" hidden>
-    <p class="bhint">Photobooth: every line of the picture comes from a different moment. Move, wave, turn your head.</p>
-    <div class="row"><button type="button" id="btnPbCard" class="pill cap-start">🌀 Open the photobooth</button><button type="button" id="btnVidCard" class="pill">⏺ Record 15 s of LIVE</button></div>
-    <p class="bhint">The video keeps the live look and mods you have on. 15 seconds max, saved or shared from your phone.</p>
+    <p class="bhint">Tiny videos with your look and effects on. The camera starts by itself; the big button becomes ⏺ REC (15 s max, the countdown shows on the stage).</p>
+    <div class="row"><button type="button" id="btnVidCard" class="pill cap-start">⏺ Record (15 s)</button><button type="button" id="btnPbCard" class="pill">🌀 Time-bending photobooth</button></div>
+    <p class="label" style="margin-top:8px">🎞 My videos</p><div id="vidList" class="vid-list"></div><p id="vidNone" class="bhint">No video yet.</p>
   </div>
 </div>
 <div class="card tab-card" id="tabUserModCard">
@@ -7618,7 +7624,7 @@ function liveShutterSync(){
   if(live) b.disabled = false; else updPrint();
 }
 new MutationObserver(liveShutterSync).observe($('btnShot'), {attributes: true, attributeFilter: ['hidden']});
-$('btnPrint').addEventListener('click', e => { if(!$('btnShot').hidden){ e.stopImmediatePropagation(); shot(); } }, true);
+$('btnPrint').addEventListener('click', e => { if(window.VID && VID.on) return; if(!$('btnShot').hidden){ e.stopImmediatePropagation(); shot(); } }, true);   /* V1.8.4: Video mode records instead */
 $('btnBooth').addEventListener('click', runPhotoBooth);
 $('stripChoiceBar').addEventListener('click', e => {
   const btn = e.target.closest('button[data-strips]');
@@ -7902,6 +7908,7 @@ function renderHistory(){
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
     const btn = document.createElement('button'); btn.textContent = 'Load'; btn.addEventListener('click', () => rollLoadAsked(it, wrap)); bt.appendChild(btn);
+    if(it.video && typeof vidPlay === 'function'){ const pv = document.createElement('button'); pv.textContent = '▶ Play'; pv.title = 'Play the video'; pv.addEventListener('click', () => vidPlay(it.video)); bt.prepend(pv); }   /* V1.8.4 videos in the Roll */
     if(signed && typeof youStar === 'function'){ const gb = document.createElement('button'); gb.textContent = '☆'; gb.title = 'Share it and put it in the gallery on your public profile'; armed(gb, 'Public?', () => youStar(rollItemCanvas(it), rollTags(it), gb)); bt.appendChild(gb); }
     if(signed && !it.cloud){ const cb = document.createElement('button'); cb.textContent = '☁ Send'; cb.title = 'Send to your cloud'; cb.addEventListener('click', () => rollToCloud(it, cb)); bt.appendChild(cb); }
     if(typeof panoOpen === 'function' && panoOpen()){ const mb = document.createElement('button'); mb.textContent = '🧩 To mural'; mb.title = 'Add as the next Mural frame';
@@ -7944,7 +7951,7 @@ function canvasFrom(im){ const c = document.createElement('canvas'); c.width = i
 const dim = e => [e.naturalWidth || e.width, e.naturalHeight || e.height];
 
 async function serializeItem(it){
-  const o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: it.kind, w: it.w, h: it.h, tags: it.tags || [], cloud: it.cloud || null};
+  const o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: it.kind, w: it.w, h: it.h, tags: it.tags || [], cloud: it.cloud || null, video: it.video || null};
   if(it.kind === 'image'){ const [w, h] = dim(it.src.el); o.src = {data: encodeEl(it.src.el, w, h, 2600), opticLong: !!it.src.opticLong, mod: it.src.mod || null, bm: it.src.bm || null}; }
   else if(it.kind === 'fresco'){ o.frames = it.frames.map(f => encodeEl(f, f.width, f.height, 3000)); }
   else o.mono = packMono(it.mono);
@@ -7953,7 +7960,7 @@ async function serializeItem(it){
   return o;
 }
 async function deserializeItem(o){
-  const it = {t: o.t || Date.now(), ts: o.ts || '', label: o.label || 'Photo', form: o.form || {}, st: o.st || {}, kind: o.kind, w: o.w, h: o.h, src: null, frames: null, mods: null, mono: null, thumb: null, tags: Array.isArray(o.tags) ? o.tags : [], cloud: o.cloud || null};
+  const it = {t: o.t || Date.now(), ts: o.ts || '', label: o.label || 'Photo', form: o.form || {}, st: o.st || {}, kind: o.kind, w: o.w, h: o.h, src: null, frames: null, mods: null, mono: null, thumb: null, tags: Array.isArray(o.tags) ? o.tags : [], cloud: o.cloud || null, video: o.video || null};
   if(o.kind === 'image'){ const im = await loadImgEl(o.src.data); it.src = {el: im, w: im.naturalWidth, h: im.naturalHeight}; if(o.src.opticLong) it.src.opticLong = true; if(o.src.mod) it.src.mod = o.src.mod; if(o.src.bm) it.src.bm = o.src.bm; }
   else if(o.kind === 'fresco'){ it.frames = []; for(const d of o.frames) it.frames.push(canvasFrom(await loadImgEl(d))); }
   else if(o.kind === 'bitmap'){ it.mono = unpackMono(o.mono, o.w * o.h); }
@@ -14810,13 +14817,14 @@ function vrBadge(n){ ['pbRec', 'vrRec'].forEach(id => { const e = $(id); if(e){ 
   const b = $('btnVidRec'); if(b) b.textContent = n === null ? '⏺ 15 s video' : '⏹ Stop (' + n + ')'; const p = $('pbVid'); if(p) p.textContent = n === null ? '⏺ 15 s' : '⏹ ' + n; }
 async function vrDone(blob, file){
   log('🎬 Video ready: ' + Math.round(blob.size / 1024) + ' KB', 'ok');
+  if(typeof vidKeep === 'function'){ try{ await vidKeep(blob, file); return; }catch(e){ log('Video: could not keep it on this device (' + errStr(e) + '), sharing it instead.', 'warn'); } }   /* V1.8.4: kept in My videos + Roll */
   try{ const f = new File([blob], file, {type: blob.type}); if(navigator.canShare && navigator.canShare({files: [f]})){ await navigator.share({files: [f], title: 'FOTITAS'}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
 }
 $('btnVidRec').addEventListener('click', () => VR.rec ? vrStop() : vrStart(null, 'live'));
 $('btnPbCard').addEventListener('click', pbOpen);
-$('btnVidCard').addEventListener('click', async () => { if(!stream){ await startCam(); } setTimeout(() => VR.rec ? vrStop() : vrStart(null, 'live'), 400); });
-MOD_ON.tabVideoCard = () => !!VR.rec;
+$('btnVidCard').addEventListener('click', async () => { if(VR.rec){ vrStop(); return; } if(!stream){ await startCam(); } setTimeout(() => vrStart(null, 'live'), 400); });
+MOD_ON.tabVideoCard = () => !!VR.rec || !!(window.VID && VID.on);
 /* ---- first opening: something cool right away ---- */
 function obDemo(cv, kind){
   const x = cv.getContext('2d'), w = cv.width, h = cv.height; let raf = 0; const B = [];
@@ -15196,6 +15204,7 @@ function allModsOff(){
   try{ if(typeof DP2_noKeep === 'function'){ DP2_noKeep(); dpShow(false); } document.body.classList.remove('doodling'); }catch(_){}
   try{ clearTimeout(MF.t); cancelAnimationFrame(MF.raf); MF.base = null; MF.lastOut = null; MF.hasMask = false; MF.maps = {}; MF.srcKey = null; MF.src = null; }catch(_){}
   try{ if(typeof SS !== 'undefined' && SS && SS.reset) SS.reset(); }catch(_){}
+  try{ if(window.VID && VID.on) vidMode(false); }catch(_){}
   try{ if(src && src.mod){ src = null; last = null; blank(); } }catch(_){}
   try{ if(stream) liveFxStart(); }catch(_){}
   try{ modSwSync(); updTabDots(); }catch(_){}
@@ -15327,6 +15336,63 @@ document.querySelector('#tabStoryCard > .tab-toggle').addEventListener('click', 
   const fs = $('ssFont'), ref = $('lblFont'); if(ref && fs.options.length < 3){ const cur = fs.value; fs.innerHTML = ref.innerHTML; fs.value = [...fs.options].some(o => o.value === 'typewriter') ? 'typewriter' : (cur || fs.options[0].value); }
   if(SS.items.length && !(src && src.mod === 'story')) ssApply(true); }, 40));
 MOD_ON.tabStoryCard = () => !!(src && src.mod === 'story'); try{ addModSwitch('tabStoryCard'); }catch(_){}
+
+/* ===================== V1.8.4 🎬 VIDEO: tiny videos (15 s) with the live look and effects =====================
+   Opening the mod starts LIVE; while it is ON the big Print button is ⏺ REC (tap again to stop). The countdown shows on the stage.
+   Clips are kept on this device (IndexedDB "fotitasVideos", 20 max), listed in the mod and in the Roll (▶ Play). Export = share (iPhone: Save Video) or download. */
+const VID = window.VID = {on: false, list: []};
+const vdb = () => new Promise((res, rej) => { const r = indexedDB.open('fotitasVideos', 1); r.onupgradeneeded = () => r.result.createObjectStore('v', {keyPath: 'id'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function vdbDo(mode, fn){ const db = await vdb(); return new Promise((res, rej) => { const t = db.transaction('v', mode), st = t.objectStore('v'); const q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); }
+async function vidAll(){ try{ return (await vdbDo('readonly', st => st.getAll())) || []; }catch(_){ return []; } }
+function vidPoster(){ const fx = $('liveFxCv'), s0 = fx && !fx.hidden ? fx : vid, w = s0.videoWidth || s0.width, h = s0.videoHeight || s0.height; if(!w) return null; const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(s0, 0, 0, c.width, c.height); return c; }
+async function vidKeep(blob, file){
+  const id = 'v' + Date.now(), poster = VID.poster || vidPoster(), pUrl = poster ? poster.toDataURL('image/jpeg', .8) : '';
+  await vdbDo('readwrite', st => st.put({id, blob, file, type: blob.type, t: Date.now(), poster: pUrl, secs: VID.secs || 15}));
+  const all = (await vidAll()).sort((a, b) => b.t - a.t); for(const o of all.slice(20)) await vdbDo('readwrite', st => st.delete(o.id));   /* keep the last 20 */
+  if(poster){ try{ const c = document.createElement('canvas'), k = Math.min(1, 192 / poster.width, 152 / poster.height); c.width = Math.round(poster.width * k); c.height = Math.round(poster.height * k); const x = c.getContext('2d'); x.drawImage(poster, 0, 0, c.width, c.height); x.fillStyle = '#000a'; x.beginPath(); x.arc(c.width / 2, c.height / 2, 18, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(c.width / 2 - 6, c.height / 2 - 10); x.lineTo(c.width / 2 + 11, c.height / 2); x.lineTo(c.width / 2 - 6, c.height / 2 + 10); x.fill();
+    historyQueue.unshift({t: Date.now(), ts: new Date().toTimeString().slice(0, 5), form: collectForm(), st: {rot: 0, mirror: false, zoom: 100, cx: .5, cy: .5, cvw: 1, cvh: 1, side: false, strips: 1, active: 0, gap: false, look: currentLookKey, custom: lookCustom}, w: poster.width, h: poster.height, kind: 'image', src: {el: poster, w: poster.width, h: poster.height}, frames: null, mods: null, mono: null, thumb: c, label: '🎬 Video', video: id});
+    while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); }catch(_){} }
+  VID.poster = null; await vidListRender(); vidPlay(id); log('🎬 Video kept in My videos and the Roll (▶ Play).', 'ok');
+}
+async function vidListRender(){
+  const box = $('vidList'); if(!box) return; const all = (await vidAll()).sort((a, b) => b.t - a.t); box.innerHTML = ''; $('vidNone').hidden = all.length > 0;
+  all.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill vid-th'; b.innerHTML = '<img alt=""><b></b>'; b.querySelector('img').src = o.poster || ''; b.querySelector('b').textContent = '▶ ' + Math.round(o.secs || 15) + ' s'; b.addEventListener('click', () => vidPlay(o.id)); box.appendChild(b); });
+}
+function vidPlayerEl(){
+  let p = $('vidPlayer'); if(p) return p;
+  p = document.createElement('div'); p.id = 'vidPlayer'; p.className = 'vid-player'; p.hidden = true;
+  p.innerHTML = '<video playsinline controls loop></video><div class="row"><button type="button" class="pill" data-v="save">⬇ Download</button><button type="button" class="pill" data-v="share">↗ Share / camera roll</button><button type="button" class="pill" data-v="del">🗑</button><button type="button" class="pill" data-v="x">✕ Close</button></div>';
+  const host = $('paperSheet').parentElement; if(getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(p);
+  p.addEventListener('click', async e => { const b = e.target.closest('[data-v]'); if(!b) return; const o = VID.cur; const a = b.dataset.v;
+    if(a === 'x'){ vidClose(); return; }
+    if(!o) return;
+    if(a === 'save'){ const l = document.createElement('a'); l.href = URL.createObjectURL(o.blob); l.download = o.file; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 8000); }
+    if(a === 'share'){ try{ const f = new File([o.blob], o.file, {type: o.type || o.blob.type}); if(navigator.canShare && navigator.canShare({files: [f]})){ await navigator.share({files: [f], title: 'FOTITAS'}); return; } }catch(err){ if(err && err.name === 'AbortError') return; } const l = document.createElement('a'); l.href = URL.createObjectURL(o.blob); l.download = o.file; document.body.appendChild(l); l.click(); l.remove(); }
+    if(a === 'del'){ fotiAsk('🗑 ' + (window.__i18n ? window.__i18n.tr('Delete this video?') : 'Delete this video?'), '', [['🗑 ' + (window.__i18n ? window.__i18n.tr('Delete') : 'Delete'), async () => { await vdbDo('readwrite', st => st.delete(o.id)); const i = historyQueue.findIndex(it => it.video === o.id); if(i >= 0){ historyQueue.splice(i, 1); renderHistory(); } vidClose(); vidListRender(); }, 'danger'], ['Cancel']]); }
+  });
+  return p;
+}
+async function vidPlay(id){
+  const all = await vidAll(), o = all.find(v => v.id === id); if(!o){ log('That video is not on this device any more.', 'warn'); return; }
+  const p = vidPlayerEl(), v = p.querySelector('video'); if(VID.url) URL.revokeObjectURL(VID.url); VID.url = URL.createObjectURL(o.blob); VID.cur = o; v.src = VID.url; p.hidden = false; try{ await v.play(); }catch(_){} scrollToStage();
+}
+function vidClose(){ const p = $('vidPlayer'); if(!p) return; const v = p.querySelector('video'); try{ v.pause(); }catch(_){} p.hidden = true; }
+function vidCountEl(){ let c = $('vidCount'); if(c) return c; c = document.createElement('div'); c.id = 'vidCount'; c.className = 'vid-count'; c.hidden = true; const host = $('paperSheet').parentElement; if(getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(c); return c; }
+{ const _vb = vrBadge; vrBadge = function(n){ _vb.apply(this, arguments); const c = vidCountEl(); c.hidden = n === null; if(n !== null){ c.textContent = n + ' s'; VID.secs = 15 - n; } const pb = $('btnPrint'); if(VID.on && pb){ pb.dataset.vrec = n === null ? '' : '1'; } }; }
+function vidMode(on){
+  VID.on = on; document.body.classList.toggle('vid-mode', on);
+  if(on){ vidClose(); if(!stream){ try{ startCam(); }catch(_){} } vidListRender(); log('🎬 Video mode: tap the red ⏺ button to record (15 s max).', 'ok'); }
+  else { if(VR.rec) vrStop(); try{ liveShutterSync(); }catch(_){} }
+  try{ modSwSync(); }catch(_){}
+}
+/* the big button records while the mod is on (capture phase: before the normal print / shot handlers) */
+['btnPrint', 'btnShot'].forEach(id => { const b = $(id); if(b) b.addEventListener('click', e => { if(!VID.on) return; e.stopImmediatePropagation(); e.preventDefault();
+  if(VR.rec){ vrStop(); return; } if(!stream){ startCam(); return; } VID.poster = vidPoster(); vrStart(null, 'live'); }, true); });
+setInterval(() => { if(!VID.on) return; const pb = $('btnPrint'); if(pb){ pb.disabled = false; const t = pb.querySelector('span:not(.star-edge)') || pb; const want = VR.rec ? '⏹ STOP' : '⏺ REC'; if(t.textContent !== want) t.textContent = want; } }, 400);
+document.querySelector('#tabVideoCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabVideoCard').classList.contains('open') && !VID.on) vidMode(true); }, 40));
+{ const _mo = modOff; modOff = function(id){ if(id === 'tabVideoCard'){ vidMode(false); try{ updPrint(); }catch(_){} } return _mo.apply(this, arguments); }; }
+$('btnPbCard').addEventListener('click', () => { if(VID.on){ vidMode(false); try{ updPrint(); }catch(_){} } }, true);
+vidListRender();
 
 /* ---------- Community: Ideas & challenges in one tab ---------- */
 { const sw = $('ideasSwitch'); if(sw && $('commTools')) $('commTools').after(sw); if(sw) sw.addEventListener('click', e => { const b = e.target.closest('[data-is]'); if(!b) return; COMM.ideasSub = b.dataset.is; COMM.gallery = 'ideas'; commRender(); }); }
