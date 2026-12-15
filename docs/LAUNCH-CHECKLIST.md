@@ -25,6 +25,7 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 - **Age rating questionnaire:** Apple now uses 4+, 9+, 13+, 16+, 18+ and requires the new questions (in-app controls, capabilities…). UGC + Kid mode makes this a real choice.
 - **US state age laws:** Texas (in force since a June 2026 court ruling), Utah and Louisiana require apps to read the age category from Apple's Declared Age Range API and ask parental consent for significant changes. Plan this into the native build.
 - Privacy "nutrition labels" (what data is collected), account deletion in app (done), demo account for the reviewer (Community needs sign-in), Sign in with Apple only if Google/Facebook sign-in is added.
+- Build with Xcode 26 / iOS 26 SDK (required since 2026-04-28); `PrivacyInfo.xcprivacy`; permission texts in EN + FR; export-compliance flag. Full table: `IOS-PATH.md` §4.
 - Apple Developer Program fee; Small Business Program (lower commission) to apply for.
 
 ## C. Google Play before submission

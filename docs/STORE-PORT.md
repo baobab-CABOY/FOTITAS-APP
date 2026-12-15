@@ -1,6 +1,6 @@
 # FOTITAS: store port plan (App Store + Google Play)
 
-Added 2026-11-29. Web/Bluefy stays the test bed. Every change must keep this port possible. Launch order requested by the owner: web app, then App Store, then Android store. Prices only after drivers are verified (`MARKET-AND-TEST-PRINTERS.md`).
+Added 2026-11-29. Web/Bluefy stays the test bed. Every change must keep this port possible. Launch order requested by the owner: web app, then App Store, then Android store. **2026-12-14: iOS is the first store app and the next engineering track; step-by-step plan and Apple checklist in `IOS-PATH.md`.** Note: WKWebView (iOS web view) has no Web Bluetooth, so the iOS build must use the native BLE backend of `BT`. Prices only after drivers are verified (`MARKET-AND-TEST-PRINTERS.md`).
 
 ## Reach by platform (verify on device)
 
