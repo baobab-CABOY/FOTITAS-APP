@@ -1168,7 +1168,7 @@ html #lfGrid .tab-toggle .qhelp,html #tabGrid .tab-toggle .qhelp{width:22px!impo
 #lfGrid .tab-toggle{padding-left:8px!important;padding-right:6px!important}
 .fb-row{display:flex!important;gap:6px}.fb-row button{flex:1 1 0;min-height:40px;display:flex;align-items:center;justify-content:center;padding:4px!important}
 .fb-who .pill{flex:1}
-.cute-sw{display:inline-flex!important;align-items:center;gap:6px;cursor:pointer}.cute-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.cute-sw{display:inline-flex!important;align-items:center;gap:6px;cursor:pointer;position:relative}.cute-sw input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;margin:0}   /* V1.8.4: positioned parent, so ticking a font no longer scrolls the page to the bottom (Chrome) */
 .cute-sw i{display:inline-block;width:42px;height:24px;border-radius:999px;background:#e5e7eb;border:2px solid var(--line);position:relative;transition:background .2s}
 .cute-sw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid var(--line);transition:left .2s}
 .cute-sw input:checked + i{background:#f472b6}.cute-sw input:checked + i::after{left:20px}
@@ -1299,6 +1299,8 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 @font-face{font-family:'FT Sedgwick';src:url('fonts/sedgwick-ave-display.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'FT Reenie Beanie';src:url('fonts/reenie-beanie.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'FT Saira XC';src:url('fonts/saira-extra-condensed.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'FT Impact Label';src:url('fonts/impact-label.ttf') format('truetype');font-display:swap}   /* V1.8.4 owner file, Tension Type Free Font licence: fonts/impact-label-licence.txt */
+@font-face{font-family:'FT Impact Label Reversed';src:url('fonts/impact-label-reversed.ttf') format('truetype');font-display:swap}
 .flash-card{animation:flashCard 1.6s ease 2}
 .mf-tools{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.mf-tools .pill.active{background:var(--fg);color:var(--bg)}.mf-sep{flex-basis:100%;height:0}
 .mf-wrap{display:flex;justify-content:center;margin:6px 0}#mfCv{max-width:100%;height:auto;border:2px solid var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}
@@ -1308,8 +1310,13 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .tour-bub h3{margin:2px 0 4px;font-size:17px}.tour-bub .tour-t{margin:0 0 10px;font-size:14px;line-height:1.35}.tour-n{margin:0;font-size:11px;opacity:.6}.tour-btns{gap:6px;justify-content:flex-end}
 .tour-go{display:flex!important;margin:6px auto 12px;width:min(320px,90%);min-height:48px}.tour-go .star-edge:first-of-type{display:inline-block!important}
 /* V1.8.3 an open mod reads as one piece: same colour as its button, no line between */
-#tabGrid > .tab-card.open > .tab-toggle{grid-column:1/-1;border-bottom-color:transparent!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0}
-#tabGrid > .tab-card.open > .tab-body{border-top:0!important;border-top-left-radius:0;border-top-right-radius:0;margin-top:-10px!important;padding-top:14px}
+/* V1.8.4: the open tile stays in its own cell (no grid-column:1/-1, which pushed every other mod around) and grows down into its settings like a folder tab */
+#tabGrid > .tab-card.open > .tab-toggle{grid-column:auto!important;border-bottom-color:transparent!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:-12px!important;padding-bottom:16px!important;z-index:3;position:relative;align-self:stretch}
+#tabGrid > .tab-card.open > .tab-body{margin-top:0!important;padding-top:12px;position:relative;z-index:2;outline:0!important;box-shadow:none}
+#tabGrid > .tab-card.open > .tab-toggle{background:color-mix(in srgb,var(--accent) 8%,var(--card))!important}
+#tabGrid > .tab-card[data-cat=make].open > .tab-toggle{background:#fff4dc!important;border-color:#f59e0b!important}#tabGrid > .tab-card[data-cat=transform].open > .tab-toggle{background:#e0f4fd!important;border-color:#0ea5e9!important}
+#tabGrid > .tab-card[data-cat=creative].open > .tab-toggle{background:#f3e8ff!important;border-color:#a855f7!important}#tabGrid > .tab-card[data-cat=beta].open > .tab-toggle{background:#ffdcbc!important;border-color:#f97316!important}
+#tabGrid > .tab-card.open > .tab-toggle{border-bottom-color:transparent!important}
 #tabGrid > .tab-card[data-cat=make].open > .tab-body{background:#fff4dc;border-color:#f59e0b}#tabGrid > .tab-card[data-cat=transform].open > .tab-body{background:#e0f4fd;border-color:#0ea5e9}
 #tabGrid > .tab-card[data-cat=creative].open > .tab-body{background:#f3e8ff;border-color:#a855f7}#tabGrid > .tab-card[data-cat=beta].open > .tab-body{background:#ffdcbc;border-color:#f97316}
 #tabGrid > .tab-card[data-cat=make].open > .tab-body{border-left:6px solid #f59e0b}#tabGrid > .tab-card[data-cat=transform].open > .tab-body{border-left:6px solid #0ea5e9}#tabGrid > .tab-card[data-cat=creative].open > .tab-body{border-left:6px solid #a855f7}#tabGrid > .tab-card[data-cat=beta].open > .tab-body{border-left:6px solid #f97316}
@@ -1321,9 +1328,11 @@ body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .ti{display:flex;ali
 body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .qhelp,body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .poster-badge,body.minimal-mode #tabGrid>.tab-card:not(.open)>.tab-toggle .beta-badge{display:none!important}
 body.minimal-mode #tabGrid>.tab-card.mod-on:not(.open)>.tab-toggle .chev{display:none!important}
 body.minimal-mode #tabGrid>.tab-card.mod-on:not(.open)>.tab-toggle .mod-sw{margin:0 auto!important;transform:none!important}
-body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle{flex-direction:row!important;justify-content:flex-start!important;min-height:46px!important;padding:8px 10px!important}
-body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .tn{display:inline!important;position:static!important;font-size:12px!important;text-align:left!important}
-body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .ti{font-size:20px!important;margin-right:6px!important}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle{flex-direction:column!important;justify-content:center!important;align-items:center!important;min-height:74px!important;padding:6px 2px 16px!important;text-align:center}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .chev{flex-direction:column;gap:2px;margin:0!important;width:100%;align-items:center}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .tn{display:block!important;position:static!important;font-size:9px!important;line-height:1.1;text-align:center!important;-webkit-line-clamp:2}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .ti{font-size:22px!important;margin:0!important;justify-content:center}
+body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .qhelp,body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .beta-badge,body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .poster-badge{display:none!important}
 .acct-step{display:flex;flex-direction:column;gap:8px}.acct-step[hidden]{display:none}.acct-q{font-size:28px;margin:0;text-align:center}
 .acct-langs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.acct-langs button{font-size:16px;padding:10px 16px;border-radius:99px}.acct-langs button.active{background:var(--fg);color:var(--bg)}
 .acct-big{font-size:18px!important;padding:14px!important;border-radius:16px!important;width:100%;font-weight:700}.acct-big-new{background:linear-gradient(135deg,#ffd166,#ff8fab)!important;color:#111!important}.acct-big-try{opacity:.85}
@@ -1561,7 +1570,7 @@ html,body{touch-action:manipulation}
 
 <div id="cloudPage" class="comm-page" hidden>
   <div class="comm-head">
-    <button type="button" id="btnCloudBack" class="pill">← Back</button>
+    <button type="button" id="btnCloudPageBack" class="pill">← Back</button>
     <h2 class="comm-title">☁ My cloud</h2>
   </div>
   <p id="cloudUse" class="comm-note"></p>
@@ -2240,7 +2249,7 @@ html,body{touch-action:manipulation}
           <select id="lblFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select>
         </label>
         <label class="sl" style="margin-top:0">Style
-          <select id="lblStyle"><option value="impact">Impact Label tape (look-alike)</option><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="dymo">Dymo tape (embossed)</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
+          <select id="lblStyle"><option value="impact">Impact Label tape</option><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="dymo">Dymo tape (embossed)</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
         </label>
         <label class="sl">Align
           <select id="lblAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select>
@@ -7410,7 +7419,7 @@ $('stkMix').addEventListener('click', () => {   /* each tap = a new random mix f
 /* Label: one line by default, label sheets in a grid (owner V1.7.3 review) */
 const LBL_FONTS = {mono: 'bold {s}px "Space Mono","Courier New",monospace', typewriter: '{s}px "FT Special Elite","American Typewriter","Courier New",monospace',
   courier: '{s}px "FT Courier Prime","Courier New",monospace', cutive: '{s}px "FT Cutive Mono","Courier New",monospace', zmarker: '{s}px "FT Permanent Marker","Marker Felt",cursive', scrawl: '{s}px "FT Rock Salt","Bradley Hand",cursive',
-  bangers: '{s}px "FT Bangers",Impact,sans-serif', glitch: '{s}px "FT Rubik Glitch",Impact,sans-serif', graffiti: '{s}px "FT Sedgwick","Marker Felt",cursive', scribble: '{s}px "FT Reenie Beanie","Bradley Hand",cursive', impact: '{s}px Impact,"Arial Black",sans-serif',
+  bangers: '{s}px "FT Bangers",Impact,sans-serif', glitch: '{s}px "FT Rubik Glitch",Impact,sans-serif', graffiti: '{s}px "FT Sedgwick","Marker Felt",cursive', scribble: '{s}px "FT Reenie Beanie","Bradley Hand",cursive', impact: '{s}px Impact,"Arial Black",sans-serif', implabel: '{s}px "FT Impact Label",Impact,sans-serif', implabelrev: '{s}px "FT Impact Label Reversed",Impact,sans-serif',
   sans: 'bold {s}px Arial,Helvetica,sans-serif', georgia: 'italic bold {s}px Georgia,serif', marker: 'bold {s}px "Marker Felt","Comic Sans MS",cursive', hand: '{s}px "Bradley Hand","Comic Sans MS",cursive',
   comic: 'bold {s}px "Comic Sans MS",cursive', dynamo: '700 {s}px "FT Saira XC",Impact,"Arial Narrow",sans-serif', steno: '{s}px "OCR A Std","OCR A Extended","Courier New",monospace', serif: '{s}px Georgia,"Times New Roman",serif', script: '{s}px "Snell Roundhand","Brush Script MT",cursive', chalk: 'bold {s}px "Chalkboard SE",Chalkboard,"Comic Sans MS",cursive', note: '{s}px Noteworthy,"Bradley Hand",cursive', didot: 'bold {s}px Didot,"Bodoni 72",Georgia,serif', futura: 'bold {s}px Futura,"Century Gothic",sans-serif', avenir: '{s}px "Avenir Next",Avenir,Arial,sans-serif', copper: '{s}px Copperplate,"Copperplate Gothic Light",serif', rockwell: 'bold {s}px Rockwell,"Courier New",serif', papyrus: '{s}px Papyrus,fantasy', party: '{s}px "Party LET","Comic Sans MS",cursive', symbols: '{s}px Wingdings,"Zapf Dingbats","Arial Unicode MS",sans-serif', stencil: 'bold {s}px "Stencil","Arial Black",sans-serif', round: 'bold {s}px "Arial Rounded MT Bold","Arial Rounded MT",Arial,sans-serif'};
 const LBL_SUGG = ['make art, not war', 'WARNING', 'DANGER', 'PILLS\nmorning · noon · night', 'EXPIRY DATE: __ / __ / __', 'I love you !', 'OPENED ON: __ / __', 'LEFTOVERS\ndo not eat ♥',
@@ -7443,9 +7452,9 @@ function buildLabelCanvas(){
     const dymo = style === 'dymo' || style === 'impact', imp = style === 'impact'; x.fillStyle = style === 'banner' || dymo ? '#fff' : '#000'; x.textBaseline = 'middle';
     x.translate(tagPad + (lw - tagPad) / 2, lh / 2); if(vert) x.rotate(-Math.PI / 2);
     x.textAlign = align; const ax = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 : 0;
-    if(dymo){ x.font = fontCss('dynamo', s); lines.forEach((l, i) => { const yy = (i - (lines.length - 1) / 2) * s * 1.18, up = l.toUpperCase(), tw = x.measureText(up).width * 1.08; let cx = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 - tw : -tw / 2;
+    if(dymo){ x.font = fontCss(imp ? 'implabelrev' : 'dynamo', s);   /* V1.8.4: Impact Label tape uses the real font (white letters on the black tape) */ lines.forEach((l, i) => { const yy = (i - (lines.length - 1) / 2) * s * 1.18, up = l.toUpperCase(), tw = x.measureText(up).width * 1.08; let cx = align === 'left' ? -bw / 2 : align === 'right' ? bw / 2 - tw : -tw / 2;
         for(const ch of up){ const cw = x.measureText(ch).width * 1.08; x.save(); x.translate(cx + cw / 2, yy + (Math.random() - .5) * s * .08); x.rotate((Math.random() - .5) * .06); x.textAlign = 'center';
-          if(imp){ x.lineJoin = 'round'; x.lineCap = 'round'; x.lineWidth = Math.max(1.5, s * .07); x.strokeStyle = '#fff'; x.strokeText(ch, 0, 0); x.fillText(ch, 0, 0); x.fillStyle = '#000'; x.globalAlpha = .55; x.fillRect(-cw / 2 + s * .08, -s * .03, cw - s * .16, Math.max(1, s * .03)); x.globalAlpha = 1; x.fillStyle = '#fff'; }   /* V1.8.3 Impact Label look-alike: rounded, punched, a press line through the middle */
+          if(imp){ x.fillStyle = '#fff'; x.fillText(ch, 0, 0); }   /* V1.8.3 Impact Label look-alike: rounded, punched, a press line through the middle */
           else x.fillText(ch, 0, 0); x.restore(); cx += cw; } }); }
     else lines.forEach((l, i) => x.fillText(l, ax, (i - (lines.length - 1) / 2) * s * 1.18));
     x.restore();
@@ -8985,6 +8994,7 @@ liveFxSync();
 
 /* ---------- V1.6.0 Reset: back to a fresh start. Keeps theme, profile, Roll, memory limit and printer connection. ---------- */
 function appReset(){
+  window.fotQuiet = Date.now() + 700;
   try{ masterStop(); }catch(_){}
   try{ if(typeof soStop === 'function' && typeof SO !== 'undefined' && SO.on) soStop(); }catch(_){}
   try{ const bs = $('btnBetaStop'); if(bs) bs.click(); }catch(_){}
@@ -9033,6 +9043,8 @@ function appReset(){
   try{ acctSettingsSoon(); }catch(_){}
   try{ updEmptyArt(); }catch(_){}
   try{ window.scrollTo(0, 0); }catch(_){}
+  try{ allModsOff(); setTimeout(() => { allModsOff(); src = null; last = null; blank(); try{ modSwSync(); updEmptyArt(); }catch(_){} }, 750); }catch(_){}
+  try{ sessionClear(); }catch(_){}
   log('Reset: fresh start (theme, profile and Roll kept).', 'ok');
 }
 let resetArm = 0;
@@ -9493,6 +9505,7 @@ async function acctLoad(rec){
   renderHistory(); if(typeof schedule === 'function') schedule();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => log('Profile storage '+(ok ? 'marked persistent' : 'may be cleared by the browser if space runs low'), ok ? 'ok' : 'err')); }catch(_){}
   $('btnAccount').classList.add('on'); $('btnAccount').title = 'Signed in: '+ACCT.user.display;
+  try{ allModsOff(); }catch(_){}
   log('Signed in as '+ACCT.user.display+' · '+historyQueue.length+' roll items restored', 'ok');
   acctInfo();
 }
@@ -10849,6 +10862,7 @@ function cloudApply(st){
   if(Array.isArray(st.modsOff)){ modsOff = st.modsOff.slice(); modsApply(); }
   if(st.printerModel && printerById(st.printerModel)) $('printerModel').value = st.printerModel;
   if(st.look && LOOKS[st.look] && typeof applyLook === 'function'){ try{ applyLook(st.look); if(st.form) applyForm(acctForm(st.form)); }catch(_){} }
+  try{ allModsOff(); }catch(_){}
   if(typeof schedule === 'function') schedule();
 }
 async function cloudPushSettings(){
@@ -10911,7 +10925,7 @@ async function cloudRender(){
 function cloudOpen(){ if(!$('commPage').hidden) commClose(); $('cloudPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); cloudRender(); }
 function cloudClose(){ $('cloudPage').hidden = true; document.body.classList.remove('comm-open'); }
 $('btnCloud').addEventListener('click', cloudOpen);
-$('btnCloudBack').addEventListener('click', cloudClose);
+$('btnCloudPageBack').addEventListener('click', cloudClose);
 $('btnExportCloud').addEventListener('click', () => { $('exportMenu').hidden = true; cloudSaveCurrent(); });
 
 /* ---------- Ban notice + admin check at sign-in ---------- */
@@ -11555,7 +11569,7 @@ $('pxOn').addEventListener('change', () => pxPower($('pxOn').checked));
 $('pxOn').closest('label').addEventListener('click', e => e.stopPropagation());
 document.querySelector('[data-target="tabPixelBody"]').addEventListener('click', () => {
   const open = !$('tabPixelBody').hidden;
-  if(open && !PX.everOn){ PX.everOn = true; pxPower(true); }
+  if(open && !PX.on){ PX.everOn = true; pxPower(true); }   /* V1.8.4: every opening turns it on (was only the first: no way back after OFF) */
   if(!open && PX.live){ pxLiveStop(); if(stream) stopCam(); PX.base = null; }   /* Dec 9: closing keeps Pixel Art ON */
 });
 function pxLiveStop(){ PX.live = false; clearInterval(PX.liveT); PX.liveT = 0; PX.gap = 0; $('pxLive').classList.remove('on'); $('pxLive').textContent = '● Live'; $('pxLiveTools').hidden = true; }
@@ -11766,6 +11780,7 @@ function scaleTo(c, maxW){
   const d = mk(maxW, c.height * maxW / c.width); const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, d.width, d.height); return d;
 }
 function send(cv, note, quiet){   /* quiet = live re-render: no scroll, no log line */
+  if(window.fotQuiet && Date.now() < window.fotQuiet) return;   /* V1.8.4: no mod comes back on during Reset */
   if(!quiet && (stream || slitActive)) stopCam();
   const keep = src && src.mod === 'beta' && quiet ? {zoom: currentZoom} : null;
   src = {el: cv, w: cv.width, h: cv.height, mod: 'beta', bm: $('betaMod').value}; B.outSrc = src; rot = 0; mirror = false; sidewaysBanner = false;
@@ -12454,7 +12469,7 @@ function init(){
   /* Dec 9: the mirror is a colour pre-filter: the look (dithering) comes after it, live on the camera and on photos */
   let fmMode = 'bulge';
   const fmMake = () => { const f = cv => funnyMirror(cv, fmMode, +$('fmAmt').value, +$('fmPos').value); f.mod = 'mirror'; return f; };
-  const fmApply = () => {
+  const fmApply = () => { if(window.fotQuiet && Date.now() < window.fotQuiet) return;   /* V1.8.4: Reset / start-up re-fire sliders: they must not switch the mirror on */
     const u = FM_USES[fmMode] || ''; $('fmSpinRow').hidden = !u.includes('s'); $('fmFadeRow').hidden = !u.includes('f'); $('fmLayersRow').hidden = !u.includes('r'); $('fmLineRow').hidden = !u.includes('l'); $('fmAmtRow').hidden = !u.includes('a'); $('fmPosRow').hidden = !u.includes('p'); $('fmXRow').hidden = !u.includes('x'); $('fmPosL').textContent = u.includes('x') ? 'Centre ↑ ↓' : 'Where (up ↔ down)'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value;
     preFx = fmMake(); if(betaFx && betaFx.mod === 'sketch'){} 
     if(src && src.mod === 'mirror' && src.base) src = src.base;
@@ -13193,7 +13208,7 @@ function fqrDraw(x, text, bx, by, sz){
    the print pipeline and the ON switch (MOD_ON) work for them like for every other mod. */
 (() => {
 const $d = id => document.getElementById(id);
-const FONT_LIST = [['mono', 'Mono'], ['typewriter', 'Typewriter (worn, real)'], ['courier', 'Typewriter (clean)'], ['cutive', 'Typewriter (old office)'], ['dynamo', 'Dymo label (embossed)'], ['zmarker', 'Zine marker'], ['scrawl', 'Zine scrawl'], ['scribble', 'Zine handwriting'], ['bangers', 'Zine comic'], ['graffiti', 'Graffiti'], ['glitch', 'Glitch'], ['impact', 'Impact'], ['sans', 'Clean sans'], ['avenir', 'Avenir'], ['futura', 'Futura'], ['round', 'Rounded'], ['serif', 'Serif'], ['georgia', 'Serif italic'], ['didot', 'Didot'], ['copper', 'Copperplate'], ['rockwell', 'Rockwell'],
+const FONT_LIST = [['mono', 'Mono'], ['implabel', 'Impact Label (real)'], ['implabelrev', 'Impact Label reversed (real)'], ['typewriter', 'Typewriter (worn, real)'], ['courier', 'Typewriter (clean)'], ['cutive', 'Typewriter (old office)'], ['dynamo', 'Dymo label (embossed)'], ['zmarker', 'Zine marker'], ['scrawl', 'Zine scrawl'], ['scribble', 'Zine handwriting'], ['bangers', 'Zine comic'], ['graffiti', 'Graffiti'], ['glitch', 'Glitch'], ['impact', 'Impact'], ['sans', 'Clean sans'], ['avenir', 'Avenir'], ['futura', 'Futura'], ['round', 'Rounded'], ['serif', 'Serif'], ['georgia', 'Serif italic'], ['didot', 'Didot'], ['copper', 'Copperplate'], ['rockwell', 'Rockwell'],
   ['marker', 'Marker'], ['hand', 'Handwritten'], ['note', 'Noteworthy'], ['script', 'Script'], ['chalk', 'Chalkboard'], ['comic', 'Comic'], ['party', 'Party'], ['papyrus', 'Papyrus'], ['stencil', 'Stencil'], ['steno', 'Stenographer (OCR)'], ['symbols', 'Symbols']];
 let FONT_ON = null; try{ FONT_ON = JSON.parse(localStorage.getItem('fotitasFontsOn') || 'null'); }catch(_){}
 /* V1.8.2: a curated set by default (owner: switch off the boring ones and the look-alikes); the new real fonts join saved lists once */
@@ -13201,7 +13216,8 @@ let FONT_ON = null; try{ FONT_ON = JSON.parse(localStorage.getItem('fotitasFonts
   let done = false; try{ done = localStorage.getItem('fotitasFonts182') === '1'; }catch(_){}
   if(!done){ if(!FONT_ON) FONT_ON = ['mono', ...NEW, 'impact', 'sans', 'serif', 'script', 'stencil', 'symbols']; else NEW.forEach(k => { if(!FONT_ON.includes(k)) FONT_ON.push(k); });
     try{ localStorage.setItem('fotitasFontsOn', JSON.stringify(FONT_ON)); localStorage.setItem('fotitasFonts182', '1'); }catch(_){} } }
-if(document.fonts && document.fonts.load) setTimeout(() => { Promise.all(['FT Special Elite', 'FT Courier Prime', 'FT Cutive Mono', 'FT Permanent Marker', 'FT Rock Salt', 'FT Bangers', 'FT Rubik Glitch', 'FT Sedgwick', 'FT Reenie Beanie'].map(f => document.fonts.load('20px "' + f + '"').catch(() => {})).concat(document.fonts.load('700 20px "FT Saira XC"').catch(() => {}))).then(() => { try{ if(src) draw(); }catch(_){} }); }, 500);
+if(document.fonts && document.fonts.load) setTimeout(() => { Promise.all(['FT Impact Label', 'FT Impact Label Reversed', 'FT Special Elite', 'FT Courier Prime', 'FT Cutive Mono', 'FT Permanent Marker', 'FT Rock Salt', 'FT Bangers', 'FT Rubik Glitch', 'FT Sedgwick', 'FT Reenie Beanie'].map(f => document.fonts.load('20px "' + f + '"').catch(() => {})).concat(document.fonts.load('700 20px "FT Saira XC"').catch(() => {}))).then(() => { try{ if(src) draw(); }catch(_){} }); }, 500);
+{ let d4 = false; try{ d4 = localStorage.getItem('fotitasFonts184') === '1'; }catch(_){} if(!d4 && FONT_ON){ ['implabel', 'implabelrev'].forEach(k => { if(!FONT_ON.includes(k)) FONT_ON.push(k); }); try{ localStorage.setItem('fotitasFontsOn', JSON.stringify(FONT_ON)); localStorage.setItem('fotitasFonts184', '1'); }catch(_){} } }
 const fontActive = k => !FONT_ON || FONT_ON.includes(k) || k === 'mono';
 window.fontFam9 = k => { const t = LBL_FONTS[k]; return t ? t.replace(/^.*\{s\}px\s*/, '') : ''; };
 const FONT_SELECTS = ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal', 'z8Font', 'hkFont'];
@@ -13211,7 +13227,10 @@ function toStage(c, mod){
   sidewaysBanner = false; rot = 0; mirror = false;
   src = {el: c, w: c.width, h: c.height, mod}; draw(); try{ updTabDots(); }catch(_){}
 }
-const fontOpts = sel => { const s = $d(sel); if(!s) return; const cur = s.value; s.innerHTML = ''; [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, '★ ' + f.name])].filter(([k]) => fontActive(k) || k === cur).forEach(([k, n]) => { const o = document.createElement('option'); o.value = k; o.textContent = n; s.appendChild(o); }); s.value = [...s.options].some(o => o.value === cur) ? cur : (FONT_GLOBAL || 'mono'); };
+/* V1.8.4: rebuilding the Sticker font list made Chrome scroll the page down (owner report); keep the page where it is */
+const keepScroll = fn => { const y = window.scrollY; fn(); const t0 = Date.now(); const back = () => { if(Math.abs(window.scrollY - y) > 2) window.scrollTo({top: y, behavior: 'instant'}); if(Date.now() - t0 < 700) requestAnimationFrame(back); }; requestAnimationFrame(back); };
+const fontOpts = sel => keepScroll(() => fontOpts0(sel));
+const fontOpts0 = sel => { const s = $d(sel); if(!s) return; const cur = s.value; s.innerHTML = ''; [...FONTS_MINE.map(f => [f.key, '★ ' + f.name]), ...FONT_LIST].filter(([k]) => fontActive(k) || k === cur).forEach(([k, n]) => { const o = document.createElement('option'); o.value = k; o.textContent = n; s.appendChild(o); }); s.value = [...s.options].some(o => o.value === cur) ? cur : (FONT_GLOBAL || 'mono'); };
 
 /* ---------------- FONTS: one font for every mod, your own .ttf / .otf ---------------- */
 let FONTS_MINE = [], FONT_GLOBAL = '';
@@ -13236,7 +13255,7 @@ function fnPreview(){
 }
 function fontsRefresh(){
   FONT_SELECTS.forEach(fontOpts);
-  const A = $d('fnAll'); if(A){ A.innerHTML = ''; [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, '★ ' + f.name])].forEach(([k, n]) => { const r = document.createElement('label'); r.className = 'fn-item'; r.innerHTML = '<span></span><span class="cute-sw"><input type="checkbox"><i></i></span>'; r.firstChild.textContent = n; r.firstChild.style.font = fontCss(k, 18); const cb = r.querySelector('input'); cb.checked = fontActive(k); cb.disabled = k === 'mono';
+  const A = $d('fnAll'); if(A){ A.innerHTML = ''; [...FONTS_MINE.map(f => [f.key, '★ ' + f.name]), ...FONT_LIST].forEach(([k, n]) => { const r = document.createElement('label'); r.className = 'fn-item'; r.innerHTML = '<span></span><span class="cute-sw"><input type="checkbox"><i></i></span>'; r.firstChild.textContent = n; r.firstChild.style.font = fontCss(k, 18); const cb = r.querySelector('input'); cb.checked = fontActive(k); cb.disabled = k === 'mono';
     cb.addEventListener('change', () => { const all = [...FONT_LIST, ...FONTS_MINE.map(f => [f.key])].map(a => a[0]); FONT_ON = (FONT_ON || all).filter(x => x !== k); if(cb.checked) FONT_ON.push(k); try{ localStorage.setItem('fotitasFontsOn', JSON.stringify(FONT_ON)); }catch(_){} FONT_SELECTS.forEach(fontOpts); }); A.appendChild(r); }); }
   const l = $d('fnMine'); if(!l) return; l.innerHTML = '';
   FONTS_MINE.forEach(f => { const r = document.createElement('div'); r.className = 'fn-item'; r.innerHTML = '<span></span><button type="button" class="pill" title="Remove">✕</button>'; r.firstChild.textContent = f.name; r.firstChild.style.font = fontCss(f.key, 18);
@@ -13471,13 +13490,13 @@ function wire(){
   [['tabBannerCard', bnApply], ['tabUsefulCard', unApply], ['tabPaperCard', ppApply]].forEach(([id, fn]) => { const t = document.querySelector('#' + id + ' > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(() => { if($d(id).classList.contains('open') && !(src && src.mod === MOD_KIND[id])) fn(); }, 30)); });
   $d('fnGlobal').addEventListener('change', () => { if(FONT_GLOBAL !== $d('fnGlobal').value) fontGlobalSet($d('fnGlobal').value); });
   $d('fnImport').addEventListener('click', () => $d('fFont').click());
-  $d('fFont').addEventListener('change', async () => {
+  $d('fFont').addEventListener('change', async () => { let added = '';   /* V1.8.4: a new font is switched on and used at once */
     for(const file of [...$d('fFont').files]){
       try{ const buf = await file.arrayBuffer(), rec = {key: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: file.name.replace(/\.\w+$/, '').slice(0, 28), buf};
-        await fontAdd(rec); await fdbPut(rec); log('🔤 Font added: ' + rec.name, 'ok'); }
+        await fontAdd(rec); await fdbPut(rec); if(FONT_ON && !FONT_ON.includes(rec.key)){ FONT_ON.push(rec.key); try{ localStorage.setItem('fotitasFontsOn', JSON.stringify(FONT_ON)); }catch(_){} } added = rec.key; log('🔤 Font added: ' + rec.name, 'ok'); }
       catch(e){ log('Font: could not read ' + file.name + ' (' + errStr(e) + '). Use .ttf, .otf, .woff or .woff2.', 'err'); }
     }
-    $d('fFont').value = ''; fontsRefresh();
+    $d('fFont').value = ''; fontsRefresh(); if(added){ fontGlobalSet(added); setTimeout(fnPreview, 30); }
   });
   $d('fnTest').addEventListener('click', fontTestPage);
   $d('fnSample').addEventListener('input', fnPreview); $d('fnGlobal').addEventListener('change', () => setTimeout(fnPreview, 30));
@@ -14939,7 +14958,8 @@ function mfShow(){
   if(MF.hasMask && (sm === 'always' || (sm === 'edit' && edit))){ const t = MF.ovl && MF.ovl.width === cv.width && MF.ovl.height === cv.height ? MF.ovl : (MF.ovl = mfCv(cv.width, cv.height)); t.getContext('2d').globalCompositeOperation = 'source-over'; t.getContext('2d').clearRect(0, 0, t.width, t.height); { const y = t.getContext('2d'); y.fillStyle = 'rgba(236,72,153,.45)'; y.fillRect(0, 0, t.width, t.height); y.globalCompositeOperation = 'destination-out'; y.drawImage(MF.mask, 0, 0, t.width, t.height); y.globalCompositeOperation = 'source-over'; x.drawImage(t, 0, 0); } }
 }
 function mfApply(quiet){
-  if(!MF.base) return; MF.lastOut = mfCompose(true); mfShow();   /* keep = its own canvas: it goes to the stage */
+  if(window.fotQuiet && Date.now() < window.fotQuiet) return;
+  if(!MF.base && !mfLoadBase()) return;   /* V1.8.4: after OFF, any change turns it back on */ MF.lastOut = mfCompose(true); mfShow();   /* keep = its own canvas: it goes to the stage */
   clearTimeout(MF.t); MF.t = setTimeout(() => { try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; src = {el: MF.lastOut, w: MF.w, h: MF.h, mod: 'maskfawn', keepView: true}; draw(); try{ updTabDots(); modSwSync(); }catch(_){} if(!quiet) scrollToStage(); }, 90);
 }
 /* painting */
@@ -15007,7 +15027,8 @@ function mfRollRender(){ const box = $('mfRoll'); box.innerHTML = ''; historyQue
 $('mfOtherFile').addEventListener('click', () => $('mfOtherIn').click());
 $('mfOtherIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { MF.other = im; mfApply(true); }; im.src = u; });
 MOD_ON.tabMaskCard = () => !!(src && src.mod === 'maskfawn'); addModSwitch('tabMaskCard');
-document.querySelector('#tabMaskCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabMaskCard').classList.contains('open')) return; if(mfLoadBase()){ MF.lastOut = mfCompose(); mfShow(); } }, 40));
+document.querySelector('#tabMaskCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabMaskCard').classList.contains('open')) return; if(mfLoadBase()){ MF.lastOut = mfCompose(); mfShow(); if(MF.hasMask || Object.values(MF.maps).some(m => m && m.used)) mfApply(true); } }, 40));
+['mfSize', 'mfStr', 'mfGrow', 'mfCut'].forEach(id => $(id).addEventListener('change', () => { if($('tabMaskCard').classList.contains('open') && !(src && src.mod === 'maskfawn') && (MF.hasMask || Object.values(MF.maps).some(m => m && m.used))) mfApply(true); }));   /* V1.8.4: sliders work again after OFF */
 
 /* Ideas: the approved community ideas under the built-in ones */
 { const _cr3 = commRender; commRender = function(){ const r = _cr3.apply(this, arguments);
@@ -15066,6 +15087,74 @@ function setLang(l){ LANG = ['fr', 'es'].includes(l) ? l : 'en'; try{ localStora
 i18nBusy = true; try{ if(LANG !== 'en') i18nAll(); } finally { i18nBusy = false; }
 i18nObs.observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS});
 window.__i18n = {tr, setLang, I18N, get lang(){ return LANG; }};
+</script>
+<script id="v184">
+/* ===================== V1.8.4 (2026-12-14): clean start, Reset, session save, profile click-outside =====================
+   allModsOff(): every image mod OFF (Funny Mirror, Optical, Sketch, Pixel Art, Doodle, Mask & Fawn, generated pictures).
+   Called by Reset, after sign-in / cloud settings, and once at start-up, so nothing from the last visit comes back by itself.
+   Session: the picture you are working on (+ its settings and the open mod) is saved on this device every few seconds.
+   On the next start a pop-up asks "Continue where you left off?" (never restored without asking; Reset clears it). */
+function allModsOff(){
+  window.fotQuiet = Math.max(window.fotQuiet || 0, Date.now() + 400);
+  try{ preFx = null; }catch(_){}
+  try{ betaFx = null; }catch(_){}
+  try{ activeZineSubTab = 'p3Sticker'; }catch(_){}
+  try{ if(typeof PX !== 'undefined' && PX.on){ if(PX.live && typeof pxLiveStop === 'function') pxLiveStop(); pxPower(false); } }catch(_){}
+  try{ if(typeof DP2_noKeep === 'function'){ DP2_noKeep(); dpShow(false); } document.body.classList.remove('doodling'); }catch(_){}
+  try{ clearTimeout(MF.t); cancelAnimationFrame(MF.raf); MF.base = null; MF.lastOut = null; MF.hasMask = false; MF.maps = {}; MF.srcKey = null; MF.src = null; }catch(_){}
+  try{ if(typeof SS !== 'undefined' && SS && SS.reset) SS.reset(); }catch(_){}
+  try{ if(src && src.mod){ src = null; last = null; blank(); } }catch(_){}
+  try{ if(stream) liveFxStart(); }catch(_){}
+  try{ modSwSync(); updTabDots(); }catch(_){}
+}
+/* start-up: whatever a saved profile or old setting did, the stage starts clean */
+setTimeout(() => { if(!src) allModsOff(); }, 1200);
+
+/* ---------- session: keep the work in progress ---------- */
+const SESSION_KEY = ['\u0001session', 0];
+let sessSig = '', sessEnc = null, sessBusy = false, sessOff = false;
+function sessionOpenCards(){ return [...document.querySelectorAll('#tabGrid > .tab-card.open, #lfGrid > .tab-card.open')].map(c => c.id).filter(Boolean); }
+async function sessionSave(force){
+  if(sessBusy || sessOff || !last || !src) return;
+  if(document.querySelector('#kiosk:not([hidden]), .pb-ov:not([hidden])')) return;
+  const open = sessionOpenCards(), sig = [historyQueue.length, src && (src.w + 'x' + src.h + (src.mod || '')), JSON.stringify(collectForm()).length, open.join(','), rot, mirror, currentZoom, selectedStrips].join('|');
+  if(!force && sig === sessSig) return;
+  sessBusy = true;
+  try{
+    const it = snapshotState(); if(!it) return; it.t = Date.now();
+    let o;   /* the picture is encoded once; only the settings change between saves */
+    if(it.kind === 'image' && !it.mods && sessEnc && sessEnc.src === it.src) o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: 'image', w: it.w, h: it.h, tags: [], cloud: null, src: sessEnc.data, thumb: sessEnc.thumb};
+    else { o = await serializeItem(it); if(it.kind === 'image') sessEnc = {src: it.src, data: o.src, thumb: o.thumb}; }
+    o.name = SESSION_KEY[0]; o.t = SESSION_KEY[1]; o.saved = Date.now(); o.open = open; o.user = (typeof ACCT !== 'undefined' && ACCT.user) ? ACCT.user.key : '';
+    await idb('roll', 'readwrite', st => st.put(o)); sessSig = sig;
+  }catch(e){ /* best effort: never disturb the work */ }
+  finally{ sessBusy = false; }
+}
+async function sessionClear(){ sessSig = ''; sessEnc = null; try{ await idb('roll', 'readwrite', st => st.delete(SESSION_KEY)); }catch(_){} }
+async function sessionGet(){ try{ return await idb('roll', 'readonly', st => st.get(SESSION_KEY)); }catch(_){ return null; } }
+setInterval(() => { sessionSave(false); }, 5000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') sessionSave(true); });
+window.addEventListener('pagehide', () => { sessionSave(true); });
+async function sessionOffer(){
+  const o = await sessionGet(); if(!o || !o.kind || !o.saved) return;
+  if(Date.now() - o.saved > 1000 * 3600 * 24 * 14){ sessionClear(); return; }   /* older than two weeks: drop it */
+  if(src) return;   /* already working on something */
+  const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
+  sessOff = true;
+  fotiAsk('↩ ' + T('Continue where you left off?'), T('Your last picture and its settings were saved on this phone.'), [
+    ['↩ ' + T('Continue'), async () => { sessOff = false; try{ const it = await deserializeItem(o); if(!it) return; await loadRollItem(it);
+        (o.open || []).forEach(id => { const c = $(id); const t = c && c.querySelector(':scope > .tab-toggle'); if(t && !c.classList.contains('open')) t.click(); });
+        log('Session restored: back where you left off.', 'ok'); }catch(e){ log('Could not restore the last session: ' + errStr(e), 'err'); } }],
+    ['✨ ' + T('Fresh start'), () => { sessOff = false; sessionClear(); }]]);
+}
+(function sessionWait(n){   /* after the welcome screens and the sign-in card */
+  const busy = document.querySelector('.ob-ov, #acctOverlay:not([hidden]), .tour-ov, #fotiAsk:not([hidden])');
+  if(busy && n < 120) return setTimeout(() => sessionWait(n + 1), 1000);
+  setTimeout(sessionOffer, 600);
+})(0);
+
+/* ---------- profile: a tap outside the card closes it ---------- */
+{ const ao = $('acctOverlay'); if(ao) ao.addEventListener('click', e => { if(e.target !== ao) return; ao.hidden = true; try{ if(!ACCT.user && !(typeof CLOUD !== 'undefined' && CLOUD.user)) localStorage.setItem('fotitaGuest', '1'); }catch(_){} }); }
 </script>
 </body>
 </html>
