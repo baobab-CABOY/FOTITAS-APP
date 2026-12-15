@@ -23,6 +23,21 @@ Why it matters: an iOS web view (WKWebView, also what Bluefy builds on) has **no
 4. Node.js LTS on the Mac (for the build).
 5. The printers: M02X and C9/MXW01 (verified-by-owner), B1 and M110 for the next drivers.
 
+## 2b. Owner's Mac setup (2026-12-14)
+
+Owner status: Xcode 27.3, free Apple ID (no paid program yet: phone builds expire after 7 days, no TestFlight).
+
+How Claude reaches Xcode: **Claude Code on the Mac** + Apple's Xcode MCP bridge (`xcrun mcpbridge`, Xcode 26.3+). A claude.ai chat cannot drive Xcode directly; it plans, edits the repo and pushes, and Claude Code on the Mac pulls, builds and runs on the iPhone.
+
+1. Xcode → Settings → Components: iOS platform installed. Settings → Accounts: add the Apple ID (Personal Team).
+2. Terminal: `xcode-select -p` shows `/Applications/Xcode.app/...` (else `sudo xcode-select -s /Applications/Xcode.app`), then `sudo xcodebuild -license accept`.
+3. Homebrew (brew.sh), then `brew install node git` (Node LTS for Vite/Capacitor).
+4. Claude Code: install from https://docs.claude.com (Claude Code → Install), sign in with the same Claude account.
+5. Xcode → Settings → Intelligence → turn on "Allow external agents to use Xcode tools"; Terminal: `claude mcp add --transport stdio xcode -- xcrun mcpbridge`, check with `claude mcp list`. Xcode asks to allow the connection at each new session.
+6. `git clone https://github.com/baobab-CABOY/FOTITAS-APP.git ~/Developer/FOTITAS-APP`, then run `claude` inside that folder (it reads AGENTS.md).
+7. iPhone: cable, trust the Mac, Developer Mode on after the first run; Settings → General → VPN & Device Management → trust the developer app.
+Capacitor and the BLE plugin are installed per project by `npm install` (I1), nothing global.
+
 ## 3. Milestones (each one = something you can hold in your hand)
 
 ### I0 — Ground (1 session, no app change)
