@@ -208,3 +208,12 @@ Pipeline: **Source (MAKE) → Transforms (TRANSFORM, stacked) → Layout (SHAPE)
 - **My skin v2:** share skins in Community, skins for Kid mode, an animated background.
 - **Video v2:** record the photobooth and Kid mode, choose the frame rate, print a "flip book" strip from a clip.
 - **Short story v2:** a zine layout (8 pages) from a story, and a story from the Roll in one tap.
+
+## Supabase growth (reviewed 2026-12-15)
+- Now: 13 MB of database, 12 MB of storage, 3 accounts, 15 of 60 connections. The memory warning (~1.08 GB) is Supabase's own services on the smallest compute, flat at rest.
+- Done 2026-12-15: 18 foreign-key indexes (`docs/supabase/v184b_fk_indexes.sql`).
+- Before the App Store launch:
+  - rewrite the 40 access rules to the `(select auth.uid())` form (performance advisor `auth_rls_initplan`);
+  - merge the double rules on posts, profiles, polls, reports and community_mods;
+  - turn on leaked-password protection (paid plan).
+- Upgrade when any of these happens: the database nears 500 MB, storage nears 1 GB, monthly active users near 50,000, egress nears 5 GB a month, memory stays at the top line, or the project pauses after a week without use (Free plan).
