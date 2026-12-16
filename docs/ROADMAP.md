@@ -54,7 +54,7 @@ After M1: M2 accounts and optional cloud sync; M3 real community and moderation;
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (market evidence and conservative first-revenue baseline), `PLATFORM-STRATEGY.md` (platform business strategy, expanded financial scenarios, acquisition and 36-month product roadmap).
 
 ## V1.9.0 follow-ups (2026-12-15)
-- Owner: approve and apply `docs/supabase/v190_cloud_30mb.sql` (30 MB free cloud).
+- Free cloud: 10 MB for now (owner). `v190_cloud_30mb.sql` ready if it changes.
 - Real prints: M110 + B1 on a round label and a 40×30 (new label canvas), Rongta D1 (TSPL), any PeriPage, M221.
 - Paper catalogue: import the owner's spreadsheet (68 formats, 23 series) to replace estimates (cable-flag spines, jewelry tags).
 - Wide heads: the label canvas is 384 dots (48 mm); 3- and 4-inch label printers need a wider canvas.
@@ -64,7 +64,7 @@ Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Googl
 
 ## Beta checklist (what "main = clean beta" needs)
 1. Every owner printer prints from the live link with a log in STATUS (M02X, C9, M110, B1, + the new Rongta / PeriPage).
-2. Supabase migrations in the repo match the live project (v190 pending).
+2. Supabase migrations in the repo match the live project (v190_cloud_30mb is parked, not pending).
 3. Full test suite + e2e_mods green on the release commit; versions/ snapshot made.
 4. Known-open bugs in BUGS-FIXES-LOG either fixed or listed in the release note.
 5. Terms / privacy text name the legal owner (open question).

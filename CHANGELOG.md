@@ -37,9 +37,9 @@
 - The "15 s video" button under the picture is gone (🎬 Video mod). Video player: smaller, no black box; ↗ Share + 📷 Camera roll; fresh start closes it; videos have their own Roll tag.
 
 **🎞 Roll = ☁ Cloud**
-- One Roll: last few pictures, ⤢ All opens it full screen with your cloud and the filters. Signed in: auto-saved to the cloud (no switch), space meter (Free 30 MB, videos counted apart), sizes per picture in the full view; full = no new picture, with a way out. Not signed in: 10 pictures, on this phone only, with a warning. The two old lines are gone (the warning stays in "Just try it").
+- One Roll: last few pictures, ⤢ All opens it full screen with your cloud and the filters. Signed in: auto-saved to the cloud (no switch), space meter (Free 10 MB, videos counted apart), sizes per picture in the full view; full = no new picture, with a way out. Not signed in: 10 pictures, on this phone only, with a warning. The two old lines are gone (the warning stays in "Just try it").
 - ☁ My cloud: tiny = squares, tap = big view with its buttons, ✕ / outside closes; ★ My gallery: your shared pictures, ★ in / out of your public gallery.
-- Server: 30 MB needs migration `docs/supabase/v190_cloud_30mb.sql` (written, NOT applied: blocked in this session, owner approval needed). Until applied the server still stops at 10 MB.
+- Free cloud stays at **10 MB** (owner, 2026-12-15). `docs/supabase/v190_cloud_30mb.sql` is kept for later, not applied.
 
 **🖨 Printers**
 - Family matching: PeriPage (A9, A40, any PeriPage / PPG), Phomemo M221 + Q-names, Paperang, Niimbot family names; a fix to a driver applies to every model on it.

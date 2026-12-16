@@ -24,7 +24,7 @@ Last updated 2026-12-15 (V1.9.0 BETA). Rule: a row changes only after a real pri
 - **No printer bytes changed** for m02x, mxw01/cat, m110, niimbot, dq, phomemo, peripage, paperang, escpos. Label layout code (`labelFit`) was rewritten: the print buffer keeps the V1.8.2 layout (384 wide, centred, nudges), checked in headless Chrome (50×50 round: 384×400 buffer; cable 12.5×109: 96-dot label, zones mirrored). Needs a real label print (M110 and B1) before calling it fixed.
 - **New, unverified:** `tspl` driver (Rongta D1 / RP410 / RP420 / RP425, Rekdom). Dry capture only: `SIZE 40.0 mm,30 mm` / `GAP` / `DENSITY` / `CLS` / `BITMAP 0,0,40,240,0,…` / `PRINT 1,1`. Bit polarity default 0 = black (switch in Printer doctor).
 - **Family name matches (unverified):** PeriPage A9 → `peripage` 576 dots, A40 → 384 centred, any PeriPage/PPG → `peripage`; M221 → `m110`; Q0…/Q1… → `m110`; Paperang* → `paperang`; Rongta* → `tspl`; RPP02/RPP300 → `escpos`.
-- Supabase: `v190_cloud_30mb.sql` NOT applied (auto mode refused the live change; owner to approve). The app shows 30 MB; the server still refuses uploads above 10 MB until it is applied.
+- Supabase: free cloud stays 10 MB (owner decision 2026-12-15); `v190_cloud_30mb.sql` not applied, kept for later. App and server agree on 10 MB.
 - Checks run: jsdom suite (t4…t24) after the change list below, `tests/e2e_mods.py` 23/23, t23 FR/ES (4 old strings missing, limit 40), headless Chrome probes (label shapes, shaders sheet, tour, Roll guest cap, My PNG import).
 
 ### V1.8.5 Free Cloud SD (2026-12-15)

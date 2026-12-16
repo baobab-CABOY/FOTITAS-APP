@@ -103,3 +103,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-15 Paper & labels canvas (owner, V1.9.0).** 100 % zoom = whole picture on the label (was: cover/crop). The safe margin extends the label edge outward. Shapes mask the print. Catalogue in docs/PAPER-CATALOG.md.
 - **2026-12-15 Mod order (owner, V1.9.0).** MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT with dividers; BETA mods stay in their family, orange. A mod OFF keeps its settings (Frame, Paper included).
 - **2026-12-15 Printer doctor + AI without a server (V1.9.0, proposal in use).** Copy → any AI → paste a `fotitas_fix` json → app applies only a driver choice, a variant, TSPL polarity or a size-limited custom profile. The Edge Function of AI-PRINTER-HELPER.md Phase 1 stays the next step.
+- **2026-12-15 Free cloud stays 10 MB for now (owner, V1.9.0).** Supersedes the 30 MB in "Roll = Cloud" above. `v190_cloud_30mb.sql` stays in the repo, not applied.

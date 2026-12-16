@@ -1,5 +1,5 @@
 -- V1.9.0 (2026-12-15, owner): Free Cloud = 30 MB per person (was 10 MB). Admins unlimited.
--- NOT YET APPLIED to the live project: the agent's apply was blocked by auto mode; apply it after the owner approves
+-- PARKED: owner decided on 2026-12-15 to keep 10 MB for now. Not applied. Apply only if that changes
 -- (Supabase connector apply_migration, name fotitas_v190_cloud_30mb, or the SQL editor). Until then the server still stops at 10 MB.
 drop policy if exists "cloud upload own" on storage.objects;
 create policy "cloud upload own" on storage.objects for insert to authenticated
