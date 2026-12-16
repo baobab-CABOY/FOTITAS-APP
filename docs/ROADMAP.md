@@ -217,3 +217,8 @@ Pipeline: **Source (MAKE) → Transforms (TRANSFORM, stacked) → Layout (SHAPE)
   - merge the double rules on posts, profiles, polls, reports and community_mods;
   - turn on leaked-password protection (paid plan).
 - Upgrade when any of these happens: the database nears 500 MB, storage nears 1 GB, monthly active users near 50,000, egress nears 5 GB a month, memory stays at the top line, or the project pauses after a week without use (Free plan).
+
+## Paid account (owner 2026-12-15)
+- **HD cloud:** pictures kept at full size in the cloud (Free Cloud SD keeps them at 1024 px, WebP/JPEG + settings).
+- **More cloud space** than the free 10 MB per person.
+- Needs: the Supabase Pro plan, a `tier` on `profiles` (already guarded by `profiles_guard`), and the upload policy reading the tier instead of the fixed 10 MB.

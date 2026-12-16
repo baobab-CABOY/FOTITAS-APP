@@ -19,6 +19,12 @@ Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real pri
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
 
+### V1.8.5 Free Cloud SD (2026-12-15)
+- Headless Chrome with a fake server: a 3000×2000 photo saves as a 121 KB WebP plus a 7 KB settings file. "→ Roll" restores the picture with its settings. The meter reads "of 10 MB · Free Cloud SD".
+- Server migration `fotitas_v185_free_cloud_sd` is applied.
+- Not tried: the real server from the app, and Safari / Bluefy (JPEG fallback).
+- Supabase review: health has no issues. The memory warning (~1.08 GB) is Supabase's own services on the smallest compute. 18 foreign-key indexes added.
+
 ### Supabase, 2026-12-15 (Claude, through the Supabase connector, owner request)
 - Applied to the live project FOTITAS as migrations:
   - `fotitas_v181_printer_catalog`: the published printer profiles now live in a new table, `printer_catalog`. The name `printer_profiles` was already the V1.7.3b lab-submissions table, so v181 could not run as written. The app was changed to match.

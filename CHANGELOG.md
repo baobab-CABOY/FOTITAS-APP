@@ -1,3 +1,17 @@
+## V1.8.5 BETA — Free Cloud SD + Supabase review (2026-12-15, Claude)
+- ☁ **Free Cloud SD:**
+  - The cloud keeps a small copy (longest side 1024 px, WebP, or JPEG on Safari) of the source picture, plus a small settings file, so "→ Roll" brings the picture back with its look and settings, ready to re-edit.
+  - The Roll on your phone keeps the HD picture.
+  - 10 MB per person (was 50 MB). A test 3000×2000 photo goes from about 0.9 MB (old PNG) to 121 KB.
+  - HD cloud and more space are planned for a paid account.
+- Supabase (live project, through the connector):
+  - v181 published printer profiles, now in their own table `printer_catalog` (the name clashed with the lab table).
+  - v182 Community mods (vote-rule bug fixed).
+  - v183 passwords removed from 1 saved setting.
+  - v184 posts kept after self-deletion.
+  - 18 indexes.
+  - v185 Free Cloud SD.
+
 ## V1.8.4 BETA — owner list of 2026-12-14 (2026-12-14, Claude)
 **Owner test of V1.8.3:** the M110 now prints stickers at the right size.
 

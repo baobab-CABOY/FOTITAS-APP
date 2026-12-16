@@ -343,3 +343,10 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - **Decoupage:** `#cutAlgo` default `ai` (`cutAIRun()` uses `mfSegmenter()`; the mask is passed as `opt.aiMask` to `cutoutCanvas`).
 - **Heat:** `HEAT_MULT = {niimbot: 2}` multiplies `heatBudget()`.
 - **Account deletion:** keeps the images of the user's posts (`posts.image_path` / `gift_path`); see `docs/supabase/v184_keep_posts.sql`.
+
+## V1.8.5 Free Cloud SD
+- `cloudSdBlob(canvas)`: longest side ≤ `CLOUD_SD_PX` (1024), WebP 0.82, or JPEG 0.85 when WebP cannot be made.
+- `cloudUploadCanvas(canvas, tags, settings)` uploads `<uid>/<time><tags>.webp|.jpg` and `<same>.json` (`{fotitas_cloud:1, sd:true, form, st, label, hd:[w,h]}`).
+- `cloudSaveCurrent()` saves the source picture (`snapshotState().src.el`) plus its settings; a bitmap-only picture saves the export instead.
+- `cloudRender()` hides the `.json` files. "→ Roll" calls `loadRollItem` with the settings when they exist, and delete removes both files.
+- `CLOUD_LIMIT` is 10 MB; the server policy matches.

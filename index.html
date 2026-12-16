@@ -53,7 +53,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.8.4 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.8.5 BETA</title>
 <style>
 :root{
   --bg:#f4efe6;--fg:#181512;--mut:#685f56;--card:#fffdf9;--line:#181512;
@@ -3230,7 +3230,7 @@ html,body{touch-action:manipulation}
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.8.4 BETA</p>
+      <p class="label">FOTITAS V1.8.5 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -7876,16 +7876,32 @@ function rollItemCanvas(it){
   if(it.kind === 'fresco' && it.frames && it.frames[0]) return it.frames[0];
   return it.thumb;
 }
-async function cloudUploadCanvas(sc, tags){
-  if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return null; }
-  const blob = await new Promise(r => sc.toBlob(r, 'image/png')); if(!blob) throw new Error('could not make the image');
-  const sb = await cloud(), path = CLOUD.user.id + '/' + Date.now().toString(36) + cloudTagSuffix(tags) + '.png';
-  if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + blob.size > CLOUD_LIMIT) throw new Error('your cloud is full (' + mb(used) + ' of 50 MB)'); }
-  sbOk(await sb.storage.from('cloud').upload(path, blob, {contentType: 'image/png', upsert: false})); return path;
+/* V1.8.5 FREE CLOUD SD (owner 2026-12-15): the Roll on the phone keeps the HD picture; the cloud keeps a small copy
+   (longest side 1024 px, WebP, or JPEG where WebP cannot be made, e.g. Safari) of the SOURCE picture + a small .json with its settings,
+   so it can be brought back and re-edited. 10 MB per person (server policy fotitas_v185_free_cloud_sd). HD cloud + more space = paid plan (ROADMAP). */
+const CLOUD_SD_PX = 1024;
+async function cloudSdBlob(cv){
+  const w0 = cv.width || cv.naturalWidth, h0 = cv.height || cv.naturalHeight, k = Math.min(1, CLOUD_SD_PX / Math.max(w0, h0, 1));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c.width, c.height);
+  let b = await new Promise(r => c.toBlob(r, 'image/webp', .82)); if(!b || b.type !== 'image/webp') b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  if(!b) throw new Error('could not make the image'); return b;
 }
+async function cloudUploadCanvas(sc, tags, settings){
+  if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return null; }
+  const blob = await cloudSdBlob(sc), ext = blob.type === 'image/webp' ? '.webp' : '.jpg';
+  const sb = await cloud(), base = CLOUD.user.id + '/' + Date.now().toString(36) + cloudTagSuffix(tags), path = base + ext;
+  const meta = settings ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, settings))], {type: 'application/json'}) : null;
+  if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + blob.size + (meta ? meta.size : 0) > CLOUD_LIMIT) throw new Error('your Free Cloud SD is full (' + mb(used) + ' of 10 MB). Delete something first.'); }
+  sbOk(await sb.storage.from('cloud').upload(path, blob, {contentType: blob.type, upsert: false}));
+  if(meta){ try{ sbOk(await sb.storage.from('cloud').upload(base + '.json', meta, {contentType: 'application/json', upsert: true})); }catch(e){ log('Cloud: the picture is saved, its settings could not be (' + errStr(e) + ').', 'warn'); } }
+  log('☁ Free Cloud SD: ' + mb(blob.size) + ' (' + (ext === '.webp' ? 'WebP' : 'JPEG') + '). The HD picture stays in your Roll.', 'ok');
+  return path;
+}
+const cloudItemSettings = it => (it && it.kind === 'image' && it.form) ? {form: it.form, st: it.st, label: it.label || '', hd: [it.w || 0, it.h || 0]} : null;
 async function rollToCloud(it, btn){
-  try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; } const path = await cloudUploadCanvas(rollItemCanvas(it), rollTags(it)); if(path){ it.cloud = path; log('☁ Sent to your cloud.', 'ok'); } }
-  catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your cloud is full (50 MB).' : errStr(e)), 'err'); }
+  try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; } const path = await cloudUploadCanvas(rollItemCanvas(it), rollTags(it), cloudItemSettings(it)); if(path){ it.cloud = path; log('☁ Sent to your cloud.', 'ok'); } }
+  catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud SD is full (10 MB).' : errStr(e)), 'err'); }
   renderHistory();
 }
 async function rollCloudList(box){
@@ -10983,7 +10999,7 @@ async function cloudPushSettings(){
   sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data: acctSettings(), updated_at: new Date().toISOString()}));
 }
 /* ====================== V1.7.3: ☁ My cloud (final images only) + 🛡 Admin (moderation) ====================== */
-const CLOUD_LIMIT = 50 * 1024 * 1024;
+const CLOUD_LIMIT = 10 * 1024 * 1024;   /* V1.8.5 Free Cloud SD: 10 MB per person (server policy too) */
 function mb(n){ return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
 function blobToCanvas(blob){ return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); res(c); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not open the image')); }; im.src = u; }); }
 function armed(btn, label, fn){ btn.addEventListener('click', async () => { if(!btn.dataset.armed){ btn.dataset.armed = '1'; const t = btn.textContent; btn.textContent = label; setTimeout(() => { delete btn.dataset.armed; btn.textContent = t; }, 2500); return; } delete btn.dataset.armed; await fn(); }); }
@@ -10993,16 +11009,12 @@ function pillBtn(txt, cls){ const b = document.createElement('button'); b.type =
 async function cloudSaveCurrent(){
   if(!last){ log('Cloud: make something first.', 'err'); return; }
   if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return; }
-  const {sc} = exportCanvas(false);
-  const blob = await new Promise(r => sc.toBlob(r, 'image/png'));
-  if(!blob){ log('Cloud: could not make the image.', 'err'); return; }
   try{
-    const sb = await cloud(), path = CLOUD.user.id + '/' + Date.now().toString(36) + '.png';
-    if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + blob.size > CLOUD_LIMIT){ log('Cloud is full (' + mb(used) + ' of 50 MB). Delete something first.', 'err'); return; } }
-    sbOk(await sb.storage.from('cloud').upload(path, blob, {contentType: 'image/png', upsert: false}));
-    log('☁ Saved to your cloud (' + sc.width + '×' + sc.height + ', ' + mb(blob.size) + ').', 'ok');
-    if(!$('cloudPage').hidden) cloudRender();
-  }catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your cloud is full (50 MB).' : errStr(e)), 'err'); }
+    const it = snapshotState(); const re = it && it.kind === 'image' && it.src && it.src.el;   /* re-editable: the source picture + its settings */
+    const cv = re ? it.src.el : exportCanvas(false).sc;
+    const path = await cloudUploadCanvas(cv, it ? rollTags(it) : [], re ? cloudItemSettings(it) : null);
+    if(path && !$('cloudPage').hidden) cloudRender();
+  }catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud SD is full (10 MB).' : errStr(e)), 'err'); }
 }
 async function cloudRender(){
   const list = $('cloudList'); list.innerHTML = ''; list.className = 'comm-list cloud-list comm-view-' + ($('cloudView') ? $('cloudView').value : 'small');   /* V1.8.4: same views as Community → Art */
@@ -11010,26 +11022,30 @@ async function cloudRender(){
   $('cloudUse').textContent = 'Loading…';
   try{
     const sb = await cloud(), uid = CLOUD.user.id;
-    const files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 1000, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
-    const used = files.reduce((s, f) => s + ((f.metadata && f.metadata.size) || 0), 0);
-    $('cloudUse').textContent = files.length + ' image' + (files.length === 1 ? '' : 's') + ' · ' + mb(used) + (CLOUD.admin ? ' · admin: no limit' : ' of 50 MB');
+    const all = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 1000, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
+    const files = all.filter(f => !/\.json$/i.test(f.name)), metas = new Set(all.filter(f => /\.json$/i.test(f.name)).map(f => f.name));
+    const used = all.reduce((s, f) => s + ((f.metadata && f.metadata.size) || 0), 0);
+    $('cloudUse').textContent = files.length + ' image' + (files.length === 1 ? '' : 's') + ' · ' + mb(used) + (CLOUD.admin ? ' · admin: no limit' : ' of 10 MB · Free Cloud SD');
     $('cloudMeter').style.setProperty('--p', CLOUD.admin ? 0 : Math.min(1, used / CLOUD_LIMIT));
     if(!files.length){ list.innerHTML = '<p class="bhint">Nothing here yet. Export (box with ↑) → ☁ Save to my cloud.</p>'; return; }
     const paths = files.map(f => uid + '/' + f.name);
     const signed = sbOk(await sb.storage.from('cloud').createSignedUrls(paths, 3600)) || [];
     files.forEach((f, i) => {
-      const url = signed[i] && signed[i].signedUrl, path = paths[i];
+      const url = signed[i] && signed[i].signedUrl, path = paths[i], metaName = metas.has(f.name.replace(/\.[a-z]+$/i, '') + '.json') ? f.name.replace(/\.[a-z]+$/i, '') + '.json' : null;
       const card = document.createElement('div'); card.className = 'card comm-card cloud-card';
       const img = document.createElement('img'); img.className = 'comm-img'; img.alt = 'Saved image'; if(url) img.src = url; card.appendChild(img);
       const meta = document.createElement('p'); meta.className = 'bhint'; meta.textContent = new Date(f.created_at).toLocaleString() + ' · ' + mb((f.metadata && f.metadata.size) || 0); card.appendChild(meta);
       const row = document.createElement('div'); row.className = 'row comm-actions';
       const toRoll = pillBtn('→ Roll'); toRoll.addEventListener('click', async () => {
         try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const c = await blobToCanvas(b);
-          if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); if(last) saveToHistory(last);
-          log('☁ → Roll: added (and on the stage).', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+          let set = null; if(metaName){ try{ set = JSON.parse(await sbOk(await sb.storage.from('cloud').download(uid + '/' + metaName)).text()); }catch(_){ set = null; } }
+          if(set && set.fotitas_cloud && set.form){ await loadRollItem({kind: 'image', src: {el: c, w: c.width, h: c.height}, form: set.form, st: set.st, label: set.label, w: c.width, h: c.height}); }   /* re-editable, with its settings */
+          else { if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); }
+          if(last) saveToHistory(last);
+          log('☁ → Roll: added (and on the stage)' + (set ? ' with its settings' : '') + '.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
         try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path])); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove(metaName ? [path, uid + '/' + metaName] : [path])); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const getC = async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(path)));
       const toComm = pillBtn('🌍'); toComm.title = 'Share to Community (Art)'; toComm.addEventListener('click', async () => {   /* V1.8.4 */
         try{ const c = await getC(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); cloudClose(); commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 200); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
