@@ -42,7 +42,8 @@
     "Dec 9: Funny Mirror live"                  preFx colour pre-filter (liveFxTick + draw wrapper), FM_MODES / FM_USES / fmKaleido
     script id="dec9Mods"                        FQR (real QR), FBAR (Code 128 / EAN-13 / UPC-A), Banner, Useful, Paper & labels, Fonts, First print, sticker packs + My PNG
     script id="dec9b"                           Photobooth compose (photoStrip9, heartPath, shapes), grabFx, Live = Start, live view size, button colours
-    script id="dec9c"                           First print panel (#wizTop), guide + tour, WE NEED YOU printer report (BT_SEEN, envInfo, printer_reports)
+    script id="dec9c"                           WE NEED YOU printer report (BT_SEEN, envInfo, printer_reports) (First print panel removed V1.9.0)
+    script id="v190"                            V1.9.0: Bluetooth toggle, mod order + dividers, Mod Store full screen, Paper catalog (PAPER_CAT), Look presets + shaders, Roll = Cloud
     script id="dec9d"                           tags (commTag/musTag), jumpSnap / jumpApply, Ideas "take me there", Challenges Today/Yours/Community + #chalRem
     "PRINT_MAX_ROWS"                            longest print (24000 rows ≈ 3 m) for renderTile + composeWithFrame
     script id="betaScript"                     former Beta Lab: Sticker Sheet, Receipts, Time Smear, ASCII, Sketch, Haiku, Morph, Doodle, Funny Mirror
@@ -1252,12 +1253,6 @@ html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .
 .mod-kits{flex-wrap:wrap;gap:6px}.kit-pill{display:inline-flex;gap:2px}.kit-pill .kit-edit{min-width:34px;padding:2px 6px}
 .mod-kit-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px;border:2px dashed var(--accent);border-radius:12px}.mod-kit-edit input{flex:1 1 120px}.mod-kit-edit span{font-size:12px;width:100%}
 .kit-editing .mod-item:not(.off){outline:3px solid #22c55e}
-.wiz-top{margin:8px 0}.wiz-top .tab-card{display:block!important;position:relative}
-.wiz-top .tab-toggle{width:100%;border:2px solid var(--line);border-radius:16px 16px 0 0;background:linear-gradient(135deg,#fde68a,#f9a8d4)!important;color:#111}
-.wiz-top .tab-body{border:2px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px;background:var(--card)}
-.wiz-top .tab-card:not(.open) .tab-toggle{border-radius:16px}
-.wiz-x{position:absolute;top:6px;right:44px;width:32px;height:32px;min-height:0!important;padding:0!important;border-radius:50%!important;font-weight:900;z-index:2}
-.wiz-guide details{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px}.wiz-guide summary{font-weight:800;cursor:pointer}.wiz-guide ul{margin:6px 0 2px 18px;padding:0}.wiz-guide p,.wiz-guide li{font-size:13px;line-height:1.4}
 .tour-hi{outline:4px solid #f472b6!important;outline-offset:3px;border-radius:12px;position:relative;z-index:50}
 .tour-bub{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:210;background:var(--card);color:var(--fg);border:3px solid var(--line);border-radius:16px;padding:12px;box-shadow:6px 6px 0 var(--line)}.tour-bub[hidden]{display:none}.tour-bub p{margin:4px 0 8px}
 .bt-help-note{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:150;min-height:48px;font-weight:800;border-radius:14px!important;background:#fde047!important;color:#111!important;border:3px solid #111!important}.bt-help-note[hidden]{display:none}
@@ -1405,6 +1400,36 @@ body.minimal-mode #tabGrid>.tab-card.open>.tab-toggle .qhelp,body.minimal-mode #
 .wn-box li b,.wn-box p b,.wn-box ol b{display:inline;font-size:inherit;margin:0}
 html,body{touch-action:manipulation}
 </style>
+<style id="v190css">
+/* ===== V1.9.0 (2026-12-15) ===== */
+.foti-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:5000;background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 3px 0 #000;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.foti-toast.on{opacity:1;transform:translate(-50%,0)}.foti-toast[data-k=warn]{background:#dc2626}
+/* Community icon: the colourful Zine look in every theme; profile icon: same outline style */
+html button.micro.comm-btn,html[data-theme] button.micro.comm-btn{background:linear-gradient(135deg,#ffe58a,#ff9ec7 55%,#9fdcff)!important;color:#1a1a1a!important;border:2px solid #1a1a1a!important;box-shadow:none}
+html[data-theme] button.micro.comm-btn .comm-ico{color:#1a1a1a!important}
+button.micro.acct-btn{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px}.acct-ico{width:22px!important;height:22px!important;display:block}
+.acct-btn.on .acct-ico{stroke-width:3}
+.tour-top{margin:0 0 8px}
+/* mods: dividers between the families */
+#tabGrid > .mod-div{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:900 11px/1 "Space Mono",monospace;letter-spacing:.12em;color:var(--mut);margin:6px 0 0}
+#tabGrid > .mod-div::after{content:"";flex:1;border-top:2px dashed currentColor;opacity:.6}#tabGrid > .mod-div[hidden]{display:none}
+#tabGrid > .tab-card.is-beta > .tab-toggle{background:#ffdcbc!important;border-color:#f97316!important}
+/* Mod Store: full screen while open */
+body.ms-open #tabModCard > .tab-body{position:fixed!important;inset:0!important;z-index:1200!important;margin:0!important;border-radius:0!important;overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px))!important;background:var(--card)!important}
+body.ms-open{overflow:hidden}
+.ms-bar{display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:2;background:inherit;padding:4px 0 8px}.ms-bar b{white-space:nowrap}
+.ms-bar input{flex:1;min-width:0;padding:8px 10px;border:2px solid var(--line);border-radius:999px;font:inherit}
+body:not(.ms-open) .ms-bar{display:none}
+.mod-grid .mod-item[hidden]{display:none!important}
+.pp-cat{margin:4px 0 8px}.pp-groups{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.pp-groups .pill{flex:0 0 auto;font-size:11px;padding:5px 9px;min-height:0}
+.pp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.pp-tile{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px!important;min-height:0!important;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:800 11px/1.1 "Space Mono",monospace}
+.pp-tile svg{display:block}.pp-tile small{font-size:9px;font-weight:600;color:var(--mut);min-height:9px}.pp-tile.on{background:#fde68a;border-color:#111;box-shadow:0 2px 0 #111}
+.pp-now{margin:6px 0 0;font-size:11px}.pp-zoom .pill{font-size:11px}
+/* video player: fits the video, no big black box */
+.vid-player{background:color-mix(in srgb,var(--card) 92%,transparent)!important;padding:8px;gap:4px}
+.vid-player video{max-height:min(62vh,calc(100% - 52px))!important;width:auto;max-width:100%;border-radius:12px;background:transparent!important;object-fit:contain}
+</style>
 </head>
 <body>
 
@@ -1417,21 +1442,21 @@ html,body{touch-action:manipulation}
     <select id="printerModel" class="model-sel" aria-label="Printer Model" title="Printer model">
       <option value="m02x" selected>M02X</option>
       <option value="cat">MXW01</option>
-      <option value="gb0x">GB0x ?</option>
-      <option value="m110">M110 ?</option>
-      <option value="niimbot">Niimbot ?</option>
-      <option value="escpos">ESC/POS ?</option>
-      <option value="phomemo">P2 / M02 Pro ?</option>
-      <option value="dq">D30 / Q30 ?</option>
-      <option value="peripage">PeriPage ?</option>
-      <option value="luck">Luck / P50 ?</option>
-      <option value="paperang">Paperang ?</option>
-      <option value="v5c">YTB01 ?</option>
-      <option value="tiny">Cat TiMini ?</option>
+      <option value="gb0x">GB0x</option>
+      <option value="m110">M110</option>
+      <option value="niimbot">Niimbot</option>
+      <option value="escpos">ESC/POS</option>
+      <option value="phomemo">P2 / M02 Pro</option>
+      <option value="dq">D30 / Q30</option>
+      <option value="peripage">PeriPage</option>
+      <option value="luck">Luck / P50</option>
+      <option value="paperang">Paperang</option>
+      <option value="v5c">YTB01</option>
+      <option value="tiny">Cat TiMini</option>
     </select>
     <label class="chip-toggle" title="Off: the picker lists only known printers. On: every Bluetooth device"><input type="checkbox" id="bleAll"><span>ALL</span></label>
     <button id="btnSearch" type="button" class="micro" title="Search: mods, settings, ideas…" aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-    <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile">👤</button>
+    <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile"><svg class="acct-ico" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="5"/><path d="M6 27c1-6 5-9 10-9s9 3 10 9"/></svg></button>
     <button id="btnCommunity" type="button" class="micro comm-btn" title="Community" aria-label="Community"><svg class="comm-ico" viewBox="0 0 64 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="11" r="5"/><path d="M10 27c1-6 5-9 10-9s9 3 10 9"/><circle cx="40" cy="11" r="5"/><path d="M30 27c1-6 5-9 10-9s9 3 10 9"/><path d="M53 6l1.4 3 3 1.4-3 1.4L53 15l-1.4-3.2-3-1.4 3-1.4z" fill="currentColor" stroke-width="1"/></svg></button>
     <button id="btnCloud" type="button" class="micro" title="My cloud: your saved images" aria-label="My cloud">☁</button>
     <button id="btnHelpToggle" type="button" class="micro help-tog on" title="How FOTITAS works" aria-label="How FOTITAS works">?</button>
@@ -1444,7 +1469,7 @@ html,body{touch-action:manipulation}
     <span id="batChip" class="telem-chip" title="Printer battery">
       <span>🔋</span><span id="batTxt">--%</span>
     </span>
-    <button id="btnPanic" class="micro" title="Emergency stop: halts everything, resets the printer and disconnects" aria-label="Emergency stop">⏹</button>
+    <button id="btnPanic" class="micro" hidden title="Emergency stop: halts everything, resets the printer and disconnects" aria-label="Emergency stop">⏹</button>
   </div>
 </div>
 
@@ -1452,6 +1477,7 @@ html,body{touch-action:manipulation}
 <div id="acctOverlay" class="acct-overlay" hidden>
   <div class="acct-box card">
     <h2 class="acct-title">FOTITAS</h2>
+    <div class="pref-row tour-top"><button type="button" id="btnProfTour" class="pill cap-start" style="width:100%">👣 Guided tour of the app</button></div>
     <div id="acctLangStep" class="acct-step" data-noi18n>
       <p class="acct-q">🌐</p>
       <div class="acct-langs" id="acctLangs"></div>
@@ -1485,7 +1511,7 @@ html,body{touch-action:manipulation}
     <div id="acctSigned" hidden>
       <p><b id="acctWho"></b></p>
       <p class="bhint" id="acctInfo"></p>
-      <div class="row"><button type="button" id="btnAcctSaveNow" class="pill">Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
+      <div class="row"><button type="button" id="btnAcctSaveNow" class="pill" hidden>Save now</button><button type="button" id="btnAcctOut" class="pill">Sign out</button></div>
       <div class="acct-sec"><label class="px-switch"><input type="checkbox" id="chalOnAcct"><span class="px-knob" aria-hidden="true"></span><b>🔔 Daily challenge reminder</b></label></div>
       <div id="chalBox" class="acct-sec">
         <label class="px-switch"><input type="checkbox" id="chalOn"><span class="px-knob" aria-hidden="true"></span><b>🔔 Remind me above the picture</b></label>
@@ -1537,8 +1563,8 @@ html,body{touch-action:manipulation}
       </div>
     </div>
     <div class="pref-row"><label class="sl" style="margin-top:0">Mods layout<select id="prefLayout"><option value="normal">Roomy · one per line</option><option value="compact">Compact · two per line</option><option value="minimal">Minimal · four per line, icons only</option></select></label><input type="checkbox" id="prefCompact" hidden></div>
-    <div class="pref-row"><label class="chk" style="margin-top:0"><input type="checkbox" id="prefHelp" checked> <b>?</b> help on each mod</label></div>
-    <div class="pref-row"><button type="button" id="btnProfTour" class="pill cap-start" style="width:100%">👣 Guided tour of the app</button><label class="chk" style="margin-top:6px"><input type="checkbox" id="prefTourNext"> Show the guided tour at the next start</label></div>
+    <div class="pref-row"><label class="px-switch"><input type="checkbox" id="prefHelp" checked><span class="px-knob" aria-hidden="true"></span><b>❓ Help on each mod</b></label></div>
+    <div class="pref-row" hidden><label class="chk"><input type="checkbox" id="prefTourNext"></label></div>
     <button type="button" id="btnAcctSkip" class="pill" style="margin-top:4px">Continue without signing in</button>
     <div id="acctDelZone" hidden>
       <button type="button" id="btnCloudDel" class="pill acct-del">🗑 Delete my account</button>
@@ -3063,18 +3089,6 @@ html,body{touch-action:manipulation}
   </div>
 </div>
 
-<div class="card tab-card" id="tabWizCard">
-  <button type="button" class="tab-toggle" data-target="tabWizBody"><span class="chev">🧭 First print</span><span class="tab-dot"></span></button>
-  <div class="tab-body" id="tabWizBody" hidden>
-    <ol class="wz">
-      <li id="wz1" class="wz-step now"><b>Turn the printer on</b><small>Charged, paper in, close to the phone.</small></li>
-      <li id="wz2" class="wz-step"><b>Find it</b><small>Pick it in the Bluetooth list.</small></li>
-      <li id="wz3" class="wz-step"><b>Test print</b><small>A small card with grey steps and a box.</small></li>
-      <li id="wz4" class="wz-step"><b>Check</b><small>Is everything on the paper?</small></li>
-    </ol>
-    <button type="button" id="wzGo" class="pill so-ready">🧭 Find my printer &amp; print a test</button>
-  </div>
-</div>
 
 <!-- Mod Store (BETA): choose which modules show in the app -->
 <div class="card tab-card" id="tabSkinCard">
@@ -9344,7 +9358,6 @@ const MODS = [
   {id: 'tabUsefulCard',   icon: '🗒', name: 'Useful',           desc: 'Quick notes, to-do, shopping, habits, week plan', cat: 'make'},
   {id: 'tabPaperCard',    icon: '📏', name: 'Paper & labels',   desc: 'What paper is in the printer: size, alignment, safe margin, darkness', cat: 'root'},
   {id: 'tabFontCard',     icon: '🔤', name: 'Fonts',            desc: 'One font for all mods, import your own', cat: 'root'},
-  {id: 'tabWizCard',      icon: '🧭', name: 'First print',      desc: 'Find your printer and print a test', cat: 'root'},
   {id: 'tabPrinterWizCard', icon: '🔌', name: 'Connect your own printer', desc: 'Guided tests to make any printer work, shared with everyone', cat: 'root'},
   {id: 'tabStickerSheetCard', icon: '🔖', name: 'Sticker Sheet', desc: 'Grids of stickers or a collage, thermal or A4 PDF', cat: 'shape'},
   {id: 'tabReceiptCard',  icon: '🧾', name: 'Receipts',         desc: 'Your own shop receipts, with a till', cat: 'make'},
@@ -13552,7 +13565,6 @@ function ppSync(){ const k = $d('ppPreset').value, kd = $d('ppKind').value; $d('
   $d('ppText').placeholder = kd === 'ean13' ? '12 digits' : kd === 'upca' ? '11 digits' : kd === 'text' ? 'Your label text' : 'Link or text'; }
 
 /* ---------------- FIRST PRINT: find the printer, print a test, done ---------------- */
-function wzStep(i, state, txt){ const li = $d('wz' + i); if(!li) return; li.className = 'wz-step ' + state; if(txt != null) li.querySelector('small').textContent = txt; }
 function wzTest(){
   const c = document.createElement('canvas'); c.width = W; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, 300); x.fillStyle = '#000';
   x.font = 'bold 34px "Space Mono",monospace'; x.textAlign = 'center'; x.fillText('HELLO!', W / 2, 50);
@@ -13561,19 +13573,6 @@ function wzTest(){
   x.fillStyle = '#000'; for(let i = 0; i < W; i += 8) x.fillRect(i, 160, 4, 20); x.strokeRect(8.5, 190.5, W - 17, 96);
   x.font = 'bold 13px "Space Mono",monospace'; x.fillText('grey steps · lines · box edge', W / 2, 214); x.fillText('All 8 steps different? Box edges on paper?', W / 2, 240); x.fillText('Then your printer is ready ♥', W / 2, 266);
   return c;
-}
-async function wzRun(){
-  const name = () => { try{ const p = printerById($d('printerModel').value); return (p && (p.label || p.name)) || ''; }catch(_){ return ''; } };
-  wzStep(1, 'done'); wzStep(2, 'now', 'Looking for printers… pick yours in the list'); wzStep(3, ''); wzStep(4, '');
-  if(!printerReady()){ try{ $d('btnConnect').click(); }catch(_){} for(let i = 0; i < 90 && !printerReady(); i++) await new Promise(r => setTimeout(r, 1000)); }
-  if(!printerReady()){ wzStep(2, 'bad', 'Not connected. Is it on, charged and close? Tap the button again.'); return; }
-  wzStep(2, 'done', 'Connected' + (name() ? ': ' + name() : ''));
-  wzStep(3, 'now', 'Printing a test card…');
-  toStage(wzTest(), 'wizard');
-  try{ $d('btnPrint').click(); }catch(_){}
-  await new Promise(r => setTimeout(r, 2500));
-  wzStep(3, 'done', 'Sent. Look at the paper.');
-  wzStep(4, 'now', 'All 8 grey steps different and the box complete? You are done. Too pale: raise Darkness in Advanced. Blank paper: try another model in the list.');
 }
 
 /* ---------------- sticker packs + your own PNG stickers ---------------- */
@@ -13642,7 +13641,6 @@ function wire(){
   $d('fnTest').addEventListener('click', fontTestPage);
   $d('fnSample').addEventListener('input', fnPreview); $d('fnGlobal').addEventListener('change', () => setTimeout(fnPreview, 30));
   document.querySelector('#tabFontCard > .tab-toggle').addEventListener('click', () => setTimeout(fnPreview, 40));
-  $d('wzGo').addEventListener('click', wzRun);
   unTplSet(); try{ if($d('ppPreset')) ppSync(); }catch(_){}
 }
 const MOD_KIND = {tabBannerCard: 'banner', tabUsefulCard: 'useful', tabPaperCard: 'label'};
@@ -13658,41 +13656,7 @@ window.__dec9 = {buildBanner, buildUseful, buildPaper, fontTestPage, wzTest, FQR
 const FOTI_HELP_EMAIL = '';   /* owner's support address (mailto); empty = the report goes to the FOTITAS server only */
 (() => {
 const $e = id => document.getElementById(id);
-const card = $e('tabWizCard'), grid = $e('tabGrid'), slot = document.createElement('div');
-slot.id = 'wizTop'; slot.className = 'wiz-top'; $e('mainStageCard').before(slot);
-const GUIDE = `
-<details open><summary>🧭 Connect &amp; first print</summary><p>Turn the printer on (charged, paper in, lid closed). Tap the Bluetooth button (top left), pick your printer in the list, then press the button below: it prints a test card. All 8 grey steps should look different and the box should be complete.</p></details>
-<details><summary>🧻 Paper</summary><ul><li><b>Thermal paper only</b> (no ink, the head heats the paper). 57–58 mm rolls for most mini printers; label printers use their own labels.</li><li>Choose <b>BPA-free and BPS-free</b> (phenol-free) paper, especially for kids and things you touch often.</li><li>Sticker paper, coloured and long-life (5–10 years) paper exist. Normal receipts fade in light and heat: keep prints in an album or a box.</li><li>Shiny side faces the head. If the print is blank, the roll is upside down.</li></ul></details>
-<details><summary>🖨 Printers</summary><ul><li>Works today (owner tested): <b>Phomemo M02X</b>, <b>MXW01 / JEPEErbz C9</b> cat printers.</li><li>In the app but not tested on a real printer yet: Phomemo M110/M120/M220, GB01–GB03, Niimbot D11/D110/B1/B21, some BLE ESC/POS 58 mm printers.</li><li>Best for photos: 203 dpi, 58 mm, Bluetooth LE. "Classic Bluetooth only" printers cannot work in a browser.</li><li>Yours is not working? Tap <b>"Can't see your printer?"</b> below: we want to make it work.</li></ul></details>
-<details><summary>✨ Good prints</summary><ul><li>Good light and a plain background make the best photos. Faces: try the Cutest or High-Key look.</li><li>Dark pictures use a lot of heat: the Burn % under the picture tells you. Above 100 % print in parts or let the printer cool.</li><li>Darker or paler: the ◐ contrast button and Darkness in Advanced &amp; Debug.</li><li>Long banners and strips: keep the printer on a table so the paper comes out freely.</li></ul></details>
-<details><summary>🧩 How the app works</summary><ul><li><b>LIVE</b> opens the camera, the picture button loads a photo. While Live is on, the big Print button takes the photo.</li><li><b>Look · Frame · Strip</b>: the dither style, a frame with text, and posters in several strips.</li><li><b>Mods</b>: tap one to open its settings. Closed but still active, it shows a green ON switch: tap it to turn the mod off.</li><li><b>Mod Store</b> (last tab): add or hide mods, or make your own kits.</li><li>The <b>Camera Roll</b> keeps your pictures on this device, ☁ sends them to your account.</li></ul></details>
-<details><summary>⚙️ Advanced &amp; Debug</summary><p>At the bottom: printer model, darkness and speed, heat safety, memory limit, the printer protocol lab (write a profile for an unknown printer) and the log. If something goes wrong, the log is what helps us fix it.</p></details>`;
-$e('tabWizBody').insertAdjacentHTML('afterbegin', '<div class="wiz-guide">' + GUIDE + '</div>');
-$e('tabWizBody').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:8px"><button type="button" id="wzTour" class="pill">👀 Show me around</button><button type="button" id="wzHelp" class="pill">🙋 Can\'t see your printer?</button></div>');
-const pinned = () => { try{ return localStorage.getItem('fotitasWizTop') === '1'; }catch(_){ return false; } };   /* V1.8.4: not shown on top at start (owner); it lives in the mods (🧭 First print) */
-const close = document.createElement('button'); close.type = 'button'; close.className = 'wiz-x'; close.textContent = '✕'; close.title = 'Remove from the top (it stays in the mods)'; close.setAttribute('aria-label', 'Close First print');
-function place(){
-  if(pinned()){ slot.appendChild(card); card.classList.add('wiz-pinned'); card.hidden = false; slot.hidden = false; const b = $e('tabWizBody'); let seen = false; try{ seen = localStorage.getItem('fotitasWizSeen') === '1'; localStorage.setItem('fotitasWizSeen', '1'); }catch(_){} b.hidden = seen; card.classList.toggle('open', !seen);   /* open the first time only, then just its title bar */ if(!card.querySelector('.wiz-x')) card.querySelector('.tab-toggle').after(close); }
-  else { card.classList.remove('wiz-pinned'); close.remove(); grid.insertBefore(card, $e('tabModCard')); slot.hidden = true; }
-}
-close.addEventListener('click', e => { e.stopPropagation(); try{ localStorage.setItem('fotitasWizTop', '0'); }catch(_){} card.classList.remove('open'); $e('tabWizBody').hidden = true; place(); log('First print moved to the mods (🧭 First print).', 'ok'); });
-card.querySelector('.tab-toggle').addEventListener('click', e => { if(card.classList.contains('wiz-pinned')){ e.stopImmediatePropagation(); const b = $e('tabWizBody'); b.hidden = !b.hidden; card.classList.toggle('open', !b.hidden); } }, true);
-place();
-
-/* guided tour: highlights each part with a short note */
-const TOUR = [['btnConnect', 'Bluetooth: connect your printer here.'], ['btnLive', 'LIVE: the camera. While it is on, the big Print button takes the photo.'], ['btnPrint', 'Print: sends the picture to the printer.'], ['lfGrid', 'Look · Frame · Strip: the style of the dots, a frame with text, posters in strips.'],
-  ['tabGrid', 'Mods: tap one to open it. A green ON switch means it is still working: tap the switch to turn it off.'], ['tabModCard', 'Mod Store: add or hide mods, make your own kits.'], ['btnToggleConsole', 'Advanced & Debug: printer settings and the log.']];
-let ti = -1; const bub = document.createElement('div'); bub.className = 'tour-bub'; bub.hidden = true; document.body.appendChild(bub);
-function tourStep(){
-  document.querySelectorAll('.tour-hi').forEach(e => e.classList.remove('tour-hi'));
-  ti++; if(ti >= TOUR.length){ bub.hidden = true; ti = -1; return; }
-  const [id, t] = TOUR[ti], el = $e(id); if(!el || el.offsetParent === null){ tourStep(); return; }
-  el.classList.add('tour-hi'); el.scrollIntoView({block: 'center', behavior: 'smooth'});
-  bub.innerHTML = '<b>' + (ti + 1) + ' / ' + TOUR.length + '</b><p></p><div class="row"><button type="button" class="pill cap-start">' + (ti === TOUR.length - 1 ? 'Done ✓' : 'Next →') + '</button><button type="button" class="pill">Stop</button></div>';
-  bub.querySelector('p').textContent = t; bub.hidden = false;
-  bub.querySelector('.cap-start').onclick = tourStep; bub.querySelectorAll('button')[1].onclick = () => { ti = TOUR.length; tourStep(); };
-}
-$e('wzTour').addEventListener('click', () => { if(typeof tourStart === 'function') tourStart(); else { ti = -1; tourStep(); } });   /* V1.8.4: one tour (the old bubble had no place on screen in Chrome) */
+/* V1.9.0: the First print panel and its old tour bubble were removed (owner 2026-12-15). One tour: tourStart(). */
 
 /* ---------- WE NEED YOU: unknown printer report ---------- */
 const BT_SEEN = [];   /* every device the browser showed us this session */
@@ -13752,11 +13716,11 @@ $e('wnSend').addEventListener('click', async () => {
     wnMsg('Sent ✓ Thank you! It is also in Community → Vote → Printers so others can vote for it. Email the photos too.'); }
   catch(e){ wnMsg('Could not send: ' + errStr(e) + '. Copy the report instead.'); }
 });
-$e('wzHelp').addEventListener('click', openWN);
+window.openWN = openWN; { const wh = $e('wzHelp'); if(wh) wh.addEventListener('click', openWN); }
 /* the note under the Bluetooth button, shown after a connect attempt */
 const note = document.createElement('button'); note.type = 'button'; note.id = 'btHelpNote'; note.className = 'bt-help-note'; note.hidden = true; note.textContent = '🙋 Cannot see your printer or make it work?! Tap here';
 document.body.appendChild(note); note.addEventListener('click', () => { note.hidden = true; openWN(); });
-$e('btnConnect').addEventListener('click', () => { setTimeout(() => { if(!printerReady()) note.hidden = false; }, 1500); });
+$e('btnConnect').addEventListener('click', () => { if(window.__btIntent !== 'connect') return; setTimeout(() => { if(!printerReady()) note.hidden = false; }, 1500); });
 setInterval(() => { if(printerReady()) note.hidden = true; }, 2000);
 window.__wn = {openWN, buildReport, envInfo};
 })();
@@ -13943,7 +13907,7 @@ function cloudTagSuffix(tags){ const t = (tags || []).map(x => String(x).toLower
     youRender(); }; }
 /* the public profile lives in Community → YOU now: the account panel only links to it */
 { const _pl = pubLoad; pubLoad = async function(){ const r = await _pl.apply(this, arguments); const pb = $('pubBox'); if(pb && pb.parentNode !== $('youPanel')) pb.hidden = true; return r; }; }
-{ const lnk = document.createElement('div'); lnk.className = 'acct-sec'; lnk.id = 'pubLink'; const b = pillBtn('🌍 My public profile, cloud & gallery → Community · YOU');
+{ const lnk = document.createElement('div'); lnk.className = 'acct-sec'; lnk.id = 'pubLink'; const b = pillBtn('🌍 Your PUBLIC profile');
   b.addEventListener('click', () => { $('acctOverlay').hidden = true; commOpen(); $('commTabs').querySelector('[data-g="you"]').click(); }); lnk.appendChild(b); $('pubBox').before(lnk); }
 /* V1.8.0: suggested challenges wait for an admin (Admin → 🎯 Challenges); approved ones go to Challenges › Community and 💡 Ideas */
 { const t = document.createElement('button'); t.type = 'button'; t.dataset.a = 'chal'; t.textContent = '🎯 Challenges'; $('adminTabs').appendChild(t); }
@@ -15567,6 +15531,340 @@ setInterval(() => { if(!autoCloudOn() || AUTOC.full || AUTOC.busy || !(typeof CL
 
 /* ---------- profile: a tap outside the card closes it ---------- */
 { const ao = $('acctOverlay'); if(ao) ao.addEventListener('click', e => { if(e.target !== ao) return; ao.hidden = true; try{ if(!ACCT.user && !(typeof CLOUD !== 'undefined' && CLOUD.user)) localStorage.setItem('fotitaGuest', '1'); }catch(_){} }); }
+</script>
+<script id="v190">
+/* ===================== V1.9.0 (2026-12-15): owner list of Dec 15 =====================
+   A · UI: Bluetooth button = connect / disconnect (or emergency stop while printing), no top Stop, colourful Community icon in every theme,
+       outline profile icon, search opens a mod at its top, profile always saves, mods in pipeline order with dividers,
+       Mod Store full screen with its own search, simple custom kits, minimal kit = 2 MAKE + 2 TRANSFORM + 2 EXPERIENCE, video player.
+   Later sections of this block are added by the next batches (Paper & labels, Look presets, Roll = Cloud …). */
+(() => {
+const T = t => (window.__i18n ? window.__i18n.tr(t) : t);
+function toast(msg, kind){ let t = $('fotiToast'); if(!t){ t = document.createElement('div'); t.id = 'fotiToast'; t.className = 'foti-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = T(msg); t.dataset.k = kind || ''; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); }
+window.fotiToast = toast;
+
+/* ---- Bluetooth button: tap = connect; tap when connected = disconnect (+ message); tap while printing = emergency stop ---- */
+{ const bt = $('btnConnect'); try{ bt.removeEventListener('click', connect); }catch(_){}
+  bt.addEventListener('click', e => {
+    const on = !!(dev && dev.gatt && dev.gatt.connected);
+    if(printing || isPrintingSessionActive){ window.__btIntent = 'stop'; panicStop(); toast('⏹ Stopped. The printer is disconnected.', 'warn'); return; }
+    if(on){ window.__btIntent = 'disconnect'; disconnect(); toast('🔌 Disconnected :)'); log('Bluetooth: disconnected (tap again to connect).', 'ok'); return; }
+    window.__btIntent = 'connect'; connect();
+  }, true);   /* capture: runs before the other listeners on this button, which read __btIntent */
+  const _u = updateCamSign; updateCamSign = function(c){ const r = _u.apply(this, arguments); const b = $('btnConnect');
+    b.title = T((printing || isPrintingSessionActive) ? 'Printing · tap to STOP everything' : c ? 'Connected · tap to disconnect' : 'Connect a printer (Bluetooth)'); return r; };
+  try{ updateCamSign(!!(dev && dev.gatt && dev.gatt.connected)); }catch(_){} }
+
+/* ---- profile: always saving (no Save now); the daily challenge switch is remembered (device + account) ---- */
+{ const _k = acctKeep; acctKeep = function(id){ if(/^(chalOn|chalOnAcct|prefTourNext)$/.test(id)) return false; return _k.apply(this, arguments); };
+  const _s = acctSettings; acctSettings = function(){ const o = _s.apply(this, arguments); try{ o.chal = localStorage.getItem('fotitasChallenges') || '1'; o.help = localStorage.getItem('fotitaHelp') || 'on'; }catch(_){} return o; };
+  const useChal = st => { if(!st) return; try{ if(st.chal) localStorage.setItem('fotitasChallenges', st.chal); if(st.help){ localStorage.setItem('fotitaHelp', st.help); helpOn = st.help !== 'off'; helpApply(); } }catch(_){} try{ chalRender(); chReminder(); }catch(_){} };
+  const _l = acctLoad; acctLoad = async function(rec){ const r = await _l.apply(this, arguments); useChal(rec && rec.settings); return r; };
+  const _c = cloudApply; cloudApply = function(st){ const r = _c.apply(this, arguments); useChal(st); return r; };
+  document.addEventListener('change', e => { const t = e.target; if(!t || !t.id || t.type === 'file' || t.type === 'password') return; try{ acctSettingsSoon(); }catch(_){} }, true);
+  const _ma = modsApply; modsApply = function(){ const r = _ma.apply(this, arguments); try{ acctSettingsSoon(); }catch(_){} return r; };
+  { const p = $('prefTourNext'); if(p){ p.checked = false; try{ localStorage.removeItem('fotitasTourNext'); }catch(_){} } } }
+
+/* ---- search: a mod opens with its title at the top (smooth scrolling was cancelled by the mod's own scroll) ---- */
+{ const _co = chalOpenCard; chalOpenCard = function(id){ const r = _co.apply(this, arguments); const c = $(id); if(!c) return r;
+    const tgt = c.querySelector(':scope > .tab-toggle') || c; let user = false; const stop = () => { user = true; };
+    setTimeout(() => ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, stop, {capture: true, once: true})), 200);
+    const go = () => { if(user) return; const y = Math.max(0, scrollY + tgt.getBoundingClientRect().top - 70); window.scrollTo({top: y, behavior: 'instant'}); };
+    [150, 500, 900, 1500, 2300, 3300, 3800].forEach(t => setTimeout(go, t)); return r; }; }
+
+/* ---- mods in pipeline order: MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT (BETA mods sit with their family, orange) ---- */
+const CAT_ORDER = ['make', 'transform', 'shape', 'experience', 'root', 'diy'];
+const CAT_NAME = {make: '📷 MAKE', transform: '🔁 TRANSFORM', shape: '🖼 SHAPE', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', diy: '🧩 DIY'};
+function modOrder(){
+  const g = $('tabGrid'); if(!g) return;
+  CAT_ORDER.forEach((k, i) => { let d = g.querySelector(':scope > .mod-div[data-c="' + k + '"]'); if(!d){ d = document.createElement('div'); d.className = 'mod-div'; d.dataset.c = k; d.textContent = T(CAT_NAME[k]); g.prepend(d); }
+    d.style.order = String(i * 10); });
+  [...g.querySelectorAll(':scope > .mod-div')].sort((a, b) => +a.style.order - +b.style.order).reverse().forEach(d => g.prepend(d));
+  const seen = {};
+  g.querySelectorAll(':scope > .tab-card').forEach(c => { const m = (typeof MODS !== 'undefined') && MODS.find(x => x.id === c.id); let k = c.id === 'tabModCard' ? 'store' : (m && m.cat) || c.dataset.cat || 'make'; if(k === 'beta' || k === 'creative') k = 'experience';
+    const o = k === 'store' ? 99 : CAT_ORDER.indexOf(k) * 10 + 1; [...c.children].forEach(ch => { if(ch.classList.contains('tab-toggle') || ch.classList.contains('tab-body')) ch.style.order = String(o); });
+    c.classList.toggle('is-beta', !!(m && m.beta)); if(!c.hidden && k !== 'store') seen[k] = 1; });
+  g.querySelectorAll(':scope > .mod-div').forEach(d => d.hidden = !seen[d.dataset.c]);
+}
+window.modOrder = modOrder;
+{ const _ma = modsApply; modsApply = function(){ const r = _ma.apply(this, arguments); try{ modOrder(); }catch(_){} return r; }; }
+setTimeout(modOrder, 50); setTimeout(modOrder, 1500);
+
+/* ---- Mod Store: full screen while open, own search, minimal kit, simple custom kits ---- */
+{ const card = $('tabModCard'), body = $('tabModBody');
+  const bar = document.createElement('div'); bar.className = 'ms-bar';
+  bar.innerHTML = '<b>🧩 Mod Store</b><input id="msSearch" type="search" placeholder="Search mods…" aria-label="Search mods" autocomplete="off"><button type="button" class="pill" id="btnMsClose">✕</button>';
+  body.prepend(bar);
+  const filt = () => { const q = srchNorm($('msSearch').value); document.querySelectorAll('#modGrid .mod-item').forEach(b => { b.hidden = !!q && !srchNorm(b.textContent).includes(q); }); };
+  $('msSearch').addEventListener('input', filt);
+  $('btnMsClose').addEventListener('click', () => { const tg = card.querySelector(':scope > .tab-toggle'); if(card.classList.contains('open')) tg.click(); else body.hidden = true; document.body.classList.remove('ms-open'); });
+  new MutationObserver(() => { const open = card.classList.contains('open') && !body.hidden; document.body.classList.toggle('ms-open', open); if(open){ $('msSearch').value = ''; filt(); body.scrollTop = 0; } }).observe(card, {attributes: true, attributeFilter: ['class']});
+  new MutationObserver(() => { const open = card.classList.contains('open') && !body.hidden; document.body.classList.toggle('ms-open', open); }).observe(body, {attributes: true, attributeFilter: ['hidden']});
+  const _ma = modsApply; modsApply = function(){ const r = _ma.apply(this, arguments); try{ if($('msSearch').value) filt(); }catch(_){} return r; };
+  /* minimal kit: 2 MAKE + 2 TRANSFORM + 2 EXPERIENCES, ROOT always kept (owner 2026-12-15) */
+  MOD_MIN.length = 0; MOD_MIN.push('tabZineCard', 'tabBannerCard', 'tabMirrorCard', 'tabSketchCard', 'tabVideoCard', 'tabBookletCard', 'tabBoothCard', 'tabPaperCard', 'tabFontCard', 'tabPrinterWizCard', 'tabSkinCard');
+  /* custom kit: tap the mods you want; the app shows them at once and the kit is saved at every tap */
+  $('modGrid').addEventListener('click', e => { if(!KIT_EDIT || !e.target.closest('[data-mod]') || e.target.closest('[data-q]')) return; setTimeout(() => { if(!KIT_EDIT) return; modsOff = MODS.map(m => m.id).filter(id => !KIT_EDIT.ids.includes(id)); modsApply(); }, 0); });
+  kitsRender = function(){
+    const h = $('modKits'); h.innerHTML = '';
+    MOD_KITS.forEach((k, i) => { const w = document.createElement('span'); w.className = 'kit-pill';
+      const a = document.createElement('button'); a.type = 'button'; a.className = 'pill'; a.textContent = k.name + (k.ids.length ? ' (' + k.ids.length + ')' : ' ＋');
+      a.addEventListener('click', () => { if(!k.ids.length){ kitEdit(i); return; } modsOff = MODS.map(m => m.id).filter(id => !k.ids.includes(id)); modsApply(); toast('🧩 ' + k.name); log('Mod Store: kit ' + k.name, 'ok'); });
+      const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'pill kit-edit'; ed.textContent = '✏'; ed.title = T('Edit this kit'); ed.addEventListener('click', () => kitEdit(i));
+      w.append(a, ed); h.appendChild(w); });
+  };
+  { const _ke = kitEdit; kitEdit = function(i){ const r = _ke.apply(this, arguments); try{ modsOff = MODS.map(m => m.id).filter(id => !KIT_EDIT.ids.includes(id)); modsApply(); }catch(_){} return r; }; }
+  { const c = $('btnKitCancel'); if(c) c.hidden = true; const s = $('btnKitSave'); if(s) s.textContent = '✓ ' + T('Done'); }
+  kitsRender(); }
+
+/* ---- video: smaller player, Share + Camera roll buttons, fresh start closes it, videos have their own Roll tag ---- */
+{ const _pe = vidPlayerEl; vidPlayerEl = function(){ const fresh = !$('vidPlayer'); const p = _pe.apply(this, arguments);
+    if(fresh){ const sh = p.querySelector('[data-v="share"]'); if(sh){ sh.textContent = '↗ ' + T('Share'); const cr = document.createElement('button'); cr.type = 'button'; cr.className = 'pill'; cr.dataset.v = 'roll'; cr.textContent = '📷 ' + T('Camera roll'); sh.after(cr);
+        cr.addEventListener('click', async () => { const o = VID.cur; if(!o) return; const f = new File([o.blob], o.file, {type: o.type || o.blob.type});
+          try{ if(navigator.canShare && navigator.canShare({files: [f]})){ toast('Choose “Save Video” to put it in your camera roll.'); await navigator.share({files: [f]}); return; } }catch(err){ if(err && err.name === 'AbortError') return; }
+          const l = document.createElement('a'); l.href = URL.createObjectURL(o.blob); l.download = o.file; document.body.appendChild(l); l.click(); l.remove(); toast('Saved to your downloads.'); }); } }
+    return p; };
+  const _ar = appReset; appReset = function(){ try{ vidClose(); if(VID.on) vidMode(false); }catch(_){} return _ar.apply(this, arguments); };
+  const _rt = rollAutoTags; rollAutoTags = function(it){ if(it && it.video) return ['videos']; return _rt.apply(this, arguments); }; }
+
+/* ===================== V1.9.0 B · PAPER & LABELS: every standard roll, label and shape =====================
+   PAPER_CAT: the media catalogue (sizes in mm, w = across the print head, h = along the feed; h 0 = continuous roll).
+   Shapes: rect, round (circle / oval), flower (scalloped), heart, cloud, flag (cable flag: two zones + wrap spine, 2nd zone turned 180°),
+   barbell (jewelry tag: two tabs + dead zone). Sensor: cont (roll), gap (die-cut), mark (black mark: clear labels).
+   Sources: Phomemo, Niimbot, PeriPage, Paperang, Rongta shop listings + the owner's research summary (2026-12-15). Sizes are the
+   seller's; zone splits of cable flags and jewelry tags are ESTIMATES until printed. docs/PAPER-CATALOG.md has the table. */
+const PAPER_GROUPS = {roll: '🧻 Rolls (continuous)', tape: '🎗 Narrow tapes (D11, D30, H1)', rect: '🏷 Labels', square: '⬜ Squares', round: '⚪ Round & oval',
+  fun: '🌸 Fun shapes', cable: '🔌 Cable flags', jewel: '💍 Jewelry tags', clear: '🫧 Clear (black mark)', ship: '📦 Shipping (4-inch printers)', band: '🎫 Wristbands'};
+const PAPER_CAT = (() => { const L = [], add = (g, w, h, o) => L.push(Object.assign({g, w, h, s: 'rect', sen: h ? 'gap' : 'cont'}, o || {}));
+  /* rolls: print width shown, the head decides the rest */
+  add('roll', 58, 0, {n: '57–58 mm roll', fits: 'cat printers, M02, PeriPage A6, Paperang P1/P2, M110 continuous'}); add('roll', 53, 0, {n: '53 mm roll', fits: 'Phomemo M02 Pro'});
+  add('roll', 50, 0, {n: '50 mm roll', fits: 'Phomemo M02S / T02, Niimbot continuous'}); add('roll', 25, 0, {n: '25 mm tape roll', fits: 'M02S / M02 Pro (left-aligned)', al: 'left'});
+  add('roll', 15, 0, {n: '15 mm tape roll', fits: 'M02S / M02 Pro, Paperang LP15 (left-aligned)', al: 'left'}); add('roll', 80, 0, {n: '77–80 mm roll', fits: 'PeriPage A9, Paperang P3, 80 mm printers'});
+  add('roll', 107, 0, {n: '4" roll', fits: 'PeriPage A40, Paperang C1 (110)'}); add('roll', 210, 0, {n: 'A4 roll / fanfold', fits: 'PeriPage A40, Paperang F1S/F2S, Phomemo M08F/M832'});
+  /* narrow die-cut tapes (12–15 mm heads) */
+  [[12, 22], [12, 30], [12, 40], [12, 50], [12, 75], [14, 22], [14, 30], [14, 40], [14, 50], [15, 30], [15, 40], [15, 50], [15, 60]].forEach(([w, h]) => add('tape', w, h, {fits: 'Niimbot D11 / D110 / D101 / H1, Phomemo D30 / D35 / Q30'}));
+  add('tape', 14, 28, {s: 'rect', r: 3, n: '14 × 28 rounded', fits: 'Niimbot D11 / D110 / N1'});
+  /* rectangles */
+  [[20, 10], [25, 15], [30, 15], [30, 20], [30, 40], [30, 50], [33, 15], [40, 20], [40, 30], [40, 50], [40, 60], [40, 70], [40, 80], [45, 15], [45, 60], [50, 15], [50, 20], [50, 25], [50, 30], [50, 40], [50, 70], [50, 80], [60, 40], [60, 80], [70, 80], [75, 50]]
+    .forEach(([w, h]) => add('rect', w, h, {fits: w > 50 ? 'wide label printers (C1, PM241, RP410, B3S…)' : 'M110 / M120 / M220 / M221, Niimbot B1 / B21 / B3S, PeriPage A6 (gap), Paperang C1'}));
+  [[20, 20], [25, 25], [30, 30], [40, 40], [50, 50]].forEach(([w, h]) => add('square', w, h, {fits: 'M110 / M220, Niimbot B1 / B21'}));
+  /* round & oval */
+  [12, 14, 20, 21, 25, 30, 31, 35, 40, 45, 50, 60, 75].forEach(d => add('round', d, d, {s: 'round', n: '⌀ ' + d + ' mm circle', fits: d <= 15 ? 'Niimbot D11 / D110, D30' : d <= 50 ? 'M110 / M220, Niimbot B1 / B21, PeriPage A6' : 'wide label printers'}));
+  [[40, 25], [50, 30], [40, 60], [30, 20]].forEach(([w, h]) => add('round', w, h, {s: 'round', n: w + ' × ' + h + ' oval', fits: 'M110 / M220, Niimbot B21'}));
+  /* fun shapes (die-cut outlines; ESTIMATED geometry) */
+  add('fun', 50, 50, {s: 'flower', n: 'Flower 50 × 50 (scalloped)', fits: 'Phomemo M110 / M220 / M221 flower rolls'}); add('fun', 40, 40, {s: 'flower', n: 'Flower 40 × 40', fits: 'M110 / M220'});
+  add('fun', 40, 40, {s: 'heart', n: 'Heart 40 × 40', fits: 'M110 / M220, Niimbot B21'}); add('fun', 50, 45, {s: 'heart', n: 'Heart 50 × 45', fits: 'M110 / M220'});
+  add('fun', 50, 35, {s: 'cloud', n: 'Cloud 50 × 35', fits: 'M110 / M220'}); add('fun', 40, 40, {s: 'star', n: 'Star 40 × 40', fits: 'M110 / M220'});
+  /* cable flags: spine = the part that wraps the cable (estimate) */
+  add('cable', 12.5, 109, {s: 'flag', spine: 39, n: 'Cable 12.5 × 109', fits: 'Niimbot D11 / D110 / D101 / H1'}); add('cable', 12.5, 74, {s: 'flag', spine: 24, n: 'Cable 12.5 × 74 (+35 tail)', fits: 'Niimbot D11 / D110'});
+  add('cable', 14, 65, {s: 'flag', spine: 21, n: 'Cable 14 × 65', fits: 'Phomemo D30 / Q30'}); add('cable', 25, 76, {s: 'flag', spine: 26, n: 'Cable T 25 × 76', fits: 'Niimbot B21 / B1 / B3S'});
+  add('cable', 30, 70, {s: 'flag', spine: 22, n: 'Cable 30 × 70', fits: 'M110 / M220'});
+  /* jewelry tags (barbell): two tabs + a dead zone where the loop goes (estimate) */
+  add('jewel', 30, 25, {s: 'barbell', spine: 5, n: 'Jewelry 30 × 25', fits: 'M110 / M220, Niimbot B21'}); add('jewel', 40, 25, {s: 'barbell', spine: 6, n: 'Jewelry 40 × 25', fits: 'M110 / M220'});
+  add('jewel', 22, 60, {s: 'barbell', spine: 20, n: 'Jewelry barbell 22 × 60', fits: 'Niimbot B21 / B1'});
+  /* clear stock needs black-mark sensing */
+  [[40, 30], [50, 30], [40, 60], [50, 80]].forEach(([w, h]) => add('clear', w, h, {sen: 'mark', n: 'Clear ' + w + ' × ' + h, fits: 'M110 / M220, Niimbot B1 / B21 (black mark)'}));
+  add('clear', 50, 50, {s: 'round', sen: 'mark', n: 'Clear ⌀ 50 round', fits: 'M110 / M220, Niimbot B1'}); add('clear', 12, 40, {sen: 'mark', n: 'Clear 12 × 40', fits: 'D30 / D11'});
+  /* 4-inch shipping (head 104 mm: only 4-inch printers print all of it) */
+  [[100, 150], [100, 100], [100, 50], [102, 152]].forEach(([w, h]) => add('ship', w, h, {n: w + ' × ' + h + (w === 100 && h === 150 ? ' (4×6")' : ''), fits: 'Phomemo PM241, Rongta RP410 / RP420, Paperang C1S (4-inch heads)', wide: 1}));
+  add('band', 25, 254, {n: 'Wristband 25 × 254', fits: 'wristband printers (Rongta RPW210)'});
+  L.forEach(p => { p.id = p.g === 'roll' ? 'roll' + p.w : p.w + 'x' + p.h + (p.s !== 'rect' ? ':' + p.s : '') + (p.r ? 'r' : '') + (p.sen === 'mark' ? ':mark' : ''); if(!p.n) p.n = p.w + ' × ' + p.h + ' mm'; });
+  return L; })();
+window.PAPER_CAT = PAPER_CAT;
+/* most common per printer family, offered when a label printer connects */
+const PAPER_CLASSIC = {
+  m110: ['40x30', '50x30', '30x20', '50x50:round', '50x80'], niimbotB: ['50x30', '40x30', '30x15', '50x50:round', '40x60'], niimbotD: ['12x40', '14x30', '15x50', '12.5x109:flag'],
+  dq: ['12x40', '14x40', '15x30', '14x22'], def: ['40x30', '50x30', '50x50:round']};
+function paperById(id){ return PAPER_CAT.find(p => p.id === id) || null; }
+function paperCurrent(){ if(!labelLock) return null; const sh = LBL.shape || 'rect'; return PAPER_CAT.find(p => p.h && p.w === labelLock.wMm && p.h === labelLock.hMm && p.s === sh && (!!p.r) === (!!LBL.rad) && (p.sen === 'mark') === ($('labelMedia').value === 'mark'))
+  || PAPER_CAT.find(p => p.h && p.w === labelLock.wMm && p.h === labelLock.hMm && p.s === sh) || null; }
+function paperApply(p){
+  if(!p || !p.h){ $('labelSize').value = 'off'; $('labelSize').dispatchEvent(new Event('change')); $('labelMedia').value = 'continuous'; $('labelMedia').dispatchEvent(new Event('change'));
+    LBL.shape = 'rect'; LBL.rad = 0; LBL.spine = 0; LBL.al = p && p.al || ''; lblSave(); try{ saveLabelPrefs(); }catch(_){} try{ lpLoad(); }catch(_){} if(src) draw(); return; }
+  LBL.shape = p.s; LBL.rad = p.r || 0; LBL.spine = p.spine || 0; LBL.al = p.al || ''; if(LBL.zoom == null) LBL.zoom = 1; lblSave();
+  $('labelMedia').value = p.sen === 'mark' ? 'mark' : 'gap'; lpSetSize(p.w, p.h); $('labelMedia').dispatchEvent(new Event('change'));
+  try{ saveLabelPrefs(); }catch(_){} try{ lpLoad(); }catch(_){} if(src) draw();
+}
+window.paperApply = paperApply; window.paperById = paperById; window.paperCurrent = paperCurrent;
+
+/* ---- shapes: inside test in label units (u, v in 0..1, upright) ---- */
+function shapeIn(sh, u, v){
+  const x = u - .5, y = v - .5;
+  if(sh === 'round') return x * x / .25 + y * y / .25 <= 1;
+  if(sh === 'flower'){ const d = Math.hypot(x, y) / .5, a = Math.atan2(y, x); return d <= .84 + .16 * Math.abs(Math.cos(4 * a)); }
+  if(sh === 'heart'){ const X = x * 2.5, Y = (.08 - y) * 2.5; const q = X * X + Y * Y - 1; return q * q * q - X * X * Y * Y * Y <= 0; }
+  if(sh === 'cloud'){ const C = [[-.27, .08, .2], [0, -.06, .27], [.27, .06, .21], [-.1, .16, .2], [.13, .17, .2]]; return C.some(([cx, cy, r]) => (x - cx) ** 2 + ((y - cy) * 1.15) ** 2 <= r * r); }
+  if(sh === 'star'){ let c = false; for(let i = 0, j = 9; i < 10; j = i++){ const ai = -Math.PI / 2 + i * Math.PI / 5, aj = -Math.PI / 2 + j * Math.PI / 5, ri = i % 2 ? .21 : .5, rj = j % 2 ? .21 : .5;
+      const xi = Math.cos(ai) * ri, yi = Math.sin(ai) * ri + .04, xj = Math.cos(aj) * rj, yj = Math.sin(aj) * rj + .04; if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+  return true;
+}
+const SHAPED = s => /^(round|flower|heart|cloud|star)$/.test(s || '');
+/* box-filtered sample of a 1-bit picture → 0..255 grey (255 = white), -1 = outside the picture */
+function lfIntegral(o){ if(o.__I) return o.__I; const w = o.w, h = o.h, I = new Uint32Array((w + 1) * (h + 1));
+  for(let y = 0; y < h; y++){ let r = 0; for(let x = 0; x < w; x++){ r += o.mono[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + r; } } o.__I = I; return I; }
+
+/* labelFit (V1.9.0): replaces V1.8.2. The picture is fitted to the label (zoom 100 % = whole picture; zoom in to fill), can be
+   zoomed out (white around), panned anywhere; the safe margin extends the label's own edge (a frame grows outwards instead of being cut);
+   shapes mask the print; the view shows the margin and a red line on the label edge. Print bytes keep the same layout as before. */
+labelFit = function(o, nat){
+  if(!labelOn() || !o || o.color || o.labelFit) return o;
+  const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8)), bp = Math.round((+LBL.bleed || 0) * 8);
+  const md = (typeof modelOf === 'function') ? modelOf(($('printerModel') || {}).value) : null, HW = Math.max(8, Math.floor(Math.min(384, md && md.w ? md.w * 203 / (md.dpi || 203) : 384) / 8) * 8);
+  const PW = Math.min(HW, W + 2 * bp), PH = H, LH = H + 2 * bp, L = LBL.orient === 'L', CW = L ? LH : PW, CH = L ? PW : LH;
+  const Wv = Math.min(W, PW), vb = Math.max(0, Math.round((PW - Wv) / 2));
+  const I = L ? {x: bp, y: vb, w: H, h: Wv} : {x: vb, y: bp, w: Wv, h: H};   /* the real label inside the composition */
+  const sh = LBL.shape || 'rect', zoned = sh === 'flag' || sh === 'barbell', len = L ? I.w : I.h, sp = Math.min(len - 16, Math.round((+LBL.spine || 0) * 8));
+  const zl = zoned ? Math.max(8, Math.floor((len - sp) / 2)) : len;
+  const B = zoned ? (L ? {x: I.x, y: I.y, w: zl, h: I.h} : {x: I.x, y: I.y, w: I.w, h: zl}) : I;   /* where the picture goes (zone A for flags / tags) */
+  const zoom = Math.max(.2, Math.min(8, +LBL.zoom || 1)), sCon = Math.min(B.w / o.w, B.h / o.h), s = sCon * zoom;
+  const sw = B.w / s, sh2 = B.h / s, x0 = (o.w - sw) * Math.min(1, Math.max(0, LBL.panX)), y0 = (o.h - sh2) * Math.min(1, Math.max(0, LBL.panY));
+  const E = zoned ? B : {x: 0, y: 0, w: CW, h: CH};   /* the area filled from the picture before shapes / zones */
+  let comp = null, native = false;
+  /* 1. sharp path: dither straight from the photo at label size when the whole area is inside the photo and there is no frame / text */
+  if(nat && labelNativeOK() && !zoned){ try{
+    const ex0 = x0 + (E.x - B.x) / s, ey0 = y0 + (E.y - B.y) / s, ew = E.w / s, eh = E.h / s;
+    if(ex0 >= -.5 && ey0 >= -.5 && ex0 + ew <= o.w + .5 && ey0 + eh <= o.h + .5){
+      const R0 = cropRect(), kx = R0.w / o.w, ky = R0.h / o.h, R = {x: R0.x + ex0 * kx, y: R0.y + ey0 * ky, w: ew * kx, h: eh * ky};
+      const g = computeGrayForSize(E.w, E.h, R); comp = ditherGrayToMono(g, E.w, E.h, $('mode').value, +$('th').value, +$('sf').value, 0, 1);
+      if($('invert').checked) for(let i = 0; i < comp.length; i++) comp[i] ^= 1; native = true; } }catch(e){ comp = null; } }
+  /* 2. from the finished dots: box-filter to grey when shrinking (no clumps), nearest when not; outside the label = its nearest edge */
+  if(!comp){ const Ii = lfIntegral(o), ow = o.w + 1, g = new Float32Array(E.w * E.h), fp = 1 / s;
+    for(let cy = 0; cy < E.h; cy++){ const py = E.y + cy, qy = Math.min(B.y + B.h - 1, Math.max(B.y, py));
+      for(let cx = 0; cx < E.w; cx++){ const px = E.x + cx, qx = Math.min(B.x + B.w - 1, Math.max(B.x, px));
+        let fx = x0 + (px - B.x) / s, fy = y0 + (py - B.y) / s;
+        if(fx < 0 || fy < 0 || fx >= o.w || fy >= o.h){ if(qx === px && qy === py){ g[cy * E.w + cx] = 255; continue; } fx = x0 + (qx - B.x) / s; fy = y0 + (qy - B.y) / s;
+          if(fx < 0 || fy < 0 || fx >= o.w || fy >= o.h){ g[cy * E.w + cx] = 255; continue; } }
+        if(fp <= 1.05){ g[cy * E.w + cx] = o.mono[(fy | 0) * o.w + (fx | 0)] ? 0 : 255; continue; }
+        const xa = Math.max(0, fx | 0), ya = Math.max(0, fy | 0), xb = Math.min(o.w, Math.max(xa + 1, Math.round(fx + fp))), yb = Math.min(o.h, Math.max(ya + 1, Math.round(fy + fp)));
+        const n = (Ii[yb * ow + xb] - Ii[ya * ow + xb] - Ii[yb * ow + xa] + Ii[ya * ow + xa]) / ((xb - xa) * (yb - ya)); g[cy * E.w + cx] = 255 * (1 - n); } }
+    if(1 / s > 1.05){ comp = ditherGrayToMono(g, E.w, E.h, ($('mode').value === 'off' ? 'atk' : $('mode').value), 128, +$('sf').value, 0, 1); }
+    else { comp = new Uint8Array(E.w * E.h); for(let i = 0; i < g.length; i++) comp[i] = g[i] < 128 ? 1 : 0; } }
+  /* 3. zones (cable flag / jewelry tag): zone B = zone A turned 180°, the spine stays blank */
+  if(zoned){ const A = comp, F = new Uint8Array(CW * CH);
+    for(let y = 0; y < B.h; y++) for(let x = 0; x < B.w; x++){ const v = A[y * B.w + x]; if(!v) continue;
+      F[(B.y + y) * CW + B.x + x] = 1;
+      const tx = L ? I.x + I.w - 1 - x : I.x + I.w - 1 - x, ty = L ? I.y + I.h - 1 - y : I.y + I.h - 1 - y; if(tx >= 0 && ty >= 0 && tx < CW && ty < CH) F[ty * CW + tx] = 1; }
+    comp = F; }
+  /* 4. shapes: clear what is outside the die-cut (grown by the safe margin so a small drift never shows white) */
+  if(SHAPED(sh)){ const gx = (I.w + 2 * bp) / I.w, gy = (I.h + 2 * bp) / I.h;
+    for(let y = 0; y < CH; y++) for(let x = 0; x < CW; x++){ const u = .5 + ((x + .5 - I.x) / I.w - .5) / gx, v = .5 + ((y + .5 - I.y) / I.h - .5) / gy; if(!shapeIn(sh, u, v)) comp[y * CW + x] = 0; } }
+  /* 5. print buffer (same layout as V1.8.2): 384 wide, label length rows, landscape turned 90° for the head */
+  const left = LBL.al === 'left' || (typeof LEFT_ALIGNED !== 'undefined' && LEFT_ALIGNED.includes(($('printerModel') || {}).value) && PW < HW);
+  const m = new Uint8Array(384 * PH), ox = left ? 0 : (384 - PW) >> 1, nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
+  for(let y = 0; y < PH; y++){ const ty = y + ny; if(ty < 0 || ty >= PH) continue;
+    for(let x = 0; x < PW; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= 384) continue; const yy = y + bp, v = L ? comp[(CH - 1 - x) * CW + yy] : comp[yy * CW + x]; m[ty * 384 + tx] = v; } }
+  /* 6. the view: the whole composition with the margin, plus a guide (red label edge, dashed safe line, spine) */
+  const guide = {I, bp, sh, zoned, L, sp, zl, safe: SHAPED(sh) ? 14 : 0, rad: Math.round((+LBL.rad || 0) * 8)};
+  return {mono: m, w: 384, h: PH, labelFit: true, native, W: PW, view: {mono: comp, w: CW, h: CH, guide}};
+};
+function drawLabelGuide(x, G, vw, vh){
+  const I = G.I, k = vw / Math.max(1, (G.I.x * 2 + G.I.w)); void k;
+  x.save(); x.fillStyle = 'rgba(239,68,68,.16)';
+  x.beginPath(); x.rect(0, 0, vw, vh); x.rect(I.x, I.y, I.w, I.h); x.fill('evenodd');   /* the margin: printed past the label edge */
+  x.lineWidth = Math.max(2, Math.round(vw / 160)); x.strokeStyle = '#ef4444';
+  const path = (inset) => { x.beginPath(); const N = 180;
+    if(SHAPED(G.sh)){ /* trace the outline by marching around the centre */
+      for(let i = 0; i <= N; i++){ const a = i / N * 2 * Math.PI; let lo = 0, hi = .75; for(let k2 = 0; k2 < 18; k2++){ const mid = (lo + hi) / 2; shapeIn(G.sh, .5 + Math.cos(a) * mid, .5 + Math.sin(a) * mid) ? lo = mid : hi = mid; }
+        const r = Math.max(0, lo - inset); const px = I.x + (.5 + Math.cos(a) * r) * I.w, py = I.y + (.5 + Math.sin(a) * r) * I.h; i ? x.lineTo(px, py) : x.moveTo(px, py); } }
+    else { const ix = inset * I.w, iy = inset * I.h; if(x.roundRect && G.rad) x.roundRect(I.x + ix, I.y + iy, I.w - 2 * ix, I.h - 2 * iy, G.rad); else x.rect(I.x + ix, I.y + iy, I.w - 2 * ix, I.h - 2 * iy); }
+    x.closePath(); };
+  path(0); x.stroke();
+  if(G.safe){ x.setLineDash([6, 5]); x.lineWidth = Math.max(1, x.lineWidth / 2); path(G.safe / Math.max(I.w, I.h)); x.stroke(); x.setLineDash([]); }
+  if(G.zoned){ const s0 = G.zl, s1 = (G.L ? I.w : I.h) - G.zl; x.fillStyle = 'rgba(100,116,139,.22)'; if(G.L) x.fillRect(I.x + s0, I.y, s1 - s0, I.h); else x.fillRect(I.x, I.y + s0, I.w, s1 - s0);
+    x.setLineDash([5, 4]); x.strokeStyle = '#64748b'; x.beginPath(); if(G.L){ x.moveTo(I.x + s0, I.y); x.lineTo(I.x + s0, I.y + I.h); x.moveTo(I.x + s1, I.y); x.lineTo(I.x + s1, I.y + I.h); } else { x.moveTo(I.x, I.y + s0); x.lineTo(I.x + I.w, I.y + s0); x.moveTo(I.x, I.y + s1); x.lineTo(I.x + I.w, I.y + s1); } x.stroke(); x.setLineDash([]); }
+  x.restore();
+}
+window.drawLabelGuide = drawLabelGuide;
+if(typeof LEFT_ALIGNED === 'undefined') window.LEFT_ALIGNED = ['dq'];   /* left-aligned heads (narrow media flush left): Phomemo D30 family; M02S narrow rolls via the catalogue (al: 'left') */
+
+/* ---- zoom / pan on the label canvas: 100 % = whole picture, zoom out to 25 %, in to 800 %; pan always on; drag the stage ---- */
+{ const zs = $('zoomSlider');
+  const labMode = () => labelOn() && !canvasMode;
+  zs.addEventListener('input', e => { if(!labMode()) return; e.stopImmediatePropagation(); LBL.zoom = Math.max(.25, Math.min(8, (+zs.value || 100) / 100)); lblSave(); $('zoomVal').textContent = Math.round(LBL.zoom * 100) + '%'; if(lastArgs) renderBitmapToView(...lastArgs); }, true);
+  const _az = applyZoom; applyZoom = function(){ const r = _az.apply(this, arguments);
+    if(labMode()){ if(currentZoom !== 100){ currentZoom = 100; } zs.min = 25; zs.max = 800; zs.value = Math.round((+LBL.zoom || 1) * 100); $('zoomVal').textContent = Math.round((+LBL.zoom || 1) * 100) + '%';
+      $('panX').disabled = false; $('panY').disabled = false; $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }
+    else if(+zs.min !== 100){ zs.min = 100; zs.max = 400; zs.value = currentZoom; }
+    return r; };
+  /* drag the picture on the stage (label mode) */
+  let d0 = null; const v = $('view');
+  v.addEventListener('pointerdown', e => { if(!labMode() || !lastArgs) return; d0 = {x: e.clientX, y: e.clientY, px: LBL.panX, py: LBL.panY, w: v.clientWidth || 300, h: v.clientHeight || 300}; try{ v.setPointerCapture(e.pointerId); }catch(_){} });
+  v.addEventListener('pointermove', e => { if(!d0) return; const z = +LBL.zoom || 1; LBL.panX = Math.min(1, Math.max(0, d0.px - (e.clientX - d0.x) / d0.w * Math.max(.4, z) * (z >= 1 ? 1 : -1)));
+    LBL.panY = Math.min(1, Math.max(0, d0.py - (e.clientY - d0.y) / d0.h * Math.max(.4, z) * (z >= 1 ? 1 : -1))); cancelAnimationFrame(d0.raf); d0.raf = requestAnimationFrame(() => { if(lastArgs) renderBitmapToView(...lastArgs); $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }); });
+  ['pointerup', 'pointercancel'].forEach(ev => v.addEventListener(ev, () => { if(d0){ d0 = null; lblSave(); } }));
+  v.addEventListener('wheel', e => { if(!labMode()) return; e.preventDefault(); LBL.zoom = Math.max(.25, Math.min(8, (+LBL.zoom || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); lblSave(); applyZoom(); if(lastArgs) renderBitmapToView(...lastArgs); }, {passive: false}); }
+
+/* ---- the frame follows the label: in label mode the photo is cropped to the label's shape so the frame sits on the label edge ---- */
+{ let fk = 1; const _cv = cvF;
+  cvF = function(){ const f = _cv.apply(this, arguments); if(!(labelOn() && src && canvasAllowed() && $('frame').value !== 'none' && !canvasMode && labelLock)) return f;
+    const L = LBL.orient === 'L', la = L ? labelLock.hMm / labelLock.wMm : labelLock.wMm / labelLock.hMm, want = la / fk, {vw, vh} = viewDims(), a = vw / vh;
+    return a > want ? {w: want / a, h: 1} : {w: 1, h: a / want}; };
+  const _lf = labelFit; labelFit = function(o){ if(o && !o.labelFit && labelOn() && $('frame').value !== 'none' && src){ try{ const R = cropRect(), ca = R.w / R.h, oa = o.w / o.h, nk = oa / ca;
+      if(Math.abs(nk - fk) / fk > .02){ fk = nk; clearTimeout(labelFit.t); labelFit.t = setTimeout(() => { try{ clampCrop(); draw(); }catch(_){} }, 30); } }catch(_){} }
+    return _lf.apply(this, arguments); }; }
+
+/* ---- the view draws the guide on top of the dots ---- */
+{ const _r = renderBitmapToView; renderBitmapToView = function(imgObj, tagNote, disp, ov){ const r = _r.apply(this, arguments);
+    try{ const lf = last && last.labelFit && last.view && last.view.guide; if(lf && labelOn() && !ov){ const G = lf, vw = last.view.w, vh = last.view.h, cv = $('view'), sx = cv.width / vw, sy = cv.height / vh, x = cv.getContext('2d');
+      const S = Object.assign({}, G, {I: {x: G.I.x * sx, y: G.I.y * sy, w: G.I.w * sx, h: G.I.h * sy}, zl: G.zl * (G.L ? sx : sy), rad: G.rad * sx}); drawLabelGuide(x, S, cv.width, cv.height); } }catch(e){}
+    return r; }; }
+
+/* ---- Paper & labels UI: groups, a tile per paper with its shape, sizes in mm and dots ---- */
+function paperTileSvg(p){ const W = 46, H = 40, k = Math.min(W / Math.max(p.w, 1), H / Math.max(p.h || p.w * 1.6, 1)) * .9, w = Math.max(6, p.w * k), h = Math.max(6, (p.h || p.w * 1.6) * k), x = (W - w) / 2, y = (H - h) / 2;
+  let sh = '';
+  if(!p.h) sh = `<rect x="${x}" y="2" width="${w}" height="${H - 4}" rx="1" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M${x} ${H - 8}h${w}" stroke="#111" stroke-dasharray="2 2"/>`;
+  else if(SHAPED(p.s)){ let d = ''; for(let i = 0; i <= 60; i++){ const a = i / 60 * 2 * Math.PI; let lo = 0, hi = .75; for(let q = 0; q < 14; q++){ const m = (lo + hi) / 2; shapeIn(p.s, .5 + Math.cos(a) * m, .5 + Math.sin(a) * m) ? lo = m : hi = m; } d += (i ? 'L' : 'M') + (x + (.5 + Math.cos(a) * lo) * w).toFixed(1) + ' ' + (y + (.5 + Math.sin(a) * lo) * h).toFixed(1); }
+    sh = `<path d="${d}Z" fill="#fff" stroke="#111" stroke-width="1.5"/>`; }
+  else if(p.s === 'flag' || p.s === 'barbell'){ const z = (h - (p.spine || 0) * k) / 2; sh = `<rect x="${x}" y="${y}" width="${w}" height="${z}" fill="#fff" stroke="#111" stroke-width="1.5"/><rect x="${x + w * .3}" y="${y + z}" width="${w * .4}" height="${h - 2 * z}" fill="#cbd5e1" stroke="#111"/><rect x="${x}" y="${y + h - z}" width="${w}" height="${z}" fill="#fff" stroke="#111" stroke-width="1.5"/>`; }
+  else sh = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${p.r ? 3 : 1}" fill="${p.sen === 'mark' ? '#e0f2fe' : '#fff'}" stroke="#111" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${sh}</svg>`; }
+{ const body = $('tabPaperBody'), old = $('lpPaper');
+  /* new select (old listeners dropped): grouped options from the catalogue + Custom */
+  const sel = old.cloneNode(false); sel.innerHTML = ''; old.replaceWith(sel);
+  Object.entries(PAPER_GROUPS).forEach(([g, t]) => { const og = document.createElement('optgroup'); og.label = t; PAPER_CAT.filter(p => p.g === g).forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.n; og.appendChild(o); }); sel.appendChild(og); });
+  { const o = document.createElement('option'); o.value = 'custom'; o.textContent = 'Custom…'; sel.appendChild(o); }
+  const box = document.createElement('div'); box.className = 'pp-cat';
+  box.innerHTML = '<div class="pp-groups" id="ppGroups"></div><div class="pp-tiles" id="ppTiles"></div><p class="bhint pp-now" id="ppNow"></p>';
+  body.querySelector('.grid2').before(box);
+  const cust = $('lpCustom'); if(cust && !$('lpShape')){ const l = document.createElement('label'); l.className = 'sl'; l.innerHTML = 'Shape<select id="lpShape"><option value="rect">Rectangle</option><option value="round">Circle / oval</option><option value="flower">Flower</option><option value="heart">Heart</option><option value="cloud">Cloud</option><option value="star">Star</option><option value="flag">Cable flag</option><option value="barbell">Jewelry tag</option></select>'; cust.appendChild(l); }
+  let grp = 'rect';
+  const tiles = () => { const g = $('ppGroups'), t = $('ppTiles'), cur = paperCurrent(), curId = labelLock ? (cur && cur.id) : ('roll' + (LBL.rollW || 58));
+    g.innerHTML = ''; Object.entries(PAPER_GROUPS).forEach(([k, n]) => { const b = pillBtn(n.split(' ')[0] + ' ' + n.split(' ').slice(1).join(' ').replace(/\s*\(.*\)/, '')); b.classList.toggle('active', k === grp); b.addEventListener('click', () => { grp = k; tiles(); }); g.appendChild(b); });
+    t.innerHTML = ''; PAPER_CAT.filter(p => p.g === grp).forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pp-tile' + (p.id === curId ? ' on' : ''); b.title = p.n + ' · ' + p.fits;
+      b.innerHTML = paperTileSvg(p) + '<b></b><small></small>'; b.querySelector('b').textContent = p.h ? (p.s === 'round' && p.w === p.h ? '⌀' + p.w : p.w + '×' + p.h) : p.w + ' mm'; b.querySelector('small').textContent = p.sen === 'mark' ? 'clear' : p.s === 'round' ? (p.w === p.h ? '' : 'oval') : p.s !== 'rect' ? p.s : p.h ? '' : 'roll';
+      b.addEventListener('click', () => { if(!p.h) LBL.rollW = p.w; paperApply(p); tiles(); }); t.appendChild(b); });
+    const c = cur; $('ppNow').textContent = labelLock ? '✓ ' + (c ? c.n : labelLock.wMm + ' × ' + labelLock.hMm + ' mm') + ' · ' + Math.round(Math.min(384, labelLock.wMm * 8)) + ' × ' + Math.round(labelLock.hMm * 8) + ' dots' + (c ? ' · fits ' + c.fits : '') + (c && c.wide ? ' · ⚠ only 48 mm print on a 2-inch head' : '') : '✓ Roll' + (LBL.rollW ? ' ' + LBL.rollW + ' mm' : '') + ': prints as long as the picture.'; };
+  window.paperTiles = tiles;
+  sel.addEventListener('change', () => { const v = sel.value; $('lpCustom').hidden = v !== 'custom'; if(v === 'custom'){ const w = +$('lpW').value || 40, h = +$('lpH').value || 30; LBL.shape = ($('lpShape') || {}).value || 'rect'; LBL.spine = LBL.shape === 'flag' ? Math.round(h * .32) : LBL.shape === 'barbell' ? 6 : 0; lblSave(); $('labelMedia').value = $('lpMedia').value === 'mark' ? 'mark' : 'gap'; lpSetSize(w, h); $('labelMedia').dispatchEvent(new Event('change')); try{ saveLabelPrefs(); }catch(_){} lpLoad(); if(src) draw(); return; }
+    const p = paperById(v); if(p){ grp = p.g; paperApply(p); } tiles(); });
+  if($('lpShape')) $('lpShape').addEventListener('change', () => { if(sel.value === 'custom') sel.dispatchEvent(new Event('change')); });
+  const _ll = lpLoad; lpLoad = function(){ const r = (() => { try{ return _ll.apply(this, arguments); }catch(_){ } })(); try{ const c = paperCurrent(); sel.value = labelLock ? (c ? c.id : 'custom') : ('roll' + (LBL.rollW || 58)); if(!sel.value) sel.value = 'roll58'; $('lpCustom').hidden = sel.value !== 'custom'; if(c) grp = c.g; else if(!labelLock) grp = 'roll'; tiles(); }catch(_){} return r; };
+  /* zoom / fit buttons on the paper card */
+  const zr = document.createElement('div'); zr.className = 'row pp-zoom'; zr.id = 'ppZoom';
+  zr.innerHTML = '<button type="button" class="pill" data-z="whole">🖼 Whole picture</button><button type="button" class="pill" data-z="fill">⬛ Fill the label</button><button type="button" class="pill" data-z="out">－ Zoom out</button><button type="button" class="pill" data-z="in">＋ Zoom in</button><button type="button" class="pill" data-z="c">◎ Centre</button>';
+  $('lpLabelOnly').prepend(zr);
+  zr.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if(!b || !labelLock) return; const k = b.dataset.z, o = last && last.labelFit ? null : null; void o;
+    if(k === 'whole') LBL.zoom = 1; else if(k === 'fill'){ try{ const a = lastArgs && lastArgs[0], L = LBL.orient === 'L', lw = L ? labelLock.hMm : labelLock.wMm, lh = L ? labelLock.wMm : labelLock.hMm; if(a && a.w){ const sc = Math.min(lw / a.w, lh / a.h), sv = Math.max(lw / a.w, lh / a.h); LBL.zoom = sv / sc; } }catch(_){} }
+    else if(k === 'out') LBL.zoom = Math.max(.25, (+LBL.zoom || 1) / 1.25); else if(k === 'in') LBL.zoom = Math.min(8, (+LBL.zoom || 1) * 1.25); else { LBL.panX = .5; LBL.panY = .5; }
+    lblSave(); applyZoom(); if(lastArgs) renderBitmapToView(...lastArgs); });
+  /* Paper OFF = back to the roll, no question (owner 2026-12-15) */
+  const _mo = modOff; modOff = function(id){ if(id === 'tabPaperCard' && labelLock){ const _c = window.confirm; window.confirm = () => true; try{ return _mo.apply(this, arguments); } finally { window.confirm = _c; LBL.shape = 'rect'; LBL.zoom = 1; lblSave(); try{ tiles(); }catch(_){} } } return _mo.apply(this, arguments); };
+  setTimeout(() => { try{ lpLoad(); }catch(_){} }, 400); }
+
+/* ---- when a label printer connects: the classic sizes for it, or Custom → Paper & labels ---- */
+{ let asked = null;
+  const _ss = setState; setState = function(c){ const r = _ss.apply(this, arguments);
+    if(c && dev && asked !== dev.id){ asked = dev.id; setTimeout(() => { try{ const drv = $('printerModel').value; if(!LABEL_DRIVERS.includes(drv) || (labelLock && labelLock.src === 'printer')) return;
+      const md = (typeof modelOf === 'function') ? modelOf(drv) : null, narrow = md && md.w && md.w <= 15;
+      const key = drv === 'm110' ? 'm110' : drv === 'niimbot' ? (narrow ? 'niimbotD' : 'niimbotB') : drv === 'dq' ? 'dq' : 'def';
+      const ch = PAPER_CLASSIC[key].map(id => paperById(id)).filter(Boolean).map(p => [(p.s === 'round' && p.w === p.h ? '⚪ ⌀' + p.w + ' mm' : '🏷 ' + p.n), () => { paperApply(p); log('Paper: ' + p.n, 'ok'); }]);
+      ch.push(['🧻 ' + T('Continuous roll'), () => paperApply(null)]);
+      ch.push(['✏️ ' + T('Custom…'), () => { chalOpenCard('tabPaperCard'); }]);
+      fotiAsk('🏷 ' + T('What paper is in the printer?'), T('Pick the labels you loaded. You can change it any time in 📏 Paper & labels.'), ch); }catch(e){} }, 2600); }
+    return r; }; }
+
+})();
 </script>
 </body>
 </html>
