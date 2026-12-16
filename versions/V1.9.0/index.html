@@ -15576,10 +15576,12 @@ window.fotiToast = toast;
 { const bt = $('btnConnect'); try{ bt.removeEventListener('click', connect); }catch(_){}
   bt.addEventListener('click', e => {
     const on = !!(dev && dev.gatt && dev.gatt.connected);
-    if(printing || isPrintingSessionActive){ window.__btIntent = 'stop'; panicStop(); toast('⏹ Stopped. The printer is disconnected.', 'warn'); return; }
+    const busy = printing || isPrintingSessionActive || (typeof SS !== 'undefined' && SS.printing) || (typeof SO !== 'undefined' && SO.on) || (typeof slitActive !== 'undefined' && slitActive) || Date.now() - (window.__lastPrintEnd || 0) < 5000;
+    if(busy){ window.__btIntent = 'stop'; panicStop(); toast('⏹ Stopped. The printer is disconnected.', 'warn'); return; }
     if(on){ window.__btIntent = 'disconnect'; disconnect(); toast('🔌 Disconnected :)'); log('Bluetooth: disconnected (tap again to connect).', 'ok'); return; }
     window.__btIntent = 'connect'; connect();
   }, true);   /* capture: runs before the other listeners on this button, which read __btIntent */
+  { const _dp = doPrint; doPrint = async function(){ try{ return await _dp.apply(this, arguments); } finally { window.__lastPrintEnd = Date.now(); } }; }
   const _u = updateCamSign; updateCamSign = function(c){ const r = _u.apply(this, arguments); const b = $('btnConnect');
     b.title = T((printing || isPrintingSessionActive) ? 'Printing · tap to STOP everything' : c ? 'Connected · tap to disconnect' : 'Connect a printer (Bluetooth)'); return r; };
   try{ updateCamSign(!!(dev && dev.gatt && dev.gatt.connected)); }catch(_){} }
@@ -15776,7 +15778,7 @@ labelFit = function(o, nat){
     comp = F; }
   /* 4. shapes: clear what is outside the die-cut (grown by the safe margin so a small drift never shows white) */
   if(SHAPED(sh)){ const gx = (I.w + 2 * bp) / I.w, gy = (I.h + 2 * bp) / I.h;
-    for(let y = 0; y < CH; y++) for(let x = 0; x < CW; x++){ const u = .5 + ((x + .5 - I.x) / I.w - .5) / gx, v = .5 + ((y + .5 - I.y) / I.h - .5) / gy; if(!shapeIn(sh, u, v)) comp[y * CW + x] = 0; } }
+    for(let y = 0; y < CH; y++) for(let x = 0; x < CW; x++){ const u = .5 + ((x + .5 - I.x) / I.w - .5) / gx, v = .5 + ((y + .5 - I.y) / I.h - .5) / gy; if(!(L ? shapeIn(sh, 1 - v, u) : shapeIn(sh, u, v))) comp[y * CW + x] = 0; } }
   /* 5. print buffer (same layout as V1.8.2): 384 wide, label length rows, landscape turned 90° for the head */
   const left = LBL.al === 'left' || (typeof LEFT_ALIGNED !== 'undefined' && LEFT_ALIGNED.includes(($('printerModel') || {}).value) && PW < HW);
   const m = new Uint8Array(384 * PH), ox = left ? 0 : (384 - PW) >> 1, nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
@@ -15793,7 +15795,7 @@ function drawLabelGuide(x, G, vw, vh){
   x.lineWidth = Math.max(2, Math.round(vw / 160)); x.strokeStyle = '#ef4444';
   const path = (inset) => { x.beginPath(); const N = 180;
     if(SHAPED(G.sh)){ /* trace the outline by marching around the centre */
-      for(let i = 0; i <= N; i++){ const a = i / N * 2 * Math.PI; let lo = 0, hi = .75; for(let k2 = 0; k2 < 18; k2++){ const mid = (lo + hi) / 2; shapeIn(G.sh, .5 + Math.cos(a) * mid, .5 + Math.sin(a) * mid) ? lo = mid : hi = mid; }
+      for(let i = 0; i <= N; i++){ const a = i / N * 2 * Math.PI; let lo = 0, hi = .75; for(let k2 = 0; k2 < 18; k2++){ const mid = (lo + hi) / 2, U = .5 + Math.cos(a) * mid, V0 = .5 + Math.sin(a) * mid; (G.L ? shapeIn(G.sh, 1 - V0, U) : shapeIn(G.sh, U, V0)) ? lo = mid : hi = mid; }
         const r = Math.max(0, lo - inset); const px = I.x + (.5 + Math.cos(a) * r) * I.w, py = I.y + (.5 + Math.sin(a) * r) * I.h; i ? x.lineTo(px, py) : x.moveTo(px, py); } }
     else { const ix = inset * I.w, iy = inset * I.h; if(x.roundRect && G.rad) x.roundRect(I.x + ix, I.y + iy, I.w - 2 * ix, I.h - 2 * iy, G.rad); else x.rect(I.x + ix, I.y + iy, I.w - 2 * ix, I.h - 2 * iy); }
     x.closePath(); };
@@ -15804,16 +15806,16 @@ function drawLabelGuide(x, G, vw, vh){
   x.restore();
 }
 window.drawLabelGuide = drawLabelGuide;
-if(typeof LEFT_ALIGNED === 'undefined') window.LEFT_ALIGNED = ['dq'];   /* left-aligned heads (narrow media flush left): Phomemo D30 family; M02S narrow rolls via the catalogue (al: 'left') */
+if(typeof LEFT_ALIGNED === 'undefined') window.LEFT_ALIGNED = [];   /* review: dq left-placement shrank D35/D50 prints in fitHead; layout stays centred as in V1.8.2 */   /* left-aligned heads (narrow media flush left): Phomemo D30 family; M02S narrow rolls via the catalogue (al: 'left') */
 
 /* ---- zoom / pan on the label canvas: 100 % = whole picture, zoom out to 25 %, in to 800 %; pan always on; drag the stage ---- */
 { const zs = $('zoomSlider');
   const labMode = () => labelOn() && !canvasMode;
   zs.addEventListener('input', e => { if(!labMode()) return; e.stopImmediatePropagation(); LBL.zoom = Math.max(.25, Math.min(8, (+zs.value || 100) / 100)); lblSave(); $('zoomVal').textContent = Math.round(LBL.zoom * 100) + '%'; if(lastArgs) renderBitmapToView(...lastArgs); }, true);
   const _az = applyZoom; applyZoom = function(){ const r = _az.apply(this, arguments);
-    if(labMode()){ if(currentZoom !== 100){ currentZoom = 100; } zs.min = 25; zs.max = 800; zs.value = Math.round((+LBL.zoom || 1) * 100); $('zoomVal').textContent = Math.round((+LBL.zoom || 1) * 100) + '%';
+    if(labMode()){ if(currentZoom !== 100){ LBL._z0 = currentZoom; currentZoom = 100; } zs.min = 25; zs.max = 800; zs.value = Math.round((+LBL.zoom || 1) * 100); $('zoomVal').textContent = Math.round((+LBL.zoom || 1) * 100) + '%';
       $('panX').disabled = false; $('panY').disabled = false; $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }
-    else if(+zs.min !== 100){ zs.min = 100; zs.max = 400; zs.value = currentZoom; }
+    else if(+zs.min !== 100){ if(LBL._z0){ currentZoom = LBL._z0; LBL._z0 = 0; } zs.min = 100; zs.max = 400; zs.value = currentZoom; $('zoomVal').textContent = Math.round(currentZoom) + '%'; }
     return r; };
   /* drag the picture on the stage (label mode) */
   let d0 = null; const v = $('view');
@@ -15823,12 +15825,14 @@ if(typeof LEFT_ALIGNED === 'undefined') window.LEFT_ALIGNED = ['dq'];   /* left-
   ['pointerup', 'pointercancel'].forEach(ev => v.addEventListener(ev, () => { if(d0){ d0 = null; lblSave(); } }));
   v.addEventListener('wheel', e => { if(!labMode()) return; e.preventDefault(); LBL.zoom = Math.max(.25, Math.min(8, (+LBL.zoom || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); lblSave(); applyZoom(); if(lastArgs) renderBitmapToView(...lastArgs); }, {passive: false}); }
 
+{ const t = $('lpTest'); if(t) t.addEventListener('click', () => { const k = ['zoom', 'panX', 'panY', 'shape', 'spine'], keep = {}; k.forEach(x => keep[x] = LBL[x]);
+    Object.assign(LBL, {zoom: 1, panX: .5, panY: .5, shape: 'rect', spine: 0}); window.__lpTest = true; setTimeout(() => { Object.assign(LBL, keep); window.__lpTest = false; }, 0); }, true); }   /* review: the 1 mm frames must not be zoomed, masked or mirrored */
 /* ---- the frame follows the label: in label mode the photo is cropped to the label's shape so the frame sits on the label edge ---- */
 { let fk = 1; const _cv = cvF;
   cvF = function(){ const f = _cv.apply(this, arguments); if(!(labelOn() && src && canvasAllowed() && $('frame').value !== 'none' && !canvasMode && labelLock)) return f;
     const L = LBL.orient === 'L', la = L ? labelLock.hMm / labelLock.wMm : labelLock.wMm / labelLock.hMm, want = la / fk, {vw, vh} = viewDims(), a = vw / vh;
     return a > want ? {w: want / a, h: 1} : {w: 1, h: a / want}; };
-  const _lf = labelFit; labelFit = function(o){ if(o && !o.labelFit && labelOn() && $('frame').value !== 'none' && src){ try{ const R = cropRect(), ca = R.w / R.h, oa = o.w / o.h, nk = oa / ca;
+  const _lf = labelFit; labelFit = function(o){ if(o && !o.labelFit && !window.__lpTest && labelOn() && $('frame').value !== 'none' && src){ try{ const R = cropRect(), ca = R.w / R.h, oa = o.w / o.h, nk = oa / ca;
       if(Math.abs(nk - fk) / fk > .02){ fk = nk; clearTimeout(labelFit.t); labelFit.t = setTimeout(() => { try{ clampCrop(); draw(); }catch(_){} }, 30); } }catch(_){} }
     return _lf.apply(this, arguments); }; }
 
@@ -16147,7 +16151,7 @@ fam('pp_a40', 'PeriPage A40 (A4)', 'peripage', ['PeriPage A40', 'PPG A40'], 384,
 fam('pp_any', 'PeriPage (other models)', 'peripage', ['PeriPage', 'PPG'], 384, 203);
 fam('ph_m221', 'Phomemo M221 (labels)', 'm110', ['M221'], 576, 203, 'M110 family bytes, 72 mm head; labels up to 48 mm print as on the M110 (centred)');
 fam('ph_q_any', 'Phomemo label printer (Q-name)', 'm110', ['Q0', 'Q1', 'Q2'], 384, 203);
-fam('ph_m_any', 'Phomemo (other models)', 'phomemo', ['Mr.in_'], 576, 203);
+/* review: no 'Mr.in_' family entry: it out-matched ph_m02 (m02x) for 'Mr.in_M02' names */
 fam('pa_any', 'Paperang (other models)', 'paperang', ['Paperang', 'PAPERANG'], 384, 203);
 fam('nb_any', 'Niimbot (other models)', 'niimbot', ['NIIMBOT', 'Niimbot'], 384, 203, 'model read from the printer (protocol), name only for the picker');
 /* Rongta / Rekdom / TSPL label printers */
@@ -16170,6 +16174,7 @@ REG.tspl = {name: 'TSPL label printer (Rongta…, unverified)', widthPx: 384, li
     let m = regRot(mono), W0 = w, H0 = h;
     const tw = Math.max(8, Math.min(md.w || 384, Math.round((labelLock ? labelLock.wMm * dpmm : w * dpmm / 8) / 8) * 8));
     if(tw !== W0 && labelLock && (md.dpi || 203) === 203 && tw < W0){ const x0 = (W0 - tw) >> 1, o = new Uint8Array(tw * H0); for(let y = 0; y < H0; y++) o.set(m.subarray(y * W0 + x0, y * W0 + x0 + tw), y * tw); m = o; W0 = tw; }   /* the label was laid out centred at 203 dpi: cut, do not scale */
+    else if(tw > W0 && (md.dpi || 203) === 203){ const x0 = (tw - W0) >> 1, o = new Uint8Array(tw * H0); for(let y = 0; y < H0; y++) o.set(m.subarray(y * W0, (y + 1) * W0), y * tw + x0); m = o; W0 = tw; }   /* review: wide heads get the 48 mm layout centred at true size */
     else if(tw !== W0){ const f = tw < W0 ? regFit(m, W0, H0, tw) : regResample(m, W0, H0, tw); m = f.m; W0 = f.w; H0 = f.h; }
     const wb = W0 >> 3, mmW = (W0 / dpmm).toFixed(1), mmH = labelLock ? labelLock.hMm : (H0 / dpmm).toFixed(1), med = labelMedia();
     const dens = Math.max(1, Math.min(15, Math.round(regInten() / 255 * 15)));

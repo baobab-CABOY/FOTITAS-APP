@@ -293,3 +293,7 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
   - Video stayed after Fresh start: Reset did not close the player. Fixed.
   - Sticker picture came back after other mods: opening Sticker turns it ON; closing it left it ON. Fix: closed without any change = OFF.
   - Short story from the Roll: only the strip was saved. Fix: the pictures and their texts travel with the Roll item (also in .fotitas files).
+  - Reviewer pass (fresh agent, 2026-12-15) on the label / printer code, fixed before push: a family entry 'Mr.in_' out-matched M02 names (removed); automatic left placement for D30-family heads shrank D35/D50 prints (removed, layout stays centred as V1.8.2); alignment test went through zoom / shape / zones (now neutral); heart / cloud / star masks were turned 90° in landscape (fixed); label mode lost the crop zoom (restored on leaving); Bluetooth tap between jobs of a booth / story / scan disconnected instead of stopping (now Stop up to 5 s after a print and while any print flow runs); TSPL on 4-inch heads upscaled the 48 mm layout (now centred at true size).
+  - Known and kept (owner asked for it): label zoom 100 % = whole picture. With white around the picture the sharp "dither from the photo" path is skipped, so the dots come from the finished picture (box filter + dither). Fill the label = the sharp path again.
+  - Pre-existing, not from V1.9.0: tests/e2e_profile.py times out filling #acctName (same on V1.8.5b).
+
