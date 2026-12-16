@@ -19,6 +19,19 @@ Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real pri
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
 
+### Supabase, 2026-12-15 (Claude, through the Supabase connector, owner request)
+- Applied to the live project FOTITAS as migrations:
+  - `fotitas_v181_printer_catalog`: the published printer profiles now live in a new table, `printer_catalog`. The name `printer_profiles` was already the V1.7.3b lab-submissions table, so v181 could not run as written. The app was changed to match.
+  - `fotitas_v182_community_mods`: fixed a uuid = text bug in the vote rule first.
+  - `fotitas_v183_scrub_passwords`: 1 settings row cleaned; 0 left.
+  - `fotitas_v184_keep_posts`.
+- Checked:
+  - posts → auth.users is `on delete set null`.
+  - `delete_me` only deletes the auth user.
+  - Likes and reports on a kept post stay with the post.
+  - `storage.objects` has no owner key on auth.users, so deleting an account is not blocked.
+- Not done: a test of a real account deletion. The simulated deletion was refused as destructive.
+
 ### V1.8.4 (2026-12-14)
 - **Owner report (V1.8.3 test link, Chrome Mac, M110):** stickers and label sizes now print right. No log pasted, so the row stays "owner reports", not log-verified. Still open: longer M110 prints.
 - **Owner report (B1):** cooling starts too early. A picture on the continuous roll looks distorted; labels look right.

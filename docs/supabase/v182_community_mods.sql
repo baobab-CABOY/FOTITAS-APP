@@ -1,4 +1,5 @@
 -- V1.8.2 Community mods (.fotitas files): share, download count, votes. Run once in Supabase → SQL editor.
+-- 2026-12-15 fix: the vote check compared m.id with m.mod_id (uuid = text error); now community_mod_votes.mod_id. Applied to the live project as migration fotitas_v182_community_mods.
 create table if not exists public.community_mods (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
@@ -77,5 +78,5 @@ create trigger cmods_guard before insert or update on public.community_mods for 
 revoke execute on function public.cmods_guard() from public, anon, authenticated;
 drop policy if exists "cmvotes own" on public.community_mod_votes;
 create policy "cmvotes own" on public.community_mod_votes for all to authenticated using (auth.uid() = user_id)
-  with check (auth.uid() = user_id and exists (select 1 from public.community_mods m where m.id = mod_id and not m.hidden));
+  with check (auth.uid() = user_id and exists (select 1 from public.community_mods m where m.id = community_mod_votes.mod_id and not m.hidden));
 -- note: download counts are a rough popularity signal (anyone can add 1); votes need an account.

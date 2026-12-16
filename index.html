@@ -14060,7 +14060,7 @@ function addPrinterProfile(p, ev, note){
 function REG_OK(drv){ return drv === 'm02x' || drv === 'cat' || !!REG[drv]; }
 function myPrinters(){ try{ return JSON.parse(localStorage.getItem('fotitasMyPrinters') || '[]') || []; }catch(_){ return []; } }
 myPrinters().forEach(p => addPrinterProfile(p, 'user', 'your own test, ' + (p.when || '')));
-(async () => { try{ if(typeof cloud !== 'function') return; const sb = await cloud(); const r = await sb.from('printer_profiles').select('name,label,drv,v,w,dpi,note').eq('approved', true).limit(500);
+(async () => { try{ if(typeof cloud !== 'function') return; const sb = await cloud(); const r = await sb.from('printer_catalog').select('name,label,drv,v,w,dpi,note').eq('approved', true).limit(500);
   if(r && r.data) r.data.forEach(p => addPrinterProfile(p, 'community', p.note || '')); }catch(_){} })();   /* table from docs/supabase/v181_printer_profiles.sql; silent if not there yet */
 
 const WZ = {answers: {}, tree: '', notes: [], tried: {}, works: null, w: null};
@@ -14188,7 +14188,7 @@ async function wzSend(){
       c.querySelector('.label').textContent = r.printer_name + ' · ' + r.status; c.querySelector('.comm-by').textContent = 'by ' + r.author + (r.contact ? ' · ' + r.contact : '') + ' · ' + commDate(r.created_at); c.querySelector('pre').textContent = r.report;
       const row = c.querySelector('.row'); ['talking', 'solved', 'closed'].forEach(st => { const b = pillBtn(st); b.addEventListener('click', async () => { try{ sbOk(await sb.from('printer_reports').update({status: st}).eq('id', r.id)); c.querySelector('.label').textContent = r.printer_name + ' · ' + st; }catch(e){ log(errStr(e), 'err'); } }); row.appendChild(b); });
       const m = /--- PROFILE JSON ---\n(\{.*\})\n/.exec(r.report || ''); if(m){ let prof = null; try{ prof = JSON.parse(m[1]); }catch(_){}
-        if(prof){ const pb = pillBtn('🌍 Publish for everyone: ' + prof.name + ' → ' + prof.drv + ' ' + prof.w); armed(pb, 'Publish?', async () => { try{ sbOk(await sb.from('printer_profiles').insert({name: prof.name, label: prof.label || prof.name, drv: prof.drv, v: prof.v || '', w: prof.w, dpi: prof.dpi || 203, note: 'printed for ' + r.author + ' ' + (prof.when || ''), report_id: r.id, approved: true}));
+        if(prof){ const pb = pillBtn('🌍 Publish for everyone: ' + prof.name + ' → ' + prof.drv + ' ' + prof.w); armed(pb, 'Publish?', async () => { try{ sbOk(await sb.from('printer_catalog').insert({name: prof.name, label: prof.label || prof.name, drv: prof.drv, v: prof.v || '', w: prof.w, dpi: prof.dpi || 203, note: 'printed for ' + r.author + ' ' + (prof.when || ''), report_id: r.id, approved: true}));
             sbOk(await sb.from('printer_reports').update({status: 'solved'}).eq('id', r.id)); pb.textContent = '✓ Published'; log('Printer profile published: everyone with "' + prof.name + '" now gets ' + prof.drv + '. Add it to PRINTER_MODELS and STATUS too.', 'ok'); }
             catch(e){ log('Publish: ' + errStr(e) + ' (run docs/supabase/v181_printer_profiles.sql first)', 'err'); } }); row.appendChild(pb); } }
       box.appendChild(c); }); }
