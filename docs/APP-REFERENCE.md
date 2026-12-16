@@ -350,3 +350,5 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `cloudSaveCurrent()` saves the source picture (`snapshotState().src.el`) plus its settings; a bitmap-only picture saves the export instead.
 - `cloudRender()` hides the `.json` files. "→ Roll" calls `loadRollItem` with the settings when they exist, and delete removes both files.
 - `CLOUD_LIMIT` is 10 MB; the server policy matches.
+- V1.8.5b: a cloud picture is `<stem>.png` (the look, from `cloudMonoCanvas(last)`, shown in My cloud) + `<stem>.src.webp|jpg` (the source, SD) + `<stem>.json`. Older cloud items without them still work.
+- Auto-save: `AUTOC` queue, `autoCloudQueue(it, preview)` and `autoCloudRun()`. A wrapper on `saveToHistory` queues new items; every 30 s the older items without `it.cloud` are queued. It stops when the cloud is full and starts again after My cloud is opened. Switch `#prefAutoCloud` (`fotitasAutoCloud`, default on).

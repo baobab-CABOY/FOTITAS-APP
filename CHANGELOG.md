@@ -4,6 +4,8 @@
   - The Roll on your phone keeps the HD picture.
   - 10 MB per person (was 50 MB). A test 3000×2000 photo goes from about 0.9 MB (old PNG) to 121 KB.
   - HD cloud and more space are planned for a paid account.
+  - Fix (owner test): the cloud now SHOWS the printed look (`.png` of the dots), next to the re-editable source (`.src.webp|jpg`) and its settings.
+  - **Auto-save:** every new Roll picture goes to the cloud in the background, then older ones, newest first, until the 10 MB are full. Switch in 👤 Profile, on by default.
 - Supabase (live project, through the connector):
   - v181 published printer profiles, now in their own table `printer_catalog` (the name clashed with the lab table).
   - v182 Community mods (vote-rule bug fixed).

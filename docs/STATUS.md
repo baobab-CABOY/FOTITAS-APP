@@ -22,6 +22,8 @@ Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real pri
 ### V1.8.5 Free Cloud SD (2026-12-15)
 - Headless Chrome with a fake server: a 3000×2000 photo saves as a 121 KB WebP plus a 7 KB settings file. "→ Roll" restores the picture with its settings. The meter reads "of 10 MB · Free Cloud SD".
 - Server migration `fotitas_v185_free_cloud_sd` is applied.
+- V1.8.5b, fake server: one cloud picture = look PNG 56 KB + source WebP 123 KB + settings 7 KB (noisy 3000×2000 test photo). The look is shown, and a new Roll picture is uploaded automatically.
+- Owner report (V1.8.5): the cloud showed the picture without its effects; re-import kept the look. Fixed in V1.8.5b.
 - Not tried: the real server from the app, and Safari / Bluefy (JPEG fallback).
 - Supabase review: health has no issues. The memory warning (~1.08 GB) is Supabase's own services on the smallest compute. 18 foreign-key indexes added.
 

@@ -227,6 +227,7 @@
  "Auto (MPO, or side by side L | R)": "Auto (MPO, ou côte à côte G | D)",
  "Auto-Align & Build": "Aligner et construire",
  "Auto-align": "Alignement auto",
+ "Auto-save my Roll to my cloud (while there is space)": "Enregistrer automatiquement ma pellicule dans mon cloud (tant qu'il reste de la place)",
  "Auto: labels when a label size is set, else continuous roll": "Auto : étiquettes quand une taille est choisie, sinon rouleau continu",
  "B pos X": "B pos. X",
  "B pos Y": "B pos. Y",
@@ -2230,6 +2231,7 @@
  "with live print ON the paper keeps coming out, endlessly, until you press Stop.": "avec l'impression live ON, le papier sort sans fin jusqu'à ce que tu appuies sur Stop.",
  "writes a journal": "tient un journal",
  "← Back": "← Retour",
+ "☁ Auto-save my Roll to my cloud (while there is space)": "☁ Enregistrer automatiquement ma pellicule dans mon cloud (tant qu'il reste de la place)",
  "✂ cut & glue back to back": "✂ découpe et colle dos à dos",
  "✂ cut on the dotted lines · turn them over · find the pairs": "✂ découpe sur les pointillés · retourne-les · trouve les paires"
 }
