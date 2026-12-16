@@ -1154,6 +1154,18 @@ body.vid-mode #btnPrint{background:#dc2626!important;color:#fff!important}
 .skin-cols{display:flex;flex-wrap:wrap;gap:8px}.skin-cols label{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px}.skin-cols input[type=color]{width:44px;height:36px;padding:0;border:2px solid var(--line);border-radius:10px;background:none}
 .skin-saved{gap:6px;flex-wrap:wrap;margin:6px 0}
 html.skin-tex body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;background-image:var(--skTex);opacity:var(--skTexOp,.25);mix-blend-mode:multiply}
+/* V1.9.0 mods grouped in the viewer: MAKE | TRANSFORM | SHAPE | EXPERIENCES | (settings) — with a clear divider between groups.
+   No back-fill (a tile never jumps into another group); each open mod's settings are placed right after its row by modsLayout(). */
+html body #tabGrid,html body.compact-mode #tabGrid,html body.minimal-mode #tabGrid{grid-auto-flow:row!important}
+#tabGrid > .mod-div{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:10px 0 2px;font:900 13px/1 "Space Mono",monospace;letter-spacing:.12em;color:var(--fg)}
+#tabGrid > .mod-div[hidden]{display:none}
+#tabGrid > .mod-div::before,#tabGrid > .mod-div::after{content:'';flex:1;height:0;border-top:3px dashed currentColor;opacity:.55}
+#tabGrid > .mod-div b{padding:5px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);box-shadow:2px 2px 0 var(--line)}
+#tabGrid > .mod-div.first{margin-top:0}
+#tabGrid > .mod-div[data-c=make] b{background:#fff4dc;border-color:#f59e0b;color:#111}#tabGrid > .mod-div[data-c=transform] b{background:#e0f4fd;border-color:#0ea5e9;color:#111}
+#tabGrid > .mod-div[data-c=shape] b{background:#fde7f3;border-color:#ec4899;color:#111}#tabGrid > .mod-div[data-c=experience] b{background:#f3e8ff;border-color:#a855f7;color:#111}
+#tabGrid > .mod-div[data-c=root] b{background:#eef1f5;border-color:#64748b;color:#111}
+body.minimal-mode #tabGrid > .mod-div{font-size:11px;margin-top:8px}
 /* ===== Dec 9: mods open like Look · Frame · Strip (bubbles stay put, settings appear underneath) ===== */
 #tabGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row dense!important;column-gap:8px!important;row-gap:8px!important}
 #tabGrid > .tab-card{display:contents!important}
@@ -1243,6 +1255,10 @@ body.live-size #vidWrap{width:calc(100% * var(--liveScale,1));margin:0 auto;max-
 #tabGrid > .tab-card[data-cat=make] > .tab-toggle,.mod-item[data-cat=make]{background:#fff4dc!important;border-color:#f59e0b!important}
 #tabGrid > .tab-card[data-cat=transform] > .tab-toggle,.mod-item[data-cat=transform]{background:#e0f4fd!important;border-color:#0ea5e9!important}
 #tabGrid > .tab-card[data-cat=creative] > .tab-toggle,.mod-item[data-cat=creative]{background:#f3e8ff!important;border-color:#a855f7!important}
+#tabGrid > .tab-card[data-cat=shape] > .tab-toggle,.mod-item[data-cat=shape]{background:#fde7f3!important;border-color:#ec4899!important}
+#tabGrid > .tab-card[data-cat=experience] > .tab-toggle,.mod-item[data-cat=experience]{background:#f3e8ff!important;border-color:#a855f7!important}
+#tabGrid > .tab-card[data-cat=root] > .tab-toggle,.mod-item[data-cat=root]{background:#eef1f5!important;border-color:#64748b!important}
+#tabGrid > .tab-card[data-cat=diy] > .tab-toggle,.mod-item[data-cat=diy]{background:#e3f7e9!important;border-color:#16a34a!important}
 #tabGrid > .tab-card[data-cat=beta] > .tab-toggle,.mod-item[data-cat=beta]{background:#ffdcbc!important;border-color:#f97316!important}   /* V1.8.2: BETA = light orange (owner) */
 html[data-theme=dark] #tabGrid > .tab-card > .tab-toggle,html[data-theme=dark] .mod-item{background:var(--card)!important}
 #tabGrid > .tab-card[data-cat] > .tab-toggle{color:#111}
@@ -15515,6 +15531,36 @@ $('skReset').addEventListener('click', () => { const b = SKIN.base; SKIN = b ? {
 document.querySelector('#tabSkinCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabSkinCard').classList.contains('open')) skinUI(); }, 40));
 $('stylePanel').addEventListener('click', e => { if(e.target.closest('button[data-theme]') && Object.keys(SKIN).length){ SKIN = {}; skinApply(); } }, true);   /* picking a plain theme in the profile drops the skin */
 if(Object.keys(SKIN).length) skinApply();
+
+/* ===================== V1.9.0 mods grouped by pipeline category (owner 2026-12-14) =====================
+   Order in the viewer: MAKE → TRANSFORM → SHAPE → EXPERIENCES → settings (ROOT, DIY, Mod Store), a divider before each group.
+   CSS `order` places tiles (DOM order inside a group stays as it is) and puts an open mod's settings right after the LAST tile of its row,
+   so no tile ever moves when a mod opens (owner rule). Re-run on open/close, Mod Store changes, layout change and resize. */
+const MOD_GROUPS = [['make', '📷 MAKE'], ['transform', '🔁 TRANSFORM'], ['shape', '🖼 SHAPE'], ['experience', '🎨 EXPERIENCES'], ['root', '⚙️ SETTINGS']];
+const modGroupOf = c => { const k = c.dataset.cat; if(k === 'diy') return 'transform'; if(MOD_GROUPS.some(g => g[0] === k)) return k; return 'root'; };   /* DIY mods change the picture: TRANSFORM */
+function modsLayout(){
+  const grid = $('tabGrid'); if(!grid) return;
+  const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
+  const cards = [...grid.querySelectorAll(':scope > .tab-card')];
+  MOD_GROUPS.forEach(([k, label], gi) => {
+    let dv = grid.querySelector(':scope > .mod-div[data-c="' + k + '"]');
+    if(!dv){ dv = document.createElement('div'); dv.className = 'mod-div'; dv.dataset.c = k; dv.innerHTML = '<b></b>'; dv.querySelector('b').textContent = label; grid.appendChild(dv); }
+    const list = cards.filter(c => !c.hidden && modGroupOf(c) === k);
+    dv.hidden = !list.length; dv.classList.toggle('first', false); dv.style.order = String(gi * 100000);
+    list.forEach((c, i) => {
+      const t = c.querySelector(':scope > .tab-toggle'), b = c.querySelector(':scope > .tab-body'), base = gi * 100000 + 10 + i * 10;
+      if(t) t.style.order = String(base);
+      if(b){ const last = Math.min(list.length - 1, (Math.floor(i / cols) + 1) * cols - 1); b.style.order = String(gi * 100000 + 10 + last * 10 + 5); }
+    });
+  });
+  const firstDiv = [...grid.querySelectorAll(':scope > .mod-div')].find(d => !d.hidden); if(firstDiv) firstDiv.classList.add('first');
+}
+document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#tabGrid .tab-toggle, #modGrid, .mod-top, #prefLayout')) setTimeout(modsLayout, 0); }, true);
+$('tabGrid').addEventListener('click', () => setTimeout(modsLayout, 30));
+['prefLayout', 'prefCompact'].forEach(id => { const e = $(id); if(e) e.addEventListener('change', () => setTimeout(modsLayout, 30)); });
+addEventListener('resize', () => { clearTimeout(modsLayout.t); modsLayout.t = setTimeout(modsLayout, 120); });
+{ const _ma = modsApply; modsApply = function(){ const r = _ma.apply(this, arguments); try{ modsLayout(); }catch(_){} return r; }; }
+setTimeout(modsLayout, 0); setTimeout(modsLayout, 1500);   /* the 11 generator mods are added at start-up */
 
 /* ---------- Community: Ideas & challenges in one tab ---------- */
 { const sw = $('ideasSwitch'); if(sw && $('commTools')) $('commTools').after(sw); if(sw) sw.addEventListener('click', e => { const b = e.target.closest('[data-is]'); if(!b) return; COMM.ideasSub = b.dataset.is; COMM.gallery = 'ideas'; commRender(); }); }
