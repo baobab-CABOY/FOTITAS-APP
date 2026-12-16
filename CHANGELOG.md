@@ -1,3 +1,55 @@
+## V1.9.0 BETA — owner list of 2026-12-15 (2026-12-15, Claude)
+**Top bar**
+- 🔵 **Bluetooth button does it all:** tap = connect; tap when connected = disconnect ("Disconnected :)"); tap while printing = emergency stop. The ⏹ Stop at the top is gone (its job moved to this button; Stop in Search stays).
+- 🌍 Community icon is the colourful Zine one in every theme. 👤 is now an outline head in the same style. No "?" after printer names.
+- 🔍 Search opens a mod with its title at the top.
+
+**Profile**
+- No "Save now": it always saves (every change). Help and Daily challenge are the same ON/OFF switch, and both are remembered (on the phone and in the account).
+- 👣 Guided tour at the top; "show the tour at the next start" removed; "Your PUBLIC profile".
+- Sign-in check: a remembered account counts as signed in only when the cloud answers. If not: ⚠ warning, Roll limited to 10.
+
+**Mods**
+- In order MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT, with a divider between families; BETA mods sit with their family (orange).
+- 🧩 Mod Store full screen with its own search; adding / removing is saved to the account (it came back after a restart); custom kit = tap the mods, the app shows them at once; minimal kit = 2 MAKE + 2 TRANSFORM + 2 EXPERIENCES + ROOT.
+- 🧭 First print mod removed (its code too; the test card stays for Printer doctor).
+- Frame OFF (and Paper OFF) keep your settings; reopening Frame brings them back.
+- 🏷 Sticker starts on Label; opened and closed without touching = no sticker (the photo stays).
+- 👾 Pixel Art keeps the photo's crop (B&W / colour no longer reset it, reopening uses your new crop); Undo / Redo / Crop stay on the stage.
+- 📚 Short story: "＋ This picture, as you see it" (crop, look, mods); a story saved in the Roll comes back with every picture.
+- 📲 iPhone stickers: copy a sticker on the iPhone, tap 📲 (or paste) → 📁 Mine.
+
+**📏 Paper & labels**
+- 95 formats in 11 families (rolls, narrow tapes, labels, squares, round & oval, fun shapes, cable flags, jewelry tags, clear black-mark, 4-inch shipping, wristbands): docs/PAPER-CATALOG.md.
+- Shapes on the canvas and in the print: circle / oval, flower, heart, cloud, star; cable flags and jewelry tags print two zones (the second turned 180°) around a blank spine.
+- 100 % = the whole picture fits the label; zoom in to fill, zoom out to 25 % (white around); drag the picture; Whole / Fill / ± / Centre buttons.
+- The safe margin extends the label edge (a frame grows outward instead of being cut); you see it: pink margin, red label line, dashed safe line on shapes.
+- The frame follows the label shape. Downscaled frames are re-dithered (no more "extreme" dots with a frame on a label).
+- Paper OFF = roll, no question. Connecting a label printer offers its classic sizes + Roll + Custom… (→ Paper & labels). B1 and M110 use the same canvas code.
+
+**🎨 Look**
+- 34 new shaders in 3 families: classic dithers (Jarvis, Burkes, Sierra ×3, Shiau-Fan, serpentine, Riemersma Hilbert, Bayer 2×2 / 4×4, blue noise, random, newsprint), screens & engraving (dot matrix, diamonds, squares, plus, triangles, line screen, cross-hatching, stipple, woodcut, op-art waves, circles, spiral, contours) and weird (ink edges, relief, film grain, mezzotint, VHS glitch, pixel sort, Truchet maze, fingerprint rings). 43 in all.
+- 8 new looks: Newsprint, Woodcut, Engraving, Stipple, Vortex, Glitch, Topo, Ink.
+- ＋ Save this look: your own looks (name, ✕ to delete), kept in the account too.
+
+**📷 Live & 🎬 Video**
+- While Live is on, LIVE is also the shutter (📸), ■ stops the camera. The photo is the part of the camera the live view shows, with the same look extras (it was taller and looked different).
+- The "15 s video" button under the picture is gone (🎬 Video mod). Video player: smaller, no black box; ↗ Share + 📷 Camera roll; fresh start closes it; videos have their own Roll tag.
+
+**🎞 Roll = ☁ Cloud**
+- One Roll: last few pictures, ⤢ All opens it full screen with your cloud and the filters. Signed in: auto-saved to the cloud (no switch), space meter (Free 30 MB, videos counted apart), sizes per picture in the full view; full = no new picture, with a way out. Not signed in: 10 pictures, on this phone only, with a warning. The two old lines are gone (the warning stays in "Just try it").
+- ☁ My cloud: tiny = squares, tap = big view with its buttons, ✕ / outside closes; ★ My gallery: your shared pictures, ★ in / out of your public gallery.
+- Server: 30 MB needs migration `docs/supabase/v190_cloud_30mb.sql` (written, NOT applied: blocked in this session, owner approval needed). Until applied the server still stops at 10 MB.
+
+**🖨 Printers**
+- Family matching: PeriPage (A9, A40, any PeriPage / PPG), Phomemo M221 + Q-names, Paperang, Niimbot family names; a fix to a driver applies to every model on it.
+- New TSPL driver (Rongta D1 / RP4xx / Rekdom…): SIZE / GAP or BLINE / DENSITY / BITMAP / PRINT, label cut at true size. Unverified.
+- 🩺 Printer doctor + AI (in 🔌 Connect your own printer): Copy for the AI (GATT tree, name matches, drivers, report, log) → paste the AI's json → Apply (driver, variant, TSPL bit polarity or a custom profile, size-limited) → Test print.
+
+**👣 Guided tour** — locks the page and shows each part itself, uses a demo picture (two simple 3D faces), new flow: connect · LIVE · library (its own icon) · the canvas · print · looks · Funny Mirror ON · the ON switch · families · Mod Store · Roll · Community · Profile.
+
+**Tests (software only, no printer):** jsdom suite, `e2e_mods.py` 23/23, headless Chrome probes (labels round / cable flag, 43 shaders contact sheet, tour 13 steps, guest Roll cap, TSPL byte stream dry capture). FR + ES for every new string (t23).
+
 ## V1.8.5 BETA — Free Cloud SD + Supabase review (2026-12-15, Claude)
 - ☁ **Free Cloud SD:**
   - The cloud keeps a small copy (longest side 1024 px, WebP, or JPEG on Safari) of the source picture, plus a small settings file, so "→ Roll" brings the picture back with its look and settings, ready to re-edit.

@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-15 (V1.9.0 BETA). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -17,7 +17,15 @@ Last updated 2026-12-14 (V1.8.4 BETA). Rule: a row changes only after a real pri
 | `phomemo` | P2/P2S, M02 Pro, M02S, M03, M200/M250/M260, M04S | main V1.7.7 | sim | no | P2S printed by Photoboot, M02 Pro by s04 (not by FOTITAS) |
 | `dq`, `peripage`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
+| `tspl` | Rongta D1, RP410/RP420/RP425, Rekdom (TSPL over BLE) | main V1.9.0 | dry capture | no | New V1.9.0. Owner will test a Rongta |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
+
+### V1.9.0 (2026-12-15) — software only, nothing printed
+- **No printer bytes changed** for m02x, mxw01/cat, m110, niimbot, dq, phomemo, peripage, paperang, escpos. Label layout code (`labelFit`) was rewritten: the print buffer keeps the V1.8.2 layout (384 wide, centred, nudges), checked in headless Chrome (50×50 round: 384×400 buffer; cable 12.5×109: 96-dot label, zones mirrored). Needs a real label print (M110 and B1) before calling it fixed.
+- **New, unverified:** `tspl` driver (Rongta D1 / RP410 / RP420 / RP425, Rekdom). Dry capture only: `SIZE 40.0 mm,30 mm` / `GAP` / `DENSITY` / `CLS` / `BITMAP 0,0,40,240,0,…` / `PRINT 1,1`. Bit polarity default 0 = black (switch in Printer doctor).
+- **Family name matches (unverified):** PeriPage A9 → `peripage` 576 dots, A40 → 384 centred, any PeriPage/PPG → `peripage`; M221 → `m110`; Q0…/Q1… → `m110`; Paperang* → `paperang`; Rongta* → `tspl`; RPP02/RPP300 → `escpos`.
+- Supabase: `v190_cloud_30mb.sql` NOT applied (auto mode refused the live change; owner to approve). The app shows 30 MB; the server still refuses uploads above 10 MB until it is applied.
+- Checks run: jsdom suite (t4…t24) after the change list below, `tests/e2e_mods.py` 23/23, t23 FR/ES (4 old strings missing, limit 40), headless Chrome probes (label shapes, shaders sheet, tour, Roll guest cap, My PNG import).
 
 ### V1.8.5 Free Cloud SD (2026-12-15)
 - Headless Chrome with a fake server: a 3000×2000 photo saves as a 121 KB WebP plus a 7 KB settings file. "→ Roll" restores the picture with its settings. The meter reads "of 10 MB · Free Cloud SD".

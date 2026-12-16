@@ -71,3 +71,8 @@ document.querySelector('#tabXyzCard > .tab-toggle').addEventListener('click', ()
 The app is one `index.html` on purpose (AGENTS.md). For now each mod is a separate *unit inside* the file: its own card, its own state object, its own `MODS` / `MOD_ON` entries and its own block of code with a header comment.
 
 The next step, when the build is split for the App Store / Google Play port (`docs/STORE-PORT.md`), is one file per mod, `mods/<name>.js`, with this same contract and a manifest (`mods/index.json`). This is written in `docs/ROADMAP.md` and needs a decision before anyone starts it.
+
+## V1.9.0 additions (2026-12-15)
+- OFF keeps the mod's settings. Frame: OFF hides frame / stamp / caption and remembers them; reopening Frame brings them back if nothing else was set. Paper & labels: OFF = continuous roll, nudges / margin / darkness / zoom kept.
+- Sticker: opened and closed with no change → OFF (the photo stays). Any change → stays ON like every mod.
+- Order on screen: MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT (dividers, `modOrder()`), BETA mods inside their family.

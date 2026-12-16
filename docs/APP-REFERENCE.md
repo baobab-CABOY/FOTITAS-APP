@@ -352,3 +352,18 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
 - `CLOUD_LIMIT` is 10 MB; the server policy matches.
 - V1.8.5b: a cloud picture is `<stem>.png` (the look, from `cloudMonoCanvas(last)`, shown in My cloud) + `<stem>.src.webp|jpg` (the source, SD) + `<stem>.json`. Older cloud items without them still work.
 - Auto-save: `AUTOC` queue, `autoCloudQueue(it, preview)` and `autoCloudRun()`. A wrapper on `saveToHistory` queues new items; every 30 s the older items without `it.cloud` are queued. It stops when the cloud is full and starts again after My cloud is opened. Switch `#prefAutoCloud` (`fotitasAutoCloud`, default on).
+
+## V1.9.0 (2026-12-15): new IDs and behaviours (script `v190`)
+- Top bar: `#btnConnect` capture listener = connect / disconnect / `panicStop()` while printing (`window.__btIntent`). `#btnPanic` hidden. `#btnAccount` has `.acct-ico` (svg); `.lost` = cloud not reachable.
+- Toast: `fotiToast(msg, kind)` → `#fotiToast`.
+- Mods: `.mod-div[data-c]` dividers in `#tabGrid`, CSS `order` per family (`modOrder()`); `.is-beta`. Mod Store: `body.ms-open` (full screen), `#msSearch`, `#btnMsClose`; `MOD_MIN` = minimal kit.
+- Paper: `PAPER_CAT`, `PAPER_GROUPS`, `PAPER_CLASSIC`, `paperApply(p)`, `paperById(id)`, `paperCurrent()`; `LBL.shape / rad / spine / zoom / al / rollW`; `#ppGroups`, `#ppTiles`, `#ppNow`, `#ppZoom`, `#lpShape`; `labelFit()` returns `view.guide` drawn by `drawLabelGuide()`. `askPaper()` = classic chips in `#printerNote`.
+- Look: `SHADERS` (`window.FOTI_SHADERS`), new `#mode` optgroups, `KERNELS` + jarvis / burkes / sierra / sierra2 / sierralite / shiaufan; looks newsprint, woodcut, engraving, stipple, vortex, glitch, topo, ink; saved looks `localStorage fotitasMyLooks` (+ `settings.myLooks`), `#myLooksRow`.
+- Roll: `ROLLV` (`window.ROLLV`), `#rollSpace`, `#btnRollFull` (`rollFull(on)`), `.card.roll-full`, `.hsize`; guest cap 10; `#rollCloudRow` hidden by CSS. My cloud: `#cloudZoom`, `#btnMyGallery` (`myGallery()`).
+- Live: `#btnLive.as-shot`, `#btnLiveStop`; `grabFrameCanvas()` cuts to the visible part of `#vidWrap`. `#btnVidRec.gone`.
+- Pixel Art: `PX.crop`, `PX.cropBack`; stage Undo / Redo / Crop routed to Pixel Art while it is on.
+- Short story: Roll items carry `story` ([{el, t1, t2}]), serialized as `o.story` in .fotitas.
+- Printers: `REG.tspl`, `TSPL_PAIRS`, `fotitasTsplInv`; family models `pp_a9`, `pp_a40`, `pp_any`, `ph_m221`, `ph_q_any`, `ph_m_any`, `pa_any`, `nb_any`, `rt_d1`, `rt_rp4`, `rt_any`, `rt_rpp`. Printer doctor: `#pdAi`, `#pdCopy`, `#pdAnswer`, `#pdApply`, `#pdTry`, `#pdInv`; `window.fotiBuildReport()`.
+- Tour: `TOUR` (13 steps), `tourDemo()`, `body.tour-lock`.
+- Stickers: `#stkIos` (clipboard / paste → `#fStkPng`).
+- MULTI (`multi/index.html`): not changed in V1.9.0.
