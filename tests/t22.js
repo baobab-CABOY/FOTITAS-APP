@@ -34,7 +34,7 @@ setTimeout(async ()=>{
  await T('most liked this week sends since ≈ 7 days', async()=>{ ev(`commOpen()`); $('commSort').value='topw'; ev(`COMM.gallery='art';commRender()`); await wait(300); const o=ev('window.__lastList'); ok(o.sort==='top'&&o.since>Date.now()-7*864e5-6e4&&o.since<Date.now()-7*864e5+6e4, JSON.stringify(o)); return 'since ok'; });
  await T('YOU tab signed out → sign-in hint, feed tools hidden', async()=>{ ev(`COMM.gallery='you';commRender()`); await wait(50); ok(!$('youPanel').hidden); ok($('commTools').hidden); ok(/Sign in/.test($('youPanel').textContent)); return 'ok'; });
  await T('leaving YOU shows the feed again and puts the profile box back', async()=>{ ev(`COMM.gallery='art';commRender()`); await wait(50); ok($('youPanel').hidden); ok(!$('commTools').hidden); ok($('pubBox').parentNode!==$('youPanel')); return 'ok'; });
- await T('account panel links to Community · YOU', ()=>{ ok($('pubLink') && /YOU/.test($('pubLink').textContent)); return 'ok'; });
+ await T('account panel links to Community · YOU', ()=>{ ok($('pubLink') && /PUBLIC/.test($('pubLink').textContent))   /* V1.9.0: 'Your PUBLIC profile' (owner) */; return 'ok'; });
  await T('cloud file names carry tags', ()=>{ const s=ev(`cloudTagSuffix(['pixel art','Zines'])`); ok(s==='__pixel_art-zines',s); const t=ev(`JSON.stringify(cloudNameTags('ab12'+${JSON.stringify(s)}+'.png'))`); ok(t==='["pixel art","zines"]',t); ok(ev(`JSON.stringify(cloudNameTags('old.png'))`)==='[]'); return s; });
  /* museum */
  await T('museum: 8 clock types, 5 backings, tag chips, mini preview', async()=>{ ev(`COMM.gallery='museum';commRender()`); await wait(200); ok($('musClkType').options.length===8); ok($('musHide').querySelectorAll('.pill').length===9,'hide chips'); ok($('musTags').querySelector('.mus-all'),'ALL'); ok($('musClkBack').options.length===5);
@@ -62,6 +62,6 @@ setTimeout(async ()=>{
  await T('funny mirror new styles + tunnel without line', ()=>{ const r=ev(`(()=>{const c=document.createElement('canvas');c.width=60;c.height=80;return ['tunnel','tunnelO','k5','k24','swirl','fisheye','ripple','slices','melt'].map(m=>__beta.funnyMirror(c,m,50,40).width).join()})()`); ok(!r.includes('NaN')); return r; });
  await T('frame text on the sides', ()=>{ ok([...$('framePos').options].some(o=>o.value==='sides')); ok(![...$('frame').options].some(o=>o.textContent.includes('🧸'))); return 'ok'; });
  await T('look: 4 new sliders', ()=>{ ['lkSharp','lkShadow','lkHigh','lkVig'].forEach(i=>ok($(i),i)); return 'ok'; });
- await T('version V1.8.0', ()=>{ ok(/V1\.8\.[0-9]/.test(w.document.title), w.document.title); return w.document.title; });
+ await T('version V1.8.0', ()=>{ ok(/V1\.[89]\.[0-9]/.test(w.document.title), w.document.title); return w.document.title; });
  console.log(fails?('t22: '+fails+' FAILED'):'t22: all passed'); process.exit(fails?1:0);
 },300);
