@@ -8,11 +8,11 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 
 | # | Item | Why | Status |
 |---|------|-----|--------|
-| A1 | **Privacy policy page** in plain language, linked in the app and stores | Québec Law 25 requires a clear, accessible privacy policy, and applies to small businesses too (no small-business exemption). Both stores need a privacy policy URL. | Not done ("privacy policy page next" in ROADMAP). |
+| A1 | **Privacy policy page** in plain language, linked in the app and stores | Québec Law 25 requires a clear, accessible privacy policy, and applies to small businesses too (no small-business exemption). Both stores need a privacy policy URL. | Draft p1 `privacy.html` (2026-12-17), see `LEGAL.md`. Not in force. |
 | A2 | **Privacy officer** named (can be the owner) with public contact | Law 25: title and contact info must be published. | Not done. |
 | A3 | **Published contact for users** (email in app + site) | Apple 1.2 asks for published contact info in UGC apps; Law 25 requests; the app's own messages already say "contact the FOTITAS team" but no address exists (`FOTI_HELP_EMAIL = ''`). | Not done. |
 | A4 | **French version** of the app UI, terms and privacy policy | Québec Charter of the French Language (Bill 96): customers must be able to be served in French, and a contract must be offered in French first. (lawyer) | Not done: no French UI. Terms v2 already lists a French version as needed. |
-| A5 | **Terms v2 in force** (legal name, contact, lawyer review) | Already planned in ROADMAP. | Draft only. |
+| A5 | **Terms v2 in force** (legal name, contact, lawyer review) | Already planned in ROADMAP. | Draft v2.1 (2026-12-17), see `LEGAL.md`. |
 | A6 | **Age / kids decision** | US COPPA (amended rule, compliance since 2026-04-22) covers under-13s; FOTITAS has Kid mode and Community uploads. Decide: Community 13+ with an age question at account creation, Kid mode with no account and no upload. (lawyer) | Not done. |
 | A7 | **Community moderation in time** | Apple 1.2: filter, report, block, timely response. Reviewers report being told to act on reports within 24 h. FOTITAS has report (3 → hidden), block, admin ban. Missing: a filter before posting (e.g. word list + owner queue for first posts) and a promise/routine to review reports daily. | Partly done. |
 | A8 | **DMCA agent + takedown contact** | See ROADMAP "Legal traps" #6. | Not done. |

@@ -1,3 +1,8 @@
+## Legal pack drafts (2026-12-17, Claude)
+- 📜 Terms of use **v2.1** draft (`terms.html`): licence + limits, feedback licence (ideas, votes, printer reports), mods/printer profiles count as posts, posts stay after account deletion (matches the server), 30-day change notice (Québec), no forced arbitration, DMCA agent placeholder, US server disclosed. Still not in force; the app keeps agreement v1.
+- 🔒 New privacy policy **p1** draft (`privacy.html`): Law 25 / PIPEDA / GDPR, what stays on the device, what an account stores, what is public, no ads/trackers, US storage, rights, children 14+.
+- `docs/LEGAL.md`: review of the General-Legal templates and of terms v2, blockers (company, PIA, French, privacy officer), lawyer questions. ROADMAP + LAUNCH-CHECKLIST updated.
+
 ## V1.9.0 BETA — owner list of 2026-12-15 (2026-12-15, Claude)
 **Top bar**
 - 🔵 **Bluetooth button does it all:** tap = connect; tap when connected = disconnect ("Disconnected :)"); tap while printing = emergency stop. The ⏹ Stop at the top is gone (its job moved to this button; Stop in Search stays).
