@@ -91,6 +91,7 @@ Each phase ends with a gate. Weeks are estimates at 5+ owner-hours a week.
 ### Phase 0: prepare (done 2026-12-17)
 - `multi/` removed; multi-print kept as a roadmap idea; `docs/MULTI.md` moved to `docs/archive/`.
 - This plan; agent files in `.claude/agents/` (builder, reviewer, chores).
+- `docs/CODE-MAP.md` (11 KB, made by `scripts/code-map.py`): every script block with its size and function names. Read it instead of `index.html` when planning.
 
 ### Phase 1: safety net (week 1, no app change)
 1. **CI runs everything on every push and pull request:** jsdom suite, `e2e_mods.py`, syntax check. Red CI = no merge.
