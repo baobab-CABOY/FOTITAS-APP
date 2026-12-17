@@ -42,7 +42,8 @@ When the owner shares ideas, bugs, observations, screenshots, debug logs, or sca
 
 - Inspect the existing implementation before editing. Preserve working behaviour and established conventions.
 - The main web app is `index.html`, a single-file vanilla JS/CSS/HTML app. Keep it lightweight and deployable on GitHub Pages unless the owner explicitly approves an architectural change.
-- `multi/index.html` is a separate multi-printer fork. Do not assume a change to the main app should also be applied there, or vice versa; assess and document the scope.
+- The `multi/` fork was removed on 2026-12-17 (multi-print is a roadmap idea). There is one app.
+- **Restructure in progress: `docs/UPGRADE-PLAN.md`.** New mods are paused until it says otherwise; bug and printer fixes continue. New code goes where that plan's target shape puts it.
 - Keep the image pipeline, printer drivers, and transport concerns separated.
 - New printer code must follow `docs/STORE-PORT.md` and the transport abstraction plan. Do not add direct `navigator.bluetooth` calls outside the approved transport layer.
 - Keep the future native iOS / Android path possible without prematurely adding frameworks or build complexity.
@@ -76,10 +77,10 @@ Do not make broad rewrites to the large HTML files when a small, targeted change
 
 ## Token budget (agreed with the owner, 2026-12-07)
 
-`index.html` is about 500 KB (~125k tokens) and `multi/index.html` about 430 KB. Reading either whole costs more than the rest of a session combined, so:
+`index.html` is about 1.85 MB (~460k tokens, measured 2026-12-17). Reading it whole costs more than the rest of a session combined, so:
 
-1. **Never read `index.html` or `multi/index.html` whole.** Search (`grep -n`) for the function, ID or section, then read only those line ranges. Use the section map at the top of the file once it exists (planned right after V1.7.3 merges).
-2. **Decide the `multi/` scope before editing.** State in one line whether a change also goes into `multi/index.html`; do not port it by default.
+1. **Never read `index.html` whole.** Search (`grep -n`) for the function, ID or section, then read only those line ranges. Use the section map at the top of the file once it exists (planned right after V1.7.3 merges).
+2. **Agents** (`.claude/agents/`): `builder` (Sonnet) does one planned change, `reviewer` (Opus, read-only, fresh) checks printer, data, account and security changes before merge, `chores` (Haiku) does mechanical jobs only. The planner is the main chat.
 3. **Batch the work.** Group all of the owner's requests in one pass and make grouped edits, rather than many small read/edit cycles.
 4. **Tests:** run the tests related to the change; run the full suite before a release and for every printer, Bluetooth, heat or safety change. Show only failures and the pass/fail summary, not every passing line.
 5. **Screenshots:** take browser screenshots only when the look of the app changes.
@@ -100,7 +101,6 @@ The repository must remain understandable across AI sessions. After any meaningf
 - `docs/ROADMAP.md`: priorities and next steps when they change.
 - `docs/DECISIONS.md`: durable decisions; append new entries, do not rewrite history.
 - `docs/PRINTER-PROTOCOLS.md`: protocol evidence, UUIDs, commands, model coverage, and confidence.
-- `docs/MULTI.md`: multi-printer architecture and behaviour.
 - `docs/STORE-PORT.md`: portability constraints and native bridge strategy.
 - `docs/MARKET-AND-TEST-PRINTERS.md`: sourced research, estimates, and purchase/testing plans.
 

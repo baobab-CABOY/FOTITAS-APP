@@ -17,7 +17,6 @@ The repository is the source of truth. Read `AGENTS.md` first; it contains the f
 - New Bluetooth code must respect the transport layer and `docs/STORE-PORT.md`; do not add direct `navigator.bluetooth` calls outside the approved transport layer.
 - Preserve heat safety, cool-down, pacing, cancellation, and emergency Stop.
 - Keep the web app lightweight and single-file unless the owner approves a structural change.
-- Keep `index.html` (main app) and `multi/index.html` (multi-printer fork) distinct; assess each change's scope explicitly.
 - Never overwrite concurrent work, use stale file SHAs, force-push, delete user work, or claim a deployment/test succeeded when it did not.
 - Do not add uploads, analytics, accounts, or external services without the owner's explicit approval.
 
@@ -36,7 +35,7 @@ Update only what the task materially affects:
 - `docs/STATUS.md` — implementation and verification evidence.
 - `docs/ROADMAP.md` — priorities and next steps.
 - `docs/DECISIONS.md` — durable decisions (append; do not rewrite history).
-- Relevant printer, multi, market, and store-port docs.
+- Relevant printer, market, and store-port docs.
 
 Project-side Markdown mirrors (such as `claude/FOTITAS-*.md`) are secondary. Refresh them when available; GitHub remains canonical.
 

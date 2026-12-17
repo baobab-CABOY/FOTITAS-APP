@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       # every inline <script> block is checked on its own (the old greedy regex glued two blocks together and always failed)
       - run: |
-          for f in index.html multi/index.html; do
+          for f in index.html; do
             python3 -c "import re,sys;[open('blk%d.js'%i,'w').write(b) for i,b in enumerate(re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>',open(sys.argv[1]).read(),re.S))]" "$f"
             for b in blk*.js; do node --check "$b"; done
             rm -f blk*.js

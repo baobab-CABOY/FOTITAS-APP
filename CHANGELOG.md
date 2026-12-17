@@ -1,3 +1,8 @@
+## Upgrade plan + multi/ removed (2026-12-17, Claude)
+- 🗺 `docs/UPGRADE-PLAN.md`: restructure plan (proposal) to split `index.html` (1.85 MB) into small files by job, add a CI safety net with print-byte snapshots, database migrations + staging, safe-HTML pass, docs diet. New mods paused meanwhile (owner).
+- ✂️ `multi/` fork removed (owner decision): it was a V1.3.1 copy, never printed on real printers. Its multi-only tests `t11`/`t12` removed with it; `docs/MULTI.md` → `docs/archive/MULTI.md`. Multi-print stays a roadmap idea. The old `/multi/` link no longer opens.
+- 🤖 `.claude/agents/`: builder (Sonnet), reviewer (Opus, read-only), chores (Haiku). AGENTS.md updated (real file size, agents, one app).
+
 ## V1.9.1 BETA — legal decisions (2026-12-17, Claude)
 - 🔞 Create account: step 3 has an "I am 14 or older" box; no account without it ("You can still use the whole app on this device without one"). FR + ES. Owner decision.
 - 🗑 Kept Community posts of a deleted account will show "deleted account": `docs/supabase/v191_deleted_author.sql` (server, **not applied yet**). Terms v2.1 §19 and privacy p1 §9 say so.

@@ -4,6 +4,8 @@ Last updated 2026-12-17 (V1.9.1 BETA). Rule: a row changes only after a real pri
 
 ## Printers and drivers
 
+Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are history.
+
 | Driver | Printers | In app | Dry run | Real print | Notes |
 |---|---|---|---|---|---|
 | `m02x` | Phomemo M02/M02X/T02 (M02S moved to `phomemo` in V1.7.7) | main V1.3.1, MULTI 0.2 | no | **Owner reports M02X works** (version not stated) | MULTI 0.2 driver not yet run on hardware |

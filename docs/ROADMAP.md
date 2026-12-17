@@ -1,8 +1,20 @@
 # FOTITAS roadmap
 
-Last updated 2026-12-17 (legal pack). Earlier: 2026-12-14 (iOS-first path added). Earlier: 2026-12-03. Current: **V1.6.0 BETA** main app (V1.6.0 fun theme-coloured logo, Canvas crop, live filter, Reset, HD export, Mural align tools, new Collage edge finder + hand fixes, 3D photo import + zoom; email sign-in with settings on every device + live Community on Supabase; V1.4.1 memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), **MULTI 0.2** fork (phases 1 and 2 implemented there; nothing verified on hardware). Everything below is untested on hardware until marked verified.
+Last updated 2026-12-17 (legal pack). Earlier: 2026-12-14 (iOS-first path added). Earlier: 2026-12-03. Current: **V1.6.0 BETA** main app (V1.6.0 fun theme-coloured logo, Canvas crop, live filter, Reset, HD export, Mural align tools, new Collage edge finder + hand fixes, 3D photo import + zoom; email sign-in with settings on every device + live Community on Supabase; V1.4.1 memory limit switch Safe / Balanced / Off; V1.4.0 Community preview, Collage mod, Selfomaton, help cards; V1.3.7 device-only profiles with saved settings + Roll, 17 themes, temperature chip, new logo, poster tap/SD/gap fix, Mod Store beta; new drivers unverified; every build kept under `versions/`), MULTI 0.2 fork (removed 2026-12-17). Everything below is untested on hardware until marked verified.
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue), `TECHNICAL-ARCHITECTURE.md` (approved cross-platform architecture and M1).
+
+## NOW: restructure first (owner, 2026-12-17) — full plan in `UPGRADE-PLAN.md`
+
+Tidy first, then the iPhone app. New mods are paused; bug and printer fixes continue.
+1. **Phase 1 Safety net:** CI runs all tests; print-byte snapshots per driver; docs diet (`START.md`); release tags.
+2. **Phase 2 Easy big pieces out:** translations, CSS, data tables → own files (no logic change).
+3. **Phase 3 Split by job:** printers → pipeline → community → mods → dissolve the dated patch blocks.
+4. **Phase 4 Modules + guards:** ES modules, `@ts-check` contracts, CI rules.
+5. **Phase 5 (parallel) Data, safety, privacy:** Supabase migrations + staging, safe HTML, Roll on device, data map.
+6. **Phase 6:** iPhone app I1 below, then new mods again.
+
+**Ideas kept for later:** multi-print (up to 5 printers, one image split into bands), rebuilt as a mod on the split printer code (old fork removed 2026-12-17, design in `archive/MULTI.md`).
 
 ## iOS first (owner, 2026-12-14) — full plan in `IOS-PATH.md`
 

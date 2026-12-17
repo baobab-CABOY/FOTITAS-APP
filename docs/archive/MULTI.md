@@ -1,3 +1,5 @@
+> **Archived 2026-12-17.** The `multi/` fork was removed (owner decision; it was a V1.3.1 copy, never tested on real printers). Multi-print is kept as an idea in `docs/ROADMAP.md` and `docs/UPGRADE-PLAN.md` §7. The code is in git history before commit removing `multi/`.
+
 # FOTITAS MULTI 0.2 (fork of V1.3.1)
 
 File: `multi/index.html` (served at `/FOTITAS-APP/multi/`). Same app as the main one, plus the **🖨 Multi-print (up to 5)** tab. The main app (`/index.html`) is untouched.
