@@ -1,6 +1,7 @@
 ## Upgrade plan + multi/ removed (2026-12-17, Claude)
 - 🗺 `docs/UPGRADE-PLAN.md`: restructure plan (proposal) to split `index.html` (1.85 MB) into small files by job, add a CI safety net with print-byte snapshots, database migrations + staging, safe-HTML pass, docs diet. New mods paused meanwhile (owner).
 - ✂️ `multi/` fork removed (owner decision): it was a V1.3.1 copy, never printed on real printers. Its multi-only tests `t11`/`t12` removed with it; `docs/MULTI.md` → `docs/archive/MULTI.md`. Multi-print stays a roadmap idea. The old `/multi/` link no longer opens.
+- 🔧 CI syntax check was red on every push since the translations moved into a JSON `<script>` block (node read JSON as JS). It now skips JSON blocks. Nobody noticed because nothing blocks on CI yet: Phase 1 of the plan fixes that.
 - 🤖 `.claude/agents/`: builder (Sonnet), reviewer (Opus, read-only), chores (Haiku). AGENTS.md updated (real file size, agents, one app).
 
 ## V1.9.1 BETA — legal decisions (2026-12-17, Claude)
