@@ -342,7 +342,8 @@ Feature branch: `feat/8-page-zine-profile-compact-ui`. This work is not yet merg
   - Generated `<style id="skinStyle">`. Stored in `fotitasSkin` (current) and `fotitasSkins` (6 saved). Export / import `.json` (`magic: FOTITAS-SKIN`, known keys and safe values only).
 - **Decoupage:** `#cutAlgo` default `ai` (`cutAIRun()` uses `mfSegmenter()`; the mask is passed as `opt.aiMask` to `cutoutCanvas`).
 - **Heat:** `HEAT_MULT = {niimbot: 2}` multiplies `heatBudget()`.
-- **Account deletion:** keeps the images of the user's posts (`posts.image_path` / `gift_path`); see `docs/supabase/v184_keep_posts.sql`.
+- **Account deletion:** keeps the images of the user's posts (`posts.image_path` / `gift_path`); see `docs/supabase/v184_keep_posts.sql`. V1.9.1: `delete_me` also renames the author of kept posts to `deleted account` (`v191_deleted_author.sql`, not applied yet).
+- **Age check (V1.9.1):** sign-up step 3 shows `#cloudAgeRow` / `#cloudAge` ("I am 14 or older"); `cloudAuth(true)` refuses without it. Nothing about age is stored.
 
 ## V1.8.5 Free Cloud SD
 - `cloudSdBlob(canvas)`: longest side ≤ `CLOUD_SD_PX` (1024), WebP 0.82, or JPEG 0.85 when WebP cannot be made.

@@ -55,7 +55,7 @@ What was **rejected**, and why:
 ## 4. Before these come into force (checklist)
 
 - [ ] Owner: company or own name? → legal name, city, mailing address, contact + privacy email.
-- [ ] Owner OK on: 14+ accounts only; "deleted account" on kept posts.
+- [x] Owner OK on: 14+ accounts only; "deleted account" on kept posts (2026-12-17). App age box done V1.9.1; server `v191_deleted_author.sql` still to apply.
 - [ ] PIA for US storage, or move Supabase to Canada.
 - [ ] French versions of `terms.html` and `privacy.html`.
 - [ ] Lawyer review (send this file + both pages; questions below).
@@ -70,7 +70,7 @@ What was **rejected**, and why:
 2. Is the indemnity (§15) worth keeping against consumers, or only against business users?
 3. CA$50 cap (§17): fine with §18 savings, or should it be dropped for consumers?
 4. 14+ accounts: enough for COPPA (no under-13 accounts) and Law 25 (no parental consent needed at 14+)?
-5. Kept posts after deletion vs. the right to de-indexing / erasure (Law 25 s. 28.1, GDPR art. 17).
+5. Kept posts after deletion (now shown as "deleted account") vs. the right to de-indexing / erasure (Law 25 s. 28.1, GDPR art. 17).
 6. Does a first acceptance of v2 by existing v1 users need the 30-day notice?
 7. PIA content for Supabase US, or recommend moving to Canada?
 
@@ -85,3 +85,4 @@ A scheduled task "FOTITAS monthly legal review" runs on the 1st of each month at
 
 ## Review log
 - 2026-12-17: first review (this file), terms v2.1 + privacy p1 drafts.
+- 2026-12-17: owner approved 14+ accounts and "deleted account"; V1.9.1 age box, privacy §9 updated.

@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-15 (V1.9.0 BETA). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-17 (V1.9.1 BETA). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 
 ## Printers and drivers
 
@@ -19,6 +19,11 @@ Last updated 2026-12-15 (V1.9.0 BETA). Rule: a row changes only after a real pri
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tspl` | Rongta D1, RP410/RP420/RP425, Rekdom (TSPL over BLE) | main V1.9.0 | dry capture | no | New V1.9.0. Owner will test a Rongta |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
+
+### V1.9.1 (2026-12-17) — software only, nothing printed
+- No printer, Bluetooth or heat code changed. Sign-up has an "I am 14 or older" box (owner decision). Checked in headless Chrome (box only on step 3; Create refused without it) and jsdom t17 (new test). Not tried in Bluefy.
+- Server: `v191_deleted_author.sql` (kept posts show "deleted account") written, **not applied** to the live project yet.
+- Legal drafts: terms v2.1 + privacy p1 (`docs/LEGAL.md`), not in force.
 
 ### V1.9.0 (2026-12-15) — software only, nothing printed
 - **No printer bytes changed** for m02x, mxw01/cat, m110, niimbot, dq, phomemo, peripage, paperang, escpos. Label layout code (`labelFit`) was rewritten: the print buffer keeps the V1.8.2 layout (384 wide, centred, nudges), checked in headless Chrome (50×50 round: 384×400 buffer; cable 12.5×109: 96-dot label, zones mirrored). Needs a real label print (M110 and B1) before calling it fixed.

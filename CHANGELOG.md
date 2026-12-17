@@ -1,3 +1,8 @@
+## V1.9.1 BETA — legal decisions (2026-12-17, Claude)
+- 🔞 Create account: step 3 has an "I am 14 or older" box; no account without it ("You can still use the whole app on this device without one"). FR + ES. Owner decision.
+- 🗑 Kept Community posts of a deleted account will show "deleted account": `docs/supabase/v191_deleted_author.sql` (server, **not applied yet**). Terms v2.1 §19 and privacy p1 §9 say so.
+- Monthly legal review scheduled (`docs/LEGAL.md`).
+
 ## Legal pack drafts (2026-12-17, Claude)
 - 📜 Terms of use **v2.1** draft (`terms.html`): licence + limits, feedback licence (ideas, votes, printer reports), mods/printer profiles count as posts, posts stay after account deletion (matches the server), 30-day change notice (Québec), no forced arbitration, DMCA agent placeholder, US server disclosed. Still not in force; the app keeps agreement v1.
 - 🔒 New privacy policy **p1** draft (`privacy.html`): Law 25 / PIPEDA / GDPR, what stays on the device, what an account stores, what is public, no ads/trackers, US storage, rights, children 14+.

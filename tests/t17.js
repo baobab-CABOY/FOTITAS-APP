@@ -25,7 +25,7 @@ setTimeout(async ()=>{
  await T('cloud is configured, community uses the server',()=>{ const r=ev(`[cloudOn(), COMM.store.name]`); if(r.join()!=='true,cloud') throw new Error(r); });
  ev(`acctShow()`);
  await T('V1.8.3 sign-in card: language, then Sign in / Create / Just try',()=>{ if(ev(`$('acctHome').hidden`)) throw new Error('home hidden'); if(!ev(`$('acctLangs').children.length`)) throw new Error('no languages'); ev(`$('btnGoIn').click()`); if(ev(`$('cloudBox').hidden`)) throw new Error('cloud box hidden'); });
- const auth=async (u,p,create,rec)=>{ ev(`$('cloudUser').value=${JSON.stringify(u)}; $('cloudPass').value=${JSON.stringify(p)}`); if(create){ ev(`if(!cloudCreating) $('btnCloudNew').click()`); ev(`$('cloudRecovery').value=${JSON.stringify(rec||'')}`); ev(`$('btnCloudNew').click()`); } else ev(`$('btnCloudIn').click()`); await wait(300); return ev(`$('cloudMsg').textContent`); };
+ const auth=async (u,p,create,rec)=>{ ev(`$('cloudUser').value=${JSON.stringify(u)}; $('cloudPass').value=${JSON.stringify(p)}`); if(create){ ev(`if(!cloudCreating) $('btnCloudNew').click()`); ev(`$('cloudRecovery').value=${JSON.stringify(rec||'')}; $('cloudAge').checked=true`); ev(`$('btnCloudNew').click()`); } else ev(`$('btnCloudIn').click()`); await wait(300); return ev(`$('cloudMsg').textContent`); };
  await T('first tap on Create shows the recovery field',()=>{ ev(`$('btnCloudNew').click()`); const r=[ev(`$('cloudRecovery').hidden`), ev(`$('btnCloudNew').textContent`)]; if(r[0]||r[1]!=='Create it') throw new Error(r); });
  await T('bad username refused',async ()=>{ const m=await auth('a b','password1',true); if(!/Username: 3 to 20/.test(m)) throw new Error(m); });
  await T('short password refused',async ()=>{ const m=await auth('ana','short',true); if(!/8 characters/.test(m)) throw new Error(m); });
@@ -47,6 +47,7 @@ setTimeout(async ()=>{
  await T('sign out ends the account session',()=>{ if(ev(`!!CLOUD.user`)||F.session) throw new Error('still in'); });
  F.tables.settings[0].data=Object.assign({},F.tables.settings[0].data,{theme:'retro80'}); F.tables.settings[0].updated_at=new Date(Date.now()+60000).toISOString();
  ev(`setTheme('zine', true)`);
+ await T('V1.9.1: no account without the 14+ box',async ()=>{ ev(`$('cloudUser').value='kid14'; $('cloudPass').value='password9'; if(!cloudCreating) $('btnCloudNew').click(); $('cloudAge').checked=false`); ev(`$('btnCloudNew').click()`); await wait(300); const m=ev(`$('cloudMsg').textContent`); ev(`cloudCreating=false; $('cloudRecovery').hidden=true; $('btnCloudNew').textContent='Create account'`); if(!/14 or older/.test(m)) throw new Error(m); });
  await T('taken username refused',async ()=>{ ev(`$('btnCloudNew').click()`); const m=await auth('ana','password2',true); ev(`cloudCreating=false; $('cloudRecovery').hidden=true; $('btnCloudNew').textContent='Create account'`); if(!/taken/.test(m)) throw new Error(m); });
  await T('wrong password refused',async ()=>{ const m=await auth('ana','password9',false); if(!/Wrong username or password/.test(m)||ev(`!!CLOUD.user`)) throw new Error(m); });
  await T('Forgot? explains the reset',()=>{ ev(`$('btnCloudForgot').click()`); if(!/recovery email/.test(ev(`$('cloudMsg').textContent`))) throw new Error('msg'); });
