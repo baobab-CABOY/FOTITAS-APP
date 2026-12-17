@@ -73,3 +73,15 @@ What was **rejected**, and why:
 5. Kept posts after deletion vs. the right to de-indexing / erasure (Law 25 s. 28.1, GDPR art. 17).
 6. Does a first acceptance of v2 by existing v1 users need the 30-day notice?
 7. PIA content for Supabase US, or recommend moving to Canada?
+
+## Regular review (monthly scheduled task, owner request 2026-12-17)
+
+A scheduled task "FOTITAS monthly legal review" runs on the 1st of each month at 19:43 Montréal time (first run 2027-01-01). Each run:
+- lists every region where FOTITAS is available or planned (web worldwide, stores, Québec base, US server),
+- checks the app against the documents (new data, features, kids, payments),
+- researches law changes per region with primary sources,
+- writes `docs/legal-reviews/YYYY-MM.md` (ranked findings + proposed wording) and adds a line to the Review log below,
+- puts proposed edits to `terms.html` / `privacy.html` on a branch `legal/review-YYYY-MM`. **Nothing reaches main without the owner's approval in chat.**
+
+## Review log
+- 2026-12-17: first review (this file), terms v2.1 + privacy p1 drafts.
