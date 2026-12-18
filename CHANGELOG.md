@@ -1,4 +1,4 @@
-## Task 1.7 code split (2026-12-18, Claude; waiting for the owner's test and merge)
+## Task 1.7 code split (2026-12-18, Claude; PR #17 merged by the owner)
 - ✂️ `index.html` 1.8 MB → 167 KB of markup. Code cut at its old block boundaries into `legacy/01-main.js` … `legacy/11-v190.js` (same order, same ids), CSS into `css/app.css`, translations into `i18n/data.js` (one key per line). Each file is loaded with `?v=<hash>` so Bluefy never mixes old and new files.
 - ✅ `scripts/verify-split.mjs`: all 13 blocks identical to V1.9.1 except the one translation line (§12.3) and font paths (`../fonts/`, the CSS now lives in `css/`); CI checks the `?v=` stamps. jsdom tests read the page through `tests/inline.js`.
 - Nothing changes for users; no printer byte changed.
