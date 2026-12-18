@@ -496,3 +496,16 @@ Costs are **guesses** at published API prices; on a subscription, read the task 
 | D3 | Community is "approve first" while small; deleting an account removes that person's posts unless they choose to keep them | **Yes (approved)** | You approve each post for now; reverses "posts stay" (2026-12-14, 12-17) |
 | D4 | New database in the Canada (Montréal) region, and buy the web address now | **Yes (approved)** | About 15 $ a year; changing address later strands every picture saved in a browser |
 | D5 | Roll items never change (editing makes a copy); new mods stay paused until the mod host exists (during P4) | **Yes (approved)** | The mod pause runs about two months longer than the current plan implies |
+
+## 12. Check by Claude Opus before merge (2026-12-17)
+
+Every citation below was re-read in `index.html` at `a0dc7af` and in `docs/supabase/*.sql`. Line numbers in this review are right to within 2 lines.
+
+**Confirmed:** findings 1–3 (`m02xWrite` L8262, hex box L4054–4061, `panicStop` L9268–9275, wizard L14164, "Logged only" L8275), finding 4 (42 lines with `src = {`), §9 row 6 (48 `localStorage` key names, 4 databases: `fotita`, `fotita-community`, `fotitasFonts`, `fotitasVideos`), `versions/` (30 full copies, 25 MB), `cmods update own` (no guard on `votes` / `hidden` on update: **real gap**).
+
+**Corrections, applied to the plan:**
+
+1. **§5 tier: not a gap.** The `profiles_guard` trigger (schema.sql L122–130) already resets `tier` unless the caller is an admin. Keep a policy test for it in P3; no fix needed.
+2. **§10 task 1.5 + §2 "per-channel names": stable and beta must be different web origins.** On one origin (`baobab-caboy.github.io`) they share all 48 `localStorage` keys and the 4 databases, and the legacy code cannot be renamed per channel until P3. A beta test could rewrite the owner's and friends' real Roll and settings. Fix: **stable on the new domain (D4)**, beta and previews on `github.io` / preview hosts. Moving stable to the domain strands today's on-device data once: before the switch, the owner exports the Roll (`.fotitas`) and re-imports it (3 test accounts, D5 rebuild anyway). Task 1.5 now includes the domain and that export step.
+3. **§10 task 1.7 translations:** `I18N` reads `#i18nData` with `JSON.parse(...textContent)` (L15212). Moving it to `i18n/data.js` changes that one line; `verify-split.mjs` must allow exactly this change and nothing else.
+4. **`cmods update own` (gap above):** add a guard trigger (only `title`, `description`, `json` editable by the author; `votes`, `downloads`, `reports`, `hidden` server-only) in P3 task 1, or earlier as a one-line fix if Community mods get real users before P3.
