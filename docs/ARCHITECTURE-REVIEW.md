@@ -342,6 +342,8 @@ I am not a lawyer: the Law 25 points need your lawyer's check.
 
 ### Phase 2: print engine (about 4–5 weeks)
 
+**iPhone sequencing:** task 2.13 is an optional, narrowly scoped native-Bluetooth feasibility spike during P2 (only if the owner confirms D1). It is not the start of the full iPhone app. The full iPhone product milestone remains P6, after P2–P5 have established the printer engine, recipe/mod system, data foundation and replacement of the legacy UI. Keep the spike disposable and limited to proving native BLE with the verified printers; do not pull accounts, Community, camera, storage or App Store work forward into it.
+
 Calendar time is set by print tests: about 6–8 owner print sessions. **One driver per protocol family** (e.g. `m110` for M110/M120/M220/M221); everything that differs per model (head width, dpi, max block rows, darkness, paper modes, quirks) is one row in `data/printers.json`, read by the driver. Conformance test per model row (2.9). Example: the list gives the M220 576 dots (L3516) but `m110` is fixed at 384 (L8603), a **guess** for why the M220 misbehaved.
 
 | # | Goal | Files | Done when | Model | Risk | Print |
