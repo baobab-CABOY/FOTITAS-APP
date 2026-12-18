@@ -13,9 +13,10 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 
 ## Git (changed 2026-12-17: `main` is live for friends)
 1. Attach the repo with push rights yourself (`add_repo`, `access: push`); never ask the owner for access. Prove it with `git push --dry-run origin HEAD:refs/heads/<your-branch>`. Refused twice → first line of the reply: "NOT pushed", deliver a patch.
-2. **Never push to `main`.** One task = one branch = one pull request. The owner says "merge"; then the agent may merge it.
-3. Report "pushed" only with the push output, and give the commit hash and the PR link.
-4. No force-push, no deleting user work, no repo settings, no secrets.
+2. **Never push to `main`.** One task = one branch = one pull request.
+3. **Who merges (owner, 2026-12-17):** the agent merges its own pull request once all CI checks are green **if** it changes only docs, tests, CI or tooling, and tells the owner in one line. The owner must say "merge" for anything that changes what friends see or what a printer receives: app code (`index.html`, `src/`, `legacy/`), printer transcripts, the database, or a release. Owner time goes to print tests, releases and product decisions only.
+4. Report "pushed" only with the push output, and give the commit hash and the PR link.
+5. No force-push, no deleting user work, no repo settings, no secrets.
 
 ## Where code goes
 - Plan of record: `docs/ARCHITECTURE-REVIEW.md` (target §2, contracts §2, templates §3, backlog §10, corrections §12).

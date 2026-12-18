@@ -24,7 +24,7 @@ Do **not** read: `index.html` whole (1.8 MB), `CHANGELOG.md` whole, `versions/`,
 
 ## Six hard rules
 
-1. **Never push to `main`.** Branch → pull request → the owner says merge.
+1. **Never push to `main`.** Branch → pull request. Docs/tests/CI only + green CI → the agent merges. App code, printers, database, releases → the owner says merge (`AGENTS.md` Git 3).
 2. **Printer bytes, pacing, heat and Stop never change by accident.** If a printer recording (transcript) changes, stop and hand back: it needs an owner print.
 3. **Honest claims.** A printer "works" only with a real print + log + version in `docs/STATUS.md`. Simulation is not hardware.
 4. **Every new UI string has French and Spanish** (`tests/t23.js` checks).

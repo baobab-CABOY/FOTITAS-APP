@@ -118,4 +118,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-17 D3 Community approve-first while small; deleting an account removes the person's posts unless they choose to keep them (owner).** Supersedes "posts stay" (2026-12-14) and "kept posts show deleted account" as the default (2026-12-17; kept as the opt-in).
 - **2026-12-17 D4 New database in the Canada (Montréal) region; buy the web address now (owner).** Clean rebuild allowed (about 3 test accounts).
 - **2026-12-17 D5 Roll items never change (editing makes a copy); new mods stay paused until the mod host exists (P4) (owner).** First-screen mods chosen later after testing (`shelf.json`).
-
+- **2026-12-17 Owner involvement (owner).** The owner approves only print tests, releases and product decisions. Agents merge their own docs / tests / CI / tooling pull requests once CI is green and report it in one line; app code, printer transcripts, database and releases still need the owner's "merge". See `AGENTS.md` Git 3.
