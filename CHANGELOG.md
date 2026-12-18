@@ -1,3 +1,6 @@
+## Task 2.2 fake transport and driver conformance (2026-12-18, Claude)
+- 🧪 First `src/engine/` pieces, not wired into the app: shared transcript format, fake Bluetooth link with a fake clock, fake printer answers, `tests/driver-conformance.mjs` (dots declared, nothing after Stop, no forbidden command). The old-code recorder uses the same pieces: write bytes identical in all 30 transcripts, printer answers now listed. No app code changed.
+
 ## Task 1.6 duplicate globals (2026-12-18, Claude)
 - 🔎 `node scripts/dup-globals.mjs` in CI: fails when a `function`/`var` lands on the shared page scope from two `legacy/` files (the later one silently wins). Report: `docs/generated/GLOBALS.md`. Found one: `heartPath` in `01-main.js` is dead code. No app code changed.
 

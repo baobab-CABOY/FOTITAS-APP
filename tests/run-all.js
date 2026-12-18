@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ALL = ['t4', 't10', 't13', 't14', 't15', 't16', 't17', 't18', 't19', 't20', 't21', 't22', 't23', 't24', 'transcript/record'];   // transcript/record: task 1.2 printer byte recordings
+const ALL = ['t4', 't10', 't13', 't14', 't15', 't16', 't17', 't18', 't19', 't20', 't21', 't22', 't23', 't24', 'transcript/record', 'engine/conformance.mjs'];   // transcript/record: task 1.2 printer byte recordings
 const pick = process.argv.slice(2);
 const tests = pick.length ? ALL.filter(t => pick.includes(t)) : ALL;
 const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'known-failures.json'), 'utf8'));
@@ -20,7 +20,7 @@ const html = path.join(__dirname, '..', 'index.html');
 let bad = 0;
 const summary = [];
 for (const t of tests) {
-  const r = spawnSync('node', [path.join(__dirname, t + '.js'), html], { cwd: __dirname, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('node', [path.join(__dirname, /\.m?js$/.test(t) ? t : t + '.js'), html], { cwd: __dirname, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
   const out = (r.stdout || '') + (r.stderr || '');
   const fails = out.split('\n').filter(l => /^FAIL\b/.test(l)).map(l => l.slice(0, 300));
   const allowed = known[t] || [];
