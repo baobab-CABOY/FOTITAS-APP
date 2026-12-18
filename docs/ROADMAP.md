@@ -4,7 +4,11 @@ Last updated 2026-12-17 (legal pack). Earlier: 2026-12-14 (iOS-first path added)
 
 Related docs: `STATUS.md` (what is verified), `STORE-PORT.md` (App Store + Google Play plan), `FACE-BLEND.md` (arrives with PR #1), `DECISIONS.md`, `PRINTER-PROTOCOLS.md`, `MARKET-AND-TEST-PRINTERS.md`, `INCOME-ROADMAP.md` (pricing, projections and route to revenue), `TECHNICAL-ARCHITECTURE.md` (approved cross-platform architecture and M1).
 
-## NOW: restructure first (owner, 2026-12-17) — full plan in `UPGRADE-PLAN.md`
+## NOW: restructure — plan of record `ARCHITECTURE-REVIEW.md` (approved 2026-12-17)
+
+Order: **P1** safety net + release rail (~2 weeks) → **P2** print engine (~4–5 weeks, iPhone Bluetooth spike at its end) → **P3** data foundation (new database, Montréal) → **P4** recipe + mod host (new mods resume) → **P5** dissolve legacy → **P6** iPhone app → **P7** Android + Pro. Tasks: review §10. The older phase list below is kept for history.
+
+### Earlier version (UPGRADE-PLAN, superseded)
 
 Tidy first, then the iPhone app. New mods are paused; bug and printer fixes continue.
 1. **Phase 1 Safety net:** CI runs all tests; print-byte snapshots per driver; docs diet (`START.md`); release tags.

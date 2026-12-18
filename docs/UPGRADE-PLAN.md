@@ -1,5 +1,7 @@
 # FOTITAS upgrade plan: smaller, safer, easier to fix
 
+> **Superseded 2026-12-17 by `docs/ARCHITECTURE-REVIEW.md`** (Fable review, owner approved D1–D5, checked by Opus in its §12). The plan of record and the task backlog are there (§10). This file is kept for history; §0 owner decisions still hold except where the review's §11 changes them.
+
 Written 2026-12-17 by Claude (planner), from the repo at `dca218b` (V1.9.1) and the owner's past FOTITAS chats. Status: **proposal, owner to approve.** Nothing in phases 1–6 is built yet.
 
 Goal in one line: **the app stays the same for users, but the code becomes many small, labelled pieces**, so each fix costs fewer tokens, breaks less, and can be checked by any engineer or AI.

@@ -1,3 +1,8 @@
+## Architecture plan approved (2026-12-17, Claude)
+- 📐 `docs/ARCHITECTURE-REVIEW.md` merged (PR #10, Fable review): contracts for transport, heat guard, drivers, picture recipe, mods, Roll and backup; two template modules (M02X driver, Funny Mirror mod); a task backlog for P1 safety net + release rail and P2 print engine. Owner approved D1–D5.
+- ✅ Opus checked every citation (§12): 4 corrections (account tier already guarded; stable and beta need separate web origins; translations move needs one-line change; Community mods update needs a server guard).
+- DECISIONS, ROADMAP, AGENTS updated; `UPGRADE-PLAN.md` marked superseded.
+
 ## Upgrade plan + multi/ removed (2026-12-17, Claude)
 - 🗺 `docs/UPGRADE-PLAN.md`: restructure plan (proposal) to split `index.html` (1.85 MB) into small files by job, add a CI safety net with print-byte snapshots, database migrations + staging, safe-HTML pass, docs diet. New mods paused meanwhile (owner).
 - ✂️ `multi/` fork removed (owner decision): it was a V1.3.1 copy, never printed on real printers. Its multi-only tests `t11`/`t12` removed with it; `docs/MULTI.md` → `docs/archive/MULTI.md`. Multi-print stays a roadmap idea. The old `/multi/` link no longer opens.

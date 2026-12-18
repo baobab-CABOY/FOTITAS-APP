@@ -109,3 +109,13 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-17 Restructure before new features (owner).** `docs/UPGRADE-PLAN.md`: tidy first, then the iPhone app; new mods paused during the restructure (bug and printer fixes continue); React/TypeScript decided later (plain files + `@ts-check` first). Biggest pains: token cost and size.
 - **2026-12-17 `multi/` removed (owner).** One app only. Multi-print is a roadmap idea, to be rebuilt as a mod on the split printer code. Old design: `docs/archive/MULTI.md`.
 - **2026-12-17 Agent roles.** Planner = main chat (Opus); builder (Sonnet), reviewer (Opus, fresh, read-only) and chores (Haiku) in `.claude/agents/`. Fable only for an occasional second opinion on big architecture plans.
+- **2026-12-17 Architecture plan of record (owner approved).** `docs/ARCHITECTURE-REVIEW.md` (Fable review + Opus check §12) replaces `UPGRADE-PLAN.md`: new code in `src/` behind written contracts, old script blocks become `legacy/` files that may only shrink; print engine first; Vite + `@ts-check` now (a build step is allowed), TypeScript per folder by signal, React not planned.
+- **2026-12-17 Release rail (owner).** Friends use a **stable** link that changes only when the owner releases a tag after the print test; **beta** = `main`; a **preview** per pull request. Stable and beta on different web origins (stable on the new domain) so beta never touches real data.
+- **2026-12-17 Roll lives on the device first (owner).** Cloud backup is a switch, off by default. Supersedes 2026-12-13 (no account = Roll not kept) and 2026-12-15 "Roll = Cloud" (every picture uploads).
+- **2026-12-17 First iPhone release includes accounts and Community (owner).** So the database rebuild (P3) is blocking for the iPhone release.
+- **2026-12-17 D1 iPhone Bluetooth spike right after the print engine (owner).**
+- **2026-12-17 D2 Printer says "too hot" → always pause, even with Heat-safe off (owner).**
+- **2026-12-17 D3 Community approve-first while small; deleting an account removes the person's posts unless they choose to keep them (owner).** Supersedes "posts stay" (2026-12-14) and "kept posts show deleted account" as the default (2026-12-17; kept as the opt-in).
+- **2026-12-17 D4 New database in the Canada (Montréal) region; buy the web address now (owner).** Clean rebuild allowed (about 3 test accounts).
+- **2026-12-17 D5 Roll items never change (editing makes a copy); new mods stay paused until the mod host exists (P4) (owner).** First-screen mods chosen later after testing (`shelf.json`).
+

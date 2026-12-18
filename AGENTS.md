@@ -43,7 +43,7 @@ When the owner shares ideas, bugs, observations, screenshots, debug logs, or sca
 - Inspect the existing implementation before editing. Preserve working behaviour and established conventions.
 - The main web app is `index.html`, a single-file vanilla JS/CSS/HTML app. Keep it lightweight and deployable on GitHub Pages unless the owner explicitly approves an architectural change.
 - The `multi/` fork was removed on 2026-12-17 (multi-print is a roadmap idea). There is one app.
-- **Restructure in progress: `docs/UPGRADE-PLAN.md`.** New mods are paused until it says otherwise; bug and printer fixes continue. New code goes where that plan's target shape puts it.
+- **Restructure in progress: `docs/ARCHITECTURE-REVIEW.md` is the plan of record** (target shape §2, contracts, templates §3, task backlog §10). New mods are paused until the mod host exists (P4); bug and printer fixes continue. A build step (Vite) is approved from task 2.1; until then keep GitHub Pages as is.
 - Keep the image pipeline, printer drivers, and transport concerns separated.
 - New printer code must follow `docs/STORE-PORT.md` and the transport abstraction plan. Do not add direct `navigator.bluetooth` calls outside the approved transport layer.
 - Keep the future native iOS / Android path possible without prematurely adding frameworks or build complexity.
