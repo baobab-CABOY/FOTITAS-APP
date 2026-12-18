@@ -12,12 +12,12 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 | A2 | **Privacy officer** named (can be the owner) with public contact | Law 25: title and contact info must be published. | Not done. |
 | A3 | **Published contact for users** (email in app + site) | Apple 1.2 asks for published contact info in UGC apps; Law 25 requests; the app's own messages already say "contact the FOTITAS team" but no address exists (`FOTI_HELP_EMAIL = ''`). | Not done. |
 | A4 | **French version** of the app UI, terms and privacy policy | Québec Charter of the French Language (Bill 96): customers must be able to be served in French, and a contract must be offered in French first. (lawyer) | Not done: no French UI. Terms v2 already lists a French version as needed. |
-| A5 | **Terms v2 in force** (legal name, contact, lawyer review) | Already planned in ROADMAP. | Draft v2.1 (2026-12-17), see `LEGAL.md`. |
+| A5 | **Terms v2 in force** (legal name, contact, lawyer review) | Already planned in archive/ROADMAP. | Draft v2.1 (2026-12-17), see `LEGAL.md`. |
 | A6 | **Age / kids decision** | US COPPA (amended rule, compliance since 2026-04-22) covers under-13s; FOTITAS has Kid mode and Community uploads. Decide: Community 13+ with an age question at account creation, Kid mode with no account and no upload. (lawyer) | Not done. |
 | A7 | **Community moderation in time** | Apple 1.2: filter, report, block, timely response. Reviewers report being told to act on reports within 24 h. FOTITAS has report (3 → hidden), block, admin ban. Missing: a filter before posting (e.g. word list + owner queue for first posts) and a promise/routine to review reports daily. | Partly done. |
-| A8 | **DMCA agent + takedown contact** | See ROADMAP "Legal traps" #6. | Not done. |
+| A8 | **DMCA agent + takedown contact** | See archive/ROADMAP "Legal traps" #6. | Not done. |
 | A9 | **Password reset that works without the owner** | Today resets are manual (SQL by the owner, 2026-12-13 Bambi case). Needs custom SMTP so users can reset by email. | Not done (SMTP planned). |
-| A10 | **Supabase Pro plan before launch** | Free projects pause after a week idle (ROADMAP); leaked-password protection needs Pro. Also: backups, check the hidden-post files left in the public bucket. | Not done. |
+| A10 | **Supabase Pro plan before launch** | Free projects pause after a week idle (archive/ROADMAP); leaked-password protection needs Pro. Also: backups, check the hidden-post files left in the public bucket. | Not done. |
 
 ## B. App Store (Apple) before submission
 
@@ -38,7 +38,7 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 
 - Register a business (Québec enterprise register) or decide to sell as a sole proprietor.
 - **GST/QST:** registration is required once taxable sales pass $30,000 (four quarters); below that, optional. App stores collect sales tax on in-app sales themselves; Stripe web sales are FOTITAS's job.
-- Renewal terms next to the subscribe button, easy cancel (ROADMAP "Legal traps" #5); Québec consumer protection rules for distance contracts. (lawyer)
+- Renewal terms next to the subscribe button, easy cancel (archive/ROADMAP "Legal traps" #5); Québec consumer protection rules for distance contracts. (lawyer)
 - Refund policy; receipts.
 
 - [ ] **Impact Label font (V1.8.4):** its licence allows free use and web embedding, but distributing it "for profit … as part of your own product" needs Tension Type's permission. Ask by email before charging, or remove the font from paid builds (fonts/LICENSES.md).
@@ -46,13 +46,13 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 ## E. Marketing and brand
 
 - **Trademark search / filing for "FOTITAS"** (Canada, then US) before spending on marketing. Also protects the name under the French-language rules (registered trademarks get an exemption).
-- Marketing emails: consent first (Canada CASL), unsubscribe + postal address (ROADMAP "Legal traps" #4).
+- Marketing emails: consent first (Canada CASL), unsubscribe + postal address (archive/ROADMAP "Legal traps" #4).
 - Honest printer claims: only "verified" printers advertised as working (AGENTS.md rule); others marked beta / unverified.
 - Heat safety and kids: a short safety note (thermal paper, printer heat), already partly in terms v2.
 
 ## F. Product readiness (not legal)
 
-- Real-print verification of the advertised printers (ROADMAP "Now").
+- Real-print verification of the advertised printers (archive/ROADMAP "Now").
 - First-print onboarding; crash / error reporting **without** session replay (or with consent).
 - Accessibility basics: text size, contrast, labels on buttons (helps App Store review and the EU Accessibility Act if sold in the EU).
 
@@ -76,4 +76,4 @@ FOTITAS facts that drive this list: run from Québec; public web app now, App St
 - Law 25 (CFIB summary): https://www.cfib-fcei.ca/en/site/qc-law-25
 - Charter of the French Language / Bill 96 (CFIB): https://www.cfib-fcei.ca/en/site/qc-law-14-bill-96
 - GST/QST registration: https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/registering-for-the-gst-and-qst/
-- Legal traps reel (unverified claims): see ROADMAP.
+- Legal traps reel (unverified claims): see archive/ROADMAP.

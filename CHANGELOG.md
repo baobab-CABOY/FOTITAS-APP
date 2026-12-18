@@ -1,3 +1,9 @@
+## Task 1.9 docs diet, part 3 (2026-12-18, Claude, owner request)
+- 📉 `docs/STATUS.md` 19 KB → 4 KB: printer table + "Open now". Session notes and old open items moved unedited to `docs/archive/STATUS-HISTORY.md`.
+- 📉 `docs/ARCHITECTURE-REVIEW.md` 46 KB → 29 KB: §12/§13 corrections folded into §10 (P3 mods → P4 database, drivers per family, new 1.5b); reasoning sections moved unedited to `docs/archive/ARCHITECTURE-REVIEW-NOTES.md`.
+- 🗄 `docs/ROADMAP.md` (superseded by the review) → `docs/archive/`; links fixed.
+- Project docs on claude.ai are no longer mirrors: the repo is the only copy (owner, 2026-12-18).
+
 ## Task 1.7 code split (2026-12-18, Claude; PR #17 merged by the owner)
 - ✂️ `index.html` 1.8 MB → 167 KB of markup. Code cut at its old block boundaries into `legacy/01-main.js` … `legacy/11-v190.js` (same order, same ids), CSS into `css/app.css`, translations into `i18n/data.js` (one key per line). Each file is loaded with `?v=<hash>` so Bluefy never mixes old and new files.
 - ✅ `scripts/verify-split.mjs`: all 13 blocks identical to V1.9.1 except the one translation line (§12.3) and font paths (`../fonts/`, the CSS now lives in `css/`); CI checks the `?v=` stamps. jsdom tests read the page through `tests/inline.js`.

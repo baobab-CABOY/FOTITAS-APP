@@ -59,7 +59,7 @@ Capacitor and the BLE plugin are installed per project by `npm install` (I1), no
 
 ### I3 — Accounts, Community, data (secure + able to grow)
 - Same Supabase project as the web. Sign-in stays username + password; add **Sign in with Apple** (needed only if Google sign-in is ever added, but good on iOS anyway).
-- Security: Row Level Security on every table (already), only the public "anon" key in the app, admin work only in `admin_*` functions / Edge Functions, private `cloud` bucket with signed links, fix the public-bucket hidden-picture leak (ROADMAP).
+- Security: Row Level Security on every table (already), only the public "anon" key in the app, admin work only in `admin_*` functions / Edge Functions, private `cloud` bucket with signed links, fix the public-bucket hidden-picture leak (archive/ROADMAP).
 - Supabase **Pro** plan: daily backups, no pause, leaked-password protection. Point-in-time restore later if data grows.
 - Upgrades without breaking old apps: every change is an additive migration first (new column/table), old app versions keep working, removal only after they are gone. A `min_app_version` row lets the server ask very old apps to update.
 - Exit: sign in on iPhone + web, post appears on both, delete account removes everything (test on staging, then prod).
@@ -74,7 +74,7 @@ Capacitor and the BLE plugin are installed per project by `npm install` (I1), no
 - **Web**: same code built by Vite, deployed to GitHub Pages (later own domain).
 - **Android**: same Capacitor project adds `android/` (Android Studio). Extra: Classic Bluetooth printers possible there.
 - **Mac**: the iOS app can run on Apple-silicon Macs ("Designed for iPad") at no cost.
-- The React + TypeScript migration (M1 in ROADMAP) continues inside the same project, one screen at a time; the printer engine moves to `packages/printer-*` with its tests.
+- The React + TypeScript migration (M1 in archive/ROADMAP) continues inside the same project, one screen at a time; the printer engine moves to `packages/printer-*` with its tests.
 
 ## 4. Apple requirements checklist (iOS)
 

@@ -344,7 +344,7 @@ Do not add invasive analytics or cloud photo uploads without explicit approval. 
 ## 13. Related repository documents
 
 - STATUS.md — verified implementation and printer evidence.
-- ROADMAP.md — engineering priorities and sequencing.
+- ARCHITECTURE-REVIEW.md §10 — engineering plan (ROADMAP.md archived 2026-12-18).
 - INCOME-ROADMAP.md — original market evidence and conservative first-revenue baseline.
 - MARKET-AND-TEST-PRINTERS.md — printer landscape and test purchase plan.
 - STORE-PORT.md — native platform and Bluetooth constraints.
