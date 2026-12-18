@@ -45,22 +45,16 @@ const PRINTERS=[
  {id:'custom',   dev:'MTP-II',      model:'custom',   svc:'18f0',  force:true, profile:'escpos', note:'Printer profile (★) from the built-in ESC/POS template (unverified)'},
 ];
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
-/* "photo": a fixed 384 × 320 picture (rings, gradient, fine stripes) dithered with integer Floyd-Steinberg, so it is the
-   same on every machine. Dense on purpose: it exercises heat pacing, run-length coding and long jobs. */
-function photo(){
-  const W=384,H=320,g=new Int32Array(W*H),m=new Uint8Array(W*H);
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const dx=x-192,dy=y-150,r2=dx*dx+dy*dy;
-    let v=Math.floor(x*255/W); if(r2<110*110) v=((Math.floor(Math.sqrt(r2))>>3)&1)?40:215; if(y>270) v=((x>>1)&1)?0:255; g[y*W+x]=v; }
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x,o=g[i],n=o<128?0:255,e=o-n; m[i]=n?0:1;
-    if(x+1<W) g[i+1]+=e*7>>4; if(y+1<H){ if(x) g[i+W-1]+=e*3>>4; g[i+W]+=e*5>>4; if(x+1<W) g[i+W+1]+=e>>4; } }
-  return {mono:m,w:W,h:H};
-}
+/* Pictures, fake printer answers and the transcript format are shared with the new engine (task 2.2):
+   tests/fixtures/pictures.mjs, src/engine/transport/responders.js, src/engine/transcript.js */
 
 setTimeout(async ()=>{
  const ev=c=>w.eval(c); let fails=0;
  const T=(n,f)=>{try{const r=f();console.log('OK  ',n,r===undefined?'':r)}catch(e){fails++;console.log('FAIL',n,e.message)}};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await wait(300);
+ const PIC=await import('../fixtures/pictures.mjs'), RESP=await import('../../src/engine/transport/responders.js'), TF=await import('../../src/engine/transcript.js');
+ w.__R={mxw01:RESP.mxw01, niimbot:RESP.niimbot};
  ev(`(()=>{
   const B=u=>'0000'+u+'-0000-1000-8000-00805f9b34fb';
   const sh=u=>u.length===36&&u.endsWith('-0000-1000-8000-00805f9b34fb')?u.slice(4,8):u;
@@ -68,7 +62,7 @@ setTimeout(async ()=>{
   const mkChar=(uuid,props,onw)=>{const c={uuid,properties:props,_h:[],
     writeValueWithoutResponse:async function(b){WLOG.push([sh(uuid),'n',Array.from(new Uint8Array(b))]); if(onw) onw(new Uint8Array(b),c);},
     writeValue:async function(b){WLOG.push([sh(uuid),'r',Array.from(new Uint8Array(b))]); if(onw) onw(new Uint8Array(b),c);},
-    addEventListener(n,f){c._h.push(f)}, async startNotifications(){}, emit(bytes){const dv=new DataView(new Uint8Array(bytes).buffer);c._h.forEach(f=>f({target:{value:dv}}))}};return c;};
+    addEventListener(n,f){c._h.push(f)}, async startNotifications(){}, emit(bytes){WLOG.push([sh(uuid),'N',Array.from(bytes)]); const dv=new DataView(new Uint8Array(bytes).buffer);c._h.forEach(f=>f({target:{value:dv}}))}};return c;};
   const mkDev=(name,svcs)=>{ const d={id:'d'+name,name,_l:[],gatt:{connected:false,async connect(){d.gatt.connected=true;return {getPrimaryServices:async()=>svcs.map(s=>({uuid:s.uuid,getCharacteristics:async()=>s.chars})),getPrimaryService:async u=>{const s=svcs.find(s=>s.uuid===u); if(!s) throw new Error('no service'); return {uuid:s.uuid,getCharacteristics:async()=>s.chars,getCharacteristic:async cu=>{const c=s.chars.find(c=>c.uuid===cu); if(!c) throw new Error('no char'); return c;}};}};},disconnect(){d.gatt.connected=false; d._l.forEach(f=>f());}},addEventListener(n,f){if(n==='gattserverdisconnected')d._l.push(f)}}; return d; };
   const D={}, CH={};
   const ff00=()=>[{uuid:B('ff00'),chars:[mkChar(B('ff01'),{notify:true}),mkChar(B('ff02'),{writeWithoutResponse:true,write:true}),mkChar(B('ff03'),{notify:true})]}];
@@ -77,18 +71,11 @@ setTimeout(async ()=>{
   CH['18f0']=()=>[{uuid:B('18f0'),chars:[mkChar(B('2af1'),{writeWithoutResponse:true,write:true})]}];
   CH.ppg=()=>[{uuid:PAPERANG_SVC,chars:[mkChar(PAPERANG_CHR,{writeWithoutResponse:true,write:true}),mkChar('49535343-1e4d-4bd9-ba61-23c647249616',{notify:true})]}];
   const mxN=mkChar(B('ae02'),{notify:true});
-  const reply=(cmd,pl)=>{ const o=[0x22,0x21,cmd,0,pl.length,0,...pl,0,0xff]; setTimeout(()=>mxN.emit(o),2); };
-  const a01=mkChar(B('ae01'),{writeWithoutResponse:true},b=>{ if(b[0]!==0x22) return;
-    if(b[2]===0xA1) reply(0xA1,[0,0,0,80,30,0,0,0]);
-    if(b[2]===0xA9) reply(0xA9,[0]);
-    if(b[2]===0xAD) reply(0xAA,[0]); });
+  const a01=mkChar(B('ae01'),{writeWithoutResponse:true},b=>{ __R.mxw01(Array.from(b)).forEach(a=>setTimeout(()=>mxN.emit(a.data),2)); });
   CH.c9=()=>[{uuid:B('ae30'),chars:[a01,mxN,mkChar(B('ae03'),{writeWithoutResponse:true})]}];
-  /* Niimbot: answer every command packet (55 55 cmd len data chk AA AA) with the reply code from NB_RESP. Model id 0x40 → 4096
-     (B1 in PRINTER_MODELS), no RFID tag, no label size, and status A3 says page 1 is printed, so nothing depends on timing. */
-  let nbC=null; nbC=mkChar(NB_CHR,{writeWithoutResponse:true,write:true,notify:true},b=>{ if(b[0]!==0x55||b[1]!==0x55||b[2]===0x85) return;
-    const cmd=b[2], rc=NB_RESP[cmd]; if(rc===undefined) return;
-    const data=cmd===0x40?[0x10,0x00]:cmd===0xA3?[0,1,0,0]:cmd===0x1A||cmd===0x59?[0]:[1]; let k=rc^data.length; data.forEach(x=>k^=x);
-    setTimeout(()=>nbC.emit([0x55,0x55,rc,data.length,...data,k,0xAA,0xAA]),2); });
+  /* Niimbot answers on the characteristic the app wrote to */
+  const nbAns=__R.niimbot(NB_CHR);
+  let nbC=null; nbC=mkChar(NB_CHR,{writeWithoutResponse:true,write:true,notify:true},b=>{ nbAns(Array.from(b)).forEach(a=>setTimeout(()=>nbC.emit(a.data),2)); });
   CH.nb=()=>[{uuid:NB_SVC,chars:[nbC]}];
   window.mkFake=(name,svc)=>mkDev(name,CH[svc]());
   window.D=D; window.NEXT=null;
@@ -101,23 +88,22 @@ setTimeout(async ()=>{
    if(p.force){ ev(`$('printerModel').value=${JSON.stringify(p.model)}; $('printerModel').dispatchEvent(new Event('change'))`); await wait(100); } };
  const done=async()=>{ for(let i=0;i<2400 && ev('isPrintingSessionActive');i++) await wait(50); };
  fs.mkdirSync(DIR,{recursive:true});
- const PH=photo();
- const hex=a=>a.map(b=>b.toString(16).padStart(2,'0')).join('');
+ const PH=PIC.photo();
  for(const p of PRINTERS.filter(p=>!ONLY.length||ONLY.includes(p.id))) for(const job of ['testcard','photo']){
    await conn(p);
    ev(`$('heatSafe').checked=true; $('poll').checked=false; if($('bleDry')) $('bleDry').checked=false; heat.pct=0; WLOG.length=0; logEl.textContent=''`);
    const model=ev(`$('printerModel').value`);
    if(job==='testcard') ev(`$('btnTest').click()`);
-   else { w.__ph=PH; ev(`(()=>{const m=new Uint8Array(__ph.mono.length); m.set(__ph.mono); doPrint({mono:m,w:__ph.w,h:__ph.h,isTest:true},true);})()`); }
+   else { w.__ph=PH; ev(`(()=>{const m=new Uint8Array(__ph.data.length); m.set(__ph.data); doPrint({mono:m,w:__ph.width,h:__ph.height,isTest:true},true);})()`); }
    await wait(50); await done(); await wait(150);
-   const log=JSON.parse(ev(`JSON.stringify(WLOG.filter(x=>x[2].length))`));
-   const bytes=log.reduce((a,x)=>a+x[2].length,0);
+   const ent=JSON.parse(ev(`JSON.stringify(WLOG)`)).filter(x=>x[2].length).map(x=>x[1]==='N'?{t:'N',char:x[0],data:x[2]}:{t:'W',char:x[0],mode:x[1],data:x[2]});
+   const log=ent.filter(e=>e.t==='W'), bytes=log.reduce((a,e)=>a+e.data.length,0);
    const plog=ev(`Array.from(logEl.children).map(e=>e.textContent).join('\\n')`);
    const text='# FOTITAS printer transcript (tasks 1.2 / 1.3). Simulation, heat-safe on. NOT proof the printer works.\n'
-     +'# printer: '+p.note+'\n# job: '+(job==='testcard'?'test card':'photo (fixed 384 x 320 dithered picture, tests/transcript/record.js)')+'\n'
+     +'# printer: '+p.note+'\n# job: '+(job==='testcard'?'test card':'photo (fixed 384 x 320 dithered picture, tests/fixtures/pictures.mjs)')+'\n'
      +'# fake device name: '+p.dev+'\n# driver: '+model+(p.force?' (set by hand)':'')+'\n# writes: '+log.length+' · bytes: '+bytes+'\n'
-     +'# line = characteristic, n (write without response) or r (with response), bytes in hex\n'
-     +log.map(x=>x[0]+' '+x[1]+' '+hex(x[2])).join('\n')+'\n';
+     +'# format: src/engine/transcript.js · W <char> <n|r> <length> <hex> = a write · N <char> <hex> = the fake printer answered\n'
+     +TF.format(ent);
    const file=path.join(DIR,p.id+'-'+job+'.txt'), tag=p.id+' '+job;
    T(tag+' driver is '+p.model,()=>{ if(model!==p.model) throw new Error('detected '+model); });
    T(tag+' finished without a print error',()=>{ const bad=plog.split('\n').filter(l=>/Print failed|no reply|refused/i.test(l)); if(bad.length) throw new Error(bad.slice(0,2).join(' | ').slice(0,200)); if(!/finished & session unlocked/.test(plog)) throw new Error('print job never finished'); });

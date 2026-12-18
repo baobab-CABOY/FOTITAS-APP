@@ -1,0 +1,18 @@
+# src/engine: the new print engine (Phase 2)
+
+**Owns:** everything between "print this picture" and the bytes a printer receives: transport (the only Bluetooth code),
+the heat/safety guard, printer drivers. Contracts: `docs/ARCHITECTURE-REVIEW.md` §2, driver template §3a.
+
+**Today (task 2.2):** only test pieces exist, nothing is wired into the app yet.
+
+| File | What |
+|---|---|
+| `transcript.js` | Shared transcript format (`W` write · `N` printer answered · `P` pause) and `compare()`. The old-code recorder (`tests/transcript/record.js`) writes the same format, so old and new can be compared. |
+| `transport/fake.js` | Fake `Transport` / `BleLink` + fake clock. Records everything; refuses two writes at once. |
+| `transport/responders.js` | What fake printers answer (MXW01, Niimbot). Shared with the old-code recorder. |
+
+**Tests:** `tests/driver-conformance.mjs` (`runDriver`, `fixtures`), `tests/engine/conformance.mjs` (runs in `npm test`).
+Until task 2.4 the conformance helper uses a stand-in for the heat guard that does not model heat.
+
+**Never:** read or write the page; use `navigator.bluetooth` outside `transport/`; let a driver send except through the guard;
+call a simulation proof that a printer works.
