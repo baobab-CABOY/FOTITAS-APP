@@ -2,7 +2,7 @@
 
 Written 2026-12-17 by Claude Fable (chief-architect session), from `main` at `a0dc7af` (V1.9.1). Status: **proposal; the five owner decisions in §11 were approved 2026-12-17.** Nothing here is built. No existing file was changed.
 
-**Evidence.** `L1234` = line of `index.html` at `a0dc7af`. `CODE-MAP` = `docs/CODE-MAP.md`. Anything not cited is marked **guess**. I read 31 KB of `index.html`; "not read" marks what I did not see.
+**Evidence.** `UPGRADE-PLAN` and `CRITICAL-REVIEW` are now in `docs/archive/` (moved 2026-12-17). `L1234` = line of `index.html` at `a0dc7af`. `CODE-MAP` = `docs/CODE-MAP.md`. Anything not cited is marked **guess**. I read 31 KB of `index.html`; "not read" marks what I did not see.
 
 **Owner answers this is built on (2026-12-17):** friends' link updates only on "release", a build step is allowed · the Roll lives on the device first, cloud backup is a switch that starts off · the first iPhone release includes accounts and Community · first-screen mods are chosen later · about 3 test accounts, a clean database rebuild is fine · no human developer for now.
 
