@@ -1,3 +1,6 @@
+## Task 1.3 transcripts for every driver (2026-12-18, Claude)
+- 🧾 The recorder now covers all 15 drivers (M02X, C9, M110, B1, GB0x, TiMini, V5C, ESC/POS, P2, D30, PeriPage, LuckJingle, Paperang, TSPL, printer profile ★), each with the test card and a fixed dithered photo: 30 files. It loads the TiMini catalogue as the page does and fails if a job logs a print error. Simulation only, no app code changed.
+
 ## Task 1.2 printer transcripts (2026-12-18, Claude)
 - 🧾 `tests/transcript/record.js` prints the test card to fake M02X, C9 (MXW01), M110 and B1 printers and compares every byte sent with `tests/transcripts/*.txt`. Runs in `npm test` and CI (`npm run test:transcripts` alone). A difference = stop, owner print needed; re-record only with `TRANSCRIPTS=write` after that print. Simulation only, no app code changed.
 
