@@ -31,7 +31,8 @@ Printer: …     Paper: …
 ```
 
 ## 2b. Software checks the agent runs (no printer)
-- `cd tests && npm test`: jsdom suite (t4…t24).
+- `cd tests && npm test`: jsdom suite (t4…t24) through `tests/run-all.js`, which fails on any `FAIL` line (six old tests always exited 0). Known old failures go in `tests/known-failures.json` with a reason; it is empty today.
+- GitHub CI (`.github/workflows/check.yml`) runs syntax + jsdom + `e2e_mods.py` on every push and pull request (task 1.1, 2026-12-17). Red = do not merge.
 - `python3 tests/e2e_mods.py`: real headless Chrome; every mod open → OFF → reopen → slider → Reset (V1.8.4, see docs/MODS.md).
 - These prove the code runs, not that a printer prints.
 

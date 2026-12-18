@@ -1,15 +1,47 @@
 name: check
-on: [push, pull_request]
+# Task 1.1 (docs/ARCHITECTURE-REVIEW.md §10): every push and pull request runs the whole suite.
+# A red check = do not merge. Branch protection on main (owner, GitHub settings) makes it binding.
+on:
+  push:
+  pull_request:
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # every inline JS <script> block (JSON data blocks such as i18nData are skipped: they are not JS)
-      # every inline <script> block is checked on its own (the old greedy regex glued two blocks together and always failed)
+      # every inline JS <script> block is checked on its own; JSON data blocks (i18nData) are skipped
       - run: |
           for f in index.html; do
             python3 -c "import re,sys;[open('blk%d.js'%i,'w').write(b) for i,b in enumerate(re.findall(r'<script(?![^>]*(?:src|application/json))[^>]*>(.*?)</script>',open(sys.argv[1]).read(),re.S))]" "$f"
             for b in blk*.js; do node --check "$b"; done
             rm -f blk*.js
           done
+
+  jsdom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24   # jsdom pulls a recent undici that needs zlib zstd (Node 22.15+)
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+        working-directory: tests
+      # fails on a non-zero exit OR any "FAIL" line (some old tests always exit 0); see tests/run-all.js
+      - run: node run-all.js
+        working-directory: tests
+
+  mods:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.49.1
+      # uses the Chrome already installed on the GitHub runner (/usr/bin/google-chrome), no browser download
+      - run: python3 tests/e2e_mods.py
