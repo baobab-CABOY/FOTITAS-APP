@@ -1,3 +1,6 @@
+## Task 1.5 part 1: channel in the first log line (2026-12-18, Claude)
+- 🚦 `src/app/channel.js` names the release channel (stable, beta, preview, github, local) from the web address; the first log line shows it: `FOTITAS V1.9.1 BETA ready [beta]`. Plan: `docs/RELEASES.md`. Test: `tests/channel.mjs`. App code: needs the owner's merge.
+
 ## Task 2.2 fake transport and driver conformance (2026-12-18, Claude)
 - 🧪 First `src/engine/` pieces, not wired into the app: shared transcript format, fake Bluetooth link with a fake clock, fake printer answers, `tests/driver-conformance.mjs` (dots declared, nothing after Stop, no forbidden command). The old-code recorder uses the same pieces: write bytes identical in all 30 transcripts, printer answers now listed. No app code changed.
 

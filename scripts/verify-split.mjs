@@ -22,12 +22,12 @@ const args = process.argv.slice(2);
 const opt = n => { const i = args.indexOf(n); return i < 0 ? null : (args[i + 1] || true); };
 const indexPath = path.join(root, 'index.html');
 let page = fs.readFileSync(indexPath, 'utf8');
-const LOCAL = /^(?:legacy|i18n|css)\//;
+const LOCAL = /^(?:legacy|i18n|css|src)\//;
 const hash = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 10);
-const refs = [...page.matchAll(/(?:src|href)="((?:legacy|i18n|css)\/[^"?]+)(?:\?v=([^"]*))?"/g)];
+const refs = [...page.matchAll(/(?:src|href)="((?:legacy|i18n|css|src)\/[^"?]+)(?:\?v=([^"]*))?"/g)];
 
 if(args.includes('--stamp')){
-  page = page.replace(/((?:src|href)=")((?:legacy|i18n|css)\/[^"?]+)(?:\?v=[^"]*)?"/g, (m, a, f) => `${a}${f}?v=${hash(f)}"`);
+  page = page.replace(/((?:src|href)=")((?:legacy|i18n|css|src)\/[^"?]+)(?:\?v=[^"]*)?"/g, (m, a, f) => `${a}${f}?v=${hash(f)}"`);
   fs.writeFileSync(indexPath, page);
   console.log('verify-split: stamped', refs.length, 'files');
   process.exit(0);
