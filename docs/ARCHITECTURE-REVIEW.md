@@ -1,6 +1,6 @@
 # FOTITAS architecture review and implementation plan
 
-Written 2026-12-17 by Claude Fable (chief-architect session), from `main` at `a0dc7af` (V1.9.1). Status: **proposal, owner to approve.** Nothing here is built. No existing file was changed.
+Written 2026-12-17 by Claude Fable (chief-architect session), from `main` at `a0dc7af` (V1.9.1). Status: **proposal; the five owner decisions in §11 were approved 2026-12-17.** Nothing here is built. No existing file was changed.
 
 **Evidence.** `L1234` = line of `index.html` at `a0dc7af`. `CODE-MAP` = `docs/CODE-MAP.md`. Anything not cited is marked **guess**. I read 31 KB of `index.html`; "not read" marks what I did not see.
 
@@ -487,10 +487,12 @@ Costs are **guesses** at published API prices; on a subscription, read the task 
 
 ## 11. Owner decisions
 
-| # | Decision | My recommendation | Trade-off |
+**All five approved by the owner on 2026-12-17 ("Yes to all").** They go into `docs/DECISIONS.md` when the docs are rewritten after approval of this review.
+
+| # | Decision | Owner answer | Trade-off |
 |---|---|---|---|
-| D1 | Run the iPhone spike (2.13) right after the print engine, not after the whole tidy | **Yes** | One or two sessions early; Bluetooth surprises surface while the contract is cheap to change |
-| D2 | When the printer itself reports "too hot", always pause, even with Heat-safe off | **Yes** | A long print may pause where today it does not; one M02X print test |
-| D3 | Community is "approve first" while small; deleting an account removes that person's posts unless they choose to keep them | **Yes** | You approve each post for now; reverses "posts stay" (2026-12-14, 12-17) |
-| D4 | New database in the Canada (Montréal) region, and buy the web address now | **Yes** | About 15 $ a year; changing address later strands every picture saved in a browser |
-| D5 | Roll items never change (editing makes a copy); new mods stay paused until the mod host exists (during P4) | **Yes** | The mod pause runs about two months longer than the current plan implies |
+| D1 | Run the iPhone spike (2.13) right after the print engine, not after the whole tidy | **Yes (approved)** | One or two sessions early; Bluetooth surprises surface while the contract is cheap to change |
+| D2 | When the printer itself reports "too hot", always pause, even with Heat-safe off | **Yes (approved)** | A long print may pause where today it does not; one M02X print test |
+| D3 | Community is "approve first" while small; deleting an account removes that person's posts unless they choose to keep them | **Yes (approved)** | You approve each post for now; reverses "posts stay" (2026-12-14, 12-17) |
+| D4 | New database in the Canada (Montréal) region, and buy the web address now | **Yes (approved)** | About 15 $ a year; changing address later strands every picture saved in a browser |
+| D5 | Roll items never change (editing makes a copy); new mods stay paused until the mod host exists (during P4) | **Yes (approved)** | The mod pause runs about two months longer than the current plan implies |
