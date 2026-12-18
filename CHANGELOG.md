@@ -1,3 +1,6 @@
+## Task 1.8 size limits (2026-12-18, Claude)
+- 📏 `node scripts/budget.mjs` in CI: `legacy/` bytes may only go down, raw innerHTML (163) and Bluetooth writes (10) may not grow, no raw HTML in `src/`, no repeated id. Limits in `scripts/budget.json`; `--update` locks in a shrink. No app code changed.
+
 ## Task 1.3 transcripts for every driver (2026-12-18, Claude)
 - 🧾 The recorder now covers all 15 drivers (M02X, C9, M110, B1, GB0x, TiMini, V5C, ESC/POS, P2, D30, PeriPage, LuckJingle, Paperang, TSPL, printer profile ★), each with the test card and a fixed dithered photo: 30 files. It loads the TiMini catalogue as the page does and fails if a job logs a print error. Simulation only, no app code changed.
 

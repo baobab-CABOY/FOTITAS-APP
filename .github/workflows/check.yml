@@ -21,6 +21,8 @@ jobs:
       # every ?v= in index.html matches its file, so Bluefy never mixes a new page with an old cached file
       # (the full "identical to V1.9.1" check, node scripts/verify-split.mjs, was for task 1.7 itself: legacy/ may change later)
       - run: node scripts/verify-split.mjs --stamps-only
+      # task 1.8: old code only shrinks, raw innerHTML / Bluetooth writes never grow, no raw HTML in src/, ids unique
+      - run: node scripts/budget.mjs
 
   jsdom:
     runs-on: ubuntu-latest
