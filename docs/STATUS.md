@@ -34,7 +34,7 @@ Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are h
 
 ### V1.9.1 (2026-12-17) — software only, nothing printed
 - No printer, Bluetooth or heat code changed. Sign-up has an "I am 14 or older" box (owner decision). Checked in headless Chrome (box only on step 3; Create refused without it) and jsdom t17 (new test). Not tried in Bluefy.
-- Server: `v191_deleted_author.sql` (kept posts show "deleted account") written, **not applied** to the live project yet.
+- Server: `v191_deleted_author.sql` (kept posts show "deleted account") applied 2026-12-18 (see Supabase check).
 - Legal drafts: terms v2.1 + privacy p1 (`docs/LEGAL.md`), not in force.
 
 ### V1.9.0 (2026-12-15) — software only, nothing printed
