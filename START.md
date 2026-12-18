@@ -5,7 +5,7 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 ## Read this, then only what your task needs
 
 1. This file and `AGENTS.md` (rules). Nothing else is a fixed read.
-2. Your task: `docs/ARCHITECTURE-REVIEW.md` §10 (backlog) gives each task its files and "done when". Read only the rows you work on.
+2. Your task: `docs/ARCHITECTURE-REVIEW.md` §10 (backlog) gives each task its files and "done when". Read only the rows you work on, **plus §12 and §13**, which correct §10 (order, task 1.7 details, drivers per family).
 3. The table below.
 
 | Your task touches | Read |
@@ -42,4 +42,4 @@ grep -n 'function NAME' index.html | cut -c1-200   # find one function, then sed
 
 ## Status in one line
 
-V1.9.1 BETA. Restructure Phase 1 (safety net, release rail) in progress; new mods paused until the mod host exists (P4). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.
+V1.9.1 BETA. Restructure Phase 1 in progress. Done: 1.1 (CI runs every test; `main` requires green checks), 1.9 (docs diet). **Next: task 1.7** (cut `index.html` at block boundaries, §10 + §12.3 + §13.2), then 1.2. New mods paused until the mod host exists (P3 since §13). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.
