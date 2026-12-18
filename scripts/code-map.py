@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""Write docs/CODE-MAP.md: a cheap map of index.html (blocks, sizes, top-level functions).
+"""Write docs/CODE-MAP.md: a cheap map of the page code (files, sizes, top-level functions).
+Since task 1.7 the code is in legacy/NN-name.js (one file per old script block, loaded in that order),
+css/app.css and i18n/data.js; index.html keeps the markup.
 Run: python3 scripts/code-map.py   (refresh after big changes; chores agent can run it)."""
-import re, datetime
-src = open('index.html', encoding='utf-8').read()
-def line(i): return src.count('\n', 0, i) + 1
+import re, datetime, os
+page = open('index.html', encoding='utf-8').read()
 out = [f"# FOTITAS code map (generated {datetime.date.today()}, `scripts/code-map.py`)\n",
-       "Read this instead of `index.html`. Line numbers move; names do not.\n",
-       f"`index.html`: {len(src)//1024} KB, {src.count(chr(10))+1} lines.\n",
-       "| Block | Line | KB | Top-level functions |", "|---|---|---|---|"]
-css = sum(len(m) for m in re.findall(r'<style[^>]*>(.*?)</style>', src, re.S))
-out.append(f"| CSS (`<style>`) | – | {css//1024} | – |")
-for m in re.finditer(r'<script([^>]*)>(.*?)</script>', src, re.S):
-    attrs, body = m.group(1), m.group(2)
-    if 'src=' in attrs or not body.strip(): continue
-    bid = re.search(r'id="([^"]+)"', attrs); bid = bid.group(1) if bid else '(main)' if len(body) > 300000 else '(unnamed)'
-    if 'application/json' in attrs:
-        out.append(f"| `{bid}` (JSON data) | {line(m.start())} | {len(body)//1024} | – |"); continue
+       "Read this instead of the code. Line numbers move; names do not. Find a name: `grep -n 'function NAME' legacy/*.js | cut -c1-200`.\n",
+       f"`index.html` (markup only since task 1.7): {len(page)//1024} KB, {page.count(chr(10))+1} lines.\n",
+       "| File (load order) | id | KB | Lines | Top-level functions |", "|---|---|---|---|---|"]
+css = open('css/app.css', encoding='utf-8').read()
+out.append(f"| `css/app.css` | – | {len(css)//1024} | {css.count(chr(10))+1} | – |")
+for m in re.finditer(r'<script([^>]*)></script>', page):
+    attrs = m.group(1)
+    src = re.search(r'src="([^"?]+)', attrs).group(1)
+    sid = re.search(r'id="([^"]+)"', attrs); sid = sid.group(1) if sid else '–'
+    body = open(src, encoding='utf-8').read() if os.path.exists(src) else ''
+    if not src.startswith('legacy/'):
+        out.append(f"| `{src}` | {sid} | {len(body)//1024} | {body.count(chr(10))+1} | (data / vendor) |"); continue
     names = re.findall(r'^\s{0,2}(?:async\s+)?function\s+(\w+)|^\s{0,2}(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function|\([^)]*\)\s*=>|\w+\s*=>)', body, re.M)
     names = [a or b for a, b in names]
-    out.append(f"| `{bid}` | {line(m.start())} | {len(body)//1024} | {len(names)}: {', '.join(names)} |")
+    out.append(f"| `{src}` | {sid} | {len(body)//1024} | {body.count(chr(10))+1} | {len(names)}: {', '.join(names)} |")
 open('docs/CODE-MAP.md', 'w').write('\n'.join(out) + '\n')
 print('docs/CODE-MAP.md', sum(len(x) for x in out)//1024, 'KB')

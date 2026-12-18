@@ -1,7 +1,7 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const nc=require('@napi-rs/canvas');
 const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('ERR',e.message,(e.detail&&e.detail.stack||'').split('\n').slice(0,4).join('|')));
 const fakeVid=nc.createCanvas(640,480);
-const d=new JSDOM(fs.readFileSync(process.argv[2],'utf8'),{runScripts:'dangerously',virtualConsole:vc,pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){
+const d=new JSDOM(require('./inline.js')(process.argv[2]),{runScripts:'dangerously',virtualConsole:vc,pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){
   w.ImageData=nc.ImageData; w.TextEncoder=TextEncoder;
   const proto=w.HTMLCanvasElement.prototype;const store=new WeakMap();w.__store=store;
   const gc0=function(){ if(!store.has(this)){ store.set(this,nc.createCanvas(this.width||300,this.height||150)); } let c=store.get(this); if(c.width!==this.width||c.height!==this.height){ const n=nc.createCanvas(this.width,this.height); store.set(this,n); c=n;} const x=c.getContext('2d'); x.canvas=this; return x; };
@@ -124,7 +124,7 @@ setTimeout(async ()=>{
  T('fitHead: label centred on 384 → crop to 96 when outside is blank',()=>ev(`(()=>{const m=new Uint8Array(384*4); for(let y=0;y<4;y++) for(let x=150;x<230;x++) m[y*384+x]=1; const f=fitHead(m,384,4,{w:96,dpi:203}); if(f.w!==96||f.m.reduce((a,b)=>a+b,0)!==320) throw new Error('crop '+f.w); return 'cropped'; })()`));
  T('fitHead: ink outside → shrink, 300 dpi → resample + pad',()=>ev(`(()=>{const m=new Uint8Array(384*4).fill(1); const f=fitHead(m,384,4,{w:96,dpi:203}); if(f.w!==96||f.h!==1) throw new Error('shrink '+f.w+'x'+f.h); const g=fitHead(m,384,4,{w:576,dpi:300}); if(g.w!==576||g.h!==6) throw new Error('300dpi '+g.w+'x'+g.h); return 'ok'; })()`));
  // 6b. V1.7.9 owner defaults + notes
- T('heat defaults 500 k / 20 s, Looks cool pause 0, version in first log line',()=>{ if(ev(`$('heatBudget').value`)!=='500'||ev(`$('heatHalf').value`)!=='20') throw new Error(ev(`$('heatBudget').value+'/'+$('heatHalf').value`)); if(ev(`Object.values(LOOKS).some(l=>l.coolPause)`)) throw new Error('look cool pause'); { const h=fs.readFileSync(process.argv[2],'utf8'), v=(/<title>[^<]*(V\d+\.\d+\.\d+ BETA)/.exec(h)||[])[1]; if(!v||!h.includes("log('FOTITAS "+v+" ready")) throw new Error('version'); } return 'ok'; });
+ T('heat defaults 500 k / 20 s, Looks cool pause 0, version in first log line',()=>{ if(ev(`$('heatBudget').value`)!=='500'||ev(`$('heatHalf').value`)!=='20') throw new Error(ev(`$('heatBudget').value+'/'+$('heatHalf').value`)); if(ev(`Object.values(LOOKS).some(l=>l.coolPause)`)) throw new Error('look cool pause'); { const h=require('./inline.js')(process.argv[2]), v=(/<title>[^<]*(V\d+\.\d+\.\d+ BETA)/.exec(h)||[])[1]; if(!v||!h.includes("log('FOTITAS "+v+" ready")) throw new Error('version'); } return 'ok'; });
 
  ev(`heat.pct=150; currentPrintJobId='jx'; streamAbort=false; heatWait(140,'jx'); `); await wait(100); ev(`heat.pct=0`); await wait(600);
  T('red heat note visible',()=>{ if(ev(`$('heatNote').hidden`)) throw new Error('hidden'); return ev(`$('heatNote').textContent`).slice(0,40); });

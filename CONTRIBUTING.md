@@ -45,4 +45,4 @@ Use plain language and concise replies. Explain technical choices only as needed
 
 **Push access:** check it at the start of every session (attach the repo with push rights, then `git push --dry-run`). Full steps in `AGENTS.md` → "Push access".
 
-**Version history:** before pushing a release, copy `index.html` to `versions/Vx.y.z/index.html` and add a line to `versions/index.html`. Never delete old versions.
+**Version history:** before pushing a release, copy `index.html` with `css/`, `i18n/` and `legacy/` (task 1.7) to `versions/Vx.y.z/` and add a line to `versions/index.html`. Never delete old versions.

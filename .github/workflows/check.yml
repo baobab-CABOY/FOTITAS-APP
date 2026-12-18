@@ -12,13 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # every inline JS <script> block is checked on its own; JSON data blocks (i18nData) are skipped
+      # every JS file of the page is checked on its own (task 1.7: legacy/, i18n/), plus any inline block left in index.html
       - run: |
-          for f in index.html; do
-            python3 -c "import re,sys;[open('blk%d.js'%i,'w').write(b) for i,b in enumerate(re.findall(r'<script(?![^>]*(?:src|application/json))[^>]*>(.*?)</script>',open(sys.argv[1]).read(),re.S))]" "$f"
-            for b in blk*.js; do node --check "$b"; done
-            rm -f blk*.js
-          done
+          for f in legacy/*.js i18n/*.js; do node --check "$f"; done
+          python3 -c "import re,sys;[open('blk%d.js'%i,'w').write(b) for i,b in enumerate(re.findall(r'<script(?![^>]*(?:src|application/json))[^>]*>(.*?)</script>',open(sys.argv[1]).read(),re.S))]" index.html
+          for b in blk*.js; do if [ -e "$b" ]; then node --check "$b"; fi; done
+          rm -f blk*.js
+      # every ?v= in index.html matches its file, so Bluefy never mixes a new page with an old cached file
+      # (the full "identical to V1.9.1" check, node scripts/verify-split.mjs, was for task 1.7 itself: legacy/ may change later)
+      - run: node scripts/verify-split.mjs --stamps-only
 
   jsdom:
     runs-on: ubuntu-latest
