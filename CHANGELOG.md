@@ -1,3 +1,6 @@
+## Task 1.2 printer transcripts (2026-12-18, Claude)
+- 🧾 `tests/transcript/record.js` prints the test card to fake M02X, C9 (MXW01), M110 and B1 printers and compares every byte sent with `tests/transcripts/*.txt`. Runs in `npm test` and CI (`npm run test:transcripts` alone). A difference = stop, owner print needed; re-record only with `TRANSCRIPTS=write` after that print. Simulation only, no app code changed.
+
 ## Task 1.9 docs diet, part 3 (2026-12-18, Claude, owner request)
 - 📉 `docs/STATUS.md` 19 KB → 4 KB: printer table + "Open now". Session notes and old open items moved unedited to `docs/archive/STATUS-HISTORY.md`.
 - 📉 `docs/ARCHITECTURE-REVIEW.md` 46 KB → 29 KB: §12/§13 corrections folded into §10 (P3 mods → P4 database, drivers per family, new 1.5b); reasoning sections moved unedited to `docs/archive/ARCHITECTURE-REVIEW-NOTES.md`.

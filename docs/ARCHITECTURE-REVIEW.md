@@ -330,7 +330,7 @@ I am not a lawyer: the Law 25 points need your lawyer's check.
 | # | Goal | Files | Done when | Model | Risk | Print |
 |---|---|---|---|---|---|---|
 | 1.1 | CI runs the whole suite on every pull request; `main` protected | `.github/workflows/check.yml` | A demo pull request with a broken test cannot merge. `e2e_v140.py` (stops at Community, bug log) fixed or removed | S | low | no |
-| 1.2 | Transcript recorder on today's code: M02X, C9, M110, B1 | `tests/transcript/`, `tests/transcripts/` | `npm run test:transcripts` passes twice with identical files; changing one byte of `m02xHeader` (L8244) fails it | S + O | low | no |
+| 1.2 | **Done 2026-12-18 (Claude): `tests/transcript/record.js`, 4 files in `tests/transcripts/`, runs in `npm test` and CI. Passed twice with identical files; one byte changed in `m02xHeader` failed it.** Transcript recorder on today's code: M02X, C9, M110, B1 | `tests/transcript/`, `tests/transcripts/` | `npm run test:transcripts` passes twice with identical files; changing one byte of `m02xHeader` (L8244) fails it | S + O | low | no |
 | 1.3 | Transcripts for every other driver in `REG` (L8462) | same | Test card + photo transcript per driver | S | low | no |
 | 1.4 | Freeze real V1.9.1 data | `tests/fixtures/v191/` | 3 Roll exports, 2 DIY mods, 1 settings dump (you export, 5 min); import → export gives the same content | S | low | no |
 | 1.5 | Release rail: stable (tag), beta (`main`), preview (per pull request); tag `v1.9.1` | `.github/workflows/deploy.yml` | Three addresses, three builds; a merge to `main` leaves stable unchanged; channel in the first log line | S | medium: live link | 5 min on stable Stable and beta on **different web origins** (one origin shares all 48 localStorage keys and 4 databases). |
