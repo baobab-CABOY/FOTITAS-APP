@@ -3,6 +3,8 @@
 Started 2026-12-14 (Claude, owner request: "first will be an iOS app, pass all Apple requirements, BLE, built in Xcode so I can test on my phone; future proof, easy to fix, all platforms + online, secure database that can upgrade").
 Fits the approved stack in `TECHNICAL-ARCHITECTURE.md` (React + TS + Vite, Capacitor, Supabase). Nothing here is built yet. Every step ends with a test on the owner's iPhone + a real printer.
 
+> **Roadmap sequencing (2026-12-18):** This document describes the eventual iPhone product path; it is not the immediate next milestone. The only planned early iPhone work is the optional P2.13 native-Bluetooth spike in `docs/ARCHITECTURE-REVIEW.md` (owner approval required), limited to printing from Xcode with the verified printers. The complete iPhone app path below (native experience, local data, accounts/Community and App Store review) belongs to P6, after P2–P5. Do not start I0/I1 as a parallel full-platform project before the roadmap reaches P6.
+
 ## 1. The choice in one line
 
 **One codebase, three outputs:** the FOTITAS web code runs in a Capacitor iOS project that you open and run in **Xcode**; Bluetooth goes through Apple's native CoreBluetooth (via a plugin), not Web Bluetooth. The same code also gives the web site and, later, the Android app.

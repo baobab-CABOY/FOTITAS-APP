@@ -21,7 +21,7 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 ## Where code goes
 - Plan of record: `docs/ARCHITECTURE-REVIEW.md` (target §2, contracts §2, templates §3, backlog §10 with corrections folded in; reasoning in `docs/archive/ARCHITECTURE-REVIEW-NOTES.md`).
 - New code goes in `src/` behind the contracts. Old code (`index.html`, later `legacy/`) may only **shrink**; bug fixes there stay minimal.
-- New mods are paused until the mod host exists (P4). Bug and printer fixes continue.
+- New mods are paused until the mod host exists (P3: recipe and mods, per `docs/ARCHITECTURE-REVIEW.md` §10). Bug and printer fixes continue.
 - No `navigator.bluetooth` outside the transport layer. Drivers send only through the heat/safety guard.
 - No new libraries, services, uploads, trackers or accounts without the owner's yes. A build step (Vite) is approved from task 2.1.
 - Old `.fotitas` files, settings and the Roll must keep loading; a format change needs a migration and a test.
