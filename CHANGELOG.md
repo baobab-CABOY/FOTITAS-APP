@@ -1,3 +1,9 @@
+## Task 1.1 CI runs every test (2026-12-17, Claude)
+- ✅ GitHub CI now runs, on every push and pull request: the syntax check, all 14 jsdom tests, and the mod check in real Chrome. First green run: 14/14 test files, 23/23 mods, no page errors.
+- 🐛 Found: t4, t10, t13, t14, t15, t16 printed `FAIL` but always exited 0, so a broken check could never turn CI red. New `tests/run-all.js` fails on any `FAIL` line or bad exit; `npm test` uses it.
+- CI uses Node 24 (the current jsdom needs it; Node 20 crashed every test at start-up).
+- Not in CI: `e2e_v140.py` (it talks to the real server since V1.5.0) and the other old one-off browser checks.
+
 ## Task 1.9 docs diet, part 2 (2026-12-17, Claude)
 - 📉 `docs/STATUS.md` 35 KB → 18 KB: dated session logs before V1.8 moved unedited to `docs/archive/STATUS-HISTORY.md`. Printer table, owner test evidence and open items stay.
 - 📉 `CHANGELOG.md` 72 KB → 10 KB: V1.8.5 and older moved unedited to `docs/CHANGELOG-ARCHIVE.md`.
