@@ -1,0 +1,21 @@
+# Releases: three channels (task 1.5)
+
+| Channel | What it serves | Address | Updates when |
+|---|---|---|---|
+| **stable** | the latest release tag (`v1.9.1` first) | Cloudflare Pages project `fotitas` (own domain later, task 1.5b) | the owner says "release": the `stable` branch moves to the new tag |
+| **beta** | `main` | Cloudflare Pages project `fotitas-beta` | every merge to `main` |
+| **preview** | one pull request | its own sub-address of `fotitas-beta`, posted on the pull request | every push to that pull request |
+| github (old) | `main` | `baobab-caboy.github.io/FOTITAS-APP` | every merge; friends move off it in 1.5b |
+
+- Each channel is a **different web address**, so its saved data (Roll, settings, logins) never mixes with another channel's.
+- The first log line names the channel: `FOTITAS V1.9.1 BETA ready [stable] UA: …` (`src/app/channel.js`, test `tests/channel.mjs`).
+- Cloudflare builds straight from GitHub (no build step yet; Vite from task 2.1). No Cloudflare key is stored in the repo or in GitHub.
+
+## Making a release (owner says "release vX.Y.Z")
+1. All checks green on `main`, the print tests for that build done.
+2. Agent tags the commit (`git tag vX.Y.Z`, push the tag) and moves the `stable` branch to it.
+3. Cloudflare rebuilds `fotitas`. Owner opens the stable address, checks the first log line says `[stable]` and the version (5 min).
+4. Roll back = move `stable` back to the previous tag.
+
+## Status
+2026-12-18: channel line in the app (this PR). Waiting for the owner to connect GitHub to Cloudflare Pages once; then the agent creates both projects.
