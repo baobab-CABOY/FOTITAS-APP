@@ -1,0 +1,9 @@
+# Search tools (ripgrep, Claude Code Grep/Glob) skip these: big, old or generated. Read them only on purpose.
+versions/
+vendor/
+docs/archive/
+docs/i18n/
+assets/
+fonts/
+dist/
+node_modules/
