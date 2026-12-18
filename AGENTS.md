@@ -46,4 +46,4 @@ Run the tests for what you touched; the full suite (`cd tests && npm test`, `pyt
 Tick the task in the backlog; update only docs the change makes untrue: `docs/STATUS.md` (evidence), `docs/BUGS-FIXES-LOG.md` (bug, cause, fix, test), `docs/DECISIONS.md` (append, never rewrite), `docs/I18N.md` (every new string FR + ES, `tests/t23.js`), `docs/MODS.md` (mod contract), `CHANGELOG.md` (one line). Never delete inconvenient history; append corrections.
 
 ## End of every reply that ships something
-What changed · files, branch, commit, PR · tests and results · what is uncertain · the one next action · **a numbered "Test next"** filled in from `docs/TESTING.md` (link pinned to the commit, printers, steps, what to paste).
+What changed · files, branch, commit, PR · tests and results · what is uncertain · the one next action · **a numbered "Test next"** filled in from `docs/TESTING.md` (link pinned to the commit, printers, steps, what to paste) **only when a new build needs testing**, once; never repeat it on follow-up replies (merges, docs, questions) (owner, 2026-12-18).
