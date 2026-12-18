@@ -23,6 +23,8 @@ jobs:
       - run: node scripts/verify-split.mjs --stamps-only
       # task 1.8: old code only shrinks, raw innerHTML / Bluetooth writes never grow, no raw HTML in src/, ids unique
       - run: node scripts/budget.mjs
+      # task 1.6: no global function/var defined in two legacy files (the later one silently wins); report up to date
+      - run: node scripts/dup-globals.mjs
 
   jsdom:
     runs-on: ubuntu-latest

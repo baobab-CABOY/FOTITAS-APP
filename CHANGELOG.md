@@ -1,3 +1,6 @@
+## Task 1.6 duplicate globals (2026-12-18, Claude)
+- 🔎 `node scripts/dup-globals.mjs` in CI: fails when a `function`/`var` lands on the shared page scope from two `legacy/` files (the later one silently wins). Report: `docs/generated/GLOBALS.md`. Found one: `heartPath` in `01-main.js` is dead code. No app code changed.
+
 ## Task 1.8 size limits (2026-12-18, Claude)
 - 📏 `node scripts/budget.mjs` in CI: `legacy/` bytes may only go down, raw innerHTML (163) and Bluetooth writes (10) may not grow, no raw HTML in `src/`, no repeated id. Limits in `scripts/budget.json`; `--update` locks in a shrink. No app code changed.
 
