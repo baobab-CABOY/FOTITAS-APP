@@ -43,4 +43,4 @@ node scripts/verify-split.mjs --stamp               # after editing a file in le
 
 ## Status in one line
 
-V1.9.1 BETA. Restructure Phase 1 in progress. Done: 1.1 (CI runs every test; `main` requires green checks), 1.9 (docs diet). 1.7 (code split into `legacy/`, `css/`, `i18n/`; check `scripts/verify-split.mjs`; merged 2026-12-18; owner reports it tested OK in Bluefy with M02X + C9, no log). **Next: 1.2.** New mods paused until the mod host exists (P3 since §13). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.
+V1.9.1 BETA. Restructure Phase 1 in progress. Done: 1.1 (CI runs every test; `main` requires green checks), 1.9 (docs diet). 1.7 (code split into `legacy/`, `css/`, `i18n/`; check `scripts/verify-split.mjs`; merged 2026-12-18; owner reports it tested OK in Bluefy with M02X + C9, no log). 1.2 (printer transcripts: `tests/transcripts/`, M02X, C9, M110, B1 test card; a changed byte fails CI). **Next: 1.3.** New mods paused until the mod host exists (P3 since §13). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.
