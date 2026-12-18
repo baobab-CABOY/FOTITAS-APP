@@ -4,13 +4,13 @@
 - Project FOTITAS: ACTIVE_HEALTHY, us-east-1, Postgres 17, database 15 MB, storage 39 MB (cloud 36 MB, community 2.4 MB), 3 accounts, 9 posts, no edge functions. Health checks: no issues.
 - **Applied:** `fotitas_v191_deleted_author` (owner said yes). Checked: `delete_me` now renames kept posts to "deleted account"; signed-in users can call it, signed-out cannot. 0 posts affected so far.
 - Every table has RLS. Every `admin_*` function checks `is_admin()`. Every table and RPC the app calls (index.html + legacy/ after the task 1.7 split) exists on the server. 17 migrations, matching `docs/supabase/` (v190 30 MB deliberately not applied).
-- **Bug found (live, confirmed):** signed-out reads of `printer_catalog`, `suggestions` and `community_mods` fail with "permission denied for function is_admin" (API logs: repeated HTTP 401 on `/rest/v1/printer_catalog` today). Signed-in users are not affected. Fix written: `docs/supabase/v192_anon_read_fix.sql`. **Not applied:** the automatic safety check blocked the policy change; waiting for the owner's explicit OK.
+- **Bug found (live, confirmed):** signed-out reads of `printer_catalog`, `suggestions` and `community_mods` fail with "permission denied for function is_admin" (API logs: repeated HTTP 401 on `/rest/v1/printer_catalog` today). Signed-in users are not affected. Fix `docs/supabase/v192_anon_read_fix.sql` **applied 2026-12-18 as `fotitas_v192_anon_read_fix`** (owner: "Apply"). Checked with rolled-back SQL: signed out reads 0 / 1 / 0 / 9 rows (catalog / ideas / mods / posts) with no error; a signed-in non-admin sees the same. Not yet tried from the app.
 - Cloud space: the free account is at 10.4 MB of 10 MB (the check runs before each upload, so one file can overshoot). The admin account holds 26 MB (admins have no limit); 649 of its 660 files were added on 16 and 18 Dec (auto-upload of Roll pictures).
 - Advisor warnings, unchanged and expected: SECURITY DEFINER functions callable (all guarded); `community_mod_download` callable signed-out (it only adds 1 to a download count, so the count can be inflated); leaked-password protection off (Pro plan). Performance: 40 policies re-read `auth.uid()` per row and 16 unused indexes, harmless at this size.
 
 ### V1.9.1 (2026-12-17) — software only, nothing printed
 - No printer, Bluetooth or heat code changed. Sign-up has an "I am 14 or older" box (owner decision). Checked in headless Chrome (box only on step 3; Create refused without it) and jsdom t17 (new test). Not tried in Bluefy.
-- Server: `v191_deleted_author.sql` (kept posts show "deleted account") written, **not applied** to the live project yet.
+- Server: `v191_deleted_author.sql` (kept posts show "deleted account") applied 2026-12-18 (see Supabase check).
 - Legal drafts: terms v2.1 + privacy p1 (`docs/LEGAL.md`), not in force.
 
 ### V1.9.0 (2026-12-15) — software only, nothing printed

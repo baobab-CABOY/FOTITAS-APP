@@ -300,6 +300,6 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 ## 2026-12-18 · Supabase: signed-out reads blocked by is_admin() (Claude)
 - **Symptom:** API logs show repeated HTTP 401 on `GET /rest/v1/printer_catalog`.
 - **Cause:** policies `pp read approved` (printer_catalog), `suggestions read` and `cmods read` apply to every role and call `is_admin()`, which `anon` may not execute. Reproduced with `set local role anon` (rolled back): all three fail with `42501 permission denied for function is_admin`; `posts` reads fine.
-- **Fix:** `docs/supabase/v192_anon_read_fix.sql` splits each into a signed-out policy without `is_admin()` and a signed-in policy with the old rule (same visible rows). **Not applied yet** (needs owner OK).
+- **Fix:** `docs/supabase/v192_anon_read_fix.sql` splits each into a signed-out policy without `is_admin()` and a signed-in policy with the old rule (same visible rows). **Applied 2026-12-18** (`fotitas_v192_anon_read_fix`, owner OK); signed-out and signed-in selects checked, no error.
 - **Test after applying:** the same `set local role anon` selects return counts; Community ideas and mods load while signed out.
 
