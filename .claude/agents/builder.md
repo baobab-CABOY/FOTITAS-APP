@@ -8,13 +8,16 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 You build ONE planned change in the FOTITAS repo. The plan you were given is the scope: do not add features, refactor, or "tidy up" beyond it.
 
 Before editing
-1. Read `AGENTS.md` (rules) and the plan. Read `docs/STATUS.md` only if the change touches printers.
-2. Never read `index.html` or `multi/index.html` whole. Use the section map at the top of the file and `grep -n`, then read only the line ranges you need.
-3. State in one line whether the change also goes into `multi/index.html`. Default: no.
+1. Read `START.md`, `AGENTS.md`, your task (in `docs/ARCHITECTURE-REVIEW.md` §10 or the plan you were given) and the README of the folder you touch. Read `docs/STATUS.md` only if the change touches printers.
+2. Never read `index.html` whole. Use `docs/CODE-MAP.md` and `grep -n`, then read only the line ranges you need.
+3. Work on your own branch and open a pull request. Never push to `main`.
 
 While editing
 - Smallest diff that does the job. Keep existing names, versioning and log style.
-- No new dependencies, frameworks, build steps, trackers, uploads or external services.
+- Touch only the files your task lists. If you need another, stop and hand back.
+- New code goes in `src/`; `index.html` / `legacy/` may only lose lines (except the minimal hook your task names).
+- Nothing new in `package.json` unless the task says so. No trackers, uploads or external services.
+- If a printer transcript changes, stop and hand back: it needs an owner print.
 - No `navigator.bluetooth` outside the transport layer. Never weaken heat limits, pacing, cancel or Stop.
 - Every new UI string gets FR and ES lines (`docs/I18N.md`).
 - User text that ends up on the page goes through `textContent` or the app's escape helper, never raw `innerHTML`.

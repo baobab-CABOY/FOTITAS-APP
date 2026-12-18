@@ -1,3 +1,9 @@
+## Task 1.9 docs diet, part 1 (2026-12-17, Claude)
+- 🚪 New `START.md` (2.9 KB): what to read for which task, six hard rules, commands. `AGENTS.md` slimmed from 12.8 KB to 4.6 KB; `main` is now pull-request only (agents never push to it).
+- 🤖 Agent files: builder and chores work on branches and touch only the files their task lists; reviewer triggers by folder and stops any merge where a printer transcript changed without a print record. `multi/` mentions removed.
+- 🔎 `.ignore`: searches skip `versions/`, `vendor/`, `docs/archive/`, `docs/i18n/`, `assets/`, `fonts/`.
+- Not done yet (part 2): archive old docs, cut STATUS to "now", replace `versions/` (25 MB) by git tags.
+
 ## Architecture plan approved (2026-12-17, Claude)
 - 📐 `docs/ARCHITECTURE-REVIEW.md` merged (PR #10, Fable review): contracts for transport, heat guard, drivers, picture recipe, mods, Roll and backup; two template modules (M02X driver, Funny Mirror mod); a task backlog for P1 safety net + release rail and P2 print engine. Owner approved D1–D5.
 - ✅ Opus checked every citation (§12): 4 corrections (account tier already guarded; stable and beta need separate web origins; translations move needs one-line change; Community mods update needs a server guard).
