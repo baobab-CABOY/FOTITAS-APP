@@ -39,7 +39,7 @@ What was **rejected**, and why:
 4. **No licence limits on the app itself.** The repo is public with **no LICENSE file**, which means "all rights reserved" by default; §3 now states that seeing the code is not a licence. (Owner choice later: keep it that way, or pick a licence.)
 5. **Age rule let under-14s get an account with a parent.** That triggers Québec Law 25 parental consent and US COPPA (under 13) obligations we cannot verify. v2.1: no account under 14, at all; younger children use the app on device only. **Needs the owner's OK** (it is a product rule).
 6. **Changes clause** did not meet Québec CPA s. 11.2 (see above).
-7. **No DMCA agent**: US safe harbour needs a registered agent. Placeholder added in §10; registration (~US$6) still ROADMAP "Legal traps" #6.
+7. **No DMCA agent**: US safe harbour needs a registered agent. Placeholder added in §10; registration (~US$6) still archive/ROADMAP "Legal traps" #6.
 8. **Server location not disclosed.** Supabase project FOTITAS is in **AWS us-east-1 (USA)** (checked 2026-12-17 via Supabase connector). Now disclosed in §13 and privacy §8.
 
 ## 3. Things no contract can fix (most important for "protect me")
@@ -49,7 +49,7 @@ What was **rejected**, and why:
 3. **Kept posts still show the username** after account deletion. Under Law 25 / GDPR a username is personal information and the person asked to leave. Suggest: on deletion, replace `author` with "deleted account" (one SQL line in `delete_me`). Owner decision.
 4. **French first.** Charter of the French Language: a contract of adhesion must be offered in French before English. Neither page can come into force in English only.
 5. **Privacy officer + contact email** (Law 25; Apple UGC rule). One hour of work, blocks everything else.
-6. **Public hidden-post images** (`community` bucket serves a hidden picture to anyone with its link, ROADMAP security list). A takedown that leaves the file online weakens §9/§10.
+6. **Public hidden-post images** (`community` bucket serves a hidden picture to anyone with its link, archive/ROADMAP security list). A takedown that leaves the file online weakens §9/§10.
 7. **Password reset by SQL** (LAUNCH A9): an identity check is needed, or someone can take over an account by asking.
 
 ## 4. Before these come into force (checklist)

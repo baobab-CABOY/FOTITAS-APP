@@ -33,7 +33,7 @@ Update only what the task materially affects:
 - `docs/APP-REFERENCE.md` — app structure, controls, IDs, behaviours, data formats.
 - `docs/BUGS-FIXES-LOG.md` — bug, diagnosis, fix, tests, open observations.
 - `docs/STATUS.md` — implementation and verification evidence.
-- `docs/ROADMAP.md` — priorities and next steps.
+- `docs/ARCHITECTURE-REVIEW.md` §10 — the plan and next tasks (old `docs/archive/ROADMAP.md`).
 - `docs/DECISIONS.md` — durable decisions (append; do not rewrite history).
 - Relevant printer, market, and store-port docs.
 

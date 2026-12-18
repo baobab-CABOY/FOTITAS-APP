@@ -9,7 +9,7 @@ A playful, crafty, slightly wild image-making app for cheap Bluetooth thermal pr
 A creative non-engineer. Plain language, short replies, answer first, at most one question, technical detail only in tables or code blocks. Do not make them repeat what the repo already says. Record a decision only when they clearly made it; keep facts, owner reports, guesses and proposals apart.
 
 ## Source of truth
-GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never trust remembered file contents. Project docs in claude.ai are old mirrors; only `docs/STATUS.md` is mirrored (`claude/FOTITAS-STATUS.md`), and only after it is on `main`.
+GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never trust remembered file contents. Nothing is mirrored to claude.ai Project docs (owner, 2026-12-18): the repo is the only copy; the Project holds one pointer doc.
 
 ## Git (changed 2026-12-17: `main` is live for friends)
 1. Attach the repo with push rights yourself (`add_repo`, `access: push`); never ask the owner for access. Prove it with `git push --dry-run origin HEAD:refs/heads/<your-branch>`. Refused twice → first line of the reply: "NOT pushed", deliver a patch.
@@ -19,7 +19,7 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 5. No force-push, no deleting user work, no repo settings, no secrets.
 
 ## Where code goes
-- Plan of record: `docs/ARCHITECTURE-REVIEW.md` (target §2, contracts §2, templates §3, backlog §10, corrections §12).
+- Plan of record: `docs/ARCHITECTURE-REVIEW.md` (target §2, contracts §2, templates §3, backlog §10 with corrections folded in; reasoning in `docs/archive/ARCHITECTURE-REVIEW-NOTES.md`).
 - New code goes in `src/` behind the contracts. Old code (`index.html`, later `legacy/`) may only **shrink**; bug fixes there stay minimal.
 - New mods are paused until the mod host exists (P4). Bug and printer fixes continue.
 - No `navigator.bluetooth` outside the transport layer. Drivers send only through the heat/safety guard.
