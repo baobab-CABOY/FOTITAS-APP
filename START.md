@@ -18,9 +18,9 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 | UI text | `docs/I18N.md` (every new string needs FR + ES) |
 | Testing with the owner | `docs/TESTING.md` |
 | iPhone app | `docs/IOS-PATH.md` |
-| Where some code is in `index.html` | `docs/CODE-MAP.md`, then `grep -n NAME index.html \| cut -c1-200` |
+| Where some code is | `docs/CODE-MAP.md`, then `grep -n NAME legacy/*.js \| cut -c1-200` (code is in `legacy/`, CSS in `css/app.css`, translations in `i18n/data.js`, markup in `index.html`) |
 
-Do **not** read: `index.html` whole (1.8 MB), `CHANGELOG.md` whole, `versions/`, `vendor/`, `docs/i18n/`, `docs/archive/`, `assets/`, `fonts/`.
+Do **not** read whole: `legacy/01-main.js` (632 KB), `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`; `CHANGELOG.md` whole, `versions/`, `vendor/`, `docs/i18n/`, `docs/archive/`, `assets/`, `fonts/`.
 
 ## Six hard rules
 
@@ -37,9 +37,10 @@ Do **not** read: `index.html` whole (1.8 MB), `CHANGELOG.md` whole, `versions/`,
 cd tests && npm test                 # full jsdom suite (before release / printer, heat, data changes)
 node tests/t23.js index.html         # translations
 python3 tests/e2e_mods.py            # every mod: open / OFF / reopen / Reset
-grep -n 'function NAME' index.html | cut -c1-200   # find one function, then sed -n 'A,Bp' index.html | cut -c1-200
+grep -n 'function NAME' legacy/*.js | cut -c1-200   # find one function, then sed -n 'A,Bp' FILE | cut -c1-200
+node scripts/verify-split.mjs --stamp               # after editing a file in legacy/, css/ or i18n/ (refreshes its ?v=)
 ```
 
 ## Status in one line
 
-V1.9.1 BETA. Restructure Phase 1 in progress. Done: 1.1 (CI runs every test; `main` requires green checks), 1.9 (docs diet). **Next: task 1.7** (cut `index.html` at block boundaries, §10 + §12.3 + §13.2), then 1.2. New mods paused until the mod host exists (P3 since §13). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.
+V1.9.1 BETA. Restructure Phase 1 in progress. Done: 1.1 (CI runs every test; `main` requires green checks), 1.9 (docs diet). 1.7 built (code split into `legacy/`, `css/`, `i18n/`; check `scripts/verify-split.mjs`), waiting for the owner's Bluefy + print test and merge. **Next: 1.2.** New mods paused until the mod host exists (P3 since §13). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.

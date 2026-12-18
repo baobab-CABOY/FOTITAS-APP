@@ -1,3 +1,8 @@
+## Task 1.7 code split (2026-12-18, Claude; waiting for the owner's test and merge)
+- ✂️ `index.html` 1.8 MB → 167 KB of markup. Code cut at its old block boundaries into `legacy/01-main.js` … `legacy/11-v190.js` (same order, same ids), CSS into `css/app.css`, translations into `i18n/data.js` (one key per line). Each file is loaded with `?v=<hash>` so Bluefy never mixes old and new files.
+- ✅ `scripts/verify-split.mjs`: all 13 blocks identical to V1.9.1 except the one translation line (§12.3) and font paths (`../fonts/`, the CSS now lives in `css/`); CI checks the `?v=` stamps. jsdom tests read the page through `tests/inline.js`.
+- Nothing changes for users; no printer byte changed.
+
 ## Task 1.1 CI runs every test (2026-12-17, Claude)
 - ✅ GitHub CI now runs, on every push and pull request: the syntax check, all 14 jsdom tests, and the mod check in real Chrome. First green run: 14/14 test files, 23/23 mods, no page errors.
 - 🐛 Found: t4, t10, t13, t14, t15, t16 printed `FAIL` but always exited 0, so a broken check could never turn CI red. New `tests/run-all.js` fails on any `FAIL` line or bad exit; `npm test` uses it.

@@ -4,7 +4,7 @@
 // Simulation only: it proves the port matches TiMini, not that any printer accepts the bytes.
 const {JSDOM, VirtualConsole} = require('jsdom'); const fs = require('fs'); const path = require('path');
 const nc = require('@napi-rs/canvas');
-const html = fs.readFileSync(process.argv[2], 'utf8');
+const html = require('./inline.js')(process.argv[2]);
 const root = path.dirname(path.resolve(process.argv[2]));
 const catalogJs = fs.readFileSync(path.join(root, 'vendor/timini/catalog.js'), 'utf8');
 const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/timini_tiny_golden.json'), 'utf8'));

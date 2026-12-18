@@ -38,7 +38,7 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 Run the tests for what you touched; the full suite (`cd tests && npm test`, `python3 tests/e2e_mods.py`) for printer, Bluetooth, heat, data or mod changes and before a release. Report failures and the pass/fail count only. Say plainly what was not testable. Simulation is never hardware proof. Every bug fix adds a test that would have caught it.
 
 ## Cheap sessions
-- Never read `index.html` whole: `grep -n NAME index.html | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are.
+- Never read a big file whole (`legacy/01-main.js`, `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`): `grep -n NAME legacy/*.js | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are. After editing a file in `legacy/`, `css/` or `i18n/`, run `node scripts/verify-split.mjs --stamp` (CI checks the `?v=`).
 - Agents in `.claude/agents/`: `builder` (Sonnet) one task, `reviewer` (Opus, fresh, read-only) for engine, contracts, library, cloud, database and transcript changes, `chores` (Haiku) mechanical jobs. The planner is the main chat.
 - A task names its files; do not search the whole repo. Batch the owner's requests. Screenshots only when the look changes.
 
