@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-17 (V1.9.1 BETA). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-18 (Supabase check). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 History before V1.8 (dated session logs) moved to `docs/archive/STATUS-HISTORY.md` on 2026-12-17 (task 1.9). Nothing was edited.
 
 
@@ -23,6 +23,14 @@ Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are h
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tspl` | Rongta D1, RP410/RP420/RP425, Rekdom (TSPL over BLE) | main V1.9.0 | dry capture | no | New V1.9.0. Owner will test a Rongta |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
+
+### Supabase check, 2026-12-18 (Claude, owner request "check all Supabase")
+- Project FOTITAS: ACTIVE_HEALTHY, us-east-1, Postgres 17, database 15 MB, storage 39 MB (cloud 36 MB, community 2.4 MB), 3 accounts, 9 posts, no edge functions. Health checks: no issues.
+- **Applied:** `fotitas_v191_deleted_author` (owner said yes). Checked: `delete_me` now renames kept posts to "deleted account"; signed-in users can call it, signed-out cannot. 0 posts affected so far.
+- Every table has RLS. Every `admin_*` function checks `is_admin()`. Every table and RPC the app calls (index.html + legacy/ after the task 1.7 split) exists on the server. 17 migrations, matching `docs/supabase/` (v190 30 MB deliberately not applied).
+- **Bug found (live, confirmed):** signed-out reads of `printer_catalog`, `suggestions` and `community_mods` fail with "permission denied for function is_admin" (API logs: repeated HTTP 401 on `/rest/v1/printer_catalog` today). Signed-in users are not affected. Fix written: `docs/supabase/v192_anon_read_fix.sql`. **Not applied:** the automatic safety check blocked the policy change; waiting for the owner's explicit OK.
+- Cloud space: the free account is at 10.4 MB of 10 MB (the check runs before each upload, so one file can overshoot). The admin account holds 26 MB (admins have no limit); 649 of its 660 files were added on 16 and 18 Dec (auto-upload of Roll pictures).
+- Advisor warnings, unchanged and expected: SECURITY DEFINER functions callable (all guarded); `community_mod_download` callable signed-out (it only adds 1 to a download count, so the count can be inflated); leaked-password protection off (Pro plan). Performance: 40 policies re-read `auth.uid()` per row and 16 unused indexes, harmless at this size.
 
 ### V1.9.1 (2026-12-17) — software only, nothing printed
 - No printer, Bluetooth or heat code changed. Sign-up has an "I am 14 or older" box (owner decision). Checked in headless Chrome (box only on step 3; Create refused without it) and jsdom t17 (new test). Not tried in Bluefy.

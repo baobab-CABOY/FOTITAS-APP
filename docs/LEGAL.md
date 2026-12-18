@@ -55,7 +55,7 @@ What was **rejected**, and why:
 ## 4. Before these come into force (checklist)
 
 - [ ] Owner: company or own name? → legal name, city, mailing address, contact + privacy email.
-- [x] Owner OK on: 14+ accounts only; "deleted account" on kept posts (2026-12-17). App age box done V1.9.1; server `v191_deleted_author.sql` still to apply.
+- [x] Owner OK on: 14+ accounts only; "deleted account" on kept posts (2026-12-17). App age box done V1.9.1; server `v191_deleted_author.sql` applied 2026-12-18.
 - [ ] PIA for US storage, or move Supabase to Canada.
 - [ ] French versions of `terms.html` and `privacy.html`.
 - [ ] Lawyer review (send this file + both pages; questions below).

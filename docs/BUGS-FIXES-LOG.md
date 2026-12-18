@@ -297,3 +297,9 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
   - Known and kept (owner asked for it): label zoom 100 % = whole picture. With white around the picture the sharp "dither from the photo" path is skipped, so the dots come from the finished picture (box filter + dither). Fill the label = the sharp path again.
   - Pre-existing, not from V1.9.0: tests/e2e_profile.py times out filling #acctName (same on V1.8.5b).
 
+## 2026-12-18 · Supabase: signed-out reads blocked by is_admin() (Claude)
+- **Symptom:** API logs show repeated HTTP 401 on `GET /rest/v1/printer_catalog`.
+- **Cause:** policies `pp read approved` (printer_catalog), `suggestions read` and `cmods read` apply to every role and call `is_admin()`, which `anon` may not execute. Reproduced with `set local role anon` (rolled back): all three fail with `42501 permission denied for function is_admin`; `posts` reads fine.
+- **Fix:** `docs/supabase/v192_anon_read_fix.sql` splits each into a signed-out policy without `is_admin()` and a signed-in policy with the old rule (same visible rows). **Not applied yet** (needs owner OK).
+- **Test after applying:** the same `set local role anon` selects return counts; Community ideas and mods load while signed out.
+
