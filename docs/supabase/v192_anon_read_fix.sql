@@ -2,7 +2,7 @@
 -- Bug: three read policies applied to every role and called is_admin(), which the anon role may not execute.
 -- Signed-out reads of printer_catalog (seen as HTTP 401 in the API logs), suggestions and community_mods failed.
 -- Fix: signed-out users get a policy without is_admin(); signed-in users keep the old rule. Same visible rows.
--- Applied to the live project as migration fotitas_v192_anon_read_fix. Safe to run twice.
+-- Applied to the live project as migration fotitas_v192_anon_read_fix on 2026-12-18 (owner OK). Safe to run twice.
 drop policy if exists "pp read approved" on public.printer_catalog;
 drop policy if exists "pp read anon" on public.printer_catalog;
 drop policy if exists "pp read signed in" on public.printer_catalog;
