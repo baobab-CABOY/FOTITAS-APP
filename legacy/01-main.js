@@ -522,7 +522,7 @@ function detectModelScores(){
     gb0x:    ae01 && !ae03 ? (is('gb0x') ? 3 : 2) : 0,
     niimbot: nb && is('niimbot') ? 3 : 0,
     escpos:  es ? (is('escpos') ? 2 : (es[0] === '18f0' || es[0].length > 4 ? 1 : 0.5)) : 0,
-    tiny:    ae01 && !ae03 && timiniReady(timiniMatch(n)) ? 4 : 0   /* beats gb0x: per-model recipe instead of one guess */
+    tiny:    ae01 && !(ae03 && is('cat')) && timiniReady(timiniMatch(n)) ? 4 : 0   /* recipe beats a guess; SC03h has ae03 too */
   };
   const tm = timiniMatch(n);
   if(tm) log('TiMini catalogue: "'+n+'" = '+tm.key+' (family '+tm.m.f+(tm.m.v ? ' / '+tm.m.v : '')+', '+tm.m.w+' px, '+(tm.m.spp ? 'Classic preferred' : 'BLE')+', from '+tm.m.o.join(', ')+')'+(timiniReady(tm) ? '' : ' · this family is not ported to FOTITAS yet'));
@@ -532,7 +532,7 @@ function detectModelScores(){
   if(!best){ const p = printerByName(n); if(p) best = p.id; }
   return best;
 }
-/* V1.7.7: name table first. Rules that protect the owner-working printers: AE30 with AE03 is always the MXW01 driver;
+/* V1.7.7: name table first. Rules that protect the owner-working printers: AE30 + AE03 = MXW01 driver unless TiMini has a tiny recipe;
    a name the table does not know falls back to the old service scores (so an unknown FF00 printer still gets M02X, as before),
    but the log now says it is a guess. A known printer without a FOTITAS driver is named, not sent wrong bytes. */
 function detectModel(){
@@ -541,7 +541,7 @@ function detectModel(){
   const fits = drv => drv === 'm02x' ? !!m02xChar : drv === 'cat' ? (ae01 && ae03) : !!(REG[drv] && REG[drv].find && REG[drv].find());
   const cands = modelMatches(n);
   curModel = null;
-  if(ae01 && ae03 && !(cands[0] && cands[0].drv === 'm02x' && m02xChar)){ curModel = cands.find(m => m.drv === 'cat') || MODEL_BY_ID.cat_mxw01; return 'cat'; }
+  if(ae01 && ae03 && scored !== 'tiny' && !(cands[0] && cands[0].drv === 'm02x' && m02xChar)){ curModel = cands.find(m => m.drv === 'cat') || MODEL_BY_ID.cat_mxw01; return 'cat'; }
   if(scored === 'tiny') return 'tiny';   /* merge with main V1.7.7: a TiMini per-model recipe beats the generic GB0x guess (both unverified) */
   for(let i = 0; i < cands.length;){   /* candidates grouped by matched prefix length, longest first; 'none' wins only inside its group */
     const len = modelMatches.len(cands[i], n), group = []; while(i < cands.length && modelMatches.len(cands[i], n) === len) group.push(cands[i++]);
@@ -5043,10 +5043,9 @@ const findFF = () => getC('ff00', 'ff02') || getC(NB_SVC, NB_CHR);
 const LAT_START = [0xaa, 0x55, 0x17, 0x38, 0x44, 0x5f, 0x5f, 0x5f, 0x44, 0x38, 0x2c], LAT_END = [0xaa, 0x55, 0x17, 0, 0, 0, 0, 0, 0, 0, 0x17];
 const nbWidth = n => /^(B1|B21|B203|B3S|B50)/i.test(n) ? 384 : /^B18/i.test(n) ? 192 : 96;
 
-/* ---------- V1.7.7: TiMini "tiny" family (cat printers, 51 78 framing), ported from TiMini Print Community
-   (github.com/Dejniel/TiMini-Print, Apache-2.0, (c) 2026 Daniel Banecki): protocol/_builders.py, encoding.py,
-   _prefixed_commands.py. Byte-for-byte equal to TiMini on tests/fixtures/timini_tiny_golden.json (tests/t20.js).
-   That proves the port, NOT that a printer accepts it: UNVERIFIED until a real print. Licence: vendor/timini/LICENSE + NOTICE. ---------- */
+/* ---------- V1.7.7: TiMini "tiny" family (51 78), ported from TiMini Print Community (github.com/Dejniel/TiMini-Print,
+   Apache-2.0, (c) 2026 Daniel Banecki). Equal to TiMini on tests/fixtures/timini_tiny_golden.json (t20).
+   SC03h prints, feed 100 (owner). Licence: vendor/timini/LICENSE + NOTICE. ---------- */
 function tinyRle(line){   /* run = colour<<7 | count (max 127); an all-white line still gets one run */
   const out = [], run = (c, k) => { while(k > 127){ out.push((c << 7) | 127); k -= 127; } if(k > 0) out.push((c << 7) | k); };
   let prev = line[0], k = 1, black = prev ? 1 : 0;
@@ -5091,7 +5090,7 @@ const REG = {
       await regBands(m, w, h, jobId, (y0, rows) => send(m02xBlock(m, w, y0, rows, h)));
       await send(new Uint8Array([0x1F, 0xF0, 0x05, 0x00, 0x1F, 0xF0, 0x03, 0x00]));
     }},
-  /* Cat GB01/02/03, GT01, YT01, MX05-MX10: A4 → A6 → AF → BD → BE → A2 rows (LSB first) → A6, honours the AE flow-control notify */
+  /* Cat GB01/02/03, GT01, YT01, MX05-MX10: A4 A6 AF BD BE, A2 rows (LSB), A6; AE flow control */
   gb0x: {name: 'Cat GB0x (unverified)', widthPx: 384, listen: [['ae30', 'ae02']],
     find: () => getC('ae30', 'ae01'),
     rx(b){
@@ -5115,15 +5114,15 @@ const REG = {
       await tx(0xA6, LAT_END);
       if(!regDry()) await sleep(300);
     }},
-  /* Cat family with the TiMini per-model recipe (speed, energy, RLE, end feeds, chunk size + pacing) */
+  /* Cat family, TiMini per-model recipe */
   tiny: {name: 'Cat TiMini recipe (unverified)', widthPx: 384, listen: [['ae30', 'ae02']],
     find: () => getC('ae30', 'ae01'),
     rx(b){ REG.gb0x.rx(b); },   /* same 51 78 AE pause/resume notify (TiMini: 5178AE0101001070FF / ...0000FF) */
     async print(mono, w, h, jobId){
       const tm = timiniMatch((dev && dev.name) || '');
       if(!timiniReady(tm)) throw new Error('No TiMini recipe for "'+((dev && dev.name) || '')+'": pick GB0x instead');
-      const m = tm.m, mm = regRot(mono), c1 = getC('ae30', 'ae01'), blk = Math.max(1, Math.min(3, Math.ceil(regInten() / 255 * 5)));   /* heat cap: never above TiMini's default darkness 3 (middle energy) */
-      const size = Math.max(20, m.chunk || regChunk()), dl = Math.max(m.delay | 0, +$('delay').value | 0);   /* your Delay can only slow it down */
+      const m = tm.m, mm = regRot(mono), c1 = getC('ae30', 'ae01'), blk = Math.max(1, Math.min(3, Math.ceil(regInten() / 255 * 5)));   /* heat cap: TiMini darkness <= 3 */
+      const size = Math.max(20, m.chunk || regChunk()), dl = Math.max(m.delay | 0, +$('delay').value | 0);   /* Delay only slows */
       log('TiMini '+tm.key+' print start: '+w+' × '+h+', blackening '+blk+' → energy '+tinyEnergy(m, blk)+', speed '+m.speed+', '+m.enc+', chunks '+size+' B / '+dl+' ms (unverified)');
       const flow = async () => { let t = 0; while(regState.paused && !regStop(jobId) && t < 3000){ await sleep(20); t += 20; } };
       const send = async (parts, tag) => {
@@ -5136,6 +5135,8 @@ const REG = {
         for(let y = y0; y < y0 + rows; y++){ parts.push(tinyRow(m, mm, w, y)); if((y + 1) % 200 === 0) parts.push(p51(0xBD, [m.speed & 255])); }
         await send(parts, 'rows');
       });
+      const fe = $('feed'), fd = fe.value === fe.defaultValue && /^SC03h/i.test(dev.name || '') ? 100 : Math.max(0, +fe.value | 0), z = new Uint8Array(w), fp = []; for(let y = 0; y < fd; y++) fp.push(tinyRow(m, z, w, 0));
+      if(fd && !regStop(jobId)) await send(fp, 'feed');
       if(!regStop(jobId)) await send(tinyTail(m), 'tail');
       if(!regDry()) await sleep(300);
     }},
