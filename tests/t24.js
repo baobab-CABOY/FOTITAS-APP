@@ -61,6 +61,13 @@ setTimeout(async () => {
   T('GB03 detected as tiny', () => { const v = ev(`$('printerModel').value`); if(v !== 'tiny') throw new Error(v); return v + ', ready ' + ev(`modelReady('tiny')`); });
   ev(`disconnect(); NEXT=SC; connect()`); await wait(250);
   T('SC03h (ae03 too) detected as tiny, not cat', () => { const v = ev(`$('printerModel').value`); if(v !== 'tiny') throw new Error(v); return v; });
+  // SC03h default feed 100 rows (owner 2026-12-20) unless the field was changed; 100 blank rows = 1200 B more than none
+  const scFeed = async v => { ev(`(async()=>{ window.__done=false; window.__err=null; window.__c3=[]; const o=regOut; regOut=async(ch,b,tag)=>{ __c3.push(...b); return o(ch,b,tag); };
+    $('bleDry').checked=true; $('feed').value='${v}'; try{ currentPrintJobId++; isPrintingSessionActive=true; await REG.tiny.printBitmap(new Uint8Array(384*8),384,8,currentPrintJobId); }catch(e){ window.__err=e.message; }
+    regOut=o; isPrintingSessionActive=false; $('bleDry').checked=false; $('feed').value=$('feed').defaultValue; window.__done=true; })()`);
+    for(let i = 0; i < 100 && !ev('window.__done'); i++) await wait(50); const e = ev('window.__err'); if(e) throw new Error(e); return ev('__c3.length'); };
+  const s0 = await scFeed('0'), sDef = await scFeed(ev(`$('feed').defaultValue`)), s7 = await scFeed('7');
+  T('SC03h: untouched Feed rows = 100, a typed value wins', () => { if(sDef - s0 !== 1200 || s7 - s0 !== 84) throw new Error(s0 + '/' + sDef + '/' + s7); return 'default +' + (sDef - s0) + ' B, typed 7 +' + (s7 - s0) + ' B'; });
   ev(`disconnect(); NEXT=MX; connect()`); await wait(250);
   T('MXW01 still cat (owner C9)', () => { const v = ev(`$('printerModel').value`); if(v !== 'cat') throw new Error(v); return v; });
   ev(`disconnect(); NEXT=ODD; connect()`); await wait(250);

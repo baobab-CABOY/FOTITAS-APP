@@ -5045,7 +5045,7 @@ const nbWidth = n => /^(B1|B21|B203|B3S|B50)/i.test(n) ? 384 : /^B18/i.test(n) ?
 
 /* ---------- V1.7.7: TiMini "tiny" family (51 78), ported from TiMini Print Community (github.com/Dejniel/TiMini-Print,
    Apache-2.0, (c) 2026 Daniel Banecki). Equal to TiMini on tests/fixtures/timini_tiny_golden.json (t20).
-   SC03h prints (owner, V1.9.1, 2026-12-20). Licence: vendor/timini/LICENSE + NOTICE. ---------- */
+   SC03h prints, feed 100 (owner). Licence: vendor/timini/LICENSE + NOTICE. ---------- */
 function tinyRle(line){   /* run = colour<<7 | count (max 127); an all-white line still gets one run */
   const out = [], run = (c, k) => { while(k > 127){ out.push((c << 7) | 127); k -= 127; } if(k > 0) out.push((c << 7) | k); };
   let prev = line[0], k = 1, black = prev ? 1 : 0;
@@ -5121,8 +5121,8 @@ const REG = {
     async print(mono, w, h, jobId){
       const tm = timiniMatch((dev && dev.name) || '');
       if(!timiniReady(tm)) throw new Error('No TiMini recipe for "'+((dev && dev.name) || '')+'": pick GB0x instead');
-      const m = tm.m, mm = regRot(mono), c1 = getC('ae30', 'ae01'), blk = Math.max(1, Math.min(3, Math.ceil(regInten() / 255 * 5)));   /* heat cap: never above TiMini's default darkness 3 (middle energy) */
-      const size = Math.max(20, m.chunk || regChunk()), dl = Math.max(m.delay | 0, +$('delay').value | 0);   /* your Delay can only slow it down */
+      const m = tm.m, mm = regRot(mono), c1 = getC('ae30', 'ae01'), blk = Math.max(1, Math.min(3, Math.ceil(regInten() / 255 * 5)));   /* heat cap: TiMini darkness <= 3 */
+      const size = Math.max(20, m.chunk || regChunk()), dl = Math.max(m.delay | 0, +$('delay').value | 0);   /* Delay only slows */
       log('TiMini '+tm.key+' print start: '+w+' × '+h+', blackening '+blk+' → energy '+tinyEnergy(m, blk)+', speed '+m.speed+', '+m.enc+', chunks '+size+' B / '+dl+' ms (unverified)');
       const flow = async () => { let t = 0; while(regState.paused && !regStop(jobId) && t < 3000){ await sleep(20); t += 20; } };
       const send = async (parts, tag) => {
@@ -5135,7 +5135,7 @@ const REG = {
         for(let y = y0; y < y0 + rows; y++){ parts.push(tinyRow(m, mm, w, y)); if((y + 1) % 200 === 0) parts.push(p51(0xBD, [m.speed & 255])); }
         await send(parts, 'rows');
       });
-      const fd = Math.max(0, +$('feed').value | 0), z = new Uint8Array(w), fp = []; for(let y = 0; y < fd; y++) fp.push(tinyRow(m, z, w, 0));
+      const fe = $('feed'), fd = fe.value === fe.defaultValue && /^SC03h/i.test(dev.name || '') ? 100 : Math.max(0, +fe.value | 0), z = new Uint8Array(w), fp = []; for(let y = 0; y < fd; y++) fp.push(tinyRow(m, z, w, 0));
       if(fd && !regStop(jobId)) await send(fp, 'feed');
       if(!regStop(jobId)) await send(tinyTail(m), 'tail');
       if(!regDry()) await sleep(300);
