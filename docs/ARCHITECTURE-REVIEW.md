@@ -94,6 +94,14 @@ interface PrintJob { kind: 'photo' | 'label' | 'test'; width: number;
   mono?: Mono; bands?: AsyncIterable<Mono>;                   // bands = endless prints, only if limits.streaming
   media?: { wMm: number; hMm: number; gap: 'gap' | 'mark' | 'continuous' } }
 interface PrintOptions { intensity?: number; rotate180?: boolean; feedRows?: number }   // today read from the page: L8196, L8200, L8285, L8317
+// Added 2026-12-20 (owner): per-print tuning. Every field optional; missing = "Auto" = today's bytes exactly (transcripts unchanged).
+interface PrintOptions { speed?: number; heat?: number;                 // Paper panel: motor speed, heat/energy, in the driver's own units
+  encoding?: 'auto' | 'raw' | 'compressed';                             // Advanced: data sent
+  chunk?: number; gapMs?: number;                                       // Advanced: how it is sent (the guard still enforces limits)
+  marginTopRows?: number; marginSideDots?: number; coolBetweenS?: number }   // Paper: margins, cool-off between prints (feedRows = space after)
+interface Driver { tunables: { speed?: { min: number; max: number; auto: number };   // absent = the printer has no command: UI greys it out
+                               heat?: { min: number; max: number; auto: number; safeMax: number };   // safeMax: guard caps it (heat rule)
+                               encodings?: ('raw' | 'compressed')[] } }
 
 // ── Picture pipeline 🔒 (the data shape now, the code in P4)   MAKE → TRANSFORM (0–3) → SHAPE (0–1) → DEVELOP → Print
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -356,6 +364,8 @@ Calendar time is set by print tests: about 6–8 owner print sessions. **One dri
 | 2.8 | Endless prints as `PrintJob.bands` (`printOpticContinuous`, `makeSink`: CODE-MAP main) | drivers, bridge | Streamed-strip transcript = old | S + O | medium | one long Optical strip, M02X |
 | 2.9 | M110 and Niimbot drivers | `drivers/m110.js`, `drivers/niimbot.js` | Transcripts equal; conformance green | S + O | medium | M110 label + roll; B1 label |
 | 2.10 | Remaining drivers, 2–3 pull requests | `drivers/*` | Transcripts equal; `evidence` unchanged | S | low | none possible |
+| 2.10b | **Added 2026-12-20 (owner).** One `cat5178` driver for the whole `51 78` family: `gb0x` merged into `tiny`; TiMini recipe when the name is known, safe generic recipe otherwise (low heat, compressed rows, batched writes); every `tunables` field honoured | `drivers/cat5178.js` | Transcripts for `tiny` equal; `gb0x` transcript changes only by the new generic recipe (owner print) | S + O | medium | SC03h: test card, long strip; GB0x if one is bought |
+| 2.10c | **Added 2026-12-20 (owner).** Tuning UI: Paper panel (speed, heat, margins, space after, cool-off) and Advanced (data format, piece size, pause), greyed out where a driver has no `tunables` entry; saved per printer | `src/app/`, `index.html` | Auto = today's transcripts for every driver; FR + ES strings | S | medium | SC03h + M02X: one print with sliders moved |
 | 2.11 | Detect and the model table (L3628) | `src/engine/detect.js`, `data/printers.json` | Name → driver identical for every row | S | medium | connect each owned printer; check "Detected:" |
 | 2.12 | Engine on by default: a week in beta, then stable; delete the old printer code; lint: no Bluetooth outside `transport/`, no page access in `engine/` | `legacy/` shrinks | Ratchet drops; lint green | S + O | high | full `TESTING.md`, all 4 printers, before the tag |
 | 2.13 | iPhone spike (if D1 = yes): Capacitor shell + native transport | `apps/ios/`, `src/engine/transport/capacitor.js` | Test card on M02X + C9 from Xcode, log saved | S, on your Mac | medium | yes |
