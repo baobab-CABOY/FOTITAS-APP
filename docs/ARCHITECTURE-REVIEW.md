@@ -329,7 +329,20 @@ I am not a lawyer: the Law 25 points need your lawyer's check.
 
 ## 10. Implementation backlog
 
-**Final plan:** P1 safety net and release rail → P2 print engine → P3 data foundation → P4 recipe and mods → P5 dissolve legacy → P6 iPhone → P7 Android and Pro.
+**Plan changed 2026-12-21 (owner): shortest path to the App Store.** The App Store needs native Bluetooth, not clean code, so the iPhone app wraps today's app (Capacitor) as soon as Bluetooth is native, and the rest of the restructure continues after launch.
+
+| Step | What | Tasks | Owner part |
+|---|---|---|---|
+| A | Finish Phase 1 | 1.4, 1.5, 1.5b | export data (5 min), connect Cloudflare, buy domain |
+| B | Native-ready Bluetooth + heat guard | 2.3, 2.4 | test card M02X + C9 |
+| C | **iPhone spike moved up** (was 2.13): today's app inside Capacitor, native Bluetooth | 2.13 | print from Xcode on your Mac |
+| D | Apple minimum: privacy page, account deletion, icons, review notes; Community only if D-Community stays yes | new | decide Community at launch |
+| E | TestFlight (you + friends), then App Store | release | print tests, release "merge" |
+| After launch | engine drivers 2.5–2.12 (incl. 2.10b/2.10c tuning), recipe and mods (**P3**), data foundation (**P4**), dissolve legacy (P5), Android + Pro (P7) | | |
+
+**Scope rule (owner, 2026-12-21):** nothing new before launch unless it fixes a real bug or Apple needs it. Transcripts keep every driver's bytes locked throughout.
+
+Phase numbers below (old order): P3 = recipe and mods, P4 = data foundation (the table under "Later phases" is right; the old summary line had them swapped).
 
 **S** = Sonnet builder · **H** = Haiku chores · **O** = Opus reviewer after the builder · Print = you must print.
 
