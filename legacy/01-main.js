@@ -84,20 +84,8 @@ $('btnToggleConsole').addEventListener('click', () => {
   chev.textContent = open ? '▾' : '▸';
 });
 
-/* ---------- Transport layer (DECISIONS 2026-11-29). New Bluetooth code talks to BT, never to navigator.bluetooth.
-   Today the only backend is Web Bluetooth; Capacitor BLE / Web Serial can replace it later. ---------- */
-const BT = {
-  available(){ return !!navigator.bluetooth; },
-  request(opts){ return navigator.bluetooth.requestDevice(opts); },
-  async known(){ try{ return (navigator.bluetooth && navigator.bluetooth.getDevices) ? (await navigator.bluetooth.getDevices()) || [] : []; }catch(_){ return []; } },
-  async connect(device){ return device.gatt.connect(); },
-  async write(ch, bytes){
-    const b = new Uint8Array(bytes.length); b.set(bytes);
-    if(ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(b); else await ch.writeValue(b);
-  },
-  async notify(ch, cb){ ch.addEventListener('characteristicvaluechanged', ev => cb(ev.target.value)); await ch.startNotifications(); },
-  disconnect(device){ if(device && device.gatt && device.gatt.connected) device.gatt.disconnect(); }
-};
+/* ---------- Transport layer: src/engine/transport/web.js (task 2.3). Never write to a characteristic directly: BT.write. ---------- */
+const BT = window.FOTITAS_BLE.createLegacyBT();
 
 /* ---------- Printer catalog: one row per driver. The picker shows only devices matching a row (name prefix or
    advertised service); the ALL chip shows every device. Name lists come from public notes: UNVERIFIED per model. ---------- */
@@ -677,14 +665,13 @@ async function sendHex(){
   sendHex.armed = null;
   try{
     log('TX '+short(w.c.uuid)+': '+hex(bytes),'tx');
-    if(w.c.properties.writeWithoutResponse && w.c.writeValueWithoutResponse) await w.c.writeValueWithoutResponse(bytes);
-    else await w.c.writeValue(bytes);
+    await BT.write(w.c, bytes);
     log('  write ok');
   }catch(e){ log('Write failed: '+e.name+': '+e.message,'err'); }
 }
 
 function disconnect(){
-  if(dev && dev.gatt && dev.gatt.connected){ log('Disconnecting…'); dev.gatt.disconnect(); }
+  if(dev && dev.gatt && dev.gatt.connected){ log('Disconnecting…'); BT.disconnect(dev); }
   setState(false);
 }
 
@@ -4878,13 +4865,11 @@ function m02xBlock(m, w, y0, rows, srcH){
 function frescoPace(){ return (src && src.pano) ? {ms: +$('panoLineMs').value || 0, rest: +$('panoRest').value || 0, rows: Math.max(40, Math.round((+$('panoRestEvery').value || 3) * 80))} : {ms: 0, rest: 0, rows: 0}; }
 async function restSleep(ms){ for(let t = 0; t < ms && !streamAbort; t += 250) await sleep(Math.min(250, ms - t)); }
 async function m02xWrite(bytes){
-  const useWoR = m02xChar.properties.writeWithoutResponse && m02xChar.writeValueWithoutResponse;
   for(let o = 0; o < bytes.length; o += 160){
     if(streamAbort) return;
     const chunk = bytes.slice(o, o + 160);
     const t0 = performance.now();
-    if(useWoR) await m02xChar.writeValueWithoutResponse(chunk);
-    else await m02xChar.writeValue(chunk);
+    await BT.write(m02xChar, chunk);
     const dt = performance.now() - t0;
     if(dt > 1500) log('Printer stalled the link for '+(dt/1000).toFixed(1)+' s (buffer full or thermal pause)','err');
     await sleep(20);
@@ -5892,7 +5877,7 @@ async function panicStop(){
     if(dev && dev.gatt && dev.gatt.connected && m02xChar && $('printerModel').value === 'm02x'){
       const rst = new Uint8Array([0x1B,0x40]);
       for(let k = 0; k < 2; k++){
-        if(m02xChar.writeValueWithoutResponse) await m02xChar.writeValueWithoutResponse(rst); else await m02xChar.writeValue(rst);
+        await BT.write(m02xChar, rst, {urgent: true, within: 400});
         await sleep(60);
       }
     }

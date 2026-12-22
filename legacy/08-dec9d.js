@@ -367,8 +367,8 @@ function wzRender(){
     s.innerHTML = '<p class="label"></p><p class="bhint"></p><div class="wz-act"></div>'; s.querySelector('.label').textContent = (WZ.answers[k] ? '✓ ' : '') + t; s.querySelector('.bhint').textContent = hint; body.appendChild(s); wzStep(k, s.querySelector('.wz-act')); });
 }
 function wzStep(k, a){
-  if(k === 'ready'){ const b = pillBtn('✓ Ready'); b.addEventListener('click', async () => { let on = '?'; try{ on = navigator.bluetooth && navigator.bluetooth.getAvailability ? await navigator.bluetooth.getAvailability() : '?'; }catch(_){}
-      if(!navigator.bluetooth){ wzSay('This browser has no Web Bluetooth. On iPhone use Bluefy, on Android and Mac use Chrome.'); WZ.answers.ready = 'no web bluetooth'; }
+  if(k === 'ready'){ const b = pillBtn('✓ Ready'); b.addEventListener('click', async () => { const on = await BT.poweredOn();
+      if(!BT.available()){ wzSay('This browser has no Web Bluetooth. On iPhone use Bluefy, on Android and Mac use Chrome.'); WZ.answers.ready = 'no web bluetooth'; }
       else { WZ.answers.ready = 'bluetooth available: ' + on; wzSay(on === false ? 'Bluetooth seems OFF on this device: switch it on.' : 'OK. Step 2.'); } wzRender(); }); a.appendChild(b); }
   if(k === 'find'){ const b = pillBtn('📡 Find my printer'); b.addEventListener('click', async () => { const all = $('bleAll'); const was = all && all.checked; if(all) all.checked = true;
       try{ await connect(); }catch(e){ wzSay('Not connected: ' + errStr(e)); } if(all) all.checked = was;
@@ -396,14 +396,14 @@ function wzStep(k, a){
       wzAsk(a, 'The last number you can read:', [['12', '12'], ['24', '24'], ['36', '36'], ['42', '42'], ['48', '48 (all)']], v => { WZ.w = +v * 8; WZ.answers.width = 'last mm seen: ' + v + ' → ' + WZ.w + ' dots'; wzLog(WZ.answers.width); wzRender(); }); }); a.appendChild(b); }
   if(k === 'listen'){ const b = pillBtn('👂 Listen 10 s'); b.addEventListener('click', async () => { if(!printerReady()){ wzSay('Connect first.'); return; } const got = [], subs = [];
       for(const sv of Object.keys(gatt || {})) for(const ch of Object.keys(gatt[sv])){ const c = gatt[sv][ch]; if(!(c.properties.notify || c.properties.indicate)) continue;
-        const h = e => { const v = new Uint8Array(e.target.value.buffer); got.push(ch.slice(4, 8) + ': ' + [...v].map(x => x.toString(16).padStart(2, '0')).join(' ')); };
-        try{ c.addEventListener('characteristicvaluechanged', h); await c.startNotifications(); subs.push([c, h]); }catch(_){} }
+        const h = dv => { const v = new Uint8Array(dv.buffer); got.push(ch.slice(4, 8) + ': ' + [...v].map(x => x.toString(16).padStart(2, '0')).join(' ')); };
+        try{ subs.push(await BT.notify(c, h)); }catch(_){} }
       wzSay('Listening to ' + subs.length + ' channels: open the lid, press the button, take the paper out…'); await sleep(10000);
-      subs.forEach(([c, h]) => { try{ c.removeEventListener('characteristicvaluechanged', h); }catch(_){} });
+      subs.forEach(off => { try{ off(); }catch(_){} });
       WZ.answers.listen = subs.length + ' channels, ' + got.length + ' messages'; WZ.listen = got.slice(0, 200); wzLog(WZ.answers.listen); wzSay('Heard ' + got.length + ' messages.'); wzRender(); }); a.appendChild(b); }
   if(k === 'raw'){ const PRE = [['ESC/POS init + 3 feeds', '1B 40 0A 0A 0A'], ['ESC/POS "TEST" + feed', '1B 40 54 45 53 54 0A 0A 0A'], ['Phomemo feed', '1B 64 03']];
     PRE.forEach(([t, hex]) => { const b = pillBtn(t); armed(b, 'Send?', async () => { if(!printerReady() || !writable.length){ wzSay('Connect first.'); return; } const bytes = new Uint8Array(hex.split(' ').map(h => parseInt(h, 16)));
-        const w = writable[0].c; try{ if(w.writeValueWithoutResponse) await w.writeValueWithoutResponse(bytes); else await w.writeValue(bytes); wzLog('raw ' + hex + ' → ' + w.uuid); }catch(e){ wzLog('raw ' + hex + ' failed: ' + errStr(e)); }
+        const w = writable[0].c; try{ await BT.write(w, bytes); wzLog('raw ' + hex + ' → ' + w.uuid); }catch(e){ wzLog('raw ' + hex + ' failed: ' + errStr(e)); }
         if(!a.querySelector('.wz-q')) wzAsk(a, 'Did the paper move or print?', [['print', '🖨 It printed'], ['feed', '⬆ Paper moved'], ['none', '✖ Nothing']], v => { WZ.answers.raw = (WZ.answers.raw ? WZ.answers.raw + '; ' : '') + t + ': ' + v; wzLog('raw result ' + v); wzRender(); }); }); a.appendChild(b); }); }
   if(k === 'send'){ const nm = document.createElement('input'); nm.id = 'wzName'; nm.maxLength = 80; nm.placeholder = 'Printer model as written on it'; nm.value = WZ.name || (dev && dev.name) || ''; nm.addEventListener('input', () => WZ.name = nm.value);
     const ct = document.createElement('input'); ct.id = 'wzContact'; ct.maxLength = 120; ct.placeholder = 'How can we reach you? (optional)'; ct.value = WZ.contact || ''; ct.addEventListener('input', () => WZ.contact = ct.value);
