@@ -14,6 +14,7 @@
     name('P2S');
     PRINTER_MODELS.forEach(m => { if(m.drv !== 'none') m.names.forEach(n => { name(n); if(/ /.test(n)) name(n.replace(/ /g, '_')); }); });   /* tables write "PPG A6", printers say "PPG_A6" */
     const C = window.TIMINI_CATALOG; if(C) Object.keys(C.names).forEach(n => { if(timiniReady({key: C.names[n], m: C.models[C.names[n]] || {}})) name(n); });
+    if(window.V2 && !IOS){ const had = f.map(x => x.namePrefix).filter(Boolean); V2.names().forEach(n => { if(!had.some(h => n.startsWith(h))) name(n); }); }   /* drivers in src/printers/; on the iPhone names do not seem to count */
     EVERYWHERE.concat(IOS ? IPHONE : []).forEach(s => add(fullU(s), {services: [fullU(s)]}));
     return f;
   };
