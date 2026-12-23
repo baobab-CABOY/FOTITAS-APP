@@ -1,11 +1,11 @@
-## Task 2.3 one Bluetooth layer (2026-12-21, Claude)
-- 🔌 Every write to a printer goes through `src/engine/transport/web.js`, one at a time. Emergency Stop goes before waiting writes and gives up after 0.4 s per command on a stuck link, then disconnects. Bytes unchanged (30 transcripts). Test: `tests/engine/web-transport.mjs`. Simulation only until the owner prints; app code: needs the owner's merge.
-
 ## V1.9.2 BETA (2026-12-23, Claude, owner said "merge, 1.9.2")
 - 🖨 Rongta R22 / R22A: own driver (`src/printers/rongta.js`), found by name, tries both Bluetooth channels. Unverified until it prints. Test: `tests/t28.js`.
 - 🐞 Nelko P21 / P22 were taken for a Phomemo P2: now "known, no driver", nothing is sent.
 - Also in this version, merged earlier: PeriPage driver, printers found without ALL, one Bluetooth layer, space after an SC03h print.
 - Not in this version: the 18 V2 drivers (PR 35 / 38), owner decides.
+
+## Task 2.3 one Bluetooth layer (2026-12-21, Claude)
+- 🔌 Every write to a printer goes through `src/engine/transport/web.js`, one at a time. Emergency Stop goes before waiting writes and gives up after 0.4 s per command on a stuck link, then disconnects. Bytes unchanged (30 transcripts). Test: `tests/engine/web-transport.mjs`. Simulation only until the owner prints; app code: needs the owner's merge.
 
 ## Task 1.5 part 1: channel in the first log line (2026-12-18, Claude)
 - 🚦 `src/app/channel.js` names the release channel (stable, beta, preview, github, local) from the web address; the first log line shows it: `FOTITAS V1.9.1 BETA ready [beta]`. Plan: `docs/RELEASES.md`. Test: `tests/channel.mjs`. App code: needs the owner's merge.

@@ -19,3 +19,4 @@
 
 ## Status
 2026-12-18: channel line in the app (this PR). Waiting for the owner to connect GitHub to Cloudflare Pages once; then the agent creates both projects.
+2026-12-23: V1.9.2 is `main` at `9415ca8`. The tag `v1.9.2` could not be pushed from the chat (refused twice); set it on that commit when the stable channel is created.
