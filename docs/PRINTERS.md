@@ -41,15 +41,15 @@ How to read "Proof":
 
 ## 2. To do, in order
 
-Rows 4, 5 and 7 are about the 18 V2 drivers. They are not in V1.9.2: the owner decides whether they go live (`docs/REVIEW-2026-12-23.md` R3, PR 37). **PR 38 = PR 35 + R22 + rows 1, 4 and 5**, so merge PR 38, not PR 35.
+Rows 4, 5 and 7 are about the 18 V2 drivers. They are not in V1.9.2: the owner decides whether they go live (`docs/REVIEW-2026-12-23.md` R3). **PR 38 = PR 35 + R22 + rows 1, 4 and 5**, so merge PR 38, not PR 35.
 
 | # | What | Why | How sure |
 |---|---|---|---|
 | 1 | **Done in V1.9.2:** Nelko `P21` / `P22` are no longer taken for a Phomemo P2. Their driver is in PR 38 | The app read "P21" as "P2…" and would have sent Phomemo commands | Seen in a simulated connection |
 | 2 | Rongta R22: **driver in V1.9.2, needs the owner's print** | M02X, TSPL, Luck and PeriPage commands were sent to it before; the log shows no answer | Same bytes as the reference for 11 pictures, the handshake and the commands. Over Bluetooth LE it is a guess until it prints |
 | 3 | An unknown printer is asked about before M02X commands are sent | Today any unknown FF00 printer gets the M02X driver, with a warning only in the log | Seen in simulation. Changes a rule kept on purpose in V1.7.7: owner decides |
-| 4 | Marklife S2: use the captured order; P50 group: its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sends one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
-| 5 | D100, D200: show "no driver yet" | PR 35 sends them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
+| 4 | **S2 done in PR 38:** captured order, tested. Still open: P50 group, its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sends one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
+| 5 | **Done in PR 38:** Marklife D100, D200 no longer get the zip picture. A plain `D100` still goes to a cat driver there | PR 35 sends them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
 | 6 | Phomemo M832 | `1F 11` paper, `1F 11 02` darkness, `1F 11 35 00`, one `GS v 0`, feed `1B 64`. Never use these bytes on an M02X | High for Classic; BLE unknown |
 | 7 | Names missing: ET-Z0535, Jammuk_S2, M50 (like S2); LP25, BARABOGOP12 (like P12) | Same hardware under another name | Listed by one project, untested |
 | 8 | Label sizes missing (§4) | From the owner's spreadsheet | Sizes only, no risk to a printer |

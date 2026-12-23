@@ -39,7 +39,7 @@ Run the tests for what you touched; the full suite (`cd tests && npm test`, `pyt
 
 ## Cheap sessions
 - Never read a big file whole (`legacy/01-main.js`, `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`): `grep -n NAME legacy/*.js | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are. After editing a file in `legacy/`, `css/` or `i18n/`, run `node scripts/verify-split.mjs --stamp` (CI checks the `?v=`) `node scripts/budget.mjs` (`--update` after a shrink) and `node scripts/dup-globals.mjs` (`--write` after adding a global).
-- Agents in `.claude/agents/`: `builder` (Sonnet) one task, `reviewer` (Opus, fresh, read-only) for engine, contracts, library, cloud, database and transcript changes, `chores` (Haiku) mechanical jobs. The planner is the main chat.
+- **Helpers (owner, 2026-12-23): start them without being asked.** The main chat plans. `builder` (Sonnet): a planned change over several files or a long test run. `reviewer` (Opus, fresh, read-only): before the owner is asked to merge printer, heat, contract, library, cloud, database or transcript changes, and before a release. `chores` (Haiku): long mechanical jobs. Small fix, question or docs: do it yourself. One builder at a time. After the App Store launch: a printer researcher (reads logs, drafts drivers); owner prints stay the limit. More: `docs/DETANGLE-ROADMAP.md` §4.
 - A task names its files; do not search the whole repo. Batch the owner's requests. Screenshots only when the look changes.
 
 ## Docs per task
