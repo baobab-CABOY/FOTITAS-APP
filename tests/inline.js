@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const LOCAL = /^(?:legacy|i18n|css)\//;
+const LOCAL = /^(?:legacy|i18n|css|src)\//;
 
 function inline(htmlPath){
   const root = path.dirname(path.resolve(htmlPath));

@@ -11,7 +11,7 @@ So every printer falls into one of four buckets:
 | Bucket | Meaning | Example |
 |---|---|---|
 | A. BLE, works in Bluefy | GATT service we can write to | Cat/GB0x, MXW01, Phomemo M02X, Niimbot, Instax Link, Zebra BLE, Star SM-L, Brother (BLE models), Dymo LT-200B |
-| B. Classic SPP only | Not reachable from the browser | Peripage (all), Paperang (all), Phomemo older models, most cheap "58 mm POS" printers on SPP |
+| B. Classic SPP only | Not reachable from the browser | Paperang (all), Phomemo older models, most cheap "58 mm POS" printers on SPP |
 | C. Wi-Fi / LAN | Needs a bridge (ESP32 or small server), not the browser | Brother QL via TCP 9100, Epson TM, Zebra ZD, Canon SELPHY |
 | D. USB | WebUSB on desktop Chrome only, never iPhone | Brother QL, Dymo LabelWriter |
 
@@ -35,7 +35,7 @@ The ESP32-S3 bridge already planned in the project is the escape hatch for bucke
 | F12 | **Brother QL / PT / RJ / PJ** | Raster Command Reference (public PDFs): `1B 69 61 01` raster mode, `1B 40` init, raster lines `67 00 nn`. BLE "Parser Service" `A76EB9E0-F3AC-4990-84CF-3A94D2426B2B` on mobile models (e.g. PJ-883, RJ-3230B). QL-820NWB / PT-P910BT: Classic SPP, Wi-Fi, USB. | BLE (few), else C/D | doc |
 | F13 | **Dymo LetraTag LT-200B** | BLE only. Service prefix `BE3DD650`, TX `...651`, notify `...652`, short cmd `...653`. 9-byte job header `FF F0 12 34 len32 sum8`, 500-byte body chunks, 32 head rows. | BLE | RE (unverified in places) |
 | F14 | **Instax Link (Mini / Square / Wide)** | Sends a **JPEG** (not 1-bit) over BLE in chunks with per-chunk acks. Sizes: Mini 600x800, Square 800x800, Wide 1260x840, about 105 KB max. Web app already exists (instax-link-web) so Web Bluetooth works. | BLE | RE |
-| F15 | **Peripage A6/A6+/A40/A40+** | Proprietary, not ESC/POS. **Classic SPP/RFCOMM only.** | SPP | RE, **not reachable** |
+| F15 | **PeriPage A6/A6+/P21** (A9, A40, P10 likely) | `10 FF 10 00 d` density, `10 FF FE 01` start, zeros, `GS v 0`, `1B 4A 60` feed, `10 FF FE 45` end. BLE: write FF02, replies FF01, flow control FF03 (`01 n` = n more writes, `02 lo hi` = biggest write). Corrected 2026-12-22: it was listed as Classic only; three open-source projects print over BLE. Some old units may still be Classic only. | BLE + SPP | RE, driver `src/app/peripage.js`, unverified |
 | F16 | **Paperang P1/P2/T1** | Packet `02 cmd pkt# lenLo lenHi data crc32 03`, custom CRC32 seed `0x35769521`, 384 px (P2 USB = 576). Mostly SPP; one Web Bluetooth P1 demo exists (Val Town). | SPP (BLE P1 variant claimed) | RE, unclear |
 | F17 | **ZINK photo printers (HP Sprocket, Canon Ivy/Zoemini, Polaroid Zip/Hi-Print, Kodak Mini)** | Own protocols. Sprocket 200: BLE and RFCOMM share a command layer with different framing (wiki by olie.xdev). Kodak/Prinics: SPP or Wi-Fi. Colour print, not 1-bit. | mixed | RE, partial |
 | F18 | **Generic Windows/CUPS/AirPrint/IPP printers (HP, Canon, Epson inkjets, Brother laser)** | No Bluetooth GATT. Only reachable via the OS print dialog (share sheet) or a bridge. | none | out of scope for the browser |
@@ -54,7 +54,7 @@ Legend, "FOTITAS": **MULTI 0.2** = driver exists in the multi fork (unverified o
 | MXW01 / Fun Print units (your JEPEErbz C9 is probably one) | F2 (22 21, rows on AE03) | BLE | MULTI 0.2 `mxw01` (main app too) |
 | Phomemo M02, M02S, **M02X**, M02 Pro, T02 | F3 | BLE (new firmware) | MULTI 0.2 `m02x` (main app too) |
 | Phomemo M04S, T04 (wider head, 576 px assumed) | F3 | BLE | planned |
-| Peripage A6, A6+ | F15 | Classic SPP only | bridge |
+| PeriPage A6, A6+, P21, others | F15 | BLE (FF00) | `peripage`, unverified |
 | Paperang P1, P2, T1, Miaomiaoji | F16 | Classic SPP (BLE on one P1 variant, unclear) | bridge |
 | Generic "mini photo printer" with no documented protocol | unknown | unknown | none |
 
@@ -122,7 +122,7 @@ No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/serv
 
 | Problem | Workaround |
 |---|---|
-| Classic SPP printers (Peripage, Paperang, old Phomemo, most cheap POS) | ESP32-S3 bridge with Classic BT, or pair in iOS settings and print via a native app (not planned) |
+| Classic SPP printers (Paperang, old Phomemo, most cheap POS) | ESP32-S3 bridge with Classic BT, or pair in iOS settings and print via a native app (not planned) |
 | Wi-Fi / LAN printers (Epson TM, Brother QL, Zebra ZD) | Bridge that forwards raw bytes to TCP 9100; app just sends bytes over HTTP/WebSocket |
 | USB printers | WebUSB works on desktop Chrome only; not iPhone |
 | Color ZINK / instant film | Driver must send a JPEG/color image, not 1-bit; separate pipeline output |
@@ -141,7 +141,7 @@ No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/serv
 - Phomemo: github.com/vivier/phomemo-tools; github.com/sgrankin/phomemo (M02X, PacketLogger from iOS); pyphomemo (FF02, 128-byte chunks)
 - Niimbot: printers.niim.blue (connecting, protocol); multimote.github.io/niimbluelib
 - Fichero/AiYin: hackaday.com/2026/03/09; github.com/JulianLorenzon/stickler
-- Peripage: github.com/bitrate16/ppa6-python; Paperang: pypi.org/project/paperang-p2-lib, github.com/tinyprinter/python-paperang
+- PeriPage over BLE: github.com/elkusbry/peripage-tool (capture of the official iPhone app), github.com/aaa4xu/peripage, github.com/Techbrunch/peripage-p21, github.com/ouor/my-bt-printers, github.com/amirb401/periprint. Over Classic (same commands): github.com/eliasweingaertner/peripage-A6-bluetooth and github.com/Dibyakshu/peripage-kotlin-bluetooth-printer (both from the owner), github.com/bitrate16/peripage-python, TiMini-Print pull request 54 (A40). Only protocol facts used, no code copied. Paperang: pypi.org/project/paperang-p2-lib, github.com/tinyprinter/python-paperang
 - Dymo LT-200B: thermal-label.github.io/letratag/protocol/letratag-bt
 - Instax: github.com/javl/InstaxBLE; github.com/linssenste/instax-link-web; github.com/dgwilson/ESP32-Instax-Bridge
 - ZINK: lilting.ch HP Sprocket 200 articles; gist oldmud0 (Kodak/Prinics)

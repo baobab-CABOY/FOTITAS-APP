@@ -3,6 +3,10 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Printer not in the list? Tap Connect again to see every device": "L’imprimante n’est pas dans la liste ? Touche encore Connecter pour voir tous les appareils",
+"Printer: no paper": "Imprimante : plus de papier",
+"Printer: the cover is open": "Imprimante : le capot est ouvert",
+"Printer: too hot, let it cool down": "Imprimante : trop chaude, laisse-la refroidir",
 "Sign in to keep your settings and your Roll on this phone.": "Connecte-toi pour garder tes réglages et ton Roll sur ce téléphone.",
 "FOTITAS account: your settings follow you to any device": "Compte FOTITAS : tes réglages te suivent sur tous tes appareils",
 "Sign in": "Se connecter",
@@ -2434,6 +2438,10 @@ window.FOTITAS_I18N = {
 "You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
 },
 "es": {
+"Printer not in the list? Tap Connect again to see every device": "¿La impresora no está en la lista? Toca Conectar otra vez para ver todos los dispositivos",
+"Printer: no paper": "Impresora: sin papel",
+"Printer: the cover is open": "Impresora: la tapa está abierta",
+"Printer: too hot, let it cool down": "Impresora: demasiado caliente, deja que se enfríe",
 "PeriPage ?": "¿PeriPage?",
 "Sign in to keep your settings and your Roll on this phone.": "Inicia sesión para guardar tus ajustes y tu Roll en este teléfono.",
 "FOTITAS account: your settings follow you to any device": "Cuenta FOTITAS: tus ajustes te siguen a cualquier dispositivo",
