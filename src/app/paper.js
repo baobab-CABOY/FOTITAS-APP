@@ -7,18 +7,24 @@ const paperKey = () => 'fotitasPaperSet:' + ((dev && dev.name) || '?');
 const paperRead = k => { try{ return localStorage.getItem(k); }catch(_){ return null; } };
 const paperWrite = (k, v) => { try{ localStorage.setItem(k, v); }catch(_){} };
 
-/* remember: any change of the paper while a printer is connected belongs to that printer */
+/* remember: a change while a printer is connected belongs to that printer; a change without a printer goes to the next one that connects (the last choice wins) */
 { const save = saveLabelPrefs; let quiet = false;
-  saveLabelPrefs = function(){ save.apply(this, arguments); if(quiet || !(dev && dev.gatt && dev.gatt.connected) || (labelLock && labelLock.src === 'printer')) return;
-    const k = paperKey(); setTimeout(() => { if(k !== paperKey() || (labelLock && labelLock.src === 'printer')) return;   /* after the click: size, shape and media are all set by then */
-      paperWrite(k, JSON.stringify(labelLock ? {w: labelLock.wMm, h: labelLock.hMm, s: LBL.shape || 'rect', r: LBL.rad || 0, spine: LBL.spine || 0, al: LBL.al || '', sen: $('labelMedia').value === 'mark' ? 'mark' : 'gap'} : {roll: 1})); }, 0); };
+  const locked = () => !!labelLock && labelLock.src === 'printer', linked = () => !!(dev && dev.gatt && dev.gatt.connected);
+  const now = () => JSON.stringify(labelLock ? {w: labelLock.wMm, h: labelLock.hMm, s: LBL.shape || 'rect', r: LBL.rad || 0, spine: LBL.spine || 0, al: LBL.al || '', sen: $('labelMedia').value === 'mark' ? 'mark' : 'gap'} : {roll: 1});
+  const read = k => { try{ const p = JSON.parse(paperRead(k)); return p && (p.roll || (p.w >= 5 && p.w <= 120 && p.h >= 5 && p.h <= 400)) ? p : null; }catch(_){ return null; } }, drop = k => { try{ localStorage.removeItem(k); }catch(_){} };
+  /* first start of V1.9.3: the one size older versions kept goes to the first label printer that connects */
+  if(!paperRead('fotitasPaperMoved')){ if(labelLock && !locked()) paperWrite('fotitasPaperBefore', now()); paperWrite('fotitasPaperMoved', '1'); }
+  let seen = now();
+  saveLabelPrefs = function(){ save.apply(this, arguments); if(quiet || locked()) return;
+    const k = linked() ? paperKey() : 'fotitasPaperNext'; setTimeout(() => { if(locked() || k !== (linked() ? paperKey() : 'fotitasPaperNext')) return;   /* after the click: size, shape and media are all set by then */
+      const n = now(); if(k === 'fotitasPaperNext' && n === seen) return; seen = n; paperWrite(k, n); }, 0); };
+  $('labelMedia').addEventListener('change', () => saveLabelPrefs());   /* the older listener holds the unwrapped function */
   window.paperRestore = function(){
-    if(labelLock && labelLock.src === 'printer') return; let p; try{ p = JSON.parse(paperRead(paperKey())); }catch(_){}
-    const ok = p && (p.roll || (p.w >= 5 && p.w <= 120 && p.h >= 5 && p.h <= 400));
-    if(!ok){ const old = paperRead('fotitasPaper:' + (dev.name || '?')); p = old === 'roll' ? {roll: 1} : old && paperById(old) || null; }   /* chosen before V1.9.3 */
-    if(!p && !LABEL_DRIVERS.includes($('printerModel').value)) p = {roll: 1};   /* a new roll printer starts on the roll, not on the last printer's label */
-    if(!p || (p.roll && !labelLock)) return;
-    quiet = true; try{ paperApply(p.roll ? null : p); }finally{ quiet = false; }
+    if(locked()) return; const sensor = LABEL_DRIVERS.includes($('printerModel').value), next = read('fotitasPaperNext'); let p = next || read(paperKey()), keep = !!next; drop('fotitasPaperNext');
+    if(!p && sensor){ const old = paperRead('fotitasPaper:' + (dev.name || '?')); p = read('fotitasPaperBefore') || (old && old !== 'roll' && paperById(old)) || null; keep = !!p; if(p) drop('fotitasPaperBefore'); }
+    if(!p) p = {roll: 1};   /* a new printer starts on the roll, not on another printer's label */
+    if(!(p.roll && !labelLock)){ quiet = true; try{ paperApply(p.roll ? null : p); }finally{ quiet = false; } }
+    seen = now(); if(keep) paperWrite(paperKey(), seen);
   }; }
 
 function askPaper(){

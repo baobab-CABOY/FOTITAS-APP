@@ -90,7 +90,8 @@
       const tailCols = 48, img = new Uint8Array((s.h + tailCols) * 4); for(let y = 0; y < s.h; y++) for(let x = 1; x < 31; x++) if(s.m[y * 32 + x]){ const q = 31 - x; img[y * 4 + 3 - (q >> 3)] |= 128 >> (q & 7); }
       const body = cat(B(0x1B, 0x73, 154, 2, 0, 0, 0x1B, 0x23, 1, 0x1B, 0x44, 0x81, 2, le4(s.h + tailCols), le4(32)), img, B(0x1B, 0x70, 0x30, 0x1B, 0x41, 0x1B, 0x51)), h = B(0xFF, 0xF0, 0x12, 0x34, le4(body.length)), per = 176, n = Math.ceil(body.length / per);
       if(n > 200) c.fail('Too long for this printer'); await c.send(cat(h, B(h.reduce((a, x) => a + x, 0) & 255)), {whole: true, end: true});
-      for(let i = 0; i < n; i++){ const p = body.subarray(i * per, i * per + per); await c.send(cat(B(i >= 27 ? i + 1 : i), p, i === n - 1 ? B(0x12, 0x34) : B()), {whole: true, size: 180, end: true}); }   /* piece 27 is skipped on purpose: the printer reserves that number */
+      for(let i = 0; i < n; i++){ const q = body.subarray(i * per, i * per + per), p = i && i < n - 1 && c.stopped() ? new Uint8Array(q.length) : q;   /* after Stop: white */
+        await c.send(cat(B(i >= 27 ? i + 1 : i), p, i === n - 1 ? B(0x12, 0x34) : B()), {whole: true, size: 180, end: true}); }   /* piece 27 is skipped on purpose: the printer reserves that number */
       const r = await c.wait(b => b.length >= 3, 5000 + s.h * 15); if(r && !c.dry) c.say('answer ' + hex(r));
     }});
 

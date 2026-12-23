@@ -81,7 +81,7 @@
         for(const s of steps){
           if(k.fault && !skip){ const m = k.fault; log(drv.name + ': ' + m, 'err'); $('info').textContent = m; skip = true; k.error = m; }
           if(stopped()) skip = true;
-          if(skip && (!s.end || !open)) continue;
+          if(skip && (!s.end || !open || s.rows)) continue;   /* rows = a picture: once started it is finished, after Stop it never starts */
           if(s.ms && !s.d && !s.wait){ await regPause(s.ms); continue; }
           if(s.wait){
             if(skip) continue;
@@ -97,7 +97,7 @@
           } else await send(s.d, s);
           if(s.d && s.ms) await regPause(s.ms);
         }
-      } catch(e){ if(open && k === L() && dev && dev.gatt && dev.gatt.connected && !e.closing) try{ for(const s of steps) if(s.end && s.d) await send(s.d, s); } catch(_){} throw e; }
+      } catch(e){ if(open && k === L() && dev && dev.gatt && dev.gatt.connected && !e.closing) try{ for(const s of steps) if(s.end && s.d && !s.rows) await send(s.d, s); } catch(_){} throw e; }
     }
     return {k, drv, md, send, ask, wait, run, stopped, dry, alive, ch, jobId, pause: regPause, name: (dev && dev.name) || '',
       say: m => log(drv.name + ': ' + m), fail: m => { $('info').textContent = m; throw new Error(m); },

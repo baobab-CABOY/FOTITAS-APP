@@ -7,6 +7,7 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 - **Cause:** `attachDevice` asked for `m110`, `dq` and Niimbot only. Behind it: roll printers ignored a chosen label size, and the size was shared by all printers.
 - **Fix:** `src/app/paper.js`. Test: `t29` (18 kinds of printer).
 - **Found by the test:** "Custom…" hid its fields when they held a size from the list.
+- **Found by the reviewer, fixed before release:** connecting could bring back an older label size than the last one chosen; Stop in the first bytes did not stop a compressed picture (Luck A4, Marklife P50 / S2 …) and a broken connection sent it twice (`core.js`: a picture never starts after Stop and is never repeated); LetraTag ignored Stop; Classic Bluetooth gives no name, so it now asks that the printer is not an M02 / M02X.
 - **CI:** `transcript/record` ran into its 5 minute limit once (slow machine, 22 files): limit now 10 minutes.
 
 ## 2026-12-23 · V1.9.2: Rongta R22A silent, Nelko P21 read as Phomemo P2 (Claude)
