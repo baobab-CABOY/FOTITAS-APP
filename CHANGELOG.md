@@ -123,3 +123,4 @@ Older entries: `docs/CHANGELOG-ARCHIVE.md`.
 
 ## PeriPage driver (2026-12-22, Claude)
 - 🖨 New PeriPage driver for A6, A6+, C6, P21, P21+, A9, A40 and P10 (`src/app/peripage.js`), unverified until a real print. Fixes a new print being cancelled when started right after Stop.
+- 📡 The Bluetooth list finds more printers without ALL; on iPhone, closing it and tapping Connect again shows every device.
