@@ -154,7 +154,7 @@ function paperApply(p){
   $('labelMedia').value = p.sen === 'mark' ? 'mark' : 'gap'; lpSetSize(p.w, p.h); $('labelMedia').dispatchEvent(new Event('change'));
   try{ saveLabelPrefs(); }catch(_){} try{ lpLoad(); }catch(_){} if(src) draw();
 }
-window.paperApply = paperApply; window.paperById = paperById; window.paperCurrent = paperCurrent;
+window.PAPER_CLASSIC = PAPER_CLASSIC; window.paperApply = paperApply; window.paperById = paperById; window.paperCurrent = paperCurrent;
 
 /* ---- shapes: inside test in label units (u, v in 0..1, upright) ---- */
 function shapeIn(sh, u, v){
@@ -635,20 +635,6 @@ REG.tspl.printBitmap = async function(mono, w, h, jobId){
 /* detection: a TSPL-family name with a writable pair → tspl */
 { const _dm = detectModel; detectModel = function(){ const r = _dm.apply(this, arguments); try{ const n = (dev && dev.name) || '', top = modelMatches(n)[0];
     if(top && top.drv === 'tspl' && REG.tspl.find()){ curModel = top; return 'tspl'; } }catch(_){} return r; }; }
-
-/* ---- the paper question when a label printer connects: the classics for that printer + Custom (→ 📏 Paper & labels) ---- */
-askPaper = function(){
-  const e = $('printerNote'); if(!e || !dev) return;
-  const drv = $('printerModel').value, md = (typeof modelOf === 'function') ? modelOf(drv) : null, narrow = md && md.w && md.w <= 128;
-  const key = drv === 'm110' ? 'm110' : drv === 'niimbot' ? (narrow ? 'niimbotD' : 'niimbotB') : drv === 'dq' ? 'dq' : 'def';
-  const list = PAPER_CLASSIC[key].map(id => paperById(id)).filter(Boolean), lk = 'fotitasPaper:' + (dev.name || '?'), last = (() => { try{ return localStorage.getItem(lk); }catch(_){ return null; } })();
-  e.innerHTML = ''; const t = document.createElement('b'); t.textContent = '🏷 ' + T('What is in the printer?') + ' '; e.appendChild(t);
-  const chip = (txt, v, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = txt; b.style.margin = '2px'; if(v === last) b.style.outline = '2px solid #ec4899'; b.addEventListener('click', () => { try{ localStorage.setItem(lk, v); }catch(_){} fn(); }); e.appendChild(b); };
-  list.forEach(p => chip(p.s === 'round' && p.w === p.h ? '⚪ ⌀' + p.w : p.s === 'flag' ? '🔌 ' + p.w + '×' + p.h : p.w + '×' + p.h, p.id, () => { paperApply(p); setPrinterNote('🏷 ' + p.n + ': ' + T('every print fits one label.')); }));
-  chip('🧻 ' + T('Continuous roll'), 'roll', () => { paperApply(null); setPrinterNote('🧻 ' + T('Continuous roll: prints are not cut to a label.')); });
-  chip('✏️ ' + T('Custom…'), 'custom', () => { setPrinterNote(''); chalOpenCard('tabPaperCard'); });
-  e.hidden = false;
-};
 
 /* ---- 🩺 Printer doctor + AI: copy a ready-made question for Claude (or any AI), paste its answer back, the app applies it safely ---- */
 { const host = $('tabPrinterWizBody'); if(host){ const box = document.createElement('div'); box.className = 'sub-box pd-ai'; box.id = 'pdAi';

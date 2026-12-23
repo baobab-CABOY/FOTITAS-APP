@@ -1,3 +1,16 @@
+## V1.9.3 BETA (2026-12-23, Claude, owner said "fix this and MERGE 38")
+- 🏷 Every printer asks what paper is in it when it connects (was: M110, D30, Niimbot). Each printer remembers its own paper. A label size now also shapes the picture on roll printers; the commands they receive are the same. `src/app/paper.js`, `tests/t29.js`.
+- 🐞 "Custom…" in Paper closed its size fields at once when they held 40 × 30.
+- 🖨 The 18 V2 drivers are in (below), none printed by us yet. Rongta R22A: works, owner print.
+
+## Printers V2 (2026-12-23, Claude, owner request; released in V1.9.3)
+- Fixed after review: Nelko P21 / P22 get their own driver, Marklife S2 uses its captured order, D100 / D200 no longer get a format they cannot read, stray `.whl` removed.
+- 🖨 18 new drivers beside the older ones (`src/printers/`): cat V2 and A4, Luck V2 and A4, Phomemo V2, Phomemo P12 / A30, Marklife, Paperang V2, receipts V2, PD-A4, Fichero, Funny Print, Rongta TSPL / ZPL / CPCL V2, Zebra, Polono, Detonger, MakeID, LetraTag, Supvan, Niimbot V2, Instax, P-touch. Older drivers, their bytes and the names they answer to are unchanged. A V2 driver picked by hand is remembered for that printer. All unverified.
+- 🔌 "Connect a Classic Bluetooth printer" in Advanced, only in browsers that can (Chrome on a computer or Android).
+- ⚖️ Licence report for every repository used: `docs/PRINTER-PROTOCOLS.md` §13.1; notices in `src/printers/NOTICE.md`. Test: `tests/t27.js`, 18 new transcripts.
+
+## Task 2.3 one Bluetooth layer (2026-12-21, Claude)
+- 🔌 Every write to a printer goes through `src/engine/transport/web.js`, one at a time. Emergency Stop goes before waiting writes and gives up after 0.4 s per command on a stuck link, then disconnects. Bytes unchanged (30 transcripts). Test: `tests/engine/web-transport.mjs`. Simulation only until the owner prints; app code: needs the owner's merge.
 ## Agent rule and detangling roadmap (2026-12-23, Claude)
 - 🤖 `AGENTS.md`: when to start builder, reviewer and chores without being asked; printer researcher after launch. `chores` pointed at two sections that no longer exist (fixed); `reviewer` now covers `src/printers/`. `docs/DETANGLE-ROADMAP.md`: six stages, proposal. No app code changed.
 

@@ -46,9 +46,9 @@ setTimeout(async ()=>{
 
  /* names: nothing the app knew before moves, except the Nelko that was read as a Phomemo P2 */
  { const names=JSON.parse(ev(`JSON.stringify([...new Set([].concat(...PRINTER_MODELS.filter(m=>m.drv!=='none'&&!V2.DRV[m.drv]).map(m=>m.names), ...PRINTERS.map(p=>p.names)))])`)); const P=await conn(printer('x',FF,sink)), moved=[];
-  for(const n of names) for(const q of ['','_1A2B']){ P.dev.name=n+q; if(!ev(`V2.oldDetect()===detectModel()`)) moved.push(n+q); } T('no known name is detected differently',()=>{ ok(!moved.length,moved.slice(0,5).join(' ; ')); return names.length*2+' names'; }); }
+  for(const n of names) for(const q of ['','_1A2B']){ P.dev.name=n+q; if(!ev(`(()=>{const a=V2.oldDetect(), known=modelMatches(dev.name).some(m=>m.drv===a); return a===detectModel()||!known})()`)) moved.push(n+q);   /* a guess from the services may move, a table match never */ } T('no known name is detected differently',()=>{ ok(!moved.length,moved.slice(0,5).join(' ; ')); return names.length*2+' names'; }); }
  for(const n of ['R22','R22_61FF','R22A','R22A_1']){ await conn(printer(n,FF,sink)); T(n+' → rongta',()=>ok(drv()==='rongta',drv())); }
- for(const n of ['P21','P21_AB12','P22']){ const P=await conn(printer(n,FF,sink)); T(n+' (Nelko): known, no driver, not a Phomemo P2',()=>ok(ev(`detectModel()`)===null&&ev(`curModel&&curModel.id`)==='nk_p21',ev(`String(detectModel())`))); }
+ for(const n of ['P21','P21_AB12','P22']){ const P=await conn(printer(n,FF,sink)); T(n+' (Nelko): not a Phomemo P2; its own driver when that is in the build',()=>ok(ev(`detectModel()`)===(ev(`!!V2.DRV.label2`)?'label2':null),ev(`String(detectModel())`))); }
  for(const n of ['P2','P2S_12']){ await conn(printer(n,FF,sink)); T(n+' stays Phomemo P2',()=>ok(drv()==='phomemo',drv())); }
  for(const n of ['M02X','M02','M110']){ const P=await conn(printer(n,FF,sink)); const was=drv(); T(n+' keeps its driver',()=>ok(was===(n==='M110'?'m110':'m02x'),was)); }
  { const P=await conn(printer('M02X',FF,sink),'rongta'); start(m,240); await done(); T('rongta is refused on an M02X',()=>{ ok(!P.n,P.n+' writes'); ok(/refused/.test(log())); }); }

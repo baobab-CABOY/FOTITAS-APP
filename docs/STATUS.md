@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-23 (V1.9.2). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-23 (V1.9.3). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 Session notes, software checks and old open items: `docs/archive/STATUS-HISTORY.md` (moved unedited 2026-12-17 and 2026-12-18). This file: printer table + what is open now.
 
 
@@ -23,9 +23,10 @@ Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are h
 | `dq`, `luck`, `paperang`, `v5c`, gb0x `prefixed` | see PRINTER-CATALOGUE-COMPARISON | main V1.7.7 | sim | no | Ports, nobody we can cite printed most of these models |
 | `fichero`, `makeid` | AiYin D11s, MakeID L1 | MULTI 0.2 | n/a | n/a | Stubs, recognised only |
 | `tspl` | Rongta D1, RP410/RP420/RP425, Rekdom (TSPL over BLE) | main V1.9.0 | dry capture | no | New V1.9.0. Owner will test a Rongta |
-| `rongta` | Rongta R22 / R22A | main V1.9.2 | sim (`t28`) | **no** (owner's R22A `R22_61FF`; log V1.9.1, 2026-12-23: connects in Bluefy; M02X, TSPL, Luck, PeriPage commands got no answer) | Own language. Answer over BLE not seen yet |
+| `rongta` | Rongta R22A (`R22_61FF`) | main V1.9.2 | sim (`t28`) + **owner print** | **yes**: four 50 × 30 gap labels, Chrome on a Mac, 2026-12-23 (log: answered on FF00, protocol 23, firmware V1.00 260119, "printed" after about 4 s) | iPhone / Bluefy print not reported yet. Plain R22 not tested here |
 | `tiny` | 47 cat models of the TiMini catalogue (384 px, default recipe), e.g. GB03, X6h | main V1.7.7 | jsdom only | no | Bytes identical to TiMini's own code (t20). No printer run yet; the owner's printers (M02X, C9 = MXW01) are not in this family |
 | `tiny` (owner report) | SC03h pocket printer (box says "P7", BLE name `SC03h-C1DB`, TiMini recipe `pocket_printer`) | main V1.9.1 | jsdom only | **Owner reports V1.9.1, 2026-12-20, Chrome on Mac: test cards and a long strip print fast, no slow-down or overheat; log pasted in chat (not in repo). No space after a print.** | PR #30 (merged 2026-12-20): auto-detect now picks `tiny`; feed rows after image honoured, default 100 for SC03h. **Owner print on test build `45db350`: worked well** (feed 40 then; 100 asked). `gb0x` had printed slowly then disconnected at energy 12878 |
+| V2 drivers (2026-12-23): `cat2`, `luck2`, `phomemo2`, `phtape`, `marklife2`, `paperang2`, `escpos2`, `aiyin2`, `funny2`, `mini2`, `label2`, `detonger`, `makeid`, `letratag`, `supvan`, `niimbot2`, `instax`, `ptouch` | see PRINTER-PROTOCOLS §13 | branch `feat/printers-v2` | sim (`t27`) | no | Beside the older drivers, which are unchanged (30 transcripts identical). Classic Bluetooth button only in Chrome on a computer or Android, never tried on a printer |
 
 ## Open now (2026-12-18)
 - SC03h: detect + feed fixed (PR #30). Paper and tuning options planned in the engine: tasks 2.10b / 2.10c.
@@ -34,7 +35,7 @@ Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are h
 - Free Cloud check runs before each upload, so one account can overshoot 10 MB (seen 10.4 MB).
 - M110: long prints (over ~10–15 cm) and darkness; labels after the V1.9.0 `labelFit` rewrite need a real label print (M110 + B1).
 - B1: picture on the continuous roll looks distorted (labels fine); cooling starts early.
-- **R22A: first print with V1.9.2** (driver `rongta`), log wanted either way. `tspl` (other Rongtas): dry capture only.
+- R22A from the iPhone (Bluefy). `tspl` (other Rongtas): dry capture only.
 - MXW01/C9: no log yet showing whether `AE03` exists; temperature byte unverified.
 - Not tried on the phone: most camera mods, Doodle touch, Face Blend, V1.4–V1.6 features (list in the history file).
 - Test printers to buy (Canada): Niimbot D110/D11, BLE 58 mm ESC/POS, GB03 (`MARKET-AND-TEST-PRINTERS.md`).

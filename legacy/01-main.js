@@ -356,7 +356,7 @@ function setLabelLock(l){
   try{ if(lastArgs) renderBitmapToView(...lastArgs); }catch(_){}
 }
 const LABEL_DRIVERS = ['m110', 'niimbot', 'dq'];
-const labelOn = () => !!labelLock && LABEL_DRIVERS.includes($('printerModel').value);
+const labelSensor = () => LABEL_DRIVERS.includes($('printerModel').value), labelOn = () => !!labelLock && (labelSensor() || !!labelLock.any);   /* any: src/app/paper.js */
 /* V1.8.2 labels: the canvas is the label. LBL.orient 'L' turns the label (not the picture), LBL.bleed overshoots like a
    book's safe margin so small misalignment never shows white, LBL.panX/Y choose which part of the picture is on the label. */
 const LBL = (() => { try{ return Object.assign({orient: 'P', bleed: 1, panX: .5, panY: .5}, JSON.parse(localStorage.getItem('fotitasLabel2') || '{}')); }catch(_){ return {orient: 'P', bleed: 1, panX: .5, panY: .5}; } })();
@@ -483,7 +483,7 @@ async function attachDevice(targetDev){
   setState(true);
   if($('printerModel').value === 'cat' && catChars.ae01) getStatus().catch(()=>{});
   if($('printerModel').value === 'niimbot' && !regDry() && REG.niimbot.find()){ nbState.info = null; nbIdentify(REG.niimbot.find(), 'connect').then(() => { if(!(labelLock && labelLock.src === 'printer')) askPaper(); }).catch(e => { log('Niimbot info: '+errStr(e), 'err'); askPaper(); }); }
-  else if(['m110', 'dq'].includes($('printerModel').value)) askPaper();
+  else askPaper();   /* src/app/paper.js: every printer */
 }
 
 async function autoReconnectKnown(){
@@ -5178,7 +5178,7 @@ const REG = {
 /* ---------- V1.7.7 drivers (ports, see docs/PRINTER-CATALOGUE-COMPARISON.md §6). NOT printed by FOTITAS yet unless
    PRINTER_MODELS says 'owner'. M02X (phomemoDriver) and MXW01 (catDriver) above are untouched (tests/t20.js). ---------- */
 const modelOf = drv => (curModel && curModel.drv === drv) ? curModel : PRINTER_MODELS.find(m => m.drv === drv);
-const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return labelOn() ? (v === 'mark' ? 'mark' : 'gap') : 'continuous'; };   /* V1.8.3: a label size always means gap (or marks); owner 50×30 test was sent as continuous and drifted */
+const labelMedia = () => { const v = ($('labelMedia') && $('labelMedia').value) || 'auto'; return labelOn() && labelSensor() ? (v === 'mark' ? 'mark' : 'gap') : 'continuous'; };   /* V1.8.3: a label size always means gap (or marks); owner 50×30 test was sent as continuous and drifted */
 async function regHeatGate(m, jobId){   /* one-block drivers cannot pause mid-label: wait before the job instead */
   if($('heatSafe').checked && !regDry() && heatTick() > 75) await heatWait(55, jobId);
   if(!regDry()) heatAdd(monoDots(m, 0, m.length));
@@ -5907,22 +5907,9 @@ async function printOpticContinuous(){
 /* ---------- Wiring & Initialization ---------- */
 function restoreLabelPrefs(){ try{ const p = JSON.parse(localStorage.getItem('fotitasLabelPrefs') || '{}'); if(p.nx !== undefined){ $('labelNudgeX').value = p.nx; $('lnxv').textContent = p.nx; } if(p.ny !== undefined){ $('labelNudgeY').value = p.ny; $('lnyv').textContent = p.ny; } if(p.media && $('labelMedia')) $('labelMedia').value = p.media; if(p.size && p.size !== 'off' && p.size !== 'printer'){ const [w, h] = p.size.split('x').map(Number); $('labelSize').value = p.size; setLabelLock({wMm: w, hMm: h, src: 'manual'}); } }catch(_){} }
 function saveLabelPrefs(){ try{ localStorage.setItem('fotitasLabelPrefs', JSON.stringify({media: $('labelMedia').value, size: $('labelSize').value, nx: $('labelNudgeX').value, ny: $('labelNudgeY').value})); }catch(_){} }
-$('labelSize') && $('labelSize').addEventListener('change', () => { const v = $('labelSize').value; if(v === 'off') setLabelLock(null); else if(v !== 'printer'){ const [w, h] = v.split('x').map(Number); setLabelLock({wMm: w, hMm: h, src: 'manual'}); } saveLabelPrefs(); });
+$('labelSize') && $('labelSize').addEventListener('change', () => { const v = $('labelSize').value; if(v === 'off') setLabelLock(null); else if(v !== 'printer'){ const [w, h] = v.split('x').map(Number); setLabelLock({wMm: w, hMm: h, src: 'manual', any: true}); } saveLabelPrefs(); });
 $('labelMedia') && $('labelMedia').addEventListener('change', saveLabelPrefs);
 ['labelNudgeX', 'labelNudgeY'].forEach(id => $(id) && $(id).addEventListener('input', () => { $(id === 'labelNudgeX' ? 'lnxv' : 'lnyv').textContent = $(id).value; saveLabelPrefs(); if(labelLock) setLabelLock(labelLock); }));
-/* V1.8.0: label printers ask what is loaded when they connect (unless the printer reported it). Choice remembered per printer. */
-const PAPER_CHOICES = [['roll', 'Continuous roll'], ['30x20', '30×20'], ['40x30', '40×30'], ['50x30', '50×30'], ['50x40', '50×40'], ['40x60', '40×60'], ['50x80', '50×80'], ['auto', 'Auto / not sure']];
-function askPaper(){
-  const e = $('printerNote'); if(!e || !dev) return;
-  const key = 'fotitasPaper:' + (dev.name || '?'), last = (() => { try{ return localStorage.getItem(key); }catch(_){ return null; } })();
-  e.innerHTML = '🏷 What is in the printer? ' + PAPER_CHOICES.map(([v, t]) => '<button type="button" class="chip" data-paper="'+v+'" style="margin:2px'+(v === last ? ';outline:2px solid #ec4899' : '')+'">'+t+'</button>').join('');
-  e.hidden = false;
-  e.onclick = ev => { const b = ev.target.closest('button[data-paper]'); if(!b) return; const v = b.dataset.paper; try{ localStorage.setItem(key, v); }catch(_){}
-    if(v === 'roll'){ $('labelMedia').value = 'continuous'; $('labelSize').value = 'off'; setLabelLock(null); setPrinterNote('🧻 Continuous roll: prints are not cut to a label.'); }
-    else if(v === 'auto'){ $('labelMedia').value = 'auto'; $('labelSize').value = 'off'; setLabelLock(null); setPrinterNote('🏷 Auto: change it any time in Advanced → Paper.'); }
-    else { const [w, h] = v.split('x').map(Number); $('labelMedia').value = 'gap'; $('labelSize').value = v; setLabelLock({wMm: w, hMm: h, src: 'manual'}); }
-    saveLabelPrefs(); e.onclick = null; log('Paper in the printer: '+b.textContent, 'ok'); };
-}
 restoreLabelPrefs();
 try{ if(!localStorage.getItem('fotitasHeatDefaults179')){ localStorage.setItem('fotitasHeatDefaults179', '1');
   setTimeout(() => { if(+$('heatBudget').value === 200) $('heatBudget').value = 500; if(+$('heatHalf').value === 40) $('heatHalf').value = 20; if(+$('coolPause').value === 1){ $('coolPause').value = 0; $('cpv').textContent = '0s'; } ['heatBudget', 'heatHalf'].forEach(id => $(id).dispatchEvent(new Event('input'))); }, 1500); } }catch(_){}
@@ -5946,7 +5933,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.9.2 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.9.3 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
