@@ -66,8 +66,9 @@ setTimeout(async ()=>{
  T('the Roll still keeps the 384-dot picture',()=>ok(ev('last.w')===384));
  T('the slider says so',()=>ok(/1 mm .* 52 mm/.test(txt('side')),txt('side')));
  set('side',0); j=await job(); T('no margins: 54 mm, never wider than the roll',()=>is(j,576,72,432));
- set('side',1); set('dx',1.5); j=await job(); T('moved 1.5 mm to the right',()=>is(j,576,92,416));
- ev(`$('rot180').checked=true`); j=await job(); T('turned 180°: the driver turns the page, so sent mirrored',()=>is(j,576,92,416)); ev(`$('rot180').checked=false`);
+ set('side',1); set('dx',1.5); j=await job(); T('moved 1.5 mm to the right',()=>is(j,576,96,408));
+ set('dx',10); j=await job(); T('moved 10 mm: narrower, nothing beside the paper (28 mm from the middle)',()=>{ ok(j.hi<288+28*8,show(j)); return show(j); }); set('dx',1.5);
+ ev(`$('rot180').checked=true`); j=await job(); T('turned 180°: the driver turns the page, so sent mirrored',()=>is(j,576,96,408)); ev(`$('rot180').checked=false`);
  set('dx',0); set('top',5); set('after',10); j=await job(); T('5 mm before, 10 mm after = 120 more rows',()=>is(j,576,80,416,139+120));
  reset(); j=await job(); T('Back to normal',()=>is(j,576,80,416,139));
  ev(`window.__k=last; last={mono:last.mono.slice(),w:384,h:last.h}; last.mono[200]^=1`); j=await job(); T('a picture that is not the one on screen stays 48 mm',()=>is(j,576,96,384,128)); ev('last=__k');
@@ -96,7 +97,9 @@ setTimeout(async ()=>{
 
  /* 3 · cool-off */
  await conn(`mkFF('M110')`); photo(); set('cool',2); await job(); let t0=Date.now(); await job(); T('cool-off: the next print waits',()=>{ const s=(Date.now()-t0)/1000; ok(s>=1.9,s+' s'); });
- set('cool',60); ev(`WLOG.length=0; doPrint(last,false)`); await wait(400); t0=Date.now(); ev('streamAbort=true'); await done(); T('Stop ends the wait, nothing is sent',()=>{ ok(Date.now()-t0<1500); ok(ev('WLOG.length')===0,ev('WLOG.length')+' writes'); }); ev('streamAbort=false'); reset();
+ set('cool',60); ev(`WLOG.length=0; doPrint(last,false)`); await wait(400); t0=Date.now(); ev('streamAbort=true'); await done(); T('Stop ends the wait, nothing is sent',()=>{ ok(Date.now()-t0<1500); ok(ev('WLOG.length')===0,ev('WLOG.length')+' writes'); }); ev('streamAbort=false');
+ ev(`WLOG.length=0; doPrint(last,false)`); await wait(300); await conn(`mkFF('PeriPage_59E2_BLE')`); await done(); T('another printer connected during the cool-off: the waiting print is dropped',()=>ok(ev('WLOG.length')===0&&/nothing was sent/.test(ev('logEl.textContent')),ev('WLOG.length')+' writes'));
+ await conn(`mkFF('M110')`); reset();
 
  /* 4 · labels: zoom and crop work like on a roll, on every label printer */
  for(const n of ['R22_61FF','M110']){ await conn(`mkFF('${n}')`); photo(); ev(`LBL.zoom=1.7; paperApply(paperById('50x30'))`); await wait(40);

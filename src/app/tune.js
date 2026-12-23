@@ -10,13 +10,13 @@ MODEL_BY_ID.ph_m221.wide = true;
 const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], ['after', 0, 60, 1], ['cool', 0, 60, 1]];
 {
   const KEY = 'fotitasTune', all = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(_){ return {}; } };
-  let lastName = ''; const nameNow = () => { if(dev && dev.name) lastName = dev.name; return lastName; };
+  let lastName = ''; const nameNow = () => { if(dev) lastName = dev.name || '?'; return lastName; };
   const mdl = () => modelOf($('printerModel').value) || {}, base = () => ({side: mdl().wide ? 1 : 0, dx: 0, top: 0, after: 0, cool: 0});
   const read = () => { const t = base(), s = all()[nameNow()] || {}; TUNE_SET.forEach(([k, lo, hi]) => { if(typeof s[k] === 'number' && isFinite(s[k])) t[k] = Math.min(hi, Math.max(lo, s[k])); }); return t; };
   const write = t => { const a = all(); if(t) a[nameNow()] = t; else delete a[nameNow()]; try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(_){} };
   /* head in 203 dpi dots; narrow = under 48 mm: the driver shrinks the picture itself, so only spaces make sense there */
   const head = () => { const m = mdl(), w = (m.w || 384) * 203 / (m.dpi || 203); return {W: m.wide ? m.w : 384, narrow: w < 360, k: w < 360 ? 384 / w : 1, max: m.wide ? Math.min(m.w, ((LBL.rollW || 58) - 4) * 8) : 384}; };
-  const width = (t, H) => H.narrow ? 384 : Math.max(64, Math.min(H.max - 16 * t.side, H.W - 16 * Math.abs(t.dx)) & ~7);
+  const width = (t, H) => H.narrow ? 384 : Math.max(64, Math.min(H.max - 16 * t.side - (mdl().wide ? 16 * Math.max(0, Math.abs(t.dx) - 1) : 0), H.W - 16 * Math.abs(t.dx)) & ~7);   /* wide head: past 1 mm the picture gets narrower, so no ink lands beside the paper */
   const onRoll = () => !labelOn();
 
   const drawAt = w => { const R = cropRect(), side = sidewaysBanner, across = side ? R.h : R.w, along = side ? R.w : R.h, h = Math.max(8, Math.round(along * w / across));
@@ -40,9 +40,10 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   /* cool-off: counted from the end of the last print; Stop ends the wait */
   let ended = 0;
   async function coolOff(t, jobId){
-    const until = ended + t.cool * 1000; if(!t.cool || !ended || Date.now() >= until || regDry()) return;
+    const until = ended + t.cool * 1000, mine = dev; if(!t.cool || !ended || Date.now() >= until || regDry()) return;
     log('Cool-off: ' + Math.ceil((until - Date.now()) / 1000) + ' s before this print', 'ok');
-    while(Date.now() < until && !regStop(jobId)){ $('info').textContent = 'Cooling off… ' + Math.ceil((until - Date.now()) / 1000) + ' s'; await sleep(200); }
+    while(Date.now() < until && !regStop(jobId)){ $('info').textContent = 'Cooling off… ' + Math.ceil((until - Date.now()) / 1000) + ' s'; await sleep(200);
+      if(dev !== mine || !(dev && dev.gatt && dev.gatt.connected)) throw new Error('The printer was disconnected during the cool-off: nothing was sent'); }
   }
 
   /* every whole print goes through here (doPrint → curDriver().printBitmap); pieces of an endless strip do not */
@@ -69,7 +70,7 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   const reset = el('button', 'pill', 'Back to normal'); reset.type = 'button'; reset.id = 'tuneReset'; reset.addEventListener('click', () => { write(null); show(); }); box.append(reset);
   $('lpLabelOnly').after(box);
   function show(){ const t = read(), H = head(), roll = onRoll();
-    TUNE_SET.forEach(([k]) => { const r = rows[k]; r.i.value = t[k]; r.l.hidden = k !== 'cool' && (!roll || (H.narrow && (k === 'side' || k === 'dx')));
+    TUNE_SET.forEach(([k]) => { const r = rows[k]; r.i.value = t[k]; r.i.disabled = !nameNow(); r.l.hidden = k !== 'cool' && (!roll || (H.narrow && (k === 'side' || k === 'dx')));
       r.b.textContent = k === 'cool' ? t.cool + ' s' : k === 'side' ? t.side + ' mm · ' + T('picture') + ' ' + width(t, H) / 8 + ' mm' : (k === 'dx' && t.dx > 0) || k === 'after' ? '+' + t[k] + ' mm' : t[k] + ' mm'; });
     who.textContent = nameNow() ? T('Saved for this printer:') + ' ' + nameNow() : T('Connect a printer: each one keeps its own settings.'); }
   { const s = lpSync; lpSync = function(){ const r = s.apply(this, arguments); show(); return r; }; }
