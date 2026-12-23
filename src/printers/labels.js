@@ -1,7 +1,7 @@
 /* LABELS V2: TSPL / ZPL / CPCL label printers (Rongta, Zebra, Nelko, Polono…), Detonger, MakeID, DYMO LetraTag, Supvan / Katasymbol, Brother P-touch,
    Niimbot with a hand-picked print task, Instax. Plain script, needs core.js.
    Where the bytes come from (licences: docs/PRINTER-PROTOCOLS.md §13):
-     TSPL bands, ZPL compression   mohanken/label-printer (no licence: facts only; ZPL and TSPL are published languages) · RP4xx channels: blankspeaker/Rongta-Label-BLE (GPL: facts only)
+     TSPL, ZPL     published by TSC and Zebra; which Rongta speaks which: mohanken/label-printer (no licence: facts only) · RP4xx channels: blankspeaker/Rongta-Label-BLE (GPL: facts only)
      CPCL on a Rongta RPP30        wagenheimer/RongtaBleSdk (MIT)
      Polono PM290C                 ryancnelson/PM290C-labelprinter (no licence: facts only)
      Detonger / DothanTech         tony-cloud/flutter_lpapi_printer (MIT), angmengong20-ui/mo_printcoffeelabel (no licence: facts only)
@@ -18,22 +18,22 @@
   const pack = s => regPack(s.m, s.w, 0, s.h, false);
 
   /* ---- TSPL / ZPL / CPCL ---- */
-  function inkBands(d, rb, h){   /* only the parts with ink are sent */
-    const out = []; let cur = null;
-    for(let y = 0; y < h; y++){ let a = -1, z = -1; for(let b = 0; b < rb; b++) if(d[y * rb + b]){ if(a < 0) a = b; z = b; } if(a < 0) continue;
-      if(cur && y - cur.y1 <= 24){ cur.y1 = y; cur.a = Math.min(cur.a, a); cur.z = Math.max(cur.z, z); } else out.push(cur = {y0: y, y1: y, a, z}); }
+  const TILE = 64;
+  function inkTiles(d, rb, h){   /* only tiles with ink are sent: TILE rows high, cut to the used bytes left and right */
+    const out = [];
+    for(let y0 = 0; y0 < h; y0 += TILE){ const rows = Math.min(TILE, h - y0), used = Array.from({length: rb}, (_, b) => { for(let y = y0; y < y0 + rows; y++) if(d[y * rb + b]) return true; return false; }), a = used.indexOf(true); if(a >= 0) out.push({y: y0, rows, a, n: used.lastIndexOf(true) - a + 1}); }
     return out;
   }
   function tspl(c, s){
     const d = pack(s), rb = s.w >> 3, dpi = c.md.dpi, L = 'SIZE ' + mm(s.w, dpi) + ' mm,' + mm(s.h, dpi) + ' mm\r\n' + (c.media === 'mark' ? 'BLINE 3 mm,0 mm' : 'GAP ' + (c.media === 'gap' ? 3 : 0) + ' mm,0 mm') + '\r\nDIRECTION ' + (c.md.dir === undefined ? 1 : c.md.dir) + ',0\r\nREFERENCE 0,0\r\nDENSITY ' + [3, 6, 8, 11, 14][c.level - 1] + (c.md.noSpeed ? '' : '\r\nSPEED 3') + '\r\nCLS\r\n', out = [{d: txt(L)}];
-    for(const b of inkBands(d, rb, s.h)){ const n = b.z - b.a + 1, h = b.y1 - b.y0 + 1, x = new Uint8Array(n * h); for(let y = 0; y < h; y++) for(let i = 0; i < n; i++) x[y * n + i] = d[(b.y0 + y) * rb + b.a + i] ^ 255; const H = txt('BITMAP ' + b.a * 8 + ',' + b.y0 + ',' + n + ',' + h + ',0,'); out.push({d: cat(H, x), img: H.length, fill: 255, rows: h}, {d: txt('\r\n'), end: true}); }
+    for(const t of inkTiles(d, rb, s.h)){ const x = new Uint8Array(t.n * t.rows); for(let y = 0; y < t.rows; y++) x.set(d.subarray((t.y + y) * rb + t.a, (t.y + y) * rb + t.a + t.n).map(v => v ^ 255), y * t.n); const H = txt('BITMAP ' + t.a * 8 + ',' + t.y + ',' + t.n + ',' + t.rows + ',0,'); out.push({d: cat(H, x), img: H.length, fill: 255, rows: t.rows}, {d: txt('\r\n'), end: true}); }
     out.push({d: txt('PRINT 1,1\r\n'), end: true}); return out;
   }
-  function zplData(d, rb, h){   /* Zebra's ASCII compression: G–Y = 1–19, g–z = 20–400, "," rest white, "!" rest black, ":" same as the row above */
-    let out = '', prev = null; const run = (ch, n) => { let s = ''; while(n > 0){ let k = Math.min(n, 419); n -= k; if(k === 1){ s += ch; continue; } if(k >= 20){ s += String.fromCharCode(102 + Math.floor(k / 20)); k %= 20; } if(k) s += String.fromCharCode(70 + k); s += ch; } return s; };
-    for(let y = 0; y < h; y++){ let x = ''; for(let b = 0; b < rb; b++){ const v = d[y * rb + b]; x += HEX[v >> 4] + HEX[v & 15]; } if(x === prev){ out += ':'; continue; } prev = x;
-      let end = ''; const t = /(0+|FF+)$/.exec(x); if(t){ x = x.slice(0, -t[0].length); end = t[0][0] === '0' ? ',' : '!'; } for(const m of x.match(/(.)\1*/g) || []) out += run(m[0], m.length); out += end; }
-    return out;
+  /* Zebra's published ASCII compression: count letters G–Y = 1–19 and g–z = 20–400 before a hex digit, "," = rest white, "!" = rest black, ":" = the row above again */
+  const count = n => { let s = ''; for(; n > 419; n -= 400) s += 'z'; if(n >= 20) s += String.fromCharCode(102 + Math.floor(n / 20)); if(n % 20) s += String.fromCharCode(70 + n % 20); return s; };
+  function zplData(d, rb, h){
+    const rows = Array.from({length: h}, (_, y) => Array.from(d.subarray(y * rb, (y + 1) * rb), v => HEX[v >> 4] + HEX[v & 15]).join(''));
+    return rows.map((r, y) => { if(y && r === rows[y - 1]) return ':'; const runs = r.match(/(.)\1*/g), last = runs.length - 1; return runs.map((u, i) => i === last && u[0] === '0' ? ',' : i === last && u[0] === 'F' ? '!' : (u.length > 1 ? count(u.length) : '') + u[0]).join(''); }).join('');
   }
   const zpl = (c, s) => { const d = pack(s), rb = s.w >> 3, n = rb * s.h, lab = c.media !== 'continuous';
     return [{d: txt('^XA\r\n^MN' + (c.media === 'mark' ? 'M' : lab ? 'Y' : 'N') + '\r\n^PW' + s.w + '\r\n^LL' + s.h + '\r\n^LH0,0\r\n~SD' + String([6, 10, 15, 20, 26][c.level - 1]).padStart(2, '0') + '\r\n^PR3\r\n^FO0,0^GFA,' + n + ',' + n + ',' + rb + ',' + zplData(d, rb, s.h) + '^FS\r\n^PQ1\r\n^XZ\r\n'), rows: s.h, end: true}]; };   /* text: a cut graphic would leave the printer waiting, so it is sent whole */
@@ -152,10 +152,14 @@
   V2.instaxPacket = ix;
   async function jpeg(s, W, H, limit){
     const a = document.createElement('canvas'); a.width = s.w; a.height = s.h; const x = a.getContext('2d'), im = x.createImageData(s.w, s.h); for(let i = 0; i < s.m.length; i++){ im.data.fill(s.m[i] ? 0 : 255, i * 4, i * 4 + 3); im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0);
-    const g = document.createElement('canvas'); g.width = s.w >> 1; g.height = Math.max(1, s.h >> 1); const gx = g.getContext('2d'); gx.imageSmoothingQuality = 'high'; gx.drawImage(a, 0, 0, g.width, g.height);   /* film shows real greys: average the printer dots back into tones */
-    const turn = (s.w > s.h) !== (W > H) && W !== H, c = document.createElement('canvas'); c.width = W; c.height = H; const y = c.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, W, H); y.translate(W / 2, H / 2); if(turn) y.rotate(Math.PI / 2);
-    const k = Math.min(W / (turn ? s.h : s.w), H / (turn ? s.w : s.h)); y.imageSmoothingQuality = 'high'; y.drawImage(g, -s.w * k / 2, -s.h * k / 2, s.w * k, s.h * k);
-    for(let q = .92; q > .2; q -= .1){ const u = c.toDataURL('image/jpeg', q), b = Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), z => z.charCodeAt(0)); if(b.length <= limit) return b; } throw new Error('The picture is too heavy');
+    const turn = (s.w > s.h) !== (W > H) && W !== H, k = Math.min(W / (turn ? s.h : s.w), H / (turn ? s.w : s.h));
+    for(const soft of [2, 3, 5]){   /* film shows real greys: average the printer dots back into tones; softer when the file would be too big */
+      const g = document.createElement('canvas'), c = document.createElement('canvas'), gx = g.getContext('2d'), y = c.getContext('2d'); g.width = Math.max(1, Math.round(s.w / soft)); g.height = Math.max(1, Math.round(s.h / soft)); c.width = W; c.height = H;
+      gx.imageSmoothingEnabled = y.imageSmoothingEnabled = true; gx.imageSmoothingQuality = y.imageSmoothingQuality = 'high'; gx.drawImage(a, 0, 0, g.width, g.height);
+      y.fillStyle = '#fff'; y.fillRect(0, 0, W, H); y.translate(W / 2, H / 2); if(turn) y.rotate(Math.PI / 2); y.drawImage(g, -s.w * k / 2, -s.h * k / 2, s.w * k, s.h * k);
+      for(let q = .92; q > .4; q -= .1){ const u = c.toDataURL('image/jpeg', q), b = Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), z => z.charCodeAt(0)); if(b.length <= limit) return b; }
+    }
+    throw new Error('The picture is too heavy');
   }
   V2.add({id: 'instax', label: 'Fujifilm Instax Link (uses film)', short: 'Instax Link', pairs: [IX], keep: true, one: true, send: {size: 182, gap: 8},
     models: [{label: 'Instax mini / Square / Wide Link', w: 384, v2: ['INSTAX'], ev: 'printed', note: 'from javl/InstaxBLE; one print = one film; black and white picture for now'}],

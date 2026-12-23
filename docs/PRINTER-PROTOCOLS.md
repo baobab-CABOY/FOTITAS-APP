@@ -136,6 +136,8 @@ No Bluetooth GATT. Only through the iOS share sheet / AirPrint, or an ESP32/serv
 
 ## 7. Sources
 
+Licence of every repository used: §13.1.
+
 - Cat/GB0x protocol: werwolv.net/blog/cat_printer; parzivail.github.io/ble-thermal-printer; codeberg.org/joepie91/cat-printer-protocol; github.com/faijdherbe/catprinter; github.com/NaitLee/Cat-Printer
 - MXW01: github.com/guillorrr/catprinter; github.com/jeremy46231/MXW01-catprinter (PROTOCOL.md, not fetched directly); github.com/matheisenheim/agodeo-web-printer; github.com/mrinalghosh/thermo
 - Phomemo: github.com/vivier/phomemo-tools; github.com/sgrankin/phomemo (M02X, PacketLogger from iOS); pyphomemo (FF02, 128-byte chunks)
@@ -354,3 +356,119 @@ Detection in FOTITAS uses names only: TiMini's MAC-prefix and manufacturer-data 
 - Source of the command set: TSPL-II programming manual (TSC), confirmed as the label language of Rongta label printers by the labelife project (see table above). No Rongta capture yet.
 - Family fallbacks (shortest name prefixes, used only when no exact model matches): `PeriPage*`/`PPG*` → peripage; `PeriPage A9` → 576 dots; `M221`, `Q0…`, `Q1…` → m110; `Paperang*` → paperang; `NIIMBOT*` → niimbot (model id read from the printer); `RONGTA*`, `REKDOM*`, `RT-D1`, `RP4…` → tspl; `RPP02`/`RPP300` → escpos.
 - Label canvas: `labelFit` rewritten (shapes, zoom, margin). Byte layout unchanged: 384-wide buffer, label centred (left for `LEFT_ALIGNED` heads and `al: 'left'` media), nudges as before.
+
+## 13. V2 drivers and licence report (2026-12-23, all UNVERIFIED)
+
+Owner rule: a V2 driver stands beside the older one, never instead of it. Printers the older tables know keep their driver; only unknown names, or names marked "no driver", go to a V2 driver by themselves. A V2 driver picked by hand is remembered for that printer.
+
+Code: `src/printers/` (`core.js` shared sender, `deflate.js` compressors, `timini.js`, `pocket.js`, `labels.js`), `src/engine/transport/serial.js` + `src/app/classic.js` (Classic Bluetooth). Tests: `tests/t27.js` (194 jobs equal to TiMini's own bytes, fake printers for the rest), transcripts `*2`, `phtape`, `detonger`.
+
+| Driver | Printers | Channel | How a job looks |
+|---|---|---|---|
+| `cat2` | cat printers V5G, V5X, V5C, A4, ESC * | AE30 (AE03 for V5X pictures) | `51 78` / `56 88` / `22 21` packets, per-model values from the TiMini catalogue |
+| `luck2` | Luck, Lujiang, Qirui, A4 rolls | FF00 | `10 FF 10 00 n`, `10 FF F1 03`, `GS v 0` or `1F 10` + zlib, `1D 0C` / `1B 4A n`, `10 FF F1 45` |
+| `phomemo2` | M02 / T02, M02 Pro, M02S, M110, M120 | FF00 | Phomemo ESC; the M02 / T02 row leaves out `1F 11 37`, `0B`, `35`; refused on an M02X |
+| `phtape` | P12, A30, D30 with the `1F 11 24` header | FF00 | six start commands, `GS v 0`, `1B 64 0D` twice |
+| `marklife2` | P7–P15, L12, L13, Lidl DP-L13, P50, L50, P80, D100… | FF00, credits on FF03 | `10 FF` way, or `1F C0` way with zlib (1 KB window) |
+| `paperang2` | P1, P2, P3, F1 | FF00, ISSC | `02 cmd n len data crc 03`; tries the three known keys |
+| `escpos2` | receipt printers 58 / 80 / 112 mm | all serial-type channels | `GS v 0` blocks or ESC * columns |
+| `aiyin2` | PD-A4 (Jadens), Fichero D11s | FF00 | `10 FF FE 01` … `10 FF FE 45` |
+| `funny2` | Funny Print LX-D, BH-01 | FFE6 | check answer from the printer's address, numbered packets, repeats |
+| `mini2` | Instaprint CTP500, ToPrint / HPRT, Eleph P1, Orgstra S001, XEasyLabel HP6 | all serial-type channels | per TiMini recipe |
+| `label2` | Rongta TSPL, ZPL (RP420 / 421 / 425), CPCL (RPP30), Zebra BLE, Polono PM290C, Phomemo D520, Nelko, iDPRT | FF00, serial types, Zebra 38EB4A80 | published label languages |
+| `detonger` | Detonger / DothanTech | FF00 | `1F cmd len data checksum`, repeated rows |
+| `makeid` | MakeID L1-C, E1 | ABF0 | `66 len cmd … checksum`, LZO blocks, one answer per block |
+| `letratag` | DYMO LetraTag 200B | BE3DD650 | numbered pieces (number 27 is skipped) |
+| `supvan` | T50, T80, E10, T10, E11, E12 | E0FF, A002, FF00, FEE7 | `7E 5A` frames, status loop, LZMA |
+| `niimbot2` | Niimbot | E781 | same driver, the person picks the print task |
+| `instax` | Instax mini / Square / Wide Link | 70954782 | JPEG in numbered packets; every print uses film |
+| `ptouch` | Brother P-touch | Classic only | Brother raster commands |
+
+Not integrated: **Munbyn RW403B** (the only description, an issue in Niko11111/SpoolmanScale, could not be read), Supvan E16 / T16 / A16, HP Sprocket and other ZINK printers, Star and Epson printers that need their maker's kit, printers that only speak Classic Bluetooth on an iPhone.
+Not compared with the original programs byte for byte (only with fake printers we wrote): Supvan, LetraTag, Detonger, MakeID, ZPL, Instax. TiMini families are compared.
+
+### 13.1 Licence report: every repository looked at
+
+"Ported" = our code follows theirs, so their notice ships in `src/printers/NOTICE.md` (MIT) or `vendor/timini/` (Apache-2.0). "Facts only" = we took protocol facts (numbers, order of commands), no code. A repository without a licence gives no right to copy its code; GPL and AGPL code cannot go into a closed store app. Not legal advice. "None found" = no licence file and no licence statement in the README on 2026-12-23.
+
+| Repository | Commit | Licence | Used as | For |
+|---|---|---|---|---|
+| [Dejniel/TiMini-Print](https://github.com/Dejniel/TiMini-Print) | `361af97` | Apache-2.0 | ported | `cat2`, `luck2`, `phomemo2`, `mini2`, `funny2`; printer names; golden bytes |
+| [GopherTLI/open-e1-printer](https://github.com/GopherTLI/open-e1-printer) | `15a94e1` | MIT | ported | `makeid` E1 |
+| [javl/InstaxBLE](https://github.com/javl/InstaxBLE) | `804dca8` | MIT | ported | `instax` |
+| [khromov/supvan-katasymbol-printer-web-ui](https://github.com/khromov/supvan-katasymbol-printer-web-ui) | `fd7b53e` | MIT | ported | `supvan`. Its `lzma.js` comes from Supvan's own app: NOT used, our own LZMA writer instead |
+| [MultiMote/niimbluelib](https://github.com/MultiMote/niimbluelib) | `4334e54` | MIT | ported | `niimbot2` reuses the earlier port in `legacy/`; task table compared |
+| [opentlp/opentlp](https://github.com/opentlp/opentlp) | `cd3e4da` | MIT | ported | `marklife2`, `phtape` P12 / A30 |
+| [pkoevesdi/makeid-l1c-driver](https://github.com/pkoevesdi/makeid-l1c-driver) | `60f5d99` | MIT | ported | `makeid` L1-C |
+| [thermal-label/letratag](https://github.com/thermal-label/letratag) | `a8fb41e` | MIT | ported | `letratag` |
+| [tinyprinter/python-paperang](https://github.com/tinyprinter/python-paperang) | `e164cf5` | MIT | ported | `paperang2` frames |
+| [tony-cloud/flutter_lpapi_printer](https://github.com/tony-cloud/flutter_lpapi_printer) | `a1ff841` | MIT | ported | `detonger` |
+| [wagenheimer/RongtaBleSdk](https://github.com/wagenheimer/RongtaBleSdk) | `863bfb7` | MIT | ported | `label2` CPCL (RPP30), channel ids |
+| [0xMH/fichero-printer](https://github.com/0xMH/fichero-printer) | `f945a87` | MIT (README; no licence file) | facts only | `aiyin2` Fichero D11s order of commands |
+| [aaa4xu/peripage](https://github.com/aaa4xu/peripage) | `e7f7bec` | none found | facts only | PeriPage driver |
+| [angmengong20-ui/mo_printcoffeelabel](https://github.com/angmengong20-ui/mo_printcoffeelabel) | `4c879c6` | none found | facts only | Detonger P1 darkness and pace |
+| [ApOgEE/rpp02n-ble-pwa](https://github.com/ApOgEE/rpp02n-ble-pwa) | `cd86a1b` | none (README says do not reuse) | facts only | Rongta RPP02N write size |
+| [bitrate16/peripage-python](https://github.com/bitrate16/peripage-python) | `692c3cd` | GPL-3.0 | facts only | PeriPage driver |
+| [blankspeaker/Rongta-Label-BLE](https://github.com/blankspeaker/Rongta-Label-BLE) | `c03bd98` | GPL-3.0-or-later | facts only | Rongta channel FF00 / FF02, which model speaks which language |
+| [Dibyakshu/peripage-kotlin-bluetooth-printer](https://github.com/Dibyakshu/peripage-kotlin-bluetooth-printer) | `cb43b59` | MIT | facts only | PeriPage driver |
+| [eigger/hass-marklife](https://github.com/eigger/hass-marklife) | `7bf342c` | MIT (includes thermoprint, MIT) | facts only | Marklife write size and credits |
+| [eliasweingaertner/peripage-A6-bluetooth](https://github.com/eliasweingaertner/peripage-A6-bluetooth) | `188df13` | MIT | facts only | PeriPage driver |
+| [elkusbry/peripage-tool](https://github.com/elkusbry/peripage-tool) | `4fceecb` | MIT | facts only | PeriPage driver (pull request 34) |
+| [fjanicki/ptouch](https://github.com/fjanicki/ptouch) | `bc2a7c6` | MIT or Apache-2.0 | facts only | P-touch model list |
+| [fpetru104/PeripageP10Pro-webprinter-app](https://github.com/fpetru104/PeripageP10Pro-webprinter-app) | `134da9c` | MIT | facts only | PeriPage P10 |
+| [gostbear02-trainwreck/LocalPrintService](https://github.com/gostbear02-trainwreck/LocalPrintService) | `6ce81c9` | none found | facts only | `aiyin2` PD-A4 order of commands and timing |
+| [Ircama/PT-P300BT](https://github.com/Ircama/PT-P300BT) | `96d3cf4` | none found | facts only | PT-P300BT is Classic Bluetooth, 64 usable dots |
+| [jeremy46231/MXW01-catprinter](https://github.com/jeremy46231/MXW01-catprinter) | `0744587` | MIT | facts only | MXW01 |
+| [Kunkles/brother-ptouch-printer-use](https://github.com/Kunkles/brother-ptouch-printer-use) | `a7d67ed` | CC BY 4.0 | facts only | Brother P-touch behaviour |
+| [linssenste/instax-link-web](https://github.com/linssenste/instax-link-web) | `cc4d7d0` | MIT (README; no licence file) | facts only | Instax packet sizes and film sizes |
+| [marijnvandevoorde/photoboot](https://github.com/marijnvandevoorde/photoboot) | `3c9cc4d` | MIT | facts only | older Phomemo and Luck drivers |
+| [merlinschumacher/nelko-p21-print](https://github.com/merlinschumacher/nelko-p21-print) | `92c0786` | AGPL-3.0 | facts only | Nelko P21: TSPL, 96 dots, 0 = black |
+| [mgurzixo/lidlprint](https://github.com/mgurzixo/lidlprint) | `b148e04` | MIT | facts only | Lidl DP-L13 |
+| [mohanken/label-printer](https://github.com/mohanken/label-printer) | `28f9392` | none found | facts only | Rongta RP425 speaks ZPL |
+| [NaitLee/Cat-Printer](https://github.com/NaitLee/Cat-Printer) | `dc04283` | GPL-3.0 | facts only | cat printers |
+| [NielsLeenheer/ReceiptPrinterEncoder](https://github.com/NielsLeenheer/ReceiptPrinterEncoder) | `129dd3a` | MIT | facts only | receipt picture commands |
+| [NielsLeenheer/WebBluetoothReceiptPrinter](https://github.com/NielsLeenheer/WebBluetoothReceiptPrinter) | `5285c90` | MIT | facts only | receipt printer channel ids |
+| [phili-b/thermal-printer-paperangp2](https://github.com/phili-b/thermal-printer-paperangp2) | `66cf338` | none found | facts only | Paperang P2 uses FF00 |
+| [pokibon3/paperang](https://github.com/pokibon3/paperang) | `ed99d21` | none found | facts only | Paperang keys after the official app was used |
+| [ryancnelson/PM290C-labelprinter](https://github.com/ryancnelson/PM290C-labelprinter) | `18f49b0` | none found | facts only | `label2` Polono PM290C conversation |
+| [s04/phomemo](https://github.com/s04/phomemo) | `80d1d35` | MIT | facts only | older M02 Pro driver |
+| [sgrankin/phomemo](https://github.com/sgrankin/phomemo) | `a626a07` | MIT | facts only | M02X; the warning about dangerous commands |
+| [Techbrunch/peripage-p21](https://github.com/Techbrunch/peripage-p21) | `d45a9ef` | none found | facts only | PeriPage driver |
+| [transcriptionstream/phomymo](https://github.com/transcriptionstream/phomymo) | `16297c4` | MIT in the README, ISC in package.json, no licence file | facts only | Phomemo model list (D520, PM-241) |
+| [tsuzu/phomemo-p12pro](https://github.com/tsuzu/phomemo-p12pro) | `da29c38` | none found | facts only | small-window zlib header |
+| [vivier/phomemo-tools](https://github.com/vivier/phomemo-tools) | `ea0cfd3` | GPL-3.0 | facts only | M110 commands |
+| [xtawa/paperang_research](https://github.com/xtawa/paperang_research) | `dcb159b` | none found | facts only | Paperang keys |
+| [amirb401/periprint](https://github.com/amirb401/periprint) | `3cc4f9b` | none found (fonts: OFL) | looked at, nothing taken | PeriPage |
+| [cabrasky/label-printer-core](https://github.com/cabrasky/label-printer-core) | `c2d8db1` | MIT | looked at, nothing taken | printer profiles as data |
+| [ChiaraCannolee/thermal-pocket-printer-basic](https://github.com/ChiaraCannolee/thermal-pocket-printer-basic) | `0439bad` | MIT | looked at, nothing taken | pocket printers |
+| [ChrisB85/catlabel](https://github.com/ChrisB85/catlabel) | `8a081a8` | Apache-2.0 | looked at, nothing taken | cat labels |
+| [cicloid/printable](https://github.com/cicloid/printable) | `f2cb6d2` | MIT | looked at, nothing taken | background |
+| [efcroasdell/supvan-cups](https://github.com/efcroasdell/supvan-cups) | `1d9d534` | MIT | looked at, nothing taken | Supvan background (fork) |
+| [faijdherbe/catprinter](https://github.com/faijdherbe/catprinter) | `996a0dc` | none found | looked at, nothing taken | cat printers |
+| [gulp79/peripage-Web-editor](https://github.com/gulp79/peripage-Web-editor) | `8f10ef9` | none found | looked at, nothing taken | PeriPage |
+| [heeen/supvan-cups](https://github.com/heeen/supvan-cups) | `22969ec` | MIT | looked at, nothing taken | Supvan background |
+| [iscarelli/niimbot-web-bluetooth](https://github.com/iscarelli/niimbot-web-bluetooth) | `aa8d33b` | MIT | looked at, nothing taken | Niimbot |
+| [KevinGong2013/Printer](https://github.com/KevinGong2013/Printer) | `b53cf50` | Apache-2.0 | looked at, nothing taken | ESC/POS on iOS |
+| [MadeByDoru/bearprint](https://github.com/MadeByDoru/bearprint) | `ee01692` | MIT | looked at, nothing taken | background |
+| [MarvinQuevedo/s1print](https://github.com/MarvinQuevedo/s1print) | `2b2ee04` | MIT | looked at, nothing taken | S1 printers |
+| [MozgAI/sticker-mac](https://github.com/MozgAI/sticker-mac) | `43f5c22` | MIT | looked at, nothing taken | M110 family |
+| [mzramna/phomemo-t02-linux](https://github.com/mzramna/phomemo-t02-linux) | `7a7870f` | MIT | looked at, nothing taken | T02 |
+| [nik2208/fotoflash](https://github.com/nik2208/fotoflash) | `3088d4b` | MIT | looked at, nothing taken | photo printing |
+| [nik2208/raw-bt-print-bridge](https://github.com/nik2208/raw-bt-print-bridge) | `1b72e04` | none found | looked at, nothing taken | background |
+| [ouor/my-bt-printers](https://github.com/ouor/my-bt-printers) | `9c65351` | none found | looked at, nothing taken | MX10, PeriPage |
+| [paradon/lxprint](https://github.com/paradon/lxprint) | `8816fc0` | none found | looked at, nothing taken | Funny Print LX |
+| [rbaron/catprinter](https://github.com/rbaron/catprinter) | `20fe5b7` | MIT | looked at, nothing taken | cat printers |
+| [Seji64/crafts-co-pocket-printer](https://github.com/Seji64/crafts-co-pocket-printer) | `e3d8017` | none found | looked at, nothing taken | Luck family |
+| [Softovick/printwire-rs](https://github.com/Softovick/printwire-rs) | `75bd5b9` | MIT | looked at, nothing taken | background |
+| [SuperQuentin/p1-label-tool](https://github.com/SuperQuentin/p1-label-tool) | `6ea217b` | none found | looked at, nothing taken | ToPrint P1 background |
+| [theacodes/phomemo_m02s](https://github.com/theacodes/phomemo_m02s) | `dbe985f` | MIT | looked at, nothing taken | M02S |
+| [thermal-label/labelife](https://github.com/thermal-label/labelife) | `72bcf85` | MIT | looked at, nothing taken | Phomemo background |
+| [thermal-label/marklife](https://github.com/thermal-label/marklife) | `fd5580b` | MIT | looked at, nothing taken | Marklife background |
+| [thirteen37/niim](https://github.com/thirteen37/niim) | `9eab4ce` | none found | looked at, nothing taken | Niimbot |
+| [tomLadder/thermoprint](https://github.com/tomLadder/thermoprint) | `51967b7` | MIT (README badge; no licence file) | looked at, nothing taken | Marklife background |
+| [Trahomich/mxprint](https://github.com/Trahomich/mxprint) | `21e567b` | MIT | looked at, nothing taken | MX printers |
+| [veli-ozturk/mxw01-sticker-printer](https://github.com/veli-ozturk/mxw01-sticker-printer) | `1122c05` | MIT | looked at, nothing taken | MXW01 |
+| [wcpos/monorepo](https://github.com/wcpos/monorepo) | `a39e589` | MIT | looked at, nothing taken | receipt printers |
+
+Also: ljprint and cydysm/P1Label (both GPL-3.0, seen in search results, not downloaded), an21p/nelko-pm230 (download failed, not used).
+What to do with this: keep the two notice files in every build, and show them in the app's About / licences page before the store release (`docs/LAUNCH-CHECKLIST.md`).

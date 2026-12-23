@@ -3,6 +3,14 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Connect a Classic Bluetooth printer": "Connecter une imprimante Bluetooth classique",
+"For older printers: pair it in the computer’s Bluetooth settings, choose its driver in the printer list, then tap here.": "Pour les imprimantes plus anciennes : jumelle-la dans les réglages Bluetooth de l’ordinateur, choisis son pilote dans la liste des imprimantes, puis touche ici.",
+"Choose a V2 driver in the printer list first": "Choisis d’abord un pilote V2 dans la liste des imprimantes",
+"Disconnect the other printer first": "Déconnecte d’abord l’autre imprimante",
+"Printer: low battery": "Imprimante : batterie faible",
+"Printer: check paper and cover": "Imprimante : vérifie le papier et le capot",
+"Instax: no film left": "Instax : plus de film",
+"The printer does not answer": "L’imprimante ne répond pas",
 "Printer not in the list? Tap Connect again to see every device": "L’imprimante n’est pas dans la liste ? Touche encore Connecter pour voir tous les appareils",
 "Printer: no paper": "Imprimante : plus de papier",
 "Printer: the cover is open": "Imprimante : le capot est ouvert",
@@ -2438,6 +2446,14 @@ window.FOTITAS_I18N = {
 "You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
 },
 "es": {
+"Connect a Classic Bluetooth printer": "Conectar una impresora Bluetooth clásica",
+"For older printers: pair it in the computer’s Bluetooth settings, choose its driver in the printer list, then tap here.": "Para impresoras antiguas: empareja la impresora en los ajustes Bluetooth del ordenador, elige su controlador en la lista de impresoras y toca aquí.",
+"Choose a V2 driver in the printer list first": "Elige primero un controlador V2 en la lista de impresoras",
+"Disconnect the other printer first": "Desconecta primero la otra impresora",
+"Printer: low battery": "Impresora: batería baja",
+"Printer: check paper and cover": "Impresora: revisa el papel y la tapa",
+"Instax: no film left": "Instax: no queda película",
+"The printer does not answer": "La impresora no responde",
 "Printer not in the list? Tap Connect again to see every device": "¿La impresora no está en la lista? Toca Conectar otra vez para ver todos los dispositivos",
 "Printer: no paper": "Impresora: sin papel",
 "Printer: the cover is open": "Impresora: la tapa está abierta",

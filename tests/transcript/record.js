@@ -43,6 +43,15 @@ const PRINTERS=[
  {id:'paperang', dev:'Paperang',    model:'paperang', svc:'ppg',   note:'Paperang (unverified)'},
  {id:'tspl',     dev:'RONGTA',      model:'tspl',     svc:'ff00',  note:'Rongta TSPL labels (unverified)'},
  {id:'custom',   dev:'MTP-II',      model:'custom',   svc:'18f0',  force:true, profile:'escpos', note:'Printer profile (★) from the built-in ESC/POS template (unverified)'},
+ {id:'cat2',     dev:'JXM800',      model:'cat2',     svc:'ae30',  note:'V2 driver: cat A4, ESC * columns (unverified)'},
+ {id:'luck2',    dev:'LuckP_A41_1', model:'luck2',    svc:'ff00',  note:'V2 driver: Luck A4 (unverified)'},
+ {id:'phomemo2', dev:'M110',        model:'phomemo2', svc:'ff00',  force:true, note:'V2 driver: Phomemo M110, Print Master bytes (unverified)'},
+ {id:'marklife2',dev:'P15_AB12',    model:'marklife2',svc:'ff00',  note:'V2 driver: Marklife P15 (unverified)'},
+ {id:'phtape',   dev:'P12_AB12',    model:'phtape',   svc:'ff00',  note:'V2 driver: Phomemo P12 tape (unverified)'},
+ {id:'escpos2',  dev:'POS-58',      model:'escpos2',  svc:'18f0',  force:true, note:'V2 driver: receipt printer 58 mm (unverified)'},
+ {id:'aiyin2',   dev:'PD-A4_1',     model:'aiyin2',   svc:'ff00',  note:'V2 driver: PD-A4 roll (unverified)'},
+ {id:'label2',   dev:'RP425_1',     model:'label2',   svc:'ff00',  force:true, note:'V2 driver: Rongta RP425 in ZPL (unverified)'},
+ {id:'detonger', dev:'DETONG',      model:'detonger', svc:'ff00',  note:'V2 driver: Detonger labels (unverified)'},
 ];
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
 /* Pictures, fake printer answers and the transcript format are shared with the new engine (task 2.2):
