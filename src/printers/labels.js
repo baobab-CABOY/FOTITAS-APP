@@ -65,7 +65,7 @@
       out.push({d: dt(0x28, []), end: true}); return out; }});
 
   /* ---- MakeID ---- 66 lengthLE cmd data checksum; pictures in LZO blocks, the printer answers each block */
-  const mk = (cmd, d) => { const b = B(0x66, le(5 + d.length), cmd, d.length ? cat(d) : []); return cat(b, B(-b.reduce((a, x) => a + x, 0) & 255)); };
+  const mk = (cmd, d) => { const p = cat(d.map(x => typeof x === 'number' ? B(x) : x)), b = cat(B(0x66, le(5 + p.length), cmd), p); return cat(b, B(-b.reduce((a, x) => a + x, 0) & 255)); };
   const MKERR = {1: 'no tape', 3: 'tape used up', 4: 'no tape', 5: 'tape chip not detected', 6: 'cover open', 8: 'too hot', 13: 'no tape', 15: 'tape error', 16: 'cancelled on the printer'};
   V2.add({id: 'makeid', label: 'MakeID L1 / E1 label makers', short: 'MakeID', labels: true, pairs: [['abf0', 'abf1', 'abf2'], PAIR.spp], one: true, send: {size: 180, gap: 4, rows: 60}, maxRows: 2400,
     models: [{label: 'MakeID L1-C (16 mm tape)', v: 'l1', w: 96, v2: ['L1C', 'L1-C'], ev: 'printed', note: 'from pkoevesdi/makeid-l1c-driver'}, {label: 'MakeID E1 (tape)', v: 'e1', w: 96, v2: ['MakeID'], ev: 'printed', note: 'from GopherTLI/open-e1-printer', send: {size: 58, gap: 8}}],
@@ -152,8 +152,9 @@
   V2.instaxPacket = ix;
   async function jpeg(s, W, H, limit){
     const a = document.createElement('canvas'); a.width = s.w; a.height = s.h; const x = a.getContext('2d'), im = x.createImageData(s.w, s.h); for(let i = 0; i < s.m.length; i++){ im.data.fill(s.m[i] ? 0 : 255, i * 4, i * 4 + 3); im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0);
+    const g = document.createElement('canvas'); g.width = s.w >> 1; g.height = Math.max(1, s.h >> 1); const gx = g.getContext('2d'); gx.imageSmoothingQuality = 'high'; gx.drawImage(a, 0, 0, g.width, g.height);   /* film shows real greys: average the printer dots back into tones */
     const turn = (s.w > s.h) !== (W > H) && W !== H, c = document.createElement('canvas'); c.width = W; c.height = H; const y = c.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, W, H); y.translate(W / 2, H / 2); if(turn) y.rotate(Math.PI / 2);
-    const k = Math.min(W / (turn ? s.h : s.w), H / (turn ? s.w : s.h)); y.drawImage(a, -s.w * k / 2, -s.h * k / 2, s.w * k, s.h * k);
+    const k = Math.min(W / (turn ? s.h : s.w), H / (turn ? s.w : s.h)); y.imageSmoothingQuality = 'high'; y.drawImage(g, -s.w * k / 2, -s.h * k / 2, s.w * k, s.h * k);
     for(let q = .92; q > .2; q -= .1){ const u = c.toDataURL('image/jpeg', q), b = Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), z => z.charCodeAt(0)); if(b.length <= limit) return b; } throw new Error('The picture is too heavy');
   }
   V2.add({id: 'instax', label: 'Fujifilm Instax Link (uses film)', short: 'Instax Link', pairs: [IX], keep: true, one: true, send: {size: 182, gap: 8},

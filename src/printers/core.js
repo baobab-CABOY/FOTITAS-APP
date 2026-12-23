@@ -93,7 +93,7 @@
           open = true;
           if(s.img !== undefined){
             await send(s.d.subarray(0, s.img), s); const body = s.d.subarray(s.img), n = await send(body, Object.assign({stop: true}, s));
-            if(!dry && n < body.length){ skip = true; await send(new Uint8Array(body.length - n).fill(s.fill || 0), Object.assign({}, s, {end: true})); }
+            if(!dry && n < body.length){ skip = true; await send(new Uint8Array(body.length - n).fill(s.fill || 0), Object.assign({}, s, {end: true, rows: (s.rows || 0) * (1 - n / body.length)})); }
           } else await send(s.d, s);
           if(s.d && s.ms) await regPause(s.ms);
         }
@@ -162,7 +162,7 @@
   detectModel = function(){
     const name = (dev && dev.name) || '', keep = memory()[name];
     if(keep && DRV[keep.drv] && find(DRV[keep.drv])){ curModel = MODEL_BY_ID[keep.model] || hits(name, keep.drv)[0] || DRV[keep.drv].models[0]; log('Using the driver you chose for this printer: ' + DRV[keep.drv].label, 'ok'); return keep.drv; }
-    const old = oldDetect.apply(this, arguments), known = modelMatches(name).some(m => m.drv !== 'none');
+    const old = oldDetect.apply(this, arguments), by = printerByName(name), known = modelMatches(name).some(m => m.drv === old) || !!(by && by.id === old);   /* known = the older table itself says this driver, not a guess from the services */
     if(old && (known || old === 'tiny' || (old === 'cat' && !hits(name).length))) return old;
     const m = hits(name).find(x => find(DRV[x.drv])); if(m){ curModel = m; return m.drv; }
     return old;
@@ -179,6 +179,6 @@
     try{ localStorage.setItem(KEY, JSON.stringify(all)); }catch(_){} };
   $('printerModel').addEventListener('change', () => setTimeout(learn, 0)); { const s = $('printerVariant'); if(s) s.addEventListener('change', () => setTimeout(learn, 0)); }
 
-  window.V2 = {add, DRV, PAIR, SERIAL, B, cat, txt, le, be, be4, le4, starts, hits, refused, byName: (id, n) => hits(n, id)[0] || null,
+  window.V2 = {add, DRV, oldDetect: () => oldDetect(), PAIR, SERIAL, B, cat, txt, le, be, be4, le4, starts, hits, refused, byName: (id, n) => hits(n, id)[0] || null,
     names: () => { const s = new Set(); Object.values(DRV).forEach(d => d.models.forEach(m => m.v2.forEach(n => { if(typeof n === 'string') s.add(n); }))); (V2.extraNames || []).forEach(n => s.add(n)); return [...s]; }};
 }
