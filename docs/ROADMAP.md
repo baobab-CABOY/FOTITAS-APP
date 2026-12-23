@@ -42,6 +42,7 @@ Checklist for 1.1:
 - [ ] Password reset without the owner
 - [ ] Demo account and review notes for Apple; new privacy label
 - [ ] Mod sharing uses the universal file (§5) or converts to it later without loss
+- [ ] Growth fixes marked "1.1" in §7b (thumbnails, feed, limits on the server)
 
 "Momentum" is the owner's call. Suggested signal: 1.0 is out for two weeks with no serious printing bug.
 
@@ -156,6 +157,22 @@ What makes it universal in practice:
 - Pro is a one-time unlock plus creative packs, in stage 7. Price is open.
 - No printer brand names on the store page. The "works with" gallery is on the website.
 - Income figures in older files are guesses, not targets.
+
+## 7b. Growing to 100,000, then 1 million users
+
+Owner, 2026-12-23: yes. The approved stack stays (Capacitor, Supabase, Cloudflare): creating and printing happen on the phone, so only accounts and Community load the servers. Nothing here comes before 1.0.
+
+| Fix | What | When |
+|---|---|---|
+| **Pictures** | Small thumbnails in the feed; picture addresses built in one place, so storage can move | 1.1 |
+| | Move Community pictures to Cloudflare R2 | Picture traffic costs over about US$50 a month |
+| **Feed** | Load the next page from the last post seen, not by counting rows (`range()` today); cache the public feed | 1.1, with the Montréal database |
+| **Limits** | Word filter on the server; daily post limit that delete-and-repost cannot get around | 1.1 |
+| **Moderation** | Automatic screening before the owner's approval, plus helpers | More posts than the owner can approve in a day; at the latest about 50,000 active users a month |
+
+Also: paid Supabase plan with backups at 1.1 · load test at about 50,000 active users a month · bigger database and a part-time developer on the way to 1 million.
+Rough server cost, **an estimate, not a promise**: about US$100 a month at 100,000 active users, US$700–800 at 1 million if 20% sign in, US$3,500 or more if everybody does. Email, moderation, AI help and store fees not included.
+**Not decided:** crash reports (Sentry or similar). It is a new service and needs the owner's yes.
 
 ## 8. Task cards → stages
 
