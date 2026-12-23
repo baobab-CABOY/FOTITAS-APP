@@ -27,7 +27,7 @@ A mod is one card in `#tabGrid` (`<div class="card tab-card" id="tab<Name>Card">
 3. **Reopen after OFF = ON again.** There is always a way back on. Moving any of its controls while it is open also turns it back on.
 4. **Closing ≠ OFF.** Closing the card keeps the mod working and shows the green ON switch.
 5. **Reset and start-up = OFF.** `Reset` and every app start leave every mod off. Re-firing sliders (Reset does it to show default values) must not switch a mod on: every apply function returns early while `window.fotQuiet` is in the future.
-6. **Its own state only.** A mod never changes another mod's state. It works from the original photo (`lastPlainSrc` / its base), not from the previous mod's result, unless it is a TRANSFORM in a stack (see the pipeline in `docs/ROADMAP.md`).
+6. **Its own state only.** A mod never changes another mod's state. It works from the original photo (`lastPlainSrc` / its base), not from the previous mod's result, unless it is a TRANSFORM in a stack (MAKE → TRANSFORM → SHAPE, `docs/DECISIONS.md` 2026-12-13).
 7. **No surprise scroll, no layout jump.** Opening a mod never moves the other tiles. Rebuilding a list keeps the page where it is (`keepScroll`).
 8. **Saves its work.** The session save (every 5 s) keeps the picture, the form values and the open cards. A mod that keeps extra pictures (like Short story or Video) keeps them in its own object or its own IndexedDB store.
 9. **Translatable, safe.** Every visible string needs a French and a Spanish line. No uploads, no outside services, no new library without the owner's OK.
@@ -66,11 +66,9 @@ document.querySelector('#tabXyzCard > .tab-toggle').addEventListener('click', ()
 // rule 5: add XYZ.reset() to allModsOff()
 ```
 
-## 5. Proposal: mods as separate files (needs the owner's OK)
+## 5. Where mods are going
 
-The app is one `index.html` on purpose (AGENTS.md). For now each mod is a separate *unit inside* the file: its own card, its own state object, its own `MODS` / `MOD_ON` entries and its own block of code with a header comment.
-
-The next step, when the build is split for the App Store / Google Play port (`docs/STORE-PORT.md`), is one file per mod, `mods/<name>.js`, with this same contract and a manifest (`mods/index.json`). This is written in `docs/ROADMAP.md` and needs a decision before anyone starts it.
+Today each mod is a separate *unit inside* the old files. In stage 5 of `docs/ROADMAP.md` each becomes its own folder behind a mod host, **with an SD and an HD version** (§4) and the universal file header (§5). SD must stay exactly the picture of today. Until then this contract applies, and new mods are paused.
 
 ## V1.9.0 additions (2026-12-15)
 - OFF keeps the mod's settings. Frame: OFF hides frame / stamp / caption and remembers them; reopening Frame brings them back if nothing else was set. Paper & labels: OFF = continuous roll, nudges / margin / darkness / zoom kept.

@@ -1,5 +1,7 @@
 # FOTITAS platform business strategy
 
+> **ARCHIVED 2026-12-23. Not a plan any more.** The only order of work is `docs/ROADMAP.md`. Kept for ideas. Prices and income are guesses.
+
 **Owner direction confirmed:** platform ambition; founder role = creative founder with a team/AI-assisted execution model.  
 **Strategy snapshot:** 2026-11-30  
 **Status:** strategic proposal and planning model; not a commitment to build every layer.  

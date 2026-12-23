@@ -2,7 +2,7 @@
 
 Started 2026-12-17 (Claude, owner request: "add General-Legal/legal-templates to the roadmap, build the contracts for using the app, criticise, make the best one to protect me and the company").
 
-**Not legal advice.** Claude is not a lawyer. Everything here is a drafting and research aid for the lawyer review planned in `ROADMAP.md` and `LAUNCH-CHECKLIST.md` (A1, A4, A5, A6, A8).
+**Not legal advice.** Claude is not a lawyer. Everything here is a drafting and research aid for the lawyer review planned in `ROADMAP.md` (stages 2 and 3) and `LAUNCH-CHECKLIST.md` (A1, A4, A5, A6, A8).
 
 ## Files
 
