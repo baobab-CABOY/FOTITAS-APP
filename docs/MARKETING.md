@@ -1,4 +1,4 @@
-# FOTITA: marketing material and ad references
+# FOTITAS: marketing material and ad references
 
 Last updated 2026-12-01. Images live in `marketing/` in the repo (the Project can only hold text, so this page lists them).
 
@@ -11,4 +11,6 @@ Last updated 2026-12-01. Images live in `marketing/` in the repo (the Project ca
 ## Ideas for our own ads (not decided)
 - Same "many printers" idea, but drawn in our zine / collage style, with the FOTITA cut-out logo.
 - Only list printers marked verified in `STATUS.md` (today: Phomemo M02X and the C9 / MXW01, owner-reported).
-- Show real prints made with FOTITA (stickers, posters, murals) rather than renders.
+- Show real prints made with FOTITAS (stickers, posters, murals) rather than renders.
+- App Store images: no printer brand names (`IOS-PATH.md` §4). The "works with" photo gallery goes on the website.
+- Pitch: "No account needed, no tracking, no ads."

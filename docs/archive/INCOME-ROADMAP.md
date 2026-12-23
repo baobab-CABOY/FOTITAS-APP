@@ -1,5 +1,7 @@
 # FOTITAS income roadmap and projections
 
+> **ARCHIVED 2026-12-23. Not a plan any more.** The only order of work is `docs/ROADMAP.md`. Kept for market research. Prices and income are guesses.
+
 **Research snapshot:** 2026-11-29  
 **Status:** planning model; not a forecast. All amounts USD unless stated otherwise.
 

@@ -1,14 +1,16 @@
 # FOTITAS architecture review and implementation plan
 
-Written 2026-12-17 by Claude Fable (chief-architect session), from `main` at `a0dc7af` (V1.9.1). Status: **proposal; the five owner decisions in §11 were approved 2026-12-17.** Nothing here is built. No existing file was changed.
+Written 2026-12-17 by Claude Fable (chief-architect session), from `main` at `a0dc7af` (V1.9.1). Status: **contracts and task cards (how). The order of work is `docs/ROADMAP.md` (when).** The five owner decisions in §11 were approved 2026-12-17; two changed on 2026-12-23: Community comes in 1.1, not in the first iPhone release, and mods get SD and HD.
 
 **Evidence.** `UPGRADE-PLAN` and `CRITICAL-REVIEW` are now in `docs/archive/` (moved 2026-12-17). `L1234` = line of `index.html` at `a0dc7af`. `CODE-MAP` = `docs/CODE-MAP.md`. Anything not cited is marked **guess**. I read 31 KB of `index.html`; "not read" marks what I did not see.
 
-**Owner answers this is built on (2026-12-17):** friends' link updates only on "release", a build step is allowed · the Roll lives on the device first, cloud backup is a switch that starts off · the first iPhone release includes accounts and Community · first-screen mods are chosen later · about 3 test accounts, a clean database rebuild is fine · no human developer for now.
+**Owner answers this is built on (2026-12-17):** friends' link updates only on "release", a build step is allowed · the Roll lives on the device first, cloud backup is a switch that starts off · the first iPhone release includes accounts and Community (**changed 2026-12-23: 1.1**) · first-screen mods are chosen later · about 3 test accounts, a clean database rebuild is fine · no human developer for now.
 
 > **2026-12-18:** trimmed to what a task needs (§2, §3, §5, §6, §10). Corrections from the old §12/§13 are folded into §10 (order P3 mods → P4 database, drivers per family, 1.5 origins, new 1.5b, 30-line tolerance). Reasoning, verdicts, risks and owner decisions: `docs/archive/ARCHITECTURE-REVIEW-NOTES.md` (sections keep their numbers).
 
 ## 2. Target architecture
+
+> **Folders since 2026-12-23** (`ROADMAP.md` §3): `src/core/` (pipeline, mods, tools, camera, library), `src/print/` (transport, guard, drivers, detect), `src/online/`, `apps/<name>/`. The tree below is the older layout with the same boundaries; `src/engine/` and `src/printers/` move in stage 4.
 
 **New code is written once, in small modules behind written contracts. The old code is not re-sorted: it shrinks as each job moves out.**
 
@@ -103,22 +105,25 @@ interface Driver { tunables: { speed?: { min: number; max: number; auto: number 
                                heat?: { min: number; max: number; auto: number; safeMax: number };   // safeMax: guard caps it (heat rule)
                                encodings?: ('raw' | 'compressed')[] } }
 
-// ── Picture pipeline 🔒 (the data shape now, the code in P4)   MAKE → TRANSFORM (0–3) → SHAPE (0–1) → DEVELOP → Print
+// ── Picture pipeline 🔒 (the data shape now, the code in stage 5)   MAKE → TRANSFORM (0–3) → SHAPE (0–1) → DEVELOP → Print
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 type AssetRef = string;                                       // sha-256 of the file's bytes
 interface Step { mod: string; v: number; params: { [k: string]: Json }; assets?: AssetRef[] }
-interface Recipe { v: 1; make: Step | null; transforms: Step[]; shape: Step | null;
+interface Recipe { v: 1; size: 'sd' | 'hd'; seed: number; make: Step | null; transforms: Step[]; shape: Step | null;
   develop: { look: string; params: { [k: string]: Json } }; paper: { id: string; widthPx: number } }
 // render(recipe, files, target) → Promise<{ preview: CanvasLike; mono: Mono }>
 
-// ── Mod plug-in (shape now, host in P4)
+// ── Mod plug-in (shape now, host in stage 5)
 type CanvasLike = HTMLCanvasElement | OffscreenCanvas;
 interface ModDef<P> { id: string; v: number; stage: 'make' | 'transform' | 'shape' | 'experience' | 'root';
   beta?: boolean; needsInput?: boolean; defaults: P;
+  sizes: ('sd' | 'hd')[];                                     // ROADMAP §4: SD = today's picture; HD = whole original; ['sd'] = no HD yet
   render(input: CanvasLike | null, params: P, env: ModEnv): CanvasLike | Promise<CanvasLike>;   // PURE
   ui?(host: ModHost<P>): { unmount(): void };                 // builds its controls, calls host.set()
   migrate?(old: unknown, fromV: number): P }
-interface ModEnv { canvas(w: number, h: number): CanvasLike; ctx(c: CanvasLike): CanvasRenderingContext2D;
+interface ModEnv { size: 'sd' | 'hd'; target: { w: number; h: number };   // given by the host, in the recipe too; settings are % of width
+  random(): number;                                           // seeded, so SD and HD match
+  canvas(w: number, h: number): CanvasLike; ctx(c: CanvasLike): CanvasRenderingContext2D;
   asset(r: AssetRef): Promise<CanvasLike>; t(key: string): string }
 interface ModHost<P> { el: HTMLElement; params: P; set(p: Partial<P>): void; t(key: string): string }
 
@@ -139,7 +144,7 @@ interface Library {
   exportFile(ids: string[]): Promise<Blob>;                   // .fotitas v2; v1 files still import
   importFile(f: Blob): Promise<{ added: number; skipped: number; errors: string[] }> }   // all or nothing
 
-// ── Cloud (shape now, built in P3)
+// ── Cloud (shape now, built in stage 3)
 // Account: signUp(user, pass, is14: true) · signIn · signOut · exportMe() · deleteMe(pass, keepPosts)
 type BackupOp = { op: 'add'; item: RollItem } | { op: 'meta'; id: string; tags?: string[]; star?: boolean; at: string }
               | { op: 'remove'; id: string; at: string };
@@ -263,11 +268,11 @@ Transcript lines, the same for the old code and the new so they can be compared:
  * @type {import('../../contracts').ModDef<P>}
  */
 export const mirror = {
-  id: 'mirror', v: 1, stage: 'transform',
+  id: 'mirror', v: 1, stage: 'transform', sizes: ['sd', 'hd'],
   defaults: { mode: 'bighead', amount: 60, pos: 50, posX: 50, zoom: 100 },   // TODO: today's real defaults
   render(input, p, env) {
     if (!input) throw new Error('mirror needs a picture');
-    const W = Math.min(640, input.width), H = Math.max(2, Math.round(W * input.height / input.width));
+    const { w: W, h: H } = env.target;                        // SD: the host gives today's 640 px; HD: the whole picture. Never a limit in here
     const a = env.canvas(W, H); env.ctx(a).drawImage(input, 0, 0, W, H);
     /* … body of funnyMirror(), with $('fmZoom') → p.zoom and FM_X → p.posX … */
     return a;
@@ -329,20 +334,7 @@ I am not a lawyer: the Law 25 points need your lawyer's check.
 
 ## 10. Implementation backlog
 
-**Plan changed 2026-12-21 (owner): shortest path to the App Store.** The App Store needs native Bluetooth, not clean code, so the iPhone app wraps today's app (Capacitor) as soon as Bluetooth is native, and the rest of the restructure continues after launch.
-
-| Step | What | Tasks | Owner part |
-|---|---|---|---|
-| A | Finish Phase 1 | 1.4, 1.5, 1.5b | export data (5 min), connect Cloudflare, buy domain |
-| B | Native-ready Bluetooth + heat guard | 2.3, 2.4 | test card M02X + C9 |
-| C | **iPhone spike moved up** (was 2.13): today's app inside Capacitor, native Bluetooth | 2.13 | print from Xcode on your Mac |
-| D | Apple minimum: privacy page, account deletion, icons, review notes; Community only if D-Community stays yes | new | decide Community at launch |
-| E | TestFlight (you + friends), then App Store | release | print tests, release "merge" |
-| After launch | engine drivers 2.5–2.12 (incl. 2.10b/2.10c tuning), recipe and mods (**P3**), data foundation (**P4**), dissolve legacy (P5), Android + Pro (P7) | | |
-
-**Scope rule (owner, 2026-12-21):** nothing new before launch unless it fixes a real bug or Apple needs it. Transcripts keep every driver's bytes locked throughout.
-
-Phase numbers below (old order): P3 = recipe and mods, P4 = data foundation (the table under "Later phases" is right; the old summary line had them swapped).
+**The order is in `docs/ROADMAP.md` (§1 stages, §8 which card belongs to which stage).** The phases below are only the addresses of the cards, not an order. The plan of 2026-12-21 (steps A–E) is replaced.
 
 **S** = Sonnet builder · **H** = Haiku chores · **O** = Opus reviewer after the builder · Print = you must print.
 
@@ -381,7 +373,7 @@ Calendar time is set by print tests: about 6–8 owner print sessions. **One dri
 | 2.10c | **Added 2026-12-20 (owner).** Tuning UI: Paper panel (speed, heat, margins, space after, cool-off) and Advanced (data format, piece size, pause), greyed out where a driver has no `tunables` entry; saved per printer | `src/app/`, `index.html` | Auto = today's transcripts for every driver; FR + ES strings | S | medium | SC03h + M02X: one print with sliders moved |
 | 2.11 | Detect and the model table (L3628) | `src/engine/detect.js`, `data/printers.json` | Name → driver identical for every row | S | medium | connect each owned printer; check "Detected:" |
 | 2.12 | Engine on by default: a week in beta, then stable; delete the old printer code; lint: no Bluetooth outside `transport/`, no page access in `engine/` | `legacy/` shrinks | Ratchet drops; lint green | S + O | high | full `TESTING.md`, all 4 printers, before the tag |
-| 2.13 | iPhone spike (if D1 = yes): Capacitor shell + native transport | `apps/ios/`, `src/engine/transport/capacitor.js` | Test card on M02X + C9 from Xcode, log saved | S, on your Mac | medium | yes |
+| 2.13 | **First card now (ROADMAP stage 1).** iPhone print test: Capacitor shell with today's app, our own small Swift plugin (`@capacitor-community/bluetooth-le` 9.0.0 says "sent" without waiting for `canSendWriteWithoutResponse`), and a native twin of `createLegacyBT()`, because the old drivers expect browser objects | `apps/ios/`, `src/engine/transport/capacitor.js` | Test card on M02X + C9 from Xcode, log saved | S, on your Mac | medium | yes |
 
 ### Later phases
 
@@ -389,9 +381,9 @@ Costs are **guesses** at published API prices; on a subscription, read the task 
 
 | Phase | One line | Tasks | AI cost |
 |---|---|---|---|
-| P3 Recipe and mods | Recipe store, mod host, mods moved 3–4 at a time, on-demand loading, `shelf.json`; new mods resume once the host exists | ~18 | 150–350 $ |
-| P4 Data foundation | New database (migrations, policy tests incl. `profiles_guard` tier reset, post status; guard trigger on `cmods update own`: authors edit only title/description/json); Library with the Roll on the device; backup switch; export and delete tests | ~12 | 60–150 $ |
-| P5 Dissolve legacy | Shell, Community screens and safe HTML into `src/`; delete `legacy/` | ~15 | 120–300 $ |
-| P6 iPhone | IOS-PATH I1–I4 on the engine; Apple review pack with Community | ~12 | 100–300 $ + Apple 99 $/yr |
-| P7 Android, Pro | Same shell; purchases | ~8 | 60–200 $ |
+| P3 Recipe and mods (ROADMAP stage 5) | Recipe store, mod host, mods moved 3–4 at a time, on-demand loading, `shelf.json`; new mods resume once the host exists | ~18 | 150–350 $ |
+| P4 Data foundation (stage 3) | New database (migrations, policy tests incl. `profiles_guard` tier reset, post status; guard trigger on `cmods update own`: authors edit only title/description/json); Library with the Roll on the device; backup switch; export and delete tests | ~12 | 60–150 $ |
+| P5 Dissolve legacy (stage 6) | Shell, Community screens and safe HTML into `src/`; delete `legacy/` | ~15 | 120–300 $ |
+| P6 iPhone (stages 1–3) | Today's app in the shell first; Apple review pack; Community in 1.1 | ~12 | 100–300 $ + Apple 99 $/yr |
+| P7 Android, Pro (stage 7) | Same shell; purchases | ~8 | 60–200 $ |
 

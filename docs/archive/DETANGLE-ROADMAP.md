@@ -1,5 +1,7 @@
 # Detangling roadmap (one page)
 
+> **ARCHIVED 2026-12-23. Not a plan any more.** The only order of work is `docs/ROADMAP.md`. Its loop and review levels moved to `ROADMAP.md` §9.
+
 **Status: PROPOSAL, 2026-12-23 (Claude, at the owner's request).** Until the owner says yes, the plan of record stays `docs/ARCHITECTURE-REVIEW.md` §10. The agent rule in §4 is already agreed (`docs/DECISIONS.md`, 2026-12-23).
 
 **Why it was confusing:** the repo holds three numberings for the same work: steps A–E and tasks 1.1–2.13 / P3–P7 (`ARCHITECTURE-REVIEW.md` §10), and steps 0–10 (`REVIEW-2026-12-23.md` §5). Here there are six stages. The old numbers stay only as addresses for the details.

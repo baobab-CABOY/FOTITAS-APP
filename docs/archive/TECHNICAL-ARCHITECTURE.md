@@ -1,5 +1,7 @@
 # FOTITAS technical architecture
 
+> **ARCHIVED 2026-12-23. Not a plan any more.** The only order of work is `docs/ROADMAP.md`. Replaced by `docs/ARCHITECTURE-REVIEW.md` (contracts) and `ROADMAP.md` §3 (parts). React is not the plan: plain files, React only if a screen needs it.
+
 **Status:** owner-approved target architecture; implementation not started.  
 **Decision date:** 2026-12-01  
 **Scope:** long-term web, iOS and Android platform, with gradual migration from the existing V1.4.1 app.

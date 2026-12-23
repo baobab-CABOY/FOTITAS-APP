@@ -1,6 +1,6 @@
 # AI agent rules: FOTITAS
 
-For ChatGPT, Claude, Codex and any other AI in this repo. **Read `START.md` first**: it says what to read for your task. This file is the rules. (Slimmed 2026-12-17 from 12.8 KB, plan of record `docs/ARCHITECTURE-REVIEW.md` §7. The old text is in git history.)
+For ChatGPT, Claude, Codex and any other AI in this repo. **Read `START.md` first**: it says what to read for your task. This file is the rules. (Slimmed 2026-12-17 from 12.8 KB, rules only; the plan is `docs/ROADMAP.md`. The old text is in git history.)
 
 ## Product
 A playful, crafty, slightly wild image-making app for cheap Bluetooth thermal printers: zines, strips, stickers, long prints. Keep it joyful and understandable for artists. **Printing reliability, heat safety, image quality and honest "works with" claims are non-negotiable.**
@@ -19,9 +19,10 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 5. No force-push, no deleting user work, no repo settings, no secrets.
 
 ## Where code goes
-- Plan of record: `docs/ARCHITECTURE-REVIEW.md` (target §2, contracts §2, templates §3, backlog §10 with corrections folded in; reasoning in `docs/archive/ARCHITECTURE-REVIEW-NOTES.md`).
+- **One plan: `docs/ROADMAP.md`.** Never write an order of work, phases or a second roadmap in another file. How to build: `docs/ARCHITECTURE-REVIEW.md` (contracts §2, templates §3, task cards §10).
 - New code goes in `src/` behind the contracts. Old code (`index.html`, later `legacy/`) may only **shrink**; bug fixes there stay minimal.
-- New mods are paused until the mod host exists (P4). Bug and printer fixes continue.
+- New mods are paused until the mod host exists (stage 5). Before the App Store launch only real bugs and what Apple needs.
+- Every mod gets SD **and** HD (`ROADMAP.md` §4). SD keeps today's picture exactly.
 - No `navigator.bluetooth` outside the transport layer. Drivers send only through the heat/safety guard.
 - No new libraries, services, uploads, trackers or accounts without the owner's yes. A build step (Vite) is approved from task 2.1.
 - Old `.fotitas` files, settings and the Roll must keep loading; a format change needs a migration and a test.
@@ -39,11 +40,11 @@ Run the tests for what you touched; the full suite (`cd tests && npm test`, `pyt
 
 ## Cheap sessions
 - Never read a big file whole (`legacy/01-main.js`, `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`): `grep -n NAME legacy/*.js | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are. After editing a file in `legacy/`, `css/` or `i18n/`, run `node scripts/verify-split.mjs --stamp` (CI checks the `?v=`) `node scripts/budget.mjs` (`--update` after a shrink) and `node scripts/dup-globals.mjs` (`--write` after adding a global).
-- **Helpers (owner, 2026-12-23): start them without being asked.** The main chat plans. `builder` (Sonnet): a planned change over several files or a long test run. `reviewer` (Opus, fresh, read-only): before the owner is asked to merge printer, heat, contract, library, cloud, database or transcript changes, and before a release. `chores` (Haiku): long mechanical jobs. Small fix, question or docs: do it yourself. One builder at a time. After the App Store launch: a printer researcher (reads logs, drafts drivers); owner prints stay the limit. More: `docs/DETANGLE-ROADMAP.md` §4.
+- **Helpers (owner, 2026-12-23): start them without being asked.** The main chat plans. `builder` (Sonnet): a planned change over several files or a long test run. `reviewer` (Opus, fresh, read-only): before the owner is asked to merge printer, heat, contract, library, cloud, database or transcript changes, and before a release. `chores` (Haiku): long mechanical jobs. Small fix, question or docs: do it yourself. One builder at a time. After the App Store launch: a printer researcher (reads logs, drafts drivers); owner prints stay the limit. More: `docs/ROADMAP.md` §9.
 - A task names its files; do not search the whole repo. Batch the owner's requests. Screenshots only when the look changes.
 
 ## Docs per task
-Tick the task in the backlog; update only docs the change makes untrue: `docs/STATUS.md` (evidence), `docs/BUGS-FIXES-LOG.md` (bug, cause, fix, test), `docs/DECISIONS.md` (append, never rewrite), `docs/I18N.md` (every new string FR + ES, `tests/t23.js`), `docs/MODS.md` (mod contract), `CHANGELOG.md` (one line). Never delete inconvenient history; append corrections.
+Tick the task card and `ROADMAP.md` §8; update only docs the change makes untrue: `docs/STATUS.md` (evidence), `docs/BUGS-FIXES-LOG.md` (bug, cause, fix, test), `docs/DECISIONS.md` (append, never rewrite), `docs/I18N.md` (every new string FR + ES, `tests/t23.js`), `docs/MODS.md` (mod contract), `CHANGELOG.md` (one line). Never delete inconvenient history; append corrections.
 
 ## End of every reply that ships something
 What changed · files, branch, commit, PR · tests and results · what is uncertain · the one next action · **a numbered "Test next"** filled in from `docs/TESTING.md` (link pinned to the commit, printers, steps, what to paste) **only when a new build needs testing**, once; never repeat it on follow-up replies (merges, docs, questions) (owner, 2026-12-18).
