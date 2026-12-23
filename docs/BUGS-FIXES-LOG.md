@@ -2,6 +2,11 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-23 · V1.9.2: Rongta R22A silent, Nelko P21 read as Phomemo P2 (Claude)
+- **R22A (owner log):** connects, but got M02X, TSPL, Luck and PeriPage commands, none of which it speaks. Own driver `src/printers/rongta.js`. Test: `tests/t28.js`. No print yet.
+- **Nelko P21 / P22:** the name rule "P2" (Phomemo P2) also matched them. `src/printers/known.js` names them; nothing is sent. Test: `t28`. Seen in simulation, no such printer here.
+- **Found by the test while building:** on the second Bluetooth channel, answers were read as flow control and writes waited for credits that only FF00 gives.
+
 ## 2026-12-22 · PeriPage driver rewrite + Stop then Print (Claude)
 - **PeriPage:** the old port (never printed) ignored the printer's flow control (FF03), so long pictures could lose their end; Stop left a half-sent picture, which can freeze the printer; A6+ units whose name has no "+" got the A6 width; `PERIPAGE_…` names were missing from the picker. New driver `src/app/peripage.js`. Test: `tests/t25.js` (strict fake printer). Owner print OK 2026-12-22 (`PeriPage_59E2_BLE`, Bluefy, no log).
 - **Every printer: Stop, then Print quickly:** the end of the stopped job closed the new job's session, so the new print was cancelled. Fix in `doPrint`: a job only closes its own session. Test: `t25` "Stop closes the job".

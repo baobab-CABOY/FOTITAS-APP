@@ -354,3 +354,14 @@ Detection in FOTITAS uses names only: TiMini's MAC-prefix and manufacturer-data 
 - Source of the command set: TSPL-II programming manual (TSC), confirmed as the label language of Rongta label printers by the labelife project (see table above). No Rongta capture yet.
 - Family fallbacks (shortest name prefixes, used only when no exact model matches): `PeriPage*`/`PPG*` → peripage; `PeriPage A9` → 576 dots; `M221`, `Q0…`, `Q1…` → m110; `Paperang*` → paperang; `NIIMBOT*` → niimbot (model id read from the printer); `RONGTA*`, `REKDOM*`, `RT-D1`, `RP4…` → tspl; `RPP02`/`RPP300` → escpos.
 - Label canvas: `labelFit` rewritten (shapes, zoom, margin). Byte layout unchanged: 384-wide buffer, label centred (left for `LEFT_ALIGNED` heads and `al: 'left'` media), nudges as before.
+
+## 14. Rongta R22 / R22A (2026-12-23, UNVERIFIED over Bluetooth LE)
+
+Driver `rongta`, `src/printers/rongta.js`. Facts from typedrat/rongta (commit 3aba48d, **no licence**: facts only, no code); it was compared there with Rongta's own library and printed on a real R22 over Classic Bluetooth. Not TSPL, not ESC/POS.
+
+- Packet: `A3 1E 1C 00`, length + 5 (LE), type `11`, class, sub, length (LE), data, CRC-32 (LE, register start `0x896ACADE`, from the type byte on). Answers: type `21` = yes, `22` = refused, `10` = notice.
+- Start: `01/01` (tag 3 = biggest packet, 2050) and `01/06` (serial). Then `01/02` with 16 characters of MD5(serial + fixed text), `01/17`, `01/03`, `01/04` (tag 4 = 384 dots), `01/0E`. Once per connection.
+- Print: `01/13` status, `01/1E` = `01`, `05/29` = `00`, `05/04` = `03 08 n` (darkness 0–15), then `05/0B`, tree `05/0E`, rows `05/0D`, `05/0C`. Huffman, 1 = black, most significant bit first. The picture goes out without pauses between packets: with pauses a real R22 printed 1 mm.
+- Status bits: 0 cover, 1 no paper, 2 jam, 3 too hot, 4 head, 5 and 6 voltage, 7 printing, 11 label size not learned. Finished = "printing" seen, then not printing.
+- Owner's R22A (`R22_61FF`, Bluefy, V1.9.1): services FF00 (FF01, FF02, FF03) and 49535343. FF03 says `01 01` (one write at a time) and `02 F4 00` (244 bytes). The driver asks on FF00, then on 49535343.
+- Not known: length of one picture on a continuous roll, whether the printer needs its own gap setting (double-click the power button to learn a new label size, from the owner's notes), what a Stop in mid-picture does on paper.
