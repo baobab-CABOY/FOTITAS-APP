@@ -1,13 +1,17 @@
-## Rongta R22 / R22A (2026-12-23, Claude)
-- 🖨 New driver `rongta` for the owner's R22A: own language with a handshake, found by name, tries both Bluetooth channels. Unverified until it prints.
-
-## Printers V2 (2026-12-23, Claude, owner request)
+## Printers V2 (2026-12-23, Claude, owner request, not released: PR 38)
+- Fixed after review: Nelko P21 / P22 get their own driver, Marklife S2 uses its captured order, D100 / D200 no longer get a format they cannot read, stray `.whl` removed.
 - 🖨 18 new drivers beside the older ones (`src/printers/`): cat V2 and A4, Luck V2 and A4, Phomemo V2, Phomemo P12 / A30, Marklife, Paperang V2, receipts V2, PD-A4, Fichero, Funny Print, Rongta TSPL / ZPL / CPCL V2, Zebra, Polono, Detonger, MakeID, LetraTag, Supvan, Niimbot V2, Instax, P-touch. Older drivers, their bytes and the names they answer to are unchanged. A V2 driver picked by hand is remembered for that printer. All unverified.
 - 🔌 "Connect a Classic Bluetooth printer" in Advanced, only in browsers that can (Chrome on a computer or Android).
 - ⚖️ Licence report for every repository used: `docs/PRINTER-PROTOCOLS.md` §13.1; notices in `src/printers/NOTICE.md`. Test: `tests/t27.js`, 18 new transcripts.
 
 ## Task 2.3 one Bluetooth layer (2026-12-21, Claude)
 - 🔌 Every write to a printer goes through `src/engine/transport/web.js`, one at a time. Emergency Stop goes before waiting writes and gives up after 0.4 s per command on a stuck link, then disconnects. Bytes unchanged (30 transcripts). Test: `tests/engine/web-transport.mjs`. Simulation only until the owner prints; app code: needs the owner's merge.
+
+## V1.9.2 BETA (2026-12-23, Claude, owner said "merge, 1.9.2")
+- 🖨 Rongta R22 / R22A: own driver (`src/printers/rongta.js`), found by name, tries both Bluetooth channels. Unverified until it prints. Test: `tests/t28.js`.
+- 🐞 Nelko P21 / P22 were taken for a Phomemo P2: now "known, no driver", nothing is sent.
+- Also in this version, merged earlier: PeriPage driver, printers found without ALL, one Bluetooth layer, space after an SC03h print.
+- Not in this version: the 18 V2 drivers (PR 35 / 38), owner decides.
 
 ## Task 1.5 part 1: channel in the first log line (2026-12-18, Claude)
 - 🚦 `src/app/channel.js` names the release channel (stable, beta, preview, github, local) from the web address; the first log line shows it: `FOTITAS V1.9.1 BETA ready [beta]`. Plan: `docs/RELEASES.md`. Test: `tests/channel.mjs`. App code: needs the owner's merge.

@@ -18,6 +18,10 @@
     if(v === 'old'){ out.push({d: B(0x10, 0xFF, 0x10, 0, pick3([2, 6, 10], c.level))}, {ms: 40}, {d: new Uint8Array(15)}, {d: B(0x10, 0xFF, 0xF1, c.md.on || 2)}, pic(s)); if(s.last) out.push(go); out.push({d: B(0x10, 0xFF, 0xF1, 0x45), end: true}, {wait: ok, ms: 8000, name: 'end of job'}); return out; }
     if(v === 'p12'){ out.push({d: B(0x10, 0xFF, 0x10, 0, pick3([2, 6, 10], c.level))}, {ms: 40}, {d: new Uint8Array(6)}, {d: B(0x1F, 0xC0, 1, 0)}, pic(s)); if(s.last) out.push(go); out.push({d: B(0x1F, 0xC0, 1, 1), end: true}); return out; }
     const z = V2.zlib10(regPack(s.m, s.w, 0, s.h, false));
+    if(v === 's2'){   /* order of a captured S2 job (thermal-label/marklife, printed on an S2) */
+      out.push({d: B(0x1F, 0x70, 1, pick3([3, 10, 14], c.level))}, {d: B(0x10, 0xFF, 0xF1, 2)}, {d: cat(B(0x1F, 0x10, be(s.w >> 3), be(s.h), be4(z.length)), z), rows: s.h, end: true});
+      if(lab) out.push({d: B(0x1D, 0x0C), end: true}); else if(s.last) out.push({d: B(0x1B, 0x4A, feed(c, 100)), end: true}); out.push({d: B(0x10, 0xFF, 0xF1, 0x45), end: true}, {wait: ok, ms: 8000, name: 'end of job'}); return out;
+    }
     out.push({d: B(0x1F, 0x80, 1, lab ? 0x20 : 0x10)}, {ms: 40}, {d: B(0x1F, 0xC0, 1, 0)}); if(lab) out.push({d: B(0x1F, 0x11, 0x51)}); out.push({d: B(0x1F, 0x70, 1, pick3([4, 8, 12], c.level))});
     out.push({d: cat(B(0x1F, 0x10, be(s.w >> 3), be(s.h), be4(z.length)), z), rows: s.h, end: true}); if(s.last) out.push(go);   /* a compressed picture cannot be cut short: sent whole */
     out.push({d: B(0x1F, 0xC0, 1, 1), end: true}, {d: B(0x10, 0xFF, 0xF1, 0x45), end: true}); if(lab) out.push({d: B(0x1F, 0x11, 0x50), end: true}); out.push({wait: ok, ms: 8000, name: 'end of job'}); return out;
@@ -26,9 +30,10 @@
     models: [{label: 'Marklife P15 / P11 / P7 / L12 (12 mm)', v: 'old', w: 96, v2: ['P15', 'P11', 'P7', 'L12', 'LP15', 'LP90', 'PPS1', 'BTW', 'LPD', 'PPL', 'MPL'], ev: 'reported', note: '10 FF commands, from OpenTLP'},
       {label: 'Marklife L13 / Lidl Silvercrest DP-L13 (12 mm)', v: 'old', on: 3, w: 96, v2: ['L13', 'DP-L13', 'SILVERCREST', 'MUNBYN L13'], ev: 'printed', note: '10 FF commands, from OpenTLP and mgurzixo/lidlprint'},
       {label: 'Marklife P12 (12 mm)', v: 'p12', w: 96, v2: [], ev: 'reported', note: 'a Phomemo P12 has the same name: pick this one by hand'},
-      {label: 'Marklife P50 / P50S / L50 / S2 V2 (48 mm)', v: 'new', w: 384, v2: ['P50S', 'L50', 'S2_'], ev: 'reported', note: 'compressed pictures'},
+      {label: 'Marklife P50 / P50S / L50 V2 (48 mm)', v: 'new', w: 384, v2: ['P50S', 'L50'], ev: 'reported', note: 'compressed pictures'},
       {label: 'Marklife P80 / P80S / L80 (72 mm)', v: 'new', w: 576, v2: ['P80', 'P80S', 'L80'], ev: 'reported', note: 'compressed pictures'},
-      {label: 'Marklife D100 / D200 / LPC74 (48 mm)', v: 'new', w: 384, v2: ['D100', 'D200', 'D210', 'LPC74'], ev: 'reported', note: 'compressed pictures'}]});
+      {label: 'Marklife D210 / LPC74 (48 mm)', v: 'new', w: 384, v2: ['D210', 'LPC74'], ev: 'reported', note: 'compressed pictures; D100 and D200 use another compression: no driver'},
+      {label: 'Marklife S2 / Jammuk S2 / ET-Z0535 / M50 (48 mm)', v: 's2', w: 384, v2: ['S2', 'Jammuk_S2', 'ET-Z0535', 'M50'], ev: 'printed', note: 'from thermal-label/marklife'}]});
 
   /* ---- Phomemo tape (P12, A30) and D30 with the other header ---- */
   const wake = [[0x1F, 0x11, 0x38], [0x1F, 0x11, 0x11, 0x1F, 0x11, 0x12, 0x1F, 0x11, 0x09, 0x1F, 0x11, 0x13], [0x1F, 0x11, 0x09], [0x1F, 0x11, 0x19, 0x1F, 0x11, 0x11], [0x1F, 0x11, 0x19], [0x1F, 0x11, 0x07]];

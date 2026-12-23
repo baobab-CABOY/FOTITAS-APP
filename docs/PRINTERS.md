@@ -8,7 +8,7 @@ How to read "Proof":
 - **Read only** = commands read from code or a manual. Nobody we can name printed with them.
 - **Unknown** = we do not know its language.
 
-"In app" = in `main`. "PR 35" = in the open pull request, not merged on 2026-12-23.
+"In app" = in `main`. "PR 35" = in the open pull requests 35 and 38, not merged on 2026-12-23.
 
 ## 1. Families
 
@@ -28,8 +28,8 @@ How to read "Proof":
 | Receipt printers | GOOJPRT, Xprinter, RPP02… | standard ESC/POS | BLE, several channels | `escpos`, `escpos2` | in app, PR 35 | Read only |
 | Label language TSPL | Rongta RP4xx, D1; Phomemo PM241; iDPRT | text commands (`SIZE`, `GAP`, `BITMAP`) | BLE, several channels | `tspl`, `label2` | in app, PR 35 | Read only |
 | Label language ZPL / CPCL | Zebra; Rongta RP42x, RPP30 | text commands | BLE | `label2` | PR 35 | Printed by others (RPP30) |
-| **Rongta R22 / R22A** | R22, R22A (the owner's, name `R22_61FF`); R22B probably | **own language**: `A3 1E 1C` packets, handshake, compressed picture | BLE FF00 with credits on FF03, and 49535343 (owner's log 2026-12-23). Which one answers is not known yet | `rongta` | built on `printer/rongta-r22`, waits for a print | Printed by others over Classic (R22, 2026-09-18). **Not by us yet** |
-| **Nelko** | P21, P22 | TSPL text, 96-dot head, 0 = black | **BLE FF00** and Classic | `label2` | PR 35, **not chosen by itself** (§2) | Printed by others (P21) |
+| **Rongta R22 / R22A** | R22, R22A (the owner's, name `R22_61FF`); R22B probably | **own language**: `A3 1E 1C` packets, handshake, compressed picture | BLE FF00 with credits on FF03, and 49535343 (owner's log 2026-12-23). Which one answers is not known yet | `rongta` | in app since V1.9.2 | Printed by others over Classic (R22, 2026-09-18). **Not by us yet** |
+| **Nelko** | P21, P22 | TSPL text, 96-dot head, 0 = black | **BLE FF00** and Classic | `label2` | PR 38. In V1.9.2: known, nothing is sent (it got Phomemo P2 commands before) | Printed by others (P21) |
 | Marklife L11 | P12, P15 (and P7, P11) | `10 FF` commands, plain picture | BLE FF00, credits on FF03 | `marklife2` | PR 35 | Printed by others (P12, P15) |
 | Marklife YXQ | S2, P50, S8, X2, D210… | `1F` commands, zip-compressed picture, **a different order per model** | BLE FF00 | `marklife2` | PR 35, one order for all (§2) | Printed by others (S2 only) |
 | Marklife JBIG | D100, D200, X4, L100, X8, U210 | JBIG-compressed picture | BLE / Classic | none | not possible yet | Nobody has a working encoder |
@@ -39,12 +39,14 @@ How to read "Proof":
 | Others in PR 35 | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 on that branch | PR 35 | Mixed |
 | Poooli | L1, L2, L3 | own language, **not** proven to be Paperang | Classic in the one write-up found | none | wait | Unknown to us (page could not be opened) |
 
-## 2. To do, in order (starts when PR 35 is merged)
+## 2. To do, in order
+
+Rows 4, 5 and 7 are about the 18 V2 drivers. They are not in V1.9.2: the owner decides whether they go live (`docs/REVIEW-2026-12-23.md` R3, PR 37). **PR 38 = PR 35 + R22 + rows 1, 4 and 5**, so merge PR 38, not PR 35.
 
 | # | What | Why | How sure |
 |---|---|---|---|
-| 1 | Nelko `P21` / `P22` go to the Nelko driver, not Phomemo P2 | The app reads "P21" as "P2…" and would send Phomemo commands. Same in PR 35. Also remove its note "Classic Bluetooth only" | Bug seen in a simulated connection; BLE described by a project that printed over it |
-| 2 | Rongta R22: owner print | Driver built 2026-12-23. The app sent M02X, TSPL, Luck and PeriPage commands to it before; none got an answer on FF01 | Same bytes as the reference for 11 pictures, handshake and commands. Bluetooth LE itself is a guess until it prints |
+| 1 | **Done in V1.9.2:** Nelko `P21` / `P22` are no longer taken for a Phomemo P2. Their driver is in PR 38 | The app read "P21" as "P2…" and would have sent Phomemo commands | Seen in a simulated connection |
+| 2 | Rongta R22: **driver in V1.9.2, needs the owner's print** | M02X, TSPL, Luck and PeriPage commands were sent to it before; the log shows no answer | Same bytes as the reference for 11 pictures, the handshake and the commands. Over Bluetooth LE it is a guess until it prints |
 | 3 | An unknown printer is asked about before M02X commands are sent | Today any unknown FF00 printer gets the M02X driver, with a warning only in the log | Seen in simulation. Changes a rule kept on purpose in V1.7.7: owner decides |
 | 4 | Marklife S2: use the captured order; P50 group: its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sends one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
 | 5 | D100, D200: show "no driver yet" | PR 35 sends them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
@@ -94,10 +96,10 @@ Spreadsheet errors: its calculator shows 0 padding for a 50 mm label, but 50 mm 
 
 ## 5. Every model in the app
 
-Written by a script from the app itself. After a printer change: `cd tests && npm ci`, then `node scripts/printer-table.cjs`. Which driver a Bluetooth name gets: `node scripts/printer-table.cjs --detect NAME`. PR 35 raises this from 119 to 277 rows; run the script again when it is merged.
+Written by a script from the app itself. After a printer change: `cd tests && npm ci`, then `node scripts/printer-table.cjs`. Which driver a Bluetooth name gets: `node scripts/printer-table.cjs --detect NAME`. Run the script again after every printer change.
 
 <!-- generated:start (node scripts/printer-table.cjs) -->
-278 model rows, 32 drivers.
+280 model rows, 32 drivers.
 
 ### `aiyin2`
 
@@ -253,7 +255,7 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Zebra ZPL 4 inch | 832 | 203 | picked by hand |
 | Polono PM290C / PM290 | 384 | 203 | `PM290C` `PM290` |
 | Phomemo D520 / PM-241 (TSPL, 4 inch) | 832 | 203 | `D520` `PM-241` `PM241` |
-| Nelko P21 / P22 (TSPL, 12 mm) | 96 | 203 | `Nelko` `P22_` |
+| Nelko P21 / P22 (TSPL, 12 mm) | 96 | 203 | `Nelko` `P21` `P22` |
 | Nelko PL70e / PM220 / PM230 (TSPL) | 384 | 203 | `PL70` `PM220` `PM230` |
 | iDPRT / HPRT / Xprinter 4 inch (TSPL) | 832 | 203 | `SP410` `SP420` `SP320` `XP-420` `XP-460` `XP-D463` `N41` `D450` +4 |
 
@@ -327,9 +329,10 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Marklife P15 / P11 / P7 / L12 (12 mm) | 96 | 203 | `P15` `P11` `P7` `L12` `LP15` `LP90` `PPS1` `BTW` +3 |
 | Marklife L13 / Lidl Silvercrest DP-L13 (12 mm) | 96 | 203 | `L13` `DP-L13` `SILVERCREST` `MUNBYN L13` |
 | Marklife P12 (12 mm) | 96 | 203 | picked by hand |
-| Marklife P50 / P50S / L50 / S2 V2 (48 mm) | 384 | 203 | `P50S` `L50` `S2_` |
+| Marklife P50 / P50S / L50 V2 (48 mm) | 384 | 203 | `P50S` `L50` |
 | Marklife P80 / P80S / L80 (72 mm) | 576 | 203 | `P80` `P80S` `L80` |
-| Marklife D100 / D200 / LPC74 (48 mm) | 384 | 203 | `D100` `D200` `D210` `LPC74` |
+| Marklife D210 / LPC74 (48 mm) | 384 | 203 | `D210` `LPC74` |
+| Marklife S2 / Jammuk S2 / ET-Z0535 / M50 (48 mm) | 384 | 203 | `S2` `Jammuk_S2` `ET-Z0535` `M50` |
 
 ### `mini2`
 
@@ -541,6 +544,7 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Cat JXM800 (A4, 1728 dots) | 1728 | 203 | `JXM800` `GG-D2100` |
 | Funny Print LX-D / BH-01 | 384 | 203 | `LX-D` `BH-01` |
 | Marklife label makers (P11 / P12 / P15 / L13 ...) | 96 | 203 | `P11` `P15` `P1S` `P7` `L13` `L50` `L80` `LP15` +10 |
+| Nelko P21 / P22 (12 mm labels) | 96 | 203 | `P21` `P22` `Nelko` |
 
 <!-- generated:end -->
 

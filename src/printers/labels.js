@@ -52,7 +52,7 @@
       {label: 'Rongta / Rekdom TSPL V2 (48 mm)', v: 'tspl', w: 384, v2: [], ev: 'reported'}, {label: 'Rongta RPP30 / RPP320 labels (CPCL, 72 mm)', v: 'cpcl', w: 576, v2: ['RPP30'], ev: 'printed', note: 'set the printer to CPCL: hold Power + Feed'},
       {label: 'Zebra ZD / ZQ / ZT (ZPL, Bluetooth LE)', v: 'zpl', w: 384, v2: ['ZQ', 'ZD4', 'ZD6', 'ZT2', 'ZT4', 'ZSB', 'Zebra'], ev: 'new'}, {label: 'Zebra ZPL 4 inch', v: 'zpl', w: 832, v2: [], ev: 'new'},
       {label: 'Polono PM290C / PM290', v: 'pm290', w: 384, v2: ['PM290C', 'PM290'], ev: 'printed', maxRows: 1200}, {label: 'Phomemo D520 / PM-241 (TSPL, 4 inch)', v: 'tspl', w: 832, v2: ['D520', 'PM-241', 'PM241'], ev: 'reported'},
-      {label: 'Nelko P21 / P22 (TSPL, 12 mm)', v: 'tspl', w: 96, dir: 1, noSpeed: true, v2: ['Nelko', 'P22_'], ev: 'reported', note: 'Classic Bluetooth only'}, {label: 'Nelko PL70e / PM220 / PM230 (TSPL)', v: 'tspl', w: 384, v2: ['PL70', 'PM220', 'PM230'], ev: 'new'},
+      {label: 'Nelko P21 / P22 (TSPL, 12 mm)', v: 'tspl', w: 96, dir: 1, noSpeed: true, v2: ['Nelko', 'P21', 'P22'], ev: 'printed', note: 'from merlinschumacher/nelko-p21-capture, also over Bluetooth LE'}, {label: 'Nelko PL70e / PM220 / PM230 (TSPL)', v: 'tspl', w: 384, v2: ['PL70', 'PM220', 'PM230'], ev: 'new'},
       {label: 'iDPRT / HPRT / Xprinter 4 inch (TSPL)', v: 'tspl', w: 832, v2: ['SP410', 'SP420', 'SP320', 'XP-420', 'XP-460', 'XP-D463', 'N41', 'D450', 'JD-268', 'POLONO', 'PL60', 'PL420'], ev: 'new'}],
     build: (c, s) => ({tspl, zpl, cpcl})[c.md.v](c, s), async talk(c, s){ return c.md.v === 'pm290' ? pm290(c, s) : c.run(({tspl, zpl, cpcl})[c.md.v](c, s)); }});
 
