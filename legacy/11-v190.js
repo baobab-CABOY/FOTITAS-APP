@@ -587,7 +587,7 @@ const fam = (id, label, drv, names, w, dpi, note) => { const m = {id, label, drv
 fam('pp_a9', 'PeriPage A9 / A9s / A9 Pro (80 mm)', 'peripage', ['PeriPage A9', 'PPG A9', 'PeriPage_A9'], 576, 203);
 fam('pp_a40', 'PeriPage A40 (A4)', 'peripage', ['PeriPage A40', 'PPG A40'], 1728, 203, 'picture stays 48 mm wide, centred on A4 paper').v = 'a40';
 fam('pp_any', 'PeriPage (other models)', 'peripage', ['PeriPage', 'PPG'], 384, 203);
-fam('ph_m221', 'Phomemo M221 (labels)', 'm110', ['M221', 'Q218'], 576, 203, 'M110 family bytes, 72 mm head; pictures print 48 mm wide, centred');
+fam('ph_m221', 'Phomemo M221 (labels)', 'm110', ['M221', 'Q218'], 576, 203, 'M110 family bytes, 72 mm head; on a roll: src/app/wide.js');
 fam('ph_q_any', 'Phomemo label printer (Q-name)', 'm110', ['Q0', 'Q1', 'Q2'], 384, 203);
 /* review: no 'Mr.in_' family entry: it out-matched ph_m02 (m02x) for 'Mr.in_M02' names */
 fam('pa_any', 'Paperang (other models)', 'paperang', ['Paperang', 'PAPERANG'], 384, 203);

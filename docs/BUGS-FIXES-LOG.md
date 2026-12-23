@@ -7,7 +7,9 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 - **Cause:** no table row for `Q218`, so the family row `Q2` made it a 384-dot M110. The M221 head is 576 dots (72 mm) with the paper centred under it, and the printer does not centre a narrower picture (vivier/phomemo-tools PR 58, ruler test on an M221 over USB). The first attempt in the log says "384 × 559 rows".
 - **Fix:** `Q218` → `ph_m221` (576 dots, picture centred by `fitHead`); `Q2` names now show in the Bluetooth list without ALL. Command bytes unchanged; rows are 72 bytes instead of 48 for this printer.
 - **Test:** `tests/t21.js` (name, 72-byte rows, centred ink, doctor answer), `tests/t26.js` (list). Simulation only: **needs the owner's print**.
-- **Known, not changed:** pictures stay 48 mm wide on the 72 mm head. `Q218` = M221 rests on one printer.
+- **Owner print 2026-12-23, build `17f3557`, Chrome on a Mac:** recognised by itself, three photos printed whole at 576 dots; picture a little too far right, and only 48 mm wide on a 56 mm paper.
+- **Second fix (`src/app/wide.js`, not printed yet):** on a roll, photos are drawn again 54 mm wide (roll width minus 4 mm; 69 mm on an 80 mm roll) and moved 10 dots left (measured on the owner's photo: 5.3 mm margin left, 3.1 mm right). What cannot be drawn again exactly as on screen (strips, live effects, Roll reprints) stays 48 mm. Each printer now remembers its roll width. Test: `tests/t30.js`.
+- **Uncertain:** `Q218` = M221 and the 10 dots rest on one printer; labels are not moved.
 
 ## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)
 - **Symptom (owner):** the R22A did not ask for its paper on connecting, the Phomemo does.
