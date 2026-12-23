@@ -5,21 +5,20 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 ## Read this, then only what your task needs
 
 1. This file and `AGENTS.md` (rules). Nothing else is a fixed read.
-2. Your task: `docs/ARCHITECTURE-REVIEW.md` §10 (backlog) gives each task its files and "done when". Read only the rows you work on (corrections are already folded in).
+2. What comes next: `docs/ROADMAP.md`, the **only** plan. Your task's card (files, "done when"): `docs/ARCHITECTURE-REVIEW.md` §10, only the rows you work on.
 3. The table below.
 
 | Your task touches | Read |
 |---|---|
 | Printers, Bluetooth, heat, Stop | `docs/ARCHITECTURE-REVIEW.md` §2 contracts + §3a, `docs/STATUS.md` (4 KB: printer table + open now), `docs/PRINTER-PROTOCOLS.md` (that driver only) |
 | Which printers and families exist, what to build next | `docs/PRINTERS.md` §1–§4 (model list §5 is generated: `node scripts/printer-table.cjs`) |
-| A mod | `docs/MODS.md`, `docs/ARCHITECTURE-REVIEW.md` §3b |
+| A mod | `docs/MODS.md`, `docs/ROADMAP.md` §4–§5 (SD + HD, universal file), `docs/ARCHITECTURE-REVIEW.md` §3b |
 | DIY mod files (`.fotitas`, `"fotitas_mod"`) | `docs/MOD-FORMAT.md` |
 | Accounts, cloud, Community, database | `docs/ARCHITECTURE-REVIEW.md` §5, `docs/supabase/`, `docs/LEGAL.md` |
-| A product or architecture decision | `docs/DECISIONS.md` (last 40 lines), `docs/ARCHITECTURE-REVIEW.md` |
+| A product or architecture decision | `docs/ROADMAP.md`, `docs/DECISIONS.md` (last 40 lines) |
 | UI text | `docs/I18N.md` (every new string needs FR + ES) |
 | Testing with the owner | `docs/TESTING.md` |
 | iPhone app | `docs/IOS-PATH.md` |
-| The plan after 2026-12-23 | `docs/DETANGLE-ROADMAP.md` (proposal, one page); details `docs/REVIEW-2026-12-23.md` |
 | Where some code is | `docs/CODE-MAP.md`, then `grep -n NAME legacy/*.js \| cut -c1-200` (code is in `legacy/`, CSS in `css/app.css`, translations in `i18n/data.js`, markup in `index.html`) |
 
 Do **not** read whole: `legacy/01-main.js` (632 KB), `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`; `CHANGELOG.md` whole, `versions/`, `vendor/`, `docs/i18n/`, `docs/archive/`, `assets/`, `fonts/`.
@@ -45,4 +44,4 @@ node scripts/verify-split.mjs --stamp               # after editing a file in le
 
 ## Status in one line
 
-V1.9.3 BETA (2026-12-23; 18 V2 drivers, Rongta R22A proven, paper question for every printer). **Plan 2026-12-21: shortest path to the App Store (`docs/ARCHITECTURE-REVIEW.md` §10, steps A–E).** Restructure Phase 1 in progress. Done: 1.1 (CI runs every test; `main` requires green checks), 1.9 (docs diet). 1.7 (code split into `legacy/`, `css/`, `i18n/`; check `scripts/verify-split.mjs`; merged 2026-12-18; owner reports it tested OK in Bluefy with M02X + C9, no log). 1.2 (printer transcripts: `tests/transcripts/`, M02X, C9, M110, B1 test card; a changed byte fails CI), 1.3 (all 15 drivers, test card + photo), 1.8 (size limits: `node scripts/budget.mjs`), 1.6 (duplicate globals: `node scripts/dup-globals.mjs`), 2.2 (fake printer connection + driver conformance check, `src/engine/`). **Next: 1.4** (needs your Roll / mod / settings exports). New mods paused until the mod host exists (P3 since §13). Printers verified by the owner: M02X, C9 (MXW01). Everything else is `unverified`.
+V1.9.3 BETA (2026-12-23; 18 V2 drivers, Rongta R22A proven, paper question for every printer). **Stage 1 of `docs/ROADMAP.md`: print from a native iPhone app (card 2.13).** Until 1.0 is in the App Store: nothing new unless a real bug or Apple needs it; new mods paused until the mod host exists (stage 5). Cards done: `docs/ROADMAP.md` §8. Side job waiting for the owner: 1.4 (Roll / mod / settings exports). Printed by the owner: M02X, C9, SC03h, PeriPage, B1, M110 (B1 and M110 with open problems), Rongta R22A; details and proof in `docs/STATUS.md`. Everything else is `unverified`.

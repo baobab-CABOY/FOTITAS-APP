@@ -128,3 +128,15 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-23 When helpers start (owner).** Future chats start `builder`, `reviewer` and `chores` without being asked, by the rule in `AGENTS.md` "Cheap sessions". A printer researcher (reads logs, drafts drivers) is added after the App Store launch; the owner's real prints stay the limit. Proposed, not decided: the stages and small reviewers in `docs/DETANGLE-ROADMAP.md`.
 - **2026-12-23 The paper question is for every printer (owner).** "Offering the basic paper types should be for ALL printers, regardless of what models they are when first connected." It shows at every connection, with that printer's last choice marked.
 - **2026-12-23 The 18 V2 drivers go live (owner: "MERGE 38").** Answers R3 in `docs/REVIEW-2026-12-23.md`: not parked. V1.9.3.
+- **2026-12-23 One roadmap (owner: "yes to all").** `docs/ROADMAP.md` is the only order of work and replaces the plans in ten other places. Archived: REVIEW-2026-12-23, DETANGLE-ROADMAP, INCOME-ROADMAP, PLATFORM-STRATEGY, TECHNICAL-ARCHITECTURE. Agreed with it:
+  - Community is not in iPhone 1.0; it is prepared beside it and comes quickly in 1.1. Supersedes 2026-12-17 "First iPhone release includes accounts and Community" and closes the question of 2026-12-21.
+  - The native iPhone print test comes first, before the heat guard. Supersedes the order of 2026-12-21.
+  - Old and V2 drivers stay side by side until a real print picks the winner; then one driver per family. Joins 2026-12-17 and 2026-12-23.
+  - An unknown printer is asked about before M02X commands are sent. Supersedes the V1.7.7 rule.
+  - Plain files, React only if a screen needs it. Supersedes the React part of 2026-12-01 "Approved target stack".
+  - Three groups of parts (creative core, print, online) plus `apps/`, so the app can be forked, e.g. a photo editor.
+  - One universal mod file; old files keep loading.
+  - Pro is a one-time unlock, price open, no subscription. Supersedes older prices.
+  - Pitch "no account needed"; no printer brands on the store page.
+  - `versions/`: tag every version first, then remove the folder.
+- **2026-12-23 Every mod has SD and HD (owner: "both a HD AND SD version in the MODS, not just replacing everything with the HD").** SD = today's picture, unchanged, the default. HD is added beside it. `docs/ROADMAP.md` §4.
