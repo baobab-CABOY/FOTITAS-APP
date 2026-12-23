@@ -8,7 +8,7 @@ How to read "Proof":
 - **Read only** = commands read from code or a manual. Nobody we can name printed with them.
 - **Unknown** = we do not know its language.
 
-"In app" = in `main`. "PR 35" = in the open pull requests 35 and 38, not merged on 2026-12-23.
+"In app" = in `main`.
 
 ## 1. Families
 
@@ -23,33 +23,33 @@ How to read "Proof":
 | Niimbot | about 70 models | `55 55` packets, 7 job types | BLE E7810A71 | `niimbot` | in app | **Printed by us** (B1; roll distortion open) |
 | Phomemo 300 dpi | P2, P2S, M02 Pro, M02S, M03, M04S, M200 | ESC/POS blocks, other start bytes | BLE FF00 | `phomemo` | in app | Printed by others (P2S, M02 Pro) |
 | Phomemo small labels | D30, D35, Q30 | ESC/POS block, turned 90° | BLE FF00 | `dq` | in app | Read only |
-| LuckPrinter | LuckJingle, Lidl, Crafts & Co, A4 rolls | `10 FF F1` start and stop | BLE FF00 | `luck`, `luck2` | in app, PR 35 | Others report it works |
-| Paperang | P1, P2, P3, F1 | `02 … 03` packets, CRC-32 with a key | Classic; BLE on some | `paperang`, `paperang2` | in app, PR 35 | Printed by others (Classic) |
-| Receipt printers | GOOJPRT, Xprinter, RPP02… | standard ESC/POS | BLE, several channels | `escpos`, `escpos2` | in app, PR 35 | Read only |
-| Label language TSPL | Rongta RP4xx, D1; Phomemo PM241; iDPRT | text commands (`SIZE`, `GAP`, `BITMAP`) | BLE, several channels | `tspl`, `label2` | in app, PR 35 | Read only |
-| Label language ZPL / CPCL | Zebra; Rongta RP42x, RPP30 | text commands | BLE | `label2` | PR 35 | Printed by others (RPP30) |
-| **Rongta R22 / R22A** | R22, R22A (the owner's, name `R22_61FF`); R22B probably | **own language**: `A3 1E 1C` packets, handshake, compressed picture | BLE FF00 with credits on FF03, and 49535343 (owner's log 2026-12-23). Which one answers is not known yet | `rongta` | in app since V1.9.2 | Printed by others over Classic (R22, 2026-09-18). **Not by us yet** |
-| **Nelko** | P21, P22 | TSPL text, 96-dot head, 0 = black | **BLE FF00** and Classic | `label2` | PR 38. In V1.9.2: known, nothing is sent (it got Phomemo P2 commands before) | Printed by others (P21) |
-| Marklife L11 | P12, P15 (and P7, P11) | `10 FF` commands, plain picture | BLE FF00, credits on FF03 | `marklife2` | PR 35 | Printed by others (P12, P15) |
-| Marklife YXQ | S2, P50, S8, X2, D210… | `1F` commands, zip-compressed picture, **a different order per model** | BLE FF00 | `marklife2` | PR 35, one order for all (§2) | Printed by others (S2 only) |
+| LuckPrinter | LuckJingle, Lidl, Crafts & Co, A4 rolls | `10 FF F1` start and stop | BLE FF00 | `luck`, `luck2` | in app | Others report it works |
+| Paperang | P1, P2, P3, F1 | `02 … 03` packets, CRC-32 with a key | Classic; BLE on some | `paperang`, `paperang2` | in app | Printed by others (Classic) |
+| Receipt printers | GOOJPRT, Xprinter, RPP02… | standard ESC/POS | BLE, several channels | `escpos`, `escpos2` | in app | Read only |
+| Label language TSPL | Rongta RP4xx, D1; Phomemo PM241; iDPRT | text commands (`SIZE`, `GAP`, `BITMAP`) | BLE, several channels | `tspl`, `label2` | in app | Read only |
+| Label language ZPL / CPCL | Zebra; Rongta RP42x, RPP30 | text commands | BLE | `label2` | in app | Printed by others (RPP30) |
+| **Rongta R22 / R22A** | R22, R22A; R22B probably | **own language**: `A3 1E 1C` packets, handshake, compressed picture | BLE FF00, credits on FF03 | `rongta` | in app | **Printed by us** (R22A, V1.9.2, Chrome on a Mac) |
+| **Nelko** | P21, P22 | TSPL text, 96-dot head, 0 = black | **BLE FF00** and Classic | `label2` | in app | Printed by others (P21) |
+| Marklife L11 | P12, P15 (and P7, P11) | `10 FF` commands, plain picture | BLE FF00, credits on FF03 | `marklife2` | in app | Printed by others (P12, P15) |
+| Marklife YXQ | S2, P50, S8, X2, D210… | `1F` commands, zip-compressed picture, **a different order per model** | BLE FF00 | `marklife2` | in app; S2 has its own order | Printed by others (S2 only) |
 | Marklife JBIG | D100, D200, X4, L100, X8, U210 | JBIG-compressed picture | BLE / Classic | none | not possible yet | Nobody has a working encoder |
 | **Phomemo M832 (A4)** | M832 | same words as the M02 family, 300 dpi, whole page in one block | "M832" over Classic; BLE unknown | none | **to build** | Printed by others |
-| Phomemo tape | P12, A30 | six start commands + block | BLE FF00 | `phtape` | PR 35 | Read only |
-| Funny Print | LX-D, BH-01 | check answer, numbered packets | BLE FFE6 | `funny2` | PR 35 | Read only |
-| Others in PR 35 | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 on that branch | PR 35 | Mixed |
+| Phomemo tape | P12, A30 | six start commands + block | BLE FF00 | `phtape` | in app | Read only |
+| Funny Print | LX-D, BH-01 | check answer, numbered packets | BLE FFE6 | `funny2` | in app | Read only |
+| Others | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 | in app | Mixed |
 | Poooli | L1, L2, L3 | own language, **not** proven to be Paperang | Classic in the one write-up found | none | wait | Unknown to us (page could not be opened) |
 
 ## 2. To do, in order
 
-Rows 4, 5 and 7 are about the 18 V2 drivers. They are not in V1.9.2: the owner decides whether they go live (`docs/REVIEW-2026-12-23.md` R3). **PR 38 = PR 35 + R22 + rows 1, 4 and 5**, so merge PR 38, not PR 35.
+The 18 V2 drivers are live since V1.9.3 (owner, 2026-12-23). None of them has printed for us yet.
 
 | # | What | Why | How sure |
 |---|---|---|---|
-| 1 | **Done in V1.9.2:** Nelko `P21` / `P22` are no longer taken for a Phomemo P2. Their driver is in PR 38 | The app read "P21" as "P2…" and would have sent Phomemo commands | Seen in a simulated connection |
-| 2 | Rongta R22: **driver in V1.9.2, needs the owner's print** | M02X, TSPL, Luck and PeriPage commands were sent to it before; the log shows no answer | Same bytes as the reference for 11 pictures, the handshake and the commands. Over Bluetooth LE it is a guess until it prints |
+| 1 | **Done in V1.9.3:** Nelko `P21` / `P22` get their own driver | The app read "P21" as "P2…" (Phomemo) | Seen in simulation; no owner print |
+| 2 | **Done:** Rongta R22A prints (V1.9.2, 2026-12-23). Idea: read the paper size from the roll's own tag (`PRINTER-PROTOCOLS.md` §14) | After each print the R22A sent `0A32001E060001`; `32` and `1E` are 50 and 30, the roll in it | One roll seen, a guess until a second size |
 | 3 | An unknown printer is asked about before M02X commands are sent | Today any unknown FF00 printer gets the M02X driver, with a warning only in the log | Seen in simulation. Changes a rule kept on purpose in V1.7.7: owner decides |
-| 4 | **S2 done in PR 38:** captured order, tested. Still open: P50 group, its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sends one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
-| 5 | **Done in PR 38:** Marklife D100, D200 no longer get the zip picture. A plain `D100` still goes to a cat driver there | PR 35 sends them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
+| 4 | **S2 done in V1.9.3:** captured order, tested. Still open: P50 group, its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sends one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
+| 5 | **Done in V1.9.3:** Marklife D100, D200 no longer get the zip picture. A plain `D100` still goes to a cat driver there | PR 35 sends them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
 | 6 | Phomemo M832 | `1F 11` paper, `1F 11 02` darkness, `1F 11 35 00`, one `GS v 0`, feed `1B 64`. Never use these bytes on an M02X | High for Classic; BLE unknown |
 | 7 | Names missing: ET-Z0535, Jammuk_S2, M50 (like S2); LP25, BARABOGOP12 (like P12) | Same hardware under another name | Listed by one project, untested |
 | 8 | Label sizes missing (§4) | From the owner's spreadsheet | Sizes only, no risk to a printer |

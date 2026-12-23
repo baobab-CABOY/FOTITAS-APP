@@ -111,7 +111,7 @@
     if(drv.prepare) await drv.prepare(c);
     const f = drv.keep ? {m: regRot(mono), w, h} : fitHead(regRot(mono), w, h, c.md), budget = 300000, safe = $('heatSafe').checked && !c.dry;
     const cap = Math.max(8, Math.floor((c.md.maxRows || drv.maxRows || 65535) / 8) * 8), one = c.media !== 'continuous' || drv.one, step = one ? cap : Math.max(64, Math.min(cap, Math.floor(budget / f.w / 8) * 8 || 64));
-    log(drv.name + ' print start: ' + c.md.label + ', ' + f.w + ' × ' + f.h + ' dots, ' + c.media + ' paper, darkness ' + c.level + '/5 (new driver, not verified yet)');
+    log(drv.name + ' print start: ' + c.md.label + ', ' + f.w + ' × ' + f.h + ' dots, ' + c.media + ' paper, darkness ' + c.level + '/5' + (c.md.ev === 'owner' ? '' : ' (new driver, not verified yet)'));
     k.busy = true;
     try{
       for(let y = 0, i = 0; y < f.h && !c.stopped(); y += step, i++){
@@ -130,8 +130,8 @@
     drv.models.forEach((m, i) => {
       const row = {id: drv.id + '_' + i, label: m.label, drv: drv.id, names: [], res: [], ev: m.ev || 'new', note: m.note || drv.note, w: m.w || 384, dpi: m.dpi || 203};
       drv.models[i] = m = Object.assign(row, m, {names: [], res: []}); m.v2 = drv.models[i].v2 || []; PRINTER_MODELS.push(m); MODEL_BY_ID[m.id] = m; });
-    DRV[drv.id] = drv; drv.name = drv.label + ' (unverified)';
-    PRINTERS.push({id: drv.id, label: drv.label, status: 'unverified', names: [], re: /(?!)/});
+    DRV[drv.id] = drv; const seen = drv.models.some(m => m.ev === 'owner'); drv.name = drv.label + (seen ? '' : ' (unverified)');
+    PRINTERS.push({id: drv.id, label: drv.label, status: seen ? 'works (owner-tested)' : 'unverified', names: [], re: /(?!)/});
     if(drv.labels && !LABEL_DRIVERS.includes(drv.id)) LABEL_DRIVERS.push(drv.id);
     drv.pairs.forEach(p => { const u = fullU(p[0]); if(!SERVICES.includes(u)) SERVICES.push(u); });
     const listen = []; drv.pairs.forEach(p => p.slice(2).forEach(n => listen.push([p[0], n])));

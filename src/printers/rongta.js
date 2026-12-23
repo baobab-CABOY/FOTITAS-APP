@@ -1,7 +1,7 @@
 /* RONGTA R22 / R22A / R22B: own language (packets A3 1E 1C, a handshake, Huffman-packed picture). Plain script, needs core.js.
    Facts from typedrat/rongta (no licence: facts only, none of its code), which compared them with Rongta's own library and printed on a real R22
-   over CLASSIC Bluetooth (2026-09-18). That the same packets work over Bluetooth LE is our guess: the owner's R22A shows FF00 + FF03 credits and the
-   49535343 serial service (log 2026-12-23), so both are tried and the log says which one answered. Not printed by FOTITAS yet. */
+   over CLASSIC Bluetooth (2026-09-18). Over Bluetooth LE: the owner's R22A printed four 50 x 30 labels from V1.9.2 (Chrome on a Mac, 2026-12-23);
+   it answered on FF00. The 49535343 serial service stays as a second try. */
 {
   const {B, cat, txt, le, PAIR} = V2;
 
@@ -69,8 +69,8 @@
   const is = (...c) => f => c.some(([a, b]) => f.length > 14 && f[7] === a && f[8] === b);
   const status = m => { const s = m.status || 0, k = Object.keys(FAULT).find(i => s & (1 << i)); return {busy: !!(s & 128), fault: k === undefined ? null : FAULT[k]}; };
   V2.add({id: 'rongta', label: 'Rongta R22 / R22A labels', short: 'Rongta R22', labels: true, pairs: [PAIR.ff00, PAIR.issc, PAIR.spp], bulk: PAIR.issc.slice(0, 2), flow: {credits: true}, send: {size: 180, gap: 10}, maxRows: 4000,
-    note: 'own language of the R22; printed by others over Classic Bluetooth, new over Bluetooth LE',
-    models: [{label: 'Rongta R22 / R22A / R22B (48 mm)', w: HEAD, v2: ['R22', 'R22A', 'R22B'], ev: 'reported', note: 'from typedrat/rongta (R22)'}],
+    note: 'own language of the R22',
+    models: [{label: 'Rongta R22 / R22A / R22B (48 mm)', w: HEAD, v2: ['R22', 'R22A', 'R22B'], ev: 'owner', note: 'R22A printed 2026-12-23'}],
     async talk(c, s){
       const m = c.k.mem, way = () => ({bulk: !!m.second}), put = (a, b, d) => c.send(pack(a, b, d), Object.assign({end: true}, way()));
       const answer = async (list, ms) => { const f = await c.wait(is(...list), ms); if(f && !c.dry && f[6] === 0x22) c.fail('The R22 refused a command (' + f[7] + '/' + f[8] + ')'); return f; };

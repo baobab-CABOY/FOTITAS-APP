@@ -473,7 +473,7 @@ Not compared with the original programs byte for byte (only with fake printers w
 Also: ljprint and cydysm/P1Label (both GPL-3.0, seen in search results, not downloaded), an21p/nelko-pm230 (download failed, not used).
 What to do with this: keep the two notice files in every build, and show them in the app's About / licences page before the store release (`docs/LAUNCH-CHECKLIST.md`).
 
-## 14. Rongta R22 / R22A (2026-12-23, UNVERIFIED over Bluetooth LE)
+## 14. Rongta R22 / R22A (R22A printed for the owner over Bluetooth LE, 2026-12-23)
 
 Driver `rongta`, `src/printers/rongta.js`. Facts from typedrat/rongta (commit 3aba48d, **no licence**: facts only, no code); it was compared there with Rongta's own library and printed on a real R22 over Classic Bluetooth. Not TSPL, not ESC/POS.
 
@@ -482,5 +482,6 @@ Driver `rongta`, `src/printers/rongta.js`. Facts from typedrat/rongta (commit 3a
 - Print: `01/13` status, `01/1E` = `01`, `05/29` = `00`, `05/04` = `03 08 n` (darkness 0–15), then `05/0B`, tree `05/0E`, rows `05/0D`, `05/0C`. Huffman, 1 = black, most significant bit first. The picture goes out without pauses between packets: with pauses a real R22 printed 1 mm.
 - Status bits: 0 cover, 1 no paper, 2 jam, 3 too hot, 4 head, 5 and 6 voltage, 7 printing, 11 label size not learned. Finished = "printing" seen, then not printing.
 - Owner's R22A (`R22_61FF`, Bluefy, V1.9.1): services FF00 (FF01, FF02, FF03) and 49535343. FF03 says `01 01` (one write at a time) and `02 F4 00` (244 bytes). The driver asks on FF00, then on 49535343.
+- Owner's print log (V1.9.2): FF00 answered at once; credits on FF03 up to `01 31` (49 writes). After each print a notice `07/01` came with the text `0A32001E060001`. Guess: the tag in the roll, `32` = 50 mm, `1E` = 30 mm (a 50 × 30 roll was in it). Needs a second roll size.
 - Not known: length of one picture on a continuous roll, whether the printer needs its own gap setting (double-click the power button to learn a new label size, from the owner's notes), what a Stop in mid-picture does on paper.
 

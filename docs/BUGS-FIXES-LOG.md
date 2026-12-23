@@ -2,6 +2,13 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)
+- **Symptom (owner):** the R22A did not ask for its paper on connecting, the Phomemo does.
+- **Cause:** `attachDevice` asked for `m110`, `dq` and Niimbot only. Behind it: roll printers ignored a chosen label size, and the size was shared by all printers.
+- **Fix:** `src/app/paper.js`. Test: `t29` (18 kinds of printer).
+- **Found by the test:** "Custom…" hid its fields when they held a size from the list.
+- **CI:** `transcript/record` ran into its 5 minute limit once (slow machine, 22 files): limit now 10 minutes.
+
 ## 2026-12-23 · V1.9.2: Rongta R22A silent, Nelko P21 read as Phomemo P2 (Claude)
 - **R22A (owner log):** connects, but got M02X, TSPL, Luck and PeriPage commands, none of which it speaks. Own driver `src/printers/rongta.js`. Test: `tests/t28.js`. No print yet.
 - **Nelko P21 / P22:** the name rule "P2" (Phomemo P2) also matched them. `src/printers/known.js` names them; nothing is sent. Test: `t28`. Seen in simulation, no such printer here.
