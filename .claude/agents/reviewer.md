@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Fresh, read-only review of a FOTITAS pull request before merge. Use for any change touching src/engine/, src/contracts/, src/library/, src/cloud/, supabase/, tests/transcripts/, printer or heat code in index.html/legacy, save formats, accounts, security or data deletion, and before every release. Skip for small tweaks.
+description: Fresh, read-only review of a FOTITAS pull request before merge. Use for any change touching src/engine/, src/printers/, src/contracts/, src/library/, src/cloud/, supabase/, tests/transcripts/, printer or heat code in index.html/legacy, save formats, accounts, security or data deletion, and before every release. Skip for small tweaks.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---

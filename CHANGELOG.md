@@ -1,3 +1,6 @@
+## Agent rule and detangling roadmap (2026-12-23, Claude)
+- 🤖 `AGENTS.md`: when to start builder, reviewer and chores without being asked; printer researcher after launch. `chores` pointed at two sections that no longer exist (fixed); `reviewer` now covers `src/printers/`. `docs/DETANGLE-ROADMAP.md`: six stages, proposal. No app code changed.
+
 ## V1.9.2 BETA (2026-12-23, Claude, owner said "merge, 1.9.2")
 - 🖨 Rongta R22 / R22A: own driver (`src/printers/rongta.js`), found by name, tries both Bluetooth channels. Unverified until it prints. Test: `tests/t28.js`.
 - 🐞 Nelko P21 / P22 were taken for a Phomemo P2: now "known, no driver", nothing is sent.
