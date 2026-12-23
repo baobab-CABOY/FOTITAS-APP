@@ -120,3 +120,6 @@
 **Tests (software only, no printer):** jsdom suite, `e2e_mods.py` 23/23, headless Chrome probes (labels round / cable flag, 43 shaders contact sheet, tour 13 steps, guest Roll cap, TSPL byte stream dry capture). FR + ES for every new string (t23).
 
 Older entries: `docs/CHANGELOG-ARCHIVE.md`.
+
+## PeriPage driver (2026-12-22, Claude)
+- 🖨 New PeriPage driver for A6, A6+, C6, P21, P21+, A9, A40 and P10 (`src/app/peripage.js`), unverified until a real print. Fixes a new print being cancelled when started right after Stop.

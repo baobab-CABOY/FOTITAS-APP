@@ -2,6 +2,10 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-22 · PeriPage driver rewrite + Stop then Print (Claude)
+- **PeriPage:** the old port (never printed) ignored the printer's flow control (FF03), so long pictures could lose their end; Stop left a half-sent picture, which can freeze the printer; A6+ units whose name has no "+" got the A6 width; `PERIPAGE_…` names were missing from the picker. New driver `src/app/peripage.js`. Test: `tests/t25.js` (strict fake printer). **Not printed yet.**
+- **Every printer: Stop, then Print quickly:** the end of the stopped job closed the new job's session, so the new print was cancelled. Fix in `doPrint`: a job only closes its own session. Test: `t25` "Stop closes the job".
+
 ## V1.8.4 (owner list 2026-12-14; fixes checked in headless Chrome + jsdom only, nothing printed)
 - **Reset (and start-up) switched Funny Mirror and Optical back on.**
   - Cause: Reset fires `input` on every slider so the labels show the defaults. The Funny Mirror slider handler calls `fmApply()` 120 ms later (mirror ON), and the Optical panel's capture handler sets `activeZineSubTab = 'p3Optic'` (Optical ON). Reset never cleared `preFx` or `activeZineSubTab`.
