@@ -6,7 +6,8 @@
 {
   const u = navigator.userAgent, IOS = /Bluefy|iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
   /* PeriPage advertises FEE7 (Techbrunch/peripage-p21, aaa4xu/peripage); FF00: Phomemo, Luck, PeriPage; the rest: serial-type ids of receipt and label printers */
-  const EVERYWHERE = ['fee7', 'ff00'], IPHONE = ['ae00', 'abf0', 'ffe0', 'fff0', 'ffe6', '49535343-fe7d-4ae5-8fa9-9fafd205e455'];
+  const EVERYWHERE = ['fee7', 'ff00'], IPHONE = ['ae00', 'abf0', 'ffe0', 'fff0', 'ffe6', '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+    'a002', '0000e0ff-3c17-d293-8e48-14fe2e4da212', '70954782-2d83-473d-9e5f-81e1d02d5273', 'be3dd650-2b3d-42f1-99c1-f0f749dd0678', '38eb4a80-c570-11e3-9507-0002a5d5c51b'];   /* second line: Supvan, Instax, LetraTag, Zebra */
   const base = pickerFilters, request = BT.request;
   pickerFilters = function(){
     const f = base(), seen = new Set(f.map(x => x.namePrefix || String(x.services)));
@@ -14,7 +15,7 @@
     name('P2S');
     PRINTER_MODELS.forEach(m => { if(m.drv !== 'none') m.names.forEach(n => { name(n); if(/ /.test(n)) name(n.replace(/ /g, '_')); }); });   /* tables write "PPG A6", printers say "PPG_A6" */
     const C = window.TIMINI_CATALOG; if(C) Object.keys(C.names).forEach(n => { if(timiniReady({key: C.names[n], m: C.models[C.names[n]] || {}})) name(n); });
-    if(window.V2 && !IOS){ const had = f.map(x => x.namePrefix).filter(Boolean); V2.names().forEach(n => { if(!had.some(h => n.startsWith(h))) name(n); }); }   /* drivers in src/printers/; on the iPhone names do not seem to count */
+    if(window.V2 && !IOS){ const had = f.map(x => x.namePrefix).filter(Boolean); V2.names().forEach(n => { if(!had.some(h => n.startsWith(h))) name(n); }); }   /* the V2 drivers (src/printers/); names a shorter entry already covers are left out; on the iPhone names do not seem to count, so only their service ids are added */
     EVERYWHERE.concat(IOS ? IPHONE : []).forEach(s => add(fullU(s), {services: [fullU(s)]}));
     return f;
   };

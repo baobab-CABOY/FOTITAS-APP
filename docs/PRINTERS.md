@@ -8,7 +8,7 @@ How to read "Proof":
 - **Read only** = commands read from code or a manual. Nobody we can name printed with them.
 - **Unknown** = we do not know its language.
 
-"In app" = in `main`. "PR 35" = in the open pull requests 35 and 38, not merged on 2026-12-23.
+"In app" = in `main`.
 
 ## 1. Families
 
@@ -23,33 +23,33 @@ How to read "Proof":
 | Niimbot | about 70 models | `55 55` packets, 7 job types | BLE E7810A71 | `niimbot` | in app | **Printed by us** (B1; roll distortion open) |
 | Phomemo 300 dpi | P2, P2S, M02 Pro, M02S, M03, M04S, M200 | ESC/POS blocks, other start bytes | BLE FF00 | `phomemo` | in app | Printed by others (P2S, M02 Pro) |
 | Phomemo small labels | D30, D35, Q30 | ESC/POS block, turned 90° | BLE FF00 | `dq` | in app | Read only |
-| LuckPrinter | LuckJingle, Lidl, Crafts & Co, A4 rolls | `10 FF F1` start and stop | BLE FF00 | `luck`, `luck2` | in app, PR 35 | Others report it works |
-| Paperang | P1, P2, P3, F1 | `02 … 03` packets, CRC-32 with a key | Classic; BLE on some | `paperang`, `paperang2` | in app, PR 35 | Printed by others (Classic) |
-| Receipt printers | GOOJPRT, Xprinter, RPP02… | standard ESC/POS | BLE, several channels | `escpos`, `escpos2` | in app, PR 35 | Read only |
-| Label language TSPL | Rongta RP4xx, D1; Phomemo PM241; iDPRT | text commands (`SIZE`, `GAP`, `BITMAP`) | BLE, several channels | `tspl`, `label2` | in app, PR 35 | Read only |
-| Label language ZPL / CPCL | Zebra; Rongta RP42x, RPP30 | text commands | BLE | `label2` | PR 35 | Printed by others (RPP30) |
-| **Rongta R22 / R22A** | R22, R22A (the owner's, name `R22_61FF`); R22B probably | **own language**: `A3 1E 1C` packets, handshake, compressed picture | BLE FF00 with credits on FF03, and 49535343 (owner's log 2026-12-23). Which one answers is not known yet | `rongta` | in app since V1.9.2 | Printed by others over Classic (R22, 2026-09-18). **Not by us yet** |
-| **Nelko** | P21, P22 | TSPL text, 96-dot head, 0 = black | **BLE FF00** and Classic | `label2` | PR 38. In V1.9.2: known, nothing is sent (it got Phomemo P2 commands before) | Printed by others (P21) |
-| Marklife L11 | P12, P15 (and P7, P11) | `10 FF` commands, plain picture | BLE FF00, credits on FF03 | `marklife2` | PR 35 | Printed by others (P12, P15) |
-| Marklife YXQ | S2, P50, S8, X2, D210… | `1F` commands, zip-compressed picture, **a different order per model** | BLE FF00 | `marklife2` | PR 35, one order for all (§2) | Printed by others (S2 only) |
+| LuckPrinter | LuckJingle, Lidl, Crafts & Co, A4 rolls | `10 FF F1` start and stop | BLE FF00 | `luck`, `luck2` | in app | Others report it works |
+| Paperang | P1, P2, P3, F1 | `02 … 03` packets, CRC-32 with a key | Classic; BLE on some | `paperang`, `paperang2` | in app | Printed by others (Classic) |
+| Receipt printers | GOOJPRT, Xprinter, RPP02… | standard ESC/POS | BLE, several channels | `escpos`, `escpos2` | in app | Read only |
+| Label language TSPL | Rongta RP4xx, D1; Phomemo PM241; iDPRT | text commands (`SIZE`, `GAP`, `BITMAP`) | BLE, several channels | `tspl`, `label2` | in app | Read only |
+| Label language ZPL / CPCL | Zebra; Rongta RP42x, RPP30 | text commands | BLE | `label2` | in app | Printed by others (RPP30) |
+| **Rongta R22 / R22A** | R22, R22A; R22B probably | **own language**: `A3 1E 1C` packets, handshake, compressed picture | BLE FF00, credits on FF03 | `rongta` | in app | **Printed by us** (R22A, V1.9.2, Chrome on a Mac) |
+| **Nelko** | P21, P22 | TSPL text, 96-dot head, 0 = black | **BLE FF00** and Classic | `label2` | in app | Printed by others (P21) |
+| Marklife L11 | P12, P15 (and P7, P11) | `10 FF` commands, plain picture | BLE FF00, credits on FF03 | `marklife2` | in app | Printed by others (P12, P15) |
+| Marklife YXQ | S2, P50, S8, X2, D210… | `1F` commands, zip-compressed picture, **a different order per model** | BLE FF00 | `marklife2` | in app; S2 has its own order | Printed by others (S2 only) |
 | Marklife JBIG | D100, D200, X4, L100, X8, U210 | JBIG-compressed picture | BLE / Classic | none | not possible yet | Nobody has a working encoder |
 | **Phomemo M832 (A4)** | M832 | same words as the M02 family, 300 dpi, whole page in one block | "M832" over Classic; BLE unknown | none | **to build** | Printed by others |
-| Phomemo tape | P12, A30 | six start commands + block | BLE FF00 | `phtape` | PR 35 | Read only |
-| Funny Print | LX-D, BH-01 | check answer, numbered packets | BLE FFE6 | `funny2` | PR 35 | Read only |
-| Others in PR 35 | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 on that branch | PR 35 | Mixed |
+| Phomemo tape | P12, A30 | six start commands + block | BLE FF00 | `phtape` | in app | Read only |
+| Funny Print | LX-D, BH-01 | check answer, numbered packets | BLE FFE6 | `funny2` | in app | Read only |
+| Others | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 | in app | Mixed |
 | Poooli | L1, L2, L3 | own language, **not** proven to be Paperang | Classic in the one write-up found | none | wait | Unknown to us (page could not be opened) |
 
 ## 2. To do, in order
 
-Rows 4, 5 and 7 are about the 18 V2 drivers. They are not in V1.9.2: the owner decides whether they go live (`docs/REVIEW-2026-12-23.md` R3). **PR 38 = PR 35 + R22 + rows 1, 4 and 5**, so merge PR 38, not PR 35.
+The 18 V2 drivers are live since V1.9.3 (owner, 2026-12-23). None of them has printed for us yet.
 
 | # | What | Why | How sure |
 |---|---|---|---|
-| 1 | **Done in V1.9.2:** Nelko `P21` / `P22` are no longer taken for a Phomemo P2. Their driver is in PR 38 | The app read "P21" as "P2…" and would have sent Phomemo commands | Seen in a simulated connection |
-| 2 | Rongta R22: **driver in V1.9.2, needs the owner's print** | M02X, TSPL, Luck and PeriPage commands were sent to it before; the log shows no answer | Same bytes as the reference for 11 pictures, the handshake and the commands. Over Bluetooth LE it is a guess until it prints |
+| 1 | **Done in V1.9.3:** Nelko `P21` / `P22` get their own driver | The app read "P21" as "P2…" (Phomemo) | Seen in simulation; no owner print |
+| 2 | **Done:** Rongta R22A prints (V1.9.2, 2026-12-23). Idea: read the paper size from the roll's own tag (`PRINTER-PROTOCOLS.md` §14) | After each print the R22A sent `0A32001E060001`; `32` and `1E` are 50 and 30, the roll in it | One roll seen, a guess until a second size |
 | 3 | An unknown printer is asked about before M02X commands are sent | Today any unknown FF00 printer gets the M02X driver, with a warning only in the log | Seen in simulation. Changes a rule kept on purpose in V1.7.7: owner decides |
-| 4 | **S2 done in PR 38:** captured order, tested. Still open: P50 group, its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sends one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
-| 5 | **Done in PR 38:** Marklife D100, D200 no longer get the zip picture. A plain `D100` still goes to a cat driver there | PR 35 sends them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
+| 4 | **S2 done in V1.9.3:** captured order, tested. Still open: P50 group, its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sent one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
+| 5 | **Done in V1.9.3:** Marklife D100, D200 no longer get the zip picture. A plain `D100` still goes to a cat driver there | PR 35 sent them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
 | 6 | Phomemo M832 | `1F 11` paper, `1F 11 02` darkness, `1F 11 35 00`, one `GS v 0`, feed `1B 64`. Never use these bytes on an M02X | High for Classic; BLE unknown |
 | 7 | Names missing: ET-Z0535, Jammuk_S2, M50 (like S2); LP25, BARABOGOP12 (like P12) | Same hardware under another name | Listed by one project, untested |
 | 8 | Label sizes missing (§4) | From the owner's spreadsheet | Sizes only, no risk to a printer |
@@ -99,13 +99,103 @@ Spreadsheet errors: its calculator shows 0 padding for a 50 mm label, but 50 mm 
 Written by a script from the app itself. After a printer change: `cd tests && npm ci`, then `node scripts/printer-table.cjs`. Which driver a Bluetooth name gets: `node scripts/printer-table.cjs --detect NAME`. Run the script again after every printer change.
 
 <!-- generated:start (node scripts/printer-table.cjs) -->
-121 model rows, 14 drivers.
+280 model rows, 32 drivers.
+
+### `aiyin2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| PD-A4 / Jadens / Gloryang (A4, 1632 dots) | 1632 | 203 | `PD-A4` `JADENS` |
+| Fichero / AiYin D11s (12 mm labels) | 96 | 203 | `FICHERO` `D11s_` `AiYin` |
 
 ### `cat`
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
 |---|---|---|---|
 | MXW01 / V5X (Fun Print, WalkPrint) | 384 | 203 | `MXW01` `MXW13` `MXW18` `MXW-W5` `V5X` `C17` `STICKERMATE` `INSTANTPRINTPLUS` +88 |
+
+### `cat2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Cat X2 / MXW01 / C17 / MXW-W5… | 384 | 203 | `X2` `MXW01` `C17` `MXW-W5` `PORTABLEPRINTER` `INSTANTPRINTPLUS` `REKA` `HDMDT-00` +3 |
+| Cat MX01 / MXPC-100 / URBANWORXKIDSCAMERA / BQ01… | 384 | 200 | `MX01` `MXPC-100` `URBANWORXKIDSCAMERA` `BQ01` `BQ05` `BQ95B` `BQ95C` `BQ95` +29 |
+| Cat Professional Printer (A4) | 1632 | 200 | `Professional Printer` |
+| Cat Shipping Printer | 864 | 200 | `Shipping Printer` |
+| Cat Pocket Printer / Luxorp.PX10 / EMX-040256 / SeznikEcho… | 384 | 200 | `Pocket Printer` `Luxorp.PX10` `EMX-040256` `SeznikEcho` `TCM690464` `UXPORTMIP` `DL_GE225` `ML-MP-01` +28 |
+| Cat ewtto ET-Z0504 / IM.04 / X103H / SC05… | 384 | 200 | `ewtto ET-Z0504` `IM.04` `X103H` `SC05` `X102` `X5HP` `X6HP` `P7H` +6 |
+| Cat Label Printer | 96 | 200 | `Label Printer` |
+| Cat MINIPRINTER / JL-BR22 | 384 | 200 | `MINIPRINTER` `JL-BR22` |
+| Cat Mini Printer | 384 | 200 | `Mini Printer` |
+| Cat SeznikNeo / RS9000 / XiaoWa / JRX01… | 384 | 200 | `SeznikNeo` `RS9000` `XiaoWa` `JRX01` `QDX01` `wts07` `CP01` `DY49` +6 |
+| Cat CMT-0510 / SC03 / SC04 / GV-MA211… | 384 | 200 | `CMT-0510` `SC03` `SC04` `GV-MA211` `IprintIt` `DY01` `LP6` `S101` +2 |
+| Cat DL_X2Pro | 576 | 300 | `DL_X2Pro` |
+| Cat DL_X7Pro (A4) | 1280 | 300 | `DL_X7Pro` |
+| Cat MV-B530 / GL-VS9 / QDID / X9 (A4) | 1632 | 200 | `MV-B530` `GL-VS9` `QDID` `X9` |
+| Cat GB03PH / GB03SH / A33 | 384 | 200 | `GB03PH` `GB03SH` `A33` |
+| Cat JXM800 (A4) | 1664 | 200 | `JXM800` |
+| Cat A41III (A4) | 1664 | 300 | `A41III` |
+| Cat GB02SH | 384 | 200 | `GB02SH` |
+| Cat ZPA4Z1 (A4) | 1664 | 200 | `ZPA4Z1` |
+| Cat JX001 / JX002 / JX003 / JX004… | 384 | 200 | `JX001` `JX002` `JX003` `JX004` `JX005` `JX006` |
+| Cat PR07 / XW003 / XW009 / M01… | 384 | 200 | `PR07` `XW003` `XW009` `M01` `P5AI` `AI01` `LY02` |
+| Cat ZP801 / XW006 / PR89 / X8-L… (A4) | 1632 | 200 | `ZP801` `XW006` `PR89` `X8-L` `X8-W` |
+| Cat A41II / A42II / A200 (A4) | 1664 | 200 | `A41II` `A42II` `A200` |
+| Cat GT08 / GW08 / XW005 (A4) | 1728 | 200 | `GT08` `GW08` `XW005` |
+| Cat LGM01 / X7HP / PT001 / U1 | 384 | 200 | `LGM01` `X7HP` `PT001` `U1` |
+| Cat PR893 / XW007 (A4) | 2448 | 300 | `PR893` `XW007` |
+| Cat SC03H / FC02 | 384 | 200 | `SC03H` `FC02` |
+| Cat LP100 | 384 | 200 | `LP100` |
+| Cat PR02 / XW008 | 384 | 200 | `PR02` `XW008` |
+| Cat XW004 / PR35 | 576 | 200 | `XW004` `PR35` |
+| Cat A4300 (A4) | 2496 | 300 | `A4300` |
+| Cat DL_X2 | 384 | 200 | `DL_X2` |
+| Cat DL_X7 | 864 | 200 | `DL_X7` |
+| Cat MPA81 / A43 (A4) | 1632 | 200 | `MPA81` `A43` |
+| Cat YTB01 | 384 | 200 | `YTB01` |
+| Cat ZP802 (A4) | 2496 | 300 | `ZP802` |
+| Cat XW001 | 384 | 200 | `XW001` |
+| Cat XW002 | 576 | 300 | `XW002` |
+| Cat BQ02 / BQ03 / BQ17 | 384 | 200 | `BQ02` `BQ03` `BQ17` |
+| Cat 15P3 / YK06 | 96 | 200 | `15P3` `YK06` |
+| Cat WL01 / 58P5 / S01 | 384 | 200 | `WL01` `58P5` `S01` |
+| Cat FL01 / KF-5 | 384 | 200 | `FL01` `KF-5` |
+| Cat GB03 / GB06 / ZHHC | 384 | 200 | `GB03` `GB06` `ZHHC` |
+| Cat GT01 / GT03 | 384 | 200 | `GT01` `GT03` |
+| Cat GT09 / GT10 (A4) | 1664 | 200 | `GT09` `GT10` |
+| Cat BH03 | 384 | 203 | `BH03` |
+| Cat WQ02 | 96 | 200 | `WQ02` |
+| Cat ai01 | 384 | 200 | picked by hand |
+| Cat AN01 | 384 | 200 | `AN01` |
+| Cat D100 | 864 | 200 | `D100` |
+| Cat GB01 | 384 | 200 | `GB01` |
+| Cat GB02 / GB04 | 384 | 200 | `GB02` `GB04` |
+| Cat GB05 | 384 | 200 | `GB05` |
+| Cat GT02 | 384 | 200 | `GT02` |
+| Cat GT04 | 384 | 200 | `GT04` |
+| Cat PR88 / X8 (A4) | 1664 | 200 | `PR88` `X8` |
+| Cat GW09 (A4) | 1728 | 200 | `GW09` |
+| Cat LT01 / M2 | 384 | 200 | `LT01` `M2` |
+| Cat LY01 | 384 | 200 | `LY01` |
+| Cat LY03 / X5 / X7 | 384 | 200 | `LY03` `X5` `X7` |
+| Cat LY05 | 576 | 200 | `LY05` |
+| Cat LY10 | 384 | 200 | `LY10` |
+| Cat LY11 | 576 | 300 | `LY11` |
+| Cat MX03 | 576 | 200 | `MX03` |
+| Cat PR30 | 576 | 200 | `PR30` |
+| Cat MX07 | 384 | 200 | `MX07` |
+| Cat HD1 | 576 | 200 | `HD1` |
+| Cat L1 / U2 | 96 | 200 | `L1` `U2` |
+| Cat P4 (A4) | 1624 | 200 | `P4` |
+
+### `detonger`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Detonger 48 mm (203 dpi) | 384 | 203 | `DETONG` `DothanTech` `/-[DO][0-9]{4,5}[0-9A-Z]{2,5}[0-9]{2}$/i` |
+| Detonger 48 mm (300 dpi) | 560 | 300 | picked by hand |
+| Detonger P1 (40 mm) | 320 | 203 | picked by hand |
+| Detonger P0 (12 mm) | 96 | 203 | picked by hand |
 
 ### `dq`
 
@@ -123,6 +213,22 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Receipt printer 80 mm (ESC/POS) | 576 | 203 | `MPT-3` `MTP-3` |
 | Rongta RPP02 / RPP300 receipt (ESC/POS) | 384 | 203 | `RPP02` `RPP300` `RPP2` `RPP3` |
 
+### `escpos2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Receipt 58 mm V2 (384 dots) | 384 | 203 | `POS-58` `POS58` `M58` `ZJ-58` `GZM58` `MHT-P5` `NETUM` `Netum` +5 |
+| Receipt 80 mm V2 (576 dots) | 576 | 203 | `POS-80` `POS80` `M80` `ZJ-80` `MHT-P8` `RPP80` `RPP320` `RP80` +5 |
+| Receipt 112 mm V2 (832 dots) | 832 | 203 | `MHT-L1081` `RPP410` `POS-110` |
+| Rongta RPP02N / RPP200 / RPP300 V2 | 384 | 203 | `RPP200` `RPP210` |
+| Old receipt printer 58 mm (ESC * columns) | 384 | 203 | picked by hand |
+
+### `funny2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Funny Print LX-D / BH-01 | 384 | 203 | `LX-D` `BH-01` `LX-D02` `LX-D2` `LX-D3` `LX-D5` |
+
 ### `gb0x`
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
@@ -131,12 +237,67 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Cat MX05-MX13 / YT01 / PD01 | 384 | 203 | `MX05` `MX06` `MX08` `MX09` `MX10` `MX11` `MX12` `MX13` +6 |
 | Cat LY10 / LY11 / LP100 (12 51 78) | 384 | 203 | `LY10` `LY11` `LP100` |
 
+### `instax`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Instax mini / Square / Wide Link | 384 | 203 | `INSTAX` |
+
+### `label2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Rongta RP420 / RP421 / RP425 V2 (ZPL, 4 inch) | 832 | 203 | picked by hand |
+| Rongta / Rekdom TSPL V2 (4 inch) | 832 | 203 | `RP422` `RP410` |
+| Rongta / Rekdom TSPL V2 (48 mm) | 384 | 203 | picked by hand |
+| Rongta RPP30 / RPP320 labels (CPCL, 72 mm) | 576 | 203 | `RPP30` |
+| Zebra ZD / ZQ / ZT (ZPL, Bluetooth LE) | 384 | 203 | `ZQ` `ZD4` `ZD6` `ZT2` `ZT4` `ZSB` `Zebra` |
+| Zebra ZPL 4 inch | 832 | 203 | picked by hand |
+| Polono PM290C / PM290 | 384 | 203 | `PM290C` `PM290` |
+| Phomemo D520 / PM-241 (TSPL, 4 inch) | 832 | 203 | `D520` `PM-241` `PM241` |
+| Nelko P21 / P22 (TSPL, 12 mm) | 96 | 203 | `Nelko` `P21` `P22` |
+| Nelko PL70e / PM220 / PM230 (TSPL) | 384 | 203 | `PL70` `PM220` `PM230` |
+| iDPRT / HPRT / Xprinter 4 inch (TSPL) | 832 | 203 | `SP410` `SP420` `SP320` `XP-420` `XP-460` `XP-D463` `N41` `D450` +4 |
+
+### `letratag`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| DYMO LetraTag 200B (12 mm tape) | 32 | 203 | `Letratag` |
+
 ### `luck`
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
 |---|---|---|---|
 | LuckJingle D1 / L1 / S1, Crafts & Co, Lidl pocket printer | 384 | 203 | `LuckP_D1` `LuckP_L1` `LuckP_L3` `LuckP_S1` `LUCKJINGLE` `DP_D1` `DP_S1` `DP-L1` +5 |
 | Marklife P50 | 384 | 203 | `P50` `LP50` |
+
+### `luck2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Luck LuckP_A41 (A4) | 1616 | 203 | `LuckP_A41_` |
+| Luck LuckP_A42 (A4) | 1616 | 203 | `LuckP_A42_` |
+| Luck ITP05 / DP_ITP05 / TPA46 / DP_A4… (A4) | 1648 | 203 | `ITP05_` `DP_ITP05_` `TPA46_` `DP_A4_` `DP-A4_` `DP_8038_` |
+| Luck ITP06 / DP_ITP06 / TPA46Pro (A4) | 1648 | 203 | `ITP06_` `DP_ITP06_` `TPA46Pro_` |
+| Luck QIRUI_Q1 | 384 | 203 | `QIRUI_Q1_` |
+| Luck QIRUI_Q2 | 576 | 300 | `QIRUI_Q2_` |
+| Luck D80 / DP_D80 / DP-D80 / E80… (A4) | 1648 | 203 | `D80-` `D80_` `DP_D80_` `DP-D80_` `E80_` `CASA-01_` |
+| Luck DP_D80H (A4) | 2496 | 300 | `DP_D80H_` |
+| Luck DP_A80H (A4) | 2496 | 300 | `DP_A80H_` |
+| Luck PPA2LH | 576 | 300 | `PPA2LH_` |
+| Luck APA49H (A4) | 2496 | 300 | `APA49H_` |
+| Luck APA46Y (A4) | 1648 | 203 | `APA46Y_` |
+| Luck APL86H (A4) | 2496 | 300 | `APL86H_` |
+| Luck APA40 / APA42 / APA43 (A4) | 1648 | 203 | `APA40_` `APA42_` `APA43_` |
+| Luck E49 / APA49 (A4) | 1648 | 203 | `E49_` `APA49_` |
+| Luck PPA2H | 576 | 300 | `PPA2H_` |
+| Luck PPA2L | 384 | 203 | `PPA2L_` |
+| Luck APA41 (A4) | 1648 | 203 | `APA41_` |
+| Luck APL86 (A4) | 1648 | 203 | `APL86_` |
+| Luck PPA2 | 384 | 203 | `PPA2_` |
+| Luck A40 (A4) | 1648 | 203 | `A40_` |
+| Luck U8 (A4) | 1648 | 203 | `U8_` |
 
 ### `m02x`
 
@@ -153,6 +314,39 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Phomemo M220 / M221 (labels) | 576 | 203 | `M220` `M221` `Q054` `Q155` |
 | Phomemo M221 (labels) | 576 | 203 | `M221` |
 | Phomemo label printer (Q-name) | 384 | 203 | `Q0` `Q1` `Q2` |
+
+### `makeid`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| MakeID L1-C (16 mm tape) | 96 | 203 | `L1C` `L1-C` |
+| MakeID E1 (tape) | 96 | 203 | `MakeID` |
+
+### `marklife2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Marklife P15 / P11 / P7 / L12 (12 mm) | 96 | 203 | `P15` `P11` `P7` `L12` `LP15` `LP90` `PPS1` `BTW` +3 |
+| Marklife L13 / Lidl Silvercrest DP-L13 (12 mm) | 96 | 203 | `L13` `DP-L13` `SILVERCREST` `MUNBYN L13` |
+| Marklife P12 (12 mm) | 96 | 203 | picked by hand |
+| Marklife P50 / P50S / L50 V2 (48 mm) | 384 | 203 | `P50S` `L50` |
+| Marklife P80 / P80S / L80 (72 mm) | 576 | 203 | `P80` `P80S` `L80` |
+| Marklife D210 / LPC74 (48 mm) | 384 | 203 | `D210` `LPC74` |
+| Marklife S2 / Jammuk S2 / ET-Z0535 / M50 (48 mm) | 384 | 203 | `S2` `Jammuk_S2` `ET-Z0535` `M50` |
+
+### `mini2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Mini CorePrint / Teal Printer / Purple Printer / B Pink Printer… | 384 | 203 | `CorePrint` `Teal Printer` `Purple Printer` `B Pink Printer` `Cherry Printer` `Floral Printer` `Check Printer` `Smiley Printer` +2 |
+| Mini HP6-C | 93 | 203 | `HP6-C` |
+| Mini S001 | 90 | 203 | `S001` |
+| Mini eleph tspl p1 | 384 | 203 | picked by hand |
+| Mini toprint hprt esc p11 | 88 | 203 | picked by hand |
+| Mini toprint hprt esc yhk | 376 | 203 | picked by hand |
+| Mini toprint hprt esc zl1 | 384 | 203 | picked by hand |
+| Mini toprint tspl p1 | 384 | 203 | picked by hand |
+| Eleph label P1 (ESC mode) | 384 | 203 | picked by hand |
 
 ### `niimbot`
 
@@ -232,6 +426,18 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Niimbot Z401 | 851 | 300 | `Z401` |
 | Niimbot (other models) | 384 | 203 | `NIIMBOT` `Niimbot` |
 
+### `niimbot2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Niimbot task B1 (B1, B21 C2B, M2, N1, D101, D110 M) | 384 | 203 | picked by hand |
+| Niimbot task D110 (D110, B21S, newer D11) | 384 | 203 | picked by hand |
+| Niimbot task D110M_V4 (D11 H, B1 Pro, B21 Pro, C1, EP1C) | 384 | 203 | picked by hand |
+| Niimbot task D11_V1 (old D11, D11S) | 384 | 203 | picked by hand |
+| Niimbot task B21_V1 (B21) | 384 | 203 | picked by hand |
+| Niimbot task B21_L2B (B21 L2B) | 384 | 203 | picked by hand |
+| Niimbot task H1S (H1S) | 384 | 203 | picked by hand |
+
 ### `paperang`
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
@@ -239,6 +445,14 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Paperang P1 | 384 | 203 | `Paperang` `MiaoMiaoJi` |
 | Paperang P2 / P2S | 576 | 300 | `Paperang_P2` `Paperang P2` |
 | Paperang (other models) | 384 | 203 | `Paperang` `PAPERANG` |
+
+### `paperang2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Paperang P1 / P1S V2 | 384 | 203 | `Paperang_P1` |
+| Paperang P2 / P2S / P3 V2 (300 dpi) | 576 | 300 | `Paperang_P2` `Paperang_P3` |
+| Paperang F1 (A4) | 1728 | 203 | `Paperang_F1` |
 
 ### `peripage`
 
@@ -267,11 +481,46 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Phomemo M250 / M260 | 576 | 203 | `M250` `M260` |
 | Phomemo M04S / M04AS | 600 | 300 | `M04S` `M04AS` |
 
+### `phomemo2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Phomemo M02 / T02 V2 (careful bytes only) | 384 | 203 | picked by hand |
+| Phomemo M02 Pro V2 | 576 | 300 | `M02 Pro` |
+| Phomemo M02S V2 | 576 | 300 | `M02S` |
+| Phomemo M110 V2 (Print Master bytes) | 384 | 203 | `M110` |
+| Phomemo M120 V2 (Print Master bytes) | 384 | 203 | `M120` |
+
+### `phtape`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Phomemo P12 / P12 Pro (tape) | 96 | 203 | `P12` `P12 Pro` `Q037` `Q090` `Q091` `Q094` `Q112` `Q129` +1 |
+| Phomemo A30 (tape) | 120 | 203 | `A30` `Q113` `Q534` `Q294` `Q295` `Q574` `Q695` `Q732` +2 |
+| Phomemo D30 / Q30 V2 (other header) | 96 | 203 | picked by hand |
+
+### `ptouch`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Brother PT-P300BT (12 mm tape) | 64 | 180 | `PT-P300` |
+| Brother PT-P710BT and others (24 mm tape) | 128 | 180 | `PT-P710` `PT-P910` `PT-D` `PT-E` |
+| Brother PT-P710BT and others (12 mm tape) | 64 | 180 | picked by hand |
+
 ### `rongta`
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
 |---|---|---|---|
 | Rongta R22 / R22A / R22B (48 mm) | 384 | 203 | `R22` `R22A` `R22B` |
+
+### `supvan`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Supvan T50 / A50, Katasymbol T50M Pro (48 mm) | 384 | 203 | `T50` `T0096` `T0117` `T0118` `T0129` `T0147` `T0148` `T0170` +33 |
+| Supvan T80 / A80 (72 mm) | 576 | 203 | `T80` |
+| Supvan / Katasymbol E10, T10, T11, T12, A10 (12 mm) | 96 | 203 | `T0010` `T0026` `T0035` `T0039` `T0043` `T0065` `T0060` `T0126` +87 |
+| Supvan / Katasymbol E11, E12 (12 mm) | 96 | 203 | `T0187` `T0188` `T0189` `T0190` `T0228` `T0229` `T0194` `T0195` +18 |
 
 ### `tspl`
 
