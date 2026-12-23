@@ -19,7 +19,7 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 | UI text | `docs/I18N.md` (every new string needs FR + ES) |
 | Testing with the owner | `docs/TESTING.md` |
 | iPhone app | `docs/IOS-PATH.md` |
-| The plan after 2026-12-23 | `docs/REVIEW-2026-12-23.md` (proposal: check §1 for the owner's answers first) |
+| The plan after 2026-12-23 | `docs/DETANGLE-ROADMAP.md` (proposal, one page); details `docs/REVIEW-2026-12-23.md` |
 | Where some code is | `docs/CODE-MAP.md`, then `grep -n NAME legacy/*.js \| cut -c1-200` (code is in `legacy/`, CSS in `css/app.css`, translations in `i18n/data.js`, markup in `index.html`) |
 
 Do **not** read whole: `legacy/01-main.js` (632 KB), `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`; `CHANGELOG.md` whole, `versions/`, `vendor/`, `docs/i18n/`, `docs/archive/`, `assets/`, `fonts/`.
