@@ -61,8 +61,10 @@ setTimeout(async ()=>{
    ["mkNiim('D110-AB',DUMP.D110)",'niimbot / nb_d110'],["mkNiim('B1-G123',DUMP.B1)",'niimbot / nb_b1'],["mkFF('PeriPage+8B91_BLE')",'peripage / pp_a6p'],["mkFF('PeriPage_A6')",'peripage / pp_a6'],
    ["mkFF('LuckP_D1')",'luck / luck'],["mkFF('P50')",'luck / ml_p50'],["mkPaperang('Paperang')",'paperang / paperang'],["mkFF('Zzz-unknown')",'m02x / ph_m02x']];
  for(const [d,want] of cases){ await conn(d); T('detect '+d.replace(/mk\\w+\\(|\\)|,DUMP\\.\\w+|,true|,false/g,''),()=>{ const g=model(); if(g!==want) throw new Error(g+' (want '+want+')'); return g; }); }
+ await conn("mkAE('P15',false)");
+ T('Marklife P15 without a channel any driver can use = known, no driver, print + test disabled',()=>{ if(!ev(`logEl.textContent.includes('Known printer: Marklife')`)) throw new Error('no message'); if(!ev(`$('btnTest').disabled`)) throw new Error('test print still enabled'); return model(); });
  await conn("mkFF('P15')");
- T('Marklife P15 = known, no driver, print + test disabled',()=>{ if(!ev(`logEl.textContent.includes('Known printer: Marklife')`)) throw new Error('no message'); if(!ev(`$('btnTest').disabled`)) throw new Error('test print still enabled'); return model(); });
+ T('Marklife P15 = its V2 driver (2026-12-23), test print possible',()=>{ if(!model().startsWith('marklife2')) throw new Error(model()); if(ev(`$('btnTest').disabled`)) throw new Error('test print disabled'); return model(); });
  ev(`$('printerModel').value='m02x'; $('printerModel').dispatchEvent(new Event('change'))`); await wait(50);
  T('picking a driver by hand re-enables printing',()=>{ if(ev(`$('btnTest').disabled`)) throw new Error('still disabled'); return model(); });
 
