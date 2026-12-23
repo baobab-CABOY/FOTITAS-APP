@@ -68,7 +68,7 @@ setTimeout(async ()=>{
 
  await conn("mkNiim('P1S-77',DUMP.B1)"); T('Niimbot P1S not blocked by the Marklife P1S row',()=>{ const g=model(); if(!g.startsWith('niimbot')) throw new Error(g); return g; });
  await conn("mkFF('P1S')"); T('FF00 P1S (Marklife) blocked everywhere',()=>{ if(!ev(`$('btnTest').disabled`)) throw new Error('enabled'); if(ev(`modelReady($('printerModel').value)`)) throw new Error('modelReady true'); return model(); });
- await conn("mkFF('PPG_P21+_X')"); T('PeriPage P21+ = no driver',()=>{ if(!ev(`$('btnTest').disabled`)) throw new Error('enabled'); return model(); });
+ await conn("mkFF('PPG_P21+_X')"); T('PeriPage P21+ = own (packed) model',()=>{ const g=model(); if(g!=='peripage / pp_p21p') throw new Error(g); return g; });
  await conn("mkFF('PPG_A6_HD')"); T('PeriPage A6 HD = 300 dpi model',()=>{ const g=model(); if(g!=='peripage / pp_hd') throw new Error(g); return g; });
  await conn("mkDev('M02X',[{uuid:'ff00',chars:[mkChar('ff02',{writeWithoutResponse:true})]},{uuid:'ae30',chars:[mkChar('ae01',{writeWithoutResponse:true}),mkChar('ae03',{writeWithoutResponse:true})]}])");
  T('M02X with AE30+AE03 still m02x (as main)',()=>{ const g=model(); if(!g.startsWith('m02x')) throw new Error(g); return g; });
@@ -114,7 +114,7 @@ setTimeout(async ()=>{
  await first("mkFF('M04S')",[0x1F,0x11,0x02],'M04S = OpenTLP m04');
  await first("mkFF('M03')",[0x1B,0x40],'M03 = OpenTLP m-series',a=>{ const k=find(a,[0x1D,0x76,0x30,0x00]); if(a[k[0]+4]!==54) throw new Error('width'); return '432 dots'; });
  await first("mkFF('D30')",[0x1B,0x37,0x07],'D30 = OpenTLP dq',a=>{ const k=find(a,[0x1B,0x40,0x1D,0x76,0x30,0x00]); if(k.length!==1||a[k[0]+6]!==12) throw new Error('header'); return '96 dots'; });
- await first("mkFF('PeriPage+8B91_BLE')",[0x10,0xFF,0xFE,0x01],'PeriPage A6+ = OpenTLP peripage',(a,ws)=>{ const rows=ws.filter(x=>x.length===72).length; if(rows<200) throw new Error(rows+' row writes'); return rows+' row writes of 72 B'; });
+ await first("mkFF('PeriPage+8B91_BLE')",[0x10,0xFF,0x20,0xF1,0x10,0xFF,0x10,0x00,0x01,0x10,0xFF,0xFE,0x01],'PeriPage A6+ = official app order',(a,ws)=>{ const rows=ws.filter(x=>x.length===72).length; if(rows<200) throw new Error(rows+' row writes'); return rows+' row writes of 72 B'; });
  await first("mkFF('LuckP_D1')",new Array(12).fill(0).concat([0x10,0xFF,0xF1,0x03]),'LuckP D1 = Photoboot luck lujiang');
  await first("mkPaperang('Paperang')",[0x02,25,0,1,0],'Paperang = Photoboot',a=>{ const c=ev(`(()=>{const p=ppgPkt(25,[85]);return Array.from(p).join(',')})()`); return 'packet '+c; });
  // 5. dry run on a new driver writes nothing

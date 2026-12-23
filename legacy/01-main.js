@@ -137,10 +137,13 @@ const PRINTER_MODELS = [
   /* LuckPrinter SDK family (Photoboot luck.ts) and PeriPage (OpenTLP peripage, A6+ BLE path observed by a third party) */
   {id: 'luck', label: 'LuckJingle D1 / L1 / S1, Crafts & Co, Lidl pocket printer', drv: 'luck', v: 'lujiang', names: ['LuckP_D1', 'LuckP_L1', 'LuckP_L3', 'LuckP_S1', 'LUCKJINGLE', 'DP_D1', 'DP_S1', 'DP-L1', 'C&Co', 'Seznik', 'Mini Pocket Printer', 'SILVERCREST', 'QIRUI'], w: 384, dpi: 203, ev: 'reported'},
   {id: 'ml_p50', label: 'Marklife P50', drv: 'luck', v: 'marklife', names: ['P50', 'LP50'], w: 384, dpi: 203, ev: 'reported'},
-  {id: 'pp_a6p', label: 'PeriPage A6+ / C6+', drv: 'peripage', names: ['PeriPage+', 'PeriPage A6+', 'PPG A6+', 'PeriPage C6+', 'PPG C6+'], w: 576, dpi: 300, ev: 'reported', note: 'BLE path hardware-observed by ouor/my-bt-printers (via OpenTLP)'},
-  {id: 'pp_a6', label: 'PeriPage A6 / C6 / P21', drv: 'peripage', names: ['PeriPage A6', 'PeriPage C6', 'PPG A6 SD', 'PPG P21 SD'], w: 384, dpi: 203, ev: 'reported'},
-  {id: 'pp_hd', label: 'PeriPage A6 / P21 HD (304 dpi)', drv: 'peripage', names: ['PPG A6 HD', 'PPG A6 UD', 'PPG A6 UHD', 'PPG P21 HD', 'PPG P21 UD', 'PPG P21 UHD'], w: 384, dpi: 300, ev: 'reported'},
-  {id: 'pp_p21p', label: 'PeriPage P21+ (compressed protocol)', drv: 'none', names: ['PPG P21+', 'PeriPage P21+'], w: 576, dpi: 300, ev: 'none'},
+  {id: 'pp_a6p', label: 'PeriPage A6+ / C6+ (304 dpi)', drv: 'peripage', names: ['PeriPage+', 'PeriPage A6+', 'PPG A6+', 'PeriPage C6+', 'PPG C6+'], w: 576, dpi: 300, ev: 'printed', note: 'same bytes as the official iPhone app (BLE capture, elkusbry/peripage-tool)'},
+  {id: 'pp_a6', label: 'PeriPage A6 / C6', drv: 'peripage', names: ['PeriPage A6', 'PeriPage C6', 'PPG A6 SD'], w: 384, dpi: 203, ev: 'printed', note: 'BLE protocol of aaa4xu/peripage'},
+  {id: 'pp_p21', label: 'PeriPage P21', drv: 'peripage', v: 'p21', names: ['PPG P21', 'PeriPage P21'], w: 384, dpi: 203, ev: 'printed', note: 'BLE protocol of Techbrunch/peripage-p21'},
+  {id: 'pp_hd', label: 'PeriPage A6 HD (304 dpi)', drv: 'peripage', names: ['PPG A6 HD', 'PPG A6 UD', 'PPG A6 UHD'], w: 384, dpi: 300, ev: 'reported'},
+  {id: 'pp_p21hd', label: 'PeriPage P21 HD (304 dpi)', drv: 'peripage', v: 'p21', names: ['PPG P21 HD', 'PPG P21 UD', 'PPG P21 UHD'], w: 384, dpi: 300, ev: 'reported'},
+  {id: 'pp_p21p', label: 'PeriPage P21+', drv: 'peripage', v: 'z', names: ['PPG P21+', 'PeriPage P21+'], w: 576, dpi: 300, ev: 'new', note: 'compressed format, from the Android app only'},
+  {id: 'pp_p10', label: 'PeriPage P10 / P10 Pro (12 mm tape)', drv: 'peripage', v: 'p10', names: ['PPG P10', 'PeriPage P10'], w: 96, dpi: 203, ev: 'reported', note: 'fpetru104/PeripageP10Pro-webprinter-app'},
   {id: 'paperang', label: 'Paperang P1', drv: 'paperang', names: ['Paperang', 'MiaoMiaoJi'], w: 384, dpi: 203, ev: 'reported'},
   {id: 'paperang2', label: 'Paperang P2 / P2S', drv: 'paperang', names: ['Paperang_P2', 'Paperang P2'], w: 576, dpi: 300, ev: 'reported'},
   {id: 'marklife', label: 'Marklife label makers (P11 / P12 / P15 / L13 ...)', drv: 'none', names: ['P11', 'P15', 'P1S', 'P7', 'L13', 'L50', 'L80', 'LP15', 'LP90', 'LPC74', 'P50S', 'P80', 'P80S', 'D100', 'D200', 'D210', 'ET-Z0535', 'ET-Z0537'], w: 96, dpi: 203, ev: 'none'},
@@ -244,7 +247,7 @@ const PRINTERS = [
      timiniMatch(name) after connecting, never by the picker list (the AE30 service filter already lists these printers). */
   {id: 'tiny',    label: 'Cat family, TiMini recipe',          status: 'unverified',               names: []}
 ];
-[['v5c', 'Cat YTB01 (V5C)'], ['phomemo', 'Phomemo P2 / M02 Pro / M02S / M03 / M04'], ['dq', 'Phomemo D30 / Q30 labels'], ['peripage', 'PeriPage A6 / A6+'], ['luck', 'LuckJingle / Marklife P50'], ['paperang', 'Paperang P1 / P2']]
+[['v5c', 'Cat YTB01 (V5C)'], ['phomemo', 'Phomemo P2 / M02 Pro / M02S / M03 / M04'], ['dq', 'Phomemo D30 / Q30 labels'], ['peripage', 'PeriPage'], ['luck', 'LuckJingle / Marklife P50'], ['paperang', 'Paperang P1 / P2']]
   .forEach(([id, label]) => PRINTERS.push({id, label, status: 'unverified', names: []}));
 PRINTER_MODELS.forEach(m => { const p = PRINTERS.find(x => x.id === m.drv); if(!p || ['cat', 'gb0x', 'v5c', 'niimbot'].includes(m.drv)) return; m.names.forEach(n => { if(n.length >= 3 && !p.names.includes(n)) p.names.push(n); }); });
 PRINTERS.forEach(p => { p.re = !p.names.length ? /(?!)/ : new RegExp('^(' + p.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); });
@@ -5457,22 +5460,8 @@ REG.dq = {name: 'Phomemo D30 / Q30 labels', widthPx: 96, listen: [],
     await send(Uint8Array.of(0x1B, 0x64, 0x00), 'end');
   }};
 
-/* PeriPage A6 / A6+ / C6 / P21 (OpenTLP peripage, MIT): enable, wake, density, position, GS v 0 header alone, then one
-   write per raster row (the A6+ BLE packet boundaries a third party observed), feed, stop. */
-REG.peripage = {name: 'PeriPage A6 / A6+', widthPx: 384, listen: [],
-  find: findFF02,
-  async print(mono, w, h, jobId){
-    const md = modelOf('peripage'), f = fitHead(regRot(mono), w, h, md), rb = f.w >> 3, ch = findFF02();
-    const out = async (b, tag) => { await regOut(ch, b, tag); if(!regDry()) await sleep(10); };
-    const den = Math.max(0, Math.min(2, Math.round(regInten() / 82)));
-    log('PeriPage print start: '+md.label+', '+f.w+' × '+f.h+' rows, density '+den+' (OpenTLP port, unverified)');
-    await regHeatGate(f.m, jobId);
-    await out(Uint8Array.of(0x10, 0xFF, 0xFE, 0x01), 'enable'); await out(new Uint8Array(12), 'wake');
-    await out(Uint8Array.of(0x10, 0xFF, 0x10, 0x00, den), 'density'); await out(Uint8Array.of(0x1D, 0x0C), 'position');
-    await out(Uint8Array.of(0x1D, 0x76, 0x30, 0x00, rb & 255, rb >> 8, f.h & 255, f.h >> 8), 'header');
-    for(let y = 0; y < f.h && !regStop(jobId); y++){ await out(regPack(f.m, f.w, y, 1, false), 'row'); if((y & 31) === 0) $('info').textContent = 'Printing… '+Math.round(y * 100 / f.h)+'%'; }
-    await out(Uint8Array.of(0x1B, 0x4A, 0x48), 'feed'); await out(Uint8Array.of(0x10, 0xFF, 0xFE, 0x45), 'stop');
-  }};
+/* PeriPage: the driver is src/app/peripage.js (loaded after legacy/); this stub only registers it. */
+REG.peripage = {name: 'PeriPage', widthPx: 384, listen: [['ff00', 'ff01'], ['ff00', 'ff03']], find: () => findFF02() || getC('49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3')};
 
 /* LuckPrinter SDK pocket printers + Marklife P50 (Photoboot luck.ts, MIT): wake, enable (per firmware), density, GS v 0, stop, feed */
 const LUCK_DIALECT = {lujiang: [[0x10, 0xFF, 0xF1, 0x03], [0x10, 0xFF, 0xF1, 0x45]], marklife: [[0x10, 0xFF, 0xF1, 0x02], [0x10, 0xFF, 0xF1, 0x45]], aiyin: [[0x10, 0xFF, 0xFE, 0x01], [0x10, 0xFF, 0xFE, 0x45]]};
@@ -5616,10 +5605,7 @@ async function doPrint(m, isReprint){
   }catch(e){
     log('Print failed: '+errStr(e),'err');
   }finally{
-    isPrintingSessionActive = false;
-    currentPrintJobId = null;
-    printing = false;
-    updPrint();
+    if(!currentPrintJobId || currentPrintJobId === jobId) sessionClose();   /* a stopped job must not cancel the next one */
     log(`Print job [${jobId}] finished & session unlocked.`, 'ok');
   }
 }
