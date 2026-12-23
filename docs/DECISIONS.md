@@ -140,3 +140,5 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
   - Pitch "no account needed"; no printer brands on the store page.
   - `versions/`: tag every version first, then remove the folder.
 - **2026-12-23 Every mod has SD and HD (owner: "both a HD AND SD version in the MODS, not just replacing everything with the HD").** SD = today's picture, unchanged, the default. HD is added beside it. `docs/ROADMAP.md` §4.
+- **2026-12-23 Growth plan (owner: "yes").** Approved stack kept for 100,000 to 1 million users; four fixes (pictures, feed, limits, moderation) with triggers in `docs/ROADMAP.md` §7b. Crash reports not decided.
+- **2026-12-23 Connect Cloudflare now (owner: "lets connect to cloudfare then").** Card 1.5, a side job; `docs/RELEASES.md`.

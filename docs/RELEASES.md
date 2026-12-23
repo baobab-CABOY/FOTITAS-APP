@@ -20,3 +20,4 @@
 ## Status
 2026-12-18: channel line in the app (this PR). Waiting for the owner to connect GitHub to Cloudflare Pages once; then the agent creates both projects.
 2026-12-23: V1.9.2 is `main` at `9415ca8`. The tag `v1.9.2` could not be pushed from the chat (refused twice); set it on that commit when the stable channel is created.
+2026-12-23: the agent can reach the owner's Cloudflare account (no Pages project in it yet). Creating `fotitas-beta` from GitHub was refused (error 8000011, "Pages Git installation"): the owner still has to install the "Cloudflare Workers and Pages" app on GitHub for this repo. Then the agent creates `fotitas-beta`; `fotitas` (stable) follows when the owner says "release".
