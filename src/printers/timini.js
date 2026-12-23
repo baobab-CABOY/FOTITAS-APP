@@ -116,9 +116,9 @@
   V2.extraNames = [];
   function models(brand, fams){
     const rows = {};
-    Object.keys(C.models).forEach(k => { const r = recipe(k); if(!fams.includes(r.f) || !byKey[k]) return;
-      const sig = JSON.stringify([r.f, r.v, r.enc, r.w, r.dpi, r.speed, r.energy, r.ppf, r.lsb, r.den, r.pad]), m = rows[sig] = rows[sig] || {r, v2: [], w: r.w, dpi: r.dpi, ev: 'reported', note: 'recipe from TiMini Print'}; m.v2.push(...byKey[k]); });
-    return Object.values(rows).map(m => { m.label = brand + ' ' + [...new Set(m.v2.map(n => n.trim().replace(/[-_ ]+$/, '')))].slice(0, 4).join(' / ') + (m.v2.length > 4 ? '…' : '') + (m.w > 1000 ? ' (A4)' : ''); return m; });
+    Object.keys(C.models).forEach(k => { const r = recipe(k); if(!fams.includes(r.f)) return;
+      const sig = JSON.stringify([r.f, r.v, r.enc, r.w, r.dpi, r.speed, r.energy, r.ppf, r.lsb, r.den, r.pad]), m = rows[sig] = rows[sig] || {r, v2: [], w: r.w, dpi: r.dpi, ev: 'reported', note: 'recipe from TiMini Print'}; m.v2.push(...(byKey[k] || [])); m.key = m.key || k; });
+    return Object.values(rows).map(m => { m.label = brand + ' ' + (!m.v2.length ? m.key.replace(/_/g, ' ') : [...new Set(m.v2.map(n => n.trim().replace(/[-_ ]+$/, '')))].slice(0, 4).join(' / ')) + (m.v2.length > 4 ? '…' : '') + (m.w > 1000 ? ' (A4)' : ''); return m; });
   }
   const build = (c, s) => BUILD[c.md.r.f](c.md.r, s, c.level, c.media), CATNOTIFY = [PAIR.ae30, ['ae3a', 'ae3b', 'ae3c'], ['ae80', 'ae81', 'ae82'], PAIR.ff00, PAIR.f18, PAIR.af30, PAIR.spp];
   const PAUSE = [[0x51, 0x78, 0xAE, 1, 1, 0, 0x10], [0x22, 0x21, 0xAE, 1, 1, 0, 0x10], [0x22, 0x21, 0xAE, 0, 1, 0, 0, 0], [0x22, 0x21, 0xA8, 0, 1, 0, 0x20], [0xAA, 1], [0x56, 0x88, 0xA7, 1, 1, 0, 1]], RESUME = [[0x51, 0x78, 0xAE, 1, 1, 0, 0], [0x22, 0x21, 0xAE, 1, 1, 0, 0], [0x22, 0x21, 0xAE, 0, 1, 0, 0x10], [0x22, 0x21, 0xA8, 0, 1, 0, 0x30], [0xAA, 0], [0x56, 0x88, 0xA7, 1, 1, 0, 0]];
