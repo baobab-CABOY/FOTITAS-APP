@@ -67,6 +67,10 @@ setTimeout(async ()=>{
  await conn(`mkFF('M221')`); T('another printer starts on its own 58 mm roll',()=>ok(ev('LBL.rollW')===58,ev('LBL.rollW')));
  await conn(`mkFF('Q218E35M0690033')`); T('… and this one remembers 80 mm',()=>ok(ev('LBL.rollW')===80,ev('LBL.rollW')));
  ev(`paperApply(paperById('40x30'))`); await wait(30); j=await job(); T('labels: still in the middle, not moved',()=>{ ok(j.W===576&&Math.abs((j.lo+j.hi)/2-287.5)<=1&&j.ink<=384,show(j)); return show(j); });
+ ev('LBL.rollW=80; lblSave()'); await conn(`mkFF('Q218E35M0690033')`); ev(`(()=>{ LBL.rollW=58; paperApply(paperById('40x30')); })()`); await wait(30);
+ await conn(`mkFF('M110')`); ev('LBL.rollW=80; paperApply(null)'); await wait(30); await conn(`mkFF('Q218E35M0690033')`); ev(`document.querySelector('#printerNote [data-paper="roll"]').click()`); await wait(30); photo(); j=await job();
+ T('label here, 80 mm on another printer, back to the roll here: still 58 mm',()=>is(j,576,62,432));
+ ev('src.bypass=true; draw()'); j=await job(); T('Shader Lab dots are never stretched: 48 mm',()=>is(j,576,86,384)); ev('src.bypass=false; draw()');
  await conn(`mkFF('M110')`); ev('paperApply(null)'); await wait(30); photo(); j=await job(); T('M110: unchanged, 384 dots',()=>is(j,384,0,384,128));
  console.log(fails?'t30: '+fails+' FAILED':'t30: all passed'); process.exit(fails?1:0);
 },50);

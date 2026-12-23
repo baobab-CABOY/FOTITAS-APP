@@ -10,7 +10,7 @@ const paperWrite = (k, v) => { try{ localStorage.setItem(k, v); }catch(_){} };
 /* remember: a change while a printer is connected belongs to that printer; a change without a printer goes to the next one that connects (the last choice wins) */
 { const save = saveLabelPrefs; let quiet = false;
   const locked = () => !!labelLock && labelLock.src === 'printer', linked = () => !!(dev && dev.gatt && dev.gatt.connected);
-  const now = () => JSON.stringify(labelLock ? {w: labelLock.wMm, h: labelLock.hMm, s: LBL.shape || 'rect', r: LBL.rad || 0, spine: LBL.spine || 0, al: LBL.al || '', sen: $('labelMedia').value === 'mark' ? 'mark' : 'gap'} : {roll: LBL.rollW || 58});   /* roll = its width in mm (1 = saved before widths were kept) */
+  const now = () => JSON.stringify(labelLock ? {w: labelLock.wMm, h: labelLock.hMm, s: LBL.shape || 'rect', r: LBL.rad || 0, spine: LBL.spine || 0, al: LBL.al || '', sen: $('labelMedia').value === 'mark' ? 'mark' : 'gap', rw: LBL.rollW || 58} : {roll: LBL.rollW || 58});   /* roll = its width in mm (1 = saved before widths were kept) */
   const read = k => { try{ const p = JSON.parse(paperRead(k)); return p && (p.roll || (p.w >= 5 && p.w <= 120 && p.h >= 5 && p.h <= 400)) ? p : null; }catch(_){ return null; } }, drop = k => { try{ localStorage.removeItem(k); }catch(_){} };
   /* first start of V1.9.3: the one size older versions kept goes to the first label printer that connects */
   if(!paperRead('fotitasPaperMoved')){ if(labelLock && !locked()) paperWrite('fotitasPaperBefore', now()); paperWrite('fotitasPaperMoved', '1'); }
@@ -23,7 +23,7 @@ const paperWrite = (k, v) => { try{ localStorage.setItem(k, v); }catch(_){} };
     if(locked()) return; const sensor = LABEL_DRIVERS.includes($('printerModel').value), next = read('fotitasPaperNext'); let p = next || read(paperKey()), keep = !!next; drop('fotitasPaperNext');
     if(!p && sensor){ const old = paperRead('fotitasPaper:' + (dev.name || '?')); p = read('fotitasPaperBefore') || (old && old !== 'roll' && paperById(old)) || null; keep = !!p; if(p) drop('fotitasPaperBefore'); }
     if(!p) p = {roll: 1};   /* a new printer starts on the roll, not on another printer's label */
-    if(p.roll){ LBL.rollW = p.roll > 1 ? p.roll : 58; lblSave(); }
+    LBL.rollW = p.roll > 1 ? p.roll : p.rw || 58; lblSave();   /* also with a label: the next roll must not get another printer's width */
     if(!(p.roll && !labelLock)){ quiet = true; try{ paperApply(p.roll ? null : p); }finally{ quiet = false; } }
     seen = now(); if(keep) paperWrite(paperKey(), seen);
   }; }
