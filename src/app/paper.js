@@ -41,7 +41,7 @@ function askPaper(){
   list.forEach(p => chip(p.s === 'round' && p.w === p.h ? '⚪ ⌀' + p.w : p.s === 'flag' ? '🔌 ' + p.w + '×' + p.h : p.w + '×' + p.h, p.id, () => { paperApply(p); setPrinterNote('🏷 ' + p.n + ': ' + T('every print fits one label.') + (sensor ? '' : ' ' + T('This printer may not stop at the gap: line up each label by hand.'))); }));
   if(sensor) roll();
   chip('✏️ ' + T('Custom…'), 'custom', () => { setPrinterNote(''); chalOpenCard('tabPaperCard'); setTimeout(paperFields, 80); });   /* opening the card reloads its fields first */
-  e.hidden = false;
+  e.hidden = false; tuneShow();   /* src/app/tune.js: this printer's own settings */
 }
 /* another model picked by hand while the question is open: its sizes may differ */
 $('printerModel').addEventListener('change', () => { const e = $('printerNote'); if(dev && dev.gatt && dev.gatt.connected && e && !e.hidden && e.querySelector('[data-paper]')) askPaper(); });

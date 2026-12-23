@@ -13,7 +13,7 @@ const d=new JSDOM(require('./inline.js')(process.argv[2]),{runScripts:'dangerous
   w.innerHeight=800; w.Element.prototype.scrollIntoView=function(){};
 }});
 const w=d.window;
-/* t30: a photo fills the roll on the 576-dot M221, moved to where the paper sits (src/app/wide.js). Simulation only: NOT proof on paper. */
+/* t30: the print settings every printer shares, wide photos on the M221, zoom and crop on labels (src/app/tune.js). Simulation only: NOT proof on paper. */
 setTimeout(async ()=>{
  const ev=c=>w.eval(c); let fails=0;
  const T=(n,f)=>{try{const r=f();console.log('OK  ',n,r===undefined?'':r)}catch(e){fails++;console.log('FAIL',n,e.message)}};
@@ -57,20 +57,55 @@ setTimeout(async ()=>{
  const photo=()=>{ ev(`(()=>{ const c=document.createElement('canvas'); c.width=900; c.height=300; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,900,300); src={el:c,w:900,h:300}; rot=0; draw(); })()`); };
  const show=j=>j.W+' dots, ink '+j.lo+'–'+j.hi+', '+j.h+' rows';
  const is=(j,W,lo,ink,h)=>{ ok(j.W===W&&j.lo===lo&&j.ink===ink&&(!h||j.h===h),show(j)+' (want '+[W,lo,ink,h]+')'); return show(j); };
- await conn(`mkFF('Q218E35M0690033')`); photo(); let j=await job();
- T('M221, 58 mm roll: photo 54 mm wide, 10 dots left of the middle',()=>is(j,576,62,432,144));
+
+ const set=(k,v)=>ev(`$('tune_${k}').value=${v}; $('tune_${k}').dispatchEvent(new Event('input'))`), reset=()=>ev(`$('tuneReset').click()`), txt=k=>ev(`$('tune_${k}').parentNode.querySelector('b').textContent`), hid=k=>ev(`$('tune_${k}').parentNode.hidden`);
+ let j;
+ /* 1 · M221 */
+ await conn(`mkFF('Q218E35M0690033')`); photo(); j=await job();
+ T('M221, 58 mm roll: photo 52 mm wide, in the middle of the head',()=>is(j,576,80,416,139));
  T('the Roll still keeps the 384-dot picture',()=>ok(ev('last.w')===384));
- ev(`$('rot180').checked=true`); j=await job(); T('turned 180°: same place on the paper',()=>is(j,576,62,432)); ev(`$('rot180').checked=false`);
- ev(`window.__k=last; last={mono:last.mono.slice(),w:384,h:last.h}; last.mono[200]^=1`); j=await job(); T('a picture that is not the one on screen stays 48 mm, also moved',()=>is(j,576,86,384,128)); ev('last=__k');
- ev(`$('caption').value='HELLO'; draw()`); j=await job(); T('frame and caption grow too',()=>{ ok(j.ink===432&&j.h>144,show(j)); return show(j); }); ev(`$('caption').value=''; draw()`);
- ev(`LBL.rollW=80; paperApply(null)`); await wait(30); j=await job(); T('80 mm roll: as wide as the head allows, nothing cut',()=>is(j,576,2,552));
+ T('the slider says so',()=>ok(/1 mm .* 52 mm/.test(txt('side')),txt('side')));
+ set('side',0); j=await job(); T('no margins: 54 mm, never wider than the roll',()=>is(j,576,72,432));
+ set('side',1); set('dx',1.5); j=await job(); T('moved 1.5 mm to the right',()=>is(j,576,92,416));
+ ev(`$('rot180').checked=true`); j=await job(); T('turned 180°: the driver turns the page, so sent mirrored',()=>is(j,576,92,416)); ev(`$('rot180').checked=false`);
+ set('dx',0); set('top',5); set('after',10); j=await job(); T('5 mm before, 10 mm after = 120 more rows',()=>is(j,576,80,416,139+120));
+ reset(); j=await job(); T('Back to normal',()=>is(j,576,80,416,139));
+ ev(`window.__k=last; last={mono:last.mono.slice(),w:384,h:last.h}; last.mono[200]^=1`); j=await job(); T('a picture that is not the one on screen stays 48 mm',()=>is(j,576,96,384,128)); ev('last=__k');
+ ev(`$('caption').value='HELLO'; draw()`); j=await job(); T('frame and caption grow too',()=>{ ok(j.ink===416&&j.h>139,show(j)); return show(j); }); ev(`$('caption').value=''; draw()`);
+ ev(`src.bypass=true; draw()`); j=await job(); T('Shader Lab dots are never stretched: 48 mm',()=>is(j,576,96,384)); ev('src.bypass=false; draw()');
+ ev(`LBL.rollW=80; paperApply(null)`); await wait(30); j=await job(); T('80 mm roll: 1 mm inside the 72 mm head, nothing cut',()=>is(j,576,8,560));
  await conn(`mkFF('M221')`); T('another printer starts on its own 58 mm roll',()=>ok(ev('LBL.rollW')===58,ev('LBL.rollW')));
  await conn(`mkFF('Q218E35M0690033')`); T('… and this one remembers 80 mm',()=>ok(ev('LBL.rollW')===80,ev('LBL.rollW')));
- ev(`paperApply(paperById('40x30'))`); await wait(30); j=await job(); T('labels: still in the middle, not moved',()=>{ ok(j.W===576&&Math.abs((j.lo+j.hi)/2-287.5)<=1&&j.ink<=384,show(j)); return show(j); });
- ev('LBL.rollW=80; lblSave()'); await conn(`mkFF('Q218E35M0690033')`); ev(`(()=>{ LBL.rollW=58; paperApply(paperById('40x30')); })()`); await wait(30);
+ ev(`(()=>{ LBL.rollW=58; paperApply(paperById('40x30')); })()`); await wait(30); set('cool',0); j=await job(); T('labels: in the middle, as before',()=>{ ok(j.W===576&&Math.abs((j.lo+j.hi)/2-287.5)<=1&&j.ink<=384&&j.h===240,show(j)); return show(j); });
+ T('labels: only the cool-off is offered',()=>ok(['side','dx','top','after'].every(hid)&&!hid('cool')));
  await conn(`mkFF('M110')`); ev('LBL.rollW=80; paperApply(null)'); await wait(30); await conn(`mkFF('Q218E35M0690033')`); ev(`document.querySelector('#printerNote [data-paper="roll"]').click()`); await wait(30); photo(); j=await job();
- T('label here, 80 mm on another printer, back to the roll here: still 58 mm',()=>is(j,576,62,432));
- ev('src.bypass=true; draw()'); j=await job(); T('Shader Lab dots are never stretched: 48 mm',()=>is(j,576,86,384)); ev('src.bypass=false; draw()');
- await conn(`mkFF('M110')`); ev('paperApply(null)'); await wait(30); photo(); j=await job(); T('M110: unchanged, 384 dots',()=>is(j,384,0,384,128));
+ T('label here, 80 mm on another printer, back to the roll here: still 58 mm',()=>is(j,576,80,416));
+
+ /* 2 · the same settings on the other printers, nothing changed at the defaults */
+ await conn(`mkFF('M110')`); ev('LBL.rollW=58; paperApply(null)'); await wait(30); photo(); j=await job(); T('M110 at the defaults: 384 dots, untouched',()=>is(j,384,0,384,128));
+ set('side',4); set('after',10); j=await job(); T('M110: 4 mm margins, 10 mm more after',()=>is(j,384,32,320,107+80));
+ await conn(`mkFF('Q218E35M0690033')`); T('each printer has its own settings',()=>ok(txt('after')==='+0 mm'&&/^1 mm/.test(txt('side')),txt('after')+' '+txt('side')));
+ await conn(`mkFF('M110')`); T('… and keeps them',()=>ok(txt('after')==='+10 mm'&&/^4 mm/.test(txt('side')))); reset();
+ /* what every driver is handed: record at the door of each one */
+ const seen=async()=>{ ev(`window.__s=[]; window.__cd=curDriver()`); const id=ev(`$('printerModel').value`); ev(`(()=>{ const o=id=>id==='m02x'?phomemoDriver:id==='cat'?catDriver:REG[id]; const d=o(${JSON.stringify(id)}); window.__d=d; window.__o=d.printBitmap; d.printBitmap=async(m,w,h)=>{ __s.push({m,w,h}); }; heat.pct=0; doPrint(last,false); })()`); await done(); ev('__d.printBitmap=__o');
+  return JSON.parse(ev(`(()=>{ const s=__s[0]; if(!s) return '{}'; let lo=1e9,hi=-1,t=-1,b=-1; for(let y=0;y<s.h;y++) for(let x=0;x<s.w;x++) if(s.m[y*s.w+x]){ if(x<lo) lo=x; if(x>hi) hi=x; if(t<0) t=y; b=y; } return JSON.stringify({w:s.w,h:s.h,lo,ink:hi-lo+1,t,end:s.h-1-b,same:s.m===last.mono}); })()`)); };
+ for(const [n,mk] of [['M02X','mkFF'],['GB03-1','mkAE'],['MXW01','mkAE',true],['PeriPage_59E2_BLE','mkFF'],['R22_61FF','mkFF'],['M02 Pro','mkFF'],['LuckP_D1','mkFF']]){
+  await conn(`${mk}('${n}',${n==='MXW01'})`); ev('paperApply(null)'); await wait(30); photo(); const d=ev(`$('printerModel').value`), a=await seen(); set('side',3); set('dx',2); set('top',2); set('after',8); const b=await seen(); reset();
+  T(n+' ('+d+'): defaults untouched, settings obeyed',()=>{ ok(a.same===true,'defaults changed the picture'); ok(b.w===384&&b.ink===336&&b.lo===40&&b.t===16&&b.end===64,JSON.stringify(b)); }); }
+ await conn(`mkFF('D30')`); ev('paperApply(null)'); T('narrow head: margins hidden, spaces kept',()=>ok(hid('side')&&hid('dx')&&!hid('after')));
+
+ /* 3 · cool-off */
+ await conn(`mkFF('M110')`); photo(); set('cool',2); await job(); let t0=Date.now(); await job(); T('cool-off: the next print waits',()=>{ const s=(Date.now()-t0)/1000; ok(s>=1.9,s+' s'); });
+ set('cool',60); ev(`WLOG.length=0; doPrint(last,false)`); await wait(400); t0=Date.now(); ev('streamAbort=true'); await done(); T('Stop ends the wait, nothing is sent',()=>{ ok(Date.now()-t0<1500); ok(ev('WLOG.length')===0,ev('WLOG.length')+' writes'); }); ev('streamAbort=false'); reset();
+
+ /* 4 · labels: zoom and crop work like on a roll, on every label printer */
+ for(const n of ['R22_61FF','M110']){ await conn(`mkFF('${n}')`); photo(); ev(`LBL.zoom=1.7; paperApply(paperById('50x30'))`); await wait(40);
+  const zoom=async v=>{ ev(`$('zoomSlider').value=${v}; $('zoomSlider').dispatchEvent(new Event('input'))`); await wait(80); }, z=()=>JSON.parse(ev(`JSON.stringify([currentZoom,LBL.zoom,cropRect().w])`));
+  await zoom(150); T(n+' label, no frame: zoom scales the picture on the label',()=>ok(z()[0]===100&&z()[1]===1.5,z().join()));
+  ev(`$('frame').value='simple'; $('frame').dispatchEvent(new Event('change')); draw()`); await wait(120); const edge=()=>ev(`(()=>{ let lo=1e9,hi=-1; for(let i=0;i<last.mono.length;i++) if(last.mono[i]){ const x=i%384; lo=Math.min(lo,x); hi=Math.max(hi,x); } return lo+'-'+hi; })()`), e0=edge(), c0=z()[2];
+  await zoom(200); T(n+' label with a frame: zoom moves into the photo, the frame stays',()=>{ ok(z()[0]===200&&z()[2]<c0*.6,z().join()); ok(edge()===e0,edge()+' was '+e0); });
+  ev(`$('frame').value='none'; $('frame').dispatchEvent(new Event('change')); draw()`); await wait(150);
+  ev('canvasMode=true; canvasW=.5; canvasH=.5; applyZoom(); draw()'); ev('canvasMode=false; applyZoom(); draw()'); await wait(80); await zoom(180); T(n+' label with a crop: the crop is kept, one zoom only',()=>{ ok(ev('canvasW')===.5&&z()[0]===180,z().join()); });
+  ev(`document.querySelector('#ppZoom [data-z="fill"]').click()`); await wait(80); T(n+' "Fill the label" drops the crop and fills',()=>ok(ev('canvasW')===1&&z()[0]===100&&z()[1]>1,z().join())); }
  console.log(fails?'t30: '+fails+' FAILED':'t30: all passed'); process.exit(fails?1:0);
 },50);

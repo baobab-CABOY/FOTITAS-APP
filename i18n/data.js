@@ -3,6 +3,15 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Adjust the print": "Ajuster l’impression",
+"Side margins": "Marges de côté",
+"Space before the print": "Espace avant l’impression",
+"Extra space between prints": "Espace en plus entre les impressions",
+"Cool-off between prints": "Repos entre les impressions",
+"Back to normal": "Revenir à la normale",
+"picture": "image",
+"Saved for this printer:": "Enregistré pour cette imprimante :",
+"Connect a printer: each one keeps its own settings.": "Connecte une imprimante : chacune garde ses réglages.",
 "Connect a Classic Bluetooth printer": "Connecter une imprimante Bluetooth classique",
 "For older printers: pair it in the computer’s Bluetooth settings, choose its driver in the printer list, then tap here.": "Pour les imprimantes plus anciennes : jumelle-la dans les réglages Bluetooth de l’ordinateur, choisis son pilote dans la liste des imprimantes, puis touche ici.",
 "Choose a V2 driver in the printer list first": "Choisis d’abord un pilote V2 dans la liste des imprimantes",
@@ -2448,6 +2457,15 @@ window.FOTITAS_I18N = {
 "You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
 },
 "es": {
+"Adjust the print": "Ajustar la impresión",
+"Side margins": "Márgenes laterales",
+"Space before the print": "Espacio antes de la impresión",
+"Extra space between prints": "Espacio extra entre impresiones",
+"Cool-off between prints": "Enfriamiento entre impresiones",
+"Back to normal": "Volver a lo normal",
+"picture": "imagen",
+"Saved for this printer:": "Guardado para esta impresora:",
+"Connect a printer: each one keeps its own settings.": "Conecta una impresora: cada una guarda sus ajustes.",
 "Connect a Classic Bluetooth printer": "Conectar una impresora Bluetooth clásica",
 "For older printers: pair it in the computer’s Bluetooth settings, choose its driver in the printer list, then tap here.": "Para impresoras antiguas: empareja la impresora en los ajustes Bluetooth del ordenador, elige su controlador en la lista de impresoras y toca aquí.",
 "Choose a V2 driver in the printer list first": "Elige primero un controlador V2 en la lista de impresoras",
