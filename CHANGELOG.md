@@ -1,3 +1,6 @@
+## Next version (not released): ask before an unknown printer gets M02X commands (2026-12-23, Claude, owner agreed)
+- 🔌 A printer FOTITAS does not know is asked about before the first M02X commands. No = nothing is sent. Yes is remembered for that printer. Known printers: no question, same bytes. `src/app/unknown.js`, `tests/t30.js`.
+
 ## V1.9.3 BETA (2026-12-23, Claude, owner said "fix this and MERGE 38")
 - 🏷 Every printer asks what paper is in it when it connects (was: M110, D30, Niimbot). Each printer remembers its own paper. A label size now also shapes the picture on roll printers; the commands they receive are the same. `src/app/paper.js`, `tests/t29.js`.
 - 🐞 "Custom…" in Paper closed its size fields at once when they held 40 × 30.
