@@ -43,7 +43,9 @@ setTimeout(async ()=>{
  const same=(a,b,m)=>{ ok(a.length===b.length,(m||'')+' '+a.length+' bytes, expected '+b.length); for(let i=0;i<a.length;i++) if(a[i]!==b[i]) throw new Error((m||'')+' picture differs at byte '+i); };
  const raster=all=>{ const out=[]; let rb=0; for(let i=0;i<all.length-8;) if(all[i]===0x1D&&all[i+1]===0x76&&all[i+2]===0x30){ rb=all[i+4]|all[i+5]<<8; const n=rb*(all[i+6]|all[i+7]<<8); ok(i+8+n<=all.length,'picture cut short'); out.push(...all.slice(i+8,i+8+n)); i+=8+n; } else i++; return {out,rb}; };
 
- let asked=0, answer=false; w.confirm=t=>{ asked++; w.__q=t; return answer; };
+ let asked=0, answer=false; w.confirm=()=>{ throw new Error('no browser dialogs: unreliable in Bluefy'); };
+ w.__seen=(t,p)=>{ asked++; w.__q=p; }; ev(`{ const a=fotiAsk; fotiAsk=function(t,p){ a.apply(this,arguments); if(/Unknown printer|M02X/.test(t+p)){ __seen(t,p); __tap(); } } }`);
+ w.__tap=()=>{ if(answer!=='wait') setTimeout(()=>{ const b=w.document.querySelectorAll('#fotiAskBtns button'); b[answer?0:1].click(); },30); };
  const m=photo(120), hdr=a=>a[0]===0x1B&&a[1]===0x40, fresh=()=>ev(`localStorage.clear()`);
  const go=async()=>{ start(m,120); await done(); }, optic=async()=>{ ev(`logEl.textContent=''; $('opticLen')&&($('opticLen').value=3)`); };
  { fresh(); const P=await conn(printer('M02X',FF,sink)); await go(); T('M02X: never asked, prints',()=>{ ok(drv()==='m02x'); ok(asked===0,'asked '+asked); ok(hdr(P.all)&&P.all.length>5000); }); w.__m02x=P.all.slice(); }
@@ -58,6 +60,12 @@ setTimeout(async ()=>{
  { asked=0; answer=false; const P=await conn(printer('ZZ-Strip',FF,sink)); ev(`logEl.textContent=''; opticLenCm=()=>3; printOpticContinuous()`); await wait(100); await done(); T('long Optical print: No sends nothing',()=>{ ok(asked===1,'asked '+asked); ok(P.all.length===0,P.all.length+' bytes'); }); }
  { asked=0; ev(`localStorage.setItem('fotitasM02xYes','{broken')`); const P=await conn(printer('ZZ-Mystery2',FF,sink)); await go(); T('damaged memory: asks, does not crash',()=>ok(asked===1&&P.all.length===0)); }
  { asked=0; await conn(printer('MXW01',AE3,sink)); await go(); const P=await conn(printer('PeriPage_59E2_BLE',FF,sink)); await go(); T('other known printers: never asked',()=>ok(asked===0)); }
+
+ { asked=0; answer='wait'; const P=await conn(printer('ZZ-Stop',FF,sink)); start(m,120); await wait(120); T('the question is on screen',()=>ok(!ev(`$('fotiAsk').hidden`))); ev('masterStop()'); await wait(400); T('Stop closes the question, nothing sent',()=>{ ok(ev(`$('fotiAsk').hidden`)); ok(P.all.length===0); ok(!ev('isPrintingSessionActive')); });
+   start(m,120); await wait(120); ev(`$('fotiAsk').hidden=true`); await done(); T('closing the question = No',()=>ok(P.all.length===0&&!ev('isPrintingSessionActive'))); }
+ { asked=0; answer=true; const P=await conn(printer('ZZ-Kid',FF,sink)); ev(`SO.on=true`); await go(); ev(`SO.on=false`); T('Selfomaton / Kid mode: no question to a guest, nothing sent',()=>ok(asked===0&&P.all.length===0)); await go(); T('… the host is asked afterwards',()=>ok(asked===1&&P.all.length>5000)); }
+ { asked=0; answer=false; const P=await conn(printer('ZZ-Wizard',FF,sink)); const r=await w.eval(`wzPrint('m02x',false)`); T('Connect your own printer: No is not a test result',()=>ok(r===false&&asked===1&&P.all.length===0,r+' '+asked)); answer=true; const r2=await w.eval(`wzPrint('m02x',false)`); T('… Yes is',()=>ok(r2===true&&P.all.length>1000)); }
+ { asked=0; answer=false; const P=await conn(printer('ZZ-Story',FF,sink)); ev(`SS.printing=true; SS.stop=false`); await go(); T('Short story: No ends the series',()=>ok(ev('SS.stop')===true&&P.all.length===0)); ev(`SS.printing=false; SS.stop=false`); }
  T('French and Spanish are there',()=>{ for(const l of ['fr','es']) ok(w.FOTITAS_I18N[l][w.__q],l); });
 
  console.log(fails?'t30: '+fails+' FAILED':'t30: all passed'); process.exit(fails?1:0);
