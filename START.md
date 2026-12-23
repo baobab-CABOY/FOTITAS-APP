@@ -11,6 +11,7 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 | Your task touches | Read |
 |---|---|
 | Printers, Bluetooth, heat, Stop | `docs/ARCHITECTURE-REVIEW.md` §2 contracts + §3a, `docs/STATUS.md` (4 KB: printer table + open now), `docs/PRINTER-PROTOCOLS.md` (that driver only) |
+| Which printers and families exist, what to build next | `docs/PRINTERS.md` §1–§4 (model list §5 is generated: `node scripts/printer-table.cjs`) |
 | A mod | `docs/MODS.md`, `docs/ARCHITECTURE-REVIEW.md` §3b |
 | DIY mod files (`.fotitas`, `"fotitas_mod"`) | `docs/MOD-FORMAT.md` |
 | Accounts, cloud, Community, database | `docs/ARCHITECTURE-REVIEW.md` §5, `docs/supabase/`, `docs/LEGAL.md` |
