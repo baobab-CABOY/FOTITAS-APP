@@ -312,7 +312,7 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 |---|---|---|---|
 | Phomemo M110 / M120 (labels) | 384 | 203 | `M110` `M120` `M102` `M002` `Q002` `Q009` `Q011` `Q026` +24 |
 | Phomemo M220 / M221 (labels) | 576 | 203 | `M220` `M221` `Q054` `Q155` |
-| Phomemo M221 (labels) | 576 | 203 | `M221` |
+| Phomemo M221 (labels) | 576 | 203 | `M221` `Q218` |
 | Phomemo label printer (Q-name) | 384 | 203 | `Q0` `Q1` `Q2` |
 
 ### `makeid`

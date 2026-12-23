@@ -1,3 +1,6 @@
+## Phomemo M221 (2026-12-23, Claude; waits for the owner's print and merge)
+- 🖨 An M221 whose Bluetooth name starts with `Q218` is recognised as an M221 (576 dots, picture centred) instead of an M110 (384 dots, cut off). `Q2…` names show in the Bluetooth list without ALL. Tests: `t21`, `t26`.
+
 ## One roadmap (2026-12-23, Claude, owner said "yes to all")
 - 🗺 `docs/ROADMAP.md` is the only plan: seven stages, Community in 1.1, SD and HD in every mod, forkable parts, universal mod file. Five older plan files archived; plan sections removed from the others; outdated facts corrected. Docs only.
 

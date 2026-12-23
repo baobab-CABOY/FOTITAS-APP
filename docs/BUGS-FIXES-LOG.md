@@ -2,6 +2,13 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-23 · Phomemo M221 (`Q218E35M0690033`) prints cut off (Claude)
+- **Symptom:** owner's Printer Doctor log: `phomemo`, `m110`, `phomemo2` = "part"; ruler readable to 36 mm.
+- **Cause:** no table row for `Q218`, so the family row `Q2` made it a 384-dot M110. The M221 head is 576 dots (72 mm) with the paper centred under it, and the printer does not centre a narrower picture (vivier/phomemo-tools PR 58, ruler test on an M221 over USB). The first attempt in the log says "384 × 559 rows".
+- **Fix:** `Q218` → `ph_m221` (576 dots, picture centred by `fitHead`); `Q2` names now show in the Bluetooth list without ALL. Command bytes unchanged; rows are 72 bytes instead of 48 for this printer.
+- **Test:** `tests/t21.js` (name, 72-byte rows, centred ink, doctor answer), `tests/t26.js` (list). Simulation only: **needs the owner's print**.
+- **Known, not changed:** pictures stay 48 mm wide on the 72 mm head. `Q218` = M221 rests on one printer.
+
 ## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)
 - **Symptom (owner):** the R22A did not ask for its paper on connecting, the Phomemo does.
 - **Cause:** `attachDevice` asked for `m110`, `dq` and Niimbot only. Behind it: roll printers ignored a chosen label size, and the size was shared by all printers.
