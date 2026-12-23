@@ -20,7 +20,7 @@ const html = path.join(__dirname, '..', 'index.html');
 let bad = 0;
 const summary = [];
 for (const t of tests) {
-  const r = spawnSync('node', [path.join(__dirname, /\.m?js$/.test(t) ? t : t + '.js'), html], { cwd: __dirname, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('node', [path.join(__dirname, /\.m?js$/.test(t) ? t : t + '.js'), html], { cwd: __dirname, encoding: 'utf8', timeout: t === 'transcript/record' ? 900000 : 300000,   /* the recorder prints 48 jobs in real time */ maxBuffer: 64 * 1024 * 1024 });
   const out = (r.stdout || '') + (r.stderr || '');
   const fails = out.split('\n').filter(l => /^FAIL\b/.test(l)).map(l => l.slice(0, 300));
   const allowed = known[t] || [];
