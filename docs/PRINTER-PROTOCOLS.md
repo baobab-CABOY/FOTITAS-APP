@@ -472,3 +472,15 @@ Not compared with the original programs byte for byte (only with fake printers w
 
 Also: ljprint and cydysm/P1Label (both GPL-3.0, seen in search results, not downloaded), an21p/nelko-pm230 (download failed, not used).
 What to do with this: keep the two notice files in every build, and show them in the app's About / licences page before the store release (`docs/LAUNCH-CHECKLIST.md`).
+
+## 14. Rongta R22 / R22A (2026-12-23, UNVERIFIED over Bluetooth LE)
+
+Driver `rongta`, `src/printers/rongta.js`. Facts from typedrat/rongta (commit 3aba48d, **no licence**: facts only, no code); it was compared there with Rongta's own library and printed on a real R22 over Classic Bluetooth. Not TSPL, not ESC/POS.
+
+- Packet: `A3 1E 1C 00`, length + 5 (LE), type `11`, class, sub, length (LE), data, CRC-32 (LE, register start `0x896ACADE`, from the type byte on). Answers: type `21` = yes, `22` = refused, `10` = notice.
+- Start: `01/01` (tag 3 = biggest packet, 2050) and `01/06` (serial). Then `01/02` with 16 characters of MD5(serial + fixed text), `01/17`, `01/03`, `01/04` (tag 4 = 384 dots), `01/0E`. Once per connection.
+- Print: `01/13` status, `01/1E` = `01`, `05/29` = `00`, `05/04` = `03 08 n` (darkness 0–15), then `05/0B`, tree `05/0E`, rows `05/0D`, `05/0C`. Huffman, 1 = black, most significant bit first. The picture goes out without pauses between packets: with pauses a real R22 printed 1 mm.
+- Status bits: 0 cover, 1 no paper, 2 jam, 3 too hot, 4 head, 5 and 6 voltage, 7 printing, 11 label size not learned. Finished = "printing" seen, then not printing.
+- Owner's R22A (`R22_61FF`, Bluefy, V1.9.1): services FF00 (FF01, FF02, FF03) and 49535343. FF03 says `01 01` (one write at a time) and `02 F4 00` (244 bytes). The driver asks on FF00, then on 49535343.
+- Not known: length of one picture on a continuous roll, whether the printer needs its own gap setting (double-click the power button to learn a new label size, from the owner's notes), what a Stop in mid-picture does on paper.
+

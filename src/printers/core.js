@@ -179,6 +179,6 @@
     try{ localStorage.setItem(KEY, JSON.stringify(all)); }catch(_){} };
   $('printerModel').addEventListener('change', () => setTimeout(learn, 0)); { const s = $('printerVariant'); if(s) s.addEventListener('change', () => setTimeout(learn, 0)); }
 
-  window.V2 = {add, DRV, oldDetect: () => oldDetect(), PAIR, SERIAL, B, cat, txt, le, be, be4, le4, starts, hits, refused, byName: (id, n) => hits(n, id)[0] || null,
+  window.V2 = {add, DRV, memory: () => L().mem, oldDetect: () => oldDetect(), PAIR, SERIAL, B, cat, txt, le, be, be4, le4, starts, hits, refused, byName: (id, n) => hits(n, id)[0] || null,
     names: () => { const s = new Set(); Object.values(DRV).forEach(d => d.models.forEach(m => m.v2.forEach(n => { if(typeof n === 'string') s.add(n); }))); (V2.extraNames || []).forEach(n => s.add(n)); return [...s]; }};
 }

@@ -1,3 +1,6 @@
+## Rongta R22 / R22A (2026-12-23, Claude)
+- 🖨 New driver `rongta` for the owner's R22A: own language with a handshake, found by name, tries both Bluetooth channels. Unverified until it prints.
+
 ## Printers V2 (2026-12-23, Claude, owner request)
 - 🖨 18 new drivers beside the older ones (`src/printers/`): cat V2 and A4, Luck V2 and A4, Phomemo V2, Phomemo P12 / A30, Marklife, Paperang V2, receipts V2, PD-A4, Fichero, Funny Print, Rongta TSPL / ZPL / CPCL V2, Zebra, Polono, Detonger, MakeID, LetraTag, Supvan, Niimbot V2, Instax, P-touch. Older drivers, their bytes and the names they answer to are unchanged. A V2 driver picked by hand is remembered for that printer. All unverified.
 - 🔌 "Connect a Classic Bluetooth printer" in Advanced, only in browsers that can (Chrome on a computer or Android).
