@@ -1,6 +1,6 @@
 # FOTITAS DIY mod guide (for an AI assistant)
 
-> For developers: this is the format that works **today** (`fotitas_mod: 1`). The universal format that follows it is in `docs/ROADMAP.md` §5; files made with this guide will keep loading.
+> For developers: this is the format that works **today** (`fotitas_mod: 1`). The app also reads the universal format `openmod/1` (`docs/MOD-PROTOCOL.md` §4); files made with this guide keep loading.
 
 You are helping someone make a **FOTITAS mod**: a small `.fotitas` file that changes a photo before it is printed on a tiny black-and-white thermal printer. The person will import your file in the FOTITAS app (🧩 DIY mods → 📥 Import). Follow this guide exactly: the app refuses any file that breaks a rule.
 

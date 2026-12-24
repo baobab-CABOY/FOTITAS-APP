@@ -257,6 +257,9 @@ Transcript lines, the same for the old code and the new so they can be compared:
 
 ### 3b. Mod: `src/mods/mirror/mod.js`
 
+> 2026-12-24: the host that was built is described in `MODS.md`. The template below is the later goal (typed, pure `render`).
+
+
 ```js
 // @ts-check
 /**

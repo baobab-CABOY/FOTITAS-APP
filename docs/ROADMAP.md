@@ -55,7 +55,7 @@ Four groups. An app is a selection of parts. Arrows go one way: Apps → groups;
 | Group | Part | Job | Now | Goal | Must never |
 |---|---|---|---|---|---|
 | **Creative core** | Picture engine | Runs the recipe in SD or HD, colour or dots | 66 KB | 50 KB | Know a printer or a screen |
-| | Mod host | ON / OFF / Reset / undo / save / controls, the same for all | spread out | 15 KB | Know one mod by name |
+| | Mod host | ON / OFF / Reset / undo / save / controls, the same for all | 13 KB (`src/core/mods/`) + undo | 15 KB | Know one mod by name |
 | | Mods | 24 folders or files | 430 KB | 350 KB | Know another mod, a printer, the internet |
 | | Shared tools | Cut-out, fonts, text, QR, icons, face model | inside mods | 60 KB | Keep state |
 | | Camera | Live view, capture, timer | 21 KB | 20 KB | Print |
@@ -81,7 +81,8 @@ Not mods, so they move out: Paper & labels (print setting), Connect your own pri
 
 Owner, 2026-12-23: every mod has an SD **and** an HD version. HD is added beside SD; it never replaces it.
 
-**Today:** HD export exists (up to 3,200 px across), but only the look is redone in HD. Most mods first shrink the photo (caps between 640 and 1,600 px are in the code), and live effects have no HD at all.
+**State (V1.9.8):** real HD in Look, Frame, Strip, Funny Mirror, Sketch, Pixel Art and DIY; the others say SD only.
+**Before V1.9.8:** HD export exists (up to 3,200 px across), but only the look is redone in HD. Most mods first shrink the photo (caps between 640 and 1,600 px are in the code), and live effects have no HD at all.
 
 | | SD | HD |
 |---|---|---|
@@ -107,6 +108,8 @@ Memory: iPhones limit picture size. HD is worked in strips where the mod allows 
 The old Funny Mirror example limits itself to 640 px: right for SD, wrong for HD.
 
 ## 5. Mods: one universal file
+
+**State (V1.9.8, 2026-12-24):** host and 33 mod folders exist; `openmod/1` files with `kind: effect` load. Next steps and the reasons: `MOD-PROTOCOL.md`.
 
 Goal: a person makes one file, and any app that contains our small player can run it. It is not a Photoshop or Lightroom plug-in; those need their own formats.
 
