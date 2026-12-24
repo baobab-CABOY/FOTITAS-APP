@@ -6056,7 +6056,7 @@ setInterval(() => {
   if(Date.now() - btLastUse > m * 60000){ disconnect(); log('💤 Printer disconnected: nothing printed for ' + m + ' min (saves its battery). Tap Bluetooth to connect again. Change this in Advanced & Debug.', 'warn'); }
 }, 20000);
 
-/* UNDO / REDO: src/app/undo.js */
+
 
 /* ====================== Dec 9: mod ON switch ======================
    Closing a mod keeps its effect. While a closed mod is still active, its bubble shows a switch in place of its name
