@@ -77,8 +77,10 @@ Delete = one question, "Delete from phone and cloud?", then **Trash for 30 days*
 **State, 2026-12-23 evening**
 - **Step 0 done:** V1.9.5 is live (pull request 48). The server accepts only fixed-id names (`docs/supabase/v195_cloud_names.sql`). Not yet seen: an older open tab being refused.
 - **Dates saved:** the earliest date of all 179 pictures that stay is in `cloud_first_seen`, for the new picture rows.
-- **Step 2 ready, not run:** 453 doubles (1,359 files, 40.9 MB) of the owner's account are listed in `cloud_cleanup`, each with the copy that is kept. The server function `cloud-cleanup` moves files marked "approved" to the private bucket `cloud_trash`; it erases nothing. Starting it was blocked by the session's safety check and waits for the owner. Trial with one double first.
-- **After the clean-up:** remove the function, the key table and `pg_net`; empty `cloud_trash` after 30 days (by hand, not scheduled yet).
+- **Step 2 done 2026-12-23, 23:25 (owner: "yes"):** 453 doubles (1,359 files, 40.9 MB) of the owner's account moved from `cloud` to the private bucket `cloud_trash`, sizes checked, none failed. 179 pictures stay (28 of them incomplete, untouched); no two complete ones share photo + print or photo + settings. The other account was not touched (25 doubles there, that person's yes needed).
+- **To bring files back:** `cloud_cleanup` lists every moved file and the copy that was kept; the names are the same in both buckets.
+- **To do from 2027-01-22:** empty `cloud_trash`, drop `cloud_cleanup`. Not scheduled: ask the owner first.
+- **Closed up:** `pg_net` and the key table are gone; the function `cloud-cleanup` answers "switched off" and can be deleted in the dashboard.
 - **Expected side effect:** Roll pictures that pointed to a removed copy show 📱 instead of ☁✓ until step 3.
 - **Steps 1 and 3 to 6:** not built. New server tables come with step 3.
 
