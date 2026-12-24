@@ -1,4 +1,4 @@
-## V1.9.5 BETA (2026-12-23, Claude; Roll and cloud, part 1; waits for the owner's test and merge)
+## V1.9.5 BETA (2026-12-23, Claude; Roll and cloud, part 1; owner said yes to going live; pull request 48)
 - ☁ Each Roll picture has a fixed id, written on the phone before the upload: a restart or a cut connection no longer makes doubles. Older pictures are linked to the copy they already have when it is the same, byte for byte.
 - 🎞 Pictures made while signed out stay, and the app asks whether to add them to the account. An offline phone no longer cuts the Roll to 10. A full cloud no longer stops new pictures: they stay on the phone and say "not in your cloud". A picture that is nowhere else is never dropped.
 - 🗑 A picture deleted from the cloud loses its ☁✓ and is not sent again by itself. Community → YOU: delete removes all files of the picture; no more broken tiles from its settings and source files.
