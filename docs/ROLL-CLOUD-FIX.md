@@ -3,7 +3,7 @@
 Written 2026-12-23 after a deep dive (owner report: "sometimes images show up and sometimes they don't"). Real bugs, so allowed before 1.0. Web app only: iPhone 1.0 has no accounts. **Order of work stays in `ROADMAP.md`; this file says how.**
 No printer, heat or driver code is touched. App code: the owner says "merge".
 
-**Status 2026-12-23:** part 1 is built (V1.9.5, `src/library/sync.js`, `tests/t32.js`) and waits for the owner's test (§8) and "merge". **Part 2 and the clean-up are replaced by `LIBRARY-REBUILD.md` (proposal).**
+**Status 2026-12-23:** part 1 is live (V1.9.5, `src/library/sync.js`, `tests/t32.js`). **Part 2 and the clean-up are replaced by `LIBRARY-REBUILD.md` (proposal).**
 
 ## 1. In plain words
 

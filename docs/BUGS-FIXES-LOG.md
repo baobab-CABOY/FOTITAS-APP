@@ -26,7 +26,7 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 ## 2026-12-23 · Roll and cloud lose, hide and double pictures: part 1 fixed in V1.9.5, part 2 open (Claude)
 - **Symptom (owner):** the Roll is empty after signing in on the beta; cloud pictures show up or not, "quite random".
 - **Cause:** nine bugs, table in `docs/ROLL-CLOUD-FIX.md` §2. Main one: the upload is not remembered on the phone, so each restart uploads the Roll again. The empty Roll on a new address is by design today (signing in brings settings only).
-- **Fix (part 1, V1.9.5, waits for the owner's test):** bugs 1, 2, 3, 6, 8, 9 of the table; also: offline phone cut the Roll to 10, importing one's own Roll file dropped half of it. `src/library/sync.js`, `tests/t32.js` (fake cloud, not the real server).
+- **Fix (part 1, V1.9.5, live since 2026-12-23):** bugs 1, 2, 3, 6, 8, 9 of the table; also: offline phone cut the Roll to 10, importing one's own Roll file dropped half of it. `src/library/sync.js`, `tests/t32.js` (fake cloud, not the real server).
 - **Open (part 2):** bugs 4, 5, 7 (complete list, broken tiles in ⤢ All, memory message).
 
 ## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)

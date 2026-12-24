@@ -74,6 +74,14 @@ Delete = one question, "Delete from phone and cloud?", then **Trash for 30 days*
 
 **Easy to fix:** four small files (phone store, line, server, screen); each picture says its own state in plain words; one "Check my library" button compares phone, rows and files and repairs what is safe. Stage 3 moves the same tables to the new Montréal database.
 
+**State, 2026-12-23 evening**
+- **Step 0 done:** V1.9.5 is live (pull request 48). The server accepts only fixed-id names (`docs/supabase/v195_cloud_names.sql`). Not yet seen: an older open tab being refused.
+- **Dates saved:** the earliest date of all 179 pictures that stay is in `cloud_first_seen`, for the new picture rows.
+- **Step 2 ready, not run:** 453 doubles (1,359 files, 40.9 MB) of the owner's account are listed in `cloud_cleanup`, each with the copy that is kept. The server function `cloud-cleanup` moves files marked "approved" to the private bucket `cloud_trash`; it erases nothing. Starting it was blocked by the session's safety check and waits for the owner. Trial with one double first.
+- **After the clean-up:** remove the function, the key table and `pg_net`; empty `cloud_trash` after 30 days (by hand, not scheduled yet).
+- **Expected side effect:** Roll pictures that pointed to a removed copy show 📱 instead of ☁✓ until step 3.
+- **Steps 1 and 3 to 6:** not built. New server tables come with step 3.
+
 ## 9. The owner's answers, 2026-12-23
 1. Free account: print + small original (SD). HD accounts keep the full photo.
 2. Backup by itself when signed in, asked once, with an off switch.
