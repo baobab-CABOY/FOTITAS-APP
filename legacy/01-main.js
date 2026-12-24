@@ -4547,7 +4547,7 @@ async function cloudUploadCanvas(sc, tags, settings, preview, quiet){
   if(!CLOUD.user){ if(!quiet){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); } return null; }
   const sd = await cloudSdBlob(sc), ext = sd.type === 'image/webp' ? '.webp' : '.jpg';
   const look = preview ? await new Promise(r => preview.toBlob(r, 'image/png')) : null;
-  const sb = await cloud(), base = CLOUD.user.id + '/' + Date.now().toString(36) + cloudTagSuffix(tags), path = look ? base + '.png' : base + ext;
+  const sb = await cloud(), base = CLOUD.user.id + '/' + cloudId() + cloudTagSuffix(tags), path = look ? base + '.png' : base + ext;
   const meta = settings ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, settings))], {type: 'application/json'}) : null;
   const total = sd.size + (look ? look.size : 0) + (meta ? meta.size : 0);
   if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + total > CLOUD_LIMIT){ const e = new Error('your Free Cloud SD is full (' + mb(used) + ' of 10 MB). Delete something first.'); e.full = true; throw e; } }

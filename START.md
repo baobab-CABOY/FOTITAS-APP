@@ -15,7 +15,7 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 | A mod | `docs/MODS.md`, `docs/ROADMAP.md` §4–§5 (SD + HD, universal file), `docs/ARCHITECTURE-REVIEW.md` §3b |
 | DIY mod files (`.fotitas`, `"fotitas_mod"`) | `docs/MOD-FORMAT.md` |
 | Accounts, cloud, Community, database | `docs/ARCHITECTURE-REVIEW.md` §5, `docs/supabase/`, `docs/LEGAL.md` |
-| Roll or cloud pictures | `docs/LIBRARY-REBUILD.md` (proposal), `docs/ROLL-CLOUD-FIX.md` (part 1) |
+| Roll or cloud pictures | `docs/LIBRARY-REBUILD.md` (agreed plan), `docs/ROLL-CLOUD-FIX.md` (part 1) |
 | A product or architecture decision | `docs/ROADMAP.md`, `docs/DECISIONS.md` (last 40 lines) |
 | UI text | `docs/I18N.md` (every new string needs FR + ES) |
 | Testing with the owner | `docs/TESTING.md` |

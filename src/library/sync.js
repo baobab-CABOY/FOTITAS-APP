@@ -8,6 +8,7 @@
 {
   const T = s => (window.__i18n ? window.__i18n.tr(s) : s), dirty = new Set(), KEEP_MAX = 40;
   const uuid = () => crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  window.cloudId = uuid;   /* the server accepts only these names: older versions uploaded doubles under time names */
   let loading = 0, during = [], chain = Promise.resolve(); const parked = new Set();   /* parked: on the phone's disk, not on screen */
   /* the signed-in cloud account, only when the Roll on screen is really that account's */
   const mine = () => !loading && CLOUD.user && ACCT.user && ACCT.user.key === 'cloud:' + CLOUD.user.id ? CLOUD.user.id : null;

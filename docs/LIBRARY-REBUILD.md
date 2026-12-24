@@ -1,6 +1,6 @@
 # One library: the Roll and the cloud, rebuilt
 
-**PROPOSAL, 2026-12-23. Nothing here is built. The owner's answers (§9) come first.** Replaces part 2 and part 3 of `ROLL-CLOUD-FIX.md`. Fits the `Library` contract in `ARCHITECTURE-REVIEW.md` §2.
+**Direction agreed by the owner 2026-12-23 (answers in §9). Step 0 in progress, the rest not built.** Replaces part 2 and part 3 of `ROLL-CLOUD-FIX.md`. Fits the `Library` contract in `ARCHITECTURE-REVIEW.md` §2.
 
 ## 1. Lessons kept from the old way
 | What went wrong | Seen in the data on 2026-12-23 | Rule from now on |
@@ -74,8 +74,8 @@ Delete = one question, "Delete from phone and cloud?", then **Trash for 30 days*
 
 **Easy to fix:** four small files (phone store, line, server, screen); each picture says its own state in plain words; one "Check my library" button compares phone, rows and files and repairs what is safe. Stage 3 moves the same tables to the new Montréal database.
 
-## 9. Questions for the owner
-1. What does a free account keep: print only, or print + small original?
-2. Backup on by itself, or a switch?
-3. Which copies count as doubles, and may they be deleted?
-4. May V1.9.5 go live now, to stop new doubles?
+## 9. The owner's answers, 2026-12-23
+1. Free account: print + small original (SD). HD accounts keep the full photo.
+2. Backup by itself when signed in, asked once, with an off switch.
+3. Doubles of the owner's account: delete now. Same photo + same print, or same photo + same settings. Other accounts: only with that person's yes.
+4. V1.9.5 goes live now, and older versions can no longer upload.
