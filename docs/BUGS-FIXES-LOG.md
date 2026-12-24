@@ -2,6 +2,12 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-23 · Arrow sticker again, cropped live photo, doubled tiles (Claude)
+- **Arrow:** the default sticker is an up arrow. The sticker controls passed their event as the "force" argument, so any background event drew it over the photo; and a restored session that held a sticker was rebuilt with the default one when the icon library finished loading. Fix: no force from events, nothing rebuilt while Sticker and Optical are closed. Seen in Chrome before and after.
+- **Live photo cut:** the photo was cut to the shape of the live box (1174 × 342 on a wide window: 1280 × 373 of 960). Fix: whole camera picture, and the live view shows all of it.
+- **Two tiles for one picture in the full Roll:** the cloud list showed the photo and settings files as pictures. Fix: only the print is listed.
+- **Test:** `tests/t31.js` §5.
+
 ## 2026-12-23 · Phomemo M221 (`Q218E35M0690033`) prints cut off (Claude)
 - **Symptom:** owner's Printer Doctor log: `phomemo`, `m110`, `phomemo2` = "part"; ruler readable to 36 mm.
 - **Cause:** no table row for `Q218`, so the family row `Q2` made it a 384-dot M110. The M221 head is 576 dots (72 mm) with the paper centred under it, and the printer does not centre a narrower picture (vivier/phomemo-tools PR 58, ruler test on an M221 over USB). The first attempt in the log says "384 × 559 rows".
@@ -17,10 +23,11 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 - **Found:** same picture engine on every printer (M110, Rongta, M02X, PeriPage gave the same dots in simulation at each step, apart from a frame-size difference of up to 2 % that also varies on one printer). What differs is label mode, whatever the printer: with a frame, zoom enlarged the finished picture, frame included; after a crop, the zoom inside the crop was lost and a second zoom stayed on top.
 - **Fix:** with a frame, a caption or a crop, zoom and move act on the photo, as on a roll (`labelPan` in `legacy/01-main.js`, `src/app/tune.js`). Without them, nothing changed: 100 % = whole picture. Test: `t31` on Rongta and M110. **Whether this is all the owner saw is not confirmed.**
 
-## 2026-12-23 · OPEN: Roll and cloud lose, hide and double pictures (Claude)
+## 2026-12-23 · Roll and cloud lose, hide and double pictures: part 1 fixed in V1.9.5, part 2 open (Claude)
 - **Symptom (owner):** the Roll is empty after signing in on the beta; cloud pictures show up or not, "quite random".
 - **Cause:** nine bugs, table in `docs/ROLL-CLOUD-FIX.md` §2. Main one: the upload is not remembered on the phone, so each restart uploads the Roll again. The empty Roll on a new address is by design today (signing in brings settings only).
-- **Fix:** not built yet; plan and tests in the same file.
+- **Fix (part 1, V1.9.5, waits for the owner's test):** bugs 1, 2, 3, 6, 8, 9 of the table; also: offline phone cut the Roll to 10, importing one's own Roll file dropped half of it. `src/library/sync.js`, `tests/t32.js` (fake cloud, not the real server).
+- **Open (part 2):** bugs 4, 5, 7 (complete list, broken tiles in ⤢ All, memory message).
 
 ## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)
 - **Symptom (owner):** the R22A did not ask for its paper on connecting, the Phomemo does.

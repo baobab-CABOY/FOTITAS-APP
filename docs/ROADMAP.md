@@ -19,9 +19,9 @@ One stage at a time. The next one starts when "Finished when" is true.
 
 Android and Pro may move earlier (any time after stage 3) if the owner says so.
 
-**Scope rule (owner, 2026-12-21, confirmed 2026-12-23):** until 1.0 is accepted, nothing new unless it fixes a real bug or Apple needs it. V1.9.3 (PR 38) was the last exception. New mods stay paused until the mod host exists.
+**Scope rule (owner, 2026-12-21, confirmed 2026-12-23):** until 1.0 is accepted, nothing new unless it fixes a real bug or Apple needs it. Exceptions so far, all asked for by the owner: V1.9.3 (18 drivers), V1.9.4 (print settings for every printer). New mods stay paused until the mod host exists.
 
-**Next web update (real bugs, 2026-12-23):** Roll and cloud lose, hide and double pictures. Two pull requests, then the clean-up: `ROLL-CLOUD-FIX.md`. It does not block stage 1.
+**Next web update (real bugs, 2026-12-23):** Roll and cloud lose, hide and double pictures. Part 1 built (V1.9.5, waits for the owner's test), then part 2, then the clean-up of doubles: `ROLL-CLOUD-FIX.md`. It does not block stage 1.
 
 **Side jobs, never blocking stage 1:** stable link for friends (1.5, 1.5b) · real Roll / mod / settings exports as test data (1.4, needed before stage 5).
 

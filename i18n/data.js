@@ -3,6 +3,14 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Pictures made before you signed in": "Images faites avant ta connexion",
+"Add them to your account? They stay on this phone either way.": "Les ajouter à ton compte ? Elles restent sur ce téléphone dans tous les cas.",
+"Add to my account": "Ajouter à mon compte",
+"Only on this phone": "Seulement sur ce téléphone",
+"not in your cloud": "pas dans ton nuage",
+"Your new pictures are saved on this phone, not in your cloud. Delete a few pictures in My cloud to make space.": "Tes nouvelles images sont enregistrées sur ce téléphone, pas dans ton nuage. Supprime quelques images dans Mon nuage pour faire de la place.",
+"New pictures stay on this phone until you sign in again.": "Les nouvelles images restent sur ce téléphone jusqu’à ta prochaine connexion.",
+"Your account is remembered on this phone, but the FOTITAS cloud did not answer (sign-in expired or no internet). New pictures stay on this phone until you sign in again.": "Ton compte est mémorisé sur ce téléphone, mais le nuage FOTITAS n’a pas répondu (connexion expirée ou pas d’internet). Les nouvelles images restent sur ce téléphone jusqu’à ta prochaine connexion.",
 "Adjust the print": "Ajuster l’impression",
 "Side margins": "Marges de côté",
 "Space before the print": "Espace avant l’impression",
@@ -2461,6 +2469,14 @@ window.FOTITAS_I18N = {
 "You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
 },
 "es": {
+"Pictures made before you signed in": "Imágenes hechas antes de iniciar sesión",
+"Add them to your account? They stay on this phone either way.": "¿Añadirlas a tu cuenta? Se quedan en este teléfono de todos modos.",
+"Add to my account": "Añadir a mi cuenta",
+"Only on this phone": "Solo en este teléfono",
+"not in your cloud": "no está en tu nube",
+"Your new pictures are saved on this phone, not in your cloud. Delete a few pictures in My cloud to make space.": "Tus nuevas imágenes se guardan en este teléfono, no en tu nube. Borra algunas imágenes en Mi nube para hacer espacio.",
+"New pictures stay on this phone until you sign in again.": "Las nuevas imágenes se quedan en este teléfono hasta que vuelvas a iniciar sesión.",
+"Your account is remembered on this phone, but the FOTITAS cloud did not answer (sign-in expired or no internet). New pictures stay on this phone until you sign in again.": "Tu cuenta está guardada en este teléfono, pero la nube FOTITAS no respondió (sesión caducada o sin internet). Las nuevas imágenes se quedan en este teléfono hasta que vuelvas a iniciar sesión.",
 "Adjust the print": "Ajustar la impresión",
 "Side margins": "Márgenes laterales",
 "Space before the print": "Espacio antes de la impresión",

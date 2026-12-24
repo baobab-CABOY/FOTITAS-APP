@@ -3,6 +3,8 @@
 Written 2026-12-23 after a deep dive (owner report: "sometimes images show up and sometimes they don't"). Real bugs, so allowed before 1.0. Web app only: iPhone 1.0 has no accounts. **Order of work stays in `ROADMAP.md`; this file says how.**
 No printer, heat or driver code is touched. App code: the owner says "merge".
 
+**Status 2026-12-23:** part 1 is built (V1.9.5, `src/library/sync.js`, `tests/t32.js`) and waits for the owner's test (§8) and "merge". **Part 2 and the clean-up are replaced by `LIBRARY-REBUILD.md` (proposal).**
+
 ## 1. In plain words
 
 - The **Roll** lives in one browser, for one web address. Up to 30 pictures, large.
@@ -46,12 +48,12 @@ No printer, heat or driver code is touched. App code: the owner says "merge".
 7. **Cloud full.** Always save on the phone; show "not in your cloud" on the picture.
 
 Done when (new test, fake cloud + `fake-indexeddb`):
-- [ ] Save, upload, restart 3 times: 3 files in the cloud, not 12
-- [ ] Upload cut after file 1, then retry: 3 files, one name
-- [ ] Old item with an existing cloud copy: 0 uploads. Two items with equal sizes but other bytes: never linked together
-- [ ] 2 signed-out pictures, then sign in to a known account: both still there
-- [ ] Cloud full: the picture is in the Roll and still there after a restart
-- [ ] Old Rolls and `.fotitas` files load as before
+- [x] Save, upload, restart 3 times: 3 files in the cloud, not 12
+- [x] Upload cut after file 1, then retry: 3 files, one name
+- [x] Old item with an existing cloud copy: 0 uploads. Two items with equal sizes but other bytes: never linked together
+- [x] 2 signed-out pictures, then sign in to a known account: both still there
+- [x] Cloud full: the picture is in the Roll and still there after a restart
+- [x] Old Rolls and `.fotitas` files load as before
 
 ## 5. Part 2: show everything, once (second pull request)
 
@@ -61,6 +63,11 @@ Done when (new test, fake cloud + `fake-indexeddb`):
 4. **Limits said out loud:** 30 pictures on the phone; older ones stay as ☁ tiles. An item is dropped from the phone only when its cloud copy is complete; otherwise warn first.
 5. **Loading problems are shown:** "12 of 30 loaded, memory full: tap for more"; a damaged item gets a tile with its reason and is never deleted by itself.
 6. A picture whose settings or photo file is missing still shows, marked "print look only".
+
+Left over from the review of part 1, to do here:
+- Phone storage full, then signing out: a picture that could not be saved is lost. Warn first, offer the export.
+- A picture uploaded only once by an older version may get one last double (its photo was encoded differently the first time); the clean-up will not see it as identical.
+- The auto-save lists the whole account once per sign-in: fine now, use the database at stage 3.
 
 Done when:
 - [ ] 1,600 fake files: every picture shows once, no broken tile, right space used

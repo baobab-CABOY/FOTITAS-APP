@@ -1,3 +1,11 @@
+## V1.9.5 BETA (2026-12-23, Claude; Roll and cloud, part 1; waits for the owner's test and merge)
+- ☁ Each Roll picture has a fixed id, written on the phone before the upload: a restart or a cut connection no longer makes doubles. Older pictures are linked to the copy they already have when it is the same, byte for byte.
+- 🎞 Pictures made while signed out stay, and the app asks whether to add them to the account. An offline phone no longer cuts the Roll to 10. A full cloud no longer stops new pictures: they stay on the phone and say "not in your cloud". A picture that is nowhere else is never dropped.
+- 🗑 A picture deleted from the cloud loses its ☁✓ and is not sent again by itself. Community → YOU: delete removes all files of the picture; no more broken tiles from its settings and source files.
+- 🐞 Importing your own Roll file no longer pushes out half the Roll. Two accounts on one phone cannot mix while a Roll is loading.
+- 🐞 The arrow sticker no longer comes back over your photo. The live photo is the whole camera picture, no longer cut. One picture = one tile in the full Roll.
+- `src/library/sync.js`, test `tests/t32.js` (fake cloud). Part 2 (all cloud pictures in the Roll) and the clean-up of doubles come next.
+
 ## V1.9.4 BETA (2026-12-23, Claude, owner said "merge"; pull requests 44 and 43)
 - 🖨 An M221 whose Bluetooth name starts with `Q218` is recognised as an M221 (576 dots, picture centred) instead of an M110 (384 dots, cut off). `Q2…` names show in the Bluetooth list without ALL. Tests: `t21`, `t26`.
 - 📏 M221 on a roll: photos print 52 mm wide on 58 mm paper (was 48). Each printer remembers its roll width.

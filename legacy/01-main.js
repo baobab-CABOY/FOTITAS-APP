@@ -4263,7 +4263,7 @@ function updateZineLivePreview(force){
   /* V1.8.3: only when Sticker / Optical is open or already on the stage. The icon library loads its drawings in the
      background and its onload used to put a sticker on the stage (owner: every session started with an arrow sticker). */
   const isOpen = id => { const c = $(id); return !!(c && c.classList.contains('open')); };
-  if(!force && !isOpen('tabZineCard') && !isOpen('tabOpticCard') && !(src && /^(zine|optic)$/.test(src.mod || ''))) return;
+  if(!force && !isOpen('tabZineCard') && !isOpen('tabOpticCard')) return;
   clearInterval(wiggleTimer);
   stkRememberPhoto(); stkSync();
   let c, long = false;
@@ -4289,8 +4289,7 @@ function updateZineLivePreview(force){
   'opticPinch','opticFolds','opticPhase','opticPoster','opticLenCm','opticFit',
   'stkUsePhoto','stkX','stkY','stkPSize','stkRot'
 ].forEach(id => {
-  $(id).addEventListener('input', updateZineLivePreview);
-  $(id).addEventListener('change', updateZineLivePreview);
+  ['input', 'change'].forEach(k => $(id).addEventListener(k, () => updateZineLivePreview()));   /* never pass the event: it counted as "force" */
 });
 
 /* ---------- Event Wiring ---------- */
@@ -4414,13 +4413,13 @@ function saveToHistory(img, auto){
     const sh = window.z8SheetCanvas(), th = document.createElement('canvas'), k = Math.min(192 / sh.width, 152 / sh.height); th.width = Math.round(sh.width * k); th.height = Math.round(sh.height * k); th.getContext('2d').drawImage(sh, 0, 0, th.width, th.height);
     historyQueue.unshift({t: Date.now(), ts: new Date().toTimeString().slice(0, 5), form: collectForm(), st: {rot: 0, mirror: false, zoom: 100, cx: .5, cy: .5, cvw: 1, cvh: 1, side: false, strips: 1, active: 0, gap: false, look: currentLookKey, custom: lookCustom, zine: activeZineSubTab},
       w: sh.width, h: sh.height, kind: 'image', src: {el: sh, w: sh.width, h: sh.height, mod: 'zine8'}, frames: null, mods: null, mono: null, thumb: th, label: 'Zine · 8 pages'});
-    while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('📖 The whole zine (folding sheet) is in the Camera Roll.', 'ok'); return;
+    rollTrim(); renderHistory(); log('📖 The whole zine (folding sheet) is in the Camera Roll.', 'ok'); return;
   }
   const it = snapshotState(); if(!it) return;
   const top = historyQueue[0];
   if(auto && top && top.src && top.src === it.src && JSON.stringify(top.form) === JSON.stringify(it.form) && JSON.stringify(top.st) === JSON.stringify(it.st)) return;
   historyQueue.unshift(it);
-  while(historyQueue.length > ROLL_MAX) historyQueue.pop();
+  rollTrim();
   renderHistory();
 }
 
@@ -4548,7 +4547,7 @@ async function cloudUploadCanvas(sc, tags, settings, preview, quiet){
   if(!CLOUD.user){ if(!quiet){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); } return null; }
   const sd = await cloudSdBlob(sc), ext = sd.type === 'image/webp' ? '.webp' : '.jpg';
   const look = preview ? await new Promise(r => preview.toBlob(r, 'image/png')) : null;
-  const sb = await cloud(), base = CLOUD.user.id + '/' + Date.now().toString(36) + cloudTagSuffix(tags), path = look ? base + '.png' : base + ext;
+  const sb = await cloud(), base = CLOUD.user.id + '/' + cloudId() + cloudTagSuffix(tags), path = look ? base + '.png' : base + ext;
   const meta = settings ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, settings))], {type: 'application/json'}) : null;
   const total = sd.size + (look ? look.size : 0) + (meta ? meta.size : 0);
   if(!CLOUD.admin){ const used = sbOk(await sb.rpc('cloud_used')) || 0; if(used + total > CLOUD_LIMIT){ const e = new Error('your Free Cloud SD is full (' + mb(used) + ' of 10 MB). Delete something first.'); e.full = true; throw e; } }
@@ -4559,14 +4558,10 @@ async function cloudUploadCanvas(sc, tags, settings, preview, quiet){
   return path;
 }
 const cloudItemSettings = it => (it && it.kind === 'image' && it.form) ? {form: it.form, st: it.st, label: it.label || '', hd: [it.w || 0, it.h || 0]} : null;
-async function rollToCloud(it, btn){
-  try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; } const path = await cloudUploadCanvas(rollItemCanvas(it), rollTags(it), cloudItemSettings(it), it.mono ? cloudMonoCanvas(it) : it.thumb); if(path){ it.cloud = path; log('☁ Sent to your cloud.', 'ok'); } }
-  catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud is full (10 MB).' : errStr(e)), 'err'); }
-  renderHistory();
-}
+/* rollToCloud: src/library/sync.js */
 async function rollCloudList(box){
   try{
-    const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
+    const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id && !/\.json$|\.src\./.test(f.name));
     const local = new Set(historyQueue.map(i => i.cloud).filter(Boolean)), only = files.filter(f => !local.has(uid + '/' + f.name)); if(!only.length) return;
     const urls = sbOk(await sb.storage.from('cloud').createSignedUrls(only.map(f => uid + '/' + f.name), 3600)) || [];
     const h = document.createElement('p'); h.className = 'bhint'; h.style.gridColumn = '1/-1'; h.textContent = '☁ Only in your cloud (' + only.length + ')'; box.appendChild(h);
@@ -4615,7 +4610,7 @@ function renderHistory(){
     const wrap = document.createElement('div'); wrap.className = 'hitem';
     const cv = document.createElement('canvas'); cv.width = it.thumb.width; cv.height = it.thumb.height;
     cv.getContext('2d').drawImage(it.thumb, 0, 0);
-    const sy = document.createElement('span'); sy.className = 'hsync'; sy.textContent = it.cloud ? '☁✓' : '📱'; sy.title = it.cloud ? 'Also in your cloud' : 'Only on this device';
+    const sy = document.createElement('span'); sy.className = 'hsync'; sy.textContent = rollBadge(it); sy.title = it.cloud ? 'Also in your cloud' : 'Only on this device';
     const hk = document.createElement('div'); hk.className = 'hk'; hk.textContent = it.label + ' · ' + it.ts;
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
@@ -4636,7 +4631,7 @@ function renderHistory(){
   });
   if(rollShowCloud && signed) rollCloudList(box);
 }
-$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => { historyQueue.length = 0; renderHistory(); }, 'danger'], ['Cancel']]));
+$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => rollClear(), 'danger'], ['Cancel']]));
 $('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
 $('rollCloudOn').addEventListener('change', () => { let ok = false; try{ ok = !!CLOUD.user; }catch(_){} if($('rollCloudOn').checked && !ok){ $('rollCloudOn').checked = false; log('Sign in to your FOTITAS account (👤) to see your cloud pictures here.', 'warn'); acctShow(); return; } rollShowCloud = $('rollCloudOn').checked; renderHistory(); });
 
@@ -4717,7 +4712,7 @@ async function importRollFile(f){
       const it = await deserializeItem(o); if(it){ historyQueue.push(it); n++; }
     }
     historyQueue.sort((a, b) => b.t - a.t);
-    while(historyQueue.length > ROLL_MAX) historyQueue.pop();
+    
     renderHistory();
     $('info').textContent = n + ' roll items imported.';
     log('Imported '+n+' roll items from '+f.name,'ok');
@@ -5934,7 +5929,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.9.4 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.9.5 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
@@ -6205,22 +6200,8 @@ async function acctSaveSettings(){
   rec.settings = acctSettings(); rec.updated = Date.now();
   await acctPut(rec);
 }
-async function acctSyncRoll(){
-  if(!ACCT.user || ACCT.syncing) return;
-  ACCT.syncing = true;
-  try{
-    const name = ACCT.user.key, now = new Set(historyQueue.map(it => it.t));
-    for(const it of historyQueue){
-      if(ACCT.saved.has(it.t)) continue;
-      const o = await serializeItem(it); o.name = name; o.t = it.t;
-      await idb('roll', 'readwrite', st => st.put(o)); ACCT.saved.add(it.t);
-    }
-    for(const t of Array.from(ACCT.saved)) if(!now.has(t)){ await idb('roll', 'readwrite', st => st.delete([name, t])); ACCT.saved.delete(t); }
-  }catch(e){ log('Profile: saving the Roll failed: '+errStr(e), 'err'); }
-  ACCT.syncing = false;
-  acctInfo();
-}
-function acctSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.timer); ACCT.timer = setTimeout(acctSyncRoll, 900); }
+/* acctSyncRoll: src/library/sync.js */
+function acctSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.timer); ACCT.timer = setTimeout(() => acctSyncRoll(), 900); }
 function acctSettingsSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.setTimer); ACCT.setTimer = setTimeout(() => acctSaveSettings().catch(()=>{}), 1500); }
 async function acctLoad(rec){
   ACCT.user = {key: rec.name, display: rec.display || rec.name}; ACCT.saved = new Set();
@@ -6234,7 +6215,7 @@ async function acctLoad(rec){
   }
   const items = await idb('roll', 'readonly', s2 => s2.index('byName').getAll(rec.name));
   historyQueue.length = 0;
-  for(const o of (items || [])){ if(!memAllow(MEM_ITEM_EST, 'the rest of your saved Roll')) break; try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
+  for(const o of (items || []).reverse()){ if(!memAllow(MEM_ITEM_EST, 'the rest of your saved Roll')) break; try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
   historyQueue.sort((a, b) => b.t - a.t);
   renderHistory(); if(typeof schedule === 'function') schedule();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => log('Profile storage '+(ok ? 'marked persistent' : 'may be cleared by the browser if space runs low'), ok ? 'ok' : 'err')); }catch(_){}
@@ -6291,7 +6272,7 @@ async function acctDelete(){
   if(!ACCT.user) return;
   const key = ACCT.user.key;
   await idb('profiles', 'readwrite', st => st.delete(key));
-  for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t]));
+  await rollWipe(key);
   log('Profile deleted: '+ACCT.user.display+' (the Roll on screen is kept until you reload)', 'ok');
   ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
@@ -7669,11 +7650,11 @@ async function cloudRender(){
           let set = null; if(metaName){ try{ set = JSON.parse(await sbOk(await sb.storage.from('cloud').download(uid + '/' + metaName)).text()); }catch(_){ set = null; } }
           if(set && set.fotitas_cloud && set.form){ await loadRollItem({kind: 'image', src: {el: c, w: c.width, h: c.height}, form: set.form, st: set.st, label: set.label, w: c.width, h: c.height}); }   /* re-editable, with its settings */
           else { if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); }
-          if(last) saveToHistory(last);
+          if(last) saveToHistory(last); if(set && set.form && srcName) cloudFrom(path, c);
           log('☁ → Roll: added (and on the stage)' + (set ? ' with its settings' : '') + '.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
         try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path, metaName && uid + '/' + metaName, srcName && uid + '/' + srcName].filter(Boolean))); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path, metaName && uid + '/' + metaName, srcName && uid + '/' + srcName].filter(Boolean))); cloudGone(path); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const getC = async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(path)));
       const toComm = pillBtn('🌍'); toComm.title = 'Share to Community (Art)'; toComm.addEventListener('click', async () => {   /* V1.8.4 */
         try{ const c = await getC(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); cloudClose(); commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 200); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
@@ -7823,7 +7804,7 @@ async function cloudStart(user, wantDisplay, quiet){
   if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
   CLOUD.display = display;
   const key = 'cloud:' + user.id;
-  let rec = await acctGet(key); const fresh = !rec;
+  let rec = await acctGet(key);
   if(!rec) rec = {name: key, display, cloud: true, created: Date.now(), updated: 0, settings: acctSettings()};
   rec.display = display; rec.cloud = true;
   const row = sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle());
@@ -7831,9 +7812,7 @@ async function cloudStart(user, wantDisplay, quiet){
   if(pulled){ rec.settings = row.data; rec.updated = rT; }
   await acctPut(rec);
   if(!ACCT.user || ACCT.user.key !== key){
-    const keepRoll = fresh ? historyQueue.slice() : null;
     await acctLoad(rec);
-    if(keepRoll && !historyQueue.length && keepRoll.length){ historyQueue.push(...keepRoll); renderHistory(); }
   } else if(pulled){ cloudApply(rec.settings); }
   ACCT.user.cloud = true;
   if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
@@ -7895,7 +7874,7 @@ async function cloudDeleteAccount(){
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
   sbOk(await sb.rpc('delete_me'));
   const key = 'cloud:' + uid;
-  try{ await idb('profiles', 'readwrite', st => st.delete(key)); for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t])); }catch(_){}
+  try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
   CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}

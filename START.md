@@ -15,7 +15,7 @@ FOTITAS turns photos, drawings and text into thermal-paper art on cheap Bluetoot
 | A mod | `docs/MODS.md`, `docs/ROADMAP.md` §4–§5 (SD + HD, universal file), `docs/ARCHITECTURE-REVIEW.md` §3b |
 | DIY mod files (`.fotitas`, `"fotitas_mod"`) | `docs/MOD-FORMAT.md` |
 | Accounts, cloud, Community, database | `docs/ARCHITECTURE-REVIEW.md` §5, `docs/supabase/`, `docs/LEGAL.md` |
-| Roll or cloud pictures (next web update) | `docs/ROLL-CLOUD-FIX.md` |
+| Roll or cloud pictures | `docs/LIBRARY-REBUILD.md` (agreed plan), `docs/ROLL-CLOUD-FIX.md` (part 1) |
 | A product or architecture decision | `docs/ROADMAP.md`, `docs/DECISIONS.md` (last 40 lines) |
 | UI text | `docs/I18N.md` (every new string needs FR + ES) |
 | Testing with the owner | `docs/TESTING.md` |
@@ -45,4 +45,4 @@ node scripts/verify-split.mjs --stamp               # after editing a file in le
 
 ## Status in one line
 
-V1.9.4 BETA (2026-12-23; print settings shared by every printer, M221, question before an unknown printer). **Stage 1 of `docs/ROADMAP.md`: print from a native iPhone app (card 2.13).** Until 1.0 is in the App Store: nothing new unless a real bug or Apple needs it; new mods paused until the mod host exists (stage 5). Cards done: `docs/ROADMAP.md` §8. Side job waiting for the owner: 1.4 (Roll / mod / settings exports). Printed by the owner: M02X, C9, SC03h, PeriPage, B1, M110 (B1 and M110 with open problems), Rongta R22A; details and proof in `docs/STATUS.md`. Everything else is `unverified`.
+V1.9.5 BETA (2026-12-23; Roll and cloud part 1 on top of V1.9.4: print settings shared by every printer, M221, question before an unknown printer). **Stage 1 of `docs/ROADMAP.md`: print from a native iPhone app (card 2.13).** Until 1.0 is in the App Store: nothing new unless a real bug or Apple needs it; new mods paused until the mod host exists (stage 5). Cards done: `docs/ROADMAP.md` §8. Side job waiting for the owner: 1.4 (Roll / mod / settings exports). Printed by the owner: M02X, C9, SC03h, PeriPage, B1, M110 (B1 and M110 with open problems), Rongta R22A, M221 (first version); details and proof in `docs/STATUS.md`. Everything else is `unverified`.

@@ -166,7 +166,7 @@ async function vidKeep(blob, file){
   const all = (await vidAll()).sort((a, b) => b.t - a.t); for(const o of all.slice(20)) await vdbDo('readwrite', st => st.delete(o.id));   /* keep the last 20 */
   if(poster){ try{ const c = document.createElement('canvas'), k = Math.min(1, 192 / poster.width, 152 / poster.height); c.width = Math.round(poster.width * k); c.height = Math.round(poster.height * k); const x = c.getContext('2d'); x.drawImage(poster, 0, 0, c.width, c.height); x.fillStyle = '#000a'; x.beginPath(); x.arc(c.width / 2, c.height / 2, 18, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(c.width / 2 - 6, c.height / 2 - 10); x.lineTo(c.width / 2 + 11, c.height / 2); x.lineTo(c.width / 2 - 6, c.height / 2 + 10); x.fill();
     historyQueue.unshift({t: Date.now(), ts: new Date().toTimeString().slice(0, 5), form: collectForm(), st: {rot: 0, mirror: false, zoom: 100, cx: .5, cy: .5, cvw: 1, cvh: 1, side: false, strips: 1, active: 0, gap: false, look: currentLookKey, custom: lookCustom}, w: poster.width, h: poster.height, kind: 'image', src: {el: poster, w: poster.width, h: poster.height}, frames: null, mods: null, mono: null, thumb: c, label: '🎬 Video', video: id});
-    while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); }catch(_){} }
+    rollTrim(); renderHistory(); }catch(_){} }
   VID.poster = null; await vidListRender(); vidPlay(id); log('🎬 Video kept in My videos and the Roll (▶ Play).', 'ok');
 }
 async function vidListRender(){
@@ -288,20 +288,7 @@ if(Object.keys(SKIN).length) skinApply();
    and older Roll pictures without ☁ follow, newest first, one at a time, until the cloud is full (then it stops and says so once). */
 const AUTOC = {q: [], busy: false, full: false, warned: false};
 const autoCloudOn = () => { try{ return localStorage.getItem('fotitasAutoCloud') !== '0'; }catch(_){ return true; } };
-function autoCloudQueue(it, preview){ if(!it || it.cloud || it.video || AUTOC.q.some(x => x.it === it)) return; AUTOC.q.push({it, preview}); autoCloudRun(); }
-async function autoCloudRun(){
-  if(AUTOC.busy || AUTOC.full || !autoCloudOn() || !(typeof CLOUD !== 'undefined' && CLOUD.user)) return;
-  const job = AUTOC.q.shift(); if(!job) return; AUTOC.busy = true;
-  try{ const it = job.it; if(!it.cloud && historyQueue.includes(it)){
-      const path = await cloudUploadCanvas(rollItemCanvas(it), rollTags(it), cloudItemSettings(it), job.preview || (it.mono ? cloudMonoCanvas(it) : it.thumb), true);
-      if(path){ it.cloud = path; renderHistory(); } } }
-  catch(e){ if(e && e.full || /row-level|policy|full/i.test(errStr(e))){ AUTOC.full = true; AUTOC.q = []; if(!AUTOC.warned){ AUTOC.warned = true; log('☁ Free Cloud is full (10 MB): auto-save paused. Your Roll keeps everything on this phone.', 'warn'); } }
-    else log('☁ Auto-save: ' + errStr(e), 'warn'); }
-  finally{ AUTOC.busy = false; setTimeout(autoCloudRun, 1200); }
-}
-{ const _sh = saveToHistory; saveToHistory = function(img){ const n = historyQueue.length, top = historyQueue[0]; const r = _sh.apply(this, arguments);
-    try{ if(historyQueue[0] && historyQueue[0] !== top && autoCloudOn()) autoCloudQueue(historyQueue[0], img && img.mono ? cloudMonoCanvas(img) : null); }catch(_){} void n; return r; }; }
-setInterval(() => { if(!autoCloudOn() || AUTOC.full || AUTOC.busy || !(typeof CLOUD !== 'undefined' && CLOUD.user)) return; historyQueue.filter(it => !it.cloud && !it.video).forEach(it => autoCloudQueue(it)); }, 30000);   /* older pictures, newest first */
+/* the auto-save itself: src/library/sync.js */
 { const box = $('prefTourNext') && $('prefTourNext').closest('.pref-row'); if(box){ const row = document.createElement('div'); row.className = 'pref-row'; row.innerHTML = '<label class="chk" style="margin-top:0"><input type="checkbox" id="prefAutoCloud"> ☁ Auto-save my Roll to my cloud (while there is space)</label>'; box.after(row);
   $('prefAutoCloud').checked = autoCloudOn(); $('prefAutoCloud').addEventListener('change', e => { try{ localStorage.setItem('fotitasAutoCloud', e.target.checked ? '1' : '0'); }catch(_){} AUTOC.full = false; AUTOC.warned = false; if(e.target.checked) autoCloudRun(); }); } }
 { const _cr = cloudRender; cloudRender = async function(){ AUTOC.full = false; return _cr.apply(this, arguments); }; }   /* after deleting in My cloud, try again */
