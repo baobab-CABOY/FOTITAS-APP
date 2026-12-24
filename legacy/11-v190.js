@@ -248,7 +248,7 @@ if(typeof LEFT_ALIGNED === 'undefined') window.LEFT_ALIGNED = [];   /* review: d
 
 /* ---- zoom / pan on the label canvas: 100 % = whole picture, zoom out to 25 %, in to 800 %; pan always on; drag the stage ---- */
 { const zs = $('zoomSlider');
-  const labMode = () => labelOn() && !canvasMode;
+  const labMode = labelPan;
   zs.addEventListener('input', e => { if(!labMode()) return; e.stopImmediatePropagation(); LBL.zoom = Math.max(.25, Math.min(8, (+zs.value || 100) / 100)); lblSave(); $('zoomVal').textContent = Math.round(LBL.zoom * 100) + '%'; if(lastArgs) renderBitmapToView(...lastArgs); }, true);
   const _az = applyZoom; applyZoom = function(){ const r = _az.apply(this, arguments);
     if(labMode()){ if(currentZoom !== 100){ LBL._z0 = currentZoom; currentZoom = 100; } zs.min = 25; zs.max = 800; zs.value = Math.round((+LBL.zoom || 1) * 100); $('zoomVal').textContent = Math.round((+LBL.zoom || 1) * 100) + '%';
@@ -267,7 +267,7 @@ if(typeof LEFT_ALIGNED === 'undefined') window.LEFT_ALIGNED = [];   /* review: d
     Object.assign(LBL, {zoom: 1, panX: .5, panY: .5, shape: 'rect', spine: 0}); window.__lpTest = true; setTimeout(() => { Object.assign(LBL, keep); window.__lpTest = false; }, 0); }, true); }   /* review: the 1 mm frames must not be zoomed, masked or mirrored */
 /* ---- the frame follows the label: in label mode the photo is cropped to the label's shape so the frame sits on the label edge ---- */
 { let fk = 1; const _cv = cvF;
-  cvF = function(){ const f = _cv.apply(this, arguments); if(!(labelOn() && src && canvasAllowed() && $('frame').value !== 'none' && !canvasMode && labelLock)) return f;
+  cvF = function(){ const f = _cv.apply(this, arguments); if(!(labelOn() && src && canvasAllowed() && $('frame').value !== 'none' && !canvasMode && canvasW > .999 && canvasH > .999)) return f;
     const L = LBL.orient === 'L', la = L ? labelLock.hMm / labelLock.wMm : labelLock.wMm / labelLock.hMm, want = la / fk, {vw, vh} = viewDims(), a = vw / vh;
     return a > want ? {w: want / a, h: 1} : {w: 1, h: a / want}; };
   const _lf = labelFit; labelFit = function(o){ if(o && !o.labelFit && !window.__lpTest && labelOn() && $('frame').value !== 'none' && src){ try{ const R = cropRect(), ca = R.w / R.h, oa = o.w / o.h, nk = oa / ca;
@@ -587,7 +587,7 @@ const fam = (id, label, drv, names, w, dpi, note) => { const m = {id, label, drv
 fam('pp_a9', 'PeriPage A9 / A9s / A9 Pro (80 mm)', 'peripage', ['PeriPage A9', 'PPG A9', 'PeriPage_A9'], 576, 203);
 fam('pp_a40', 'PeriPage A40 (A4)', 'peripage', ['PeriPage A40', 'PPG A40'], 1728, 203, 'picture stays 48 mm wide, centred on A4 paper').v = 'a40';
 fam('pp_any', 'PeriPage (other models)', 'peripage', ['PeriPage', 'PPG'], 384, 203);
-fam('ph_m221', 'Phomemo M221 (labels)', 'm110', ['M221'], 576, 203, 'M110 family bytes, 72 mm head; labels up to 48 mm print as on the M110 (centred)');
+fam('ph_m221', 'Phomemo M221 (labels)', 'm110', ['M221', 'Q218'], 576, 203, 'M110 family bytes, 72 mm head; on a roll: src/app/tune.js');
 fam('ph_q_any', 'Phomemo label printer (Q-name)', 'm110', ['Q0', 'Q1', 'Q2'], 384, 203);
 /* review: no 'Mr.in_' family entry: it out-matched ph_m02 (m02x) for 'Mr.in_M02' names */
 fam('pa_any', 'Paperang (other models)', 'paperang', ['Paperang', 'PAPERANG'], 384, 203);
@@ -599,7 +599,7 @@ fam('rt_any', 'Rongta / Rekdom label printer (TSPL)', 'tspl', ['RONGTA', 'Rongta
 fam('rt_rpp', 'Rongta RPP02 / RPP300 receipt (ESC/POS)', 'escpos', ['RPP02', 'RPP300', 'RPP2', 'RPP3'], 384, 203);
 PRINTERS.push({id: 'tspl', label: 'Rongta / TSPL label printers', status: 'unverified', names: ['RONGTA', 'Rongta', 'REKDOM', 'Rekdom', 'RT-D1', 'RP410', 'RP420', 'RP425']});
 { const p = PRINTERS[PRINTERS.length - 1]; p.re = new RegExp('^(' + p.names.join('|') + ')', 'i');
-  ['peripage', 'm110', 'paperang'].forEach(id => { const q = printerById(id); if(!q) return; ({peripage: ['PeriPage', 'PPG', 'PERIPAGE', 'Peripage'], m110: ['M221', 'Q0', 'Q1'], paperang: ['Paperang']})[id].forEach(n => { if(!q.names.includes(n)) q.names.push(n); }); q.re = new RegExp('^(' + q.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); }); }
+  ['peripage', 'm110', 'paperang'].forEach(id => { const q = printerById(id); if(!q) return; ({peripage: ['PeriPage', 'PPG', 'PERIPAGE', 'Peripage'], m110: ['M221', 'Q0', 'Q1', 'Q2'], paperang: ['Paperang']})[id].forEach(n => { if(!q.names.includes(n)) q.names.push(n); }); q.re = new RegExp('^(' + q.names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'i'); }); }
 { const sel = $('printerModel'); if(sel && ![...sel.options].some(o => o.value === 'tspl')){ const o = document.createElement('option'); o.value = 'tspl'; o.textContent = 'Rongta / TSPL'; sel.appendChild(o); } }
 if(!LABEL_DRIVERS.includes('tspl')) LABEL_DRIVERS.push('tspl');
 /* TSPL: SIZE / GAP / DENSITY / CLS / BITMAP / PRINT. Bits: 0 = black on most TSPL printers (switch in Printer doctor if it prints inverted). */

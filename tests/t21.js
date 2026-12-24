@@ -56,11 +56,17 @@ setTimeout(async ()=>{
 
  // 1. detection table (name + services → driver / model)
  const cases=[["mkFF('M02X')",'m02x / ph_m02x'],["mkAE('MXW01',true)",'cat / cat_mxw01'],["mkAE('Q15-ABC',true)",'cat / cat_mxw01'],["mkAE('GB03-1',false)",'gb0x / cat_gb'],
-   ["mkAE('LY10-77',false)",'gb0x / cat_ly10'],["mkAE('YTB01',false)",'v5c / cat_v5c'],["mkFF('Q199E1234')",'m110 / ph_m110'],["mkFF('M110')",'m110 / ph_m110'],["mkFF('M220-1')",'m110 / ph_m220'],
+   ["mkAE('LY10-77',false)",'gb0x / cat_ly10'],["mkAE('YTB01',false)",'v5c / cat_v5c'],["mkFF('Q199E1234')",'m110 / ph_m110'],["mkFF('M110')",'m110 / ph_m110'],["mkFF('M220-1')",'m110 / ph_m220'],["mkFF('Q218E35M0690033')",'m110 / ph_m221'],["mkFF('Q299X')",'m110 / ph_q_any'],
    ["mkFF('M02 Pro')",'phomemo / ph_m02pro'],["mkFF('P2S_12')",'phomemo / ph_p2'],["mkFF('M04S')",'phomemo / ph_m04'],["mkFF('D30')",'dq / ph_dq'],["mkFF('D110')",'dq / ph_dq'],
    ["mkNiim('D110-AB',DUMP.D110)",'niimbot / nb_d110'],["mkNiim('B1-G123',DUMP.B1)",'niimbot / nb_b1'],["mkFF('PeriPage+8B91_BLE')",'peripage / pp_a6p'],["mkFF('PeriPage_A6')",'peripage / pp_a6'],
    ["mkFF('LuckP_D1')",'luck / luck'],["mkFF('P50')",'luck / ml_p50'],["mkPaperang('Paperang')",'paperang / paperang'],["mkFF('Zzz-unknown')",'m02x / ph_m02x']];
  for(const [d,want] of cases){ await conn(d); T('detect '+d.replace(/mk\\w+\\(|\\)|,DUMP\\.\\w+|,true|,false/g,''),()=>{ const g=model(); if(g!==want) throw new Error(g+' (want '+want+')'); return g; }); }
+ /* owner log 2026-12-23: an M221 (BLE name Q218E35M0690033) got a 384-dot picture at the edge of its 576-dot head */
+ const m221=async(n,pre)=>{ await conn(`mkFF('Q218E35M0690033')`); if(pre) ev(pre); await wait(50); ws=await printTest(); const a=cat(ws), i=find(a,[0x1D,0x76,0x30,0])[0];
+  T(n,()=>{ if(i===undefined) throw new Error('no raster'); const rb=a[i+4]+256*a[i+5], rows=a[i+6]+256*a[i+7]; if(rb!==72) throw new Error(rb+' bytes a row, want 72');
+   let ink=0; for(let y=0;y<rows;y++) for(let x=0;x<72;x++){ const v=a[i+8+y*72+x]; if(v){ if(x<12||x>=60) throw new Error('ink outside the 48 mm in the middle, byte '+x); ink++; } } if(!ink) throw new Error('blank'); return rb*8+' dots, '+rows+' rows'; }); };
+ await m221('M221 found by its Q218 name: full 576-dot rows, picture in the middle');
+ await m221('Printer doctor answer {m110, ph_m221} gives the same',`curModel=MODEL_BY_ID.ph_q_any; fillVariant(true); $('pdAnswer').value='{"fotitas_fix":1,"driver":"m110","variant":"ph_m221"}'; $('pdApply').click()`);
  await conn("mkAE('P15',false)");
  T('Marklife P15 without a channel any driver can use = known, no driver, print + test disabled',()=>{ if(!ev(`logEl.textContent.includes('Known printer: Marklife')`)) throw new Error('no message'); if(!ev(`$('btnTest').disabled`)) throw new Error('test print still enabled'); return model(); });
  await conn("mkFF('P15')");

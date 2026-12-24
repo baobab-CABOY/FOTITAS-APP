@@ -356,7 +356,8 @@ function setLabelLock(l){
   try{ if(lastArgs) renderBitmapToView(...lastArgs); }catch(_){}
 }
 const LABEL_DRIVERS = ['m110', 'niimbot', 'dq'];
-const labelSensor = () => LABEL_DRIVERS.includes($('printerModel').value), labelOn = () => !!labelLock && (labelSensor() || !!labelLock.any);   /* any: src/app/paper.js */
+const labelSensor = () => LABEL_DRIVERS.includes($('printerModel').value), labelOn = () => !!labelLock && (labelSensor() || !!labelLock.any);
+const labelPan = () => labelOn() && !canvasMode && canvasW > .999 && canvasH > .999 && $('frame').value === 'none' && !getStampText() && !$('caption').value.trim();
 /* V1.8.2 labels: the canvas is the label. LBL.orient 'L' turns the label (not the picture), LBL.bleed overshoots like a
    book's safe margin so small misalignment never shows white, LBL.panX/Y choose which part of the picture is on the label. */
 const LBL = (() => { try{ return Object.assign({orient: 'P', bleed: 1, panX: .5, panY: .5}, JSON.parse(localStorage.getItem('fotitasLabel2') || '{}')); }catch(_){ return {orient: 'P', bleed: 1, panX: .5, panY: .5}; } })();
@@ -769,7 +770,7 @@ function applyZoom(){
     $('panX').value = enX ? Math.round((cropCx - hx) / (1 - 2*hx) * 1000) : 500;
     $('panY').value = enY ? Math.round((cropCy - hy) / (1 - 2*hy) * 1000) : 500;
   }
-  if(labelOn() && !cv && currentZoom <= 100){ $('panX').disabled = false; $('panY').disabled = false; $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }   /* V1.8.2 */
+  if(labelPan()){ $('panX').disabled = false; $('panY').disabled = false; $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }   /* V1.8.2 */
   $('stageBox').classList.add('centered');
   fitView();
 }
@@ -785,13 +786,13 @@ $('zoomSlider').addEventListener('input', e => {
   applyZoom(); zoomChanged();
 });
 $('panX').addEventListener('input', e => {
-  if(labelOn() && !canvasMode && currentZoom <= 100){ LBL.panX = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }   /* V1.8.2: label mode: choose the part of the picture on the label */
+  if(labelPan()){ LBL.panX = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }
   if(canvasMode && canvasAllowed()){ canvasW = CANVAS_MIN + (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
   const h = 0.5 * cvF().w / (currentZoom / 100);
   cropCx = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
 });
 $('panY').addEventListener('input', e => {
-  if(labelOn() && !canvasMode && currentZoom <= 100){ LBL.panY = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }
+  if(labelPan()){ LBL.panY = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }
   if(canvasMode && canvasAllowed()){ canvasH = 1 - (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
   const h = 0.5 * cvF().h / (currentZoom / 100);
   cropCy = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
@@ -5933,7 +5934,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.9.3 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.9.4 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 

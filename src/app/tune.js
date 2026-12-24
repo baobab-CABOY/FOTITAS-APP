@@ -1,0 +1,88 @@
+/* PRINT ADJUSTMENTS (owner, 2026-12-23): the same settings for every printer, in Paper & labels, saved per printer (by Bluetooth name):
+   side margins · move left / right · space before · extra space after (between prints) · cool-off between prints.
+   They only change the PICTURE handed to the driver (white columns / rows, a narrower drawing) and when a print starts. No command changes:
+   at the defaults every printer gets exactly the bytes it got before (tests/transcripts). Labels: only the cool-off; a label keeps its own position settings.
+   The picture is drawn again at the new width from the photo, so dots are never stretched. Safe by comparison: the same recipe is first run at 384 dots and must
+   give exactly the picture on screen. If not (strips, live effects, Shader Lab, Roll reprints) it is only made smaller when it has to be, never bigger.
+   WIDE HEADS: the Phomemo M221 (576 dots) gets a picture as wide as its roll. Its paper moved 1.3 mm sideways between two owner prints of the same roll,
+   so there is no fixed correction: middle of the head, 1 mm margins, and the slider. */
+MODEL_BY_ID.ph_m221.wide = true;
+const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], ['after', 0, 60, 1], ['cool', 0, 60, 1]];
+{
+  const KEY = 'fotitasTune', all = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(_){ return {}; } };
+  let lastName = ''; const nameNow = () => { if(dev) lastName = dev.name || '?'; return lastName; };
+  const mdl = () => modelOf($('printerModel').value) || {}, base = () => ({side: mdl().wide ? 1 : 0, dx: 0, top: 0, after: 0, cool: 0});
+  const read = () => { const t = base(), s = all()[nameNow()] || {}; TUNE_SET.forEach(([k, lo, hi]) => { if(typeof s[k] === 'number' && isFinite(s[k])) t[k] = Math.min(hi, Math.max(lo, s[k])); }); return t; };
+  const write = t => { const a = all(); if(t) a[nameNow()] = t; else delete a[nameNow()]; try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(_){} };
+  /* head in 203 dpi dots; narrow = under 48 mm: the driver shrinks the picture itself, so only spaces make sense there */
+  const head = () => { const m = mdl(), w = (m.w || 384) * 203 / (m.dpi || 203); return {W: m.wide ? m.w : 384, narrow: w < 360, k: w < 360 ? 384 / w : 1, max: m.wide ? Math.min(m.w, ((LBL.rollW || 58) - 4) * 8) : 384}; };
+  const width = (t, H) => H.narrow ? 384 : Math.max(64, Math.min(H.max - 16 * t.side - (mdl().wide ? 16 * Math.max(0, Math.abs(t.dx) - 1) : 0), H.W - 16 * Math.abs(t.dx)) & ~7);   /* wide head: past 1 mm the picture gets narrower, so no ink lands beside the paper */
+  const onRoll = () => !labelOn();
+
+  const drawAt = w => { const R = cropRect(), side = sidewaysBanner, across = side ? R.h : R.w, along = side ? R.w : R.h, h = Math.max(8, Math.round(along * w / across));
+    if(h > PRINT_MAX_ROWS) return null;
+    return composeWithFrame(ditherGrayToMono(computeGrayForSize(w, h, R), w, h, $('mode').value, +$('th').value, +$('sf').value, 0, 1), w, h, w); };
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  function redraw(mono, w, to){   /* the print on screen at another width; null = cannot be drawn again exactly */
+    if(!src || src.bypass || !last || last.mono !== mono || last.labelFit || betaFx || src.opticLong || selectedStrips > 1) return null;
+    try{ const a = drawAt(w); if(!a || !a.mono || !same(a.mono, mono)) return null; const b = drawAt(to); return b && b.mono && b.w === to ? b : null; }catch(_){ return null; }
+  }
+  function place(mono, w, h, t){
+    const H = head(), to = width(t, H), dx = H.narrow ? 0 : Math.round(t.dx * 8);
+    let p = {mono, w, h}; if(to !== w){ const q = redraw(mono, w, to); if(q) p = q; else if(to < w){ const f = regFit(mono, w, h, to); p = {mono: f.m, w: f.w, h: f.h}; } }
+    let top = Math.round(t.top * 8 * H.k), end = Math.round(t.after * 8 * H.k), x0 = ((H.W - p.w) >> 1) + dx;
+    if($('rot180').checked){ [top, end] = [end, top]; x0 = H.W - p.w - x0; }   /* the driver turns the whole page: same place on the paper */
+    const o = new Uint8Array(H.W * (top + p.h + end)); for(let y = 0; y < p.h; y++) o.set(p.mono.subarray(y * p.w, (y + 1) * p.w), (top + y) * H.W + x0);
+    log('Paper settings: picture ' + p.w / 8 + ' mm wide, moved ' + t.dx + ' mm, space ' + t.top + ' mm before, +' + t.after + ' mm after', 'ok');
+    return {mono: o, w: H.W, h: top + p.h + end};
+  }
+
+  /* cool-off: counted from the end of the last print; Stop ends the wait */
+  let ended = 0;
+  async function coolOff(t, jobId){
+    const until = ended + t.cool * 1000, mine = dev; if(!t.cool || !ended || Date.now() >= until || regDry()) return;
+    log('Cool-off: ' + Math.ceil((until - Date.now()) / 1000) + ' s before this print', 'ok');
+    while(Date.now() < until && !regStop(jobId)){ $('info').textContent = 'Cooling off… ' + Math.ceil((until - Date.now()) / 1000) + ' s'; await sleep(200);
+      if(dev !== mine || !(dev && dev.gatt && dev.gatt.connected)) throw new Error('The printer was disconnected during the cool-off: nothing was sent'); }
+  }
+
+  /* every whole print goes through here (doPrint → curDriver().printBitmap); pieces of an endless strip do not */
+  let job = null, wide = null;
+  { const dp = doPrint; doPrint = async function(m){ if(isPrintingSessionActive) return dp.apply(this, arguments); job = m; try{ return await dp.apply(this, arguments); } finally { job = null; } }; }
+  { const cd = curDriver; curDriver = function(){ const d = cd.apply(this, arguments), m = job; if(!d || !m) return d;
+      return Object.assign(Object.create(d), {async printBitmap(mono, w, h, jobId){
+        const t = read(); await coolOff(t, jobId); if(regStop(jobId)) return;
+        try{
+          const plain = m.isTest || m.color || w !== 384 || !onRoll() || (!mdl().wide && !t.side && !t.dx && !t.top && !t.after);
+          if(plain) return await d.printBitmap(mono, w, h, jobId);
+          const p = place(mono, w, h, t); if(p.w === 384) return await d.printBitmap(p.mono, 384, p.h, jobId);
+          wide = {key: mono, p}; return await d.printBitmap(mono, w, h, jobId);
+        } finally { wide = null; ended = Date.now(); }
+      }}); }; }
+  { const pr = REG.m110.print; REG.m110.print = function(mono, w, h, jobId){ const p = wide && wide.key === mono ? wide.p : null; return p ? pr.call(this, p.mono, p.w, p.h, jobId) : pr.call(this, mono, w, h, jobId); }; }
+
+  /* ---- the panel ---- */
+  const T = s => (window.__i18n ? window.__i18n.tr(s) : s), el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt) e.textContent = txt; return e; };
+  const NAMES = {side: 'Side margins', dx: 'Move left / right', top: 'Space before the print', after: 'Extra space between prints', cool: 'Cool-off between prints'};
+  const box = el('div', 'sub-box'), who = el('p', 'bhint'), rows = {}; box.id = 'tuneBox'; who.id = 'tuneWho'; box.append(el('p', 'label', 'Adjust the print'), who);
+  TUNE_SET.forEach(([k, lo, hi, step]) => { const l = el('label', 'sl'), b = el('b'), i = el('input'); l.append(el('span', '', NAMES[k]), b, i); Object.assign(i, {type: 'range', min: lo, max: hi, step, id: 'tune_' + k}); box.append(l); rows[k] = {l, b, i};
+    i.addEventListener('input', () => { const t = read(); t[k] = +i.value; write(t); show(); }); });
+  const reset = el('button', 'pill', 'Back to normal'); reset.type = 'button'; reset.id = 'tuneReset'; reset.addEventListener('click', () => { write(null); show(); }); box.append(reset);
+  $('lpLabelOnly').after(box);
+  function show(){ const t = read(), H = head(), roll = onRoll();
+    TUNE_SET.forEach(([k]) => { const r = rows[k]; r.i.value = t[k]; r.i.disabled = !nameNow(); r.l.hidden = k !== 'cool' && (!roll || (H.narrow && (k === 'side' || k === 'dx')));
+      r.b.textContent = k === 'cool' ? t.cool + ' s' : k === 'side' ? t.side + ' mm · ' + T('picture') + ' ' + width(t, H) / 8 + ' mm' : (k === 'dx' && t.dx > 0) || k === 'after' ? '+' + t[k] + ' mm' : t[k] + ' mm'; });
+    who.textContent = nameNow() ? T('Saved for this printer:') + ' ' + nameNow() : T('Connect a printer: each one keeps its own settings.'); }
+  { const s = lpSync; lpSync = function(){ const r = s.apply(this, arguments); show(); return r; }; }
+  window.tuneShow = show; show();
+
+  /* ---- labels: with a frame, a caption or a crop, zoom and move act on the PHOTO (as on a roll), not on the finished picture ---- */
+  { const lf = labelFit; labelFit = function(){ if(labelPan() || window.__lpTest) return lf.apply(this, arguments);
+      const {zoom, panX, panY} = LBL; Object.assign(LBL, {zoom: 1, panX: .5, panY: .5}); try{ return lf.apply(this, arguments); } finally { Object.assign(LBL, {zoom, panX, panY}); } }; }
+  { const az = applyZoom; applyZoom = function(){ const z = currentZoom, r = az.apply(this, arguments); if(currentZoom !== z && src) schedule(); return r; }; }   /* the zoom changed hands: draw it */
+  $('ppZoom').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if(!b || !labelOn() || !src || labelPan()) return;
+    const k = b.dataset.z;
+    if(k === 'whole' || k === 'fill'){ canvasMode = false; canvasW = canvasH = 1; currentZoom = 100; cropCx = cropCy = .5; draw(); if(labelPan()) return; }
+    else if(k === 'c') cropCx = cropCy = .5; else currentZoom = Math.min(400, Math.max(100, currentZoom * (k === 'in' ? 1.15 : 1 / 1.15)));
+    e.stopImmediatePropagation(); applyZoom(); draw(); }, true);
+}
