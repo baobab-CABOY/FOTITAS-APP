@@ -2,6 +2,11 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-23 · OPEN: Roll and cloud lose, hide and double pictures (Claude)
+- **Symptom (owner):** the Roll is empty after signing in on the beta; cloud pictures show up or not, "quite random".
+- **Cause:** nine bugs, table in `docs/ROLL-CLOUD-FIX.md` §2. Main one: the upload is not remembered on the phone, so each restart uploads the Roll again. The empty Roll on a new address is by design today (signing in brings settings only).
+- **Fix:** not built yet; plan and tests in the same file.
+
 ## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)
 - **Symptom (owner):** the R22A did not ask for its paper on connecting, the Phomemo does.
 - **Cause:** `attachDevice` asked for `m110`, `dq` and Niimbot only. Behind it: roll printers ignored a chosen label size, and the size was shared by all printers.
