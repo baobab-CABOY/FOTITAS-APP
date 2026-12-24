@@ -1486,7 +1486,7 @@ function draw(){
   if(!src) return;
   if(src.mod === 'banner' && (!sidewaysBanner || rot)){ sidewaysBanner = true; rot = 0; }   /* V1.8.0: a banner always prints the long way */
   if(src !== lastSrcRef){
-    if(!src.keepView) frameReset();
+    if(!src.keepView && !(src.mod && lastSrcRef && lastSrcRef.mod === src.mod)) frameReset();
     lastSrcRef = src;
   }
   clampCrop();
