@@ -551,8 +551,6 @@ window.myGallery = myGallery;
   const _pp = pxPower; pxPower = function(on){ if(on === PX.on) return _pp.apply(this, arguments);
     if(on){ const c = snap(); if(!same(c, PX.crop) || (PX.prevSrcRef && PX.prevSrcRef !== src)){ PX.crop = c; PX.base = null; if(PX.d) PX.d.fill(0); } PX.prevSrcRef = src; return _pp.apply(this, arguments); }
     const r = _pp.apply(this, arguments); if(PX.crop){ put(PX.crop); try{ applyZoom(); if(src) draw(); }catch(_){} } return r; };
-  $('btnUndo').addEventListener('click', e => { if(!PX.on) return; e.stopImmediatePropagation(); $('pxUndo').click(); }, true);
-  $('btnRedo').addEventListener('click', e => { if(!PX.on) return; e.stopImmediatePropagation(); $('pxRedo').click(); }, true);
   $('btnCanvas').addEventListener('click', e => { if(PX.on){ e.stopImmediatePropagation(); PX.cropBack = true; pxPower(false); canvasMode = true; applyZoom(); toast('⬚ ' + T('Crop the photo, then tap ⬚ again to go back to Pixel Art')); return; }
     if(PX.cropBack){ e.stopImmediatePropagation(); PX.cropBack = false; canvasMode = false; applyZoom(); pxPower(true); } }, true); }
 
@@ -688,7 +686,7 @@ TOUR.length = 0;
 [['#btnConnect', '🔗 Connect', 'Turn the printer on, close its own app, then tap here and pick it in the list. Tap again to disconnect.'],
  ['#btnLive', '🔴 LIVE', 'The camera, with your look on top. While it is on, LIVE becomes 📸: tap it (or the big button) to take the photo.'],
  ['#btnLib', 'Library', 'Or open a photo you already have, with this button.', null, '#btnLib svg'],
- ['#view', '🎞 The canvas', 'What you see here is exactly what prints: black and white dots. The side sliders zoom and move the picture.'],
+ ['#view', '🎞 The canvas', 'What you see here is exactly what prints: black and white dots. The button with two sliders opens zoom, move and size.'],
  ['#btnPrint', '★ Print', 'Sends the canvas to the printer. The Bluetooth button stops everything while it prints.'],
  ['#presetBar', '🎨 Looks', 'Tap a look: the demo picture changes at once. ＋ Save this look keeps your own settings.', 'tabLookCard'],
  ['#tabMirrorBody', '🪞 A mod: Funny Mirror', 'Opening a mod switches it ON. Here Funny Mirror bends the demo picture. Move a slider and watch the canvas.', 'tabMirrorCard'],

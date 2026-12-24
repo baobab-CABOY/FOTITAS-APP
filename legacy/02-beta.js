@@ -597,7 +597,7 @@ function dpShow(on){
 }
 /* V1.8.1: while doodling the side slider only magnifies the view (it used to crop and re-render: blurry, overlay out of place) */
 function dpZoom(z){ const ps = $('paperSheet'); if(!ps) return; z = Math.max(1, +z || 1); ps.style.transformOrigin = '50% 0'; ps.style.transform = z > 1.001 ? 'scale(' + z + ')' : ''; const host = ps.parentElement; if(host) host.classList.toggle('dp-zoomed', z > 1.001); const zv = $('zoomVal'); if(zv) zv.textContent = Math.round(z * 100) + '%'; }
-window.dpShow = dpShow; window.dpZoom = dpZoom; window.DP2_noKeep = () => { DP2.noKeep = true; };
+window.DP2 = DP2; window.dpShow = dpShow; window.dpZoom = dpZoom; window.DP2_noKeep = () => { DP2.noKeep = true; };
 window.addEventListener('input', e => { if(e.target && e.target.id === 'zoomSlider' && document.body.classList.contains('doodling')){ e.stopImmediatePropagation(); dpZoom(+e.target.value / 100); } }, true);
 function dpSync(){ const ov = $('dpStage'), v = $('view'); if(!ov || ov.hidden) return; ov.style.left = v.offsetLeft + 'px'; ov.style.top = v.offsetTop + 'px'; ov.style.width = v.offsetWidth + 'px'; ov.style.height = v.offsetHeight + 'px';
   { const k = v.offsetWidth / Math.max(1, v.width), g = (+$('dpGs').value || 16) * k; ov.style.backgroundSize = g + 'px ' + g + 'px'; ov.style.backgroundPosition = ((+$('dpGx').value || 0) % (+$('dpGs').value || 16)) * k + 'px ' + ((+$('dpGy').value || 0) % (+$('dpGs').value || 16)) * k + 'px'; }

@@ -12,15 +12,11 @@
   const iconOf = c => { const i = c.querySelector(':scope > .tab-toggle .ti'); return i ? i.cloneNode(true) : el('i'); };
 
   /* ---- 2. the head of the open mod ---- */
-  const back = el('div', 'blkBack'), head = el('div', 'blkHead'), x = el('button', 'blkX', '', '✕'), name = el('b', 'blkName'), on = el('button', 'blkOn', 'pill', '● ON'), help = el('button', 'blkHelp', 'pill', '?'), live = el('button', 'blkLive', 'pill', '● LIVE');
-  head.append(x, name, on, help, live); body.append(back, head);
-  const toggle = c => c.querySelector(':scope > .tab-toggle'), helpOf = c => c.querySelector(':scope > .tab-toggle .tab-help, :scope > .tab-toggle .help-q');
+  const back = el('div', 'blkBack'), head = el('div', 'blkHead'), x = el('button', 'blkX', '', '✕'), name = el('b', 'blkName');
+  head.append(x, name); body.append(back, head);
+  const toggle = c => c.querySelector(':scope > .tab-toggle');
   x.addEventListener('click', () => { if(cur) toggle(cur).click(); });
-  on.addEventListener('click', () => { if(cur) modOff(cur.id); });
-  help.addEventListener('click', () => { const h = cur && helpOf(cur); if(h) h.click(); });
-  live.addEventListener('click', () => $('btnLive').click());
 
-  const hasLive = c => [...c.querySelectorAll('.tab-body button')].some(b => /\b(live|en vivo|direct)\b/i.test(b.textContent));   /* the mod has its own live button */
 
   /* ---- 3. the Roll bar ---- */
   const roll = $('histList').closest('.card'), bar = el('button', 'blkRoll'), lbl = el('b'), num = el('span', 'blkRollN'), chev = el('i');
@@ -31,9 +27,10 @@
   window.rollShow = rollShow;
 
   /* ---- sizes ---- */
-  const picShare = () => rollOpen ? .30 : .42;
-  let picH = 0;
-  const _max = stageMaxH; stageMaxH = function(){ return picH || _max.apply(this, arguments); };
+  /* The picture block takes 2/3 of what is left between the top and the Roll, the open mod 1/3 (owner, 2026-12-24). The Size slider changes that share, for every mod, and is remembered. */
+  const SKEY = 'fotitasStageSize'; let size = 1, picH = 0, overWas = -1; try{ size = Math.min(1.3, Math.max(.5, +localStorage.getItem(SKEY) || 1)); }catch(_){}
+  const row = document.querySelector('.stage-row'), over = () => Math.max(0, $('mainStageCard').offsetHeight - row.offsetHeight);
+  const _max = stageMaxH; stageMaxH = function(){ return picH ? picH - 6 : _max.apply(this, arguments); };
   function layout(){
     const flat = body.classList.contains('tour-lock'), c = flat ? null : openCard(), was = cur, sd = !flat && side();
     if(c && !was) backY = scrollY;
@@ -41,22 +38,23 @@
     body.classList.toggle('blk', !flat); body.classList.toggle('blk-mod', !!c); body.classList.toggle('blk-rolled', !flat && rollOpen); body.classList.toggle('blk-side', sd);
     const safe = parseFloat(getComputedStyle(roll).getPropertyValue('padding-bottom')) || 0, H = innerHeight, rh = rollOpen ? Math.max(sd ? 150 : 185, H * .30) : BAR + safe;
     root.style.setProperty('--blkRollH', px(flat ? 0 : rh));
-    const wrap = $('mainStageCard'), box = $('stageBox');
-    if(c || sd){ const over = Math.max(0, wrap.offsetHeight - box.offsetHeight); picH = Math.max(84, Math.round((sd ? H - 8 : H * picShare()) - over)); }
-    else picH = 0;
-    root.style.setProperty('--blkPic', picH ? px(picH) : '38vh');
-    try{ fitView(); }catch(_){}
-    if(c){ name.replaceChildren(iconOf(c), document.createTextNode(' ' + nameOf(c))); help.hidden = !helpOf(c); place(); }
+    root.style.setProperty('--blkSide', Math.min(72, Math.max(40, 60 * size)) + 'vw');
+    const o = overWas = over(), free = H - rh - HEAD - 12;
+    picH = Math.round(sd ? Math.max(90, H - 8 - o) : c ? Math.max(90, Math.min(free - 110, Math.max(150, free * 2 / 3 * size)) - o) : Math.max(110, H * .42 * size));
+    root.style.setProperty('--blkPic', px(picH));
+    try{ if(PX.on) pxView(); fitView(); redraw(); }catch(_){}
+    if(c){ name.replaceChildren(iconOf(c), document.createTextNode(' ' + nameOf(c))); place(); }
     if(was && !c) window.scrollTo({top: backY, behavior: 'instant'});
     head.hidden = back.hidden = !c; state();
   }
   function place(){ root.style.setProperty('--blkTop', px(body.classList.contains('blk-side') ? 4 : $('mainStageCard').getBoundingClientRect().bottom + 4)); }
   function state(){
-    x.title = T('Close (the mod stays on)'); x.setAttribute('aria-label', x.title); on.title = T('Turn this mod off'); live.title = T('Live camera'); help.title = T('Help');
-    on.hidden = !(cur && MOD_ON[cur.id] && cur.classList.contains('mod-on')); live.classList.toggle('active', body.classList.contains('live-on')); live.hidden = !!cur && hasLive(cur);
+    x.title = T('Close (the mod stays on)'); x.setAttribute('aria-label', x.title);
     lbl.textContent = '🎞 ' + T('Roll'); num.textContent = historyQueue.length || ''; chev.textContent = rollOpen ? '▾' : '▴';
+    $('stageSize').value = Math.round(size * 100); $('stageSizeV').textContent = Math.round(size * 100) + '%'; sliders();
     bar.setAttribute('aria-expanded', String(rollOpen)); bar.title = rollOpen ? T('Close the Roll') : T('Open the Roll');
   }
+  let raf = 0; function redraw(){ if(!lastArgs || !src || stream) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if(lastArgs) renderBitmapToView(...lastArgs); }); }   /* sharp at the new size */
   /* one open mod at a time, over both groups (Look · Frame · Strip and the mods) */
   { const _t = tabToggleClick; tabToggleClick = function(btn){ const c = btn.closest('.tab-card');
       if(c && $(btn.dataset.target).hidden && c.parentElement && /^(tabGrid|lfGrid)$/.test(c.parentElement.id)) document.querySelectorAll('#tabGrid > .tab-card.open, #lfGrid > .tab-card.open').forEach(o => { if(o !== c) toggle(o).click(); });
@@ -64,8 +62,51 @@
   const seen = new MutationObserver(() => { if(openCard() !== cur || body.classList.contains('tour-lock') === body.classList.contains('blk')) layout(); else state(); });
   ['tabGrid', 'lfGrid'].forEach(id => seen.observe($(id), {subtree: true, attributes: true, attributeFilter: ['class']}));
   seen.observe(body, {attributes: true, attributeFilter: ['class']});
-  if(window.ResizeObserver) new ResizeObserver(() => { if(cur) place(); }).observe($('mainStageCard'));
+  if(window.ResizeObserver) new ResizeObserver(() => { if(Math.abs(over() - overWas) > 1) layout(); else if(cur) place(); }).observe($('mainStageCard'));
   addEventListener('resize', layout);
+
+  /* ---- the sliders over the picture: the same four for every mod. Most mods use the app's own zoom and move. These have their own meaning of them: ---- */
+  const zs = $('zoomSlider'), pX = $('panX'), pY = $('panY'), adj = $('stageAdj'), send = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); };
+  const scroller = w => ({can: [w.scrollWidth > w.clientWidth + 2, w.scrollHeight > w.clientHeight + 2], pan: [w.scrollLeft / Math.max(1, w.scrollWidth - w.clientWidth), w.scrollTop / Math.max(1, w.scrollHeight - w.clientHeight)],
+    move: (a, v) => { if(a) w.scrollTop = v * (w.scrollHeight - w.clientHeight); else w.scrollLeft = v * (w.scrollWidth - w.clientWidth); }});
+  let z8mag = 1, own = false;
+  const inZine = () => body.classList.contains('z8-on') && !body.classList.contains('z8-photo');
+  function view2(){
+    if(inZine()) return {max: 400, zoom: z8mag * 100, set: v => { z8mag = v / 100; root.style.setProperty('--z8mag', z8mag); }, ...scroller($('z8PageWrap'))};
+    if(PX.on) return {max: 800, zoom: +$('pxMag').value * 100, set: v => send('pxMag', v / 100), ...scroller($('pxWrap'))};   /* looks closer, to paint */
+    if(stream) return MOD_ON.tabMirrorCard() ? {max: 300, zoom: +$('fmZoom').value, set: v => send('fmZoom', v), can: [false, false], pan: [.5, .5]} : {max: 400, zoom: 100, off: true, can: [false, false], pan: [.5, .5]};
+    if(src && src.stereoCard && stereoL && stereoR) return {max: 300, zoom: +$('stZoom').value, set: v => send('stZoom', v), can: [true, true], pan: [(+$('stPanX').value + 100) / 200, (+$('stPanY').value + 100) / 200], move: (a, v) => send(a ? 'stPanY' : 'stPanX', Math.round(v * 200 - 100))};
+    return null; }
+  const fmExtra = () => MOD_ON.tabMirrorCard() ? Math.max(1, +$('fmZoom').value / 100) : 1;   /* a live mirror photo keeps the zoom it was taken with */
+  function sliders(){
+    const m = view2(), doodle = body.classList.contains('doodling');
+    if(m){ own = true; zs.min = 100; zs.max = m.max; zs.value = m.zoom; zs.disabled = !!m.off; $('zoomVal').textContent = Math.round(m.zoom) + '%'; [pX, pY].forEach((p, i) => { p.disabled = !m.can[i]; p.value = m.can[i] ? Math.round(m.pan[i] * 1000) : 500; }); }
+    else { zs.disabled = false; if(own){ own = false; zs.min = 100; zs.max = 400; zs.value = currentZoom; applyZoom(); return; }
+      if(!doodle && !labelPan()){ zs.value = currentZoom * fmExtra(); $('zoomVal').textContent = Math.round(currentZoom * fmExtra()) + '%'; } }
+    const crop = canvasAllowed() && (canvasW < .999 || canvasH < .999);
+    const ch = m ? m.zoom > 100.5 || (!!m.move && src && src.stereoCard && !PX.on && !inZine() && (m.pan[0] !== .5 || m.pan[1] !== .5)) : labelPan() ? Math.abs((+LBL.zoom || 1) - 1) > .005 || LBL.panX !== .5 || LBL.panY !== .5 : currentZoom * fmExtra() > 100.5 || crop;
+    $('btnAdj').classList.toggle('changed', !!ch);
+    const page = PX.on || inZine();
+    $('btnCanvas').classList.toggle('changed', !page && crop); $('btnRot').classList.toggle('changed', !page && !!src && rot !== 0); $('btnFlip').classList.toggle('changed', !page && !!src && !!mirror);
+    ['btnCanvas', 'btnLiveFx', 'btnRot', 'btnFlip', 'btnOrient'].forEach(id => { $(id).disabled = page; });   /* these act on the photo: grey on a pixel drawing or a zine page, so the row never changes */
+  }
+  { const az = applyZoom; applyZoom = function(){ const r = az.apply(this, arguments); sliders(); return r; }; }
+  adj.addEventListener('input', e => {   /* before the app's own listeners */
+    const t = e.target;
+    if(t === $('stageSize')){ size = +t.value / 100; try{ localStorage.setItem(SKEY, String(size)); }catch(_){} layout(); return; }
+    const m = view2();
+    if(!m){ if(t === zs && fmExtra() > 1) send('fmZoom', 100); return; }
+    e.stopPropagation(); if(t === zs) m.set(+zs.value); else m.move(t === pY ? 1 : 0, +t.value / 1000);
+    sliders(); }, true);
+  adj.addEventListener('input', () => sliders());
+  function adjShow(v){ adj.hidden = !v; body.classList.toggle('adj-open', v); $('btnAdj').setAttribute('aria-expanded', String(v)); sliders(); }
+  $('btnAdj').addEventListener('click', () => adjShow(adj.hidden));
+  $('btnCanvas').addEventListener('click', () => { if(canvasMode && !PX.on) adjShow(true); });   /* cropping needs the sliders */
+  $('btnAdjReset').addEventListener('click', () => { const m = view2(); size = 1; try{ localStorage.removeItem(SKEY); }catch(_){}
+    if(m){ if(m.set) m.set(100); if(src && src.stereoCard && m.move && !PX.on && !inZine()){ m.move(0, .5); m.move(1, .5); } }
+    else { if(fmExtra() > 1) send('fmZoom', 100); if(labelPan()){ LBL.zoom = 1; LBL.panX = LBL.panY = .5; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); } else { currentZoom = 100; cropCx = cropCy = .5; canvasW = canvasH = 1; if(src) draw(); } applyZoom(); }
+    layout(); sliders(); });
+  pxView = function(){ const mag = +$('pxMag').value || 1, w = $('pxStageHost').clientWidth - 8, h = Math.max(60, Math.min((picH || 300) - 8, w > 40 ? w * PX.rows / PX.cols : 1e4)); body.style.setProperty('--pxh', px(h)); $('pxCv').style.height = px(h * mag); };
 
   /* ---- tap a picture of the Roll: to the main picture, or into the open mod ---- */
   const INTO = {   /* mods with their own places for pictures. Every other mod works on the main picture. */
@@ -87,5 +128,6 @@
       [...$('histList').querySelectorAll('.hitem')].slice(0, items.length).forEach((w, i) => { const cv = w.querySelector('canvas'); if(!cv) return; cv.style.cursor = 'pointer'; cv.title = T('Use this picture');
         cv.addEventListener('click', () => { if(isFull()) window.rollFull(false); use(items[i], () => rollLoadAsked(items[i], w)); }); });
       state(); return r; }; }
+  $('btnCook').textContent = '🍳';
   renderHistory(); layout(); setInterval(state, 1000);
 }

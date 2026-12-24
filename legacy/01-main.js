@@ -6056,34 +6056,7 @@ setInterval(() => {
   if(Date.now() - btLastUse > m * 60000){ disconnect(); log('💤 Printer disconnected: nothing printed for ' + m + ' min (saves its battery). Tap Bluetooth to connect again. Change this in Advanced & Debug.', 'warn'); }
 }, 20000);
 
-/* UNDO / REDO for any mod: the photo + every Look / Frame / Strip / mod setting */
-const UNDO = {stack: [], i: -1, busy: false, t: 0, max: 25};
-function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard, #tabBlendCard')); }
-function undoSnap(){ const v = {}; undoScope().forEach(e => { if(e.type === 'file') return; v[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; }); return {src, look: currentLookKey, v}; }
-function undoSame(a, b){ if(!a || !b || a.src !== b.src) return false; for(const k in a.v) if(a.v[k] !== b.v[k]) return false; return true; }
-function undoPush(){
-  if(UNDO.busy) return; const s = undoSnap(); if(undoSame(UNDO.stack[UNDO.i], s)) return;
-  UNDO.stack = UNDO.stack.slice(0, UNDO.i + 1); UNDO.stack.push(s); if(UNDO.stack.length > UNDO.max) UNDO.stack.shift(); UNDO.i = UNDO.stack.length - 1; undoSync();
-}
-function undoLater(){ clearTimeout(UNDO.t); UNDO.t = setTimeout(undoPush, 450); }
-function undoSync(){ if(document.body.classList.contains('doodling')){ $('btnUndo').disabled = false; $('btnRedo').disabled = false; return; } $('btnUndo').disabled = UNDO.i <= 0; $('btnRedo').disabled = UNDO.i >= UNDO.stack.length - 1; }
-function undoGo(d){
-  const n = UNDO.i + d; if(n < 0 || n >= UNDO.stack.length) return; clearTimeout(UNDO.t);
-  const s = UNDO.stack[n]; UNDO.busy = true; UNDO.i = n;
-  try{
-    if(s.look && s.look !== currentLookKey && typeof applyLook === 'function') try{ applyLook(s.look); }catch(_){}
-    undoScope().forEach(e => { if(!(e.id in s.v)) return; const cur = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; if(cur === s.v[e.id]) return;
-      if(e.type === 'checkbox' || e.type === 'radio') e.checked = s.v[e.id]; else e.value = s.v[e.id];
-      try{ e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }catch(_){} });
-    if(s.src && s.src !== src){ src = s.src; if(src) src.keepView = true; }
-    draw();
-  } finally { UNDO.busy = false; undoSync(); }
-}
-$('btnUndo').addEventListener('click', e => { if(document.body.classList.contains('doodling')){ $('dpUndo').click(); return; } undoGo(-1); }); $('btnRedo').addEventListener('click', e => { if(document.body.classList.contains('doodling')){ $('dpRedo').click(); return; } undoGo(1); });   /* V1.8.2: ↶ ↷ undo strokes while doodling */
-document.addEventListener('keydown', e => { if(!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; e.preventDefault(); undoGo(e.shiftKey ? 1 : -1); });
-['input', 'change'].forEach(ev => { $('lfGrid').addEventListener(ev, undoLater); $('tabGrid').addEventListener(ev, undoLater); });
-{ const _d = draw; let lastS = null; draw = function(){ const r = _d.apply(this, arguments); if(src && src !== lastS && !UNDO.busy && !stream){ lastS = src; undoLater(); } return r; }; }
-undoSync();
+/* UNDO / REDO: src/app/undo.js */
 
 /* ====================== Dec 9: mod ON switch ======================
    Closing a mod keeps its effect. While a closed mod is still active, its bubble shows a switch in place of its name
