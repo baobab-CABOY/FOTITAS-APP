@@ -44,7 +44,7 @@
 
   /* ---- one step ---- */
   const strip = () => stripSaved ? [stripSaved.n, stripSaved.gap] : [selectedStrips, posterGap];
-  const place = () => ({rot, mirror, sidewaysBanner, currentZoom, cropCx, cropCy, canvasW, canvasH, viewRaw});
+  const place = () => ({rot, mirror, sidewaysBanner, currentZoom, cropCx, cropCy, lookX, lookY, canvasW, canvasH, viewRaw});
   function snap(p){ const v = {}, made = {}; fields().forEach(e => { v[e.id] = val(e); }); for(const n in MADE) try{ made[n] = MADE[n].get(p && p.made[n]); }catch(e){ made[n] = p ? p.made[n] : null; }
     return {live: !!stream, src: stream ? null : src, plain: lastPlainSrc, look: currentLookKey, v, made, place: place(), strip: strip(), pre: preFx, fx: betaFx,
       lab: labelPan() ? {zoom: LBL.zoom, panX: LBL.panX, panY: LBL.panY} : null, x: extra().map(e => [e, e.hidden, e.children.length ? null : e.textContent]), on: chosen().filter(b => b.classList.contains('active'))}; }
@@ -68,7 +68,7 @@
     const on = new Set(s.on); chosen().forEach(b => b.classList.toggle('active', on.has(b)));
     if(stripSaved){ stripSaved.n = s.strip[0]; stripSaved.gap = s.strip[1]; } else { selectedStrips = s.strip[0]; posterGap = s.strip[1]; }
     preFx = s.pre; betaFx = s.fx; if(s.live) return;
-    ({rot, mirror, sidewaysBanner, currentZoom, cropCx, cropCy, canvasW, canvasH, viewRaw} = s.place); if(s.lab && labelPan()){ Object.assign(LBL, s.lab); lblSave(); }
+    ({rot, mirror, sidewaysBanner, currentZoom, cropCx, cropCy, lookX, lookY, canvasW, canvasH, viewRaw} = s.place); if(s.lab && labelPan()){ Object.assign(LBL, s.lab); lblSave(); }
     src = s.src; lastPlainSrc = s.plain; if(src){ src.keepView = true; draw(); } else { last = null; lastArgs = null; schedule(); }
     if(doodle()) DP2.base = src; applyZoom(); try{ liveFxSync(); updTabDots(); modSwSync(); }catch(_){} }
   function release(){ if(!hold) return; hold.forEach(clearTimeout); hold = null; UNDO.busy = false; window.fotQuiet = 0; undoSync(); }
@@ -78,7 +78,7 @@
     try{
       if(stream && !s.live) stopCam();
       MADE.px.first(s.made.px); if(s.look && s.look !== currentLookKey) try{ applyLook(s.look); }catch(_){}
-      fields().forEach(e => { if(!(e.id in s.v) || val(e) === s.v[e.id]) return; setVal(e, s.v[e.id]); if(e.closest('#lfGrid, #tabPaperCard')) ['input', 'change'].forEach(t => { try{ e.dispatchEvent(new Event(t, {bubbles: true})); }catch(_){} }); });   /* Look, Frame, Paper listen to their own fields; the other mods read them when they run */
+      fields().forEach(e => { if(!(e.id in s.v) || val(e) === s.v[e.id]) return; setVal(e, s.v[e.id]); if(e.closest('#lfGrid, #tabFrameCard, #tabStripCard, #tabPaperCard')) ['input', 'change'].forEach(t => { try{ e.dispatchEvent(new Event(t, {bubbles: true})); }catch(_){} }); });   /* Look, Frame, Paper listen to their own fields; the other mods read them when they run */
       quiet(s);
     } finally { const again = () => { if(!equal(snap(s), s)) quiet(s); }; hold = [setTimeout(again, 130), setTimeout(() => { again(); release(); }, 480)]; undoSync(); } }
 
@@ -88,7 +88,7 @@
   document.addEventListener('keydown', e => { if(!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || inText(e)) return; e.preventDefault(); $(e.shiftKey ? 'btnRedo' : 'btnUndo').click(); });
   /* the state before the very first action, and a touch by the person ends the waiting after an undo */
   document.addEventListener('pointerdown', e => { if(e.target.closest && e.target.closest('#btnUndo, #btnRedo')) return; if(hold && e.isTrusted) release(); if(!UNDO.stack.length) undoPush(); }, true);
-  ['input', 'change', 'click', 'pointerup'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if(!t.closest || t.closest('#btnUndo, #btnRedo, #stageSize') || !t.closest('#lfGrid, #tabGrid, #mainStageCard, #rollCard')) return; undoLater(); if(doodle()) setTimeout(undoSync, 0); }, true));
+  ['input', 'change', 'click', 'pointerup'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if(!t.closest || t.closest('#btnUndo, #btnRedo, #stageGrip') || !t.closest('#lfGrid, #tabGrid, #mainStageCard, #rollCard')) return; undoLater(); if(doodle()) setTimeout(undoSync, 0); }, true));
   { const _d = draw; let lastS = null; draw = function(){ const r = _d.apply(this, arguments); if(src && src !== lastS && !stream){ lastS = src; undoLater(); } return r; }; }
   window.undoGo = undoGo; window.undoPush = undoPush; window.undoSync = undoSync; undoSync(); setTimeout(() => { if(!UNDO.stack.length) undoPush(); }, 1500);
 }

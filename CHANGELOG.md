@@ -1,3 +1,10 @@
+## V1.9.7 BETA (2026-12-24, Claude; one set of picture tools for every mod; owner: "do this, then merge into a new version that is live")
+- 🖼 Zoom, move, ⬚ crop, turn, mirror and ◐ are the same in every mod, Pixel Art included: ⬚ also works on Mural, Banner, Optical, 3D cards and sideways pictures, where it was refused before. In Pixel Art the tools act on your drawing; what you see is what prints. The live camera has a zoom too.
+- 🎚 The sliders moved: ↕ left of the picture, zoom right of it, ↔ see-through on its lower edge. Size is now a grip under the picture: drag it; two taps = normal size.
+- 🧩 MAKE, TRANSFORM, SHAPE… each keep their own lines; a free place stays empty.
+- 🎨 Look stands alone. Frame is a TRANSFORM mod, Strip a SHAPE mod: they stay ON when closed and have the ON button on their tile.
+- `src/core/framing.js` (the rules), `src/app/stage.js` (the controls). legacy/ is 6 KB smaller. Printers, saving, cloud: no change.
+
 ## V1.9.6 BETA (2026-12-24, Claude; the three-block screen; NOT live until the owner says "merge")
 - 🖼 Three blocks: the picture on top, the mods in the middle, the Roll as a thin bar at the bottom. Phone on its side: picture left, the rest right.
 - ✕ An open mod stays in the middle with its own scroll until you tap the small ✕ at its top left, the only button there. Closing it leaves the mod ON and brings the list back where it was. The ● ON button is on the mod's tile in the list: tap it to switch the mod off. One mod open at a time, Look, Frame and Strip included.

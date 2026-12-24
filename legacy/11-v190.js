@@ -71,7 +71,7 @@ setTimeout(modOrder, 50); setTimeout(modOrder, 1500);
   new MutationObserver(() => { const open = card.classList.contains('open') && !body.hidden; document.body.classList.toggle('ms-open', open); }).observe(body, {attributes: true, attributeFilter: ['hidden']});
   const _ma = modsApply; modsApply = function(){ const r = _ma.apply(this, arguments); try{ if($('msSearch').value) filt(); }catch(_){} return r; };
   /* minimal kit: 2 MAKE + 2 TRANSFORM + 2 EXPERIENCES, ROOT always kept (owner 2026-12-15) */
-  MOD_MIN.length = 0; MOD_MIN.push('tabZineCard', 'tabBannerCard', 'tabMirrorCard', 'tabSketchCard', 'tabVideoCard', 'tabBookletCard', 'tabBoothCard', 'tabPaperCard', 'tabFontCard', 'tabPrinterWizCard', 'tabSkinCard');
+  MOD_MIN.length = 0; MOD_MIN.push('tabFrameCard', 'tabStripCard', 'tabZineCard', 'tabBannerCard', 'tabMirrorCard', 'tabSketchCard', 'tabVideoCard', 'tabBookletCard', 'tabBoothCard', 'tabPaperCard', 'tabFontCard', 'tabPrinterWizCard', 'tabSkinCard');
   /* custom kit: tap the mods you want; the app shows them at once and the kit is saved at every tap */
   $('modGrid').addEventListener('click', e => { if(!KIT_EDIT || !e.target.closest('[data-mod]') || e.target.closest('[data-q]')) return; setTimeout(() => { if(!KIT_EDIT) return; modsOff = MODS.map(m => m.id).filter(id => !KIT_EDIT.ids.includes(id)); modsApply(); }, 0); });
   kitsRender = function(){
@@ -549,10 +549,9 @@ window.myGallery = myGallery;
   const same = (a, b) => a && b && ['z', 'x', 'y', 'w', 'h', 'r', 'm'].every(k => Math.abs((+a[k] || 0) - (+b[k] || 0)) < 1e-6);
   const _gp = pxGrabPhoto; pxGrabPhoto = function(){ if(PX.live || !PX.crop) return _gp.apply(this, arguments); const now = snap(); put(PX.crop); PX.base = null; try{ return _gp.apply(this, arguments); } finally { put(now); } };
   const _pp = pxPower; pxPower = function(on){ if(on === PX.on) return _pp.apply(this, arguments);
-    if(on){ const c = snap(); if(!same(c, PX.crop) || (PX.prevSrcRef && PX.prevSrcRef !== src)){ PX.crop = c; PX.base = null; if(PX.d) PX.d.fill(0); } PX.prevSrcRef = src; return _pp.apply(this, arguments); }
+    if(on){ const c = snap(); if(!same(c, PX.crop) || (PX.prevSrcRef && PX.prevSrcRef !== src)){ PX.crop = c; PX.base = null; if(PX.d) PX.d.fill(0); } PX.prevSrcRef = src; put({z: 100, x: .5, y: .5, w: 1, h: 1, r: 0, m: false}); return _pp.apply(this, arguments); }
     const r = _pp.apply(this, arguments); if(PX.crop){ put(PX.crop); try{ applyZoom(); if(src) draw(); }catch(_){} } return r; };
-  $('btnCanvas').addEventListener('click', e => { if(PX.on){ e.stopImmediatePropagation(); PX.cropBack = true; pxPower(false); canvasMode = true; applyZoom(); toast('⬚ ' + T('Crop the photo, then tap ⬚ again to go back to Pixel Art')); return; }
-    if(PX.cropBack){ e.stopImmediatePropagation(); PX.cropBack = false; canvasMode = false; applyZoom(); pxPower(true); } }, true); }
+ }
 
 /* SHORT STORY: "＋ This picture, as you see it" (crop, look and mods included); a story saved in the Roll comes back with all its pictures */
 { const b = $('ssAddCur'); if(b){ b.textContent = '＋ ' + T('This picture, as you see it');

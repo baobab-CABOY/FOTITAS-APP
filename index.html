@@ -56,8 +56,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.9.6 BETA</title>
-<link rel="stylesheet" href="css/app.css?v=d46acac34d">
+<title>FOTITAS — Zinester Print Lab V1.9.7 BETA</title>
+<link rel="stylesheet" href="css/app.css?v=d45ce4eefc">
 </head>
 <body>
 
@@ -493,10 +493,9 @@
       </div>
       <div id="burnBox" class="burn-box" hidden></div>
       <div id="stageAdj" class="stage-adj" hidden>
-        <label title="Zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5M10 7.5v5M7.5 10h5"/></svg><input id="zoomSlider" type="range" min="100" max="400" step="any" value="100" aria-label="Image Zoom"><span id="zoomVal" class="zoom-pct">100%</span></label>
-        <label title="Size of the picture on the screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><input id="stageSize" type="range" min="50" max="130" step="1" value="100" aria-label="Picture size"><span id="stageSizeV" class="zoom-pct">100%</span></label>
-        <label title="Move left / right">↔<input id="panX" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop X"></label>
-        <label title="Move up / down">↕<input id="panY" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop Y"></label>
+        <label class="adj-y" title="Move up / down"><span>↕</span><input id="panY" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop Y"></label>
+        <label class="adj-z" title="Zoom"><span id="zoomVal">100%</span><input id="zoomSlider" type="range" min="100" max="400" step="any" value="100" aria-label="Image Zoom"></label>
+        <label class="adj-x" title="Move left / right"><span>↔</span><input id="panX" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop X"></label>
         <button type="button" id="btnAdjReset" title="Back to the whole picture" aria-label="Back to the whole picture">↺</button>
       </div>
       </div>
@@ -504,7 +503,7 @@
     <div class="stage-tools">
       <span class="undo-bar"><button type="button" id="btnUndo" title="Undo (⌘Z)" aria-label="Undo" disabled>↶</button><button type="button" id="btnRedo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled>↷</button></span>
       <button type="button" id="btnCanvas" class="icon-only" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)" aria-label="Crop">⬚</button>
-      <button type="button" id="btnAdj" class="icon-only" title="Zoom, move and size" aria-label="Zoom, move and size" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button>
+      <button type="button" id="btnAdj" class="icon-only" title="Zoom and move" aria-label="Zoom and move" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button>
       <button type="button" id="btnLiveFx" class="icon-only" title="Filter on / off" aria-label="Filter on / off">◐</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
       <button id="btnOrient" class="icon-only" title="Label: portrait / landscape (turns the label, not the picture)" aria-label="Portrait or landscape label" hidden>▯</button>
@@ -573,7 +572,7 @@
   </div>
 </div><!-- /capture-box -->
 
-<!-- V1.7.3: Look · Frame · Strip are three independent tabs, always at the top (not mods) -->
+<!-- V1.7.3: Look stands alone, above the mods (owner, 2026-12-24) -->
 <div id="lfGrid">
 <div class="card tab-card lf-card" id="tabLookCard">
   <button type="button" class="tab-toggle" data-target="tabLookBody">
@@ -629,7 +628,11 @@
       </div>
       </div>
 </div>
-<div class="card tab-card lf-card" id="tabFrameCard">
+</div>
+
+<!-- V1.7.2: all module tabs live in one grid so compact mode can sit them side by side -->
+<div id="tabGrid">
+<div class="card tab-card" id="tabFrameCard">
   <button type="button" class="tab-toggle" data-target="tabFrameBody">
     <span class="chev"><svg class="ti-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><rect x="7" y="7" width="10" height="10" rx=".5" stroke-width="1.6"/></svg>Frame</span>
     <span class="tab-dot" id="dotFrame" style="--dotc:#f59e0b"></span>
@@ -685,13 +688,13 @@
       </div>
       </div>
 </div>
-<div class="card tab-card lf-card" id="tabStripCard">
+<div class="card tab-card" id="tabStripCard">
   <button type="button" class="tab-toggle" data-target="tabStripBody">
     <span class="chev"><svg class="ti-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="3" width="5" height="18" rx="1"/><rect x="9.5" y="3" width="5" height="18" rx="1"/><rect x="16.5" y="3" width="5" height="18" rx="1"/></svg>Strip</span>
     <span class="tab-dot" id="dotStrip" style="--dotc:#2563eb"></span>
   </button>
   <div class="tab-body" id="tabStripBody" hidden>
-    <p class="bhint">Strip cuts the picture into long strips to print a big poster. It only works while this tab is open; close it and your strip settings wait here.</p>
+    <p class="bhint">Strip cuts the picture into long strips to print a big poster. Close it and the strips stay; the ON button puts the whole picture back.</p>
 <!-- Tab 4: Poster Strip (Up to 10 Strips, Vertical/Horizontal, Scaling Resolution, 30s Cool-Off Guidance) -->
 <div class="poster-card" id="tabPosterCard">
   <div class="poster-head">
@@ -747,10 +750,6 @@
 </div>
   </div>
 </div>
-</div>
-
-<!-- V1.7.2: all module tabs live in one grid so compact mode can sit them side by side -->
-<div id="tabGrid">
 <!-- Tab 8: Fresco (multi-photo stitch) -->
 <div class="card tab-card pano-card" id="tabPanoCard">
   <button type="button" class="tab-toggle" data-target="tabPanoBody">
@@ -1865,7 +1864,7 @@
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.9.6 BETA</p>
+      <p class="label">FOTITAS V1.9.7 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -1974,8 +1973,9 @@
 <script src="src/app/channel.js?v=7757177ff3"></script>
 <script src="src/engine/transport/web.js?v=c15ff58a8e"></script>
 <script src="src/engine/transport/serial.js?v=d4e3067dd5"></script>
-<script src="legacy/01-main.js?v=2babba825d"></script>
-<script id="betaScript" src="legacy/02-beta.js?v=b0f60f577e"></script>
+<script src="src/core/framing.js?v=fccfb2ea9b"></script>
+<script src="legacy/01-main.js?v=ed45a8edfe"></script>
+<script id="betaScript" src="legacy/02-beta.js?v=a8eeccf4ac"></script>
 <script id="blendScript" src="legacy/03-blend.js?v=c3539cb7a3"></script>
 <script src="legacy/04-zine.js?v=dfdcf902ad"></script>
 
@@ -1983,10 +1983,10 @@
 <script id="dec9Mods" src="legacy/06-dec9-mods.js?v=6896a24257"></script>
 <script id="dec9c" src="legacy/07-dec9c.js?v=6f96c992dc"></script>
 <script id="dec9d" src="legacy/08-dec9d.js?v=0191825c73"></script>
-<script src="i18n/data.js?v=91aab9291e"></script>
+<script src="i18n/data.js?v=9c448aa097"></script>
 <script id="i18n" src="legacy/09-i18n.js?v=9698a41588"></script>
 <script id="v184" src="legacy/10-v184.js?v=d7851c73fb"></script>
-<script id="v190" src="legacy/11-v190.js?v=2f1152db79"></script>
+<script id="v190" src="legacy/11-v190.js?v=079064e7f3"></script>
 <script src="src/app/peripage.js?v=c40e1263d6"></script>
 <script src="src/printers/known.js?v=39d45fe15e"></script>
 <script src="src/printers/core.js?v=c352aaa771"></script>
@@ -2001,7 +2001,8 @@
 <script src="src/app/classic.js?v=79c38a4c6c"></script>
 <script src="src/app/picker.js?v=c083713fc4"></script>
 <script src="src/library/sync.js?v=304b8e6ed1"></script>
-<script src="src/app/undo.js?v=12862ea3a8"></script>
-<script src="src/app/blocks.js?v=5baec32988"></script>
+<script src="src/app/undo.js?v=7a0ed61db2"></script>
+<script src="src/app/blocks.js?v=8041fa14cd"></script>
+<script src="src/app/stage.js?v=4e18bd1124"></script>
 </body>
 </html>

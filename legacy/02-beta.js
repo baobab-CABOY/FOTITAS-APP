@@ -37,7 +37,7 @@ function current(maxW){
   try{
     if(src.pano && rot === 3) rot = 0;
     sidewaysBanner = false;
-    const vd = viewDims(), R = src.pano ? {x: 0, y: 0, w: vd.vw, h: vd.vh} : cropRect();
+    const R = cropRect();
     const k = Math.min(1, 1600 / Math.max(R.w, R.h));
     cv = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R);
   } finally { rot = sr; sidewaysBanner = sb; }

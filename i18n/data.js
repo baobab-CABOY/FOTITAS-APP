@@ -3,6 +3,12 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Close it and the strips stay; the ON button puts the whole picture back.": "Fermez-le : les bandes restent. Le bouton ON remet l'image entière.",
+"One picture in 2 to 10 strips: a big poster": "Une image en 2 à 10 bandes : une grande affiche",
+"Borders, stamps and your text around the picture": "Bordures, tampons et votre texte autour de l'image",
+"Drag: size of the picture. Two taps: normal size": "Glisser : taille de l'image. Deux touches : taille normale",
+"Load or take a photo first": "Ouvrez ou prenez d'abord une photo",
+"Zoom and move": "Zoom et déplacement",
 "Zoom, move and size": "Zoom, déplacement et taille",
 "Size of the picture on the screen": "Taille de l'image à l'écran",
 "Picture size": "Taille de l'image",
@@ -2480,6 +2486,12 @@ window.FOTITAS_I18N = {
 "You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
 },
 "es": {
+"Close it and the strips stay; the ON button puts the whole picture back.": "Ciérralo y las tiras se quedan. El botón ON vuelve a la imagen entera.",
+"One picture in 2 to 10 strips: a big poster": "Una imagen en 2 a 10 tiras: un gran póster",
+"Borders, stamps and your text around the picture": "Bordes, sellos y tu texto alrededor de la imagen",
+"Drag: size of the picture. Two taps: normal size": "Arrastra: tamaño de la imagen. Dos toques: tamaño normal",
+"Load or take a photo first": "Abre o toma una foto primero",
+"Zoom and move": "Zoom y movimiento",
 "Zoom, move and size": "Zoom, movimiento y tamaño",
 "Size of the picture on the screen": "Tamaño de la imagen en pantalla",
 "Picture size": "Tamaño de la imagen",
