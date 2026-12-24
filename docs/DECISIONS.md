@@ -144,3 +144,5 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-23 Connect Cloudflare now (owner: "lets connect to cloudfare then").** Card 1.5, a side job; `docs/RELEASES.md`.
 
 - **2026-12-23 Print adjustments now, for every printer (owner).** Paper & labels gets side margins, move left / right, space before, space between prints and cool-off, on rolls too and the same for all models and families. This moves that part of task 2.10c ahead of the launch, in `src/app/tune.js`, outside the drivers. Motor speed, heat and the Advanced part of 2.10c stay planned.
+
+- **2026-12-23 Clean up doubled cloud pictures (owner: "yes to cleaning up the mess and doubles").** After the upload fix is live, with the final list shown first. `docs/ROLL-CLOUD-FIX.md` §6.

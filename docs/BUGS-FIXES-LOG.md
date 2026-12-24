@@ -17,6 +17,11 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 - **Found:** same picture engine on every printer (M110, Rongta, M02X, PeriPage gave the same dots in simulation at each step, apart from a frame-size difference of up to 2 % that also varies on one printer). What differs is label mode, whatever the printer: with a frame, zoom enlarged the finished picture, frame included; after a crop, the zoom inside the crop was lost and a second zoom stayed on top.
 - **Fix:** with a frame, a caption or a crop, zoom and move act on the photo, as on a roll (`labelPan` in `legacy/01-main.js`, `src/app/tune.js`). Without them, nothing changed: 100 % = whole picture. Test: `t30` on Rongta and M110. **Whether this is all the owner saw is not confirmed.**
 
+## 2026-12-23 · OPEN: Roll and cloud lose, hide and double pictures (Claude)
+- **Symptom (owner):** the Roll is empty after signing in on the beta; cloud pictures show up or not, "quite random".
+- **Cause:** nine bugs, table in `docs/ROLL-CLOUD-FIX.md` §2. Main one: the upload is not remembered on the phone, so each restart uploads the Roll again. The empty Roll on a new address is by design today (signing in brings settings only).
+- **Fix:** not built yet; plan and tests in the same file.
+
 ## 2026-12-23 · V1.9.3: no paper question on the Rongta (Claude)
 - **Symptom (owner):** the R22A did not ask for its paper on connecting, the Phomemo does.
 - **Cause:** `attachDevice` asked for `m110`, `dq` and Niimbot only. Behind it: roll printers ignored a chosen label size, and the size was shared by all printers.
