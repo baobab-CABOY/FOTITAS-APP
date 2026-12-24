@@ -1,3 +1,4 @@
+'use strict';
 
 /* ---------- Dec 9: real, scannable codes (QR, Code 128, EAN-13, UPC-A) ---------- */
 const FQR = (() => {

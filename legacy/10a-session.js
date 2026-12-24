@@ -5,15 +5,7 @@
    Session: the picture you are working on (+ its settings and the open mod) is saved on this device every few seconds.
    On the next start a pop-up asks "Continue where you left off?" (never restored without asking; Reset clears it). */
 function allModsOff(){
-  window.fotQuiet = Math.max(window.fotQuiet || 0, Date.now() + 400);
-  try{ preFx = null; }catch(_){}
-  try{ betaFx = null; }catch(_){}
-  try{ activeZineSubTab = 'p3Sticker'; }catch(_){}
-  try{ if(typeof PX !== 'undefined' && PX.on){ if(PX.live && typeof pxLiveStop === 'function') pxLiveStop(); pxPower(false); } }catch(_){}
-  try{ if(typeof DP2_noKeep === 'function'){ DP2_noKeep(); dpShow(false); } document.body.classList.remove('doodling'); }catch(_){}
-  try{ clearTimeout(MF.t); cancelAnimationFrame(MF.raf); MF.base = null; MF.lastOut = null; MF.hasMask = false; MF.maps = {}; MF.srcKey = null; MF.src = null; }catch(_){}
-  try{ if(typeof SS !== 'undefined' && SS && SS.reset) SS.reset(); }catch(_){}
-  try{ if(window.VID && VID.on) vidMode(false); }catch(_){}
+  modResetAll();
   try{ if(src && src.mod){ src = null; last = null; blank(); } }catch(_){}
   try{ if(stream) liveFxStart(); }catch(_){}
   try{ modSwSync(); updTabDots(); }catch(_){}

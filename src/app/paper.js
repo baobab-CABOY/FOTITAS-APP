@@ -1,3 +1,4 @@
+'use strict';
 /* PAPER QUESTION (owner, 2026-12-23): every printer asks what paper is in it when it connects, whatever its model. Was: M110, D30 and Niimbot only.
    Each printer remembers its own paper (by Bluetooth name), so a label size chosen for one printer never shapes the prints of the next.
    Printers without a known label sensor (LABEL_DRIVERS says which have one) get the picture cut to the label; the commands they receive do not change (labelMedia stays "continuous").

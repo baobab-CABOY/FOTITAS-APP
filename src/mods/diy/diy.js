@@ -44,7 +44,6 @@ armed($('btnUmDel'), 'Remove?', () => { if(!UM.cur) return; UM.list = UM.list.fi
 $('btnUmExport').addEventListener('click', () => { const x = UM.list.find(y => UM.cur && y.mod.id === UM.cur.id); if(!x) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([x.text], {type: 'application/json'})); a.download = x.mod.id + '.fotitas'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
 $('btnUmShare').addEventListener('click', () => umShare());
 $('btnMsCommunity').addEventListener('click', () => { commOpen(); $('commTabs').querySelector('[data-g="cmods"]').click(); });
-MOD_ON.tabUserModCard = () => !!(src && /^umod:/.test(src.mod || ''));
 async function umShare(){
   const x = UM.list.find(y => UM.cur && y.mod.id === UM.cur.id); if(!x) return;
   if(!CLOUD.user){ log('Sign in (👤 → FOTITAS account) to share a mod with the community.', 'err'); return; }

@@ -36,8 +36,9 @@ function fmSlices(a, W, H, k){
     if(line && (lx === 0) && xx) r = g = b = 255; od.data[p] = r; od.data[p + 1] = g; od.data[p + 2] = b; od.data[p + 3] = 255; }
   x.putImageData(od, 0, 0); return c;
 }
-function funnyMirror(src0, mode, amt, pos){
-  const W = Math.min(640, src0.width), H = Math.max(2, Math.round(W * src0.height / src0.width)), a = mk(W, H); a.getContext('2d').drawImage(src0, 0, 0, W, H);
+/* the picture of this mod. big = HD: that width instead of 640; q keeps the size of waves and ripples the same part of the picture */
+function funnyMirror(src0, mode, amt, pos, big){
+  const W = Math.min(big || 640, src0.width), q0 = big ? W / Math.min(640, src0.width) : 1, H = Math.max(2, Math.round(W * src0.height / src0.width)), a = mk(W, H); a.getContext('2d').drawImage(src0, 0, 0, W, H);
   { const z = +(($('fmZoom') || {}).value || 100) / 100; if(z > 1.001){ const t = mk(W, H); t.getContext('2d').drawImage(a, W * (1 - 1 / z) / 2, H * (1 - 1 / z) / 2, W / z, H / z, 0, 0, W, H); a.getContext('2d').drawImage(t, 0, 0); } }   /* V1.8.1 zoom in */
   const c = mk(W, H), x = c.getContext('2d'), k = amt / 100;
   if(mode === 'tunnel' || mode === 'tunnelO') return fmTunnel(a, W, H, mode === 'tunnelO', k);
@@ -62,11 +63,11 @@ function funnyMirror(src0, mode, amt, pos){
     if(mode === 'bulge' || mode === 'pinch'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const f = mode === 'bulge' ? Math.pow(r, 1 + k * 1.2) / Math.max(r, 1e-6) : Math.pow(r, 1 / (1 + k * .55)) / Math.max(r, 1e-6); sx = cx + dx * f; sy = cy + dy * f; } }
     else if(mode === 'tall'){ const f = 1 - k * .5; sx = cx + (xx - cx) / f * 1; sx = cx + (xx - cx) * (1 + k * .35); sy = cy + (y - cy) * (1 - k * .15); }   /* Dec 9b: softer */
     else if(mode === 'wide'){ sx = cx + (xx - cx) * (1 - k * .2); sy = cy + (y - cy) * (1 + k * .25); }
-    else if(mode === 'wave'){ sx = xx + Math.sin(y / 18) * 14 * k; sy = y + Math.sin(xx / 22) * 10 * k; }
+    else if(mode === 'wave'){ sx = xx + Math.sin(y / q0 / 18) * 14 * q0 * k; sy = y + Math.sin(xx / q0 / 22) * 10 * q0 * k; }
     else if(mode === 'swirl'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const an = (k * 5 + (+(($('fmSpin') || {}).value || 0)) / 45) * (1 - r) * (1 - r), cs = Math.cos(an), sn = Math.sin(an); sx = cx + dx * cs - dy * sn; sy = cy + dx * sn + dy * cs; } }
     else if(mode === 'fisheye'){ const R2 = Math.hypot(W, H) / 2, dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R2; if(r > 0 && r < 1){ const f = Math.pow(r, 1 + k * 1.5) / r; sx = cx + dx * f; sy = cy + dy * f; } }
-    else if(mode === 'ripple'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); if(r > 0){ const o = Math.sin(r / 7) * 9 * k; sx = xx + dx / r * o; sy = y + dy / r * o; } }
-    else if(mode === 'melt'){ const t = Math.max(0, (y - cy) / Math.max(1, H - cy)); sy = y - t * t * H * 0.35 * k * (0.6 + 0.4 * Math.sin(xx / 13) * Math.sin(xx / 31)); }
+    else if(mode === 'ripple'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); if(r > 0){ const o = Math.sin(r / q0 / 7) * 9 * q0 * k; sx = xx + dx / r * o; sy = y + dy / r * o; } }
+    else if(mode === 'melt'){ const t = Math.max(0, (y - cy) / Math.max(1, H - cy)); sy = y - t * t * H * 0.35 * k * (0.6 + 0.4 * Math.sin(xx / q0 / 13) * Math.sin(xx / q0 / 31)); }
     sx = Math.min(W - 1, Math.max(0, Math.round(sx))); sy = Math.min(H - 1, Math.max(0, Math.round(sy)));
     const p = (y * W + xx) * 4, q = (sy * W + sx) * 4; od.data[p] = ad.data[q]; od.data[p + 1] = ad.data[q + 1]; od.data[p + 2] = ad.data[q + 2]; od.data[p + 3] = 255;
   }

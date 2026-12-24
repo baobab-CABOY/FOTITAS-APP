@@ -1,3 +1,4 @@
+'use strict';
 /* LABELS V2: TSPL / ZPL / CPCL label printers (Rongta, Zebra, Nelko, Polono…), Detonger, MakeID, DYMO LetraTag, Supvan / Katasymbol, Brother P-touch,
    Niimbot with a hand-picked print task, Instax. Plain script, needs core.js.
    Where the bytes come from (licences: docs/PRINTER-PROTOCOLS.md §13):

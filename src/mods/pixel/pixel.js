@@ -46,8 +46,8 @@ function pxSwatches(){
   $('pxPalRow').hidden = !$('pxColor').checked;
   $('pxModeBW').classList.toggle('active', !$('pxColor').checked); $('pxModeCol').classList.toggle('active', $('pxColor').checked);
 }
-function pxCanvasOut(){
-  const pal = pxPal(), k = Math.max(1, Math.floor(W / PX.cols)), c = document.createElement('canvas');
+function pxCanvasOut(big){
+  const pal = pxPal(), k = Math.max(1, Math.floor((big || W) / PX.cols)), c = document.createElement('canvas');
   c.width = PX.cols * k; c.height = PX.rows * k;
   const x = c.getContext('2d');
   for(let i = 0; i < PX.d.length; i++){ x.fillStyle = pal[PX.d[i]] || pal[0]; x.fillRect((i % PX.cols) * k, Math.floor(i / PX.cols) * k, k, k); }

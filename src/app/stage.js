@@ -1,3 +1,4 @@
+'use strict';
 /* THE PICTURE'S OWN CONTROLS, the same for every mod (owner, 2026-12-24). A mod never has its own zoom, size, crop, turn or mirror.
    · #btnAdj opens three sliders around the picture: ↕ on its left, zoom on its right (both beside it, they cover nothing), ↔ on its lower edge (see-through). Coloured = zoomed, moved or cropped.
    · ⬚ makes ↕ and ↔ set the height and the width instead (src/core/framing.js).
@@ -24,7 +25,7 @@
     const ch = m ? m.zoom > 100.5 || !!m.moved || (crop && !page && !stream) : labelPan() ? Math.abs((+LBL.zoom || 1) - 1) > .005 || LBL.panX !== .5 || LBL.panY !== .5 : currentZoom * oldMirrorZoom() > 100.5 || crop;
     $('btnAdj').classList.toggle('changed', ch); $('btnCanvas').classList.toggle('changed', crop && !page);
     $('btnRot').classList.toggle('changed', !page && !!src && rot !== 0); $('btnFlip').classList.toggle('changed', !page && !!src && !!mirror);
-    grip.setAttribute('aria-valuenow', String(Math.round(stageSize.get() * 100))); }
+    mfView(); grip.setAttribute('aria-valuenow', String(Math.round(stageSize.get() * 100))); }
   window.stageSync = sync;
   { const az = applyZoom; applyZoom = function(){ const r = az.apply(this, arguments); sync(); return r; }; }
   { const sc = stopCam; stopCam = function(){ const r = sc.apply(this, arguments); liveZ = 1; vid.style.scale = ''; return r; }; }
@@ -52,17 +53,20 @@
     for(let y = 0; y < r; y++) for(let x = 0; x < c; x++) n[flip ? y * c + (c - 1 - x) : x * r + (r - 1 - y)] = PX.d[y * c + x];
     if(PX.base){ const b = PX.base, k = document.createElement('canvas'), q = k.getContext('2d'); k.width = flip ? b.width : b.height; k.height = flip ? b.height : b.width; if(flip){ q.translate(b.width, 0); q.scale(-1, 1); } else { q.translate(b.height, 0); q.rotate(Math.PI / 2); } q.drawImage(b, 0, 0); PX.base = k; }
     PX.d = n; if(!flip){ PX.cols = r; PX.rows = c; } pxRender(); pxSync(); }
-  ['btnCanvas', 'btnRot', 'btnFlip', 'btnLiveFx'].forEach(id => $(id).addEventListener('click', e => { if(toPhoto(e) || !PX.on || inZine() || body.classList.contains('z8-on')) return;
-    if(id === 'btnRot' || id === 'btnFlip'){ e.stopImmediatePropagation(); pxTurn(id === 'btnFlip'); undoPush(); }
-    else if(id === 'btnLiveFx'){ e.stopImmediatePropagation(); const p = body.classList.toggle('px-print'); $('btnLiveFx').classList.toggle('on', p); if(p) draw(); } }, true));   /* ◐ in Pixel Art: your colours, or the dots that print */
+  ['btnCanvas', 'btnRot', 'btnFlip', 'btnLiveFx'].forEach(id => $(id).addEventListener('click', e => { if(toPhoto(e) || body.classList.contains('z8-on') || !(PX.on || painting())) return;
+    if(PX.on && (id === 'btnRot' || id === 'btnFlip')){ e.stopImmediatePropagation(); pxTurn(id === 'btnFlip'); undoPush(); }
+    else if(id === 'btnLiveFx'){ e.stopImmediatePropagation(); const p = body.classList.toggle('st-print'); $('btnLiveFx').classList.toggle('on', p); if(p) draw(); } }, true));   /* ◐ while you paint: your picture, or the dots that print */
   $('btnCanvas').addEventListener('click', () => { canvasMode = !canvasMode; if(canvasMode) show(true); if(canvasMode && !src) toast(T('Load or take a photo first')); applyZoom(); });
 
-  /* the pixel drawing shows exactly the part that is kept, as large as it fits; painting follows by itself (it measures #pxCv) */
-  pxView = function(){ const w = $('pxWrap'), host = $('pxStageHost'), cv = $('pxCv'), W0 = Math.max(60, host.clientWidth || 300), H0 = Math.max(60, host.clientHeight || 240), h = frameHalf(), fw = 2 * h.x, fh = 2 * h.y;
-    if(!PX.on){ w.style.cssText = cv.style.cssText = ''; return; }
-    const s = Math.min(W0 / (PX.cols * fw), H0 / (PX.rows * fh)), cw = PX.cols * s, ch = PX.rows * s;
-    w.style.width = cw * fw + 'px'; w.style.height = ch * fh + 'px'; cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.style.marginLeft = -(cropCx - h.x) * cw + 'px'; cv.style.marginTop = -(cropCy - h.y) * ch + 'px'; };
-  { const az = applyZoom; applyZoom = function(){ const r = az.apply(this, arguments); if(PX.on) pxView(); return r; }; }
+  /* PAINTING ON THE BIG PICTURE (Pixel Art, Mask & Fawn): the mod's own canvas lies on the stage and shows exactly the part that is kept, turned and mirrored like the print. */
+  function lay(host, wrap, cv, w, h){ const W0 = Math.max(60, host.clientWidth || 300), H0 = Math.max(60, host.clientHeight || 240), f = frameHalf(), o = rot % 2 === 1, vw = o ? h : w, vh = o ? w : h, s = Math.min(W0 / (vw * 2 * f.x), H0 / (vh * 2 * f.y));
+    wrap.style.cssText = 'position:relative;width:' + vw * 2 * f.x * s + 'px;height:' + vh * 2 * f.y * s + 'px';
+    cv.style.cssText = 'position:absolute;touch-action:none;width:' + w * s + 'px;height:' + h * s + 'px;left:' + ((.5 - cropCx + f.x) * vw * s - w * s / 2) + 'px;top:' + ((.5 - cropCy + f.y) * vh * s - h * s / 2) + 'px;transform:' + (mirror ? 'scaleX(-1) ' : '') + 'rotate(' + rot * 90 + 'deg)'; }
+  pxView = function(){ if(PX.on) lay($('pxStageHost'), $('pxWrap'), $('pxCv'), PX.cols, PX.rows); else { $('pxWrap').style.cssText = $('pxCv').style.cssText = ''; } };
+  const mfHost = document.createElement('div'), mfWrap = $('mfCv').parentElement, mfHome = mfWrap.parentElement; mfHost.id = 'mfStageHost'; document.querySelector('.stage-col').prepend(mfHost);
+  const painting = () => !!(src && src.mod === 'maskfawn' && MF.base && !stream && $('tabMaskCard').classList.contains('open') && !body.classList.contains('z8-on'));
+  function mfView(){ const on = painting(); if(on !== body.classList.contains('mf-on')){ body.classList.toggle('mf-on', on); if(on) mfHost.append(mfWrap); else { mfHome.append(mfWrap); mfWrap.style.cssText = $('mfCv').style.cssText = ''; body.classList.remove('st-print'); } } if(on) lay(mfHost, mfWrap, $('mfCv'), MF.w, MF.h); }
+  { const az = applyZoom; applyZoom = function(){ const r = az.apply(this, arguments); if(PX.on) pxView(); mfView(); return r; }; }
 
   /* the grip: drag it to make the picture block taller or smaller */
   const grip = document.createElement('div'); grip.id = 'stageGrip'; grip.tabIndex = 0; grip.title = T('Drag: size of the picture. Two taps: normal size'); grip.setAttribute('role', 'slider'); grip.setAttribute('aria-label', T('Size of the picture on the screen')); grip.setAttribute('aria-valuemin', '50'); grip.setAttribute('aria-valuemax', '140');

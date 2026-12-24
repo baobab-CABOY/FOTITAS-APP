@@ -1,3 +1,4 @@
+'use strict';
 /* ROLL AND CLOUD, PART 1 (docs/ROLL-CLOUD-FIX.md §4): no picture is lost, none is uploaded twice.
    Each Roll picture has a fixed id (cid), written to the phone BEFORE the upload and used as the file name in the cloud. An upload that stops half-way goes on
    where it stopped; one that finished is remembered on the phone. The server has no UPDATE rule for the cloud: "already exists" = done.

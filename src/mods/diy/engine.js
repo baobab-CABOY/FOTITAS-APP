@@ -135,8 +135,8 @@ const UMOD = (() => {
       if(p.outline > 0){ x.lineWidth = p.outline * c.width / 384; x.lineJoin = 'round'; x.strokeStyle = p.color === 'white' ? '#000' : '#fff'; x.strokeText(p.text, X, Y); }
       x.fillStyle = p.color === 'white' ? '#fff' : '#000'; x.fillText(p.text, X, Y); })
   };
-  function run(m, img, vals){
-    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, LIM.side / Math.max(w0, h0));
+  function run(m, img, vals, big){
+    const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, (big || LIM.side) / Math.max(w0, h0));
     let c = cv(w0 * k, h0 * k); { const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); }
     const orig = c, V = Object.create(null); m.controls.forEach(ct => V[ct.id] = has(vals || {}, ct.id) ? vals[ct.id] : ct.value); vals = V;
     for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; if(!has(RUN, s.op)) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); const r = RUN[s.op](c, p, orig); if(r && r.getContext) c = r; }

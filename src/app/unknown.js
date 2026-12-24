@@ -1,3 +1,4 @@
+'use strict';
 /* UNKNOWN PRINTER QUESTION (owner, 2026-12-23: "ask first"). A printer whose name no table knows, but with the common FF00 channel, still gets the M02X driver as a guess (V1.7.7 rule).
    Before the first M02X bytes of a print go to it, the person is asked. Yes is remembered for that printer; No (or Stop, or closing the question) sends nothing and ends that print.
    Known M02 / M02X / T02 printers are never asked and their bytes do not change. Emergency Stop does not pass here.

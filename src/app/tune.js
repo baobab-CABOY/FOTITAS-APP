@@ -1,3 +1,4 @@
+'use strict';
 /* PRINT ADJUSTMENTS (owner, 2026-12-23): the same settings for every printer, in Paper & labels, saved per printer (by Bluetooth name):
    side margins · move left / right · space before · extra space after (between prints) · cool-off between prints.
    They only change the PICTURE handed to the driver (white columns / rows, a narrower drawing) and when a print starts. No command changes:

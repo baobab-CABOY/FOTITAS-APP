@@ -1,3 +1,4 @@
+'use strict';
 /* ONE UNDO (owner, 2026-12-24): ↶ ↷ and ⌘Z always act on the very last action, also inside a mod.
    A step = the picture on the stage + how it is placed (turn, mirror, zoom, crop) + every Look / Frame / Strip / mod setting + what was made inside a mod
    (Mask & Fawn paint, pixels, mural frames, double exposure and 3D photos, decoupage fixes, story pictures, zine pages). Two rules:

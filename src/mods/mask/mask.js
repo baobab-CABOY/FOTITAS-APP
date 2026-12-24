@@ -6,11 +6,12 @@ const MF_MAX = 1000;
 const mfCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 /* review: reuse scratch canvases (iPhone Safari has a small canvas memory budget) */
 const MF_POOL = {}; function mfTmp(k){ let c = MF_POOL[k]; if(!c || c.width !== MF.w || c.height !== MF.h){ c = MF_POOL[k] = mfCv(MF.w, MF.h); } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return c; }
+const mfFrame = () => JSON.stringify((lastPlainSrc && lastPlainSrc.frame) || 0);   /* the photo is taken as you see it: another crop = another start */
 function mfLoadBase(){
   const im = genPhoto(); if(!im){ $('mfMsg').textContent = 'Open a photo first (Library or LIVE), then come back here.'; return false; }
   const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w0, h0));
-  if(MF.base && (MF.src === im || (src && src.mod === 'maskfawn') || MF.srcKey === lastPlainSrc)) return true;   /* review: genPhoto() makes a new canvas each call */
-  MF.srcKey = lastPlainSrc;
+  if(MF.base && (MF.src === im || (src && src.mod === 'maskfawn') || (MF.srcKey === lastPlainSrc && MF.frame === mfFrame()))) return true;   /* review: genPhoto() makes a new canvas each call */
+  MF.srcKey = lastPlainSrc; MF.frame = mfFrame();
   MF.src = im; MF.w = Math.round(w0 * k); MF.h = Math.round(h0 * k); MF.base = mfCv(MF.w, MF.h); const x = MF.base.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, MF.w, MF.h); x.drawImage(im, 0, 0, MF.w, MF.h);
   MF.maps = {}; ['blur', 'dodge', 'burn', 'pix'].forEach(k2 => MF.maps[k2] = mfCv(MF.w, MF.h)); MF.mask = mfCv(MF.w, MF.h); MF.fx = {}; MF.hasMask = false;
   const cv = $('mfCv'), cw = Math.min(MF.w, 768); cv.width = cw; cv.height = Math.round(MF.h * cw / MF.w); $('mfMsg').textContent = '';
@@ -63,10 +64,10 @@ function mfShow(){
 function mfApply(quiet){
   if(window.fotQuiet && Date.now() < window.fotQuiet) return;
   if(!MF.base && !mfLoadBase()) return;   /* V1.8.4: after OFF, any change turns it back on */ MF.lastOut = mfCompose(true); mfShow();   /* keep = its own canvas: it goes to the stage */
-  clearTimeout(MF.t); MF.t = setTimeout(() => { try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; src = {el: MF.lastOut, w: MF.w, h: MF.h, mod: 'maskfawn', keepView: true}; draw(); try{ updTabDots(); modSwSync(); }catch(_){} if(!quiet) scrollToStage(); }, 90);
+  clearTimeout(MF.t); MF.t = setTimeout(() => { try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; if(!(src && src.mod === 'maskfawn')){ rot = 0; mirror = false; } src = {el: MF.lastOut, w: MF.w, h: MF.h, mod: 'maskfawn'}; draw(); try{ updTabDots(); modSwSync(); }catch(_){} if(!quiet) scrollToStage(); }, 90);
 }
 /* painting */
-function mfPt(e){ const cv = $('mfCv'), r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) / r.width * MF.w, y: (e.clientY - r.top) / r.height * MF.h}; }
+function mfPt(e){ const cv = $('mfCv'); return {x: e.offsetX / cv.offsetWidth * MF.w, y: e.offsetY / cv.offsetHeight * MF.h}; }   /* offsetX: right also when the picture is turned, mirrored or cropped on the stage */
 function mfDab(p){
   const t = MF.tool, rad = +$('mfSize').value * MF.w / 768 / 2, a = +$('mfStr').value / 100;
   let c, mode = 'source-over', alpha = a * 0.35;
@@ -129,7 +130,7 @@ function mfRollRender(){ const box = $('mfRoll'); box.innerHTML = ''; historyQue
   if(!box.children.length){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = 'Your Roll is empty: pick a photo instead.'; box.appendChild(p); } }
 $('mfOtherFile').addEventListener('click', () => $('mfOtherIn').click());
 $('mfOtherIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { MF.other = im; mfApply(true); }; im.src = u; });
-MOD_ON.tabMaskCard = () => !!(src && src.mod === 'maskfawn'); addModSwitch('tabMaskCard');
-document.querySelector('#tabMaskCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabMaskCard').classList.contains('open')) return; if(mfLoadBase()){ MF.lastOut = mfCompose(); mfShow(); if(MF.hasMask || Object.values(MF.maps).some(m => m && m.used)) mfApply(true); } }, 40));
+addModSwitch('tabMaskCard');
+document.querySelector('#tabMaskCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabMaskCard').classList.contains('open')) return; if(mfLoadBase()) mfApply(true); }, 40));   /* opening = ON: you paint on the big picture (src/app/stage.js puts #mfCv there) */
 ['mfSize', 'mfStr', 'mfGrow', 'mfCut'].forEach(id => $(id).addEventListener('change', () => { if($('tabMaskCard').classList.contains('open') && !(src && src.mod === 'maskfawn') && (MF.hasMask || Object.values(MF.maps).some(m => m && m.used))) mfApply(true); }));   /* V1.8.4: sliders work again after OFF */
 

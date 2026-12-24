@@ -27,4 +27,4 @@ async function vrDone(blob, file){
 $('btnVidRec').addEventListener('click', () => VR.rec ? vrStop() : vrStart(null, 'live'));
 $('btnPbCard').addEventListener('click', pbOpen);
 $('btnVidCard').addEventListener('click', async () => { if(VR.rec){ vrStop(); return; } if(!stream){ await startCam(); } setTimeout(() => vrStart(null, 'live'), 400); });
-MOD_ON.tabVideoCard = () => !!VR.rec || !!(window.VID && VID.on);
+

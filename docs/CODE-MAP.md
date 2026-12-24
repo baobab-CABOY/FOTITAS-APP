@@ -2,42 +2,172 @@
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -n 'function NAME' legacy/*.js | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 169 KB, 2008 lines.
+`index.html` (markup only since task 1.7): 78 KB, 961 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
-| `css/app.css` | – | 157 | 1446 | – |
+| `css/app.css` | – | 161 | 1462 | – |
 | `vendor/timini/catalog.js` | – | 41 | 4 | (data / vendor) |
-| `src/app/channel.js` | – | 1 | 18 | (data / vendor) |
-| `src/engine/transport/web.js` | – | 7 | 145 | (data / vendor) |
-| `src/engine/transport/serial.js` | – | 3 | 49 | (data / vendor) |
-| `src/core/framing.js` | – | 5 | 54 | (data / vendor) |
-| `legacy/01-main.js` | – | 619 | 8387 | 568: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle, f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog, BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, getStampText, ditherGrayToMono, add, heartPath, kidFace, drawFrameDeco, box, composeWithFrame, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob, setLookUI, refreshLookBadge, applyLook, stopCam, updateVideoPreviewTransform, startCam, setCameraFacing, toggleSelfie, grabFrameCanvas, shot, runPhotoBooth, runFastSlitForBooth, startScanOnce, fillCells, tick, endlessAppend, startWeirdPrint, grabWeirdSlice, queueWeirdImg, startWeirdScan, tailAppend, tick, finishSlitScan, frameStats, renderPanoFrames, nudgeFrame, autoAlignMural, edges, at, moveFrame, removeFrame, frRes, frescoLayout, updFrescoStatus, addPanoCanvas, snapPanoFrame, composeFresco, stitchPanorama, stitchSoon, panoOpen, loadFile, syncDualSlotLiveVideos, startDualSlotLive, stopDualSlotLive, grabFromSlotVideo, drawThumb, normStereo, normalizeLandscapeCanvas, setStereoSide, clearStereoSlot, captureStereoSlot, runAutoStereo, computeStereoAlignment, getGray, tryAt, rng, autoAlignAndComposeStereo, stereoTrim, lum, flatRow, flatCol, stereoSplit, half, mpoSplit, stereoBlobImg, importStereoFile, g, drawThumbContain, rawCanvas, setDexpSide, clearDexpSlot, captureDexpSlot, combineDoubleExposure, dexpFromCurrent, stickerTab, wrapCanvasText, drawQrFinder, buildCipherSlipCanvas, isFinderArea, opticParams, opticLenCm, opticPatternCanvas, applyOverallTextOverlay, opticMapping, buildOpticArtCanvas, opticDice, R, opticFadeRows, opticRowsCanvas, yNext, opticFullCanvas, stkRR, stkStarPath, sk, skC, skE, skP, skL, skFace, skArrowUp, stkIconCanvas, stkHalo, stkFrame, stkPad, stkRememberPhoto, stkKindEff, stkFrameEff, buildStickerCanvas, font, stkSync, stkRand, stkSetKeys, stkIconAtFn, stkRenderPicker, lblFit, buildLabelCanvas, lblRows, vals, favLoad, favSave, favAdd, favRender, zineShowTab, updateZineLivePreview, isOpen, capPanel, liveShutterSync, stripSuspend, stripResume, stripCardSync, lfStripRestore, asciiSync, stereoEyeOp, tf, collectForm, applyForm, makeThumb, snapshotState, saveToHistory, loadRollItem, iconLibRender, iconLibOpen, alLoad, alSvg, esc, tbEnsure, tbSearch, tbFilter, rollAutoTags, rollTags, rollItemCanvas, cloudSdBlob, cloudMonoCanvas, cloudUploadCanvas, cloudItemSettings, rollCloudList, rollAsk, rollAskOld, workInProgress, rollLoadAsked, go, renderHistory, encodeEl, packMono, unpackMono, loadImgEl, canvasFrom, dim, serializeItem, deserializeItem, exportRoll, importRollFile, sleep, crc8, pkt, wr, onNotify, waitCmd, packRows, decodeStatus, getStatus, testPattern, m02xHeader, m02xFooter, m02xBlock, frescoPace, restSleep, m02xWrite, rot180Mono, m02xNote, m02xEndJob, regDry, regStop, regInten, regRot, regWait, regFire, regOut, regChunks, regChunk, regDryEnd, regBands, regFit, regPack, crc8p7, p51, nbPkt, findFF, nbWidth, tinyRle, tinyEnergy, tinyHead, tinyRow, tinyTail, tinyJob, modelOf, labelMedia, regHeatGate, regResample, fitHead, gsv0, regPause, findFF02, nbOnBytes, nbWait, nbAsk, nbCounts, nbImagePackets, flush, nbIdentify, nbTask, p56, crc32s, ppgPkt, regChar, regRx, regListen, modelReady, curDriver, updPrint, probeSize, doPrint, cookCanvas, applyPreset, printerReady, sessionOpen, sessionClose, masterStop, liveFxSync, liveFxStart, liveFxTick, appReset, keep, fotiAsk, lumToMono, canvasLum, makeSink, flush, panicStop, printOpticContinuous, restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modOff, modSwSync, decorateTabToggle, acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete, HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender, monoToCanvas, fitCanvas, cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end, badWords, ideaOnePager, mono, wrap, commSettingsText, commOpenShare, commPost, commOpen, commClose, commDate, activeModNames, commToRoll, commReportPicker, commCard, commLoadMore, commRender, musOpts, musApply, musShow, musClockDraw, hand, musHideOn, musIsColour, musItemsFilterAsync, musHideRender, musItemsFilter, musSevenSeg, dig, museumStart, museumShow, museumBar, museumStop, musTagsOn, musTagsRender, musDemo, musPreviewStart, step, musPreviewStop, agreeKey, agreeHas, agreeAsk, done, noServer, needCloudUser, profileOpen, profileRender, profClose, pubLoad, savedRender, chalPick, chalToday, chalOpenCard, chalGo, chalOn, chalDone, chalRender, voteRender, voteSuggest, sw, addC, voteList, votePoll, cloudOn, cloudLib, cloud, sbOk, dataUrlBlob, cloudUuid, cloudMsg, cloudApply, cloudPushSettings, mb, blobToCanvas, armed, pillBtn, cloudSaveCurrent, cloudRender, cloudOpen, cloudClose, cloudRoles, admUrl, admPostCard, admBanForm, admPosts, admStats, cnt, adminRender, cloudStart, cloudUname, cloudAuth, cloudSignOut, cloudDeleteAccount, T, soSync, soStart, soStatus, soTick, soCountdown, kidFrameNow, soFrame, soFlash, soStrip, soScan, soGo, soStop, soUnlock, pxPal, pxHex, pxLum, pxDarkest, pxNearest, pxPush, pxCellPx, pxRender, pxSwatches, pxCanvasOut, pxSync, pxNew, pxGrabPhoto, pxFromPhoto, pick, pxCell, pxPaint, put, pxLine, pxFill, pxTools, pxSetColour, pxPower, pxLiveStop, kidStart, kidFxStart, kidFxStop, kidFxTick, kidNext, kidTheme, kidEnd, updEmptyArt, reset, memUsed, add, memCap, memRoom, memSkipSrc, memFitImage, memDenied, memAllow, memRefresh, setMemMode |
-| `legacy/02-beta.js` | betaScript | 82 | 739 | 86: msg, mk, rnd, guard, cover, scaleTo, send, current, fileToCanvas, pick, snap, countdown, runCam, thumbs, shapePath, heart, star, gridSheet, stickerSheet, receipt, center, dash, photoStrip, smPix, smBg, smStrobe, smTrails, smFinish, smear, smRender, collage, asciiArt, boxBlur, sketch, haikuPick, hkFS, haikuCard, stickerSheet2, stkOpts, stkList, stkRebuild, stkA4, stkPdf, rcLoad, rcSave, rcTill, rcTotal, rcText, rcAddLine, rcUi, rcLive, smLong, smSlices, smRadial, minF, despeck, sketch2, haikuCard2, pic, fit, fmKaleido, fmTunnel, smp, fmSlices, funnyMirror, dpOverlay, dpShow, dpZoom, dpSync, dpPt, dpDot, dpSeg, dpWire2, end, dpKeep, dpBake, showMod, on, init, rcAdd, skApply, hkRender, hkNew, fmMake, fmApply, backToPhoto |
-| `legacy/03-blend.js` | blendScript | 25 | 383 | 34: fbMsg, mkc, absUrl, now, L, simFrom, simApply, simInv, delaunay, circ, affTri, hull, cr, blurMask, blendFaces, side, samp, soft, loadScript, ensureModel, detect, toCanvas, fileToCanvas, pickFile, thumb, opts, pixels, render, setSlot, stagePhoto, snapSlot, init, fbVis, restore |
-| `legacy/04-zine.js` | – | 26 | 145 | 24: makeText, makePage, download, current, ensurePage, wrapLines, demoArt, drawPage, syncLayers, sync, pageCanvas, sheetCanvas, iconLayer, demo, setCurrent, clearDemo, updateImage, readSync, hasWork, stack, topZ, moveLayer, movePage, copy |
-| `legacy/05-dec9b.js` | dec9b | 7 | 83 | 11: heartPath, shapePath, coverInto, star5, bow, daisy, photoStrip9, boothCompose, grabFx, capOpen, capLiveLabel |
-| `legacy/06-dec9-mods.js` | dec9Mods | 47 | 390 | 48: FQR, raw, dataCw, gmul, rsDiv, rsRem, bit, make, FBAR, code128, ean13, upca, draw, fqrDraw, fontActive, fontCss, toStage, keepScroll, fontOpts, fontOpts0, fdb, fdbAll, fdbPut, fdbDel, fontAdd, fnPreview, fontsRefresh, fontGlobalSet, fontTestPage, buildBanner, icon, bnApply, unFont, buildUseful, unApply, unTplSet, ppSize, ppOne, buildPaper, ppSheet, ppApply, ppSync, wzTest, EMO, mineSync, wire, deb, on2 |
+| `src/app/channel.js` | – | 1 | 19 | (data / vendor) |
+| `src/engine/transport/web.js` | – | 7 | 146 | (data / vendor) |
+| `src/engine/transport/serial.js` | – | 3 | 50 | (data / vendor) |
+| `src/core/shared.js` | – | 1 | 21 | (data / vendor) |
+| `src/core/framing.js` | – | 5 | 62 | (data / vendor) |
+| `src/core/mods/host.js` | – | 3 | 37 | (data / vendor) |
+| `src/mods/look/mod.js` | – | 5 | 66 | (data / vendor) |
+| `src/mods/frame/mod.js` | – | 5 | 71 | (data / vendor) |
+| `src/mods/strip/mod.js` | – | 4 | 77 | (data / vendor) |
+| `src/mods/mural/mod.js` | – | 5 | 78 | (data / vendor) |
+| `src/mods/dexp/mod.js` | – | 4 | 90 | (data / vendor) |
+| `src/mods/sticker/mod.js` | – | 8 | 125 | (data / vendor) |
+| `src/mods/optical/mod.js` | – | 6 | 100 | (data / vendor) |
+| `src/mods/zine/mod.js` | – | 8 | 89 | (data / vendor) |
+| `src/mods/decoupage/mod.js` | – | 4 | 55 | (data / vendor) |
+| `src/mods/pixel/mod.js` | – | 6 | 71 | (data / vendor) |
+| `src/mods/endless/mod.js` | – | 3 | 51 | (data / vendor) |
+| `src/mods/stereo/mod.js` | – | 6 | 100 | (data / vendor) |
+| `src/mods/sticker-sheet/mod.js` | – | 3 | 32 | (data / vendor) |
+| `src/mods/receipts/mod.js` | – | 2 | 26 | (data / vendor) |
+| `src/mods/smear/mod.js` | – | 2 | 23 | (data / vendor) |
+| `src/mods/sketch/mod.js` | – | 2 | 30 | (data / vendor) |
+| `src/mods/haiku/mod.js` | – | 2 | 26 | (data / vendor) |
+| `src/mods/doodle/mod.js` | – | 3 | 32 | (data / vendor) |
+| `src/mods/blend/mod.js` | – | 5 | 41 | (data / vendor) |
+| `src/mods/connect/mod.js` | – | 0 | 14 | (data / vendor) |
+| `src/mods/mirror/mod.js` | – | 2 | 28 | (data / vendor) |
+| `src/mods/selfomaton/mod.js` | – | 3 | 43 | (data / vendor) |
+| `src/mods/kid/mod.js` | – | 2 | 32 | (data / vendor) |
+| `src/mods/banner/mod.js` | – | 2 | 25 | (data / vendor) |
+| `src/mods/useful/mod.js` | – | 3 | 28 | (data / vendor) |
+| `src/mods/paper/mod.js` | – | 4 | 41 | (data / vendor) |
+| `src/mods/fonts/mod.js` | – | 1 | 19 | (data / vendor) |
+| `src/mods/skin/mod.js` | – | 4 | 39 | (data / vendor) |
+| `src/mods/story/mod.js` | – | 2 | 32 | (data / vendor) |
+| `src/mods/mask/mod.js` | – | 4 | 48 | (data / vendor) |
+| `src/mods/video/mod.js` | – | 1 | 17 | (data / vendor) |
+| `src/mods/diy/mod.js` | – | 2 | 25 | (data / vendor) |
+| `src/mods/store/mod.js` | – | 2 | 25 | (data / vendor) |
+| `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
+| `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
+| `legacy/01c-picture-engine.js` | – | 55 | 911 | 33: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, getStampText, ditherGrayToMono, add, heartPath, kidFace, drawFrameDeco, box, composeWithFrame, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
+| `src/mods/look/presets.js` | – | 2 | 56 | (data / vendor) |
+| `legacy/01d-camera.js` | – | 13 | 323 | 12: stopCam, updateVideoPreviewTransform, startCam, setCameraFacing, toggleSelfie, grabFrameCanvas, shot, runPhotoBooth, runFastSlitForBooth, startScanOnce, fillCells, tick |
+| `src/mods/endless/endless.js` | – | 9 | 191 | (data / vendor) |
+| `src/mods/mural/mural.js` | – | 17 | 334 | (data / vendor) |
+| `legacy/01e-load.js` | – | 4 | 132 | 8: loadFile, syncDualSlotLiveVideos, startDualSlotLive, stopDualSlotLive, grabFromSlotVideo, drawThumb, normStereo, normalizeLandscapeCanvas |
+| `src/mods/stereo/stereo.js` | – | 16 | 349 | (data / vendor) |
+| `src/mods/dexp/dexp.js` | – | 8 | 181 | (data / vendor) |
+| `src/mods/optical/optical.js` | – | 19 | 420 | (data / vendor) |
+| `src/mods/sticker/art.js` | – | 32 | 376 | (data / vendor) |
+| `src/mods/sticker/sticker.js` | – | 22 | 274 | (data / vendor) |
+| `legacy/01f-wiring.js` | – | 12 | 171 | 15: capPanel, liveShutterSync, stripSuspend, stripResume, stripCardSync, lfStripRestore, asciiSync, stereoEyeOp, tf, collectForm, applyForm, makeThumb, snapshotState, saveToHistory, loadRollItem |
+| `src/core/icons.js` | – | 5 | 57 | (data / vendor) |
+| `legacy/01g-roll.js` | – | 19 | 209 | 24: rollAutoTags, rollTags, rollItemCanvas, cloudSdBlob, cloudMonoCanvas, cloudUploadCanvas, cloudItemSettings, rollCloudList, rollAsk, rollAskOld, workInProgress, rollLoadAsked, go, renderHistory, encodeEl, packMono, unpackMono, loadImgEl, canvasFrom, dim, serializeItem, deserializeItem, exportRoll, importRollFile |
+| `legacy/01h-print.js` | – | 64 | 968 | 76: sleep, crc8, pkt, wr, onNotify, waitCmd, packRows, decodeStatus, getStatus, testPattern, m02xHeader, m02xFooter, m02xBlock, frescoPace, restSleep, m02xWrite, rot180Mono, m02xNote, m02xEndJob, regDry, regStop, regInten, regRot, regWait, regFire, regOut, regChunks, regChunk, regDryEnd, regBands, regFit, regPack, crc8p7, p51, nbPkt, findFF, nbWidth, tinyRle, tinyEnergy, tinyHead, tinyRow, tinyTail, tinyJob, modelOf, labelMedia, regHeatGate, regResample, fitHead, gsv0, regPause, findFF02, nbOnBytes, nbWait, nbAsk, nbCounts, nbImagePackets, flush, nbIdentify, nbTask, p56, crc32s, ppgPkt, regChar, regRx, regListen, modelReady, curDriver, updPrint, probeSize, doPrint, cookCanvas, applyPreset, printerReady, sessionOpen, sessionClose, masterStop |
+| `legacy/01i-live-reset.js` | – | 11 | 213 | 12: liveFxSync, liveFxStart, liveFxTick, appReset, keep, fotiAsk, lumToMono, canvasLum, makeSink, flush, panicStop, printOpticContinuous |
+| `legacy/01j-shell.js` | – | 16 | 167 | 13: restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modSwSync, decorateTabToggle |
+| `legacy/01k-profiles.js` | – | 10 | 153 | 19: acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete |
+| `legacy/01l-help.js` | – | 17 | 157 | 13: HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender |
+| `src/mods/decoupage/decoupage.js` | – | 26 | 343 | (data / vendor) |
+| `legacy/01m-community.js` | – | 77 | 679 | 62: badWords, ideaOnePager, mono, wrap, commSettingsText, commOpenShare, commPost, commOpen, commClose, commDate, activeModNames, commToRoll, commReportPicker, commCard, commLoadMore, commRender, musOpts, musApply, musShow, musClockDraw, hand, musHideOn, musIsColour, musItemsFilterAsync, musHideRender, musItemsFilter, musSevenSeg, dig, museumStart, museumShow, museumBar, museumStop, musTagsOn, musTagsRender, musDemo, musPreviewStart, step, musPreviewStop, agreeKey, agreeHas, agreeAsk, done, noServer, needCloudUser, profileOpen, profileRender, profClose, pubLoad, savedRender, chalPick, chalToday, chalOpenCard, chalGo, chalOn, chalDone, chalRender, voteRender, voteSuggest, sw, addC, voteList, votePoll |
+| `legacy/01n-cloud.js` | – | 38 | 435 | 29: cloudOn, cloudLib, cloud, sbOk, dataUrlBlob, cloudUuid, cloudMsg, cloudApply, cloudPushSettings, mb, blobToCanvas, cloudSaveCurrent, cloudRender, cloudOpen, cloudClose, cloudRoles, admUrl, admPostCard, admBanForm, admPosts, admStats, cnt, adminRender, cloudStart, cloudUname, cloudAuth, cloudSignOut, cloudDeleteAccount, T |
+| `src/mods/selfomaton/selfomaton.js` | – | 10 | 128 | (data / vendor) |
+| `src/mods/pixel/pixel.js` | – | 16 | 204 | (data / vendor) |
+| `src/mods/kid/kid.js` | – | 7 | 72 | (data / vendor) |
+| `legacy/01o-end.js` | – | 5 | 99 | 12: updEmptyArt, reset, memUsed, add, memCap, memRoom, memSkipSrc, memFitImage, memDenied, memAllow, memRefresh, setMemMode |
+| `src/core/lab-kit.js` | – | 7 | 118 | (data / vendor) |
+| `src/mods/sticker-sheet/sheet.js` | – | 0 | 16 | (data / vendor) |
+| `src/mods/receipts/slip.js` | – | 2 | 38 | (data / vendor) |
+| `legacy/02a-old-strip.js` | – | 1 | 29 | 1: photoStrip |
+| `src/mods/smear/smear.js` | – | 4 | 68 | (data / vendor) |
+| `legacy/02b-old-lab.js` | – | 3 | 54 | 2: collage, asciiArt |
+| `src/mods/sketch/sketch.js` | – | 2 | 26 | (data / vendor) |
+| `src/mods/haiku/haiku.js` | – | 17 | 34 | (data / vendor) |
+| `src/mods/sticker-sheet/builder.js` | – | 4 | 46 | (data / vendor) |
+| `src/mods/receipts/receipts.js` | – | 2 | 28 | (data / vendor) |
+| `src/mods/smear/more.js` | – | 1 | 11 | (data / vendor) |
+| `legacy/02c-old-ascii.js` | – | 0 | 4 | 0:  |
+| `src/mods/sketch/sketch2.js` | – | 3 | 29 | (data / vendor) |
+| `src/mods/haiku/haiku2.js` | – | 3 | 34 | (data / vendor) |
+| `src/mods/mirror/mirror.js` | – | 9 | 77 | (data / vendor) |
+| `src/mods/doodle/doodle.js` | – | 7 | 62 | (data / vendor) |
+| `legacy/02d-lab-wiring.js` | – | 11 | 101 | 10: showMod, on, init, rcAdd, skApply, hkRender, hkNew, fmMake, fmApply, backToPhoto |
+| `src/mods/blend/blend.js` | – | 25 | 383 | (data / vendor) |
+| `src/mods/zine/zine.js` | – | 26 | 145 | (data / vendor) |
+| `src/mods/photobooth/strip.js` | – | 5 | 51 | (data / vendor) |
+| `legacy/05-dec9b.js` | – | 2 | 33 | 4: boothCompose, grabFx, capOpen, capLiveLabel |
+| `src/core/codes.js` | – | 10 | 98 | (data / vendor) |
+| `src/mods/fonts/fonts.js` | – | 9 | 73 | (data / vendor) |
+| `src/mods/banner/banner.js` | – | 4 | 37 | (data / vendor) |
+| `src/mods/useful/useful.js` | – | 6 | 53 | (data / vendor) |
+| `src/mods/paper/label-pictures.js` | – | 5 | 48 | (data / vendor) |
+| `legacy/06a-first-print.js` | – | 1 | 12 | 1: wzTest |
+| `src/mods/sticker/packs.js` | – | 7 | 42 | (data / vendor) |
+| `legacy/06b-wiring.js` | – | 3 | 35 | 3: wire, deb, on2 |
 | `legacy/07-dec9c.js` | dec9c | 9 | 76 | 6: envInfo, btList, scanAll, buildReport, wnMsg, openWN |
-| `legacy/08-dec9d.js` | dec9d | 201 | 1446 | 145: tagList, jumpSnap, jumpApply, IDEA_GO, chMine, chMineSave, chActLabel, chMineList, chal9Render, chReminder, youStar, youOpen, go, urlToCanvas, youSection, youTile, youRender, cloudNameTags, cloudTagSuffix, I, ideaActLabel, ideasDecorate, ideasFilter, addPrinterProfile, REG_OK, myPrinters, wzLog, wzCandidates, wzTestBitmap, wzUseDriver, wzPrint, wzSay, wzAsk, wzRender, wzStep, wzProfile, wzReport, wzSend, T_, genFont, genCv, genPhoto, genCover, genWrap, genRnd, genShuffle, defineGen, opts, run, genSymbol, lpSetSize, lpSync, lpLoad, lpOrient, srchNorm, srchBuild, srchRender, srchOpen, srchClose, rowOf, setM, stCardCanvas, stShow, UMOD, has, N, bad, str, parse, num, clamp, ref, val, cv, ctx, px, lum, lut, conv, remap, draw, run, umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender, pbBuild, pbCam, pbOpen, pbClose, pbFrame, pbCompose, pbTick, pbDemo, tick, pbSnap, vrStart, pick, loop, vrStop, vrBadge, vrDone, obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T, umOnOffSync, addModSwitch, tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace, mfCv, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
+| `legacy/08a-ideas.js` | – | 41 | 304 | 23: tagList, jumpSnap, jumpApply, IDEA_GO, chMine, chMineSave, chActLabel, chMineList, chal9Render, chReminder, youStar, youOpen, go, urlToCanvas, youSection, youTile, youRender, cloudNameTags, cloudTagSuffix, I, ideaActLabel, ideasDecorate, ideasFilter |
+| `legacy/08b-printer-wizard.js` | – | 19 | 154 | 15: addPrinterProfile, REG_OK, myPrinters, wzLog, wzCandidates, wzTestBitmap, wzUseDriver, wzPrint, wzSay, wzAsk, wzRender, wzStep, wzProfile, wzReport, wzSend |
+| `src/mods/generators/kit.js` | – | 6 | 47 | (data / vendor) |
+| `src/mods/generators/coloring.js` | – | 2 | 17 | (data / vendor) |
+| `src/mods/generators/journal.js` | – | 3 | 19 | (data / vendor) |
+| `src/mods/generators/reflect.js` | – | 3 | 22 | (data / vendor) |
+| `src/mods/generators/badge.js` | – | 2 | 15 | (data / vendor) |
+| `src/mods/generators/bingo.js` | – | 2 | 13 | (data / vendor) |
+| `src/mods/generators/calendar.js` | – | 1 | 13 | (data / vendor) |
+| `src/mods/generators/postcard.js` | – | 2 | 15 | (data / vendor) |
+| `src/mods/generators/song.js` | – | 2 | 15 | (data / vendor) |
+| `src/mods/generators/jigsaw.js` | – | 1 | 12 | (data / vendor) |
+| `src/mods/generators/memory.js` | – | 1 | 12 | (data / vendor) |
+| `src/mods/generators/shader.js` | – | 6 | 31 | (data / vendor) |
+| `legacy/08c-lab-list.js` | – | 0 | 8 | 0:  |
+| `src/mods/paper/paper.js` | – | 6 | 47 | (data / vendor) |
+| `legacy/08d-search.js` | – | 7 | 56 | 7: srchNorm, srchBuild, srchRender, srchOpen, srchClose, rowOf, setM |
+| `src/mods/stereo/adjust.js` | – | 2 | 26 | (data / vendor) |
+| `src/mods/diy/engine.js` | – | 19 | 149 | (data / vendor) |
+| `src/mods/diy/diy.js` | – | 10 | 81 | (data / vendor) |
+| `src/mods/photobooth/photobooth.js` | – | 6 | 62 | (data / vendor) |
+| `src/mods/video/record.js` | – | 3 | 31 | (data / vendor) |
+| `legacy/08e-welcome.js` | – | 9 | 84 | 11: obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T |
+| `src/mods/diy/guide.js` | – | 11 | 18 | (data / vendor) |
+| `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
+| `src/mods/mask/mask.js` | – | 17 | 137 | (data / vendor) |
+| `legacy/08g-end.js` | – | 1 | 12 | 0:  |
 | `i18n/data.js` | – | 318 | 4999 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
-| `legacy/10-v184.js` | v184 | 37 | 301 | 35: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T, ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T, vdb, vdbDo, vidAll, vidPoster, vidKeep, vidListRender, vidPlayerEl, vidPlay, vidClose, vidCountEl, vidMode, skinSmall, skinClean, num, skinApply, skinUI, skinSavedRender, autoCloudOn |
-| `legacy/11-v190.js` | v190 | 100 | 741 | 48: T, toast, useChal, modOrder, filt, PAPER_CAT, paperById, paperCurrent, paperApply, shapeIn, SHAPED, lfIntegral, drawLabelGuide, path, paperTileSvg, tiles, SHADERS, V, hash, blur, each, ordered, CL, screen, myLooks, myLooksSave, myLookNow, myLookApply, myLooksRender, use, signedCloud, rollCap, cloudLostSet, rollUsage, rollHead, rollFull, close, myGallery, capOpenSafe, put, same, fam, tsplInv, tourDemo, sphere, person, fromBlob, add |
-| `src/app/peripage.js` | – | 10 | 162 | (data / vendor) |
-| `src/printers/known.js` | – | 0 | 7 | (data / vendor) |
-| `src/printers/core.js` | – | 16 | 185 | (data / vendor) |
-| `src/printers/deflate.js` | – | 3 | 45 | (data / vendor) |
-| `src/printers/timini.js` | – | 16 | 148 | (data / vendor) |
-| `src/printers/pocket.js` | – | 13 | 108 | (data / vendor) |
-| `src/printers/labels.js` | – | 26 | 178 | (data / vendor) |
-| `src/printers/rongta.js` | – | 10 | 117 | (data / vendor) |
-| `src/app/unknown.js` | – | 3 | 41 | (data / vendor) |
-| `src/app/paper.js` | – | 6 | 51 | (data / vendor) |
-| `src/app/tune.js` | – | 9 | 89 | (data / vendor) |
-| `src/app/classic.js` | – | 1 | 17 | (data / vendor) |
-| `src/app/picker.js` | – | 3 | 31 | (data / vendor) |
-| `src/library/sync.js` | – | 18 | 174 | (data / vendor) |
-| `src/app/undo.js` | – | 12 | 95 | (data / vendor) |
-| `src/app/blocks.js` | – | 8 | 96 | (data / vendor) |
-| `src/app/stage.js` | – | 8 | 76 | (data / vendor) |
+| `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
+| `src/mods/story/story.js` | – | 9 | 85 | (data / vendor) |
+| `src/mods/video/video.js` | – | 8 | 58 | (data / vendor) |
+| `src/mods/skin/skin.js` | – | 11 | 75 | (data / vendor) |
+| `legacy/10b-end.js` | – | 1 | 16 | 1: autoCloudOn |
+| `legacy/11a-shell.js` | – | 9 | 89 | 5: T, toast, useChal, modOrder, filt |
+| `src/mods/video/player.js` | – | 1 | 11 | (data / vendor) |
+| `src/mods/paper/catalog.js` | – | 29 | 227 | (data / vendor) |
+| `src/mods/look/looks.js` | – | 17 | 119 | (data / vendor) |
+| `legacy/11b-roll.js` | – | 10 | 81 | 8: signedCloud, rollCap, cloudLostSet, rollUsage, rollHead, rollFull, close, myGallery |
+| `legacy/11c-live.js` | – | 2 | 16 | 1: capOpenSafe |
+| `src/mods/sticker/start.js` | – | 0 | 9 | (data / vendor) |
+| `src/mods/pixel/frame.js` | – | 1 | 11 | (data / vendor) |
+| `src/mods/story/roll.js` | – | 2 | 11 | (data / vendor) |
+| `src/mods/frame/keep.js` | – | 1 | 12 | (data / vendor) |
+| `legacy/11d-printers.js` | – | 13 | 92 | 2: fam, tsplInv |
+| `legacy/11e-tour.js` | – | 7 | 61 | 3: tourDemo, sphere, person |
+| `src/mods/sticker/phone.js` | – | 2 | 14 | (data / vendor) |
+| `src/app/peripage.js` | – | 10 | 163 | (data / vendor) |
+| `src/printers/known.js` | – | 0 | 8 | (data / vendor) |
+| `src/printers/core.js` | – | 16 | 186 | (data / vendor) |
+| `src/printers/deflate.js` | – | 3 | 46 | (data / vendor) |
+| `src/printers/timini.js` | – | 16 | 149 | (data / vendor) |
+| `src/printers/pocket.js` | – | 13 | 109 | (data / vendor) |
+| `src/printers/labels.js` | – | 26 | 179 | (data / vendor) |
+| `src/printers/rongta.js` | – | 10 | 118 | (data / vendor) |
+| `src/app/unknown.js` | – | 3 | 42 | (data / vendor) |
+| `src/app/paper.js` | – | 6 | 52 | (data / vendor) |
+| `src/app/tune.js` | – | 9 | 90 | (data / vendor) |
+| `src/app/classic.js` | – | 1 | 18 | (data / vendor) |
+| `src/app/picker.js` | – | 3 | 32 | (data / vendor) |
+| `src/library/sync.js` | – | 18 | 175 | (data / vendor) |
+| `src/core/mods/hd.js` | – | 2 | 19 | (data / vendor) |
+| `src/core/mods/panel.js` | – | 4 | 33 | (data / vendor) |
+| `src/app/undo.js` | – | 12 | 96 | (data / vendor) |
+| `src/app/blocks.js` | – | 8 | 97 | (data / vendor) |
+| `src/app/stage.js` | – | 9 | 80 | (data / vendor) |

@@ -1,3 +1,4 @@
+'use strict';
 /* Which devices the Bluetooth list shows (owner, 2026-12-22: "make them all auto findable"). Plain script, loaded after legacy/.
    Chrome compares names, so it gets every printer name FOTITAS can drive.
    iPhone (Bluefy): the owner's PeriPage_59E2_BLE matched the name filter "PeriPage" and was still missing; other apps report the same.

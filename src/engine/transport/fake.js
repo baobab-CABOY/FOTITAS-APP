@@ -1,3 +1,4 @@
+'use strict';
 // @ts-check
 /**
  * FAKE TRANSPORT (task 2.2): implements the Transport / BleLink contract (docs/ARCHITECTURE-REVIEW.md §2) in memory.

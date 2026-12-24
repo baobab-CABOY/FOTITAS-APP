@@ -80,5 +80,5 @@ $('btnMasterStop').addEventListener('click', () => { SS.stop = true; });
 document.querySelector('#tabStoryCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabStoryCard').classList.contains('open')) return;
   const fs = $('ssFont'), ref = $('lblFont'); if(ref && fs.options.length < 3){ const cur = fs.value; fs.innerHTML = ref.innerHTML; fs.value = [...fs.options].some(o => o.value === 'typewriter') ? 'typewriter' : (cur || fs.options[0].value); }
   if(SS.items.length && !(src && src.mod === 'story')) ssApply(true); }, 40));
-MOD_ON.tabStoryCard = () => !!(src && src.mod === 'story'); try{ addModSwitch('tabStoryCard'); }catch(_){}
+try{ addModSwitch('tabStoryCard'); }catch(_){}
 

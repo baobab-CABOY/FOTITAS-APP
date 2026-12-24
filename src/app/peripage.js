@@ -1,3 +1,4 @@
+'use strict';
 /* PeriPage driver (A6, A6+, C6, P21, A9, A40, P10 and siblings), Bluetooth LE. Plain script, loaded after legacy/.
    Uses the old engine's helpers (regOut = the only way out, heatTick / heatAdd / heatWait = heat guard, regStop = Stop).
    NOT printed by FOTITAS yet: see docs/STATUS.md. Independent code; protocol facts come from:

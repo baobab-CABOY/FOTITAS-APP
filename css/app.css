@@ -1432,7 +1432,9 @@ body.adj-open .stage-col{box-sizing:border-box;padding:0 32px}   /* the two upri
 .stage-card{position:relative}#stageGrip{position:absolute;left:50%;bottom:-11px;width:76px;height:22px;margin-left:-38px;z-index:9;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
 #stageGrip::before{content:"";width:46px;height:6px;border-radius:4px;background:var(--card);border:2px solid var(--line)}
 body.blk-side #stageGrip{left:auto;right:-9px;bottom:50%;width:20px;height:76px;margin:0 0 -38px;cursor:ew-resize}body.blk-side #stageGrip::before{width:6px;height:46px}
-body.px-print.px-on:not(.z8-on) #pxStageHost{display:none!important}body.px-print.px-on:not(.z8-on) .stage-col>#stageBox{display:flex!important}
+#mfStageHost{display:none;height:100%;box-sizing:border-box;align-items:center;justify-content:center;overflow:hidden;background:#0b0a09;border:1.5px solid var(--line);border-radius:4px}body.mf-on #mfStageHost{display:flex}
+body.mf-on:not(.st-print) .stage-col>:not(#mfStageHost):not(#stageAdj){display:none!important}#mfStageHost .mf-wrap{flex:0 0 auto;margin:0;overflow:hidden}#mfStageHost #mfCv{max-width:none;border:0;border-radius:0}
+body.st-print.px-on:not(.z8-on) #pxStageHost,body.st-print.mf-on #mfStageHost{display:none!important}body.st-print.px-on:not(.z8-on) .stage-col>#stageBox,body.st-print.mf-on .stage-col>#stageBox{display:flex!important}
 body.adj-open .stage-col .burn-box{bottom:auto!important;top:8px;right:40px!important}
 .stage-tools #btnAdj[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--fg)}.stage-tools button.changed{background:var(--accent)!important;color:#fff!important}
 #btnCook{flex:0 0 42px;font-size:19px!important}.cta-row .roll-txt{display:none}
@@ -1443,3 +1445,17 @@ body.adj-open .stage-col .burn-box{bottom:auto!important;top:8px;right:40px!impo
 @media (max-width:520px){body.z8-on .cta-row .zinester-print::after,body.live-on .cta-row .zinester-print::after{display:none!important}}
 #pxStageHost{background:#0b0a09;border:1.5px solid var(--line);border-radius:4px;box-sizing:border-box}#lfGrid{background:none;border:0;padding:0!important}
 .stage-adj .adj-x{max-width:440px;margin:0 auto}
+/* ===== INSIDE A MOD (src/core/mods/panel.js): the same tabs, grid and chips for every mod ===== */
+.mk>.mk-tabs,.mk .mk-tabs{display:flex;align-items:center;gap:6px;position:sticky;top:-10px;z-index:3;margin:-10px -10px 8px;padding:7px 10px 6px;background:inherit;overflow-x:auto;scrollbar-width:none}
+#tabGrid .tab-body.mk .mk-tabs{background:var(--mk-bg,var(--card))}#lfGrid .mk .mk-tabs{background:#f3ebfd}[data-cat=make] .mk{--mk-bg:#fff4dc}[data-cat=transform] .mk{--mk-bg:#e0f4fd}[data-cat=shape] .mk{--mk-bg:#fde7f3}[data-cat=experience] .mk{--mk-bg:#f3e8ff}[data-cat=root] .mk{--mk-bg:#eef1f5}[data-cat=diy] .mk{--mk-bg:#e3f7e9}html[data-theme=dark] .mk{--mk-bg:var(--card)}html[data-theme=dark] #lfGrid .mk .mk-tabs{background:var(--card)}.mk-tabs.one button{display:none}
+.mk-tabs button{flex:0 0 auto;min-height:30px;height:30px;margin:0;padding:0 13px;border:2px solid var(--line);border-radius:15px;background:var(--card);color:var(--fg);font-size:12px;font-weight:800;box-shadow:none;text-transform:none;letter-spacing:0;transform:none}
+.mk-tabs button.active{background:var(--fg);color:var(--bg)}.mk-tabs .qhelp{position:static!important;flex:0 0 22px;margin:0!important;order:9;margin-left:auto!important}
+.mk-page[hidden],.mk-rest{display:none!important}body.tour-lock .mk-page[hidden]{display:block!important}
+.mk-page>*{margin-top:0!important;margin-bottom:8px!important}
+.mk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:end}.mk-grid>*{margin:0!important;min-width:0}.mk-grid>:only-child{grid-column:1/-1}
+@media (min-width:760px){.mk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* long rows of choices: three lines that slide sideways, so the sliders under them stay in view */
+.mk #fmModes,.mk #presetBar,.mk #cutExpr,.mk #lblSugg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);justify-content:start;gap:6px;overflow-x:auto;padding-bottom:6px;max-width:100%}.mk #fmModes>*,.mk #presetBar>*,.mk #cutExpr>*{margin:0!important;white-space:nowrap}
+.mk .stereo-slots,.mk .fb-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mk .stereo-slot,.mk .fb-slot{min-width:0}.mk .stereo-slot button,.mk .fb-slot button{min-width:0;padding-left:4px;padding-right:4px}
+.mk-grid label.chk,.mk-page label.chk{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left}.mk-grid label.chk input{flex:0 0 auto;width:18px;height:18px;margin:0}
+.mk .stereo-media{height:92px;aspect-ratio:auto}.mk .stereo-media canvas,.mk .stereo-media video{object-fit:contain}.mk .slot-head{white-space:nowrap;overflow:hidden}.mk .fb-slot canvas{max-width:92px}.mk .sub-box{border-top:0;padding-top:0;margin-top:0}

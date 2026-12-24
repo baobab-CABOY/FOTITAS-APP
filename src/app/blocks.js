@@ -1,3 +1,4 @@
+'use strict';
 /* THREE BLOCKS (owner, 2026-12-23; docs/LIBRARY-REBUILD.md §7): 1 the picture, on top · 2 the middle: the list of mods, or ONE open mod · 3 the Roll, a thin bar at the bottom.
    An open mod fills the middle with its own scroll until ✕ (top left, always visible). ✕ closes, it does not switch the mod off. Then the list comes back where it was.
    Nothing in the mods changes: this file reads which .tab-card has the class "open" and places it. The look is in css/app.css ("THREE BLOCKS").

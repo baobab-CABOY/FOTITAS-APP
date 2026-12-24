@@ -59,7 +59,7 @@ function init(){
     if($('betaMod').value !== 'sketch') return;
     $('skThickV').textContent = $('skThick').value; $('skRV').textContent = ['', 'fine', 'medium', 'soft', 'coarse', 'very coarse'][+$('skR').value];
     if(!src){ msg('Load or take a photo first: the sketch then updates live.'); return; }
-    betaFx = cv => sketch2(cv, {mode: $('skMode').value, r: +$('skR').value, gain: +$('skGain').value, thick: +$('skThick').value, shade: +$('skShade').value / 100, clean: +$('skClean').value}); betaFx.mod = 'sketch'; draw();
+    betaFx = cv => sketch2(cv, skOptions()); betaFx.mod = 'sketch'; draw();
   };
   on('skMode', 'change', skApply); ['skThick', 'skR', 'skGain', 'skShade', 'skClean'].forEach(i => on(i, 'input', skApply)); skApplyRef = skApply;
   /* 11 Haiku: your own words, live */

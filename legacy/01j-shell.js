@@ -44,39 +44,7 @@ $('stylePanel').addEventListener('click', e => { const b = e.target.closest('but
 { let t = 'zine'; try{ t = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){} setTheme(t, true); }
 
 /* ---------- Mod Store (BETA, V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
-const MODS = [
-  {id: 'tabFrameCard',    icon: '🖼', name: 'Frame',            desc: 'Borders, stamps and your text around the picture', cat: 'transform'},
-  {id: 'tabStripCard',    icon: '🎞', name: 'Strip',            desc: 'One picture in 2 to 10 strips: a big poster', cat: 'shape'},
-  {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print', cat: 'make'},
-  {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos', cat: 'make'},
-  {id: 'tabZineCard',     icon: '🏷', name: 'Sticker',          desc: 'Useful, cute, labels, QR, favorites', cat: 'make'},
-  {id: 'tabOpticCard',    icon: '🌀', name: 'Optical',          desc: 'Op-art patterns and long strips', cat: 'make'},
-  {id: 'tabBookletCard',  icon: '📖', name: 'Zine Maker',       desc: '8-page mini-book from one sheet', cat: 'experience'},
-  {id: 'tabCollageCard',  icon: '✂️', name: 'Decoupage',        desc: 'Cut out a person, a shape or a sticker outline', cat: 'transform'},
-  {id: 'tabWeirdCard',    icon: '〰', name: 'Endless',          desc: 'Endless live scanner', cat: 'make'},
-  {id: 'tabStereoCard',   icon: '👓', name: 'Stereoscopic 3D',  desc: '3D card from two shots', cat: 'experience'},
-  {id: 'tabSelfoCard',    icon: '🤳', name: 'Selfomaton',       desc: 'Self-service photo booth for parties', cat: 'experience'},
-  {id: 'tabPixelCard',    icon: '👾', name: 'Pixel Art',        desc: 'Draw pixel by pixel, or pixelate a photo', cat: 'transform'},
-  {id: 'tabKidCard',      icon: '🧸', name: 'Kid mode',         desc: 'One giant button for little ones', cat: 'experience'},
-  {id: 'tabBannerCard',   icon: '📜', name: 'Banner',           desc: 'A long sideways message with icons', cat: 'make'},
-  {id: 'tabUsefulCard',   icon: '🗒', name: 'Useful',           desc: 'Quick notes, to-do, shopping, habits, week plan', cat: 'make'},
-  {id: 'tabPaperCard',    icon: '📏', name: 'Paper & labels',   desc: 'What paper is in the printer: size, alignment, safe margin, darkness', cat: 'root'},
-  {id: 'tabFontCard',     icon: '🔤', name: 'Fonts',            desc: 'One font for all mods, import your own', cat: 'root'},
-  {id: 'tabPrinterWizCard', icon: '🔌', name: 'Connect your own printer', desc: 'Guided tests to make any printer work, shared with everyone', cat: 'root'},
-  {id: 'tabStickerSheetCard', icon: '🔖', name: 'Sticker Sheet', desc: 'Grids of stickers or a collage, thermal or A4 PDF', cat: 'shape'},
-  {id: 'tabReceiptCard',  icon: '🧾', name: 'Receipts',         desc: 'Your own shop receipts, with a till', cat: 'make'},
-  {id: 'tabHaikuCard',    icon: '🌸', name: 'Haiku',            desc: 'Your haiku with a photo, 8 layouts', cat: 'shape'},
-  {id: 'tabSmearCard',    icon: '🌊', name: 'Time Smear',       desc: 'Record once, smear time 9 ways', cat: 'make'},
-  {id: 'tabMirrorCard',   icon: '🪞', name: 'Funny Mirror',     desc: 'Big head, tall, twins, kaleido', cat: 'transform'},
-  {id: 'tabSketchCard',   icon: '✏️', name: 'Sketch',           desc: 'Pencil, ink, charcoal, hatching, live', cat: 'transform'},
-  {id: 'tabSkinCard',     icon: '🎨', name: 'My skin',  desc: 'Your own look for the app: colours, background picture, texture, buttons, how the mods look', cat: 'root'},
-  {id: 'tabStoryCard',    icon: '📚', name: 'Short story',  desc: 'Pictures with one or two lines of text each, printed as one long strip or one by one', cat: 'make'},
-  {id: 'tabMaskCard',     icon: '🦌', name: 'Mask & Fawn', desc: 'Blur, dodge, burn and pixels with your finger; cut out the subject; put it on another picture', cat: 'transform'},
-  {id: 'tabVideoCard',     icon: '🎬', name: 'Video', desc: '15-second videos of the live view with your mods, and the time-bending photobooth', cat: 'experience'},
-  {id: 'tabUserModCard',  icon: '🧩', name: 'DIY mods',         desc: 'Make your own mod with an AI, or get one from the community (.fotitas files)', cat: 'diy'},
-  {id: 'tabDoodleCard',   icon: '🖍', name: 'Doodle',           desc: 'Draw on the picture, rulers and symmetry', cat: 'transform', beta: true},
-  {id: 'tabBlendCard',    icon: '🎭', name: 'Face Blend',       desc: 'Two faces become one (face model downloads when opened)', cat: 'make'}
-];
+const MODS = modList();   /* each mod says who it is in src/mods/<id>/mod.js */
 const MOD_CATS = {all: 'All', make: '📷 MAKE', transform: '🔁 TRANSFORM', shape: '🖼 SHAPE', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', beta: '🧪 BETA LAB', diy: '🧩 DIY'};   /* V1.8.4: pipeline categories (docs/DECISIONS.md 2026-12-14) */
 let modCat = 'all';
 const MOD_MIN = ['tabZineCard', 'tabBoothCard'];
@@ -173,44 +141,7 @@ let lastPlainSrc = null, lastDrawnSrc = null; const modBase = new WeakMap();   /
   return _d2.apply(this, arguments); }; }
 const bmOn = bm => !!(src && src.mod === 'beta' && src.bm === bm);
 const fxOn = k => !!(typeof betaFx === 'function' && betaFx && betaFx.mod === k);
-const MOD_ON = {
-  tabPanoCard: () => !!(src && src.mod === 'fresco'), tabDexpCard: () => !!(src && src.mod === 'dexp'), tabZineCard: () => !!(src && src.mod === 'zine'),
-  tabOpticCard: () => !!(src && src.mod === 'optic') || activeZineSubTab === 'p3Optic', tabCollageCard: () => !!(src && src.mod === 'collage'),
-  tabPixelCard: () => !!(typeof PX !== 'undefined' && PX.on), tabWeirdCard: () => !!(src && src.mod === 'weird'), tabStereoCard: () => !!(src && src.mod === 'stereo'),
-  tabStickerSheetCard: () => bmOn('sticker'), tabReceiptCard: () => bmOn('receipt'), tabSmearCard: () => bmOn('smear'), tabHaikuCard: () => bmOn('haiku'),
-  tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle') || document.body.classList.contains('doodling') || !!(src && src.doodled),
-  tabStripCard: () => !stripSaved && (selectedStrips > 1 || !!posterGap), tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
-  tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!labelLock
-};
-function modOff(id){
-  const c = $(id);
-  if(id === 'tabMaskCard'){ try{ clearTimeout(MF.t); cancelAnimationFrame(MF.raf); }catch(_){} }
-  if(id === 'tabPaperCard'){   /* V1.8.3: turning Paper & labels off = back to the roll, with its defaults (asks first) */
-    if(labelLock && !confirm((window.__i18n ? window.__i18n.tr('Turn off labels and go back to the continuous roll with default settings?') : 'Turn off labels and go back to the continuous roll with default settings?'))) { modSwSync(); return; }
-    $('labelSize').value = 'off'; $('labelMedia').value = 'continuous'; setLabelLock(null);
-    ['labelNudgeX', 'labelNudgeY'].forEach(k => { $(k).value = 0; $(k).dispatchEvent(new Event('input')); });
-    Object.assign(LBL, {orient: 'P', bleed: 1, panX: .5, panY: .5}); lblSave(); try{ saveLabelPrefs(); }catch(_){}
-    try{ const v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); delete v[$('printerModel').value]; localStorage.setItem('fotitasLighter', JSON.stringify(v)); }catch(_){}
-    try{ lpLoad(); }catch(_){} if(src) draw();
-    if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
-    modSwSync(); log('Paper & labels off: continuous roll, default settings.', 'ok'); return;
-  }
-  if(id === 'tabPixelCard'){ if(typeof pxLiveStop === 'function' && PX.live){ pxLiveStop(); if(stream) stopCam(); } pxPower(false); }
-  else if(id === 'tabMirrorCard'){ preFx = null; if(src && src.mod === 'mirror' && src.base) src = src.base; if(stream) liveFxStart(); }
-  else if(id === 'tabSketchCard'){ betaFx = null; }
-  else if(id === 'tabStripCard') stripSuspend();
-  else if(id === 'tabFrameCard'){ $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); }
-  else if(id === 'tabOpticCard'){ if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }
-  else if(id === 'tabDoodleCard'){ try{ DP2_noKeep(); dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
-  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard' && id !== 'tabStripCard'){
-    const back = (lastPlainSrc && !lastPlainSrc.mod) ? lastPlainSrc : (modBase.get(src) || null);
-    const made = /^(banner|useful|label|fonts|optic|receipt|haiku|story)$|^gen:|^umod:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
-    if(back) src = back; else if(made) src = null; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
-    if(src) src.keepView = true; }
-  if(src) draw(); else { last = null; try{ schedule(); }catch(_){} }
-  if(c && c.classList.contains('open')){ const t = c.querySelector(':scope > .tab-toggle'); if(t) t.click(); }
-  modSwSync(); log((c ? c.querySelector('.chev .tn').textContent.trim() : 'Mod') + ' off', 'ok');
-}
+const MOD_ON = modOnMap();
 function modSwSync(){
   Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c) return; let on = false; try{ on = MOD_ON[id](); }catch(_){} c.classList.toggle('mod-on', on); });
 }
