@@ -719,11 +719,7 @@ let currentZoom = 100, cropCx = 0.5, cropCy = 0.5, lastSrcRef = null, lastArgs =
 /* V1.6.0 Canvas: canvasW / canvasH = share of the (zoomed) frame kept across / down. 1 = whole. */
 let canvasMode = false, canvasW = 1, canvasH = 1;
 const CANVAS_MIN = 0.15;
-/* Mural, single-frame mural and the 3D card: zoom only looks closer, it never crops the print */
-function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.mod === 'banner' || src.mod === 'optic' || src.stereoCard)); }   /* V1.8.2: Optical zoom = look closer, never crop the strip */   /* Dec 9b: banner zoom = look around, not crop */
 const PRINT_MAX_ROWS = 24000;   /* Dec 9b: ~3 m; was 3600 with a frame and 8000 without (banners stopped midway) */
-function canvasAllowed(){ return !!src && !viewOnlyZoom() && !sidewaysBanner; }
-function cvF(){ return canvasAllowed() ? {w: canvasW, h: canvasH} : {w: 1, h: 1}; }
 let currentLookKey = 'portrait', lookCustom = false;
 function updSplitDots(){ const bm = (src && src.mod === 'beta' && src.bm) || '', mp = {dotStkSheet: 'sticker', dotReceipt: 'receipt', dotSmear: 'smear', dotAscii: 'ascii', dotSketch: 'sketch', dotHaiku: 'haiku', dotMorph: 'morph', dotDoodle: 'doodle'};
   Object.entries(mp).forEach(([d, k]) => { const e = $(d); if(e) e.classList.toggle('on', bm === k || (betaFx && $('betaMod') && $('betaMod').value === k)); });
@@ -735,74 +731,6 @@ function updTabDots(){ try{ updSplitDots(); }catch(_){}
   for(const id in on){ const e = $(id); if(e) e.classList.toggle('on', !!on[id]); }
 }
 
-function lockY(){ return sidewaysBanner && !viewOnlyZoom(); }
-function clampCrop(){
-  const z = currentZoom / 100, f = cvF(), hx = 0.5 * f.w / z, hy = 0.5 * f.h / z;
-  cropCx = Math.min(1 - hx, Math.max(hx, cropCx));
-  cropCy = lockY() ? 0.5 : Math.min(1 - hy, Math.max(hy, cropCy));
-}
-function stageW(){ const b = $('stageBox'); return Math.max(80, (b ? b.clientWidth : 340) - 10); }
-function stageMaxH(){ return Math.max(140, Math.round(window.innerHeight * 0.38) - 8); }
-function fitView(){
-  /* "Contain": the WHOLE image is always visible. Scale to fit both the stage width and height. */
-  if(!view.width || !view.height) return;
-  const s = Math.min(stageW() / view.width, stageMaxH() / view.height);
-  view.style.width = Math.max(1, Math.round(view.width * s)) + 'px';
-  view.style.height = Math.max(1, Math.round(view.height * s)) + 'px';
-  view.style.imageRendering = s > 1 ? 'pixelated' : 'auto';
-}
-function applyZoom(){
-  clampCrop();
-  const z = currentZoom / 100, f = cvF(), hx = 0.5 * f.w / z, hy = 0.5 * f.h / z;
-  $('zoomVal').textContent = Math.round(currentZoom) + '%';
-  const cv = canvasMode && canvasAllowed();
-  const sc = document.querySelector('.stage-card'); if(sc) sc.classList.toggle('canvas-on', cv);
-  if($('btnCanvas')){ $('btnCanvas').classList.toggle('on', canvasMode); $('btnCanvas').textContent = '⬚'; }
-  if(cv){
-    /* Canvas: X slider = width kept (right end = full), Y slider = height kept (top = full) */
-    $('panX').disabled = false; $('panY').disabled = false;
-    $('panX').value = Math.round((canvasW - CANVAS_MIN) / (1 - CANVAS_MIN) * 1000);
-    $('panY').value = Math.round((1 - canvasH) / (1 - CANVAS_MIN) * 1000);
-  } else {
-    const enX = hx < 0.4999, enY = hy < 0.4999 && !lockY();
-    $('panX').disabled = !enX;
-    $('panY').disabled = !enY;   /* long images: zoom shortens the length, full height stays */
-    $('panX').value = enX ? Math.round((cropCx - hx) / (1 - 2*hx) * 1000) : 500;
-    $('panY').value = enY ? Math.round((cropCy - hy) / (1 - 2*hy) * 1000) : 500;
-  }
-  if(labelPan()){ $('panX').disabled = false; $('panY').disabled = false; $('panX').value = Math.round(LBL.panX * 1000); $('panY').value = Math.round(LBL.panY * 1000); }   /* V1.8.2 */
-  $('stageBox').classList.add('centered');
-  fitView();
-}
-let zraf = 0;
-function zoomChanged(){
-  if(viewOnlyZoom() && lastArgs){
-    cancelAnimationFrame(zraf);
-    zraf = requestAnimationFrame(() => { if(lastArgs) renderBitmapToView(lastArgs[0], lastArgs[1], lastArgs[2], lastArgs[3]); });
-  } else schedule();
-}
-$('zoomSlider').addEventListener('input', e => {
-  currentZoom = Math.min(400, Math.max(100, +e.target.value || 100));
-  applyZoom(); zoomChanged();
-});
-$('panX').addEventListener('input', e => {
-  if(labelPan()){ LBL.panX = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }
-  if(canvasMode && canvasAllowed()){ canvasW = CANVAS_MIN + (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
-  const h = 0.5 * cvF().w / (currentZoom / 100);
-  cropCx = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
-});
-$('panY').addEventListener('input', e => {
-  if(labelPan()){ LBL.panY = +e.target.value / 1000; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); return; }
-  if(canvasMode && canvasAllowed()){ canvasH = 1 - (+e.target.value / 1000) * (1 - CANVAS_MIN); clampCrop(); zoomChanged(); return; }
-  const h = 0.5 * cvF().h / (currentZoom / 100);
-  cropCy = h + (+e.target.value / 1000) * (1 - 2*h); clampCrop(); zoomChanged();
-});
-$('btnCanvas').addEventListener('click', () => {
-  canvasMode = !canvasMode;
-  if(canvasMode && src && !canvasAllowed()) log('Crop: not for Mural, the 3D card or long sideways prints (zoom only looks closer there).', 'err');
-  else log(canvasMode ? 'Crop ON: ← → = width, ↑ ↓ = height. Tap again to move the crop instead.' : 'Crop OFF: sliders move the crop again (the new size is kept).', 'ok');
-  applyZoom();
-});
 window.addEventListener('resize', fitView);
 
 function syncSoftSliderVisibility(){
@@ -1227,7 +1155,7 @@ function renderBitmapToView(imgObj, tagNote, disp, ov){
     let cw = Math.max(1, Math.round(vw / z)), ch = Math.max(1, Math.round(vh / z));
     if(vh > hFill * 1.05){   /* V1.8.3: a tall strip (Optical, long prints) gets wider as you zoom, until it fills the stage; then it looks closer. View only. */
       const r = (vh / z) / hFill; if(r >= 1){ cw = vw; ch = Math.round(vh / z); } else { cw = Math.max(1, Math.round(vw * r)); ch = Math.max(1, Math.round(hFill * r)); } }
-    const sx = Math.round(Math.min(vw - cw, Math.max(0, cropCx * vw - cw / 2))), sy = Math.round(Math.min(vh - ch, Math.max(0, cropCy * vh - ch / 2)));
+    const sx = Math.round(Math.min(vw - cw, Math.max(0, lookX * vw - cw / 2))), sy = Math.round(Math.min(vh - ch, Math.max(0, lookY * vh - ch / 2)));
     const cc = document.createElement('canvas'); cc.width = cw; cc.height = ch;
     const cx = cc.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(full, sx, sy, cw, ch, 0, 0, cw, ch);
     full = cc;
@@ -1270,14 +1198,6 @@ function srcMip(level){
 }
 /* "View frame" = original after user rotation + mirror (what you see). Crop & strips are cut in this frame. */
 function viewDims(){ const o = rot % 2 === 1; return {vw: o ? src.h : src.w, vh: o ? src.w : src.h}; }
-function cropRect(){
-  const {vw, vh} = viewDims(), z = currentZoom / 100;
-  if(viewOnlyZoom()) return {x: 0, y: 0, w: vw, h: vh};   /* Mural / 3D card: zoom is view-only, the print is always the whole image */
-  if(sidewaysBanner){ const cw = vw / z; return {x: cropCx * vw - cw/2, y: 0, w: cw, h: vh}; }
-  const f = cvF(), cw = vw / z * f.w, ch = vh / z * f.h;
-  return {x: cropCx * vw - cw/2, y: cropCy * vh - ch/2, w: cw, h: ch};
-}
-
 /* View-frame rectangle -> bounding box in untouched SOURCE space (undoes mirror + rotation). */
 function srcBoxFor(reg){
   const {vw, vh} = viewDims();
@@ -1530,7 +1450,7 @@ function drawOff(){
   try{
     if(src.pano && rot === 3) rot = 0;   /* vertical fresco: show it upright */
     sidewaysBanner = false;
-    const vd = viewDims(), R = src.pano ? {x: 0, y: 0, w: vd.vw, h: vd.vh} : cropRect();
+    const R = cropRect();
     const cap = Math.min(1, Math.sqrt(16e6 / Math.max(1, R.w * R.h)), 8192 / Math.max(R.w, R.h));
     cv = drawRegionColor(Math.max(1, Math.round(R.w * cap)), Math.max(1, Math.round(R.h * cap)), R);
   } finally { rot = sr; sidewaysBanner = sb; }
@@ -1566,7 +1486,7 @@ function draw(){
   if(!src) return;
   if(src.mod === 'banner' && (!sidewaysBanner || rot)){ sidewaysBanner = true; rot = 0; }   /* V1.8.0: a banner always prints the long way */
   if(src !== lastSrcRef){
-    if(!src.keepView){ currentZoom = 100; cropCx = 0.5; cropCy = 0.5; canvasW = canvasH = 1; }
+    frameNew();
     lastSrcRef = src;
   }
   clampCrop();
@@ -1823,7 +1743,7 @@ function grabFrameCanvas(forceLandscape){
   const c = document.createElement('canvas'); c.width = sw; c.height = sh;
   const ctx = c.getContext('2d');
   if(facing === 'user'){ ctx.translate(sw, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, sw, sh);
+  const q = liveRect(sw, sh); ctx.drawImage(vid, sx + q[0], sy + q[1], q[2], q[3], 0, 0, sw, sh);
   return c;
 }
 
@@ -1936,7 +1856,7 @@ async function runFastSlitForBooth(durationMs){
       const dw = vw * scale, dh = vh * scale;
       tctx.save();
       if(facing === 'user'){ tctx.translate(sw, 0); tctx.scale(-1, 1); }
-      tctx.drawImage(vid, (sw - dw)/2, (sh - dh)/2, dw, dh);
+      tctx.drawImage(vid, ...liveRect(vw, vh), (sw - dw)/2, (sh - dh)/2, dw, dh);
       tctx.restore();
 
       actx.drawImage(tmp, 0, pos, sw, 10, 0, pos, sw, 10);
@@ -2024,7 +1944,7 @@ async function startScanOnce(){
     const p = Math.min(1, (performance.now() - t0) / DURATION);
     tctx.save();
     if(facing === 'user' || mirror){ tctx.translate(sw, 0); tctx.scale(-1, 1); }
-    tctx.drawImage(vid, 0, 0, sw, sh);
+    tctx.drawImage(vid, ...liveRect(vid.videoWidth || sw, vid.videoHeight || sh), 0, 0, sw, sh);
     tctx.restore();
 
     if(EV){
@@ -2180,7 +2100,7 @@ async function startWeirdScan(){
         const scale = Math.max(sw / vw, sh / vh), dw = vw * scale, dh = vh * scale;
         tctx.save();
         if(facing === 'user' || mirror){ tctx.translate(sw, 0); tctx.scale(-1, 1); }
-        tctx.drawImage(vid, (sw - dw)/2, (sh - dh)/2, dw, dh);
+        tctx.drawImage(vid, ...liveRect(vw, vh), (sw - dw)/2, (sh - dh)/2, dw, dh);
         tctx.restore();
         grabbed = true;
       }
@@ -2522,7 +2442,7 @@ function stitchSoon(){ clearTimeout(stitchTimer); stitchTimer = setTimeout(() =>
 
 $('btnPanoSnap').addEventListener('click', snapPanoFrame);
 const panoOpen = () => !!($('tabPanoBody') && !$('tabPanoBody').hidden);
-$('btnPanoRoll').addEventListener('click', () => { renderHistory(); const r = $('histList') || document.querySelector('.hitem'); if(r && r.scrollIntoView) r.scrollIntoView({behavior: 'smooth', block: 'center'}); log('Roll: tap "🧩 To mural" on the pictures you want, in order.', 'ok'); });
+$('btnPanoRoll').addEventListener('click', () => { renderHistory(); rollShow(); log('Roll: tap "🧩 To mural" on the pictures you want, in order.', 'ok'); });
 $('btnPanoCur').addEventListener('click', () => {
   const el = (lastPlainSrc && lastPlainSrc.el) || (src && !src.pano && src.mod !== 'fresco' && src.el);
   if(!el){ log('No photo on the stage yet.', 'err'); return; }
@@ -4328,8 +4248,8 @@ $('posterScaleMode').addEventListener('change', schedule);
 let stripSaved = {n: 1, gap: false, act: 0};
 function stripSuspend(){ if(stripSaved) return; stripSaved = {n: selectedStrips, gap: posterGap, act: activeStripIdx}; selectedStrips = 1; posterGap = false; activeStripIdx = 0; }
 function stripResume(){ if(!stripSaved) return; selectedStrips = stripSaved.n; posterGap = stripSaved.gap; activeStripIdx = stripSaved.act; stripSaved = null; }
-function stripCardSync(){ const on = !$('tabStripBody').hidden; if(on) stripResume(); else stripSuspend(); $('dotStrip').classList.toggle('on', on && (selectedStrips > 1 || posterGap)); schedule(); }
-function lfStripRestore(){ if(selectedStrips > 1 || posterGap){ stripSaved = null; const c = $('tabStripCard'); if($('tabStripBody').hidden) c.querySelector('.tab-toggle').click(); } }
+function stripCardSync(){ if(!$('tabStripBody').hidden) stripResume(); updTabDots(); schedule(); }
+function lfStripRestore(){ if(selectedStrips > 1 || posterGap){ stripSaved = null; schedule(); } }
 function asciiSync(){ if($('asciiTextRow')) $('asciiTextRow').hidden = $('asciiSet').value !== 'words'; $('frameThickV').textContent = $('frameThick').value; $('asciiOpts').hidden = $('mode').value !== 'ascii'; $('asciiSizeV').textContent = $('asciiSize').value; $('asciiGapV').textContent = $('asciiGap').value; $('frameSizeV').textContent = $('frameSize').value; }
 ['asciiSize', 'asciiGap', 'asciiText', 'frameSize', 'frameFont', 'frameAlign', 'frameThick', 'framePos'].forEach(id => { $(id).addEventListener('input', () => { asciiSync(); schedule(); }); $(id).addEventListener('change', () => { asciiSync(); schedule(); }); });
 $('mode').addEventListener('change', asciiSync); $('asciiSet').addEventListener('change', () => { asciiSync(); schedule(); }); asciiSync();
@@ -5711,7 +5631,7 @@ function liveFxTick(t){
   const w = W, h = Math.max(8, Math.round(vid.videoHeight * W / vid.videoWidth));
   if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
   const x = cv.getContext('2d', {willReadFrequently: true});
-  x.imageSmoothingEnabled = true; x.drawImage(vid, 0, 0, w, h);
+  x.imageSmoothingEnabled = true; x.drawImage(vid, ...liveRect(vid.videoWidth, vid.videoHeight), 0, 0, w, h);
   if(preFx){ try{ const pf = preFx(cv); x.drawImage(pf, 0, 0, w, h); }catch(_){} }   /* Dec 9: Funny Mirror live */
   if($('mode').value === 'off' || !liveFx){ cv.hidden = false; return; }   /* Off look / filter off: colour (mirrored) video */
   const id = x.getImageData(0, 0, w, h), d = id.data, lum = new Float32Array(w * h);
@@ -5929,7 +5849,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.9.5 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.9.7 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
@@ -5946,6 +5866,8 @@ $('stylePanel').addEventListener('click', e => { const b = e.target.closest('but
 
 /* ---------- Mod Store (BETA, V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
 const MODS = [
+  {id: 'tabFrameCard',    icon: '🖼', name: 'Frame',            desc: 'Borders, stamps and your text around the picture', cat: 'transform'},
+  {id: 'tabStripCard',    icon: '🎞', name: 'Strip',            desc: 'One picture in 2 to 10 strips: a big poster', cat: 'shape'},
   {id: 'tabPanoCard',     icon: '🌅', name: 'Mural',            desc: 'Stitch photos into one long print', cat: 'make'},
   {id: 'tabDexpCard',     icon: '🎞', name: 'Double Exposure',  desc: 'Blend two photos', cat: 'make'},
   {id: 'tabZineCard',     icon: '🏷', name: 'Sticker',          desc: 'Useful, cute, labels, QR, favorites', cat: 'make'},
@@ -6056,34 +5978,7 @@ setInterval(() => {
   if(Date.now() - btLastUse > m * 60000){ disconnect(); log('💤 Printer disconnected: nothing printed for ' + m + ' min (saves its battery). Tap Bluetooth to connect again. Change this in Advanced & Debug.', 'warn'); }
 }, 20000);
 
-/* UNDO / REDO for any mod: the photo + every Look / Frame / Strip / mod setting */
-const UNDO = {stack: [], i: -1, busy: false, t: 0, max: 25};
-function undoScope(){ return [...document.querySelectorAll('#lfGrid input[id], #lfGrid select[id], #lfGrid textarea[id], #tabGrid input[id], #tabGrid select[id], #tabGrid textarea[id]')].filter(e => !e.closest('#tabSelfoCard, #tabKidCard, #tabModCard, #tabBlendCard')); }
-function undoSnap(){ const v = {}; undoScope().forEach(e => { if(e.type === 'file') return; v[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; }); return {src, look: currentLookKey, v}; }
-function undoSame(a, b){ if(!a || !b || a.src !== b.src) return false; for(const k in a.v) if(a.v[k] !== b.v[k]) return false; return true; }
-function undoPush(){
-  if(UNDO.busy) return; const s = undoSnap(); if(undoSame(UNDO.stack[UNDO.i], s)) return;
-  UNDO.stack = UNDO.stack.slice(0, UNDO.i + 1); UNDO.stack.push(s); if(UNDO.stack.length > UNDO.max) UNDO.stack.shift(); UNDO.i = UNDO.stack.length - 1; undoSync();
-}
-function undoLater(){ clearTimeout(UNDO.t); UNDO.t = setTimeout(undoPush, 450); }
-function undoSync(){ if(document.body.classList.contains('doodling')){ $('btnUndo').disabled = false; $('btnRedo').disabled = false; return; } $('btnUndo').disabled = UNDO.i <= 0; $('btnRedo').disabled = UNDO.i >= UNDO.stack.length - 1; }
-function undoGo(d){
-  const n = UNDO.i + d; if(n < 0 || n >= UNDO.stack.length) return; clearTimeout(UNDO.t);
-  const s = UNDO.stack[n]; UNDO.busy = true; UNDO.i = n;
-  try{
-    if(s.look && s.look !== currentLookKey && typeof applyLook === 'function') try{ applyLook(s.look); }catch(_){}
-    undoScope().forEach(e => { if(!(e.id in s.v)) return; const cur = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; if(cur === s.v[e.id]) return;
-      if(e.type === 'checkbox' || e.type === 'radio') e.checked = s.v[e.id]; else e.value = s.v[e.id];
-      try{ e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }catch(_){} });
-    if(s.src && s.src !== src){ src = s.src; if(src) src.keepView = true; }
-    draw();
-  } finally { UNDO.busy = false; undoSync(); }
-}
-$('btnUndo').addEventListener('click', e => { if(document.body.classList.contains('doodling')){ $('dpUndo').click(); return; } undoGo(-1); }); $('btnRedo').addEventListener('click', e => { if(document.body.classList.contains('doodling')){ $('dpRedo').click(); return; } undoGo(1); });   /* V1.8.2: ↶ ↷ undo strokes while doodling */
-document.addEventListener('keydown', e => { if(!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; e.preventDefault(); undoGo(e.shiftKey ? 1 : -1); });
-['input', 'change'].forEach(ev => { $('lfGrid').addEventListener(ev, undoLater); $('tabGrid').addEventListener(ev, undoLater); });
-{ const _d = draw; let lastS = null; draw = function(){ const r = _d.apply(this, arguments); if(src && src !== lastS && !UNDO.busy && !stream){ lastS = src; undoLater(); } return r; }; }
-undoSync();
+
 
 /* ====================== Dec 9: mod ON switch ======================
    Closing a mod keeps its effect. While a closed mod is still active, its bubble shows a switch in place of its name
@@ -6105,7 +6000,7 @@ const MOD_ON = {
   tabPixelCard: () => !!(typeof PX !== 'undefined' && PX.on), tabWeirdCard: () => !!(src && src.mod === 'weird'), tabStereoCard: () => !!(src && src.mod === 'stereo'),
   tabStickerSheetCard: () => bmOn('sticker'), tabReceiptCard: () => bmOn('receipt'), tabSmearCard: () => bmOn('smear'), tabHaikuCard: () => bmOn('haiku'),
   tabSketchCard: () => fxOn('sketch'), tabMirrorCard: () => !!(preFx && preFx.mod === 'mirror'), tabDoodleCard: () => bmOn('doodle') || document.body.classList.contains('doodling') || !!(src && src.doodled),
-  tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
+  tabStripCard: () => !stripSaved && (selectedStrips > 1 || !!posterGap), tabFrameCard: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
   tabBlendCard: () => !!(src && src.mod === 'blend'), tabBannerCard: () => !!(src && src.mod === 'banner'), tabUsefulCard: () => !!(src && src.mod === 'useful'), tabPaperCard: () => !!labelLock
 };
 function modOff(id){
@@ -6124,10 +6019,11 @@ function modOff(id){
   if(id === 'tabPixelCard'){ if(typeof pxLiveStop === 'function' && PX.live){ pxLiveStop(); if(stream) stopCam(); } pxPower(false); }
   else if(id === 'tabMirrorCard'){ preFx = null; if(src && src.mod === 'mirror' && src.base) src = src.base; if(stream) liveFxStart(); }
   else if(id === 'tabSketchCard'){ betaFx = null; }
+  else if(id === 'tabStripCard') stripSuspend();
   else if(id === 'tabFrameCard'){ $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); }
   else if(id === 'tabOpticCard'){ if(activeZineSubTab === 'p3Optic') activeZineSubTab = stickerTab(); }
   else if(id === 'tabDoodleCard'){ try{ DP2_noKeep(); dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } }
-  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard'){
+  if(src && src.mod && id !== 'tabPixelCard' && id !== 'tabMirrorCard' && id !== 'tabSketchCard' && id !== 'tabFrameCard' && id !== 'tabStripCard'){
     const back = (lastPlainSrc && !lastPlainSrc.mod) ? lastPlainSrc : (modBase.get(src) || null);
     const made = /^(banner|useful|label|fonts|optic|receipt|haiku|story)$|^gen:|^umod:/.test(String(src.mod)); if(src.mod === 'banner') sidewaysBanner = false;   /* V1.8.2: generated pictures never stay behind */
     if(back) src = back; else if(made) src = null; else { const keep = last && last.canvas ? last.canvas : (src.el || null); src = keep ? {el: keep, w: keep.width, h: keep.height} : null; if(src) log('Kept the picture as it was (no earlier photo to go back to).', 'ok'); }   /* V1.8.1: Sticker sheet off left an empty stage */
@@ -6332,7 +6228,7 @@ const HELP = {
   tabFrameCard: {t: 'Frame', what: 'Put a border and your text around the picture: instant film, cinema stub, film, stamp, receipt, comic and more. Choose the font, size and where the text sits.',
     pic: HSVG('<rect x="55" y="12" width="90" height="86" rx="3"/><rect x="65" y="20" width="70" height="56" fill="#111"/>'),
     ideas: ['Instant film + a name for party guests.', 'Receipt frame with the date for a diary.', 'Comic frame + "POW!" on a pet photo.']},
-  tabStripCard: {t: 'Strip', what: 'Cuts the picture into 2–8 long strips that you print one by one and tape side by side into a big poster. Only active while this tab is open.',
+  tabStripCard: {t: 'Strip', what: 'Cuts the picture into 2–8 long strips that you print one by one and tape side by side into a big poster. Closing it keeps the strips; the ON button puts the whole picture back.',
     pic: HSVG('<rect x="40" y="15" width="38" height="80"/><rect x="82" y="15" width="38" height="80"/><rect x="124" y="15" width="38" height="80"/>'),
     ideas: ['A 3-strip poster of your band.', 'Tape strips with a gap for a window effect.', 'A 6-strip portrait for the fridge.']},
   tabPixelCard: {t: 'Pixel Art', what: 'Switch it ON and the stage becomes a pixel canvas. Start from your photo (7 filters + brightness / contrast) or a blank grid, in black & white or a colour palette. Tools: ✏️ Pencil draws pixels · ⌫ Eraser puts paper back · 🪣 Fill colours a whole area · ▦ Dither paints every other pixel (checkerboard shading) · 💧 Pick takes a colour from your drawing · ✋ Move drags the view when zoomed · ⇋ Mirror copies the left half to the right · # Grid shows / hides the lines (never printed) · ↶ ↷ Undo / Redo. Size = how big the canvas is on screen, Zoom = magnify to fix single pixels.',
@@ -6515,10 +6411,6 @@ $('btnHelpToggle').addEventListener('click', () => { $('aboutOverlay').hidden = 
   setInterval(() => { const hc = $('heatChip'), bc = $('batChip'); if(hc) hc.hidden = !/heat-(warm|hot|crit|warn)/.test(hc.className); if(bc) bc.hidden = !/\d/.test($('batTxt').textContent); }, 700); }
 /* the top bar (model, account, community, help) waits above: scroll up a little to see it */
 
-/* Look · Frame · Strip: one open at a time */
-document.querySelectorAll('#lfGrid > .tab-card > .tab-toggle').forEach(t => t.addEventListener('click', () => {
-  const c = t.closest('.tab-card'); if(!c.classList.contains('open')) return;
-  document.querySelectorAll('#lfGrid > .tab-card.open').forEach(o => { if(o !== c){ const tt = o.querySelector(':scope > .tab-toggle'); if(tt) tt.click(); } }); }));
 /* stage side margin (preview only) */
 { const sm = () => { const v = +$('stageMargin').value; $('stageMarginV').textContent = v + ' mm'; document.documentElement.style.setProperty('--stageMargin', Math.round(v * 8) + 'px'); try{ localStorage.setItem('fotitasStageMargin', v); }catch(_){} };
   try{ const v = localStorage.getItem('fotitasStageMargin'); if(v != null) $('stageMargin').value = v; }catch(_){} $('stageMargin').addEventListener('input', sm); sm(); }
@@ -7454,7 +7346,7 @@ function chalRender(){
     const p = document.createElement('p'); p.textContent = c[0]; card.appendChild(p);
     const row = document.createElement('div'); row.className = 'row';
     const go = pillBtn('▶ ' + (typeof chActLabel === 'function' ? chActLabel(c[1]) : 'Start')); go.addEventListener('click', () => chalGo(c[1]));
-    const rl = pillBtn('🎞 My roll'); rl.addEventListener('click', () => { if(!$('commPage').hidden) commClose(); const h = $('histList'); if(h){ const r = h.getBoundingClientRect(); window.scrollTo({top: scrollY + r.top - 80}); } }); row.appendChild(rl);
+    const rl = pillBtn('🎞 My roll'); rl.addEventListener('click', () => { if(!$('commPage').hidden) commClose(); rollShow(); }); row.appendChild(rl);
     const dn = pillBtn(chalDone(kind, key) ? '✓ Done' : '☐ Done'); dn.addEventListener('click', () => { try{ localStorage.setItem('fotitasChal:' + kind + ':' + key, chalDone(kind, key) ? '0' : '1'); }catch(_){} chalRender(); });
     row.prepend(go); row.append(dn); card.appendChild(row); box.appendChild(card);
   });
@@ -8163,11 +8055,6 @@ function pxRender(){
   $('pxInfo').textContent = PX.cols + ' × ' + PX.rows + ' pixels · each prints ' + Math.max(1, Math.floor(W / PX.cols)) + ' dots wide';
   pxView();
 }
-function pxView(){
-  const v = +$('pxSize').value, mag = +$('pxMag').value;
-  document.body.style.setProperty('--pxh', v + 'vh'); $('pxCv').style.height = 'calc(' + v + 'vh * ' + mag + ')';
-  $('pxSizeV').textContent = v + '%'; $('pxMagV').textContent = mag + '×';
-}
 function pxSwatches(){
   const box = $('pxPalette'), pal = pxPal(); box.innerHTML = '';
   if(PX.col >= pal.length) PX.col = pxDarkest(pal);
@@ -8185,7 +8072,7 @@ function pxCanvasOut(){
 function pxSync(){
   if(!PX.on) return;
   const c = pxCanvasOut(); sidewaysBanner = false; rot = 0; mirror = false;
-  src = {el: c, w: c.width, h: c.height, mod: 'pixel'}; draw(); updTabDots();
+  src = {el: c, w: c.width, h: c.height, mod: 'pixel', keepView: true}; draw(); updTabDots();
 }
 function pxNew(cols, rows){ PX.cols = cols; PX.rows = rows; PX.d = new Int16Array(cols * rows); PX.undo = []; PX.redo = []; pxRender(); }
 function pxGrabPhoto(){
@@ -8252,7 +8139,7 @@ function pxFill(c, r){
 }
 $('pxCv').addEventListener('pointerdown', e => {
   e.preventDefault();
-  if(PX.tool === 'pan'){ const w = $('pxWrap'); PX.pan = {x: e.clientX, y: e.clientY, sl: w.scrollLeft, st: w.scrollTop}; try{ $('pxCv').setPointerCapture(e.pointerId); }catch(_){} return; }
+  if(PX.tool === 'pan'){ PX.pan = {x: e.clientX, y: e.clientY, cx: cropCx, cy: cropCy}; try{ $('pxCv').setPointerCapture(e.pointerId); }catch(_){} return; }
   const p = pxCell(e); if(!p) return;
   if(PX.tool === 'pick'){ PX.col = PX.d[p[1] * PX.cols + p[0]]; PX.tool = 'pen'; pxTools(); pxSwatches(); return; }
   pxPush();
@@ -8261,7 +8148,7 @@ $('pxCv').addEventListener('pointerdown', e => {
   try{ $('pxCv').setPointerCapture(e.pointerId); }catch(_){}
 });
 $('pxCv').addEventListener('pointermove', e => {
-  if(PX.pan){ const w = $('pxWrap'); w.scrollLeft = PX.pan.sl - (e.clientX - PX.pan.x); w.scrollTop = PX.pan.st - (e.clientY - PX.pan.y); return; }
+  if(PX.pan){ const q = $('pxCv').getBoundingClientRect(); cropCx = PX.pan.cx - (e.clientX - PX.pan.x) / q.width; cropCy = PX.pan.cy - (e.clientY - PX.pan.y) / q.height; clampCrop(); zoomChanged(); return; }
   if(!PX.drawing) return; const p = pxCell(e); if(!p) return; pxLine(PX.last, p); PX.last = p; pxRender();
 });
 ['pointerup', 'pointercancel'].forEach(ev => $('pxCv').addEventListener(ev, () => { PX.pan = null; if(PX.drawing){ PX.drawing = false; pxSync(); } }));
@@ -8280,7 +8167,6 @@ function pxSetColour(on){
 $('pxModeBW').addEventListener('click', () => pxSetColour(false));
 $('pxModeCol').addEventListener('click', () => pxSetColour(true));
 $('pxPal').addEventListener('change', () => { if(PX.base) pxFromPhoto(true); else { pxSwatches(); pxRender(); pxSync(); } });
-['pxSize', 'pxMag'].forEach(id => $(id).addEventListener('input', pxView));
 ['pxBr', 'pxCt'].forEach(id => $(id).addEventListener('input', () => { $(id + 'V').textContent = $(id).value; }));
 ['pxBr', 'pxCt', 'pxFilter', 'pxCols'].forEach(id => $(id).addEventListener('change', () => { if(PX.live) return; if(pxGrabPhoto()) pxFromPhoto(true); }));
 { let pxT = 0; ['pxBr', 'pxCt'].forEach(id => $(id).addEventListener('input', () => { if(PX.live) return; clearTimeout(pxT); pxT = setTimeout(() => { if(pxGrabPhoto()) pxFromPhoto(true); }, 150); })); }   /* Dec 9: options apply while sliding; live picks them up every frame */
@@ -8297,11 +8183,11 @@ function pxPower(on){
     if(stream) stopCam();
     PX.prevSrc = src && src.mod !== 'pixel' ? src : null; PX.prevLook = currentLookKey;
     if(typeof applyLook === 'function') applyLook('off');
-    $('pxWrap').parentNode.insertBefore(pxHome, $('pxWrap')); $('pxStageHost').prepend($('pxWrap')); $('pxStageHost').appendChild($('pxViewRow'));
+    $('pxWrap').parentNode.insertBefore(pxHome, $('pxWrap')); $('pxStageHost').prepend($('pxWrap'));
     if(!PX.d.some(v => v) && !pxFromPhoto(true)) pxRender();
     pxSync(); scrollToStage();
   } else {
-    pxHome.parentNode.insertBefore($('pxWrap'), pxHome); pxHome.parentNode.insertBefore($('pxViewRow'), pxHome.nextSibling);
+    pxHome.parentNode.insertBefore($('pxWrap'), pxHome);
     if(PX.prevLook && typeof applyLook === 'function') applyLook(PX.prevLook);
     src = PX.prevSrc; PX.prevSrc = null; if(src) draw(); else { last = null; schedule(); } updTabDots();
   }

@@ -75,9 +75,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 /* Decoupage: opening it cuts the photo out (so it is ON, with its switch, like the other mods) */
 document.querySelector('#tabCollageCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabCollageCard').classList.contains('open') && src && !src.mod && !src.pano){ try{ cutOriginal = null; cutEdits = null; cutRun(); }catch(_){} } }, 60));
 /* General: live view size, filter + crop button colours */
-$('panX').addEventListener('input', e => { if(!stream || src) return; e.stopImmediatePropagation(); const k = .35 + (+$('panX').value / 1000) * .65; document.documentElement.style.setProperty('--liveScale', k); }, true);
 setInterval(() => {
-  const live = !!stream && !src; document.body.classList.toggle('live-size', live); if(live && $('panX').disabled){ $('panX').disabled = false; $('panX').value = Math.round(((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--liveScale')) || 1) - .35) / .65 * 1000); }
   $('btnLiveFx').classList.toggle('fx-on', !!liveFx && !viewRaw); $('btnLiveFx').classList.toggle('fx-off', !liveFx || !!viewRaw);
   $('btnCanvas').classList.toggle('crop-on', !!canvasMode);
 }, 400);

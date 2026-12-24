@@ -49,9 +49,9 @@ setTimeout(async ()=>{
  ev(`$('stripBar').querySelector('button').click()`);
  T('header button selects strip 1',()=>ev('activeStripIdx')===0?'ok':(()=>{throw new Error('no')})());
  // 4. mod store
- // V1.7.3: Strip is no longer a mod; it cuts only while its tab is open
+ // V1.9.7 (owner, 2026-12-24): Strip is an ordinary SHAPE mod: closing keeps it, OFF stops it and remembers the number
  ev(`$('tabStripBody').hidden=false; stripCardSync(); $('stripChoiceBar').querySelector('[data-strips="3"]').click(); $('tabStripBody').hidden=true; stripCardSync()`);
- T('closing the Strip tab stops strips (settings kept)',()=>{ const r=ev(`[selectedStrips, stripSaved && stripSaved.n, !MODS.some(m=>m.id==='tabPosterCard')]`); if(r[0]!==1||r[1]!==3||!r[2]) throw new Error(r); return r.join(' ')});
+ T('closing Strip keeps the strips; OFF stops them (settings kept)',()=>{ const r=ev(`[selectedStrips]`); ev(`modOff('tabStripCard')`); const q=ev(`[selectedStrips, stripSaved && stripSaved.n, !MODS.some(m=>m.id==='tabPosterCard')]`); if(r[0]!==3||q[0]!==1||q[1]!==3||!q[2]) throw new Error(r+' '+q); return q.join(' ')});
  ev(`$('btnModMin').click()`);
  T('minimal kit',()=>ev(`MODS.filter(m=>!$(m.id).hidden).map(m=>m.name).join(', ')`));
  ev(`$('btnModAll').click()`);

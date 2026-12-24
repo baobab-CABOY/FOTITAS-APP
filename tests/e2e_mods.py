@@ -10,7 +10,7 @@ PHOTO = """(()=>{const c=document.createElement('canvas');c.width=640;c.height=4
   window.fotQuiet=0; src={el:c,w:640,h:480}; lastPlainSrc=src; draw();})()"""
 # mods that need something from you before they make a picture (two photos, a capture, a frame, a label size, painting):
 # they only have to switch OFF and Reset cleanly. Every other mod must be ON as soon as it is opened. (docs/MOD-FORMAT.md "Consistent mods")
-NEEDS_INPUT = {'tabPanoCard','tabDexpCard','tabWeirdCard','tabStereoCard','tabSmearCard','tabFrameCard','tabBlendCard','tabPaperCard','tabUserModCard','tabVideoCard','tabMaskCard','tabStoryCard'}
+NEEDS_INPUT = {'tabPanoCard','tabDexpCard','tabWeirdCard','tabStereoCard','tabSmearCard','tabFrameCard','tabStripCard','tabBlendCard','tabPaperCard','tabUserModCard','tabVideoCard','tabMaskCard','tabStoryCard'}
 async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])

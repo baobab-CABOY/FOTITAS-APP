@@ -128,11 +128,14 @@
   const wrap=$z('z8PageWrap'),zrow=document.querySelector('.z8-zoom-row'),prow=document.querySelector('.z8-page-move'),host=$z('z8StageHost'),mark1=document.createComment('z8 page'),mark2=document.createComment('z8 zoom'),mark3=document.createComment('z8 move');
   wrap.parentNode.insertBefore(mark1,wrap);zrow.parentNode.insertBefore(mark2,zrow);prow.parentNode.insertBefore(mark3,prow);
   window.z8Mode=on=>{document.body.classList.toggle('z8-on',!!on);setTimeout(()=>{try{renderHistory();}catch(_){}},0);document.body.classList.remove('z8-photo');$z('z8ViewPhoto').textContent='🖼 Photo';
-    if(on){host.appendChild(wrap);host.appendChild(prow);host.appendChild(zrow);sync();}else{mark1.parentNode.insertBefore(wrap,mark1);mark2.parentNode.insertBefore(zrow,mark2);mark3.parentNode.insertBefore(prow,mark3);}};
+    if(on){host.appendChild(wrap);sync();}else{mark1.parentNode.insertBefore(wrap,mark1);mark2.parentNode.insertBefore(zrow,mark2);mark3.parentNode.insertBefore(prow,mark3);}};
   $z('z8ViewPhoto').addEventListener('click',()=>{const ph=document.body.classList.toggle('z8-photo');$z('z8ViewPhoto').textContent=ph?'📖 Page':'🖼 Photo';
     if(ph){const b=document.createElement('button');b.type='button';b.id='z8BackToPage';b.className='pill';b.textContent='📖 Back to the zine page';b.addEventListener('click',()=>{document.body.classList.remove('z8-photo');b.remove();});b.style.cssText='width:100%;margin-top:6px';document.querySelector('.stage-tools').insertAdjacentElement('afterend',b);}
     else{const b=$z('z8BackToPage');if(b)b.remove();}});
   window.z8PageCanvas=()=>pageCanvas(active,1);
+  const copy=p=>({...p,texts:p.texts.map(t=>({...t})),images:p.images.map(t=>({...t}))}),key=(p,id)=>JSON.stringify(p,(k,v)=>k==='el'?id(v):v);
+  window.z8State={get:id=>{const l=pages.map(p=>copy(ensurePage(p)));return {l,ks:l.map(p=>key(p,id)),k:l.map(p=>key(p,id)).join(),demo:isDemo,id};},   /* src/app/undo.js */
+    set:s=>{const at=pages.findIndex((p,i)=>key(ensurePage(p),s.id)!==s.ks[i]);pages=s.l.map(copy);isDemo=s.demo;if(at>=0)active=at;drag=null;sync();}};
   window.z8Cook=cv=>{clearDemo();const p=ensurePage(pages[active]);if(p.images.length>=8){log('Cook: this page already has 8 pictures. Remove one first.','err');return;}
     const im=new Image();im.onload=()=>{const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;p.images.push({el:im,x:50,y:50,w,h,scale:100,rot:0,bright:100,contrast:100,sat:100,gray:0,z:topZ(p),cooked:true});selected={type:'image',index:p.images.length-1};
       document.body.classList.remove('z8-photo');const b=$z('z8BackToPage');if(b)b.remove();sync();log('🍳 Cooked: your photo fills page '+(active+1)+' (layer "Cooked '+p.images.length+'").','ok');};
