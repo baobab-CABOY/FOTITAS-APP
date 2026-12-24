@@ -9,13 +9,13 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 - **Test:** `tests/t21.js` (name, 72-byte rows, centred ink, doctor answer), `tests/t26.js` (list). Simulation only: **needs the owner's print**.
 - **Owner print 2026-12-23, build `17f3557`, Chrome on a Mac:** recognised by itself, three photos printed whole at 576 dots; picture a little too far right, and only 48 mm wide on a 56 mm paper.
 - **Second try, build `d184082` (54 mm wide, moved 1.25 mm left): owner print 2026-12-23, wrong.** The picture touched the left edge (about 0 mm left, 2.7 mm right). Undoing the shift gives about 0.2 mm off the middle; the first print, without a shift, was 1.1 mm off. So the paper itself had moved about 1.3 mm between the prints (cover opened in between): a fixed correction cannot work.
-- **Third fix (`src/app/tune.js`, not printed yet):** no shift; photo 52 mm wide in the middle of the head (1 mm margins), and sliders per printer for margins and position. Test: `tests/t30.js`.
+- **Third fix (`src/app/tune.js`, not printed yet):** no shift; photo 52 mm wide in the middle of the head (1 mm margins), and sliders per printer for margins and position. Test: `tests/t31.js`.
 - **Uncertain:** `Q218` = M221 rests on one printer.
 
 ## 2026-12-23 · Labels: zoom and crop behave differently from a roll (Claude)
 - **Report:** owner: framing, cropping and labels act weird on the Rongta only.
 - **Found:** same picture engine on every printer (M110, Rongta, M02X, PeriPage gave the same dots in simulation at each step, apart from a frame-size difference of up to 2 % that also varies on one printer). What differs is label mode, whatever the printer: with a frame, zoom enlarged the finished picture, frame included; after a crop, the zoom inside the crop was lost and a second zoom stayed on top.
-- **Fix:** with a frame, a caption or a crop, zoom and move act on the photo, as on a roll (`labelPan` in `legacy/01-main.js`, `src/app/tune.js`). Without them, nothing changed: 100 % = whole picture. Test: `t30` on Rongta and M110. **Whether this is all the owner saw is not confirmed.**
+- **Fix:** with a frame, a caption or a crop, zoom and move act on the photo, as on a roll (`labelPan` in `legacy/01-main.js`, `src/app/tune.js`). Without them, nothing changed: 100 % = whole picture. Test: `t31` on Rongta and M110. **Whether this is all the owner saw is not confirmed.**
 
 ## 2026-12-23 · OPEN: Roll and cloud lose, hide and double pictures (Claude)
 - **Symptom (owner):** the Roll is empty after signing in on the beta; cloud pictures show up or not, "quite random".

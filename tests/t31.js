@@ -13,7 +13,7 @@ const d=new JSDOM(require('./inline.js')(process.argv[2]),{runScripts:'dangerous
   w.innerHeight=800; w.Element.prototype.scrollIntoView=function(){};
 }});
 const w=d.window;
-/* t30: the print settings every printer shares, wide photos on the M221, zoom and crop on labels (src/app/tune.js). Simulation only: NOT proof on paper. */
+/* t31: the print settings every printer shares, wide photos on the M221, zoom and crop on labels (src/app/tune.js). Simulation only: NOT proof on paper. */
 setTimeout(async ()=>{
  const ev=c=>w.eval(c); let fails=0;
  const T=(n,f)=>{try{const r=f();console.log('OK  ',n,r===undefined?'':r)}catch(e){fails++;console.log('FAIL',n,e.message)}};
@@ -110,5 +110,5 @@ setTimeout(async ()=>{
   ev(`$('frame').value='none'; $('frame').dispatchEvent(new Event('change')); draw()`); await wait(150);
   ev('canvasMode=true; canvasW=.5; canvasH=.5; applyZoom(); draw()'); ev('canvasMode=false; applyZoom(); draw()'); await wait(80); await zoom(180); T(n+' label with a crop: the crop is kept, one zoom only',()=>{ ok(ev('canvasW')===.5&&z()[0]===180,z().join()); });
   ev(`document.querySelector('#ppZoom [data-z="fill"]').click()`); await wait(80); T(n+' "Fill the label" drops the crop and fills',()=>ok(ev('canvasW')===1&&z()[0]===100&&z()[1]>1,z().join())); }
- console.log(fails?'t30: '+fails+' FAILED':'t30: all passed'); process.exit(fails?1:0);
+ console.log(fails?'t31: '+fails+' FAILED':'t31: all passed'); process.exit(fails?1:0);
 },50);
