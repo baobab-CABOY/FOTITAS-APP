@@ -13,7 +13,8 @@
 //                 one safe use removed and one unsafe use added keeps the count. The real rule is 4.
 // 3. btWrites     `.writeValue(` / `.writeValueWithoutResponse(` calls outside src/engine/transport/.
 //                 Expires at task 2.12, when a lint forbids Bluetooth outside transport/ entirely.
-// 4. src/         zero raw innerHTML in new code (src/), no exceptions.
+// 4. src/         zero raw innerHTML in new code (src/). The mods that moved out of legacy/ on 2026-12-24 brought theirs along:
+//                 movedHtml in budget.json counts them per file. A count may only go down, a file may never be added.
 // 5. ids          every id is unique: static ids in index.html plus literal id="..." in legacy/ templates.
 //
 // When a limit is more than `slack` above today's number, CI fails and asks for --update,
@@ -36,26 +37,27 @@ const RE_INNER = /\.innerHTML\s*\+?=(?!=)/g;
 const RE_BT = /\.writeValue(?:WithoutResponse)?\s*\(/g;
 
 export function measure(){
-  const m = {legacyBytes: 0, innerHTML: count(html, RE_INNER), btWrites: 0, where: {innerHTMLsrc: [], btWrites: [], dupIds: []}};
+  const m = {legacyBytes: 0, innerHTML: count(html, RE_INNER), btWrites: 0, html: {}, where: {innerHTMLsrc: [], btWrites: [], dupIds: []}};
   for(const f of legacy){ const t = rd(f); m.legacyBytes += Buffer.byteLength(t); m.innerHTML += count(t, RE_INNER); }
   for(const f of [...legacy, ...src].filter(f => !f.startsWith('src/engine/transport/'))){
     rd(f).split('\n').forEach((l, i) => { if(RE_BT.test(l)) m.where.btWrites.push(f + ':' + (i + 1)); RE_BT.lastIndex = 0; m.btWrites += count(l, RE_BT); });
   }
-  for(const f of src) rd(f).split('\n').forEach((l, i) => { if(/\.innerHTML\s*\+?=(?!=)|insertAdjacentHTML|outerHTML\s*=/.test(l)) m.where.innerHTMLsrc.push(f + ':' + (i + 1)); });
+  for(const f of src) rd(f).split('\n').forEach((l, i) => { if(/\.innerHTML\s*\+?=(?!=)|insertAdjacentHTML|outerHTML\s*=/.test(l)) { m.where.innerHTMLsrc.push(f + ':' + (i + 1)); m.html[f] = (m.html[f] || 0) + 1; } });
   const ids = {};
   const add = (id, where) => (ids[id] = ids[id] || []).push(where);
   for(const x of html.matchAll(/\sid="([^"]+)"/g)) add(x[1], 'index.html');
-  for(const f of legacy) for(const x of rd(f).matchAll(/\bid=\\?["']([A-Za-z][\w-]*)\\?["']/g)) add(x[1], f);
+  for(const f of [...legacy, ...src]) for(const x of rd(f).matchAll(/\bid=\\?["']([A-Za-z][\w-]*)\\?["']/g)) add(x[1], f);
   m.where.dupIds = Object.entries(ids).filter(([, w]) => w.length > 1).map(([id, w]) => id + ' (' + w.join(', ') + ')');
   return m;
 }
 
-const b = JSON.parse(fs.readFileSync(BUDGET, 'utf8'));
+const b = JSON.parse(fs.readFileSync(BUDGET, 'utf8')); b.movedHtml = b.movedHtml || {};
 const m = measure();
 
 if(process.argv.includes('--update')){
   let changed = false;
   for(const k of ['legacyBytes', 'innerHTML', 'btWrites']) if(m[k] < b.limits[k]){ console.log(k + ': ' + b.limits[k] + ' → ' + m[k]); b.limits[k] = m[k]; changed = true; }
+  for(const f of Object.keys(b.movedHtml)) if((m.html[f] || 0) < b.movedHtml[f]){ console.log(f + ' raw HTML: ' + b.movedHtml[f] + ' → ' + (m.html[f] || 0)); if(m.html[f]) b.movedHtml[f] = m.html[f]; else delete b.movedHtml[f]; changed = true; }
   if(changed){ b.updated = new Date().toISOString().slice(0, 10); fs.writeFileSync(BUDGET, JSON.stringify(b, null, 2) + '\n'); }
   else console.log('nothing to lower');
   process.exit(0);
@@ -69,9 +71,11 @@ for(const k of ['legacyBytes', 'innerHTML', 'btWrites']){
     fails.push(k + ' grew: ' + now + ' > ' + lim + (k === 'btWrites' ? ' (' + m.where.btWrites.join(', ') + ')' : '') + (k === 'legacyBytes' ? '. Old code may only shrink: put new code in src/ (urgent fix: raise legacyBytes in scripts/budget.json in this PR and say so; the owner approves it with "merge")' : ''));
   } else if(lim - now > slack) fails.push(k + ' shrank to ' + now + ' (limit ' + lim + '): run `node scripts/budget.mjs --update` and commit scripts/budget.json to lock it in');
 }
-if(m.where.innerHTMLsrc.length) fails.push('raw HTML in src/ (use textContent or the safe helper): ' + m.where.innerHTMLsrc.join(', '));
+for(const f of new Set([...Object.keys(m.html), ...Object.keys(b.movedHtml)])){ const now = m.html[f] || 0, lim = b.movedHtml[f] || 0;
+  if(now > lim) fails.push('raw HTML in src/ (use textContent or the safe helper): ' + m.where.innerHTMLsrc.filter(x => x.startsWith(f + ':')).join(', ') + (lim ? ' (limit ' + lim + ')' : ''));
+  else if(now < lim) fails.push(f + ' has less raw HTML (' + now + ' < ' + lim + '): run `node scripts/budget.mjs --update`'); }
 if(m.where.dupIds.length) fails.push('id used more than once: ' + m.where.dupIds.join('; '));
 rows.forEach(r => console.log(r));
-console.log('src/ raw HTML: ' + m.where.innerHTMLsrc.length + ' · duplicate ids: ' + m.where.dupIds.length);
+console.log('src/ raw HTML (moved mods only): ' + m.where.innerHTMLsrc.length + ' · duplicate ids: ' + m.where.dupIds.length);
 if(fails.length){ fails.forEach(f => console.log('FAIL ' + f)); process.exit(1); }
 console.log('budget: all within limits');

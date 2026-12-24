@@ -5,7 +5,7 @@
    The host never names a mod. It does: the list for the Mod Store, ON test, OFF, Reset, help, and the tabs inside an open mod (src/core/mods/panel.js). */
 const MODHOST = {all: [], card: Object.create(null)};
 const MOD_FAMILIES = ['look', 'make', 'transform', 'shape', 'experience', 'root', 'diy', 'store'];
-/* {id, card, icon, name, desc, family, panel, on?, off?, reset?, tabs?, help?, sizes, beta?, ownPicture?, needsInput?, home?, render?}: every field is explained in docs/MODS.md §2 */
+/* {id, card, icon, name, desc, family, panel, on?, off?, idle?, reset?, hd?, hdLive?, tabs?, help?, sizes, beta?, ownPicture?, home?, root?, stay?}: every field is explained in docs/MODS.md §2 */
 function defineMod(d){
   if(!/^[a-z][a-z0-9-]*$/.test(d.id || '') || !/^tab\w+Card$/.test(d.card || '')) throw new Error('defineMod: bad id or card: ' + d.id);
   if(MODHOST.card[d.card] || MODHOST.all.some(m => m.id === d.id)) throw new Error('defineMod: twice: ' + d.id);

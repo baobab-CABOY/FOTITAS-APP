@@ -9,6 +9,8 @@ const UMOD = (() => {
   const COL = ['black', 'white'];
   const N = (min, max, def) => ({t: 'n', min, max, def}), E = (vals, def) => ({t: 'e', vals, def}), S = (max, def) => ({t: 's', max, def});
   const FONTS = ['mono', 'typewriter', 'courier', 'cutive', 'zmarker', 'scrawl', 'bangers', 'glitch', 'graffiti', 'scribble', 'dynamo', 'serif', 'sans'];
+  /* settings that are a number of pixels: true for a picture of 1000 px on its long side; HD makes them bigger by the same share, so SD and HD look alike */
+  const PIXELS = {blur: ['radius'], pixelate: ['size'], scanlines: ['gap', 'thickness'], halftone: ['size'], wave: ['amp']};
   /* the whole menu: op → its settings (anything else is refused) */
   const OPS = {
     grayscale: {}, invert: {}, emboss: {},
@@ -28,13 +30,25 @@ const UMOD = (() => {
   };
   const bad = m => { const e = new Error(m); e.umod = true; throw e; };
   const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, max);
+  /* openmod/1 (docs/MOD-PROTOCOL.md): the same mod with a header any app can read. It becomes the format below, then passes the very same checks. */
+  const NAMES = v => { if(v && typeof v === 'object'){ const l = typeof window !== 'undefined' && window.__i18n ? window.__i18n.lang : 'en'; return has(v, l) && typeof v[l] === 'string' ? v[l] : typeof v.en === 'string' ? v.en : Object.values(v).find(x => typeof x === 'string') || ''; } return v; };
+  function fromOpen(j){
+    if(j.kind !== undefined && j.kind !== 'effect') bad('This mod is a "' + str(j.kind, 20) + '". This version of FOTITAS runs "effect" mods.');
+    const need = (j.needs && typeof j.needs === 'object' && j.needs) || {}, steps = j.body && j.body.steps;
+    if(Array.isArray(need.steps)){ const no = need.steps.filter(x => typeof x !== 'string' || !has(OPS, x)); if(no.length) bad('This mod needs something this version of FOTITAS does not have: ' + no.slice(0, 5).map(x => str(x, 20)).join(', ') + '.'); }
+    if(need.photos !== undefined && need.photos !== 0 && need.photos !== 1) bad('This mod needs ' + str(need.photos, 6) + ' photos. This version of FOTITAS gives a mod one photo.');
+    if(Array.isArray(need.tools) && need.tools.length) bad('This mod needs tools this version of FOTITAS does not have: ' + need.tools.slice(0, 5).map(x => str(x, 20)).join(', ') + '.');
+    if(Array.isArray(j.assets) && j.assets.length) bad('This mod has pictures inside. This version of FOTITAS cannot open them yet.');
+    return {fotitas_mod: 1, id: str(j.id, 80).replace(/\//g, '-'), name: NAMES(j.name), icon: j.icon, author: j.author, version: j.version, desc: NAMES(j.desc),
+      controls: (Array.isArray(j.controls) ? j.controls : []).map(c => c && typeof c === 'object' ? {...c, label: NAMES(c.label)} : c), steps}; }
   function parse(text){
     if(typeof text !== 'string') bad('Not a text file.');
     if(text.length > LIM.bytes) bad('The file is too big (64 KB max).');
     let j; try{ j = JSON.parse(text); }catch(_){ bad('This is not a .fotitas mod (it is not valid JSON).'); }
+    const open = !!(j && typeof j === 'object' && j.format === 'openmod/1'), head = open ? {format: 'openmod/1', license: str(j.license, 30), basedOn: str(j.basedOn, 100)} : null; if(open) j = fromOpen(j);
     if(!j || typeof j !== 'object' || j.fotitas_mod !== 1) bad('This is not a .fotitas mod (missing "fotitas_mod": 1).');
     const m = {fotitas_mod: 1, id: str(j.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, ''), name: str(j.name, 40).trim(), icon: Array.from(str(j.icon || '🧩', 16)).slice(0, 2).join('') || '🧩',
-      author: str(j.author || 'someone', 32), desc: str(j.desc, LIM.str), version: str(j.version || '1', 10), controls: [], steps: []};
+      author: str(j.author || 'someone', 32), desc: str(j.desc, LIM.str), version: str(j.version || '1', 14), controls: [], steps: []};
     if(!m.id) bad('The mod needs an "id" (letters, numbers, dashes).'); if(!m.name) bad('The mod needs a "name".');
     const ctl = Array.isArray(j.controls) ? j.controls : [];
     if(ctl.length > LIM.controls) bad('Too many controls (8 max).');
@@ -59,6 +73,7 @@ const UMOD = (() => {
         else o[k] = str(s[k], p.max); });
       m.steps.push(o); });
     if(m.steps.filter(s => HEAVY.has(s.op)).length > LIM.heavy) bad('Too many heavy steps (blur, sharpen, emboss, edges, halftone, kaleido, wave, swirl): ' + LIM.heavy + ' max.');
+    if(head) m.open = head;
     return m;
   }
   function num(v, d){ return typeof v === 'number' && isFinite(v) ? v : d; }
@@ -77,9 +92,9 @@ const UMOD = (() => {
   const px = (c, fn) => { const x = ctx(c), id = x.getImageData(0, 0, c.width, c.height); fn(id.data, c.width, c.height); x.putImageData(id, 0, 0); return c; };
   const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
   const lut = (c, f) => { const t = new Uint8ClampedArray(256); for(let i = 0; i < 256; i++) t[i] = f(i); return px(c, d => { for(let i = 0; i < d.length; i += 4){ d[i] = t[d[i]]; d[i + 1] = t[d[i + 1]]; d[i + 2] = t[d[i + 2]]; } }); };
-  const conv = (c, k, add) => { const w = c.width, h = c.height, s = ctx(c).getImageData(0, 0, w, h).data, o = cv(w, h);
+  const conv = (c, k, add, q0 = 1) => { const w = c.width, h = c.height, s = ctx(c).getImageData(0, 0, w, h).data, o = cv(w, h);
     return px(o, d => { for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ let r = 0, g = 0, b = 0, n = 0;
-      for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++){ const q = ((clamp(y + j, 0, h - 1)) * w + clamp(x + i, 0, w - 1)) * 4, kk = k[n++]; r += s[q] * kk; g += s[q + 1] * kk; b += s[q + 2] * kk; }
+      for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++){ const q = ((clamp(y + j * q0, 0, h - 1)) * w + clamp(x + i * q0, 0, w - 1)) * 4, kk = k[n++]; r += s[q] * kk; g += s[q + 1] * kk; b += s[q + 2] * kk; }
       const p = (y * w + x) * 4; d[p] = r + add; d[p + 1] = g + add; d[p + 2] = b + add; d[p + 3] = 255; } }); };
   const remap = (c, f) => { const w = c.width, h = c.height, s = ctx(c).getImageData(0, 0, w, h).data, o = cv(w, h);
     return px(o, d => { for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const [u, v] = f(x, y, w, h), sx = clamp(Math.round(u), 0, w - 1), sy = clamp(Math.round(v), 0, h - 1), q = (sy * w + sx) * 4, p = (y * w + x) * 4;
@@ -99,10 +114,12 @@ const UMOD = (() => {
         for(let x = 0; x < w; x++){ t[(y * w + x) * 4 + ch] = a / (2 * r + 1); a += d[(y * w + Math.min(w - 1, x + r + 1)) * 4 + ch] - d[(y * w + Math.max(0, x - r)) * 4 + ch]; } }
         for(let x = 0; x < w; x++) for(let ch = 0; ch < 3; ch++){ let a = 0; for(let y = -r; y <= r; y++) a += t[(clamp(y, 0, h - 1) * w + x) * 4 + ch];
         for(let y = 0; y < h; y++){ d[(y * w + x) * 4 + ch] = a / (2 * r + 1); a += t[(Math.min(h - 1, y + r + 1) * w + x) * 4 + ch] - t[(Math.max(0, y - r) * w + x) * 4 + ch]; } } } }); },
-    sharpen: (c, p) => { const a = p.amount / 100; return conv(c, [0, -a, 0, -a, 1 + 4 * a, -a, 0, -a, 0], 0); },
-    emboss: c => conv(c, [-2, -1, 0, -1, 1, 1, 0, 1, 2], 0),
-    edges: (c, p) => { const e = conv(RUN.grayscale(c), [-1, -1, -1, -1, 8, -1, -1, -1, -1], 0), a = p.amount / 100; return px(e, d => { for(let i = 0; i < d.length; i += 4){ const v = 255 - d[i] * a; d[i] = d[i + 1] = d[i + 2] = v; } }); },
-    noise: (c, p) => { let s = Math.round(p.seed) || 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const a = p.amount * 2.55;
+    sharpen: (c, p, o, q) => { const a = p.amount / 100; return conv(c, [0, -a, 0, -a, 1 + 4 * a, -a, 0, -a, 0], 0, q); },
+    emboss: (c, p, o, q) => conv(c, [-2, -1, 0, -1, 1, 1, 0, 1, 2], 0, q),
+    edges: (c, p, o, q) => { const e = conv(RUN.grayscale(c), [-1, -1, -1, -1, 8, -1, -1, -1, -1], 0, q), a = p.amount / 100; return px(e, d => { for(let i = 0; i < d.length; i += 4){ const v = 255 - d[i] * a; d[i] = d[i + 1] = d[i + 2] = v; } }); },
+    noise: (c, p, o, q) => { let s = Math.round(p.seed) || 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const a = p.amount * 2.55;
+      if(q > 1){ return px(c, (d, w, h) => { const gw = Math.ceil(w / q), g = new Float32Array(gw * Math.ceil(h / q)); for(let i = 0; i < g.length; i++) g[i] = (r() - 0.5) * a;   /* HD: the same grain, each speck q pixels wide */
+        for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const n = g[(y / q | 0) * gw + (x / q | 0)], i = (y * w + x) * 4; d[i] += n; d[i + 1] += n; d[i + 2] += n; } }); }
       return px(c, d => { for(let i = 0; i < d.length; i += 4){ const n = (r() - 0.5) * a; d[i] += n; d[i + 1] += n; d[i + 2] += n; } }); },
     pixelate: (c, p) => { const s = Math.max(1, Math.round(p.size)), t = cv(Math.ceil(c.width / s), Math.ceil(c.height / s)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
       return draw(c.width, c.height, x => { x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, t.width * s, t.height * s); }); },
@@ -117,8 +134,8 @@ const UMOD = (() => {
       return draw(w, h, x => x.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, 0, 0, w, h)); },
     vignette: (c, p) => draw(c.width, c.height, x => { const w = c.width, h = c.height; x.drawImage(c, 0, 0); const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.hypot(w, h) / 2);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + p.amount / 100 + ')'); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
-    scanlines: (c, p) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); x.fillStyle = 'rgba(0,0,0,' + p.darkness / 100 + ')'; const g = Math.round(p.gap), t = Math.min(g, Math.round(p.thickness)); for(let y = 0; y < c.height; y += g) x.fillRect(0, y, c.width, t); }),
-    halftone: (c, p) => { const s = Math.round(p.size), d = ctx(c).getImageData(0, 0, c.width, c.height).data;
+    scanlines: (c, p) => draw(c.width, c.height, x => { x.drawImage(c, 0, 0); x.fillStyle = 'rgba(0,0,0,' + p.darkness / 100 + ')'; const g = Math.max(1, Math.round(p.gap)), t = Math.min(g, Math.max(1, Math.round(p.thickness))); for(let y = 0; y < c.height; y += g) x.fillRect(0, y, c.width, t); }),
+    halftone: (c, p) => { const s = Math.max(2, Math.round(p.size)), d = ctx(c).getImageData(0, 0, c.width, c.height).data;
       return draw(c.width, c.height, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
         for(let y = 0; y < c.height; y += s) for(let X = 0; X < c.width; X += s){ const cx = Math.min(c.width - 1, X + s / 2 | 0), cy = Math.min(c.height - 1, y + s / 2 | 0), v = lum(d, (cy * c.width + cx) * 4), r = (1 - v / 255) * s * 0.72;
           if(r > 0.3){ x.beginPath(); x.arc(X + s / 2, y + s / 2, r, 0, Math.PI * 2); x.fill(); } } }); },
@@ -135,11 +152,13 @@ const UMOD = (() => {
       if(p.outline > 0){ x.lineWidth = p.outline * c.width / 384; x.lineJoin = 'round'; x.strokeStyle = p.color === 'white' ? '#000' : '#fff'; x.strokeText(p.text, X, Y); }
       x.fillStyle = p.color === 'white' ? '#fff' : '#000'; x.fillText(p.text, X, Y); })
   };
+  /* big = HD: the long side of the result (never larger than the photo). Without it: 1000 px, exactly as always. */
   function run(m, img, vals, big){
     const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, (big || LIM.side) / Math.max(w0, h0));
     let c = cv(w0 * k, h0 * k); { const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); }
+    const long = Math.max(c.width, c.height), q = m.open ? long / LIM.side : long / Math.min(LIM.side, Math.max(w0, h0)), qi = Math.max(1, Math.round(q));   /* openmod: pixel sizes always mean "for 1000 px", also on a small photo */
     const orig = c, V = Object.create(null); m.controls.forEach(ct => V[ct.id] = has(vals || {}, ct.id) ? vals[ct.id] : ct.value); vals = V;
-    for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; if(!has(RUN, s.op)) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); const r = RUN[s.op](c, p, orig); if(r && r.getContext) c = r; }
+    for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; if(!has(RUN, s.op)) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); if(q !== 1) (PIXELS[s.op] || []).forEach(kk => { p[kk] *= q; }); const r = RUN[s.op](c, p, orig, qi); if(r && r.getContext) c = r; }
     return c;
   }
   return {parse, run, OPS, LIM};

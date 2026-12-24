@@ -2483,7 +2483,21 @@ window.FOTITAS_I18N = {
 "On your iPhone: open the stickers (Messages → ＋ → Stickers) or a photo, touch and hold the sticker or the subject → Copy. Come back and tap 📲 again, or paste it here. You can also pick a PNG with ＋ My PNG.": "Sur ton iPhone : ouvre les autocollants (Messages → ＋ → Autocollants) ou une photo, touche longuement l'autocollant ou le sujet → Copier. Reviens et touche 📲 à nouveau, ou colle-le ici. Tu peux aussi choisir un PNG avec ＋ Mon PNG.",
 "OK": "OK",
 "I am 14 or older": "J'ai 14 ans ou plus",
-"You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
+"You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte.",
+"Style": "Style",
+"Adjust": "Réglages",
+"Finish": "Finition",
+"Pages": "Pages",
+"Paint": "Peindre",
+"More": "Plus",
+"Subject": "Sujet",
+"Photos": "Photos",
+"Picture A": "Photo A",
+"Picture B": "Photo B",
+"This mod has no HD version yet: saved at the size it makes.": "Ce mod n'a pas encore de version HD : enregistré à sa taille normale.",
+"Find or paint the subject first (tab Subject), then the background can change.": "Trouve ou peins d'abord le sujet (onglet Sujet), ensuite le fond pourra changer.",
+"Strip cuts the picture into long strips to print a big poster. Close it and the strips stay; the ON button puts the whole picture back.": "Strip coupe l'image en longues bandes pour imprimer un grand poster. Ferme-le : les bandes restent ; le bouton ON remet l'image entière.",
+"What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
 "Close it and the strips stay; the ON button puts the whole picture back.": "Ciérralo y las tiras se quedan. El botón ON vuelve a la imagen entera.",
@@ -4993,6 +5007,19 @@ window.FOTITAS_I18N = {
 "On your iPhone: open the stickers (Messages → ＋ → Stickers) or a photo, touch and hold the sticker or the subject → Copy. Come back and tap 📲 again, or paste it here. You can also pick a PNG with ＋ My PNG.": "En tu iPhone: abre las pegatinas (Mensajes → ＋ → Pegatinas) o una foto, mantén pulsada la pegatina o el sujeto → Copiar. Vuelve y toca 📲 otra vez, o pégala aquí. También puedes elegir un PNG con ＋ Mi PNG.",
 "OK": "OK",
 "I am 14 or older": "Tengo 14 años o más",
-"You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Debes tener 14 años o más para crear una cuenta. Igual puedes usar toda la app en este dispositivo sin cuenta."
+"You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Debes tener 14 años o más para crear una cuenta. Igual puedes usar toda la app en este dispositivo sin cuenta.",
+"Adjust": "Ajustes",
+"Finish": "Final",
+"Pages": "Páginas",
+"Paint": "Pintar",
+"More": "Más",
+"Subject": "Sujeto",
+"Photos": "Fotos",
+"Picture A": "Foto A",
+"Picture B": "Foto B",
+"This mod has no HD version yet: saved at the size it makes.": "Este mod aún no tiene versión HD: guardado a su tamaño normal.",
+"Find or paint the subject first (tab Subject), then the background can change.": "Primero busca o pinta el sujeto (pestaña Sujeto), luego el fondo podrá cambiar.",
+"Strip cuts the picture into long strips to print a big poster. Close it and the strips stay; the ON button puts the whole picture back.": "Strip corta la imagen en tiras largas para imprimir un póster grande. Ciérralo y las tiras se quedan; el botón ON vuelve a la imagen entera.",
+"What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Lo que hay en tu impresora. Mientras esté ON, FOTITAS ajusta la imagen, el encuadre y la impresión a este papel."
 }
 };

@@ -83,6 +83,6 @@ function fakeDevice({props = {writeWithoutResponse: true, write: true, notify: t
   const old = fs.readdirSync(path.join(root, 'legacy')).map(f => fs.readFileSync(path.join(root, 'legacy', f), 'utf8')).join('\n');
   ok(!/\.writeValue(WithoutResponse)?\s*\(/.test(old), 'no old code writes to a printer directly');
   const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), a = page.indexOf('src/engine/transport/web.js');
-  ok(a > 0 && a < page.indexOf('<script src="legacy/01-main.js'), 'web.js loads before legacy/01-main.js');
+  ok(a > 0 && a < page.indexOf('<script src="legacy/01a-helpers.js'), 'web.js loads before legacy/01a-helpers.js');
 }
 console.log(fails ? `web-transport: ${fails} FAILED` : `web-transport: all ${n} passed`); process.exit(fails ? 1 : 0);

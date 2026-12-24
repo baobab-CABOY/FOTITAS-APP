@@ -19,13 +19,8 @@ function defineGen(def){
   card.innerHTML = '<button type="button" class="tab-toggle" data-target="' + cardId + 'Body"><span class="chev">' + def.icon + ' ' + def.name + '</span></button><div class="tab-body" id="' + cardId + 'Body" hidden><p class="bhint"></p><div class="gen-ctl"></div><div class="row gen-btns"></div></div>';
   card.querySelector('.bhint').textContent = def.hint || def.desc;
   const box = card.querySelector('.gen-ctl');
-  (def.controls || []).forEach(c => { const id = 'g_' + def.id + '_' + c.k; let el;
-    if(c.t === 'select'){ el = document.createElement('label'); el.className = 'sl'; el.innerHTML = '<span></span><select id="' + id + '"></select>'; c.o.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.querySelector('select').appendChild(o); }); el.querySelector('select').value = c.v; }
-    else if(c.t === 'range'){ el = document.createElement('label'); el.className = 'sl'; el.innerHTML = '<span></span> <b></b><input type="range" id="' + id + '">'; const i = el.querySelector('input'); i.min = c.min; i.max = c.max; i.step = c.step || 1; i.value = c.v; el.querySelector('b').textContent = c.v; i.addEventListener('input', () => el.querySelector('b').textContent = i.value); }
-    else if(c.t === 'check'){ el = document.createElement('label'); el.className = 'chk'; el.innerHTML = '<input type="checkbox" id="' + id + '"> <span></span>'; el.querySelector('input').checked = !!c.v; }
-    else if(c.t === 'area'){ el = document.createElement('label'); el.className = 'sl'; el.innerHTML = '<span></span><textarea id="' + id + '" rows="3"></textarea>'; el.querySelector('textarea').value = c.v || ''; el.querySelector('textarea').placeholder = c.ph || ''; }
-    else { el = document.createElement('label'); el.className = 'sl'; el.innerHTML = '<span></span><input id="' + id + '">'; el.querySelector('input').value = c.v || ''; el.querySelector('input').placeholder = c.ph || ''; el.querySelector('input').maxLength = c.max || 60; }
-    el.querySelector('span').textContent = c.l; box.appendChild(el); });
+  const KIND = {select: 'select', range: 'range', check: 'check', area: 'area'};
+  (def.controls || []).forEach(c => box.append(modControl({id: 'g_' + def.id + '_' + c.k, type: KIND[c.t] || 'text', label: c.l, value: c.v, min: c.min, max: c.max, step: c.step, options: c.o, placeholder: c.ph, maxLength: c.t === 'area' ? 0 : c.max || 60}).el));
   const opts = () => { const o = {}; (def.controls || []).forEach(c => { const e = $('g_' + def.id + '_' + c.k); if(!e) return; o[c.k] = c.t === 'check' ? e.checked : c.t === 'range' ? +e.value : e.value; }); return o; };
   def.opts = opts;
   const run = (quiet) => { let c; try{ c = def.render(opts(), def.photo ? genPhoto() : null); }catch(e){ log(def.name + ': ' + errStr(e), 'err'); return; } if(!c) return;

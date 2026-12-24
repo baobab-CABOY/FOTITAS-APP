@@ -8,7 +8,7 @@ const cases = {'fotitas.pages.dev': 'stable', 'fotitas-beta.pages.dev': 'beta', 
 let fails = 0;
 for (const [h, want] of Object.entries(cases)) { const got = w.FOTITAS_channelOf(h); if (got !== want) fails++; console.log(got === want ? 'OK  ' : 'FAIL', h || '(file)', '→', got); }
 if (w.FOTITAS_CHANNEL !== 'beta') { fails++; console.log('FAIL FOTITAS_CHANNEL', w.FOTITAS_CHANNEL); }
-const main = fs.readFileSync(path.join(root, 'legacy/01-main.js'), 'utf8'), page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const main = fs.readdirSync(path.join(root, 'legacy')).map(f => fs.readFileSync(path.join(root, 'legacy', f), 'utf8')).join('\n'), page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 if (!/ready \['\+self\.FOTITAS_CHANNEL\+'\]/.test(main)) { fails++; console.log('FAIL first log line does not show the channel'); }
-if (page.indexOf('src/app/channel.js') < 0 || page.indexOf('src/app/channel.js') > page.indexOf('<script src="legacy/01-main.js')) { fails++; console.log('FAIL channel.js must load before legacy/01-main.js'); }
+if (page.indexOf('src/app/channel.js') < 0 || page.indexOf('src/app/channel.js') > page.indexOf('<script src="legacy/01a-helpers.js')) { fails++; console.log('FAIL channel.js must load before legacy/01a-helpers.js'); }
 console.log(fails ? 'channel: ' + fails + ' FAILED' : 'channel: all passed'); process.exit(fails ? 1 : 0);

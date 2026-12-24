@@ -227,13 +227,6 @@ function ditherGrayToMono(g, w, h, mode, t, sfVal, yOff, dotScale){
   return mono;
 }
 
-function heartPath(c, x, y, w, h){   /* V1.7.3 heart-shape frame */
-  c.beginPath(); c.moveTo(x + w / 2, y + h * 0.28);
-  c.bezierCurveTo(x + w * 0.42, y - h * 0.04, x - w * 0.02, y + h * 0.02, x, y + h * 0.32);
-  c.bezierCurveTo(x, y + h * 0.6, x + w * 0.38, y + h * 0.78, x + w / 2, y + h);
-  c.bezierCurveTo(x + w * 0.62, y + h * 0.78, x + w, y + h * 0.6, x + w, y + h * 0.32);
-  c.bezierCurveTo(x + w * 1.02, y + h * 0.02, x + w * 0.58, y - h * 0.04, x + w / 2, y + h * 0.28); c.closePath();
-}
 /* V1.7.3 Dec 8: kid frames, minimalist faces drawn in a few strokes */
 function kidFace(x, cx, cy, r, kind){
   x.save(); x.lineWidth = Math.max(2, r * .14); x.lineCap = 'round'; x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#000';

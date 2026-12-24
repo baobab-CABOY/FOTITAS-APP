@@ -1,8 +1,8 @@
 'use strict';
 /* FRAMING: which part of the picture is used. ONE set of rules for every mod (owner, 2026-12-24): zoom, move, ⬚ crop.
-   State (in legacy/01-main.js, saved with every Roll picture): currentZoom 100–400 · cropCx / cropCy = centre 0–1 · canvasW / canvasH = share kept by ⬚ · canvasMode = the two move sliders set the crop size.
+   State (in legacy/, saved with every Roll picture): currentZoom 100–400 · cropCx / cropCy = centre 0–1 · canvasW / canvasH = share kept by ⬚ · canvasMode = the two move sliders set the crop size.
    Long prints (Mural, Banner, Optical, 3D card): zoom only looks closer (owner, V1.8.2), so it has its own centre lookX / lookY; ⬚ really crops, like everywhere.
-   Only functions here, loaded before legacy/01-main.js. The sliders are in src/app/stage.js. */
+   Only functions here, loaded before legacy/. The sliders are in src/app/stage.js. */
 let lookX = .5, lookY = .5;
 function viewOnlyZoom(){ return !!(src && (src.pano || src.mod === 'fresco' || src.mod === 'banner' || src.mod === 'optic' || src.stereoCard)); }
 function canvasAllowed(){ return !!src; }

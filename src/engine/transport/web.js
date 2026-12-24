@@ -1,5 +1,5 @@
 'use strict';
-// @ts-nocheck  plain script (no import/export): index.html loads it before legacy/01-main.js, tests import it for its side effect
+// @ts-nocheck  plain script (no import/export): index.html loads it before legacy/, tests import it for its side effect
 /* WEB BLUETOOTH TRANSPORT (task 2.3). The only file of the app that writes to a printer.
    OWNS     navigator.bluetooth, one write queue per connection (two writes never run at once), dropping the queue on disconnect.
    GIVES    FOTITAS_BLE.createWebTransport()  the Transport / BleLink contract (docs/ARCHITECTURE-REVIEW.md §2), for the new drivers

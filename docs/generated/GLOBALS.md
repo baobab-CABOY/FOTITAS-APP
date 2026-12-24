@@ -1,4 +1,4 @@
-# Global names in legacy/ (generated)
+# Global names of the page (generated)
 
 Made by `node scripts/dup-globals.mjs --write` (task 1.6). Do not edit by hand. Only top-level `function` / `var`
 names that land on the shared page scope; names inside a file's own `(function(){ ... })()` are not listed.
@@ -9,41 +9,167 @@ None.
 
 ## Per file
 
+- `src/app/channel.js` (0)
+- `src/engine/transport/web.js` (0)
+- `src/engine/transport/serial.js` (0)
+- `src/core/shared.js` (4): armed, fitCanvas, monoToCanvas, pillBtn
+- `src/core/framing.js` (19): applyZoom, canvasAllowed, clampCrop, cropRect, cvF, fitView, frameAxis, frameHalf, frameMode, frameMove, frameNew, frameReset, frameZoom, liveRect, pxView, stageMaxH, stageW, viewOnlyZoom, zoomChanged
+- `src/core/mods/controls.js` (1): modControl
+- `src/core/mods/host.js` (4): defineMod, modOff, modPictureBack, modResetAll
+- `src/mods/look/mod.js` (0)
+- `src/mods/frame/mod.js` (0)
+- `src/mods/strip/mod.js` (0)
+- `src/mods/mural/mod.js` (0)
+- `src/mods/dexp/mod.js` (0)
+- `src/mods/sticker/mod.js` (0)
+- `src/mods/optical/mod.js` (0)
+- `src/mods/zine/mod.js` (0)
+- `src/mods/decoupage/mod.js` (0)
+- `src/mods/pixel/mod.js` (0)
+- `src/mods/endless/mod.js` (0)
+- `src/mods/stereo/mod.js` (0)
+- `src/mods/sticker-sheet/mod.js` (0)
+- `src/mods/receipts/mod.js` (0)
+- `src/mods/smear/mod.js` (0)
+- `src/mods/sketch/mod.js` (0)
+- `src/mods/haiku/mod.js` (0)
+- `src/mods/doodle/mod.js` (0)
+- `src/mods/blend/mod.js` (0)
+- `src/mods/connect/mod.js` (0)
+- `src/mods/mirror/mod.js` (0)
+- `src/mods/selfomaton/mod.js` (0)
+- `src/mods/kid/mod.js` (0)
+- `src/mods/banner/mod.js` (0)
+- `src/mods/useful/mod.js` (0)
+- `src/mods/paper/mod.js` (0)
+- `src/mods/fonts/mod.js` (0)
+- `src/mods/skin/mod.js` (0)
+- `src/mods/story/mod.js` (0)
+- `src/mods/mask/mod.js` (0)
+- `src/mods/video/mod.js` (0)
+- `src/mods/diy/mod.js` (0)
+- `src/mods/store/mod.js` (0)
 - `legacy/01a-helpers.js` (7): errStr, log, scrollToStage, setLiveCountdown, tabToggleClick, triggerFlash, wireTabToggle
 - `legacy/01b-printer-table.js` (38): attachDevice, autoPickModel, autoReconnectKnown, connect, copyLog, darkComp, detectModel, detectModelScores, disconnect, discover, fillVariant, fillWritable, getC, headTemp, heatAdd, heatBudget, heatHalf, heatRefresh, heatTick, heatWait, labelFit, labelNativeOK, lblSave, lighterFor, lighterNow, modelMatches, monoDots, pickerFilters, renderFuseIcon, sendHex, setBatteryPct, setHeatAlert, setLabelLock, setPrinterNote, setState, timiniMatch, updBurn, updateCamSign
-- `legacy/01c-picture-engine.js` (30): blank, buildPosterStrips, composeWithFrame, computeGrayForSize, ditherGrayToMono, draw, drawFrameDeco, drawFx, drawOff, drawRegionColor, exportBlob, exportCanvas, exportCurrentImage, getStampText, heartPath, isTouchDevice, kidFace, lookExtras, offAdjust, pickPosterStrip, renderBitmapToView, renderHD, renderTile, schedule, srcBoxFor, srcMip, syncSoftSliderVisibility, updSplitDots, updTabDots, viewDims
+- `legacy/01c-picture-engine.js` (29): blank, buildPosterStrips, composeWithFrame, computeGrayForSize, ditherGrayToMono, draw, drawFrameDeco, drawFx, drawOff, drawRegionColor, exportBlob, exportCanvas, exportCurrentImage, getStampText, isTouchDevice, kidFace, lookExtras, offAdjust, pickPosterStrip, renderBitmapToView, renderHD, renderTile, schedule, srcBoxFor, srcMip, syncSoftSliderVisibility, updSplitDots, updTabDots, viewDims
+- `src/mods/look/presets.js` (3): applyLook, refreshLookBadge, setLookUI
 - `legacy/01d-camera.js` (10): grabFrameCanvas, runFastSlitForBooth, runPhotoBooth, setCameraFacing, shot, startCam, startScanOnce, stopCam, toggleSelfie, updateVideoPreviewTransform
+- `src/mods/endless/endless.js` (6): endlessAppend, finishSlitScan, grabWeirdSlice, queueWeirdImg, startWeirdPrint, startWeirdScan
+- `src/mods/mural/mural.js` (13): addPanoCanvas, autoAlignMural, composeFresco, frameStats, frescoLayout, moveFrame, nudgeFrame, removeFrame, renderPanoFrames, snapPanoFrame, stitchPanorama, stitchSoon, updFrescoStatus
 - `legacy/01e-load.js` (8): drawThumb, grabFromSlotVideo, loadFile, normStereo, normalizeLandscapeCanvas, startDualSlotLive, stopDualSlotLive, syncDualSlotLiveVideos
+- `src/mods/stereo/stereo.js` (11): autoAlignAndComposeStereo, captureStereoSlot, clearStereoSlot, computeStereoAlignment, importStereoFile, mpoSplit, runAutoStereo, setStereoSide, stereoBlobImg, stereoSplit, stereoTrim
+- `src/mods/dexp/dexp.js` (7): captureDexpSlot, clearDexpSlot, combineDoubleExposure, dexpFromCurrent, drawThumbContain, rawCanvas, setDexpSide
+- `src/mods/optical/optical.js` (14): applyOverallTextOverlay, buildCipherSlipCanvas, buildOpticArtCanvas, drawQrFinder, opticDice, opticFadeRows, opticFullCanvas, opticLenCm, opticMapping, opticParams, opticPatternCanvas, opticRowsCanvas, stickerTab, wrapCanvasText
+- `src/mods/sticker/art.js` (12): sk, skArrowUp, skC, skE, skFace, skL, skP, stkFrame, stkHalo, stkIconCanvas, stkRR, stkStarPath
+- `src/mods/sticker/sticker.js` (18): buildLabelCanvas, buildStickerCanvas, favAdd, favLoad, favRender, favSave, lblFit, stkFrameEff, stkIconAtFn, stkKindEff, stkPad, stkRand, stkRememberPhoto, stkRenderPicker, stkSetKeys, stkSync, updateZineLivePreview, zineShowTab
 - `legacy/01f-wiring.js` (14): applyForm, asciiSync, capPanel, collectForm, lfStripRestore, liveShutterSync, loadRollItem, makeThumb, saveToHistory, snapshotState, stereoEyeOp, stripCardSync, stripResume, stripSuspend
+- `src/core/icons.js` (7): alLoad, alSvg, iconLibOpen, iconLibRender, tbEnsure, tbFilter, tbSearch
 - `legacy/01g-roll.js` (21): canvasFrom, cloudMonoCanvas, cloudSdBlob, cloudUploadCanvas, deserializeItem, encodeEl, exportRoll, importRollFile, loadImgEl, packMono, renderHistory, rollAsk, rollAskOld, rollAutoTags, rollCloudList, rollItemCanvas, rollLoadAsked, rollTags, serializeItem, unpackMono, workInProgress
 - `legacy/01h-print.js` (59): applyPreset, cookCanvas, crc32s, crc8, curDriver, decodeStatus, doPrint, fitHead, frescoPace, getStatus, m02xBlock, m02xEndJob, m02xFooter, m02xHeader, m02xNote, m02xWrite, masterStop, modelReady, nbAsk, nbCounts, nbIdentify, nbImagePackets, nbOnBytes, nbPkt, nbTask, nbWait, onNotify, p51, p56, packRows, pkt, ppgPkt, printerReady, probeSize, regBands, regChar, regChunks, regDryEnd, regFit, regHeatGate, regListen, regOut, regPack, regResample, regRx, regWait, restSleep, rot180Mono, sessionClose, sessionOpen, testPattern, tinyHead, tinyJob, tinyRle, tinyRow, tinyTail, updPrint, waitCmd, wr
 - `legacy/01i-live-reset.js` (10): appReset, canvasLum, fotiAsk, liveFxStart, liveFxSync, liveFxTick, lumToMono, makeSink, panicStop, printOpticContinuous
 - `legacy/01j-shell.js` (11): decorateTabToggle, idleMin, kitDone, kitEdit, kitSaveNow, kitsRender, modSwSync, modsApply, restoreLabelPrefs, saveLabelPrefs, setTheme
 - `legacy/01k-profiles.js` (15): acctDb, acctDelete, acctForm, acctHash, acctInfo, acctKeep, acctLoad, acctSaveSettings, acctSettings, acctSettingsSoon, acctShow, acctSignIn, acctSignOut, acctSoon, idb
 - `legacy/01l-help.js` (11): helpApply, helpOpen, plActive, plAll, plApplyActive, plCheck, plHex, plRead, plRender, plSaveAll, plWrite
+- `src/mods/decoupage/decoupage.js` (12): cutAIRun, cutAlgoMask, cutAutoMask, cutChamfer, cutEditSync, cutEnsureEdits, cutFindFaces, cutHull, cutMorph, cutOpts, cutRun, cutoutCanvas
 - `legacy/01m-community.js` (54): activeModNames, agreeAsk, agreeHas, agreeKey, badWords, chalDone, chalGo, chalOn, chalOpenCard, chalPick, chalRender, chalToday, commCard, commClose, commDate, commLoadMore, commOpen, commOpenShare, commPost, commRender, commReportPicker, commSettingsText, commToRoll, ideaOnePager, musApply, musClockDraw, musDemo, musHideOn, musHideRender, musIsColour, musItemsFilter, musItemsFilterAsync, musOpts, musPreviewStart, musPreviewStop, musSevenSeg, musShow, musTagsOn, musTagsRender, museumBar, museumShow, museumStart, museumStop, needCloudUser, noServer, profClose, profileOpen, profileRender, pubLoad, savedRender, voteList, votePoll, voteRender, voteSuggest
 - `legacy/01n-cloud.js` (23): admBanForm, admPostCard, admPosts, admStats, admUrl, adminRender, blobToCanvas, cloud, cloudApply, cloudAuth, cloudClose, cloudDeleteAccount, cloudLib, cloudOpen, cloudPushSettings, cloudRender, cloudRoles, cloudSaveCurrent, cloudSignOut, cloudStart, dataUrlBlob, mb, sbOk
+- `src/mods/selfomaton/selfomaton.js` (13): kidFrameNow, soCountdown, soFlash, soFrame, soGo, soScan, soStart, soStatus, soStop, soStrip, soSync, soTick, soUnlock
+- `src/mods/pixel/pixel.js` (22): pxCanvasOut, pxCell, pxCellPx, pxDarkest, pxFill, pxFromPhoto, pxGrabPhoto, pxHex, pxLine, pxLiveStop, pxLum, pxNearest, pxNew, pxPaint, pxPal, pxPower, pxPush, pxRender, pxSetColour, pxSwatches, pxSync, pxTools
+- `src/mods/kid/kid.js` (6): kidEnd, kidFxStart, kidFxStop, kidFxTick, kidStart, kidTheme
 - `legacy/01o-end.js` (9): memAllow, memDenied, memFitImage, memRefresh, memRoom, memSkipSrc, memUsed, setMemMode, updEmptyArt
+- `src/core/lab-kit.js` (14): be_shapePath, countdown, cover, current, fileToCanvas, gridSheet, heart, pick, runCam, scaleTo, send, snap, star, thumbs
+- `src/mods/sticker-sheet/sheet.js` (1): stickerSheet
+- `src/mods/receipts/slip.js` (1): receipt
 - `legacy/02a-old-strip.js` (1): photoStrip
+- `src/mods/smear/smear.js` (7): smBg, smFinish, smPix, smRender, smStrobe, smTrails, smear
 - `legacy/02b-old-lab.js` (2): asciiArt, collage
+- `src/mods/sketch/sketch.js` (2): boxBlur, sketch
+- `src/mods/haiku/haiku.js` (3): haikuCard, haikuPick, hkFS
+- `src/mods/sticker-sheet/builder.js` (6): stickerSheet2, stkA4, stkList, stkOpts, stkPdf, stkRebuild
+- `src/mods/receipts/receipts.js` (8): rcAddLine, rcLive, rcLoad, rcSave, rcText, rcTill, rcTotal, rcUi
+- `src/mods/smear/more.js` (3): smLong, smRadial, smSlices
 - `legacy/02c-old-ascii.js` (0)
+- `src/mods/sketch/sketch2.js` (3): despeck, minF, sketch2
+- `src/mods/haiku/haiku2.js` (1): haikuCard2
+- `src/mods/mirror/mirror.js` (4): fmKaleido, fmSlices, fmTunnel, funnyMirror
+- `src/mods/doodle/doodle.js` (10): dpBake, dpDot, dpKeep, dpOverlay, dpPt, dpSeg, dpShow, dpSync, dpWire2, dpZoom
 - `legacy/02d-lab-wiring.js` (2): init, showMod
+- `src/mods/blend/blend.js` (0)
+- `src/mods/zine/zine.js` (0)
+- `src/core/shapes.js` (7): bow, coverInto, daisy, heartPath, photoStrip9, shapePath, star5
 - `legacy/05-dec9b.js` (4): boothCompose, capLiveLabel, capOpen, grabFx
+- `src/core/codes.js` (1): fqrDraw
+- `src/mods/fonts/fonts.js` (9): fdbAll, fdbDel, fdbPut, fnPreview, fontAdd, fontGlobalSet, fontTestPage, fontsRefresh, toStage
+- `src/mods/banner/banner.js` (1): buildBanner
+- `src/mods/useful/useful.js` (3): buildUseful, unFont, unTplSet
+- `src/mods/paper/label-pictures.js` (5): buildPaper, ppOne, ppSheet, ppSize, ppSync
 - `legacy/06a-first-print.js` (1): wzTest
+- `src/mods/sticker/packs.js` (1): mineSync
 - `legacy/06b-wiring.js` (1): wire
 - `legacy/07-dec9c.js` (0)
 - `legacy/08a-ideas.js` (19): chActLabel, chMine, chMineList, chMineSave, chReminder, chal9Render, cloudNameTags, cloudTagSuffix, ideaActLabel, ideasDecorate, ideasFilter, jumpApply, jumpSnap, tagList, youOpen, youRender, youSection, youStar, youTile
 - `legacy/08b-printer-wizard.js` (15): REG_OK, addPrinterProfile, myPrinters, wzAsk, wzCandidates, wzLog, wzPrint, wzProfile, wzRender, wzReport, wzSay, wzSend, wzStep, wzTestBitmap, wzUseDriver
+- `src/mods/generators/kit.js` (5): defineGen, genCover, genPhoto, genShuffle, genWrap
+- `src/mods/generators/coloring.js` (0)
+- `src/mods/generators/journal.js` (0)
+- `src/mods/generators/reflect.js` (1): genSymbol
+- `src/mods/generators/badge.js` (0)
+- `src/mods/generators/bingo.js` (0)
+- `src/mods/generators/calendar.js` (0)
+- `src/mods/generators/postcard.js` (0)
+- `src/mods/generators/song.js` (0)
+- `src/mods/generators/jigsaw.js` (0)
+- `src/mods/generators/memory.js` (0)
+- `src/mods/generators/shader.js` (0)
 - `legacy/08c-lab-list.js` (0)
+- `src/mods/paper/paper.js` (3): lpLoad, lpSetSize, lpSync
 - `legacy/08d-search.js` (5): srchBuild, srchClose, srchNorm, srchOpen, srchRender
+- `src/mods/stereo/adjust.js` (2): stCardCanvas, stShow
+- `src/mods/diy/engine.js` (0)
+- `src/mods/diy/diy.js` (10): cmodsRender, umImportClick, umInstall, umLive, umLoad, umPick, umRender, umRun, umSave, umShare
+- `src/mods/video/photobooth.js` (9): pbBuild, pbCam, pbClose, pbCompose, pbDemo, pbFrame, pbOpen, pbSnap, pbTick
+- `src/mods/video/record.js` (4): vrBadge, vrDone, vrStart, vrStop
 - `legacy/08e-welcome.js` (6): acctFlow, acctGuessLangs, acctLangRender, acctStep, obDemo, obShow
+- `src/mods/diy/guide.js` (2): addModSwitch, umOnOffSync
 - `legacy/08f-tour.js` (6): tourCloseOpened, tourGo, tourKey, tourPlace, tourStart, tourStop
+- `src/mods/mask/mask.js` (15): mfApply, mfCircle, mfCompose, mfDab, mfFxImg, mfLoadBase, mfMaskFromSeg, mfMaskSoft, mfPt, mfRollPic, mfRollRender, mfSegmenter, mfShow, mfStroke, mfTmp
 - `legacy/08g-end.js` (0)
+- `i18n/data.js` (0)
 - `legacy/09-i18n.js` (5): i18nAll, i18nNode, setLang, tr, trCore
 - `legacy/10a-session.js` (6): allModsOff, sessionClear, sessionGet, sessionOffer, sessionOpenCards, sessionSave
+- `src/mods/story/story.js` (6): ssAddEl, ssApply, ssPanel, ssRender, ssStrip, ssThumb
+- `src/mods/video/video.js` (10): vdbDo, vidAll, vidClose, vidCountEl, vidKeep, vidListRender, vidMode, vidPlay, vidPlayerEl, vidPoster
+- `src/mods/skin/skin.js` (5): skinApply, skinClean, skinSavedRender, skinSmall, skinUI
 - `legacy/10b-end.js` (0)
 - `legacy/11a-shell.js` (2): modOrder, toast
+- `src/mods/video/player.js` (0)
+- `src/mods/paper/catalog.js` (7): drawLabelGuide, lfIntegral, paperApply, paperById, paperCurrent, paperTileSvg, shapeIn
+- `src/mods/look/looks.js` (5): myLookApply, myLookNow, myLooks, myLooksRender, myLooksSave
 - `legacy/11b-roll.js` (5): cloudLostSet, myGallery, rollFull, rollHead, rollUsage
 - `legacy/11c-live.js` (0)
+- `src/mods/sticker/start.js` (0)
+- `src/mods/pixel/frame.js` (0)
+- `src/mods/story/roll.js` (0)
+- `src/mods/frame/keep.js` (0)
 - `legacy/11d-printers.js` (0)
 - `legacy/11e-tour.js` (1): tourDemo
+- `src/mods/sticker/phone.js` (0)
+- `src/app/peripage.js` (0)
+- `src/printers/known.js` (0)
+- `src/printers/core.js` (0)
+- `src/printers/deflate.js` (0)
+- `src/printers/timini.js` (0)
+- `src/printers/pocket.js` (0)
+- `src/printers/labels.js` (0)
+- `src/printers/rongta.js` (0)
+- `src/app/unknown.js` (0)
+- `src/app/paper.js` (1): askPaper
+- `src/app/tune.js` (0)
+- `src/app/classic.js` (0)
+- `src/app/picker.js` (0)
+- `src/library/sync.js` (0)
+- `src/core/mods/hd.js` (0)
+- `src/core/mods/panel.js` (2): modPanel, modReveal
+- `src/app/undo.js` (0)
+- `src/app/blocks.js` (0)
+- `src/app/stage.js` (0)

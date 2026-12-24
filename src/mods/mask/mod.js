@@ -5,6 +5,7 @@ defineMod({
   family: 'transform',
   on: () => !!(src && src.mod === 'maskfawn'),
   off: () => { clearTimeout(MF.t); cancelAnimationFrame(MF.raf); },
+  idle: () => !MF.hasMask && !Object.values(MF.maps).some(m => m && m.used) && $('mfBg').value === 'keep',
   reset: () => { clearTimeout(MF.t); cancelAnimationFrame(MF.raf); MF.base = null; MF.lastOut = null; MF.hasMask = false; MF.maps = {}; MF.srcKey = null; MF.src = null; },
   tabs: {Paint: 'mfTools mfSize mfStr mfAmt mfTarget ^mfClear', Subject: '^mfAuto mfShow mfModel mfFeather mfGrow mfCut mfMsg', Background: 'mfBg mfOtherBox'},
   panel: String.raw`<div class="card tab-card" id="tabMaskCard">

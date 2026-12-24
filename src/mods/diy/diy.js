@@ -26,13 +26,8 @@ function umRender(){
       b.addEventListener('click', () => { umPick(x.mod.id); if(box === S) chalOpenCard('tabUserModCard'); umRun(false); }); box.appendChild(b); }); });
   C.innerHTML = ''; $('umBtns').hidden = !UM.cur; if(!UM.cur) return;
   const head = document.createElement('p'); head.className = 'bhint'; head.textContent = UM.cur.desc + ' · by ' + UM.cur.author; C.appendChild(head);
-  UM.cur.controls.forEach(ct => { const v = UM.vals[ct.id] !== undefined ? UM.vals[ct.id] : ct.value, lab = document.createElement('label'); let inp;
-    if(ct.type === 'toggle'){ lab.className = 'chk'; inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!v; lab.appendChild(inp); lab.append(' ' + ct.label); inp.addEventListener('change', () => { UM.vals[ct.id] = inp.checked ? 1 : 0; umLive(); }); }
-    else if(ct.type === 'choice'){ lab.className = 'sl'; lab.textContent = ct.label; inp = document.createElement('select'); ct.options.forEach(o => { const op = document.createElement('option'); op.value = String(o); op.textContent = String(o); inp.appendChild(op); }); inp.value = String(v); lab.appendChild(inp);
-      inp.addEventListener('change', () => { const o = ct.options.find(z => String(z) === inp.value); UM.vals[ct.id] = o; umLive(); }); }
-    else { lab.className = 'sl'; lab.textContent = ct.label + ' '; const bv = document.createElement('b'); bv.textContent = v; lab.appendChild(bv); inp = document.createElement('input'); inp.type = 'range'; inp.min = ct.min; inp.max = ct.max; inp.step = ct.step; inp.value = v; lab.appendChild(inp);
-      inp.addEventListener('input', () => { UM.vals[ct.id] = +inp.value; bv.textContent = inp.value; umLive(); }); }
-    C.appendChild(lab); });
+  UM.cur.controls.forEach(ct => { const v = UM.vals[ct.id] !== undefined ? UM.vals[ct.id] : ct.value;
+    C.append(modControl({type: {toggle: 'check', choice: 'select'}[ct.type] || 'range', label: ct.label, value: v, min: ct.min, max: ct.max, step: ct.step, options: ct.options}, x => { UM.vals[ct.id] = x === true ? 1 : x === false ? 0 : x; umLive(); }).el); });
 }
 function umLive(){ if(!(src && UM.cur && src.mod === 'umod:' + UM.cur.id)) return; clearTimeout(UM.t); UM.t = setTimeout(() => umRun(true), 120); }
 function umImportClick(){ $('fUserMod').click(); }

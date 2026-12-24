@@ -56,7 +56,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.9.7 BETA</title>
+<title>FOTITAS — Zinester Print Lab V1.9.8 BETA</title>
 <link rel="stylesheet" href="css/app.css?v=4736620511">
 </head>
 <body>
@@ -686,7 +686,7 @@
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.9.7 BETA</p>
+      <p class="label">FOTITAS V1.9.8 BETA</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -793,12 +793,13 @@
 
 <script src="vendor/timini/catalog.js"></script>
 <script src="src/app/channel.js?v=94a881714c"></script>
-<script src="src/engine/transport/web.js?v=6aa0a513c0"></script>
+<script src="src/engine/transport/web.js?v=82edf725a1"></script>
 <script src="src/engine/transport/serial.js?v=353a85a28b"></script>
 <script src="src/core/shared.js?v=d34700f1b3"></script>
-<script src="src/core/framing.js?v=fdd68fabf2"></script>
+<script src="src/core/framing.js?v=bf9a25f673"></script>
 <!-- the mods: one folder each. The order here is the order in the app -->
-<script src="src/core/mods/host.js?v=bf276729c1"></script>
+<script src="src/core/mods/controls.js?v=0c3597fc93"></script>
+<script src="src/core/mods/host.js?v=ec66f886d6"></script>
 <script src="src/mods/look/mod.js?v=94b3f41b67"></script>
 <script src="src/mods/frame/mod.js?v=2b3cf25517"></script>
 <script src="src/mods/strip/mod.js?v=3de7a4fe89"></script>
@@ -828,13 +829,13 @@
 <script src="src/mods/fonts/mod.js?v=6585e86737"></script>
 <script src="src/mods/skin/mod.js?v=528abc4e8b"></script>
 <script src="src/mods/story/mod.js?v=76ac5283d9"></script>
-<script src="src/mods/mask/mod.js?v=a9c830c88a"></script>
+<script src="src/mods/mask/mod.js?v=b8725814c2"></script>
 <script src="src/mods/video/mod.js?v=0dfd953633"></script>
 <script src="src/mods/diy/mod.js?v=02e0bab212"></script>
 <script src="src/mods/store/mod.js?v=0b67244e37"></script>
 <script src="legacy/01a-helpers.js?v=a53cbebe70"></script>
 <script src="legacy/01b-printer-table.js?v=936062b2cd"></script>
-<script src="legacy/01c-picture-engine.js?v=4ef51a16aa"></script>
+<script src="legacy/01c-picture-engine.js?v=5e1033b9f5"></script>
 <script src="src/mods/look/presets.js?v=22d62ca310"></script>
 <script src="legacy/01d-camera.js?v=cfe7db5794"></script>
 <script src="src/mods/endless/endless.js?v=40f4a96220"></script>
@@ -850,7 +851,7 @@
 <script src="legacy/01g-roll.js?v=357d8b39ae"></script>
 <script src="legacy/01h-print.js?v=33bb82917b"></script>
 <script src="legacy/01i-live-reset.js?v=62704b6a65"></script>
-<script src="legacy/01j-shell.js?v=3d81696745"></script>
+<script src="legacy/01j-shell.js?v=d04dac3c8f"></script>
 <script src="legacy/01k-profiles.js?v=0a0e80fc2e"></script>
 <script src="legacy/01l-help.js?v=224fff24fe"></script>
 <script src="src/mods/decoupage/decoupage.js?v=242a40aeb2"></script>
@@ -880,7 +881,7 @@
 <script src="src/mods/blend/blend.js?v=c3539cb7a3"></script>
 <script src="src/mods/zine/zine.js?v=dfdcf902ad"></script>
 
-<script src="src/mods/photobooth/strip.js?v=5aeafd5529"></script>
+<script src="src/core/shapes.js?v=5aeafd5529"></script>
 <script src="legacy/05-dec9b.js?v=ae62d852c1"></script>
 <script src="src/core/codes.js?v=9242a04203"></script>
 <script src="src/mods/fonts/fonts.js?v=2186cf8f0d"></script>
@@ -893,7 +894,7 @@
 <script id="dec9c" src="legacy/07-dec9c.js?v=6f96c992dc"></script>
 <script src="legacy/08a-ideas.js?v=70045bf7c9"></script>
 <script src="legacy/08b-printer-wizard.js?v=b2d8377c7b"></script>
-<script src="src/mods/generators/kit.js?v=858f760c5f"></script>
+<script src="src/mods/generators/kit.js?v=4bac84295a"></script>
 <script src="src/mods/generators/coloring.js?v=ac25255461"></script>
 <script src="src/mods/generators/journal.js?v=c1c590ad15"></script>
 <script src="src/mods/generators/reflect.js?v=35c9b969e7"></script>
@@ -909,16 +910,16 @@
 <script src="src/mods/paper/paper.js?v=312d4c5a71"></script>
 <script src="legacy/08d-search.js?v=8ce84dc44d"></script>
 <script src="src/mods/stereo/adjust.js?v=e7657b3867"></script>
-<script src="src/mods/diy/engine.js?v=c51e967a90"></script>
-<script src="src/mods/diy/diy.js?v=d5f1ff0baf"></script>
-<script src="src/mods/photobooth/photobooth.js?v=8ed44c5218"></script>
+<script src="src/mods/diy/engine.js?v=da5df5b816"></script>
+<script src="src/mods/diy/diy.js?v=25adb3f680"></script>
+<script src="src/mods/video/photobooth.js?v=8ed44c5218"></script>
 <script src="src/mods/video/record.js?v=931430eab9"></script>
 <script src="legacy/08e-welcome.js?v=046900f450"></script>
 <script src="src/mods/diy/guide.js?v=fe8599df90"></script>
 <script src="legacy/08f-tour.js?v=ce3c04c0ff"></script>
-<script src="src/mods/mask/mask.js?v=69fbf27daf"></script>
+<script src="src/mods/mask/mask.js?v=3f0adca72b"></script>
 <script src="legacy/08g-end.js?v=3af918759b"></script>
-<script src="i18n/data.js?v=9c448aa097"></script>
+<script src="i18n/data.js?v=000f972398"></script>
 <script id="i18n" src="legacy/09-i18n.js?v=9698a41588"></script>
 <script src="legacy/10a-session.js?v=3ff42d9b06"></script>
 <script src="src/mods/story/story.js?v=073f43b28e"></script>
@@ -952,8 +953,8 @@
 <script src="src/app/classic.js?v=d8fe139b3d"></script>
 <script src="src/app/picker.js?v=37405d6c10"></script>
 <script src="src/library/sync.js?v=6691685b3a"></script>
-<script src="src/core/mods/hd.js?v=1e22e20cba"></script>
-<script src="src/core/mods/panel.js?v=4e76928d22"></script>
+<script src="src/core/mods/hd.js?v=7661ee9226"></script>
+<script src="src/core/mods/panel.js?v=cd4b443641"></script>
 <script src="src/app/undo.js?v=ff81f5bfbe"></script>
 <script src="src/app/blocks.js?v=63c7ae4b40"></script>
 <script src="src/app/stage.js?v=9115c075db"></script>

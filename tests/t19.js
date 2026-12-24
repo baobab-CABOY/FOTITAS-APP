@@ -1,10 +1,11 @@
-const fs = require('fs');
 const assert = require('assert');
 const {JSDOM} = require('jsdom');
 const file = process.argv[2] || '../index.html';
-const html = require('./inline.js')(file);
-const dom = new JSDOM(html);
-const d = dom.window.document;
+/* the mods' cards are in src/mods/<id>/mod.js since V1.9.8: put them on the page the way the app does (defineMod, page order), without running the rest */
+const fs = require('fs'), path = require('path'), root = path.dirname(path.resolve(file)), raw = require('./inline.js')(file);
+const dom = new JSDOM(raw), d = dom.window.document, defs = {};
+[...fs.readFileSync(file, 'utf8').matchAll(/src="(src\/mods\/[^"?]*\/mod\.js)/g)].forEach(m => new Function('defineMod', fs.readFileSync(path.join(root, m[1]), 'utf8'))(x => { defs[x.card] = x; d.getElementById(x.home || 'tabGrid').insertAdjacentHTML('beforeend', x.panel); }));
+const html = raw + d.body.innerHTML, helpOf = c => (/t: '([^']+)'/.exec(String(defs[c] && defs[c].help)) || [])[1];
 let passed = 0;
 function check(ok, label){ assert.ok(ok, label); passed++; }
 const profile = d.querySelector('#acctOverlay');
@@ -16,7 +17,7 @@ check(d.querySelectorAll('#tabBookletCard #z8Pages').length === 1, 'Eight-page e
 check(['z8Text','z8Font','z8Image','z8Zoom','z8Auto','z8Rot','z8Size','z8Back','z8Inv'].every(id => !!d.getElementById(id)), 'Text, image, zoom, alignment and rotation controls exist');
 check(['z8PagePNG','z8SheetPNG','z8PDF','z8PrintPage','z8Guide','z8Share'].every(id => !!d.getElementById(id)), 'Print and export actions exist');
 check(['z8AddText','z8Layer','z8Bright','z8Contrast','z8Sat','z8Gray','z8Invert','z8Sepia','z8ImagePNG'].every(id => !!d.getElementById(id)), 'Zine multi-layer editing, filters and image export exist');
-check(html.includes("tabBookletCard: {t: 'Zine Maker'"), 'Zine Maker help uses the shared module-help system');
+check(helpOf('tabBookletCard') === 'Zine Maker', 'Zine Maker help uses the shared module-help system');
 check(!html.includes('id="z8Help"') && !html.includes('id="z8HelpText"'), 'Zine Maker has no separate help toggle or hint');
 check(html.includes("localStorage.getItem('fotitasCompactMode') !== '0'"), 'Compact two-column navigation is enabled by default');
 check(d.querySelectorAll('#emptyImg .lgP > g[transform] > g.lgIn').length === 7, 'Logo tilt and pop-in animation are on separate elements (iOS scatter fix)');
@@ -25,8 +26,8 @@ check(d.querySelectorAll('#emptyImg text[textLength]').length === 2, 'Logo tagli
 const grid = d.getElementById('tabGrid');
 check(!!grid && [...grid.children].filter(e => e.classList.contains('tab-card')).length === 32 && ![...grid.children].some(e => e.classList.contains('sub-tab')), 'All 32 module tabs (V1.9.7: + Frame, Strip; V1.9.0: − First print; V1.8.4: + My skin, Short story; V1.8.3: + Mask & Fawn; V1.8.2: + Video, DIY mods) (V1.8.1: + Connect your own printer; the 11 BETA generators are added at runtime) (Look, Frame, Strip sit above in #lfGrid) sit in one grid; sub-tabs are never grid items');
 check(html.includes('body.compact-mode #tabGrid{display:grid'), 'Compact mode uses a real 2-column grid');
-check(html.includes("id: 'tabBookletCard'") && html.includes("name: 'Sticker'") && html.includes("id: 'tabOpticCard'"), 'Mod Store lists Sticker, Optical and Zine Maker separately');
-check(html.includes("tabZineCard: {t: 'Sticker'") && html.includes("tabOpticCard: {t: 'Optical'"), 'Sticker and Optical have their own help');
+check(defs.tabBookletCard && defs.tabZineCard.name === 'Sticker' && defs.tabOpticCard, 'Mod Store lists Sticker, Optical and Zine Maker separately');
+check(helpOf('tabZineCard') === 'Sticker' && helpOf('tabOpticCard') === 'Optical', 'Sticker and Optical have their own help');
 check(d.getElementById('z8Image').hasAttribute('multiple'), 'Multiple image imports are enabled');
 check(html.includes('slice(0,room)'), 'Image import is capped at four per page');
 check(html.includes("setProperty('--z8h',zoom+'vh')") && d.getElementById('z8StageHost'), 'Zine Maker page is edited on the main stage; Page size sets its height (canvas resolution unchanged)');

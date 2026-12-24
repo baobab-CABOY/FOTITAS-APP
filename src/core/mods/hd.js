@@ -15,4 +15,4 @@ const modHasHD = () => { const made = src && src.mod; if(!made && !betaFx) retur
     if(!src || !src.mod || !m || !m.hd) return plain.apply(this, arguments);
     const el = m.hd(side), keep = src, ref = lastSrcRef; if(!el || el.width <= (keep.w || 0)) return plain.apply(this, arguments);
     try{ src = {...keep, el, w: el.width, h: el.height, mips: null, keepView: true}; lastSrcRef = src; return plain.apply(this, arguments); } finally { src = keep; lastSrcRef = ref; } }; }
-$('btnExportHD').addEventListener('click', () => { if(!modHasHD()) toast((window.__i18n ? window.__i18n.tr('This mod has no HD version yet: saved at the size it makes.') : 'This mod has no HD version yet: saved at the size it makes.')); }, true);
+$('btnExportHD').addEventListener('click', () => { if(!modHasHD()) toast(T_('This mod has no HD version yet: saved at the size it makes.')); }, true);

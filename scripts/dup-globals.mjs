@@ -4,7 +4,7 @@
 //   node scripts/dup-globals.mjs          check (CI): fails on a new duplicate or a stale report
 //   node scripts/dup-globals.mjs --write  rewrite docs/generated/GLOBALS.md
 //
-// The page loads legacy/*.js as plain scripts that share one global scope. A `function` or `var` declared at the top
+// The page loads legacy/ and src/ as plain scripts that share one global scope (since 2026-12-24 this checks both). A `function` or `var` declared at the top
 // of two files does not crash: the LATER file silently wins, and the earlier one becomes dead code. (`let`/`const`/`class`
 // declared twice would stop the page from loading, so that is checked too.)
 //
@@ -21,14 +21,14 @@ import {fileURLToPath} from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPORT = path.join(root, 'docs', 'generated', 'GLOBALS.md');
 const KNOWN = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'dup-globals.json'), 'utf8')).known;
-const files = fs.readdirSync(path.join(root, 'legacy')).filter(f => f.endsWith('.js')).sort();
+const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script(?![^>]*type="module")[^>]*\ssrc="((?:legacy|src|i18n)\/[^"?]+)/g)].map(m => m[1]);   /* page order */
 const builtins = new Set(Object.getOwnPropertyNames(vm.runInNewContext('this')));
 const stopped = src => { const m = src.match(/^(\s*(['"])use strict\2;?)/); return m ? m[1] + '\nthrow 0;' + src.slice(m[1].length) : 'throw 0;\n' + src; };
 
 const byName = {}, perFile = {}, problems = [];
 const shared = vm.createContext({});   // all files in page order: a repeated let/const/class is a SyntaxError here, as in the browser
 for(const f of files){
-  const src = fs.readFileSync(path.join(root, 'legacy', f), 'utf8');
+  const src = fs.readFileSync(path.join(root, f), 'utf8');
   const ctx = vm.createContext({});
   try{ vm.runInContext(stopped(src), ctx, {filename: f}); }catch(e){ if(e !== 0) problems.push(f + ' does not compile: ' + e.message); }
   try{ vm.runInContext(stopped(src), shared, {filename: f}); }catch(e){ if(e !== 0) problems.push(f + ' clashes with an earlier file: ' + e.message); }
@@ -42,13 +42,13 @@ for(const f of files){
 }
 const dups = Object.entries(byName).filter(([, w]) => w.length > 1).sort(([a], [b]) => a.localeCompare(b));
 
-const md = ['# Global names in legacy/ (generated)', '',
+const md = ['# Global names of the page (generated)', '',
   'Made by `node scripts/dup-globals.mjs --write` (task 1.6). Do not edit by hand. Only top-level `function` / `var`',
   'names that land on the shared page scope; names inside a file\'s own `(function(){ ... })()` are not listed.', '',
   '## Defined more than once (the later file wins)', '',
   dups.length ? dups.map(([n, w]) => '- `' + n + '`: ' + w.join(', ') + (KNOWN[n] ? '. ' + KNOWN[n].note : '')).join('\n') : 'None.', '',
   '## Per file', '',
-  ...files.map(f => '- `legacy/' + f + '` (' + perFile[f].length + ')' + (perFile[f].length ? ': ' + perFile[f].join(', ') : '')), ''].join('\n');
+  ...files.map(f => '- `' + f + '` (' + perFile[f].length + ')' + (perFile[f].length ? ': ' + perFile[f].join(', ') : '')), ''].join('\n');
 
 if(process.argv.includes('--write')){ fs.mkdirSync(path.dirname(REPORT), {recursive: true}); fs.writeFileSync(REPORT, md); console.log('wrote docs/generated/GLOBALS.md'); }
 const fails = [...problems];
