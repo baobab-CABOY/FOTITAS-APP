@@ -23,7 +23,7 @@ Android and Pro may move earlier (any time after stage 3) if the owner says so.
 
 **Next web update (real bugs, 2026-12-23):** Roll and cloud lose, hide and double pictures. Two pull requests, then the clean-up: `ROLL-CLOUD-FIX.md`. It does not block stage 1.
 
-**Side jobs, never blocking stage 1:** stable link for friends (1.5, 1.5b) · real Roll / mod / settings exports as test data (1.4, needed before stage 5) · ask before sending M02X commands to an unknown printer (`PRINTERS.md` §2 row 3, needed before 1.0).
+**Side jobs, never blocking stage 1:** stable link for friends (1.5, 1.5b) · real Roll / mod / settings exports as test data (1.4, needed before stage 5).
 
 **One progress number after 1.0:** the size of `legacy/` (CI refuses growth).
 

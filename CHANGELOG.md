@@ -1,8 +1,10 @@
-## Phomemo M221 (2026-12-23, Claude; waits for the owner's print and merge)
+## V1.9.4 BETA (2026-12-23, Claude, owner said "merge"; pull requests 44 and 43)
 - 🖨 An M221 whose Bluetooth name starts with `Q218` is recognised as an M221 (576 dots, picture centred) instead of an M110 (384 dots, cut off). `Q2…` names show in the Bluetooth list without ALL. Tests: `t21`, `t26`.
 - 📏 M221 on a roll: photos print 52 mm wide on 58 mm paper (was 48). Each printer remembers its roll width.
 - 🎚 Paper & labels → Adjust the print, the same on every printer and saved per printer: side margins, move left / right, space before, extra space between prints, cool-off. At the defaults the other printers get exactly the same bytes. `src/app/tune.js`, `tests/t31.js`.
 - 🏷 Labels: with a frame, a caption or a crop, zoom and move act on the photo as on a roll (all label printers).
+- 🔌 A printer FOTITAS does not know is asked about before the first M02X commands. No = nothing is sent. Yes is remembered for that printer. Known printers: no question, same bytes. `src/app/unknown.js`, `tests/t30.js`.
+- Not printed yet in this form: M221 with the new margins, the new settings on any printer.
 
 ## One roadmap (2026-12-23, Claude, owner said "yes to all")
 - 🗺 `docs/ROADMAP.md` is the only plan: seven stages, Community in 1.1, SD and HD in every mod, forkable parts, universal mod file. Five older plan files archived; plan sections removed from the others; outdated facts corrected. Docs only.
