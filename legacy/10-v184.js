@@ -166,7 +166,7 @@ async function vidKeep(blob, file){
   const all = (await vidAll()).sort((a, b) => b.t - a.t); for(const o of all.slice(20)) await vdbDo('readwrite', st => st.delete(o.id));   /* keep the last 20 */
   if(poster){ try{ const c = document.createElement('canvas'), k = Math.min(1, 192 / poster.width, 152 / poster.height); c.width = Math.round(poster.width * k); c.height = Math.round(poster.height * k); const x = c.getContext('2d'); x.drawImage(poster, 0, 0, c.width, c.height); x.fillStyle = '#000a'; x.beginPath(); x.arc(c.width / 2, c.height / 2, 18, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(c.width / 2 - 6, c.height / 2 - 10); x.lineTo(c.width / 2 + 11, c.height / 2); x.lineTo(c.width / 2 - 6, c.height / 2 + 10); x.fill();
     historyQueue.unshift({t: Date.now(), ts: new Date().toTimeString().slice(0, 5), form: collectForm(), st: {rot: 0, mirror: false, zoom: 100, cx: .5, cy: .5, cvw: 1, cvh: 1, side: false, strips: 1, active: 0, gap: false, look: currentLookKey, custom: lookCustom}, w: poster.width, h: poster.height, kind: 'image', src: {el: poster, w: poster.width, h: poster.height}, frames: null, mods: null, mono: null, thumb: c, label: '🎬 Video', video: id});
-    while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); }catch(_){} }
+    rollTrim(); renderHistory(); }catch(_){} }
   VID.poster = null; await vidListRender(); vidPlay(id); log('🎬 Video kept in My videos and the Roll (▶ Play).', 'ok');
 }
 async function vidListRender(){

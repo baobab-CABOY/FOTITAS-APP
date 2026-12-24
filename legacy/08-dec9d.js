@@ -146,13 +146,13 @@ async function youRender(){
   catch(e){ g1.textContent = noServer(e) ? SERVER_SOON : errStr(e); }
   /* 2. your private cloud: ☆ shares it to your gallery (asks first, it becomes public) */
   const g2 = youSection(P, '☁ Your private cloud', 'Only you see these. ☆ makes one public and puts it in your gallery (you confirm first) · ✎ open in the app · 🗑 delete.');
-  try{ const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
+  try{ const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id && !/\.json$|\.src\./i.test(f.name));
     if(!files.length){ const e = document.createElement('p'); e.className = 'bhint'; e.textContent = 'Your cloud is empty: in the Roll, tap ☁ Send.'; g2.appendChild(e); }
     const urls = files.length ? sbOk(await sb.storage.from('cloud').createSignedUrls(files.map(f => uid + '/' + f.name), 3600)) || [] : [];
     files.forEach((f, i) => { const u = urls[i] && urls[i].signedUrl; if(!u) return; const tags = cloudNameTags(f.name); const r = youTile(g2, u, tags.map(t => '#' + t.replace(/ /g, '')).join(' '));
       const s = pillBtn(STAR_OFF); s.title = 'Make it public and put it in your gallery'; armed(s, 'Public?', async () => { try{ const c = await blobToCanvas(sbOk(await sb.storage.from('cloud').download(uid + '/' + f.name))); await youStar(c, tags, s); }catch(e){ log('Gallery: ' + errStr(e), 'err'); } }); r.appendChild(s);
       const op = pillBtn('✎'); op.title = 'Open in the app'; op.addEventListener('click', () => youOpen((async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(uid + '/' + f.name))))(), op)); r.appendChild(op);
-      const dl = pillBtn('🗑'); dl.title = 'Delete from my cloud'; armed(dl, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([uid + '/' + f.name])); dl.closest('.you-tile').remove(); historyQueue.forEach(h => { if(h.cloud === uid + '/' + f.name) h.cloud = null; }); log('Deleted from your cloud.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } }); r.appendChild(dl); }); }
+      const dl = pillBtn('🗑'); dl.title = 'Delete from my cloud'; armed(dl, 'Delete?', async () => { try{ await cloudRemove(uid + '/' + f.name); dl.closest('.you-tile').remove(); log('Deleted from your cloud.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } }); r.appendChild(dl); }); }
   catch(e){ g2.textContent = noServer(e) ? SERVER_SOON : errStr(e); }
   /* 3. from your roll on this phone */
   const g3 = youSection(P, '🎞 From your roll (this phone)', '☆ gallery · ☁ save to your cloud · ✎ open in the app · 🗑 delete.');

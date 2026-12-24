@@ -4414,13 +4414,13 @@ function saveToHistory(img, auto){
     const sh = window.z8SheetCanvas(), th = document.createElement('canvas'), k = Math.min(192 / sh.width, 152 / sh.height); th.width = Math.round(sh.width * k); th.height = Math.round(sh.height * k); th.getContext('2d').drawImage(sh, 0, 0, th.width, th.height);
     historyQueue.unshift({t: Date.now(), ts: new Date().toTimeString().slice(0, 5), form: collectForm(), st: {rot: 0, mirror: false, zoom: 100, cx: .5, cy: .5, cvw: 1, cvh: 1, side: false, strips: 1, active: 0, gap: false, look: currentLookKey, custom: lookCustom, zine: activeZineSubTab},
       w: sh.width, h: sh.height, kind: 'image', src: {el: sh, w: sh.width, h: sh.height, mod: 'zine8'}, frames: null, mods: null, mono: null, thumb: th, label: 'Zine · 8 pages'});
-    while(historyQueue.length > ROLL_MAX) historyQueue.pop(); renderHistory(); log('📖 The whole zine (folding sheet) is in the Camera Roll.', 'ok'); return;
+    rollTrim(); renderHistory(); log('📖 The whole zine (folding sheet) is in the Camera Roll.', 'ok'); return;
   }
   const it = snapshotState(); if(!it) return;
   const top = historyQueue[0];
   if(auto && top && top.src && top.src === it.src && JSON.stringify(top.form) === JSON.stringify(it.form) && JSON.stringify(top.st) === JSON.stringify(it.st)) return;
   historyQueue.unshift(it);
-  while(historyQueue.length > ROLL_MAX) historyQueue.pop();
+  rollTrim();
   renderHistory();
 }
 
@@ -4713,7 +4713,7 @@ async function importRollFile(f){
       const it = await deserializeItem(o); if(it){ historyQueue.push(it); n++; }
     }
     historyQueue.sort((a, b) => b.t - a.t);
-    while(historyQueue.length > ROLL_MAX) historyQueue.pop();
+    
     renderHistory();
     $('info').textContent = n + ' roll items imported.';
     log('Imported '+n+' roll items from '+f.name,'ok');
@@ -6216,7 +6216,7 @@ async function acctLoad(rec){
   }
   const items = await idb('roll', 'readonly', s2 => s2.index('byName').getAll(rec.name));
   historyQueue.length = 0;
-  for(const o of (items || [])){ if(!memAllow(MEM_ITEM_EST, 'the rest of your saved Roll')) break; try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
+  for(const o of (items || []).reverse()){ if(!memAllow(MEM_ITEM_EST, 'the rest of your saved Roll')) break; try{ const it = await deserializeItem(o); if(it){ it.t = o.t; historyQueue.push(it); ACCT.saved.add(o.t); } }catch(_){} }
   historyQueue.sort((a, b) => b.t - a.t);
   renderHistory(); if(typeof schedule === 'function') schedule();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => log('Profile storage '+(ok ? 'marked persistent' : 'may be cleared by the browser if space runs low'), ok ? 'ok' : 'err')); }catch(_){}
@@ -7651,11 +7651,11 @@ async function cloudRender(){
           let set = null; if(metaName){ try{ set = JSON.parse(await sbOk(await sb.storage.from('cloud').download(uid + '/' + metaName)).text()); }catch(_){ set = null; } }
           if(set && set.fotitas_cloud && set.form){ await loadRollItem({kind: 'image', src: {el: c, w: c.width, h: c.height}, form: set.form, st: set.st, label: set.label, w: c.width, h: c.height}); }   /* re-editable, with its settings */
           else { if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); }
-          if(last) saveToHistory(last);
+          if(last) saveToHistory(last); if(set && set.form && srcName) cloudFrom(path);
           log('☁ → Roll: added (and on the stage)' + (set ? ' with its settings' : '') + '.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
         try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path, metaName && uid + '/' + metaName, srcName && uid + '/' + srcName].filter(Boolean))); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
+      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path, metaName && uid + '/' + metaName, srcName && uid + '/' + srcName].filter(Boolean))); cloudGone(path); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const getC = async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(path)));
       const toComm = pillBtn('🌍'); toComm.title = 'Share to Community (Art)'; toComm.addEventListener('click', async () => {   /* V1.8.4 */
         try{ const c = await getC(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); cloudClose(); commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 200); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });

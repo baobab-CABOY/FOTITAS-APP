@@ -86,5 +86,24 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  /* .fotitas file */
  await Q(w,`acctGet('cloud:u2').then(acctLoad)`); await wait(200);
  await T('importing its own export adds no doubles',async()=>{ const n=Q(w,'historyQueue.length'); w.__f={name:'x.fotitas',text:async()=>'{"magic":"FOTITAS-ROLL","version":1,"items":['+(await Q(w,`(async()=>{const o=[];for(const i of historyQueue.slice(0,3)) o.push(JSON.stringify(await serializeItem(i)));return o.join()})()`))+']}'}; await Q(w,'importRollFile(__f)'); ok(Q(w,'historyQueue.length')===n,Q(w,'historyQueue.length')+' / '+n); });
+ /* ---- found by the independent review ---- */
+ F.failAfter=Infinity; await close(w); F.files={}; F.blobs={}; w=await open(); await signIn(w,'ana'); await until(()=>Q(w,'historyQueue.every(i=>!i.cloud)')); Q(w,'historyQueue.length=0'); await Q(w,'acctSyncRoll()');
+ for(let i=0;i<30;i++) shot(w,100+i); await Q(w,'acctSyncRoll()');
+ const own=async n=>'{"magic":"FOTITAS-ROLL","version":1,"items":['+(await Q(w,`(async()=>{const o=[];for(const i of historyQueue) o.push(JSON.stringify(await serializeItem(i)));return o.join()})()`))+']}';
+ await T('30 pictures, export, import: 30 left, on screen and on disk',async()=>{ w.__f={name:'x.fotitas',text:own}; await Q(w,'importRollFile(__f)'); await Q(w,'acctSyncRoll()'); ok(Q(w,'historyQueue.length')===30,Q(w,'historyQueue.length')); ok((await disk(w,'ana')).length===30,(await disk(w,'ana')).length); });
+ F.limit=10*1024*1024; for(let i=0;i<14;i++){ shot(w,140+i); await Q(w,'acctSyncRoll()'); }
+ const onDisk=await disk(w,'ana'), nd=onDisk.length;
+ await T('cloud full, 44 pictures: about 40 on screen, none lost',async()=>{ const q=Q(w,'historyQueue.length'); ok(q>=30&&q<=41,q); const have=new Set(onDisk.map(o=>o.cid).concat(names('u1').map(n=>n.slice(3,39)))); ok(have.size===44,have.size); });
+ await close(w); w=await open(); await signIn(w,'ana'); await wait(500); await T('… and all that is on the disk is back at the next start',()=>ok(Q(w,'historyQueue.length')===nd,Q(w,'historyQueue.length')+' / '+nd));
+ shot(w,160); await Q(w,'acctSyncRoll()'); Q(w,'historyQueue.length=0; renderHistory()'); await Q(w,'acctSyncRoll()'); await T('"Delete the whole roll" also empties the disk',async()=>ok((await disk(w,'ana')).length===0,(await disk(w,'ana')).length));
+ F.limit=0; F.files={}; F.blobs={}; Q(w,'AUTOC.full=false'); shot(w,170); await until(()=>all(w)); const pp=Q(w,'historyQueue[0].cloud');
+ await Q(w,`cloudRemove(${JSON.stringify(pp)})`); await wait(2600); await T('deleted from the cloud: all 3 files gone, no ☁✓, not sent again by itself',()=>{ ok(names('u1').length===0,names('u1').join()); ok(!Q(w,'historyQueue[0].cloud')); ok(!/☁✓/.test(Q(w,`$('histList').textContent`))); });
+ shot(w,171); await until(()=>Q(w,'historyQueue[0].cloud')); await Q(w,'acctSyncRoll()'); names('u1').forEach(n=>{ delete F.files[n]; delete F.blobs[n]; }); await close(w); w=await open(); await signIn(w,'ana'); await until(()=>!Q(w,'historyQueue[0].cloud'));
+ await T('deleted on another device: the ☁✓ goes away at the next start',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(names('u1').length===0); });
+ F.uploadError='The related resource does not exist'; shot(w,172); await wait(1800); await T('a refused upload is not a success',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(Q(w,'historyQueue[0].tries')>=1); }); F.uploadError='';
+ await close(w); w=await open(); F.session={user:USERS.bo}; w.__b=USERS.bo; const nAna=(await disk(w,'ana')).length;
+ await Q(w,`(async()=>{ const p=acctGet('cloud:u1').then(acctLoad); await new Promise(r=>setTimeout(r,2)); const q=cloudStart(__b,'bo',true); await Promise.allSettled([p,q]); })()`); await wait(3500);
+ await T('account switched while a Roll was loading: the two never mix',async()=>{ const b=await disk(w,'bo'), a=await disk(w,'ana'); ok(a.length===nAna&&nAna>=3,a.length+'/'+nAna); const ids=new Set(a.map(o=>o.cid)); ok(!Q(w,'historyQueue.map(i=>i.cid).join()').split(',').some(c=>ids.has(c)),'ana on screen'); ok(!b.some(o=>ids.has(o.cid)),'ana in bo'); ok(!names('u2').some(n=>[...ids].some(c=>n.includes(c))),'ana in the cloud of bo'); });
+ await T('a mark from another account is not a ☁✓',async()=>{ const o=Object.assign({},(await disk(w,'ana'))[0],{cloud:'u1/zz.png',label:'other'}); delete o.cid; w.__f={name:'x',text:async()=>JSON.stringify({magic:'FOTITAS-ROLL',version:1,items:[o]})}; await Q(w,'importRollFile(__f)'); ok(!Q(w,`historyQueue.some(i=>String(i.cloud).startsWith('u1/'))`)); });
  console.log(fails?'t32: '+fails+' FAILED':'t32: all passed'); process.exit(fails?1:0);
 })().catch(e=>{ console.log('FAIL t32 stopped',e.stack); process.exit(1); });
