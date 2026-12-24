@@ -80,7 +80,7 @@ Delete = one question, "Delete from phone and cloud?", then **Trash for 30 days*
 - **Step 2 done 2026-12-23, 23:25 (owner: "yes"):** 453 doubles (1,359 files, 40.9 MB) of the owner's account moved from `cloud` to the private bucket `cloud_trash`, sizes checked, none failed. 179 pictures stay (28 of them incomplete, untouched); no two complete ones share photo + print or photo + settings. The other account was not touched (25 doubles there, that person's yes needed).
 - **To bring files back:** `cloud_cleanup` lists every moved file and the copy that was kept; the names are the same in both buckets.
 - **To do from 2027-01-22:** empty `cloud_trash`, drop `cloud_cleanup`. Not scheduled: ask the owner first.
-- **Closed up:** `pg_net` and the key table are gone; the function `cloud-cleanup` answers "switched off" and can be deleted in the dashboard.
+- **Not closed up yet:** `pg_net`, the table `cloud_cleanup_key` and the `service_role` right on `cloud_cleanup` are still there (the confirmation for removing them timed out). The function `cloud-cleanup` answers "switched off" and can be deleted in the dashboard.
 - **Expected side effect:** Roll pictures that pointed to a removed copy show 📱 instead of ☁✓ until step 3.
 - **Steps 1 and 3 to 6:** not built. New server tables come with step 3.
 
