@@ -12,7 +12,7 @@ None.
 - `src/app/channel.js` (0)
 - `src/engine/transport/web.js` (0)
 - `src/engine/transport/serial.js` (0)
-- `src/core/shared.js` (4): armed, fitCanvas, monoToCanvas, pillBtn
+- `src/core/shared.js` (5): armed, fitCanvas, hdRecipe, monoToCanvas, pillBtn
 - `src/core/framing.js` (19): applyZoom, canvasAllowed, clampCrop, cropRect, cvF, fitView, frameAxis, frameHalf, frameMode, frameMove, frameNew, frameReset, frameZoom, liveRect, pxView, stageMaxH, stageW, viewOnlyZoom, zoomChanged
 - `src/core/mods/controls.js` (1): modControl
 - `src/core/mods/host.js` (4): defineMod, modOff, modPictureBack, modResetAll
@@ -91,7 +91,7 @@ None.
 - `legacy/02c-old-ascii.js` (0)
 - `src/mods/sketch/sketch2.js` (3): despeck, minF, sketch2
 - `src/mods/haiku/haiku2.js` (1): haikuCard2
-- `src/mods/mirror/mirror.js` (4): fmKaleido, fmSlices, fmTunnel, funnyMirror
+- `src/mods/mirror/mirror.js` (5): fmKaleido, fmPicture, fmSlices, fmTunnel, funnyMirror
 - `src/mods/doodle/doodle.js` (10): dpBake, dpDot, dpKeep, dpOverlay, dpPt, dpSeg, dpShow, dpSync, dpWire2, dpZoom
 - `legacy/02d-lab-wiring.js` (2): init, showMod
 - `src/mods/blend/blend.js` (0)

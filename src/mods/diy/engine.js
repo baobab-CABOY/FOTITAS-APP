@@ -161,7 +161,9 @@ const UMOD = (() => {
     for(const s of m.steps){ if(s.if && !vals[s.if.c]) continue; if(!has(RUN, s.op)) continue; const p = {}; Object.keys(OPS[s.op]).forEach(kk => p[kk] = val(s, kk, vals)); if(q !== 1) (PIXELS[s.op] || []).forEach(kk => { p[kk] *= q; }); const r = RUN[s.op](c, p, orig, qi); if(r && r.getContext) c = r; }
     return c;
   }
-  return {parse, run, OPS, LIM};
+  /* HD stays about as quick as the heaviest SD mod allowed: many or slow steps = a smaller HD picture (between 1000 and 2000 px) */
+  const hdSide = m => Math.round(LIM.side * Math.min(2, Math.sqrt(Math.max(1, 64 / m.steps.reduce((a, s) => a + (HEAVY.has(s.op) ? 3 : 1), 0)))));
+  return {parse, run, hdSide, OPS, LIM};
 })();
 
 const UMOD_SAMPLE = "{\n  \"fotitas_mod\": 1,\n  \"id\": \"zine-xerox\",\n  \"name\": \"Zine Xerox\",\n  \"icon\": \"📠\",\n  \"author\": \"FOTITAS\",\n  \"version\": \"1\",\n  \"desc\": \"A photocopy-of-a-photocopy look: crushed contrast, toner grain, a wobble and a stamped title.\",\n  \"controls\": [\n    {\"id\": \"crush\", \"label\": \"Toner (contrast)\", \"type\": \"slider\", \"min\": 0, \"max\": 90, \"value\": 55},\n    {\"id\": \"grain\", \"label\": \"Grain\", \"type\": \"slider\", \"min\": 0, \"max\": 80, \"value\": 30},\n    {\"id\": \"wobble\", \"label\": \"Copier wobble\", \"type\": \"slider\", \"min\": 0, \"max\": 12, \"value\": 3},\n    {\"id\": \"lines\", \"label\": \"Scan lines\", \"type\": \"toggle\", \"value\": 1},\n    {\"id\": \"title\", \"label\": \"Title\", \"type\": \"choice\", \"options\": [\"ZINE\", \"NO. 1\", \"COPY\", \"FOTITAS\"], \"value\": \"ZINE\"}\n  ],\n  \"steps\": [\n    {\"op\": \"grayscale\"},\n    {\"op\": \"contrast\", \"amount\": \"$crush\"},\n    {\"op\": \"noise\", \"amount\": \"$grain\", \"seed\": 42},\n    {\"op\": \"wave\", \"amp\": \"$wobble\", \"freq\": 2, \"axis\": \"x\"},\n    {\"op\": \"scanlines\", \"gap\": 5, \"thickness\": 1, \"darkness\": 35, \"if\": \"$lines\"},\n    {\"op\": \"border\", \"size\": 6, \"color\": \"white\"},\n    {\"op\": \"text\", \"text\": \"$title\", \"size\": 54, \"x\": 50, \"y\": 88, \"color\": \"black\", \"font\": \"typewriter\", \"outline\": 6}\n  ]\n}\n";

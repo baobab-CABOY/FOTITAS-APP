@@ -7,10 +7,11 @@ const mfCv = (w, h) => { const c = document.createElement('canvas'); c.width = M
 /* review: reuse scratch canvases (iPhone Safari has a small canvas memory budget) */
 const MF_POOL = {}; function mfTmp(k){ let c = MF_POOL[k]; if(!c || c.width !== MF.w || c.height !== MF.h){ c = MF_POOL[k] = mfCv(MF.w, MF.h); } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return c; }
 const mfFrame = () => JSON.stringify((lastPlainSrc && lastPlainSrc.frame) || 0);   /* the photo is taken as you see it: another crop = another start */
+const mfWorked = () => MF.hasMask || Object.values(MF.maps).some(m => m && m.used);   /* paint is never thrown away because the crop changed: it comes back with the crop it was made on */
 function mfLoadBase(){
   const im = genPhoto(); if(!im){ $('mfMsg').textContent = 'Open a photo first (Library or LIVE), then come back here.'; return false; }
   const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w0, h0));
-  if(MF.base && (MF.src === im || (src && src.mod === 'maskfawn') || (MF.srcKey === lastPlainSrc && MF.frame === mfFrame()))) return true;   /* review: genPhoto() makes a new canvas each call */
+  if(MF.base && (MF.src === im || (src && src.mod === 'maskfawn') || (MF.srcKey === lastPlainSrc && (MF.frame === mfFrame() || mfWorked())))) return true;   /* review: genPhoto() makes a new canvas each call */
   MF.srcKey = lastPlainSrc; MF.frame = mfFrame();
   MF.src = im; MF.w = Math.round(w0 * k); MF.h = Math.round(h0 * k); MF.base = mfCv(MF.w, MF.h); const x = MF.base.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, MF.w, MF.h); x.drawImage(im, 0, 0, MF.w, MF.h);
   MF.maps = {}; ['blur', 'dodge', 'burn', 'pix'].forEach(k2 => MF.maps[k2] = mfCv(MF.w, MF.h)); MF.mask = mfCv(MF.w, MF.h); MF.fx = {}; MF.hasMask = false;

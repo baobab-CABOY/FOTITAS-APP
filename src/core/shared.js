@@ -18,3 +18,8 @@ function fitCanvas(el, maxSide){
   c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, 0, 0, c.width, c.height); return c;
 }
+/* HD: a mod that makes a picture says here how to make that very picture again, bigger: hdRecipe(canvas, side => canvas, input).
+   The recipe keeps its own photo and settings, so it stays right when the person changes photo, mod or slider, or takes an older picture from the Roll.
+   It lives with the canvas and is forgotten with it (never saved): without a recipe, HD export uses the picture as it is. */
+const HD_RECIPES = new WeakMap();
+function hdRecipe(canvas, make, input){ HD_RECIPES.set(canvas, {make, input}); return canvas; }

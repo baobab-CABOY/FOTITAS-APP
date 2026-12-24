@@ -9,7 +9,7 @@ const TOUR = [
   ['#btnPrint', '★ Print', 'Sends the picture to the printer. Long pictures print in one go; the ■ button stops everything.'],
   ['#tabLookBody', '🎨 Look', 'How the dots are made: contrast, brightness and the dither style. Try a few: it changes everything.', 'tabLookCard'],
   ['#tabFrameBody', '🖼 Frame', 'Add a frame, a date stamp or a caption around your picture.', 'tabFrameCard'],
-  ['#tabGrid', '🧩 Mods', 'Each tile is a mod. Tap one: its settings open right under it. A green ON switch means it is still working.'],
+  ['#tabGrid', '🧩 Mods', 'Each tile is a mod. Tap one to open it. ✕ closes it and it keeps working; the ON button on its tile switches it off.'],
   ['#tabZineBody', '🏷 A mod, open', 'This is the Sticker mod, open. Every mod works like this: choose, move the sliders, watch the stage, print.', 'tabZineCard'],
   ['#tabModBody', '🧩 Mod Store', 'Add or hide mods, install a kit, or make your own kit so the app shows only what you use.', 'tabModCard'],
   ['#histList', '🗂 Your Roll', 'Everything you saved or printed. Tap one to get it back exactly as it was.'],

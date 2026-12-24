@@ -5,8 +5,15 @@ const FM_MODES = [['bulge', '🎈 Big head'], ['pinch', '🤏 Tiny head'], ['tal
   ['swirl', '🌀 Swirl'], ['fisheye', '🐟 Fisheye'], ['ripple', '💧 Ripple'], ['slices', '▥ Slices'], ['melt', '🫠 Melt']];
 const FM_USES = {bulge: 'ap', pinch: 'ap', tall: 'ap', wide: 'ap', wave: 'a', tunnel: 'aflr', tunnelO: 'aflr', k3: 'pxs', k5: 'pxs', k6: 'pxs', k8: 'pxs', k12: 'pxs', k16: 'pxs', k24: 'pxs', swirl: 'aps', fisheye: 'ap', ripple: 'ap', slices: 'afl', melt: 'ap'};   /* a strength, p position, x centre, f fade, l white line, r layers, s spin; zoom for all */   /* a = strength slider, p = position slider */
 let FM_X = 50;
+/* its settings: the ones on the screen, or the ones kept with a picture (FM_KEPT) while that picture is made again in HD */
+let FM_KEPT = null;
+const fmEl = id => FM_KEPT ? FM_KEPT[id] : $(id);
+const fmKeep = () => { const o = {x: FM_X}; ['fmZoom', 'fmSpin', 'fmFade', 'fmLayers', 'fmLine'].forEach(id => { const e = $(id); if(e) o[id] = {value: e.value, checked: e.checked}; }); return o; };
+/* the mirrored picture, with its HD recipe */
+function fmPicture(photo, mode, amt, pos){ const kept = fmKeep();
+  return hdRecipe(funnyMirror(photo, mode, amt, pos), side => { const x = FM_X; try{ FM_KEPT = kept; FM_X = kept.x; return funnyMirror(modPicture(photo, side), mode, amt, pos, side); } finally { FM_KEPT = null; FM_X = x; } }); }
 function fmKaleido(a, W, H, n, cyf, cxf){
-  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W * (cxf || .5), cy = H * cyf, seg = Math.PI * 2 / n, spin = +(($('fmSpin') || {}).value || 0) * Math.PI / 180;
+  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W * (cxf || .5), cy = H * cyf, seg = Math.PI * 2 / n, spin = +((fmEl('fmSpin') || {}).value || 0) * Math.PI / 180;
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
     const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); let t = Math.atan2(dy, dx) - Math.PI / 2 + spin; t = ((t % seg) + seg) % seg; if(t > seg / 2) t = seg - t;
     const sx = Math.min(W - 1, Math.max(0, Math.round(cx + Math.sin(t) * r))), sy = Math.min(H - 1, Math.max(0, Math.round(cy - Math.cos(t) * r))), q = (sy * W + sx) * 4, p = (y * W + xx) * 4;
@@ -16,7 +23,7 @@ function fmKaleido(a, W, H, n, cyf, cxf){
 /* V1.8.1 tunnels, pixel by pixel: optional white line, fade between layers, layer count */
 function fmTunnel(a, W, H, round, k){
   const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W / 2, cy = H / 2;
-  const lay = +(($('fmLayers') || {}).value || 0), n = lay || 3 + Math.round(k * 6), f = round ? .74 : .72, lf = Math.log(f), fade = +(($('fmFade') || {}).value || 0) / 100, line = !!($('fmLine') || {}).checked;
+  const lay = +((fmEl('fmLayers') || {}).value || 0), n = lay || 3 + Math.round(k * 6), f = round ? .74 : .72, lf = Math.log(f), fade = +((fmEl('fmFade') || {}).value || 0) / 100, line = !!(fmEl('fmLine') || {}).checked;
   const smp = (xx, y, sc) => { const sx = Math.min(W - 1, Math.max(0, Math.round(cx + (xx - cx) / sc))), sy = Math.min(H - 1, Math.max(0, Math.round(cy + (y - cy) / sc))); return (sy * W + sx) * 4; };
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){
     const nx = (xx - cx) / (W / 2), ny = (y - cy) / (H / 2), d = round ? Math.hypot(nx, ny) : Math.max(Math.abs(nx), Math.abs(ny)), p = (y * W + xx) * 4;
@@ -29,7 +36,7 @@ function fmTunnel(a, W, H, round, k){
 }
 /* slices: vertical stripes, every other one mirrored; fade softens the seams, the line marks them */
 function fmSlices(a, W, H, k){
-  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), sw = Math.max(6, Math.round(W / (3 + k * 14))), fade = +(($('fmFade') || {}).value || 0) / 100, line = !!($('fmLine') || {}).checked;
+  const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), sw = Math.max(6, Math.round(W / (3 + k * 14))), fade = +((fmEl('fmFade') || {}).value || 0) / 100, line = !!(fmEl('fmLine') || {}).checked;
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){ const s0 = Math.floor(xx / sw), lx = xx - s0 * sw, sx = s0 % 2 ? s0 * sw + (sw - 1 - lx) : xx, p = (y * W + xx) * 4, q = (y * W + Math.min(W - 1, sx)) * 4;
     let r = ad[q], g = ad[q + 1], b = ad[q + 2]; const e = Math.min(lx, sw - 1 - lx) / (sw / 2);
     if(fade > 0 && e < fade){ const w = (1 - e / fade) * .5, q2 = p; r += (ad[q2] - r) * w; g += (ad[q2 + 1] - g) * w; b += (ad[q2 + 2] - b) * w; }
@@ -39,7 +46,7 @@ function fmSlices(a, W, H, k){
 /* the picture of this mod. big = HD: that width instead of 640; q keeps the size of waves and ripples the same part of the picture */
 function funnyMirror(src0, mode, amt, pos, big){
   const W = Math.min(big || 640, src0.width), q0 = big ? W / Math.min(640, src0.width) : 1, H = Math.max(2, Math.round(W * src0.height / src0.width)), a = mk(W, H); a.getContext('2d').drawImage(src0, 0, 0, W, H);
-  { const z = +(($('fmZoom') || {}).value || 100) / 100; if(z > 1.001){ const t = mk(W, H); t.getContext('2d').drawImage(a, W * (1 - 1 / z) / 2, H * (1 - 1 / z) / 2, W / z, H / z, 0, 0, W, H); a.getContext('2d').drawImage(t, 0, 0); } }   /* V1.8.1 zoom in */
+  { const z = +((fmEl('fmZoom') || {}).value || 100) / 100; if(z > 1.001){ const t = mk(W, H); t.getContext('2d').drawImage(a, W * (1 - 1 / z) / 2, H * (1 - 1 / z) / 2, W / z, H / z, 0, 0, W, H); a.getContext('2d').drawImage(t, 0, 0); } }   /* V1.8.1 zoom in */
   const c = mk(W, H), x = c.getContext('2d'), k = amt / 100;
   if(mode === 'tunnel' || mode === 'tunnelO') return fmTunnel(a, W, H, mode === 'tunnelO', k);
   if(mode === 'slices') return fmSlices(a, W, H, k);
@@ -64,7 +71,7 @@ function funnyMirror(src0, mode, amt, pos, big){
     else if(mode === 'tall'){ const f = 1 - k * .5; sx = cx + (xx - cx) / f * 1; sx = cx + (xx - cx) * (1 + k * .35); sy = cy + (y - cy) * (1 - k * .15); }   /* Dec 9b: softer */
     else if(mode === 'wide'){ sx = cx + (xx - cx) * (1 - k * .2); sy = cy + (y - cy) * (1 + k * .25); }
     else if(mode === 'wave'){ sx = xx + Math.sin(y / q0 / 18) * 14 * q0 * k; sy = y + Math.sin(xx / q0 / 22) * 10 * q0 * k; }
-    else if(mode === 'swirl'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const an = (k * 5 + (+(($('fmSpin') || {}).value || 0)) / 45) * (1 - r) * (1 - r), cs = Math.cos(an), sn = Math.sin(an); sx = cx + dx * cs - dy * sn; sy = cy + dx * sn + dy * cs; } }
+    else if(mode === 'swirl'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R; if(r < 1){ const an = (k * 5 + (+((fmEl('fmSpin') || {}).value || 0)) / 45) * (1 - r) * (1 - r), cs = Math.cos(an), sn = Math.sin(an); sx = cx + dx * cs - dy * sn; sy = cy + dx * sn + dy * cs; } }
     else if(mode === 'fisheye'){ const R2 = Math.hypot(W, H) / 2, dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy) / R2; if(r > 0 && r < 1){ const f = Math.pow(r, 1 + k * 1.5) / r; sx = cx + dx * f; sy = cy + dy * f; } }
     else if(mode === 'ripple'){ const dx = xx - cx, dy = y - cy, r = Math.hypot(dx, dy); if(r > 0){ const o = Math.sin(r / q0 / 7) * 9 * q0 * k; sx = xx + dx / r * o; sy = y + dy / r * o; } }
     else if(mode === 'melt'){ const t = Math.max(0, (y - cy) / Math.max(1, H - cy)); sy = y - t * t * H * 0.35 * k * (0.6 + 0.4 * Math.sin(xx / q0 / 13) * Math.sin(xx / q0 / 31)); }

@@ -42,7 +42,7 @@ The 11 BETA generators (Calendar, Bingo, Badge…) share one builder, `src/mods/
 | `root`, `stay`, `home` | no | Where the controls are, ids that stay out of the tabs, another place on the page than `#tabGrid` |
 | `help` | should | `() => ({t, what, pic, ideas})` for the ? |
 | `sizes` | yes | `['sd']` or `['sd', 'hd']`. Be honest |
-| `hd`, `hdLive` | with `'hd'` | §4 |
+| `hdLive` | with `'hd'`, live effects only | §4 |
 | `beta` | no | Shows BETA |
 
 ## 3. Tabs: the same order in every mod
@@ -57,8 +57,10 @@ tabs: {Photos: 'btnXyzAdd xyzList', Style: 'xyzMode ~chips', Adjust: '=Picture_A
 ## 4. SD and HD
 
 SD is today's picture, exactly. HD is the same mod with the same settings, made again from the whole photo (`ROADMAP.md` §4).
-- `hd(side)` returns the mod's picture, about `side` pixels on its long side.
-- `hdLive(photo, side)` for a mod that redraws all the time.
+- Give the picture its recipe when you make it: `hdRecipe(canvas, side => biggerCanvas, input)`. The recipe keeps its **own** photo and settings. Never read the screen, `src` or `genPhoto()` inside it: by then the person may have another photo or mod.
+- `hdLive(photo, side)` in `mod.js` for an effect that redraws all the time (Sketch).
+- Nothing longer than `side`: phones cannot hold bigger pictures.
+- A recipe is not saved. A picture loaded from the Roll after a restart is exported at the size it has.
 - Sizes in the code are for the SD width; multiply them by (HD width ÷ SD width), or HD looks finer than SD.
 - Now: Mirror, Sketch, Pixel Art, DIY, Look, Frame, Strip. The others say `['sd']`, and HD export tells the person.
 
@@ -82,7 +84,6 @@ SD is today's picture, exactly. HD is the same mod with the same settings, made 
 defineMod({
   id: 'xyz', card: 'tabXyzCard', icon: '✨', name: 'Xyz', desc: 'One short line', family: 'transform', sizes: ['sd', 'hd'],
   on: () => !!(src && src.mod === 'xyz'),
-  hd: side => xyzPicture(modPicture(genPhoto(), side)),
   tabs: {Style: 'xyzPower'},
   panel: String.raw`<div class="card tab-card" id="tabXyzCard">
   <button type="button" class="tab-toggle" data-target="tabXyzBody"><span class="chev">✨ Xyz</span></button>
@@ -95,11 +96,11 @@ defineMod({
 ```js
 /* src/mods/xyz/xyz.js */
 'use strict';
-function xyzPicture(photo){ const c = fitCanvas(photo, 4096); /* draw on c, sizes as parts of c.width */ return c; }
+function xyzPicture(photo, power){ const c = fitCanvas(photo, 4096); /* draw on c, sizes as parts of c.width */ return c; }
 function xyzApply(){
   if(window.fotQuiet && Date.now() < window.fotQuiet) return;            // rule 6
-  const photo = genPhoto(); if(!photo) return;
-  const c = xyzPicture(fitCanvas(photo, 1000)); src = {el: c, w: c.width, h: c.height, mod: 'xyz'}; draw(); }
+  const photo = genPhoto(), power = +$('xyzPower').value; if(!photo) return;
+  const c = hdRecipe(xyzPicture(fitCanvas(photo, 1000), power), side => xyzPicture(modPicture(photo, side), power)); src = {el: c, w: c.width, h: c.height, mod: 'xyz'}; draw(); }
 $('xyzPower').addEventListener('input', () => { $('xyzPowerV').textContent = $('xyzPower').value; xyzApply(); });
 document.querySelector('#tabXyzCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabXyzCard').classList.contains('open') && !modOnMap().tabXyzCard()) xyzApply(); }, 40));
 addModSwitch('tabXyzCard');

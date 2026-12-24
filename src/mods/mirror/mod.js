@@ -9,7 +9,6 @@ defineMod({
   reset: () => { preFx = null; },
   help: () => ({t: 'Funny Mirror', what: 'Fairground mirrors: big head, tiny head, tall, wide, twins, kaleidoscope, wobbly.', pic: HSVG('<ellipse cx="100" cy="60" rx="45" ry="50"/><circle cx="100" cy="45" r="16"/>'), ideas: ['Everyone with a giant head.', 'Mirror twins of your cat.']}),
   sizes: ['sd', 'hd'],
-  hd: side => src.base && funnyMirror(modPicture(src.base.el, side), ($('fmModes').querySelector('.active') || {dataset: {}}).dataset.fm || 'bulge', +$('fmAmt').value, +$('fmPos').value, side),
   panel: String.raw`<div class="card tab-card" id="tabMirrorCard">
   <button type="button" class="tab-toggle" data-target="tabMirrorBody"><span class="chev">🪞 Funny Mirror</span><span class="tab-dot" id="dotMirror"></span></button>
   <div class="tab-body" id="tabMirrorBody" hidden>

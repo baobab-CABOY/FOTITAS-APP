@@ -46,12 +46,12 @@ function pxSwatches(){
   $('pxPalRow').hidden = !$('pxColor').checked;
   $('pxModeBW').classList.toggle('active', !$('pxColor').checked); $('pxModeCol').classList.toggle('active', $('pxColor').checked);
 }
-function pxCanvasOut(big){
-  const pal = pxPal(), k = Math.max(1, Math.floor((big || W) / PX.cols)), c = document.createElement('canvas');
+function pxCanvasOut(){
+  const pal = pxPal(), k = Math.max(1, Math.floor(W / PX.cols)), c = document.createElement('canvas');
   c.width = PX.cols * k; c.height = PX.rows * k;
   const x = c.getContext('2d');
   for(let i = 0; i < PX.d.length; i++){ x.fillStyle = pal[PX.d[i]] || pal[0]; x.fillRect((i % PX.cols) * k, Math.floor(i / PX.cols) * k, k, k); }
-  return c;
+  return hdRecipe(c, side => { const n = Math.max(1, Math.floor(side / Math.max(c.width, c.height))), o = document.createElement('canvas'); o.width = c.width * n; o.height = c.height * n; const y = o.getContext('2d'); y.imageSmoothingEnabled = false; y.drawImage(c, 0, 0, o.width, o.height); return o; });   /* HD = the same squares, bigger, never smoothed */
 }
 function pxSync(){
   if(!PX.on) return;

@@ -8,7 +8,6 @@ defineMod({
     pic: HSVG('<rect x="22" y="22" width="44" height="54" rx="6"/><path d="M32 38h24M32 50h24M32 62h14"/><path d="M78 49h24"/><path d="M96 41l8 8-8 8"/><circle cx="140" cy="49" r="22"/><path d="M130 49l7 7 14-14"/>'),
     ideas: ['"A mod that makes my photo look like a 90s fax, with a date stamp."', '"Big halftone dots and a pink-zine title I can choose."', 'Share your best one in Community → 🧩 Mods.']}),
   sizes: ['sd', 'hd'],
-  hd: side => { const p = UM.cur && genPhoto(); return p && UMOD.run(UM.cur, p, UM.vals, Math.min(side, 2000)); },
   panel: String.raw`<div class="card tab-card" id="tabUserModCard">
   <button type="button" class="tab-toggle" data-target="tabUserModBody"><span class="chev">🧩 DIY mods</span></button>
   <div class="tab-body" id="tabUserModBody" hidden>

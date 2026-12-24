@@ -13,7 +13,6 @@ defineMod({
     pic: HSVG('<path d="M60 30h20v20H60zM80 30h20v20H80zM120 30h20v20h-20zM100 50h20v20h-20zM60 70h20v20H60zM140 70h20v20h-20zM80 90h60v20H80z" fill="#111"/>'),
     ideas: ['A 16-pixel portrait of your cat.', 'Game Boy palette selfie.', 'Mirror mode: draw half a creature, get a whole one.']}),
   sizes: ['sd', 'hd'],
-  hd: side => pxCanvasOut(side),   /* the same squares, only bigger: never smoothed */
   panel: String.raw`<div class="card tab-card" id="tabPixelCard">
   <button type="button" class="tab-toggle" data-target="tabPixelBody">
     <span class="chev">👾 Pixel Art</span>

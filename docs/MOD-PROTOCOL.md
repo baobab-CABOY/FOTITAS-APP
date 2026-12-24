@@ -74,7 +74,7 @@ Read today: `kind: effect`, one photo, no `assets`, no `tools`. The rest gets a 
 |---|---|
 | File | 64 KB of text |
 | Steps / slow steps / controls | 40 / 12 / 8 |
-| Picture | 1,000 px in SD, up to 2,000 px in HD |
+| Picture | 1,000 px in SD, 1,000 to 2,000 px in HD (fewer with many or slow steps, so a phone does not freeze) |
 | Text from the file | Shown as words, never as HTML; `<` and `>` removed |
 | Numbers | Pushed back into the allowed range |
 | Steps | Only names from our menu; anything else refuses the file |

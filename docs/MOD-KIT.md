@@ -9,6 +9,7 @@ Look here before writing a helper. All are global functions of the page; none be
 | `genPhoto()` | `generators/kit.js` | The person's photo as they see it (crop, turn), without any mod. `null` if there is none |
 | `fitCanvas(el, max)` | `core/shared.js` | Picture, video or canvas → new canvas, at most `max` on the long side, never enlarged |
 | `modPicture(el, side)` | `core/mods/hd.js` | Same, with the memory limit of phones |
+| `hdRecipe(canvas, make, input)` | `core/shared.js` | Says how to make this picture again in HD (`MODS.md` §4) |
 | `mk(w, h)` | `core/lab-kit.js` | Empty canvas |
 | `genCv(w, h)` | `generators/kit.js` | White canvas, black pen |
 | `genCover(x, img, X, Y, w, h)`, `cover(x, img, X, Y, w, h)` | `generators/kit.js`, `core/lab-kit.js` | Fill a box with a picture, cut what is over |

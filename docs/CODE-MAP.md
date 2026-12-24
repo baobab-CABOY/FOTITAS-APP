@@ -11,7 +11,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
 | `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
 | `src/engine/transport/serial.js` | – | 3 | 50 | 2: serial, wrap |
-| `src/core/shared.js` | – | 1 | 21 | 4: armed, pillBtn, monoToCanvas, fitCanvas |
+| `src/core/shared.js` | – | 2 | 26 | 5: armed, pillBtn, monoToCanvas, fitCanvas, hdRecipe |
 | `src/core/framing.js` | – | 5 | 62 | 21: viewOnlyZoom, canvasAllowed, cvF, frameHalf, frameClamp, clampCrop, cropRect, frameMode, frameAxis, frameMove, frameZoom, frameReset, frameNew, frameChanged, liveRect, stageW, stageMaxH, fitView, applyZoom, zoomChanged, pxView |
 | `src/core/mods/controls.js` | – | 2 | 17 | 2: modControl, make |
 | `src/core/mods/host.js` | – | 3 | 37 | 7: defineMod, modList, modOnMap, modHelp, modOff, modPictureBack, modResetAll |
@@ -24,7 +24,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/optical/mod.js` | – | 6 | 100 | 0:  |
 | `src/mods/zine/mod.js` | – | 8 | 89 | 0:  |
 | `src/mods/decoupage/mod.js` | – | 4 | 55 | 0:  |
-| `src/mods/pixel/mod.js` | – | 6 | 71 | 0:  |
+| `src/mods/pixel/mod.js` | – | 6 | 70 | 0:  |
 | `src/mods/endless/mod.js` | – | 3 | 51 | 0:  |
 | `src/mods/stereo/mod.js` | – | 6 | 100 | 0:  |
 | `src/mods/sticker-sheet/mod.js` | – | 3 | 32 | 0:  |
@@ -35,7 +35,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/doodle/mod.js` | – | 3 | 32 | 0:  |
 | `src/mods/blend/mod.js` | – | 5 | 41 | 0:  |
 | `src/mods/connect/mod.js` | – | 0 | 14 | 0:  |
-| `src/mods/mirror/mod.js` | – | 2 | 28 | 0:  |
+| `src/mods/mirror/mod.js` | – | 2 | 27 | 0:  |
 | `src/mods/selfomaton/mod.js` | – | 3 | 43 | 0:  |
 | `src/mods/kid/mod.js` | – | 2 | 32 | 0:  |
 | `src/mods/banner/mod.js` | – | 2 | 25 | 0:  |
@@ -46,7 +46,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/story/mod.js` | – | 2 | 32 | 0:  |
 | `src/mods/mask/mod.js` | – | 4 | 49 | 0:  |
 | `src/mods/video/mod.js` | – | 1 | 17 | 0:  |
-| `src/mods/diy/mod.js` | – | 2 | 25 | 0:  |
+| `src/mods/diy/mod.js` | – | 2 | 24 | 0:  |
 | `src/mods/store/mod.js` | – | 2 | 25 | 0:  |
 | `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
 | `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
@@ -90,7 +90,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/02c-old-ascii.js` | – | 0 | 4 | 0:  |
 | `src/mods/sketch/sketch2.js` | – | 3 | 29 | 4: minF, despeck, sketch2, skOptions |
 | `src/mods/haiku/haiku2.js` | – | 3 | 34 | 3: haikuCard2, pic, fit |
-| `src/mods/mirror/mirror.js` | – | 9 | 77 | 5: fmKaleido, fmTunnel, smp, fmSlices, funnyMirror |
+| `src/mods/mirror/mirror.js` | – | 10 | 84 | 8: fmEl, fmKeep, fmPicture, fmKaleido, fmTunnel, smp, fmSlices, funnyMirror |
 | `src/mods/doodle/doodle.js` | – | 7 | 62 | 11: dpOverlay, dpShow, dpZoom, dpSync, dpPt, dpDot, dpSeg, dpWire2, end, dpKeep, dpBake |
 | `legacy/02d-lab-wiring.js` | – | 11 | 101 | 10: showMod, on, init, rcAdd, skApply, hkRender, hkNew, fmMake, fmApply, backToPhoto |
 | `src/mods/blend/blend.js` | – | 25 | 383 | 34: fbMsg, mkc, absUrl, now, L, simFrom, simApply, simInv, delaunay, circ, affTri, hull, cr, blurMask, blendFaces, side, samp, soft, loadScript, ensureModel, detect, toCanvas, fileToCanvas, pickFile, thumb, opts, pixels, render, setSlot, stagePhoto, snapSlot, init, fbVis, restore |
@@ -124,14 +124,14 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/paper/paper.js` | – | 6 | 47 | 4: lpSetSize, lpSync, lpLoad, lpOrient |
 | `legacy/08d-search.js` | – | 7 | 56 | 7: srchNorm, srchBuild, srchRender, srchOpen, srchClose, rowOf, setM |
 | `src/mods/stereo/adjust.js` | – | 2 | 26 | 2: stCardCanvas, stShow |
-| `src/mods/diy/engine.js` | – | 22 | 168 | 21: UMOD, has, N, bad, str, NAMES, fromOpen, parse, num, clamp, ref, val, cv, ctx, px, lum, lut, conv, remap, draw, run |
-| `src/mods/diy/diy.js` | – | 9 | 76 | 10: umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender |
+| `src/mods/diy/engine.js` | – | 22 | 170 | 22: UMOD, has, N, bad, str, NAMES, fromOpen, parse, num, clamp, ref, val, cv, ctx, px, lum, lut, conv, remap, draw, run, hdSide |
+| `src/mods/diy/diy.js` | – | 9 | 77 | 10: umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender |
 | `src/mods/video/photobooth.js` | – | 6 | 62 | 10: pbBuild, pbCam, pbOpen, pbClose, pbFrame, pbCompose, pbTick, pbDemo, tick, pbSnap |
 | `src/mods/video/record.js` | – | 3 | 31 | 6: vrStart, pick, loop, vrStop, vrBadge, vrDone |
 | `legacy/08e-welcome.js` | – | 9 | 84 | 11: obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T |
 | `src/mods/diy/guide.js` | – | 11 | 18 | 2: umOnOffSync, addModSwitch |
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
-| `src/mods/mask/mask.js` | – | 17 | 138 | 18: mfCv, mfFrame, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
+| `src/mods/mask/mask.js` | – | 17 | 139 | 19: mfCv, mfFrame, mfWorked, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
 | `i18n/data.js` | – | 320 | 5026 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
@@ -167,7 +167,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
-| `src/core/mods/hd.js` | – | 2 | 19 | 3: modPicture, modNow, modHasHD |
+| `src/core/mods/hd.js` | – | 1 | 19 | 3: modPicture, hdLiveMod, modHasHD |
 | `src/core/mods/panel.js` | – | 4 | 35 | 6: modPanel, only, show, add, put, modReveal |
 | `src/app/undo.js` | – | 12 | 96 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
 | `src/app/blocks.js` | – | 8 | 97 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |

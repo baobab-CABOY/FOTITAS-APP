@@ -1,8 +1,9 @@
 ## V1.9.8 BETA (2026-12-24, Claude; every mod in its own folder; NOT live until the owner says "merge")
 - 🧩 Every open mod has the same tabs in the same order (Start, Photos, Text, Paint, Style, Adjust, Finish…): no more long scroll. Nothing was removed.
 - 🦌 Mask & Fawn: you paint on the big picture, also when it is zoomed, turned or mirrored. ◐ shows the dots. A new background without a subject says what to do. Opened and closed with nothing done = off.
+- 🐞 Moving a slider of a DIY mod no longer loses the crop of your photo.
 - 🖼 A mod switched off gives your photo back with its own zoom, crop and turn. A crop stays when a mod makes its picture again.
-- 📐 HD export is really HD in Funny Mirror, Sketch, Pixel Art and DIY mods. For a mod without HD yet, the app says so.
+- 📐 HD export is really HD in Funny Mirror, Sketch, Pixel Art and DIY mods. For a mod without HD yet, the app says so. A picture taken back from the Roll after a restart is exported at the size it has.
 - 📄 DIY mods: a second, universal file format (`openmod/1`). Old files work as before. Grain, dots and waves are the same size in HD.
 - 🔧 11 old files became 103 parts; 33 mods live in `src/mods/`, behind one host (`src/core/mods/`). `legacy/` halved (about 1,190 → 590 KB). Printer bytes: identical.
 - Tests `t35` (the contract), `walk_mods.py` (touches every control). Docs: `MODS.md` (new), `MOD-KIT.md`, `MOD-PROTOCOL.md`, `MODS-REVIEW.md`.

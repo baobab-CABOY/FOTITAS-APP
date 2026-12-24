@@ -14,9 +14,10 @@ function umInstall(text, quiet, fromCommunity){
 }
 function umPick(id){ const x = UM.list.find(y => y.mod.id === id); UM.cur = x ? x.mod : null; UM.vals = {}; umRender(); }
 function umRun(quiet){
-  const m = UM.cur; if(!m) return; const base = genPhoto(); if(!base){ log('Open a photo first, then run the mod.', 'err'); return; }
+  const m = UM.cur; if(!m) return; const made = src && /^umod:/.test(src.mod || '') && HD_RECIPES.get(src.el), base = made ? made.input : genPhoto(); if(!base){ log('Open a photo first, then run the mod.', 'err'); return; }
   let c; try{ c = UMOD.run(m, base, UM.vals); }catch(e){ log(m.name + ': ' + errStr(e), 'err'); return; }
-  try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; rot = 0; src = {el: c, w: c.width, h: c.height, mod: 'umod:' + m.id}; draw(); try{ updTabDots(); }catch(_){}
+  const vals = {...UM.vals}; hdRecipe(c, side => UMOD.run(m, base, vals, Math.min(side, UMOD.hdSide(m))), base);   /* the photo as it was seen: a slider or HD never loses its crop */
+  try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'umod:' + m.id}; draw(); try{ updTabDots(); }catch(_){}
   if(!quiet){ scrollToStage(); log('🧩 ' + m.name + ' applied.', 'ok'); }
 }
 function umRender(){
