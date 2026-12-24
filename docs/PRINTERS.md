@@ -19,7 +19,7 @@ How to read "Proof":
 | Cat `51 78`, TiMini recipes | SC03h "P7", GB03, X6h… | `51 78` packets | BLE AE30 | `tiny` | in app | **Printed by us** (SC03h) |
 | Cat `51 78`, older guess | GB01, GB02, GT01, YT01, LY10 | `51 78` packets | BLE AE30 | `gb0x` | in app | Read only |
 | PeriPage | A6, A6+, P21, A9, A40, P10 | `10 FF` commands around ESC/POS picture blocks | BLE FF00 | `peripage` | in app | **Printed by us** (one unit, model unknown) |
-| Phomemo labels | M110, M120, M220, M221 | ESC/POS block + speed, darkness, paper type | BLE FF00 | `m110` | in app | **Printed by us** (M110; long prints and darkness still open) |
+| Phomemo labels | M110, M120, M220, M221 | ESC/POS block + speed, darkness, paper type | BLE FF00 | `m110` | in app | **Printed by us** (M110; long prints and darkness still open. M221: whole picture, position being tuned) |
 | Niimbot | about 70 models | `55 55` packets, 7 job types | BLE E7810A71 | `niimbot` | in app | **Printed by us** (B1; roll distortion open) |
 | Phomemo 300 dpi | P2, P2S, M02 Pro, M02S, M03, M04S, M200 | ESC/POS blocks, other start bytes | BLE FF00 | `phomemo` | in app | Printed by others (P2S, M02 Pro) |
 | Phomemo small labels | D30, D35, Q30 | ESC/POS block, turned 90° | BLE FF00 | `dq` | in app | Read only |

@@ -114,7 +114,7 @@ Status: simulation tested (jsdom), QR decoded with OpenCV. Untested on phone: ca
 
 
 ## 9. Fork: MULTI 0.2 (up to 5 printers, driver registry)
-See `docs/MULTI.md` and `docs/PRINTER-PROTOCOLS.md`, `docs/archive/ROADMAP.md` in the repo: `multi/index.html`, tab `#tabMultiCard`, script `multiScript`, `window.__multi`. Simulation-tested only; never run on real printers.
+See `docs/archive/MULTI.md` and `docs/PRINTER-PROTOCOLS.md`, `docs/archive/ROADMAP.md` in the repo: `multi/index.html`, tab `#tabMultiCard`, script `multiScript`, `window.__multi`. Simulation-tested only; never run on real printers.
 
 ## 10. V1.6.0 (2026-12-03)
 - **Logo:** inline `<svg id="emptyImg">` uses CSS vars (`--accent --accent2 --fg --card --bg --warn`), classes prefixed `lg*` scoped to `#emptyImg`. `#emptyArt` background = `--bg` + dot grid, `#emptyPaper` transparent.
