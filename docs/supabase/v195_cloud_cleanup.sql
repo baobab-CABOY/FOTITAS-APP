@@ -11,4 +11,4 @@ alter table public.cloud_cleanup enable row level security;
 alter table public.cloud_first_seen enable row level security;
 alter table public.cloud_cleanup_key enable row level security;
 revoke all on public.cloud_cleanup, public.cloud_first_seen, public.cloud_cleanup_key from anon, authenticated;
--- still to run, after the move: drop table public.cloud_cleanup_key; revoke all on public.cloud_cleanup from service_role; drop extension pg_net;
+-- run 2026-12-23, after the move: drop table public.cloud_cleanup_key; revoke all on public.cloud_cleanup from service_role; drop extension pg_net;

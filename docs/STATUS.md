@@ -31,7 +31,7 @@ Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are h
 
 ## Open now (2026-12-23)
 - Owner test of V1.9.5 (Chrome, Mac): signing in and restoring worked; the arrow, the cut live photo and doubled tiles were reported and fixed afterwards, not yet re-tested by the owner. Real server: 2 pictures uploaded, 3 files each, no double.
-- **Waiting for an owner print or test:** V1.9.4 M221 (52 mm, slider), "Adjust the print" on one other printer, Rongta label with frame + zoom + crop, R22A from Bluefy, M02X still without the "Unknown printer" question · V1.9.5 Roll and cloud (`ROLL-CLOUD-FIX.md` §8).
+- **Waiting for an owner print or test:** V1.9.4 M221 (52 mm, slider), "Adjust the print" on one other printer, Rongta label with frame + zoom + crop, R22A from Bluefy, M02X still without the "Unknown printer" question · V1.9.5 Roll and cloud (`ROLL-CLOUD-FIX.md` §8) · V1.9.6 three blocks on a real iPhone (Bluefy).
 - SC03h: detect + feed fixed (PR #30). Paper and tuning options planned in the engine: tasks 2.10b / 2.10c.
 - Task 1.7 file split (main `1a743bb`, V1.9.1): owner reports "done" after the Bluefy test (page, Français, print on M02X and C9). No log pasted.
 - Supabase: signed-out reads of `printer_catalog`, `suggestions`, `community_mods` failed ("permission denied for function is_admin"). Fix `v192_anon_read_fix` **applied 2026-12-18**, checked with rolled-back SQL; not yet tried from the app.
