@@ -25,6 +25,8 @@ function frameMove(a, v){ const m = frameMode(); v = Math.min(1, Math.max(0, v))
   clampCrop(); zoomChanged(); }
 function frameZoom(z){ currentZoom = Math.min(400, Math.max(100, z || 100)); applyZoom(); zoomChanged(); }
 function frameReset(){ currentZoom = 100; cropCx = cropCy = lookX = lookY = .5; canvasW = canvasH = 1; }
+/* another picture on the stage: whole again, unless a mod only rebuilt its own picture (a slider in Double Exposure must not lose your crop) */
+function frameNew(){ if(!src.keepView && !(src.mod && lastSrcRef && lastSrcRef.mod === src.mod)) frameReset(); }
 const frameChanged = () => currentZoom > 100.5 || (canvasAllowed() && (canvasW < .999 || canvasH < .999));
 
 /* live camera: a digital zoom, the same for the preview, every live mod and the photo you take */
