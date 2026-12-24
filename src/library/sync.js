@@ -35,7 +35,6 @@
       }catch(e){ dirty.add(it); log('Profile: saving a Roll picture failed: ' + errStr(e), 'err'); }
       if(other()) return;
     }
-    if(!historyQueue.length) parked.forEach(t => { saved.add(t); parked.delete(t); });   /* the person emptied the Roll: the parked ones too */
     for(const t of Array.from(saved)){ if(other()) return; if(!historyQueue.some(i => i.t === t)){ await idb('roll', 'readwrite', st => st.delete([name, t])); saved.delete(t); } }
   }
   window.acctSyncRoll = function(){
@@ -59,6 +58,7 @@
   let index = null;
   async function cloudIndex(uid){ if(index && index.uid === uid) return index.sets; const sets = new Map(), marks = new Map(historyQueue.map(it => [it, it.cloud]));
     for(const f of await listAll(uid)){ const m = /^(.*?)(\.src\.[a-z]+|\.json|\.[a-z]+)$/i.exec(f.name || ''); if(!m) continue; const s = sets.get(m[1]) || {}; s[m[2].startsWith('.src.') ? 'src' : m[2] === '.json' ? 'json' : 'png'] = f; sets.set(m[1], s); }
+    if(!sets.size && [...marks].some(([it, c]) => c && inCloud(it, uid))) throw new Error('the cloud answered with an empty list, not trusted');   /* an expired sign-in looks like this */
     index = {uid, sets};
     /* a mark without its picture (deleted on another device or in an older version): no longer "in the cloud", and not sent again by itself */
     historyQueue.forEach(it => { if(!inCloud(it, uid) || marks.get(it) !== it.cloud) return; const s = sets.get(stemOf(it.cloud)); if(!s || !s.png){ it.cloud = null; it.local = true; touch(it); } else it.part = !s.src && it.kind === 'image'; });
@@ -77,13 +77,14 @@
   }
   const already = e => /already exists|duplicate|\b23505\b|\b409\b/i.test(errStr(e) + ' ' + ((e && (e.statusCode || e.code)) || ''));
   async function put(it){
-    const uid = mine(); if(!uid || it.video) return null; if(inCloud(it, uid)) return it.cloud;
+    const uid = mine(); if(!uid || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
     if(!it.cid){ it.cid = uuid(); touch(it); } await acctSyncRoll();   /* the id is on the phone before anything is sent */
     if(mine() !== uid) return null;
     const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), done = p => { it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
     if(it.adopt){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
-    const have = (sbOk(await b.list(uid, {limit: 100, search: it.cid})) || []).map(f => f.name).filter(n => n.startsWith(it.cid));
-    const stem = have.length ? have[0].replace(/(\.src)?\.[a-z]+$/i, '') : it.cid + cloudTagSuffix(rollTags(it)), send = [];
+    const old = it.part && it.cloud ? stemOf(it.cloud) : null, key = old || it.cid;   /* part: its photo file is missing in the cloud, send it under the same name */
+    const have = (sbOk(await b.list(uid, {limit: 100, search: key})) || []).map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
+    const stem = have.length ? stemOf(have[0]) : it.cid + cloudTagSuffix(rollTags(it)), send = [];
     if(!have.includes(stem + '.png')){ const cv = await lookCanvas(it); if(!cv){ it.wait = true; return null; } send.push([stem + '.png', await new Promise(r => cv.toBlob(r, 'image/png'))]); }
     if(!have.some(n => n.startsWith(stem + '.src.'))) send.push([stem + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd]);
     if(meta && !have.includes(stem + '.json')) send.push([stem + '.json', meta]);
@@ -95,13 +96,14 @@
   const busy = new Map(), upload = it => { let p = busy.get(it); if(!p){ p = put(it).finally(() => busy.delete(it)); busy.set(it, p); } return p; };   /* a tap and the auto-save never send the same picture side by side */
 
   /* ---- auto-save, one by one, newest first ---- */
-  const waiting = uid => historyQueue.find(it => !it.video && !it.local && !it.wait && !(it.retry > Date.now()) && !inCloud(it, uid));
+  const waiting = uid => historyQueue.find(it => !it.video && !it.local && !it.wait && !(it.retry > Date.now()) && (!inCloud(it, uid) || it.part));
+  let pause = 0, misses = 0;   /* the list could not be read: wait longer each time */
   window.autoCloudRun = async function(){
-    if(AUTOC.busy || AUTOC.full || !autoCloudOn()) return; const uid = mine(); if(!uid || (!waiting(uid) && index && index.uid === uid)) return;
+    if(Date.now() < pause || AUTOC.busy || AUTOC.full || !autoCloudOn()) return; const uid = mine(); if(!uid || (!waiting(uid) && index && index.uid === uid)) return;
     AUTOC.busy = true; let it = null;
-    try{ await cloudIndex(uid); it = mine() === uid && waiting(uid); if(it) await upload(it); renderHistory(); }
+    try{ await cloudIndex(uid); misses = 0; it = mine() === uid && waiting(uid); if(it) await upload(it); renderHistory(); }
     catch(e){ if((e && e.full) || /row-level|policy|\bfull\b/i.test(errStr(e))){ AUTOC.full = true; renderHistory(); if(!AUTOC.warned){ AUTOC.warned = true; log('☁ Free Cloud is full (10 MB): auto-save paused. Your Roll keeps everything on this phone.', 'warn'); } }
-      else { if(it){ it.tries = (it.tries || 0) + 1; it.retry = Date.now() + Math.min(3600000, 30000 * 2 ** (it.tries - 1)); } log('☁ Auto-save: ' + errStr(e) + ' (tries again)', 'warn'); } }
+      else { if(it){ it.tries = (it.tries || 0) + 1; it.retry = Date.now() + Math.min(3600000, 30000 * 2 ** (it.tries - 1)); } else pause = Date.now() + Math.min(3600000, 30000 * 2 ** misses++); log('☁ Auto-save: ' + errStr(e) + ' (tries again)', 'warn'); } }
     finally{ AUTOC.busy = false; setTimeout(autoCloudRun, 1200); }
   };
   setInterval(() => autoCloudRun(), 30000);
@@ -131,22 +133,24 @@
   const older = it => { if(it.cloud && !(acctUid() && inCloud(it, acctUid()))){ it.cloud = null; touch(it); }   /* a mark from another account */
     if(!it.cid && !it.video){ it.cid = uuid(); if(!it.cloud) it.adopt = true; touch(it); } };
 
-  /* over 30: a picture with a complete cloud copy leaves the phone, oldest first. One that is nowhere else stays; past 40 it leaves the screen but stays on the disk, and comes back at the next start */
+  /* over 30: a picture whose complete cloud copy was seen in this session leaves the phone, oldest first. One that is nowhere else stays; past 40 it leaves the screen but stays on the disk, and comes back at the next start */
   window.rollTrim = function(){
     const uid = acctUid(); if(!uid){ while(historyQueue.length > ROLL_MAX) historyQueue.pop(); return; }
     const last1 = ok => { for(let i = historyQueue.length - 1; i > 0; i--) if(ok(historyQueue[i])) return i; return -1; };
     while(historyQueue.length > ROLL_MAX){
-      let i = last1(it => !it.video && inCloud(it, uid) && !it.part); if(i > 0){ historyQueue.splice(i, 1); continue; }
+      let i = last1(it => index && index.uid === uid && !it.video && inCloud(it, uid) && !it.part); if(i > 0){ historyQueue.splice(i, 1); continue; }
       if(historyQueue.length <= KEEP_MAX) return;
       i = last1(it => ACCT.saved.has(it.t) && !dirty.has(it) && !busy.has(it)); if(i < 0) return;
       const t = historyQueue[i].t; ACCT.saved.delete(t); parked.add(t); historyQueue.splice(i, 1);
       if(parked.size === 1) log('The Roll shows 40 pictures. Older ones that are not in your cloud stay saved on this phone and come back when there is room.', 'warn');
     } };
+  window.rollClear = () => { parked.forEach(t => ACCT.saved.add(t)); parked.clear(); historyQueue.length = 0; renderHistory(); };   /* "Delete the whole roll": the parked ones too */
+  window.rollWipe = async name => { const keys = await idb('roll', 'readonly', st => st.index('byName').getAllKeys(name)); await idb('roll', 'readwrite', st => { (keys || []).forEach(k => st.delete(k)); }); };   /* account deleted: everything of it on this phone */
   /* deleted in My cloud or on the Community page: said so in the Roll, and not sent again by itself */
   window.cloudRemove = async p => { const s = p.replace(/\.[a-z]+$/i, ''); sbOk(await (await box()).remove([p, s + '.src.webp', s + '.src.jpg', s + '.json'])); cloudGone(p); };   /* all files of one picture */
   window.cloudGone = p => { if(index) index.sets.delete(stemOf(p)); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
   /* My cloud → Roll: this picture is already in the cloud */
-  window.cloudFrom = p => { const it = historyQueue[0]; if(it && !it.cloud){ it.cloud = p; touch(it); renderHistory(); } };
+  window.cloudFrom = (p, el) => { const it = historyQueue[0]; if(it && !it.cloud && it.src && it.src.el === el){ it.cloud = p; touch(it); renderHistory(); } };
 
   /* ---- signing in: pictures made while signed out stay, and the person chooses ---- */
   { const a = acctLoad, load = async function(rec){
@@ -156,10 +160,11 @@
         if(!ACCT.user || ACCT.user.key !== rec.name) for(let i = historyQueue.length - 1; i >= 0; i--) if(!guest.includes(historyQueue[i]) && !during.includes(historyQueue[i])) historyQueue.splice(i, 1);   /* signed out while loading: that account's pictures do not stay on screen */
         historyQueue.forEach(older); const cloudy = String(rec && rec.name).startsWith('cloud:');
         const back = guest.filter(it => !historyQueue.includes(it)), late = during.filter(it => !historyQueue.includes(it) && !guest.includes(it)); during = [];
-        back.concat(late).forEach(it => { while(historyQueue.some(o => o.t === it.t)) it.t++; if(!it.cid) it.cid = uuid(); if(cloudy && back.includes(it)) it.local = true; historyQueue.push(it); });
+        back.concat(late).forEach(it => { while(historyQueue.some(o => o.t === it.t)) it.t++; if(!it.cid) it.cid = uuid(); historyQueue.push(it); });
+        if(cloudy) guest.forEach(it => { it.local = true; touch(it); });   /* also when the phone's storage could not be read */
         historyQueue.sort((x, y) => y.t - x.t); renderHistory(); acctSoon();
-        if(cloudy && back.length) setTimeout(() => fotiAsk('🎞 ' + T('Pictures made before you signed in') + ': ' + back.length, T('Add them to your account? They stay on this phone either way.'),
-          [[T('Add to my account'), () => { back.forEach(it => { it.local = false; touch(it); }); renderHistory(); autoCloudRun(); }], [T('Only on this phone')]]), 300);
+        if(cloudy && guest.length) setTimeout(() => fotiAsk('🎞 ' + T('Pictures made before you signed in') + ': ' + guest.length, T('Add them to your account? They stay on this phone either way.'),
+          [[T('Add to my account'), () => { guest.forEach(it => { it.local = false; touch(it); }); renderHistory(); autoCloudRun(); }], [T('Only on this phone')]]), 300);
         setTimeout(autoCloudRun, 1500); } };
     acctLoad = rec => { const p = chain.then(() => load(rec)); chain = p.catch(() => {}); return p; }; }   /* one account at a time: two loads never mix */
 

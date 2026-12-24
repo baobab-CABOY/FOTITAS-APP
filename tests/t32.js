@@ -95,15 +95,28 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  const onDisk=await disk(w,'ana'), nd=onDisk.length;
  await T('cloud full, 44 pictures: about 40 on screen, none lost',async()=>{ const q=Q(w,'historyQueue.length'); ok(q>=30&&q<=41,q); const have=new Set(onDisk.map(o=>o.cid).concat(names('u1').map(n=>n.slice(3,39)))); ok(have.size===44,have.size); });
  await close(w); w=await open(); await signIn(w,'ana'); await wait(500); await T('… and all that is on the disk is back at the next start',()=>ok(Q(w,'historyQueue.length')===nd,Q(w,'historyQueue.length')+' / '+nd));
- shot(w,160); await Q(w,'acctSyncRoll()'); Q(w,'historyQueue.length=0; renderHistory()'); await Q(w,'acctSyncRoll()'); await T('"Delete the whole roll" also empties the disk',async()=>ok((await disk(w,'ana')).length===0,(await disk(w,'ana')).length));
+ shot(w,160); await Q(w,'acctSyncRoll()'); Q(w,'rollClear()'); await Q(w,'acctSyncRoll()'); await T('"Delete the whole roll" also empties the disk',async()=>ok((await disk(w,'ana')).length===0,(await disk(w,'ana')).length));
  F.limit=0; F.files={}; F.blobs={}; Q(w,'AUTOC.full=false'); shot(w,170); await until(()=>all(w)); const pp=Q(w,'historyQueue[0].cloud');
  await Q(w,`cloudRemove(${JSON.stringify(pp)})`); await wait(2600); await T('deleted from the cloud: all 3 files gone, no ☁✓, not sent again by itself',()=>{ ok(names('u1').length===0,names('u1').join()); ok(!Q(w,'historyQueue[0].cloud')); ok(!/☁✓/.test(Q(w,`$('histList').textContent`))); });
- shot(w,171); await until(()=>Q(w,'historyQueue[0].cloud')); await Q(w,'acctSyncRoll()'); names('u1').forEach(n=>{ delete F.files[n]; delete F.blobs[n]; }); await close(w); w=await open(); await signIn(w,'ana'); await until(()=>!Q(w,'historyQueue[0].cloud'));
- await T('deleted on another device: the ☁✓ goes away at the next start',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(names('u1').length===0); });
+ shot(w,171); await until(()=>Q(w,'historyQueue[0].cloud')); await Q(w,'acctSyncRoll()'); names('u1').forEach(n=>{ delete F.files[n]; delete F.blobs[n]; }); F.files['u1/other.png']=5; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>!Q(w,'historyQueue[0].cloud'));
+ await T('deleted on another device: the ☁✓ goes away at the next start',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(names('u1').length===1); });
  F.uploadError='The related resource does not exist'; shot(w,172); await wait(1800); await T('a refused upload is not a success',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(Q(w,'historyQueue[0].tries')>=1); }); F.uploadError='';
  await close(w); w=await open(); F.session={user:USERS.bo}; w.__b=USERS.bo; const nAna=(await disk(w,'ana')).length;
  await Q(w,`(async()=>{ const p=acctGet('cloud:u1').then(acctLoad); await new Promise(r=>setTimeout(r,2)); const q=cloudStart(__b,'bo',true); await Promise.allSettled([p,q]); })()`); await wait(3500);
  await T('account switched while a Roll was loading: the two never mix',async()=>{ const b=await disk(w,'bo'), a=await disk(w,'ana'); ok(a.length===nAna&&nAna>=3,a.length+'/'+nAna); const ids=new Set(a.map(o=>o.cid)); ok(!Q(w,'historyQueue.map(i=>i.cid).join()').split(',').some(c=>ids.has(c)),'ana on screen'); ok(!b.some(o=>ids.has(o.cid)),'ana in bo'); ok(!names('u2').some(n=>[...ids].some(c=>n.includes(c))),'ana in the cloud of bo'); });
  await T('a mark from another account is not a ☁✓',async()=>{ const o=Object.assign({},(await disk(w,'ana'))[0],{cloud:'u1/zz.png',label:'other'}); delete o.cid; w.__f={name:'x',text:async()=>JSON.stringify({magic:'FOTITAS-ROLL',version:1,items:[o]})}; await Q(w,'importRollFile(__f)'); ok(!Q(w,`historyQueue.some(i=>String(i.cloud).startsWith('u1/'))`)); });
+ /* ---- second review ---- */
+ await Q(w,'acctSignOut()'); await Q(w,'cloudSignOut()'); await wait(50); Q(w,'historyQueue.length=0'); F.files={}; F.blobs={}; F.limit=10*1024*1024; await signIn(w,'ana'); await wait(300); Q(w,'rollClear()'); await Q(w,'acctSyncRoll()');
+ for(let i=0;i<45;i++){ shot(w,200+i); if(i>28) await Q(w,'acctSyncRoll()'); }
+ await T('45 not uploaded: all on the disk',async()=>ok((await disk(w,'ana')).length===45,(await disk(w,'ana')).length));
+ await T('deleting the shown ones one by one never touches the hidden ones',async()=>{ const n=Q(w,'historyQueue.length'); for(let i=0;i<n;i++) Q(w,'historyQueue.splice(0,1); renderHistory()'); await Q(w,'acctSyncRoll()'); ok((await disk(w,'ana')).length===45-n&&n<45,(await disk(w,'ana')).length+' left, '+n+' shown'); });
+ await T('deleting an account leaves nothing of it on the phone',async()=>{ await Q(w,`rollWipe('cloud:u1')`); ok((await disk(w,'ana')).length===0); });
+ F.limit=0; await close(w); w=await open(); await signIn(w,'ana'); shot(w,300); await until(()=>all(w)); await Q(w,'acctSyncRoll()'); await close(w);
+ const keepF=F.files, keepB=F.blobs; F.files={}; F.blobs={}; w=await open(); await signIn(w,'ana'); const l0=F.lists||0; await wait(5000);
+ await T('an empty cloud list is not trusted: the ☁✓ stays, nothing is sent again, no endless loop',()=>{ ok(Q(w,'!!historyQueue[0].cloud')&&!Q(w,'historyQueue[0].local')); ok(names('u1').length===0); ok((F.lists||0)-l0<=2,(F.lists||0)-l0+' lists'); });
+ F.files=keepF; F.blobs=keepB; const src=names('u1').find(n=>/src/.test(n)); delete F.files[src]; delete F.blobs[src]; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>names('u1').length===3);
+ await T('photo file missing in the cloud: sent again under the same name',()=>{ ok(names('u1').length===3&&names('u1').includes(src),names('u1').join()); });
+ await Q(w,'acctSignOut()'); await Q(w,'cloudSignOut()'); await wait(50); shot(w,310); const n1=names('u1').length; Q(w,`window.__idb=idb; idb=(s,m,f)=>s==='roll'&&m==='readonly'?Promise.reject(new Error('read error')):__idb(s,m,f)`); await signIn(w,'ana').catch(()=>{}); await wait(2500); Q(w,'idb=__idb');
+ await T('phone read error at sign-in: the signed-out picture is not sent without asking',()=>{ ok(Q(w,'historyQueue.some(i=>i.local)')); ok(names('u1').length===n1,names('u1').length); });
  console.log(fails?'t32: '+fails+' FAILED':'t32: all passed'); process.exit(fails?1:0);
 })().catch(e=>{ console.log('FAIL t32 stopped',e.stack); process.exit(1); });

@@ -4632,7 +4632,7 @@ function renderHistory(){
   });
   if(rollShowCloud && signed) rollCloudList(box);
 }
-$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => { historyQueue.length = 0; renderHistory(); }, 'danger'], ['Cancel']]));
+$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => rollClear(), 'danger'], ['Cancel']]));
 $('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
 $('rollCloudOn').addEventListener('change', () => { let ok = false; try{ ok = !!CLOUD.user; }catch(_){} if($('rollCloudOn').checked && !ok){ $('rollCloudOn').checked = false; log('Sign in to your FOTITAS account (👤) to see your cloud pictures here.', 'warn'); acctShow(); return; } rollShowCloud = $('rollCloudOn').checked; renderHistory(); });
 
@@ -6273,7 +6273,7 @@ async function acctDelete(){
   if(!ACCT.user) return;
   const key = ACCT.user.key;
   await idb('profiles', 'readwrite', st => st.delete(key));
-  for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t]));
+  await rollWipe(key);
   log('Profile deleted: '+ACCT.user.display+' (the Roll on screen is kept until you reload)', 'ok');
   ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
@@ -7651,7 +7651,7 @@ async function cloudRender(){
           let set = null; if(metaName){ try{ set = JSON.parse(await sbOk(await sb.storage.from('cloud').download(uid + '/' + metaName)).text()); }catch(_){ set = null; } }
           if(set && set.fotitas_cloud && set.form){ await loadRollItem({kind: 'image', src: {el: c, w: c.width, h: c.height}, form: set.form, st: set.st, label: set.label, w: c.width, h: c.height}); }   /* re-editable, with its settings */
           else { if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); }
-          if(last) saveToHistory(last); if(set && set.form && srcName) cloudFrom(path);
+          if(last) saveToHistory(last); if(set && set.form && srcName) cloudFrom(path, c);
           log('☁ → Roll: added (and on the stage)' + (set ? ' with its settings' : '') + '.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
       const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
         try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
@@ -7875,7 +7875,7 @@ async function cloudDeleteAccount(){
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
   sbOk(await sb.rpc('delete_me'));
   const key = 'cloud:' + uid;
-  try{ await idb('profiles', 'readwrite', st => st.delete(key)); for(const t of Array.from(ACCT.saved)) await idb('roll', 'readwrite', st => st.delete([key, t])); }catch(_){}
+  try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
   CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}

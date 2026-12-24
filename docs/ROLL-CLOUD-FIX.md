@@ -66,7 +66,6 @@ Done when (new test, fake cloud + `fake-indexeddb`):
 
 Left over from the review of part 1, to do here:
 - Phone storage full, then signing out: a picture that could not be saved is lost. Warn first, offer the export.
-- A picture whose source or settings file is missing in the cloud: send the missing file again under the same name.
 - A picture uploaded only once by an older version may get one last double (its photo was encoded differently the first time); the clean-up will not see it as identical.
 - The auto-save lists the whole account once per sign-in: fine now, use the database at stage 3.
 
