@@ -451,8 +451,8 @@ window.ROLLV = ROLL;
 /* login check: a remembered cloud profile counts as signed in only once the cloud answers */
 function cloudLostSet(on){ ROLL.cloudLost = on; document.body.classList.toggle('cloud-lost', on);
   const b = $('btnAccount'); if(b){ b.classList.toggle('lost', on); if(on){ b.classList.remove('on'); b.title = T('Not connected to your cloud · tap to sign in again'); } }
-  if(on){ try{ $('acctWho').textContent = '⚠ ' + T('Not connected to your FOTITAS cloud'); $('acctInfo').textContent = T('Your Roll keeps only 10 pictures on this phone until you sign in again.'); }catch(_){}
-    fotiAsk('⚠ ' + T('Not connected to your cloud'), T('Your account is remembered on this phone, but the FOTITAS cloud did not answer (sign-in expired or no internet). Until you sign in again, your Roll keeps only 10 pictures, on this phone.'), [['🔑 ' + T('Sign in again'), () => { try{ $('btnAcctOut').click(); }catch(_){} acctShow(); }], [T('Later')]]); }
+  if(on){ try{ $('acctWho').textContent = '⚠ ' + T('Not connected to your FOTITAS cloud'); $('acctInfo').textContent = T('New pictures stay on this phone until you sign in again.'); }catch(_){}
+    fotiAsk('⚠ ' + T('Not connected to your cloud'), T('Your account is remembered on this phone, but the FOTITAS cloud did not answer (sign-in expired or no internet). New pictures stay on this phone until you sign in again.'), [['🔑 ' + T('Sign in again'), () => { try{ $('btnAcctOut').click(); }catch(_){} acctShow(); }], [T('Later')]]); }
   renderHistory(); }
 { const _cs = cloudStart; cloudStart = async function(){ const r = await _cs.apply(this, arguments); if(ROLL.cloudLost) cloudLostSet(false); try{ $('btnAccount').classList.add('on'); }catch(_){} rollUsage(); return r; };
   setTimeout(() => { try{ if(ACCT.user && String(ACCT.user.key).startsWith('cloud:') && !signedCloud()) cloudLostSet(true); }catch(_){} }, 9000);
@@ -470,15 +470,15 @@ function rollHead(){ let h = $('rollSpace'); if(!h){ h = document.createElement(
   const vid = ROLL.vid ? ' · 📱 ' + T('videos') + ' ' + mb(ROLL.vid) : '';
   if(signedCloud() && !(typeof CLOUD !== 'undefined' && CLOUD.admin) && ROLL.used != null){ const p = Math.min(1, ROLL.used / CLOUD_LIMIT);
     h.innerHTML = '<span></span><i class="roll-meter"><b></b></i>'; h.querySelector('span').textContent = '☁ ' + mb(ROLL.used) + ' ' + T('of') + ' 10 MB' + vid; h.querySelector('b').style.width = (p * 100).toFixed(1) + '%'; h.classList.toggle('hot', p > .9); h.hidden = false; }
-  else if(!signedCloud()){ h.innerHTML = ''; const s = document.createElement('span'); s.textContent = '📱 ' + historyQueue.length + ' / 10 ' + T('on this phone only') + vid; h.appendChild(s);
+  else if(!signedCloud()){ h.innerHTML = ''; const s = document.createElement('span'); s.textContent = '📱 ' + historyQueue.length + ' / ' + (ACCT.user ? ROLL_MAX : 10) + ' ' + T('on this phone only') + vid; h.appendChild(s);
     const b = pillBtn('✨ ' + T('Make a FOTITAS account')); b.addEventListener('click', () => acctShow()); h.appendChild(b); h.hidden = false; }
   else { h.textContent = vid ? vid.slice(3) : ''; h.hidden = !vid; } }
-/* caps: 10 without the cloud; cloud full = no new picture (with the way out) */
+/* caps: 10 without the cloud; cloud full = saved on the phone only, said once */
 { const _sh = saveToHistory; saveToHistory = function(){
-    if(signedCloud() && !(CLOUD.admin) && ROLL.used != null && ROLL.used >= CLOUD_LIMIT){
-      fotiAsk('☁ ' + T('Your Free Cloud is full (10 MB)'), T('Delete a few pictures or videos in your Roll to make space. FOTITAS+ with unlimited cloud is coming.'), [['🎞 ' + T('Open my Roll'), () => rollFull(true)], [T('OK')]]); return; }
     const r = _sh.apply(this, arguments);
-    if(!signedCloud() && historyQueue.length > 10){ historyQueue.length = 10; renderHistory();
+    if(signedCloud() && !CLOUD.admin && ROLL.used >= CLOUD_LIMIT && !ROLL.warnedFull){ ROLL.warnedFull = true;
+      fotiAsk('☁ ' + T('Your Free Cloud is full (10 MB)'), T('Your new pictures are saved on this phone, not in your cloud. Delete a few pictures in My cloud to make space.'), [['🎞 ' + T('Open my Roll'), () => rollFull(true)], [T('OK')]]); }
+    if(!ACCT.user && historyQueue.length > 10){ historyQueue.length = 10; renderHistory();
       if(!ROLL.warnedGuest){ ROLL.warnedGuest = true; fotiAsk('📱 ' + T('Your Roll is full (10 pictures)'), T('Without an account the Roll keeps your last 10 pictures, only on this phone, and they are gone when the app is closed. Make a free FOTITAS account to keep everything in your cloud.'), [['✨ ' + T('Make my account'), () => acctShow()], [T('OK')]]); } }
     setTimeout(rollUsage, 4000); return r; }; }
 /* the old lines go: no "Show my cloud pictures here", no "ONLY stored on this device" (kept only in "Just try it" mode) */

@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ALL = ['t4', 't10', 't13', 't14', 't15', 't16', 't17', 't18', 't19', 't20', 't21', 't22', 't23', 't24', 't25', 't26', 't27', 't28', 't29', 't30', 't31', 'transcript/record', 'engine/conformance.mjs', 'engine/web-transport.mjs', 'channel.mjs'];   // transcript/record: task 1.2 printer byte recordings
+const ALL = ['t4', 't10', 't13', 't14', 't15', 't16', 't17', 't18', 't19', 't20', 't21', 't22', 't23', 't24', 't25', 't26', 't27', 't28', 't29', 't30', 't31', 't32', 'transcript/record', 'engine/conformance.mjs', 'engine/web-transport.mjs', 'channel.mjs'];   // transcript/record: task 1.2 printer byte recordings
 const pick = process.argv.slice(2);
 const tests = pick.length ? ALL.filter(t => pick.includes(t)) : ALL;
 const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'known-failures.json'), 'utf8'));

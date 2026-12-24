@@ -1,5 +1,5 @@
 // In-memory stand-in for supabase-js (only the calls FOTITAS uses). RLS is approximated: own rows via user_id.
-const db = {tables: {profiles: [], recovery: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, otp: {}, session: null, users: {'ana@users.baobab-caboy.github.io': 'u1'}, deleted: [], n: 0, hashes: {}, pw: {}, confirmOn: false};
+const db = {tables: {profiles: [], recovery: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, blobs: {}, uploads: 0, failAfter: Infinity, limit: 0, otp: {}, session: null, users: {'ana@users.baobab-caboy.github.io': 'u1'}, deleted: [], n: 0, hashes: {}, pw: {}, confirmOn: false};
 const uid = () => db.session && db.session.user.id;
 const err = (message, code) => ({data: null, error: {message, code}});
 db.addPost = p => { const r = Object.assign({id: 'id' + (++db.n), likes: 0, reports: 0, hidden: false, settings: '', gift_path: null, created_at: new Date(Date.now() - db.n * 1000).toISOString()}, p); db.tables.posts.push(r); return r; };
@@ -68,10 +68,12 @@ const client = {
     async signOut(){ db.session = null; return {error: null}; }
   },
   from: t => Q(t),
-  async rpc(name){ if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
+  async rpc(name){ if(name === 'cloud_used') return {data: Object.keys(db.files).filter(k => k.startsWith(uid() + '/')).reduce((s, k) => s + db.files[k], 0) + db.limit, error: null}; if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
   storage: {from: b => ({
-    async upload(path, blob){ if(!uid() || path.split('/')[0] !== uid()) return err('rls', '42501'); if(db.files[path]) return err('exists', '23505'); db.files[path] = blob.size; return {data: {path}, error: null}; },
-    async list(dir){ return {data: Object.keys(db.files).filter(k => k.startsWith(dir + '/')).map(k => ({name: k.slice(dir.length + 1)})), error: null}; },
+    async upload(path, blob){ if(!uid() || path.split('/')[0] !== uid()) return err('rls', '42501'); if(b === 'cloud'){ if(db.uploads >= db.failAfter) return err('network down'); if(!db.files[path]) db.uploads++; } if(db.files[path]) return err('exists', '23505'); db.files[path] = blob.size; db.blobs[path] = blob; return {data: {path}, error: null}; },
+    async list(dir, o){ o = o || {}; const all = Object.keys(db.files).filter(k => k.startsWith(dir + '/')).map(k => ({name: k.slice(dir.length + 1), id: k, metadata: {size: db.files[k]}})).filter(f => !o.search || f.name.startsWith(o.search)); return {data: all.slice(o.offset || 0, (o.offset || 0) + (o.limit || 100)), error: null}; },
+    async download(p){ return db.blobs[p] ? {data: db.blobs[p], error: null} : err('not found'); },
+    async createSignedUrls(ps){ return {data: ps.map(p => ({path: p, signedUrl: 'https://fake.supabase.co/' + p})), error: null}; },
     async remove(paths){ paths.forEach(p => { if(p.split('/')[0] === uid()) delete db.files[p]; }); return {data: [], error: null}; },
     getPublicUrl(p){ return {data: {publicUrl: 'https://fake.supabase.co/storage/v1/object/public/' + b + '/' + p}}; }
   })}

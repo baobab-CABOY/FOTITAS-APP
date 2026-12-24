@@ -4559,11 +4559,7 @@ async function cloudUploadCanvas(sc, tags, settings, preview, quiet){
   return path;
 }
 const cloudItemSettings = it => (it && it.kind === 'image' && it.form) ? {form: it.form, st: it.st, label: it.label || '', hd: [it.w || 0, it.h || 0]} : null;
-async function rollToCloud(it, btn){
-  try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; } const path = await cloudUploadCanvas(rollItemCanvas(it), rollTags(it), cloudItemSettings(it), it.mono ? cloudMonoCanvas(it) : it.thumb); if(path){ it.cloud = path; log('☁ Sent to your cloud.', 'ok'); } }
-  catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud is full (10 MB).' : errStr(e)), 'err'); }
-  renderHistory();
-}
+/* rollToCloud: src/library/sync.js */
 async function rollCloudList(box){
   try{
     const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
@@ -4615,7 +4611,7 @@ function renderHistory(){
     const wrap = document.createElement('div'); wrap.className = 'hitem';
     const cv = document.createElement('canvas'); cv.width = it.thumb.width; cv.height = it.thumb.height;
     cv.getContext('2d').drawImage(it.thumb, 0, 0);
-    const sy = document.createElement('span'); sy.className = 'hsync'; sy.textContent = it.cloud ? '☁✓' : '📱'; sy.title = it.cloud ? 'Also in your cloud' : 'Only on this device';
+    const sy = document.createElement('span'); sy.className = 'hsync'; sy.textContent = rollBadge(it); sy.title = it.cloud ? 'Also in your cloud' : 'Only on this device';
     const hk = document.createElement('div'); hk.className = 'hk'; hk.textContent = it.label + ' · ' + it.ts;
     const tg = document.createElement('div'); tg.className = 'htags'; tg.textContent = rollTags(it).map(t => '#' + t.replace(/ /g, '')).join(' ');
     const bt = document.createElement('div'); bt.className = 'hbtns';
@@ -6205,22 +6201,8 @@ async function acctSaveSettings(){
   rec.settings = acctSettings(); rec.updated = Date.now();
   await acctPut(rec);
 }
-async function acctSyncRoll(){
-  if(!ACCT.user || ACCT.syncing) return;
-  ACCT.syncing = true;
-  try{
-    const name = ACCT.user.key, now = new Set(historyQueue.map(it => it.t));
-    for(const it of historyQueue){
-      if(ACCT.saved.has(it.t)) continue;
-      const o = await serializeItem(it); o.name = name; o.t = it.t;
-      await idb('roll', 'readwrite', st => st.put(o)); ACCT.saved.add(it.t);
-    }
-    for(const t of Array.from(ACCT.saved)) if(!now.has(t)){ await idb('roll', 'readwrite', st => st.delete([name, t])); ACCT.saved.delete(t); }
-  }catch(e){ log('Profile: saving the Roll failed: '+errStr(e), 'err'); }
-  ACCT.syncing = false;
-  acctInfo();
-}
-function acctSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.timer); ACCT.timer = setTimeout(acctSyncRoll, 900); }
+/* acctSyncRoll: src/library/sync.js */
+function acctSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.timer); ACCT.timer = setTimeout(() => acctSyncRoll(), 900); }
 function acctSettingsSoon(){ if(!ACCT.user) return; clearTimeout(ACCT.setTimer); ACCT.setTimer = setTimeout(() => acctSaveSettings().catch(()=>{}), 1500); }
 async function acctLoad(rec){
   ACCT.user = {key: rec.name, display: rec.display || rec.name}; ACCT.saved = new Set();
@@ -7823,7 +7805,7 @@ async function cloudStart(user, wantDisplay, quiet){
   if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
   CLOUD.display = display;
   const key = 'cloud:' + user.id;
-  let rec = await acctGet(key); const fresh = !rec;
+  let rec = await acctGet(key);
   if(!rec) rec = {name: key, display, cloud: true, created: Date.now(), updated: 0, settings: acctSettings()};
   rec.display = display; rec.cloud = true;
   const row = sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle());
@@ -7831,9 +7813,7 @@ async function cloudStart(user, wantDisplay, quiet){
   if(pulled){ rec.settings = row.data; rec.updated = rT; }
   await acctPut(rec);
   if(!ACCT.user || ACCT.user.key !== key){
-    const keepRoll = fresh ? historyQueue.slice() : null;
     await acctLoad(rec);
-    if(keepRoll && !historyQueue.length && keepRoll.length){ historyQueue.push(...keepRoll); renderHistory(); }
   } else if(pulled){ cloudApply(rec.settings); }
   ACCT.user.cloud = true;
   if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
