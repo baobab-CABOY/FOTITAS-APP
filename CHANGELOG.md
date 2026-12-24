@@ -3,6 +3,7 @@
 - 🎞 Pictures made while signed out stay, and the app asks whether to add them to the account. An offline phone no longer cuts the Roll to 10. A full cloud no longer stops new pictures: they stay on the phone and say "not in your cloud". A picture that is nowhere else is never dropped.
 - 🗑 A picture deleted from the cloud loses its ☁✓ and is not sent again by itself. Community → YOU: delete removes all files of the picture; no more broken tiles from its settings and source files.
 - 🐞 Importing your own Roll file no longer pushes out half the Roll. Two accounts on one phone cannot mix while a Roll is loading.
+- 🐞 The arrow sticker no longer comes back over your photo. The live photo is the whole camera picture, no longer cut. One picture = one tile in the full Roll.
 - `src/library/sync.js`, test `tests/t32.js` (fake cloud). Part 2 (all cloud pictures in the Roll) and the clean-up of doubles come next.
 
 ## V1.9.4 BETA (2026-12-23, Claude, owner said "merge"; pull requests 44 and 43)

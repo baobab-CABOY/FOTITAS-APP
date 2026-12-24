@@ -110,5 +110,11 @@ setTimeout(async ()=>{
   ev(`$('frame').value='none'; $('frame').dispatchEvent(new Event('change')); draw()`); await wait(150);
   ev('canvasMode=true; canvasW=.5; canvasH=.5; applyZoom(); draw()'); ev('canvasMode=false; applyZoom(); draw()'); await wait(80); await zoom(180); T(n+' label with a crop: the crop is kept, one zoom only',()=>{ ok(ev('canvasW')===.5&&z()[0]===180,z().join()); });
   ev(`document.querySelector('#ppZoom [data-z="fill"]').click()`); await wait(80); T(n+' "Fill the label" drops the crop and fills',()=>ok(ev('canvasW')===1&&z()[0]===100&&z()[1]>1,z().join())); }
+ /* 5 · owner, 2026-12-23: the arrow sticker that kept coming back, and the cropped live photo */
+ ev('paperApply(null)'); photo(); ev(`window.__el=src.el; ['stkX','lblText','opticFreq'].forEach(id=>['input','change'].forEach(k=>$(id).dispatchEvent(new Event(k))))`);
+ T('a background event on a closed sticker control leaves the photo alone',()=>ok(ev('src.el===__el')));
+ ev(`(()=>{ const c=document.createElement('canvas'); c.width=384; c.height=200; src={el:c,w:384,h:200,mod:'zine'}; window.__el=c; draw(); updateZineLivePreview(); })()`); T('a restored sticker is not rebuilt as an arrow',()=>ok(ev('src.el===__el')));
+ ev(`Object.defineProperty(vid,'videoWidth',{value:1280,configurable:true}); Object.defineProperty(vid,'videoHeight',{value:960,configurable:true}); vidWrap.hidden=false; Object.defineProperty(vidWrap,'clientWidth',{value:1174,configurable:true}); Object.defineProperty(vidWrap,'clientHeight',{value:342,configurable:true})`);
+ T('the live photo is the whole camera picture',()=>{ const r=ev(`(()=>{ const g=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(){ return new Proxy({},{get:()=>()=>{}}); }; try{ const c=grabFrameCanvas(false); return c.width+'x'+c.height; } finally { HTMLCanvasElement.prototype.getContext=g; } })()`); ok(r==='1280x960',r); });
  console.log(fails?'t31: '+fails+' FAILED':'t31: all passed'); process.exit(fails?1:0);
 },50);

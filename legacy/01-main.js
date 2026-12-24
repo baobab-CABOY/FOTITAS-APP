@@ -4263,7 +4263,7 @@ function updateZineLivePreview(force){
   /* V1.8.3: only when Sticker / Optical is open or already on the stage. The icon library loads its drawings in the
      background and its onload used to put a sticker on the stage (owner: every session started with an arrow sticker). */
   const isOpen = id => { const c = $(id); return !!(c && c.classList.contains('open')); };
-  if(!force && !isOpen('tabZineCard') && !isOpen('tabOpticCard') && !(src && /^(zine|optic)$/.test(src.mod || ''))) return;
+  if(!force && !isOpen('tabZineCard') && !isOpen('tabOpticCard')) return;
   clearInterval(wiggleTimer);
   stkRememberPhoto(); stkSync();
   let c, long = false;
@@ -4289,8 +4289,7 @@ function updateZineLivePreview(force){
   'opticPinch','opticFolds','opticPhase','opticPoster','opticLenCm','opticFit',
   'stkUsePhoto','stkX','stkY','stkPSize','stkRot'
 ].forEach(id => {
-  $(id).addEventListener('input', updateZineLivePreview);
-  $(id).addEventListener('change', updateZineLivePreview);
+  ['input', 'change'].forEach(k => $(id).addEventListener(k, () => updateZineLivePreview()));   /* never pass the event: it counted as "force" */
 });
 
 /* ---------- Event Wiring ---------- */
@@ -4562,7 +4561,7 @@ const cloudItemSettings = it => (it && it.kind === 'image' && it.form) ? {form: 
 /* rollToCloud: src/library/sync.js */
 async function rollCloudList(box){
   try{
-    const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
+    const sb = await cloud(), uid = CLOUD.user.id, files = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 200, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id && !/\.json$|\.src\./.test(f.name));
     const local = new Set(historyQueue.map(i => i.cloud).filter(Boolean)), only = files.filter(f => !local.has(uid + '/' + f.name)); if(!only.length) return;
     const urls = sbOk(await sb.storage.from('cloud').createSignedUrls(only.map(f => uid + '/' + f.name), 3600)) || [];
     const h = document.createElement('p'); h.className = 'bhint'; h.style.gridColumn = '1/-1'; h.textContent = '☁ Only in your cloud (' + only.length + ')'; box.appendChild(h);

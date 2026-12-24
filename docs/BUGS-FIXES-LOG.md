@@ -2,6 +2,12 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-23 · Arrow sticker again, cropped live photo, doubled tiles (Claude)
+- **Arrow:** the default sticker is an up arrow. The sticker controls passed their event as the "force" argument, so any background event drew it over the photo; and a restored session that held a sticker was rebuilt with the default one when the icon library finished loading. Fix: no force from events, nothing rebuilt while Sticker and Optical are closed. Seen in Chrome before and after.
+- **Live photo cut:** the photo was cut to the shape of the live box (1174 × 342 on a wide window: 1280 × 373 of 960). Fix: whole camera picture, and the live view shows all of it.
+- **Two tiles for one picture in the full Roll:** the cloud list showed the photo and settings files as pictures. Fix: only the print is listed.
+- **Test:** `tests/t31.js` §5.
+
 ## 2026-12-23 · Phomemo M221 (`Q218E35M0690033`) prints cut off (Claude)
 - **Symptom:** owner's Printer Doctor log: `phomemo`, `m110`, `phomemo2` = "part"; ruler readable to 36 mm.
 - **Cause:** no table row for `Q218`, so the family row `Q2` made it a 384-dot M110. The M221 head is 576 dots (72 mm) with the paper centred under it, and the printer does not centre a narrower picture (vivier/phomemo-tools PR 58, ruler test on an M221 over USB). The first attempt in the log says "384 × 559 rows".

@@ -522,16 +522,13 @@ window.myGallery = myGallery;
 
 /* ===================== V1.9.0 E · LIVE, STICKER, PIXEL ART, SHORT STORY, FRAME ===================== */
 /* LIVE: while the camera is on, LIVE is also the shutter (📸); a small ■ stops the camera. What you see is what you get:
-   the photo is cut to the part of the camera the live view shows, and the live filter uses the same look extras as the photo. */
+   the photo is the whole camera picture, and the live filter uses the same look extras as the photo. */
 { const live = $('btnLive'); const stopB = document.createElement('button'); stopB.type = 'button'; stopB.id = 'btnLiveStop'; stopB.className = 'pill live-stop'; stopB.textContent = '■'; stopB.title = T('Stop the camera'); stopB.hidden = true; live.after(stopB);
   stopB.addEventListener('click', () => { try{ stopCam(); }catch(_){} });
   live.addEventListener('click', e => { if(!(stream && !slitActive) || capOpenSafe() || (window.VID && VID.on) || (typeof PX !== 'undefined' && PX.live)) return; e.preventDefault(); e.stopImmediatePropagation(); shot(); }, true);
   function capOpenSafe(){ try{ return !$('boothPanel').hidden || !$('scanPanel').hidden; }catch(_){ return false; } }
   setInterval(() => { const on = !!stream && !slitActive && !$('btnShot').hidden && !capOpenSafe(); live.classList.toggle('as-shot', on); stopB.hidden = !on; }, 300); }
-{ const _g = grabFrameCanvas; grabFrameCanvas = function(forceLandscape){ const c = _g.apply(this, arguments); if(!c || forceLandscape) return c;
-    try{ if(vidWrap.hidden) return c; const bw = vidWrap.clientWidth, bh = vidWrap.clientHeight; if(!bw || !bh) return c; const a = bw / bh, ca = c.width / c.height; if(Math.abs(a - ca) < .01) return c;
-      const sw = ca > a ? Math.round(c.height * a) : c.width, sh = ca > a ? c.height : Math.round(c.width / a), o = document.createElement('canvas'); o.width = sw; o.height = sh;
-      o.getContext('2d').drawImage(c, (c.width - sw) / 2, (c.height - sh) / 2, sw, sh, 0, 0, sw, sh); return o; }catch(_){ return c; } }; }   /* object-fit: cover = the visible part */
+/* photo = the whole camera picture; the live view shows all of it too (#vid: contain) */
 { const _l = lumToMono; lumToMono = function(lum, w, h, yOff){ if(!(stream && !vidWrap.hidden)) return _l.apply(this, arguments);
     const br = +$('br').value * 2.55, ct = +$('ct').value * 2.55, gm = +$('gm').value, cf = (259 * (ct + 255)) / (255 * (259 - ct)), g = new Float32Array(w * h);
     for(let i = 0; i < g.length; i++){ let v = cf * (lum[i] + br - 128) + 128; v = v < 0 ? 0 : v > 255 ? 255 : v; g[i] = 255 * Math.pow(v / 255, 1 / gm); }
