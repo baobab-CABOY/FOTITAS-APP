@@ -3,6 +3,13 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"To main picture": "Vers l'image principale",
+"Use this picture": "Utiliser cette image",
+"Close (the mod stays on)": "Fermer (le mod reste actif)",
+"Turn this mod off": "Désactiver ce mod",
+"Help": "Aide",
+"Open the Roll": "Ouvrir la pellicule",
+"Close the Roll": "Fermer la pellicule",
 "Pictures made before you signed in": "Images faites avant ta connexion",
 "Add them to your account? They stay on this phone either way.": "Les ajouter à ton compte ? Elles restent sur ce téléphone dans tous les cas.",
 "Add to my account": "Ajouter à mon compte",
@@ -2469,6 +2476,13 @@ window.FOTITAS_I18N = {
 "You must be 14 or older to create an account. You can still use the whole app on this device without one.": "Il faut avoir 14 ans ou plus pour créer un compte. Tu peux quand même utiliser toute l'app sur cet appareil sans compte."
 },
 "es": {
+"To main picture": "A la imagen principal",
+"Use this picture": "Usar esta imagen",
+"Close (the mod stays on)": "Cerrar (el mod sigue activo)",
+"Turn this mod off": "Desactivar este mod",
+"Help": "Ayuda",
+"Open the Roll": "Abrir el carrete",
+"Close the Roll": "Cerrar el carrete",
 "Pictures made before you signed in": "Imágenes hechas antes de iniciar sesión",
 "Add them to your account? They stay on this phone either way.": "¿Añadirlas a tu cuenta? Se quedan en este teléfono de todos modos.",
 "Add to my account": "Añadir a mi cuenta",

@@ -1398,3 +1398,42 @@ body.px-on .stage-row ~ .stage-tools,body.px-on .stage-tools{display:flex!import
 /* video player: fits the video, no big black box */
 .vid-player{background:color-mix(in srgb,var(--card) 92%,transparent)!important;padding:8px;gap:4px}
 .vid-player video{max-height:min(62vh,calc(100% - 52px))!important;width:auto;max-width:100%;border-radius:12px;background:transparent!important;object-fit:contain}
+
+/* ===== THREE BLOCKS (src/app/blocks.js): picture on top · the open mod in the middle · the Roll as a thin bar at the bottom ===== */
+#blkBack,#blkHead,#blkRoll{display:none}
+body.blk{padding-bottom:calc(var(--blkRollH,44px) + 14px)!important}
+body.blk #blkRoll{display:flex;align-items:center;gap:8px;width:100%;height:44px;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:14px;text-align:left;text-transform:none;position:sticky;top:0;z-index:3;transform:none}
+#blkRollN{opacity:.65;font-weight:700}#blkRoll>i{margin-left:auto;font-style:normal;font-size:16px}
+body.blk #rollCard:not(.roll-full){position:fixed!important;left:0;right:0;bottom:0;height:var(--blkRollH);z-index:44;margin:0!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;border-width:2px 0 0!important;border-radius:14px 14px 0 0!important;box-shadow:0 -4px 14px rgba(0,0,0,.16)!important;overflow:hidden;transform:none!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important}
+body.blk:not(.blk-rolled) #rollCard:not(.roll-full)>:not(#blkRoll){display:none!important}
+body.blk-rolled #rollCard:not(.roll-full){display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+body.blk-rolled #rollCard:not(.roll-full)>*{flex:0 0 auto;margin-left:12px;margin-right:12px}
+body.blk-rolled #rollCard:not(.roll-full)>#blkRoll{margin:0;background:var(--card)}
+body.blk-rolled #rollCard:not(.roll-full)>#histList{order:1}body.blk-rolled #rollCard:not(.roll-full)>#rollTags{order:2;margin-top:6px}body.blk-rolled #rollCard:not(.roll-full)>.row:not(#rollCloudRow){order:3;margin-top:8px}
+body.blk-rolled #rollCard:not(.roll-full)>#rollSpace{order:4}body.blk-rolled #rollCard:not(.roll-full)>#rollWarn{order:5}
+body.blk-rolled #rollCard:not(.roll-full)>.row .label{display:none}
+body.blk #rollCard:not(.roll-full) #histList>.hitem:nth-of-type(n+7){display:block}
+#rollCard.roll-full #blkRoll{display:none}
+/* an open mod */
+body.blk-mod #blkBack:not([hidden]){display:block;position:fixed;inset:0;z-index:39;background:var(--bg)}
+body.blk-mod #capCard,body.blk-mod #tabGrid,body.blk-mod #lfGrid,body.blk-mod #capCard .tab-card.open{transform:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;z-index:auto!important;animation:none!important}
+body.blk-mod .sticky-stage-wrap{position:fixed;top:calc(4px + env(safe-area-inset-top,0px));left:12px;right:12px;margin:0;z-index:40}
+body.blk-mod .stage-card{padding:6px 10px;max-height:58vh;overflow-y:auto}body.blk-mod.blk-rolled .stage-card{max-height:42vh}
+body.blk-mod .stage,body.blk-mod #vidWrap,body.blk-mod #slitCv,body.blk-side .stage,body.blk-side #vidWrap,body.blk-side #slitCv{max-height:var(--blkPic)!important}
+body.blk-mod .zoom-rail input[type=range].v-zoom,body.blk-side .zoom-rail input[type=range].v-zoom{min-height:30px}
+body.blk-mod #info,body.blk-side #info{display:none}
+body.blk-mod .pan-x:has(input:disabled){display:none}
+body.blk-mod.blk-rolled:not(.blk-side) .stage-tools,body.blk-mod.blk-rolled:not(.blk-side) .pan-x{display:none!important}
+body.blk-mod #blkHead:not([hidden]){display:flex;align-items:center;gap:6px;position:fixed;top:var(--blkTop);left:12px;right:12px;height:42px;padding:0 6px 0 4px;z-index:42;background:var(--card);border:2px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}
+#blkHead>button{min-height:32px;height:32px;margin:0;padding:0 10px;font-size:12px}#blkHead>#blkX{flex:0 0 38px;padding:0;font-size:16px;border-radius:10px}
+#blkName{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;text-transform:uppercase;letter-spacing:.03em}#blkName i{font-style:normal}#blkName svg{width:16px;height:16px;vertical-align:-3px}
+#blkOn{color:#16a34a}#blkHead>[hidden]{display:none!important}
+body.blk-mod:not(.ms-open) #capCard #tabGrid > .tab-card.open > .tab-body,body.blk-mod:not(.ms-open) #capCard #lfGrid > .tab-card.open > .tab-body{position:fixed;top:calc(var(--blkTop) + 42px);bottom:calc(var(--blkRollH) + 4px);left:12px;right:12px;margin:0!important;border-radius:0 0 14px 14px!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:41;animation:none}
+/* phone on its side: picture left, the rest right */
+body.blk-side{padding-left:calc(46vw + 8px)!important}
+body.blk-side .sticky-stage-wrap,body.blk-side.blk-mod .sticky-stage-wrap{position:fixed;top:4px;left:calc(6px + env(safe-area-inset-left,0px));right:auto;width:calc(46vw - 6px - env(safe-area-inset-left,0px));margin:0;z-index:40}
+body.blk-side .stage-card,body.blk-side.blk-mod .stage-card{padding:6px;max-height:calc(100vh - 8px);overflow-y:auto}
+body.blk-side #rollCard:not(.roll-full){left:calc(46vw + 4px)}
+body.blk-side.blk-mod #blkHead:not([hidden]){left:calc(46vw + 4px);right:6px}
+body.blk-side.blk-mod:not(.ms-open) #capCard #tabGrid > .tab-card.open > .tab-body,body.blk-side.blk-mod:not(.ms-open) #capCard #lfGrid > .tab-card.open > .tab-body{left:calc(46vw + 4px);right:6px}
+body.blk-mod.px-on:not(.blk-side) .stage-card{max-height:64vh}body.blk-mod #z8StageHost #z8Preview{height:calc(var(--z8h,45vh)*.8)}

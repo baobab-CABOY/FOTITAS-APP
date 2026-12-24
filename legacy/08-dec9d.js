@@ -272,7 +272,7 @@ function ideaActLabel(a){ return ACT_EXTRA[a] || (typeof chActLabel === 'functio
 /* new actions for chalGo */
 { const _cg = chalGo; chalGo = function(action){
     const go = id => { const e = $(id); if(e){ const r = e.getBoundingClientRect(); window.scrollTo({top: scrollY + r.top - 80}); } };
-    if(action === 'roll'){ if(!$('commPage').hidden) commClose(); go('histList'); return; }
+    if(action === 'roll'){ if(!$('commPage').hidden) commClose(); rollShow(); return; }
     if(action === 'share'){ commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 150); return; }
     if(['you', 'vote', 'chal'].includes(action)){ commOpen(); const t = $('commTabs').querySelector('[data-g="' + action + '"]'); if(t) t.click(); return; }
     return _cg.apply(this, arguments); }; }

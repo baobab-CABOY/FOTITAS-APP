@@ -2522,7 +2522,7 @@ function stitchSoon(){ clearTimeout(stitchTimer); stitchTimer = setTimeout(() =>
 
 $('btnPanoSnap').addEventListener('click', snapPanoFrame);
 const panoOpen = () => !!($('tabPanoBody') && !$('tabPanoBody').hidden);
-$('btnPanoRoll').addEventListener('click', () => { renderHistory(); const r = $('histList') || document.querySelector('.hitem'); if(r && r.scrollIntoView) r.scrollIntoView({behavior: 'smooth', block: 'center'}); log('Roll: tap "🧩 To mural" on the pictures you want, in order.', 'ok'); });
+$('btnPanoRoll').addEventListener('click', () => { renderHistory(); rollShow(); log('Roll: tap "🧩 To mural" on the pictures you want, in order.', 'ok'); });
 $('btnPanoCur').addEventListener('click', () => {
   const el = (lastPlainSrc && lastPlainSrc.el) || (src && !src.pano && src.mod !== 'fresco' && src.el);
   if(!el){ log('No photo on the stage yet.', 'err'); return; }
@@ -5929,7 +5929,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.9.5 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.9.6 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
@@ -7454,7 +7454,7 @@ function chalRender(){
     const p = document.createElement('p'); p.textContent = c[0]; card.appendChild(p);
     const row = document.createElement('div'); row.className = 'row';
     const go = pillBtn('▶ ' + (typeof chActLabel === 'function' ? chActLabel(c[1]) : 'Start')); go.addEventListener('click', () => chalGo(c[1]));
-    const rl = pillBtn('🎞 My roll'); rl.addEventListener('click', () => { if(!$('commPage').hidden) commClose(); const h = $('histList'); if(h){ const r = h.getBoundingClientRect(); window.scrollTo({top: scrollY + r.top - 80}); } }); row.appendChild(rl);
+    const rl = pillBtn('🎞 My roll'); rl.addEventListener('click', () => { if(!$('commPage').hidden) commClose(); rollShow(); }); row.appendChild(rl);
     const dn = pillBtn(chalDone(kind, key) ? '✓ Done' : '☐ Done'); dn.addEventListener('click', () => { try{ localStorage.setItem('fotitasChal:' + kind + ':' + key, chalDone(kind, key) ? '0' : '1'); }catch(_){} chalRender(); });
     row.prepend(go); row.append(dn); card.appendChild(row); box.appendChild(card);
   });
