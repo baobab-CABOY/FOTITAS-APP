@@ -2,11 +2,11 @@
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 78 KB, 970 lines.
+`index.html` (markup only since task 1.7): 79 KB, 978 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
-| `css/app.css` | – | 162 | 1471 | – |
+| `css/app.css` | – | 162 | 1472 | – |
 | `vendor/timini/catalog.js` | – | 41 | 4 | (data / vendor) |
 | `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
 | `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
@@ -51,6 +51,9 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/video/mod.js` | – | 1 | 18 | 0:  |
 | `src/mods/diy/mod.js` | – | 2 | 24 | 0:  |
 | `src/mods/store/mod.js` | – | 2 | 26 | 0:  |
+| `src/mods/autotest/mod.js` | – | 2 | 23 | 0:  |
+| `src/mods/testprints/mod.js` | – | 2 | 30 | 0:  |
+| `src/mods/thermocolor/mod.js` | – | 4 | 38 | 0:  |
 | `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
 | `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
 | `legacy/01c-picture-engine.js` | – | 38 | 715 | 28: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, ditherGrayToMono, add, kidFace, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
@@ -167,6 +170,11 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/unknown.js` | – | 3 | 42 | 5: read, known, kiosk, ask, allowed |
 | `src/app/paper.js` | – | 6 | 52 | 10: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, paperFields |
 | `src/app/tune.js` | – | 10 | 101 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/core/print-plan.js` | – | 3 | 31 | 4: softDots, runPlan, gone, dotsOf |
+| `src/mods/autotest/autotest.js` | – | 10 | 55 | 9: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atTick |
+| `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
+| `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
+| `src/mods/thermocolor/back.js` | – | 9 | 50 | 11: tcSpots, tcCorners, tcPersp, tcGreyOf, tcFlat, at, strip, tcMeet, tcRebuild, tcTake, tcBackUI |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |

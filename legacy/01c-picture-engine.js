@@ -611,7 +611,7 @@ function draw(){
   if(betaFx && !src.pano){
     try{ drawFx(); return; }catch(e){ log('Live effect failed: ' + (e && e.message || e), 'err'); betaFx = null; }
   }
-  if($('mode').value === 'off' && !(src && src.bypass)){ drawOff(); return; }
+  if(($('mode').value === 'off' || (src && src.inColor)) && !(src && src.bypass)){ drawOff(); return; }
   const chosen = buildPosterStrips(cropRect(), selectedStrips); if(chosen) chosen.fromDraw = true;
   renderBitmapToView(chosen, (selectedStrips > 1 ? 'Strip '+(activeStripIdx+1)+'/'+selectedStrips+' selected' : '') + (sidewaysBanner ? ' Sideways' : ''), sidewaysBanner, posterOverview);
 }
@@ -626,7 +626,7 @@ function renderHD(maxW){
   let HW = Math.max(W, Math.min(maxW || 3200, Math.round(across)));
   let hh = Math.max(8, Math.round(along * HW / across));
   if(HW * hh > 16e6){ const k = Math.sqrt(16e6 / (HW * hh)); HW = Math.max(W, Math.round(HW * k)); hh = Math.max(8, Math.round(hh * k)); }
-  if($('mode').value === 'off' && !(src && src.bypass)){   /* Off look: the colour crop at full size, with frame / caption */
+  if(($('mode').value === 'off' || (src && src.inColor)) && !(src && src.bypass)){   /* Off look: the colour crop at full size, with frame / caption */
     let cv = drawRegionColor(HW, hh, R);
     if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas || cv;
     return {color: cv, w: cv.width, h: cv.height};

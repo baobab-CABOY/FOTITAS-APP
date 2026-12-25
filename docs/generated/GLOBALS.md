@@ -52,6 +52,9 @@ None.
 - `src/mods/video/mod.js` (0)
 - `src/mods/diy/mod.js` (0)
 - `src/mods/store/mod.js` (0)
+- `src/mods/autotest/mod.js` (0)
+- `src/mods/testprints/mod.js` (0)
+- `src/mods/thermocolor/mod.js` (0)
 - `legacy/01a-helpers.js` (7): errStr, log, scrollToStage, setLiveCountdown, tabToggleClick, triggerFlash, wireTabToggle
 - `legacy/01b-printer-table.js` (38): attachDevice, autoPickModel, autoReconnectKnown, connect, copyLog, darkComp, detectModel, detectModelScores, disconnect, discover, fillVariant, fillWritable, getC, headTemp, heatAdd, heatBudget, heatHalf, heatRefresh, heatTick, heatWait, labelFit, labelNativeOK, lblSave, lighterFor, lighterNow, modelMatches, monoDots, pickerFilters, renderFuseIcon, sendHex, setBatteryPct, setHeatAlert, setLabelLock, setPrinterNote, setState, timiniMatch, updBurn, updateCamSign
 - `legacy/01c-picture-engine.js` (26): blank, buildPosterStrips, computeGrayForSize, ditherGrayToMono, draw, drawFx, drawOff, drawRegionColor, exportBlob, exportCanvas, exportCurrentImage, isTouchDevice, kidFace, lookExtras, offAdjust, pickPosterStrip, renderBitmapToView, renderHD, renderTile, schedule, srcBoxFor, srcMip, syncSoftSliderVisibility, updSplitDots, updTabDots, viewDims
@@ -168,6 +171,11 @@ None.
 - `src/app/unknown.js` (0)
 - `src/app/paper.js` (1): askPaper
 - `src/app/tune.js` (0)
+- `src/core/print-plan.js` (3): dotsOf, runPlan, softDots
+- `src/mods/autotest/autotest.js` (4): atJobs, atPhoto, atSheet, atShow
+- `src/mods/testprints/testprints.js` (5): tpBase, tpPick, tpRun, tpSheet, tpSteps
+- `src/mods/thermocolor/thermocolor.js` (5): tcLayers, tcPlate, tcRun, tcTable, tcTogether
+- `src/mods/thermocolor/back.js` (8): tcBackUI, tcCorners, tcFlat, tcMeet, tcPersp, tcRebuild, tcSpots, tcTake
 - `src/app/classic.js` (0)
 - `src/app/picker.js` (0)
 - `src/library/sync.js` (0)

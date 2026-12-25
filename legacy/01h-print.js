@@ -97,7 +97,7 @@ const catDriver = {
     for(let o = 0; o < data.length; o += ch, n++){
       if(jobId !== currentPrintJobId || streamAbort) break;
       await wr(c3, data.subarray(o, o + ch));
-      { const fp = frescoPace(), rowMs = fp.ms ? fp.ms * (ch / 48) : 0; if(dl || rowMs) await sleep(Math.max(dl, rowMs)); }
+      { const fp = frescoPace(), rowMs = fp.ms ? fp.ms * (ch / 48) : 0; if(dl || rowMs) await sleep(Math.max(dl, rowMs) * PRINT_TEST.k); }
       if(n % 150 === 0) log('  data '+Math.round(o * 100 / data.length)+'%');
     }
     log('Data sent: '+n+' writes','ok');
@@ -123,7 +123,7 @@ function testPattern(){
   return {mono:m, w, h};
 }
 
-function m02xHeader(){ return new Uint8Array([0x1B,0x40, 0x1B,0x61,0x01, 0x1F,0x11,0x02,0x04]); }
+function m02xHeader(){ return new Uint8Array([0x1B,0x40, 0x1B,0x61,0x01, 0x1F,0x11,0x02,PRINT_TEST.m02x(4)]); }
 function m02xFooter(){ return new Uint8Array([0x1B,0x64,0x04, 0x1F,0x11,0x08, 0x1F,0x11,0x0E, 0x1F,0x11,0x07, 0x1F,0x11,0x09]); }
 function m02xBlock(m, w, y0, rows, srcH){
   const out = new Uint8Array(8 + rows * 48);
@@ -147,7 +147,7 @@ async function m02xWrite(bytes){
     await BT.write(m02xChar, chunk);
     const dt = performance.now() - t0;
     if(dt > 1500) log('Printer stalled the link for '+(dt/1000).toFixed(1)+' s (buffer full or thermal pause)','err');
-    await sleep(20);
+    await sleep(20 * PRINT_TEST.k);
   }
 }
 function rot180Mono(mono){ const r = new Uint8Array(mono.length); for(let i = 0; i < mono.length; i++) r[i] = mono[mono.length - 1 - i]; return r; }
@@ -258,7 +258,7 @@ async function regChunks(ch, bytes, size, delay, tag, jobId){
   for(let o = 0; o < bytes.length; o += size){
     if(regStop(jobId)) return;
     await regOut(ch, bytes.subarray(o, Math.min(bytes.length, o + size)), tag);
-    if(delay && !regDry()) await sleep(delay);
+    if(delay && !regDry()) await sleep(delay * PRINT_TEST.k);
   }
 }
 const regChunk = () => Math.max(20, +$('chunk').value | 0);
@@ -491,7 +491,7 @@ REG.m110 = {name: 'Phomemo M110/M120/M220 labels', widthPx: 384, listen: [],
     log('M110 print start: '+f.w+' × '+f.h+' rows, paper '+media+', '+(pages > 1 ? pages+' blocks of ≤ '+PAGE+' rows (the M110 refuses bigger ones, unverified for several blocks)' : 'one raster block')+', sent at ~60 rows/s (its print speed), density '+dens+' ['+md.label+']');
     if(pages > 1) log('M110: long image printed as '+pages+' pages; expect a thin seam between them', 'err');
     await regHeatGate(f.m, jobId);
-    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, 0x03), 'speed'); await regPause(30);
+    await send(Uint8Array.of(0x1B, 0x4E, 0x0D, PRINT_TEST.m110(3)), 'speed'); await regPause(30);
     await send(Uint8Array.of(0x1B, 0x4E, 0x04, dens), 'density'); await regPause(30);
     await send(Uint8Array.of(0x1F, 0x11, media === 'continuous' ? 0x0B : media === 'mark' ? 0x26 : 0x0A), 'media'); await regPause(30);
     /* pace: the M110 prints ~70 rows/s and drops data when its buffer overflows (owner: stopped at ~10 cm). First 300 rows fast, then 128 B / 45 ms ≈ 59 rows/s */
