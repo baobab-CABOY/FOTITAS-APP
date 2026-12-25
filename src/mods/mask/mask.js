@@ -9,7 +9,7 @@ const MF_POOL = {}; function mfTmp(k){ if(HD_REC) return mfCv(MF.w, MF.h);   /* 
 const mfFrame = () => JSON.stringify((lastPlainSrc && lastPlainSrc.frame) || 0);   /* the photo is taken as you see it: another crop = another start */
 const mfWorked = () => MF.hasMask || Object.values(MF.maps).some(m => m && m.used);   /* paint is never thrown away because the crop changed: it comes back with the crop it was made on */
 /* work on another picture and keep the paint (a mod before this one in the stack changed) */
-function mfRebase(im){ const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w, h)), W1 = Math.round(w * k), H1 = Math.round(h * k), old = MF.base && mfWorked() ? {maps: MF.maps, mask: MF.mask} : null;
+function mfRebase(im){ const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w, h)), W1 = Math.round(w * k), H1 = Math.round(h * k), old = MF.base && mfWorked() ? MF.keep || (MF.keep = {maps: MF.maps, mask: MF.mask}) : null;   /* the paint as it was made: going to another size and back never softens it */
   MF.src = im; MF.srcKey = lastPlainSrc; MF.frame = mfFrame(); MF.w = W1; MF.h = H1; MF.base = mfCv(W1, H1); const x = MF.base.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W1, H1); x.drawImage(im, 0, 0, W1, H1); hdCopyOf(MF.base, im); MF.fx = {};
   const fit = c => { const n = mfCv(W1, H1); if(c){ n.getContext('2d').drawImage(c, 0, 0, W1, H1); n.used = c.used; } return n; }; MF.maps = {}; ['blur', 'dodge', 'burn', 'pix'].forEach(n => MF.maps[n] = fit(old && old.maps[n])); MF.mask = fit(old && old.mask); if(!old) MF.hasMask = false;
   const cv = $('mfCv'); cv.width = Math.min(W1, 768); cv.height = Math.round(H1 * cv.width / W1); $('mfMsg').textContent = ''; }
@@ -69,7 +69,7 @@ function mfShow(){
 }
 function mfApply(quiet){
   if(window.fotQuiet && Date.now() < window.fotQuiet) return;
-  if(!MF.base && !mfLoadBase()) return;   /* V1.8.4: after OFF, any change turns it back on */ MF.lastOut = hdDraw(() => mfCompose(true)); mfShow();   /* keep = its own canvas: it goes to the stage */
+  MF.keep = null; if(!MF.base && !mfLoadBase()) return;   /* V1.8.4: after OFF, any change turns it back on */ MF.lastOut = hdDraw(() => mfCompose(true)); mfShow();   /* keep = its own canvas: it goes to the stage */
   clearTimeout(MF.t); MF.t = setTimeout(() => { try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; if(!(src && src.mod === 'maskfawn')){ rot = 0; mirror = false; } src = {el: MF.lastOut, w: MF.w, h: MF.h, mod: 'maskfawn'}; draw(); try{ updTabDots(); modSwSync(); }catch(_){} if(!quiet) scrollToStage(); }, 90);
 }
 /* painting */

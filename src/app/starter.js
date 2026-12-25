@@ -5,7 +5,8 @@ const STARTER = {theme: 'kawaii', mods: ['tabZineCard', 'tabBannerCard', 'tabMir
 /* true = this is a first start */
 function starterNew(){ try{ return !localStorage.getItem('fotitasTheme') && !localStorage.getItem('fotitasModsOff') && !localStorage.getItem('fotitaUser'); }catch(_){ return false; } }
 const STARTER_NOW = starterNew();
+if(STARTER_NOW) try{ localStorage.setItem('fotitasStarter', '1'); }catch(_){}
 const starterOff = all => all.map(m => m.id).filter(id => !STARTER.mods.includes(id));
 /* a new account made on this phone starts the same way */
-function starterApply(){ try{ if(localStorage.getItem('fotitasThemeMine')) return; }catch(_){}   /* a theme chosen by hand before is kept, with its mods */
+function starterApply(){ try{ if(localStorage.getItem('fotitasThemeMine') || localStorage.getItem('fotitasStarter') !== '1') return; }catch(_){}   /* who used FOTITAS before, or chose a theme by hand, keeps their look and mods */
   setTheme(STARTER.theme, true); modsOff = starterOff(MODS); modsApply(); }

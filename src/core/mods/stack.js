@@ -10,7 +10,7 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
   const grab = () => ({currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner}), give = f => { if(f) ({currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner} = f); };
   /* let a mod run its own code without touching the stage; what it would have shown comes back */
   const quietly = fn => { const s = src, l = lastSrcRef, f = grab(), g = stream; STK.mute = true; try{ fn(); return src && src !== s ? src.el : null; } finally { STK.mute = false; src = s; lastSrcRef = l; give(f); void g; } };
-  const bake = (el, o) => hdRecipe(sketch2(modPicture(el, 1600), o), side => sketch2(modPicture(el, side), {...o, big: Math.min(side, 1600)}), el);
+  const bake = (el, o) => hdRecipe(sketch2(fitCanvas(el, 1600), o), side => sketch2(modPicture(el, side), {...o, big: Math.min(side, 1600)}), el);
   /* a drawing made on the picture as it was cropped: the crop belongs to that step, with or without the ink */
   const cut = (el, s) => { if(!s.f) return el; if(s.cutOf === el) return s.cut; const s0 = src, f = grab(); try{ src = {el, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height}; give(s.f); const R = cropRect(), k = Math.min(1, 1600 / Math.max(R.w, R.h)); s.cut = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R); s.cutOf = el; } finally { src = s0; give(f); } return s.cut; };
   const RUN = {
@@ -40,7 +40,7 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
       if(id) src = id === e.id ? inked(asSrc(el, id), n) : asSrc(el, id); else if(cropInside()) src = asSrc(el, 'mask'); else { src = STK.base; src.keepView = true; } }
     lastSrcRef = src; }
   /* Pixel Art shows its own drawing board on the stage. When another mod goes on top, the board closes and the drawing stays as a step. */
-  function boardAway(){ if(!PX.on) return; PX.on = false; $('pxOn').checked = false; document.body.classList.remove('px-on'); pxHome.parentNode.insertBefore($('pxWrap'), pxHome); if(PX.prevLook) applyLook(PX.prevLook); PX.prevSrc = null; try{ pxView(); }catch(_){} }
+  function boardAway(){ if(!PX.on){ if(STK.pxLook){ applyLook(STK.pxLook); STK.pxLook = null; } return; } PX.on = false; $('pxOn').checked = false; document.body.classList.remove('px-on'); pxHome.parentNode.insertBefore($('pxWrap'), pxHome); if(PX.prevLook) applyLook(PX.prevLook); PX.prevSrc = null; try{ pxView(); }catch(_){} }
   const penDown = () => { if(document.body.classList.contains('doodling')) dpShow(false); };   /* what is being drawn becomes a step first */
   /* TESTS AND THERMOCOLOR take the whole stage: what was on (photo, stack, mirror, sketch, zoom) waits, and comes back exactly on OFF */
   let waiting = null; const OWNERS = new Set();
@@ -52,6 +52,7 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
     result(w){ if(stream || !src || src.bypass || (src.mod && OWNERS.has(src.mod))) return null; const s = src; try{ const el = STK.full(); if(el !== s.el) src = {el, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height}; const R = cropRect(), W = Math.max(8, Math.min(w, Math.round(R.w))); return drawRegionColor(W, Math.max(8, Math.round(W * R.h / R.w)), R); } finally { src = s; } },
     takeStage(){ if(src && OWNERS.has(src.mod)) return; penDown(); if(PX.on) boardAway(); waiting = {src, stk: STK.snap(() => 0), preFx, betaFx, f: grab()}; preFx = betaFx = null; STK.clear(); },
     giveStage(card){ const q = waiting; waiting = null; if(!q) return undefined; preFx = q.preFx; betaFx = q.betaFx; src = q.src; STK.put(q.stk); if(src){ src.keepView = true; STK.own.add(src); lastSrcRef = src; } give(q.f); if(src) draw(); else { last = null; schedule(); } modSwSync(); return 'done'; },
+    boardAway: () => boardAway(),
     pop(id){ const t = STK.list[STK.list.length - 1]; if(t && t.id === id) STK.list.pop(); },
     drop(id){ STK.list = STK.list.filter(s => s.id !== id); if(!STK.list.length) STK.clear(); },
     has: id => at(id) >= 0,
@@ -64,7 +65,8 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
     put(m){ STK.list = m ? m.l.map(s => ({...s})) : []; STK.base = m ? m.b : null; STK.first = m ? m.f : null; STK.onFrame = m ? m.o : null; },
     /* pause a step, or bring it back, in its own place with its settings and paint. false = it is not a step */
     turn(id, v){ if(stream) return false; if(id === 'doodle') penDown(); if(at(id) < 0) return false; if(id === 'pixel' && !v) boardAway();
-      STK.list.forEach(s => { if(s.id !== id) return; s.off = !v; if(id === 'mirror') preFx = v ? s.fx : null; }); show(); if(id === 'mirror' && src === STK.base && preFx) preFx = null; draw(); return true; }
+      STK.list.forEach(s => { if(s.id !== id) return; s.off = !v; if(id === 'mirror') preFx = v ? s.fx : null; }); if(id === 'pixel' && v && at('pixel') === lastOn() && currentLookKey !== 'off'){ STK.pxLook = currentLookKey; applyLook('off'); } else if(STK.pxLook && at('pixel') !== lastOn()){ applyLook(STK.pxLook); STK.pxLook = null; }   /* the drawing on top shows its own dots, like the first time */
+      show(); if(id === 'mirror' && src === STK.base && preFx) preFx = null; draw(); return true; }
   });
   { const d0 = draw; draw = function(){
       if(STK.mute) return; if(!src || stream || UNDO.busy){ if(src) STK.own.add(src); return d0.apply(this, arguments); }

@@ -72,7 +72,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/01g-roll.js` | – | 10 | 134 | 21: rollAutoTags, rollTags, rollItemCanvas, cloudSdBlob, cloudMonoCanvas, cloudItemSettings, rollAsk, workInProgress, rollLoadAsked, go, renderHistory, encodeEl, packMono, unpackMono, loadImgEl, canvasFrom, dim, serializeItem, deserializeItem, exportRoll, importRollFile |
 | `legacy/01h-print.js` | – | 64 | 968 | 76: sleep, crc8, pkt, wr, onNotify, waitCmd, packRows, decodeStatus, getStatus, testPattern, m02xHeader, m02xFooter, m02xBlock, frescoPace, restSleep, m02xWrite, rot180Mono, m02xNote, m02xEndJob, regDry, regStop, regInten, regRot, regWait, regFire, regOut, regChunks, regChunk, regDryEnd, regBands, regFit, regPack, crc8p7, p51, nbPkt, findFF, nbWidth, tinyRle, tinyEnergy, tinyHead, tinyRow, tinyTail, tinyJob, modelOf, labelMedia, regHeatGate, regResample, fitHead, gsv0, regPause, findFF02, nbOnBytes, nbWait, nbAsk, nbCounts, nbImagePackets, flush, nbIdentify, nbTask, p56, crc32s, ppgPkt, regChar, regRx, regListen, modelReady, curDriver, updPrint, probeSize, doPrint, cookCanvas, applyPreset, printerReady, sessionOpen, sessionClose, masterStop |
 | `legacy/01i-live-reset.js` | – | 11 | 213 | 12: liveFxSync, liveFxStart, liveFxTick, appReset, keep, fotiAsk, lumToMono, canvasLum, makeSink, flush, panicStop, printOpticContinuous |
-| `src/app/starter.js` | – | 1 | 12 | 3: starterNew, starterOff, starterApply |
+| `src/app/starter.js` | – | 1 | 13 | 3: starterNew, starterOff, starterApply |
 | `legacy/01j-shell.js` | – | 15 | 161 | 13: restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modSwSync, decorateTabToggle |
 | `legacy/01k-profiles.js` | – | 10 | 153 | 19: acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete |
 | `legacy/01l-help.js` | – | 17 | 157 | 13: HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender |
@@ -98,7 +98,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/sketch/sketch2.js` | – | 3 | 29 | 4: minF, despeck, sketch2, skOptions |
 | `src/mods/haiku/haiku2.js` | – | 3 | 35 | 3: haikuCard2, pic, fit |
 | `src/mods/mirror/mirror.js` | – | 12 | 97 | 13: fmEl, fmKeep, fmPicture, fmWindow, fmKaleido, fmTunnel, smp, fmSlices, funnyMirror, fmMake1, fmUi, v, fmPick |
-| `src/mods/doodle/doodle.js` | – | 7 | 62 | 11: dpOverlay, dpShow, dpZoom, dpSync, dpPt, dpDot, dpSeg, dpWire2, end, dpKeep, dpBake |
+| `src/mods/doodle/doodle.js` | – | 7 | 63 | 11: dpOverlay, dpShow, dpZoom, dpSync, dpPt, dpDot, dpSeg, dpWire2, end, dpKeep, dpBake |
 | `legacy/02d-lab-wiring.js` | – | 10 | 101 | 10: showMod, on, init, rcAdd, skApply, hkRender, hkNew, fmMake, fmApply, backToPhoto |
 | `src/mods/blend/blend.js` | – | 26 | 383 | 34: fbMsg, mkc, absUrl, now, L, simFrom, simApply, simInv, delaunay, circ, affTri, hull, cr, blurMask, blendFaces, side, samp, soft, loadScript, ensureModel, detect, toCanvas, fileToCanvas, pickFile, thumb, opts, pixels, render, setSlot, stagePhoto, snapSlot, init, fbVis, restore |
 | `src/mods/zine/zine.js` | – | 26 | 145 | 24: makeText, makePage, download, current, ensurePage, wrapLines, demoArt, drawPage, syncLayers, sync, pageCanvas, sheetCanvas, iconLayer, demo, setCurrent, clearDemo, updateImage, readSync, hasWork, stack, topZ, moveLayer, movePage, copy |
@@ -138,7 +138,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08e-welcome.js` | – | 9 | 84 | 11: obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T |
 | `src/mods/diy/guide.js` | – | 11 | 18 | 2: umOnOffSync, addModSwitch |
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
-| `src/mods/mask/mask.js` | – | 18 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
+| `src/mods/mask/mask.js` | – | 19 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
 | `i18n/data.js` | – | 346 | 5410 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
@@ -174,9 +174,9 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/core/print-plan.js` | – | 4 | 33 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
-| `src/library/sync.js` | – | 20 | 184 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
+| `src/library/sync.js` | – | 21 | 186 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
-| `src/core/mods/stack.js` | – | 13 | 95 | 13: grab, quietly, bake, cut, outOf, inOf, lastOn, asSrc, inked, cropInside, show, boardAway, penDown |
+| `src/core/mods/stack.js` | – | 13 | 97 | 13: grab, quietly, bake, cut, outOf, inOf, lastOn, asSrc, inked, cropInside, show, boardAway, penDown |
 | `src/mods/autotest/autotest.js` | – | 12 | 63 | 12: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atMarks, atTick, atGroups, atSoft |
 | `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
 | `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
@@ -186,5 +186,5 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/core/mods/panel.js` | – | 4 | 37 | 6: modPanel, only, show, add, put, modReveal |
 | `src/app/undo.js` | – | 12 | 97 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
 | `src/app/blocks.js` | – | 8 | 96 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |
-| `src/library/roll.js` | – | 13 | 87 | 19: cidOf, localOf, madeAt, rows, tagsOf, links, fetchItem, sig, openItem, open, busy, keep, offPhone, offCloud, menu, whereText, remove, tile, refresh |
+| `src/library/roll.js` | – | 13 | 89 | 19: cidOf, localOf, madeAt, rows, tagsOf, links, fetchItem, sig, openItem, open, busy, keep, offPhone, offCloud, menu, whereText, remove, tile, refresh |
 | `src/app/stage.js` | – | 13 | 100 | 13: doodling, room, look, loupeSet, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |

@@ -27,18 +27,20 @@
     if(!photo) it.src.bypass = true;   /* only the print is there: shown and printed dot for dot */
     it.look = C.lookOf({color: look}); return it; }
   let opened = null;   /* a cloud picture on the stage that is not on this phone */
-  let sign = '';   /* the settings a picture was opened with */
+  let sign = '', shown = null;   /* the settings a picture was opened with */
   const sig = it => JSON.stringify([it.form, {...it.st, raw: 0}]) + viewRaw;
   /* the picture that was opened and not changed since: saving or printing it is not a new picture (a copy from the cloud is a little smaller, so its dots alone cannot tell) */
-  window.rollOpened = it => opened && it.src && (it.src === opened.src || it.src.el === opened.src.el) && sig(it) === sign ? opened : null;
+  window.rollOpened = it => opened && it.src && (it.src === opened.src || it.src.el === opened.src.el) && sig(it) === sign && last && shown && last.w === shown.w && last.h === shown.h && (last === shown || (last.mono && shown.mono && last.mono.every((v, i) => v === shown.mono[i]))) ? opened : null;
   async function openItem(it){ if(PX.on) pxPower(false); if(document.body.classList.contains('doodling')) dpShow(false); preFx = null; betaFx = null; viewRaw = false; await loadRollItem(it); viewRaw = !!(it.st && it.st.raw); try{ liveFxSync(); }catch(_){} if(src) draw(); }
-  async function open(r, btn){ if(ROLL.full) rollFull(false); const go = async it => { const had = !!src; opened = null; await openItem(it); if(it.src && last){ opened = it; sign = sig(snapshotState()); } if(had) toast('↶ ' + T('brings back what was there')); };
+  async function open(r, btn){ if(ROLL.full) rollFull(false); const go = async it => { const had = !!src; opened = null; await openItem(it); if(it.src && last){ opened = it; sign = sig(snapshotState()); shown = last; } if(had) toast('↶ ' + T('brings back what was there')); };
     try{ if(r.it){ if(window.rollUse) window.rollUse(r.it, () => go(r.it)); else await go(r.it); return; }
       const it = await busy(btn, () => fetchItem(r.stem, r.set)); if(window.rollUse) window.rollUse(it, () => go(it)); else await go(it); }catch(e){ log('Cloud: ' + errStr(e), 'err'); toast(T('This picture could not be opened')); } }
   async function busy(b, f){ if(b) b.classList.add('busy'); try{ return await f(); } finally { if(b) b.classList.remove('busy'); } }
 
   /* cloud → phone: the same picture, the same id: never a second copy */
-  function keep(it){ const twin = localOf(C.stem(it.cloud)); if(twin) return twin; while(historyQueue.some(o => o.t === it.t)) it.t++; historyQueue.push(it); historyQueue.sort((a, b) => b.t - a.t); C.touch(it); rollTrim(); renderHistory(); return it; }
+  function keep(it){ const twin = localOf(C.stem(it.cloud)); if(twin) return twin; while(historyQueue.some(o => o.t === it.t)) it.t++; historyQueue.push(it); historyQueue.sort((a, b) => b.t - a.t); C.touch(it);
+    while(historyQueue.length > ROLL_MAX){ let i = historyQueue.length - 1; while(i >= 0 && (historyQueue[i] === it || !historyQueue[i].cloud || historyQueue[i].video)) i--; if(i < 0) break; historyQueue.splice(i, 1); }   /* full: the oldest other one that is safe in the cloud makes room */
+    renderHistory(); return it; }
   window.rollKeep = keep;
   const offPhone = it => { const k = historyQueue.indexOf(it); if(k >= 0) historyQueue.splice(k, 1); acctSoon(); };
   const offCloud = async r => { const s = r.stem; await cloudRemove(r.it ? r.it.cloud : C.uid() + '/' + r.set.png.name); void s; AUTOC.full = false; rollUsage(); };
@@ -78,7 +80,7 @@
   let last1 = 0, running = null;
   function refresh(now){ if(!C.uid()){ state = ''; return Promise.resolve(); } if(running) return running; if(!now && Date.now() - last1 < 60000) return Promise.resolve(); last1 = Date.now(); if(!C.sets()) state = 'wait';
     return running = C.read().then(() => { state = ''; }, e => { state = 'lost'; log('Cloud: ' + errStr(e), 'warn'); }).then(() => { running = null; renderHistory(); }); }
-  { const f = rollFull; rollFull = window.rollFull = function(on){ const r = f.apply(this, arguments); if(on) refresh(true); return r; }; const s = window.rollShow; window.rollShow = function(v = true){ const r = s.apply(this, arguments); if(v) refresh(); return r; }; $('blkRoll').addEventListener('click', () => refresh()); }
+  { const f = rollFull; rollFull = window.rollFull = function(on){ if(!on) where = 'all'; const r = f.apply(this, arguments); if(on) refresh(true); return r; }; const s = window.rollShow; window.rollShow = function(v = true){ const r = s.apply(this, arguments); if(v) refresh(); return r; }; $('blkRoll').addEventListener('click', () => refresh()); }
   { const c = cloudStart; cloudStart = async function(){ const r = await c.apply(this, arguments); refresh(true); return r; }; }
   /* My cloud = the same list */
   window.cloudOpenRoll = () => { if(!$('commPage').hidden) commClose(); if(!signedCloud()){ acctShow(); return; } where = 'cloud'; rollFull(true); };

@@ -53,7 +53,7 @@ function blobToCanvas(blob){ return new Promise((res, rej) => { const u = URL.cr
 async function cloudSaveCurrent(){
   if(!last){ log('Cloud: make something first.', 'err'); return; }
   if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return; }
-  const was = historyQueue[0]; saveToHistory(null, true); await rollToCloud(historyQueue[0]); void was;
+  saveToHistory(null, true); if(!window.rollSaved.cloud) await rollToCloud(window.rollSaved);
 }
 async function cloudRender(){
   const list = $('cloudList'); list.innerHTML = ''; list.className = 'comm-list cloud-list comm-view-' + ($('cloudView') ? $('cloudView').value : 'small');   /* V1.8.4: same views as Community → Art */

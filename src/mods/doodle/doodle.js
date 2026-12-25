@@ -10,6 +10,7 @@ function dpShow(on){
   const ov = dpOverlay(), v = $('view');
   if(!on){ if(!ov.hidden && !DP2.noKeep) dpKeep(ov); DP2.noKeep = false; ov.hidden = true; document.body.classList.remove('doodling'); try{ undoSync(); }catch(_){} dpZoom(1); const zs = $('zoomSlider'); if(zs){ zs.value = 100; } return; }
   if(!src){ const c = mk(384, +$('dpH').value); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); src = {el: c, w: c.width, h: c.height}; rot = 0; mirror = false; draw(); }
+  STK.boardAway();   /* Pixel Art's own board would hide the paper */
   let layer = null;
   if(!document.body.classList.contains('doodling')){ if(src && src.doodled && src.base){ layer = src.dpLayer || null; STK.pop('doodle'); DP2.base = src.base; src = src.base; src.keepView = true; draw(); } else DP2.base = src; }
   ov.width = v.width; ov.height = v.height; ov.hidden = false; document.body.classList.add('doodling'); DP2.undo = []; DP2.redo = [];

@@ -84,6 +84,7 @@
     if(!it.cid){ it.cid = uuid(); touch(it); } await acctSyncRoll();   /* the id is on the phone before anything is sent */
     if(mine() !== uid) return null;
     const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), done = p => { if(index && index.uid === uid){ const S = stemOf(p), at = new Date(it.t).toISOString(), now = index.sets.get(S) || {}; index.sets.set(S, {png: now.png || {name: S + '.png', created_at: at}, src: now.src || (sd && {name: S + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), created_at: at}), json: now.json || (meta && {name: S + '.json', created_at: at})}); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
+    const gone = () => mine() === uid && !loading && !historyQueue.some(o => o === it || o.cid === it.cid);   /* deleted while it was being sent */
     if(it.adopt !== false && !it.part){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
     const old = it.part && it.cloud ? stemOf(it.cloud) : null, key = old || it.cid;   /* part: its photo file is missing in the cloud, send it under the same name */
     const have = (sbOk(await b.list(uid, {limit: 100, search: key})) || []).map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
@@ -93,7 +94,8 @@
     if(meta && !have.includes(stem + '.json')) send.push([stem + '.json', meta]);
     const total = send.reduce((s, x) => s + x[1].size, 0);
     if(send.length && !CLOUD.admin){ const used = sbOk(await (await cloud()).rpc('cloud_used')) || 0; if(used + total > CLOUD_LIMIT) throw Object.assign(new Error('your Free Cloud SD is full (' + mb(used) + ' of 10 MB). Delete something first.'), {full: true}); }
-    for(const [n, blob] of send){ if(mine() !== uid) return null; try{ sbOk(await b.upload(uid + '/' + n, blob, {contentType: blob.type, upsert: false})); }catch(e){ if(!already(e)) throw e; } }
+    for(const [n, blob] of send){ if(mine() !== uid || gone()) return null; try{ sbOk(await b.upload(uid + '/' + n, blob, {contentType: blob.type, upsert: false})); }catch(e){ if(!already(e)) throw e; } }
+    if(gone()){ await cloudRemove(uid + '/' + stem + '.png'); return null; }
     return done(uid + '/' + stem + '.png');
   }
   const busy = new Map(), upload = it => { let p = busy.get(it); if(!p){ p = put(it).finally(() => busy.delete(it)); busy.set(it, p); } return p; };   /* a tap and the auto-save never send the same picture side by side */
@@ -127,9 +129,9 @@
       it.look = z ? lookOf({color: it.src.el}) : raw ? lookOf({color: view}) : lookOf(img || last); if(raw) it.st.raw = true;   /* saved as you see it: with the filter, or the photo itself */
       if(it.look && it.look.m && !labelOn()){ const c = cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}), t = it.thumb, x = t.getContext('2d'), k = Math.min(192 / c.width, 152 / c.height, 1); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, t.width, t.height); }   /* the small picture = the print */
       /* the same print again is the same picture: no second one, on the phone or in the cloud */
-      const same = o => o && o !== it && o.look && it.look && o.w === it.w && o.h === it.h && !!(o.st && o.st.raw) === raw && (it.look.m ? o.look.m === it.look.m : !!it.look.d && o.look.d === it.look.d), far = window.rollOpened && rollOpened(it), twin = historyQueue.find(same) || (far && historyQueue.includes(far) ? far : null);
-      if(twin || far){ historyQueue.splice(historyQueue.indexOf(it), 1); if(!twin) rollKeep(far); if(!arguments[1]) toast(T('Already in your Roll')); renderHistory(); return r; }
-      renderHistory(); if(loading) during.push(it);
+      const same = o => o && o !== it && o.look && it.look && o.w === it.w && o.h === it.h && !!(o.st && o.st.raw) === raw && (it.look.m ? o.look.m === it.look.m : !!it.look.d && o.look.d === it.look.d), far = !stream && (!img || img === last) && window.rollOpened && rollOpened(it), twin = historyQueue.find(same) || (far && historyQueue.includes(far) ? far : null);
+      if(twin || far){ historyQueue.splice(historyQueue.indexOf(it), 1); if(!twin) rollKeep(far); window.rollSaved = twin || far; if(!arguments[1]) toast(T('Already in your Roll')); renderHistory(); return r; }
+      window.rollSaved = it; renderHistory(); if(loading) during.push(it);
       acctSoon(); setTimeout(autoCloudRun, 50); return r; }; }
   { const l = loadRollItem; loadRollItem = async function(it){ const r = await l.apply(this, arguments); if(it && !it.look && historyQueue.includes(it)) setTimeout(() => takeLook(it), 400); return r; }; }
   { const f = importRollFile; importRollFile = async function(){ const had = historyQueue.slice(), r = await f.apply(this, arguments);   /* the same picture imported twice stays one */
