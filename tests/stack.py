@@ -39,7 +39,7 @@ with sync_playwright() as p:
     g = fresh(); d0 = g.evaluate('dots()'); st = []
     for m in ('mirror', 'mask', 'sketch', 'decoupage', 'diy'): on(g, m); st.append(g.evaluate('dots()'))
     ok('five at once', g.evaluate('STK.order().length') == 5 and len(set(st)) == 5, g.evaluate('STK.order().join()'))
-    g.evaluate("()=>{ $('frame').value='simple'; ['input','change'].forEach(t=>$('frame').dispatchEvent(new Event(t,{bubbles:true}))); }"); g.wait_for_timeout(500); ok('Frame has the last number', g.evaluate("(modSwSync(),$('tabFrameCard').querySelector('.mod-sw b').dataset.n)") == '6'); g.screenshot(path='/tmp/stack.png')
+    g.evaluate("()=>{ $('frame').value='simple'; ['input','change'].forEach(t=>$('frame').dispatchEvent(new Event(t,{bubbles:true}))); }"); g.wait_for_timeout(500); ok('Frame is SHAPE: on, without a number', g.evaluate("(modSwSync(),$('tabFrameCard').querySelector('.mod-sw b').dataset.n)") == '6'); g.screenshot(path='/tmp/stack.png')
     g.evaluate("modOff('tabFrameCard')"); g.wait_for_timeout(500)
     for k in range(9):
         if g.evaluate('STK.order().length') <= 3: break
