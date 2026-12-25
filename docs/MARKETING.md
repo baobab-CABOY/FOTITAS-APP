@@ -34,7 +34,7 @@ Look: the owner's Cat printer mascot, sticker labels and Cute colours from the "
 | 7 | **My cat dropped a single** | 15 s | yes | What is your cat's hit song? #catsoftiktok |
 | 8 | **1 cat, 12 prints** | 14 s | no | Which number goes on your fridge? #miniprinter |
 
-The mascot is a cartoon, not proof of a print. The printer clip is sped up in every video. The printers have drawn faces that also cover brand names. The end card says "free web beta" with the web address: change it to the App Store when 1.0 is out.
+The mascot is a cartoon, not proof of a print. The printer clip is about 3 times faster than real, except in "Guess the photo", where it is close to real speed. The printers have drawn faces that also cover brand names. The end card says "free web beta" with the web address: change it to the App Store when 1.0 is out.
 
 ## 3. Film these with a real printer (about one hour)
 
