@@ -6,7 +6,7 @@
    Crop, turn, look, frame and paper are added after, by the picture engine, as for SD. A picture without a recipe is exported as it is, and the app says so. */
 const HD_SIDE = 3200;
 /* a photo as a canvas, at most `side` long. Never made bigger than it is. */
-const modPicture = (el, side) => fitCanvas(el, Math.min(side, 4096));
+const modPicture = (el, side) => { const r = hdOf(el), b = r && r.make(side); return b ? fitCanvas(b, Math.min(side, 4096)) : fitCanvas(el, Math.min(side, 4096)); };
 const hdLiveMod = () => betaFx ? MODHOST.all.find(m => m.hdLive && m.id === betaFx.mod) : null;
 /* mods whose picture is already the full photo or the camera's full size: nothing to make bigger */
 const HD_NATIVE = ['fresco', 'selfomaton', 'booth', 'cloud', 'community', 'demo'];

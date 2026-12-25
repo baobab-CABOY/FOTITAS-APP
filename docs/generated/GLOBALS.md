@@ -134,7 +134,7 @@ None.
 - `legacy/08e-welcome.js` (6): acctFlow, acctGuessLangs, acctLangRender, acctStep, obDemo, obShow
 - `src/mods/diy/guide.js` (2): addModSwitch, umOnOffSync
 - `legacy/08f-tour.js` (6): tourCloseOpened, tourGo, tourKey, tourPlace, tourStart, tourStop
-- `src/mods/mask/mask.js` (15): mfApply, mfCircle, mfCompose, mfDab, mfFxImg, mfLoadBase, mfMaskFromSeg, mfMaskSoft, mfPt, mfRollPic, mfRollRender, mfSegmenter, mfShow, mfStroke, mfTmp
+- `src/mods/mask/mask.js` (16): mfApply, mfCircle, mfCompose, mfDab, mfFxImg, mfLoadBase, mfMaskFromSeg, mfMaskSoft, mfPt, mfRebase, mfRollPic, mfRollRender, mfSegmenter, mfShow, mfStroke, mfTmp
 - `legacy/08g-end.js` (0)
 - `i18n/data.js` (0)
 - `legacy/09-i18n.js` (5): i18nAll, i18nNode, setLang, tr, trCore
@@ -171,6 +171,7 @@ None.
 - `src/app/picker.js` (0)
 - `src/library/sync.js` (0)
 - `src/core/mods/hd.js` (1): hdWith
+- `src/core/mods/stack.js` (0)
 - `src/app/hd-switch.js` (0)
 - `src/core/mods/panel.js` (2): modPanel, modReveal
 - `src/app/undo.js` (0)

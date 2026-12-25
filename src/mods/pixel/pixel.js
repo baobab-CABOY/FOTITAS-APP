@@ -61,6 +61,7 @@ function pxSync(){
 function pxNew(cols, rows){ PX.cols = cols; PX.rows = rows; PX.d = new Int16Array(cols * rows); PX.undo = []; PX.redo = []; pxRender(); }
 function pxGrabPhoto(){
   if(PX.live && PX.base) return PX.base;
+  if(STK.mute) return PX.base; { const st = STK.input('pixel'); if(st) return PX.base = fitCanvas(st, 900); }
   const s0 = PX.on ? PX.prevSrc : src;
   if(s0 && s0.mod !== 'pixel' && !s0.pano){
     const keep = src; src = s0; const R = cropRect(), k = Math.min(1, 900 / Math.max(R.w, R.h));

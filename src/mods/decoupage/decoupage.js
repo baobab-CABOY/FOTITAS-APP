@@ -103,7 +103,7 @@ async function cutFindFaces(el){
     if(!cutFaces.faces.length) $('cutInfo').textContent = 'No face found: try "Subject" or draw around it by hand below.';
   }catch(e){ cutFaces.el = null; log('Decoupage face model: '+errStr(e), 'err'); $('cutInfo').textContent = 'Face model could not load: using skin colours.'; }
   finally{ cutFaces.busy = false; }
-  if(cutFaces.faces && src && src.mod === 'collage' && $('cutAlgo').value === 'people') cutRun();
+  if(cutFaces.faces && src && (src.mod === 'collage' || STK.has('decoupage')) && $('cutAlgo').value === 'people') cutRun();
 }
 /* V1.7.3 Dec 8 Decoupage algorithms on top of the automatic subject mask */
 function cutHull(pts){ pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
@@ -239,7 +239,7 @@ function cutRun(){
   if($('cutAlgo').value === 'ai' && !(cutAI && cutAI.el === cutOriginal.el && cutAI.mask)){ if(!(cutAI && cutAI.busy && cutAI.el === cutOriginal.el)) cutAIRun(); return; }
   const el0 = cutOriginal.el, o = cutOpts(); if(o.edit) o.edit = {...o.edit, paint: o.edit.paint && o.edit.paint.slice(), lasso: o.edit.lasso && o.edit.lasso.slice()}; if(cutFaces.el === el0) o.faces = cutFaces.faces;
   const r = cutoutCanvas(el0, o); hdRecipe(r.canvas, side => cutHD(el0, o, r, side));
-  cutLast = r;
+  cutLast = r; STK.took = {id: 'decoupage', el: el0};
   const rerun = !!(src && src.mod === 'collage');
   src = {el: r.canvas, w: r.canvas.width, h: r.canvas.height, mod: 'collage', keepView: rerun};   /* V1.8.0: slider re-cuts keep the crop (owner: could not crop) */
   cutEditSync();
@@ -249,8 +249,9 @@ function cutRun(){
   schedule();
 }
 $('btnCutout').addEventListener('click', () => {
+  if(STK.has('decoupage')){ cutRun(); return; }   /* already one of the steps: cut again from its own picture */
   if(!src || src.mod !== 'collage'){
-    cutOriginal = null; cutEdits = null;
+    cutOriginal = null; cutEdits = null; { const st = STK.input('decoupage'); if(st){ cutOriginal = {el: fitCanvas(st, 1600)}; cutRun(); return; } }
     /* V1.8.0: crop first, then cut: only the cropped part is cut out */
     if(src && src.el && (currentZoom > 100 || (canvasMode && (canvasW < 1 || canvasH < 1)))){
       try{ const b = srcBoxFor(cropRect()), c = document.createElement('canvas'); c.width = Math.round(b.w); c.height = Math.round(b.h);
@@ -264,13 +265,13 @@ $('btnCutUndo').addEventListener('click', () => { if(cutOriginal){ src = {el: cu
 ['cutThick', 'cutTol', 'cutColor', 'cutBg', 'cutN', 'cutShift', 'cutSmooth'].forEach(id => $(id).addEventListener('input', () => {
   $('cutThickV').textContent = $('cutThick').value + ' px'; $('cutTolV').textContent = $('cutTol').value; $('cutNV').textContent = $('cutN').value;
   $('cutShiftV').textContent = (+$('cutShift').value > 0 ? '+' : '') + $('cutShift').value + ' px'; $('cutSmoothV').textContent = $('cutSmooth').value;
-  if(src && src.mod === 'collage' && cutOriginal){ clearTimeout(cutRun.t); cutRun.t = setTimeout(cutRun, 120); }
+  if(src && (src.mod === 'collage' || STK.has('decoupage')) && cutOriginal){ clearTimeout(cutRun.t); cutRun.t = setTimeout(cutRun, 120); }
 }));
-['cutAlgo', 'cutGeo'].forEach(id => $(id).addEventListener('change', () => { $('cutGeoRow').hidden = $('cutAlgo').value !== 'geo'; cutEdits = null; if(src && src.mod === 'collage' && cutOriginal) cutRun(); }));
+['cutAlgo', 'cutGeo'].forEach(id => $(id).addEventListener('change', () => { $('cutGeoRow').hidden = $('cutAlgo').value !== 'geo'; cutEdits = null; if(src && (src.mod === 'collage' || STK.has('decoupage')) && cutOriginal) cutRun(); }));
 $('cutExpr').addEventListener('click', e => {
   const b = e.target.closest('[data-e]'); if(!b) return;
   b.classList.toggle('active'); cutExprSel = [...$('cutExpr').querySelectorAll('.active')].map(x => x.dataset.e);
-  if(src && src.mod === 'collage' && cutOriginal) cutRun();
+  if(src && (src.mod === 'collage' || STK.has('decoupage')) && cutOriginal) cutRun();
 });
 /* V1.6.0 hand fixes: paint in / erase / draw around. Stored at print size (384 px wide) on top of the automatic edge. */
 function cutEditSync(){

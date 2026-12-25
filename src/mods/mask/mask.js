@@ -8,8 +8,14 @@ const mfCv = (w, h) => { const c = document.createElement('canvas'); c.width = M
 const MF_POOL = {}; function mfTmp(k){ if(HD_REC) return mfCv(MF.w, MF.h);   /* a picture that must be remembered for HD gets its own */ let c = MF_POOL[k]; if(!c || c.width !== MF.w || c.height !== MF.h){ c = MF_POOL[k] = mfCv(MF.w, MF.h); } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return c; }
 const mfFrame = () => JSON.stringify((lastPlainSrc && lastPlainSrc.frame) || 0);   /* the photo is taken as you see it: another crop = another start */
 const mfWorked = () => MF.hasMask || Object.values(MF.maps).some(m => m && m.used);   /* paint is never thrown away because the crop changed: it comes back with the crop it was made on */
+/* work on another picture and keep the paint (a mod before this one in the stack changed) */
+function mfRebase(im){ const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w, h)), W1 = Math.round(w * k), H1 = Math.round(h * k), old = MF.base && mfWorked() ? {maps: MF.maps, mask: MF.mask} : null;
+  MF.src = im; MF.srcKey = lastPlainSrc; MF.frame = mfFrame(); MF.w = W1; MF.h = H1; MF.base = mfCv(W1, H1); const x = MF.base.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W1, H1); x.drawImage(im, 0, 0, W1, H1); hdCopyOf(MF.base, im); MF.fx = {};
+  const fit = c => { const n = mfCv(W1, H1); if(c){ n.getContext('2d').drawImage(c, 0, 0, W1, H1); n.used = c.used; } return n; }; MF.maps = {}; ['blur', 'dodge', 'burn', 'pix'].forEach(n => MF.maps[n] = fit(old && old.maps[n])); MF.mask = fit(old && old.mask); if(!old) MF.hasMask = false;
+  const cv = $('mfCv'); cv.width = Math.min(W1, 768); cv.height = Math.round(H1 * cv.width / W1); $('mfMsg').textContent = ''; }
 function mfLoadBase(){
-  const im = genPhoto(); if(!im){ $('mfMsg').textContent = 'Open a photo first (Library or LIVE), then come back here.'; return false; }
+  const st = STK.input('mask'); if(st && MF.base && MF.src === st) return true; if(st){ mfRebase(st); return true; }
+  const im = genPhoto(); STK.took = {id: 'mask', el: im}; if(!im){ $('mfMsg').textContent = 'Open a photo first (Library or LIVE), then come back here.'; return false; }
   const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w0, h0));
   if(MF.base && (MF.src === im || (src && src.mod === 'maskfawn') || (MF.srcKey === lastPlainSrc && (MF.frame === mfFrame() || mfWorked())))) return true;   /* review: genPhoto() makes a new canvas each call */
   MF.srcKey = lastPlainSrc; MF.frame = mfFrame();

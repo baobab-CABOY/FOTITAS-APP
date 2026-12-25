@@ -54,7 +54,7 @@ function dpKeep(ov){ const x = ov.getContext('2d'); let ink = false; try{ const 
   if(!ink) return; const layer = hdDraw(() => { const q = mk(ov.width, ov.height); q.getContext('2d').drawImage(ov, 0, 0); return q; }); const base = DP2.base; dpBake(); if(src && src.doodled){ src.base = base || src.base; src.dpLayer = layer; } }
 function dpBake(){
   const ov = $('dpStage'); if(!ov || ov.hidden) return;
-  const base = (src && src.mod === 'beta') ? src.el : current(1600); if(!base){ return; }
+  const base = (src && src.mod === 'beta') ? src.el : current(1600); if(!base){ return; } STK.took = {id: 'doodle', el: base};
   const c = hdDraw(() => { const q = mk(base.width, base.height), x = q.getContext('2d'); x.drawImage(base, 0, 0); x.drawImage(ov, 0, 0, q.width, q.height); return q; });
   ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); DP2.undo = []; send(c, 'Doodle'); if(src && src.el === c || (src && src.w === c.width && src.h === c.height)){ src.doodled = true; src.base = DP2.base || null; }
 }

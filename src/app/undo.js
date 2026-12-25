@@ -22,6 +22,7 @@
   const slot = (cv, box, el, draw1) => { $(box).classList.toggle('loaded', !!el); const c = $(cv); if(el) draw1(cv, el); else c.getContext('2d').clearRect(0, 0, c.width, c.height); };
   let maskNew = true; { const f = mfApply; mfApply = function(){ maskNew = true; return f.apply(this, arguments); }; }
   const MADE = {
+    stack: {get: p => { const m = STK.snap(id); return p && p.k === m.k ? p : m; }, set: m => STK.put(m)},
     mask: {get(p){ if(!MF.base) return null; if(p && p.base === MF.base && !maskNew) return p; maskNew = false;
         const m = {base: MF.base, src: MF.src, srcKey: MF.srcKey, w: MF.w, h: MF.h, has: MF.hasMask, seg: MF.segRaw || null, other: MF.other, a: {}};
         const keep = (n, c) => { const a = alpha(c); m.a[n] = p && p.base === m.base && same(p.a[n], a) ? p.a[n] : a; };

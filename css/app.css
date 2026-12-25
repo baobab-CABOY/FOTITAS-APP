@@ -1461,3 +1461,9 @@ body.adj-open .stage-col .burn-box{bottom:auto!important;top:8px;right:40px!impo
 .mk .stereo-media{height:92px;aspect-ratio:auto}.mk .stereo-media canvas,.mk .stereo-media video{object-fit:contain}.mk .slot-head{white-space:nowrap;overflow:hidden}.mk .fb-slot canvas{max-width:92px}.mk .sub-box{border-top:0;padding-top:0;margin-top:0}
 .stage-tools #btnHD{font:800 12px/1 var(--mono,monospace);letter-spacing:.02em}.stage-tools #btnHD.changed.hd-no{opacity:.6;text-decoration:line-through}
 .export-menu #btnExportHD.on{background:var(--accent);color:#fff}
+.mod-sw b[data-n]::after{content:attr(data-n);display:inline-block;min-width:16px;height:16px;margin-left:6px;border-radius:8px;background:#16a34a;color:#fff;font-size:11px;line-height:16px;text-align:center}
+/* every family has its own colour, on the tile and when open, the same way for all (owner, 2026-12-25) */
+#tabGrid>.tab-card[data-cat=shape]>.tab-toggle,.mod-item[data-cat=shape]{background:#fde7f3!important;border-color:#ec4899!important}
+#tabGrid>.tab-card[data-cat=experience]>.tab-toggle,.mod-item[data-cat=experience]{background:#f3e8ff!important;border-color:#a855f7!important}
+#tabGrid>.tab-card[data-cat=root]>.tab-toggle,.mod-item[data-cat=root]{background:#eef1f5!important;border-color:#64748b!important}
+#tabGrid>.tab-card[data-cat=diy]>.tab-toggle,#tabGrid>.tab-card[data-cat=store]>.tab-toggle,.mod-item[data-cat=diy]{background:#e3f7e9!important;border-color:#16a34a!important;border-left-width:6px!important}

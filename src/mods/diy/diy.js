@@ -13,10 +13,10 @@ function umInstall(text, quiet, fromCommunity){
   umSave(); umRender(); if(!quiet) log('🧩 ' + m.name + ' installed (by ' + m.author + ').', 'ok'); return m;
 }
 function umPick(id){ const x = UM.list.find(y => y.mod.id === id); UM.cur = x ? x.mod : null; UM.vals = {}; umRender(); }
-function umRun(quiet){
-  const m = UM.cur; if(!m) return; const made = src && /^umod:/.test(src.mod || '') && HD_RECIPES.get(src.el), base = made ? made.input : genPhoto(); if(!base){ log('Open a photo first, then run the mod.', 'err'); return; }
+function umRun(quiet, given){
+  const m = UM.cur; if(!m) return; const made = src && /^umod:/.test(src.mod || '') && HD_RECIPES.get(src.el), base = given || STK.input('diy') || (made ? made.input : genPhoto()); STK.took = {id: 'diy', el: base}; if(!base){ log('Open a photo first, then run the mod.', 'err'); return; }
   let c; try{ c = UMOD.run(m, base, UM.vals); }catch(e){ log(m.name + ': ' + errStr(e), 'err'); return; }
-  const vals = {...UM.vals}; hdRecipe(c, side => UMOD.run(m, base, vals, Math.min(side, UMOD.hdSide(m))), base);   /* the photo as it was seen: a slider or HD never loses its crop */
+  const vals = {...UM.vals}; hdRecipe(c, side => UMOD.run(m, modPicture(base, side), vals, Math.min(side, UMOD.hdSide(m))), base);   /* the photo as it was seen: a slider or HD never loses its crop */
   try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'umod:' + m.id}; draw(); try{ updTabDots(); }catch(_){}
   if(!quiet){ scrollToStage(); log('🧩 ' + m.name + ' applied.', 'ok'); }
 }

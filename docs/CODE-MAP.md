@@ -2,11 +2,11 @@
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 78 KB, 966 lines.
+`index.html` (markup only since task 1.7): 78 KB, 967 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
-| `css/app.css` | – | 161 | 1464 | – |
+| `css/app.css` | – | 162 | 1470 | – |
 | `vendor/timini/catalog.js` | – | 41 | 4 | (data / vendor) |
 | `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
 | `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
@@ -71,11 +71,11 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/01j-shell.js` | – | 16 | 167 | 13: restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modSwSync, decorateTabToggle |
 | `legacy/01k-profiles.js` | – | 10 | 153 | 19: acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete |
 | `legacy/01l-help.js` | – | 17 | 157 | 13: HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender |
-| `src/mods/decoupage/decoupage.js` | – | 28 | 349 | 21: cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutHD, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end |
+| `src/mods/decoupage/decoupage.js` | – | 28 | 350 | 21: cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutHD, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end |
 | `legacy/01m-community.js` | – | 77 | 679 | 62: badWords, ideaOnePager, mono, wrap, commSettingsText, commOpenShare, commPost, commOpen, commClose, commDate, activeModNames, commToRoll, commReportPicker, commCard, commLoadMore, commRender, musOpts, musApply, musShow, musClockDraw, hand, musHideOn, musIsColour, musItemsFilterAsync, musHideRender, musItemsFilter, musSevenSeg, dig, museumStart, museumShow, museumBar, museumStop, musTagsOn, musTagsRender, musDemo, musPreviewStart, step, musPreviewStop, agreeKey, agreeHas, agreeAsk, done, noServer, needCloudUser, profileOpen, profileRender, profClose, pubLoad, savedRender, chalPick, chalToday, chalOpenCard, chalGo, chalOn, chalDone, chalRender, voteRender, voteSuggest, sw, addC, voteList, votePoll |
 | `legacy/01n-cloud.js` | – | 38 | 435 | 29: cloudOn, cloudLib, cloud, sbOk, dataUrlBlob, cloudUuid, cloudMsg, cloudApply, cloudPushSettings, mb, blobToCanvas, cloudSaveCurrent, cloudRender, cloudOpen, cloudClose, cloudRoles, admUrl, admPostCard, admBanForm, admPosts, admStats, cnt, adminRender, cloudStart, cloudUname, cloudAuth, cloudSignOut, cloudDeleteAccount, T |
 | `src/mods/selfomaton/selfomaton.js` | – | 10 | 128 | 13: soSync, soStart, soStatus, soTick, soCountdown, kidFrameNow, soFrame, soFlash, soStrip, soScan, soGo, soStop, soUnlock |
-| `src/mods/pixel/pixel.js` | – | 16 | 204 | 24: pxPal, pxHex, pxLum, pxDarkest, pxNearest, pxPush, pxCellPx, pxRender, pxSwatches, pxCanvasOut, pxSync, pxNew, pxGrabPhoto, pxFromPhoto, pick, pxCell, pxPaint, put, pxLine, pxFill, pxTools, pxSetColour, pxPower, pxLiveStop |
+| `src/mods/pixel/pixel.js` | – | 16 | 205 | 24: pxPal, pxHex, pxLum, pxDarkest, pxNearest, pxPush, pxCellPx, pxRender, pxSwatches, pxCanvasOut, pxSync, pxNew, pxGrabPhoto, pxFromPhoto, pick, pxCell, pxPaint, put, pxLine, pxFill, pxTools, pxSetColour, pxPower, pxLiveStop |
 | `src/mods/kid/kid.js` | – | 7 | 72 | 7: kidStart, kidFxStart, kidFxStop, kidFxTick, kidNext, kidTheme, kidEnd |
 | `legacy/01o-end.js` | – | 5 | 99 | 12: updEmptyArt, reset, memUsed, add, memCap, memRoom, memSkipSrc, memFitImage, memDenied, memAllow, memRefresh, setMemMode |
 | `src/core/lab-kit.js` | – | 7 | 121 | 18: msg, mk, rnd, guard, cover, scaleTo, send, current, fileToCanvas, pick, snap, countdown, runCam, thumbs, be_shapePath, heart, star, gridSheet |
@@ -133,7 +133,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08e-welcome.js` | – | 9 | 84 | 11: obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T |
 | `src/mods/diy/guide.js` | – | 11 | 18 | 2: umOnOffSync, addModSwitch |
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
-| `src/mods/mask/mask.js` | – | 17 | 138 | 19: mfCv, mfFrame, mfWorked, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
+| `src/mods/mask/mask.js` | – | 18 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
 | `i18n/data.js` | – | 320 | 5026 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
@@ -170,8 +170,9 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
+| `src/core/mods/stack.js` | – | 9 | 74 | 8: grab, quietly, bake, outOf, inOf, asSrc, again, boardAway |
 | `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
 | `src/core/mods/panel.js` | – | 4 | 35 | 6: modPanel, only, show, add, put, modReveal |
-| `src/app/undo.js` | – | 12 | 96 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
+| `src/app/undo.js` | – | 12 | 97 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
 | `src/app/blocks.js` | – | 8 | 97 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |
 | `src/app/stage.js` | – | 9 | 80 | 10: doodling, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |
