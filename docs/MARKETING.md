@@ -1,6 +1,85 @@
-# FOTITAS: marketing material and ad references
+# FOTITAS: marketing plan, videos and ad references
 
-Last updated 2026-12-01. Images live in `marketing/` in the repo (the Project can only hold text, so this page lists them).
+Last updated 2026-12-25. **Proposal, not decided by the owner yet.** The order of work stays in `ROADMAP.md`; this file only says how we get seen at each stage.
+
+## 1. The plan on one page
+
+**Idea:** people do not share a printer app. They share a cat with an invoice. Every video shows one photo turning into something funny or strange on paper.
+**Message:** "Turn any photo into tiny-printer art. Free, no account needed."
+**For:** people who already own a mini thermal printer, or are about to buy one: journaling, stickers, zines, pet owners, parents.
+**Main channel:** short vertical videos, one account. TikTok first, the same clean file on Reels and Shorts.
+**Budget:** $0 until one video format has clearly won.
+
+| When | Goal | What we ask viewers | What we do |
+|---|---|---|---|
+| **Now** (roadmap stages 1 and 2) | Learn which hook works, collect followers | "Which one would you print?" (comment, follow) | 3 videos a week for 8 weeks. No push to install: on iPhone the web app still needs Bluefy, and the privacy contact and contact email are missing (`LAUNCH-CHECKLIST.md` A2, A3) |
+| **Launch week** (1.0 accepted) | First installs and honest reviews | "Search FOTITAS on the App Store" | Repost the 3 best formats with the new ending, one video a day for 7 days, answer every comment, post in 5 hobby groups where the owner already takes part |
+| **After launch** | Repeat what works | Same | 3 new versions of each winner, "works with" gallery with real prints, print booth at Montréal events, FR versions |
+| **Community (1.1)** | People make the videos for us | "Post your print, best one gets printed on video" | Weekly challenge |
+
+Before paying for any ad: name search for FOTITAS (`LAUNCH-CHECKLIST.md` E).
+
+## 2. The first three videos (made 2026-12-25)
+
+Built with [Shipreel](https://github.com/reidwcoleman/shipreel) (text, timing, render) from pictures the real app made (V1.9.7). MP4, 1080 x 1920. Files were sent to the owner; they are not in the repo. Original sound; cat photo "Chelsea" by Stéfan van der Walt, CC0 (scikit-image).
+
+| Post | Video | Length | Caption to paste |
+|---|---|---|---|
+| 1st | **Cat invoice**: "my cat has lived here 4 years and never paid rent" | 18 s | What does your pet owe you? Tell me and I'll make the invoice. Made with FOTITAS. #catsoftiktok #thermalprinter |
+| 2nd | **Only black dots**: starts inside the dots, pulls out to the cat, loops | 10.6 s | At what second did you see the cat? Made with FOTITAS. #thermalprinter #pixelart |
+| 3rd | **1 cat photo, 14 prints** | 12.6 s | Which number goes on your fridge? Made with FOTITAS. #thermalprinter #miniprinter |
+
+**The yellow printer is a cartoon, not proof of a print.** Never use these clips as "works with" evidence. The strongest next step is to replace the cartoon with a real print of the same picture.
+
+## 3. Film these with a real printer (about one hour)
+
+Phone upright, daylight, plain table, printer in the middle, keep the real motor sound, no brand logo in view.
+
+1. The cat invoice (or your own pet's) coming out, then placed next to the pet.
+2. One print from start to finish in one take, no cut.
+3. A hand tearing the paper.
+4. A long strip falling off the table.
+5. Prints stuck on a fridge, one by one.
+
+## 4. Next nine hooks
+
+| Format | Hooks |
+|---|---|
+| Receipt for something silly | "I charged my roommate for breathing" · "receipt for my ex: 3 years" · "my kid's bill for bedtime delays" |
+| One photo, strange result | "I printed my friend as a maze" · "this is my face, 12 times" · "my dog as a jigsaw" |
+| Reveal | "guess who before the paper stops" · "3 metres of one photo" · "I put this on a stranger's coffee cup" (ask first) |
+
+Best idea of all: make what a commenter asks for, and show the comment.
+
+## 5. Weekly routine
+
+| Day | Post, about 7 to 9 pm | Work |
+|---|---|---|
+| Tuesday | Receipt joke | Answer comments for 30 minutes |
+| Thursday | One photo, strange result | Same |
+| Saturday | Reveal or real print | Film next week's three |
+
+Judge each video on day 10. These limits are a rule of thumb from Shipreel's research, not a law:
+
+| Views | Do |
+|---|---|
+| Under 1,000, twice | Drop the hook |
+| 1,000 to 10,000 | Change only the first line, try once more |
+| 10,000 to 50,000 | Keep the format |
+| Over 50,000 | Make 3 new versions this week |
+
+Write down per video: views, average watch time, shares, comments asking "what app?". After 8 weeks keep the best two formats. No tracker needed.
+
+## 6. Rules
+
+- On TikTok switch on the content disclosure for "your brand" on every post: it is required when promoting your own product.
+- Upload the clean file to each app; never a download with another app's watermark.
+- One account. No fake users, fake reviews, invented numbers or bought comments.
+- Only claim printers with a real print in `STATUS.md`. No printer brand names in App Store images.
+- Nobody can promise a viral video. The plan is 24 tries, then more of what worked.
+
+## 7. References
+Images live in `marketing/` in the repo (the Project can only hold text, so this page lists them).
 
 ## Inspiration (other people's work: look, don't copy)
 
