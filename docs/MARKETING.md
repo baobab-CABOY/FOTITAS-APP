@@ -2,6 +2,8 @@
 
 Last updated 2026-12-25. **Proposal, not decided by the owner yet.** The order of work stays in `ROADMAP.md`; this file only says how we get seen at each stage.
 
+Audience, message and words: `.agents/product-marketing.md`. App Store page: `STORE-PAGE.md`.
+
 ## 1. The plan on one page
 
 **Idea:** people do not share a printer app. They share a cat with an invoice. Every video shows one photo turning into something funny or strange on paper.
@@ -82,6 +84,10 @@ Write down per video: views, average watch time, shares, comments asking "what a
 - One account. No fake users, fake reviews, invented numbers or bought comments.
 - Only claim printers with a real print in `STATUS.md`. No printer brand names in App Store images.
 - Nobody can promise a viral video. The plan is 24 tries, then more of what worked.
+
+## 6b. Open: two styles
+
+The eight videos in §2 are jokes, TikTok first. On 2026-12-25 the owner also described Instagram reels: slogan "Stop scrolling... start Rolling! FO TI TAS", a calm moment, opening on a print in a nice place, then a timelapse from photo to print, ending on the print where it lives (wall, book, outside). Not decided: one style, or both.
 
 ## 7. References
 Images live in `marketing/` in the repo (the Project can only hold text, so this page lists them).
