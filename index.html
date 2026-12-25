@@ -57,7 +57,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FOTITAS — Zinester Print Lab V1.9.8 BETA</title>
-<link rel="stylesheet" href="css/app.css?v=cf7d73cf28">
+<link rel="stylesheet" href="css/app.css?v=aa1b209b39">
 </head>
 <body>
 
@@ -496,6 +496,7 @@
         <label class="adj-y" title="Move up / down"><span>↕</span><input id="panY" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop Y"></label>
         <label class="adj-z" title="Zoom"><span id="zoomVal">100%</span><input id="zoomSlider" type="range" min="100" max="400" step="any" value="100" aria-label="Image Zoom"></label>
         <label class="adj-x" title="Move left / right"><span>↔</span><input id="panX" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop X"></label>
+        <button type="button" id="btnLoupe" title="Look closer: only on the screen, nothing is cropped" aria-label="Look closer without cropping" aria-pressed="false">🔍</button>
         <button type="button" id="btnAdjReset" title="Back to the whole picture" aria-label="Back to the whole picture">↺</button>
       </div>
       </div>
@@ -804,7 +805,7 @@
 <!-- the mods: one folder each. The order here is the order in the app -->
 <script src="src/core/mods/controls.js?v=0c3597fc93"></script>
 <script src="src/core/mods/host.js?v=581a252bf4"></script>
-<script src="src/mods/look/mod.js?v=94b3f41b67"></script>
+<script src="src/mods/look/mod.js?v=35823457f4"></script>
 <script src="src/mods/frame/mod.js?v=befaaff830"></script>
 <script src="src/mods/strip/mod.js?v=3de7a4fe89"></script>
 <script src="src/mods/mural/mod.js?v=6e0726f674"></script>
@@ -953,16 +954,17 @@
 <script src="src/printers/rongta.js?v=39f9c9b37d"></script>
 <script src="src/app/unknown.js?v=31c646a15a"></script>
 <script src="src/app/paper.js?v=5be0d42dd3"></script>
-<script src="src/app/tune.js?v=802a293cfc"></script>
+<script src="src/app/tune.js?v=f2f206806b"></script>
 <script src="src/app/classic.js?v=d8fe139b3d"></script>
 <script src="src/app/picker.js?v=37405d6c10"></script>
 <script src="src/library/sync.js?v=6691685b3a"></script>
 <script src="src/core/mods/hd.js?v=ada50c48b9"></script>
 <script src="src/core/mods/stack.js?v=a8d6bf63cc"></script>
+<script src="src/mods/look/auto.js?v=b11f72b22e"></script>
 <script src="src/app/hd-switch.js?v=0f682745e2"></script>
 <script src="src/core/mods/panel.js?v=cd4b443641"></script>
 <script src="src/app/undo.js?v=a184920131"></script>
 <script src="src/app/blocks.js?v=63c7ae4b40"></script>
-<script src="src/app/stage.js?v=9115c075db"></script>
+<script src="src/app/stage.js?v=97948561da"></script>
 </body>
 </html>

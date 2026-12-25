@@ -2,11 +2,11 @@
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 78 KB, 967 lines.
+`index.html` (markup only since task 1.7): 78 KB, 970 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
-| `css/app.css` | – | 162 | 1470 | – |
+| `css/app.css` | – | 162 | 1471 | – |
 | `vendor/timini/catalog.js` | – | 41 | 4 | (data / vendor) |
 | `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
 | `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
@@ -15,10 +15,11 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/core/hd-canvas.js` | – | 11 | 93 | 18: hdProto, hdSize, hdSource, hdWatch, hdRaw, hdCopy, hdFlat, hdStill, hdDraw, hdOf, hdHeld, hdKeep, hdFn, hdScale, hdPixels, hdBig, hdReplay, hdRegion |
 | `src/core/premium.js` | – | 0 | 13 | 0:  |
 | `src/core/framing.js` | – | 5 | 62 | 21: viewOnlyZoom, canvasAllowed, cvF, frameHalf, frameClamp, clampCrop, cropRect, frameMode, frameAxis, frameMove, frameZoom, frameReset, frameNew, frameChanged, liveRect, stageW, stageMaxH, fitView, applyZoom, zoomChanged, pxView |
+| `src/core/frame.js` | – | 17 | 195 | 4: getStampText, drawFrameDeco, box, composeWithFrame |
 | `src/core/mods/controls.js` | – | 2 | 17 | 2: modControl, make |
 | `src/core/mods/host.js` | – | 3 | 37 | 7: defineMod, modList, modOnMap, modHelp, modOff, modPictureBack, modResetAll |
-| `src/mods/look/mod.js` | – | 5 | 66 | 0:  |
-| `src/mods/frame/mod.js` | – | 5 | 71 | 0:  |
+| `src/mods/look/mod.js` | – | 5 | 67 | 0:  |
+| `src/mods/frame/mod.js` | – | 5 | 73 | 0:  |
 | `src/mods/strip/mod.js` | – | 4 | 77 | 0:  |
 | `src/mods/mural/mod.js` | – | 5 | 79 | 0:  |
 | `src/mods/dexp/mod.js` | – | 4 | 91 | 0:  |
@@ -52,7 +53,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/store/mod.js` | – | 2 | 26 | 0:  |
 | `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
 | `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
-| `legacy/01c-picture-engine.js` | – | 54 | 902 | 32: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, getStampText, ditherGrayToMono, add, kidFace, drawFrameDeco, box, composeWithFrame, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
+| `legacy/01c-picture-engine.js` | – | 38 | 715 | 28: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, ditherGrayToMono, add, kidFace, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
 | `src/mods/look/presets.js` | – | 2 | 56 | 3: setLookUI, refreshLookBadge, applyLook |
 | `legacy/01d-camera.js` | – | 13 | 323 | 12: stopCam, updateVideoPreviewTransform, startCam, setCameraFacing, toggleSelfie, grabFrameCanvas, shot, runPhotoBooth, runFastSlitForBooth, startScanOnce, fillCells, tick |
 | `src/mods/endless/endless.js` | – | 9 | 191 | 8: endlessAppend, startWeirdPrint, grabWeirdSlice, queueWeirdImg, startWeirdScan, tailAppend, tick, finishSlitScan |
@@ -151,7 +152,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/sticker/start.js` | – | 0 | 9 | 0:  |
 | `src/mods/pixel/frame.js` | – | 1 | 11 | 2: put, same |
 | `src/mods/story/roll.js` | – | 2 | 11 | 0:  |
-| `src/mods/frame/keep.js` | – | 1 | 12 | 0:  |
+| `src/mods/frame/keep.js` | – | 2 | 15 | 0:  |
 | `legacy/11d-printers.js` | – | 13 | 92 | 2: fam, tsplInv |
 | `legacy/11e-tour.js` | – | 7 | 61 | 3: tourDemo, sphere, person |
 | `src/mods/sticker/phone.js` | – | 2 | 14 | 2: fromBlob, add |
@@ -165,14 +166,15 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/printers/rongta.js` | – | 10 | 118 | 11: crc, pack, unpack, dataOf, tlv, md5, proof, tree, image, is, status |
 | `src/app/unknown.js` | – | 3 | 42 | 5: read, known, kiosk, ask, allowed |
 | `src/app/paper.js` | – | 6 | 52 | 10: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, paperFields |
-| `src/app/tune.js` | – | 9 | 91 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/app/tune.js` | – | 10 | 101 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
 | `src/core/mods/stack.js` | – | 9 | 74 | 8: grab, quietly, bake, outOf, inOf, asSrc, again, boardAway |
+| `src/mods/look/auto.js` | – | 3 | 30 | 4: lookAuto, pct, step, lookAutoRun |
 | `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
 | `src/core/mods/panel.js` | – | 4 | 35 | 6: modPanel, only, show, add, put, modReveal |
 | `src/app/undo.js` | – | 12 | 97 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
 | `src/app/blocks.js` | – | 8 | 97 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |
-| `src/app/stage.js` | – | 9 | 80 | 10: doodling, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |
+| `src/app/stage.js` | – | 12 | 93 | 12: doodling, look, loupeSet, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |

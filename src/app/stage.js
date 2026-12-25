@@ -8,15 +8,21 @@
   const zs = $('zoomSlider'), pX = $('panX'), pY = $('panY'), adj = $('stageAdj'), send = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); };
   const doodling = () => body.classList.contains('doodling'), inZine = () => body.classList.contains('z8-on') && !body.classList.contains('z8-photo');
   let z8mag = 1, own = false;
+  /* 🔍 LOOK CLOSER (owner, 2026-12-25): the same three sliders, or two fingers, make the picture bigger on the screen only. Nothing is cropped, the print does not change. */
+  const loupe = {on: false, z: 1, x: .5, y: .5}, sheet = $('paperSheet'); let shown = null;
+  function look(){ const z = loupe.on && !stream && !inZine() && !doodling() ? loupe.z : 1; sheet.style.transform = z > 1.001 ? 'scale(' + z + ') translate(' + (.5 - loupe.x) * 100 * (1 - 1 / z) + '%,' + (.5 - loupe.y) * 100 * (1 - 1 / z) + '%)' : doodling() ? sheet.style.transform : ''; $('stageBox').classList.toggle('louped', z > 1.001); $('btnLoupe').setAttribute('aria-pressed', String(loupe.on)); $('btnLoupe').classList.toggle('on', loupe.on); }
+  function loupeSet(v){ loupe.on = v; if(!v || loupe.z < 1.01) Object.assign(loupe, {z: v ? 2 : 1, x: .5, y: .5}); applyZoom(); }
+  $('btnLoupe').addEventListener('click', () => loupeSet(!loupe.on));
   function special(){
     if(inZine()){ const w = $('z8PageWrap'), rx = w.scrollWidth - w.clientWidth, ry = w.scrollHeight - w.clientHeight;
       return {max: 400, zoom: z8mag * 100, set: v => { z8mag = v / 100; root.style.setProperty('--z8mag', z8mag); }, can: [rx > 2, ry > 2], pan: [w.scrollLeft / Math.max(1, rx), w.scrollTop / Math.max(1, ry)], move: (a, v) => { if(a) w.scrollTop = v * ry; else w.scrollLeft = v * rx; }}; }
     if(stream) return {max: 400, zoom: liveZ * 100, set: v => { liveZ = Math.max(1, v / 100); vid.style.scale = liveZ > 1 ? String(liveZ) : ''; }, can: [false, false], pan: [.5, .5]};
     if(src && src.stereoCard && stereoL && stereoR) return {max: 300, zoom: +$('stZoom').value, set: v => send('stZoom', v), can: [true, true], pan: [(+$('stPanX').value + 100) / 200, (+$('stPanY').value + 100) / 200], move: (a, v) => send(a ? 'stPanY' : 'stPanX', Math.round(v * 200 - 100)), moved: +$('stPanX').value !== 0 || +$('stPanY').value !== 0};
+    if(loupe.on && src && !doodling()) return {max: 800, zoom: loupe.z * 100, set: v => { loupe.z = Math.max(1, v / 100); look(); }, can: [loupe.z > 1.01, loupe.z > 1.01], pan: [loupe.x, loupe.y], move: (a, v) => { loupe[a ? 'y' : 'x'] = v; look(); }, loupe: true};
     return null; }
   const oldMirrorZoom = () => MOD_ON.tabMirrorCard() ? Math.max(1, +$('fmZoom').value / 100) : 1;   /* Roll pictures from before V1.9.6 */
   function sync(){
-    const m = special(), sizing = frameMode() === 'size' && !(m && (stream || inZine()));
+    const m = special(), sizing = frameMode() === 'size' && !(m && (stream || inZine() || m.loupe));
     if(m){ own = true; zs.min = 100; zs.max = m.max; zs.value = m.zoom; $('zoomVal').textContent = Math.round(m.zoom) + '%';
       if(!sizing) [pX, pY].forEach((p, i) => { p.disabled = !m.can[i]; p.value = m.can[i] ? Math.round(m.pan[i] * 1000) : 500; }); }
     else if(own){ own = false; zs.min = 100; zs.max = 400; zs.value = currentZoom; applyZoom(); return; }
@@ -25,7 +31,7 @@
     const ch = m ? m.zoom > 100.5 || !!m.moved || (crop && !page && !stream) : labelPan() ? Math.abs((+LBL.zoom || 1) - 1) > .005 || LBL.panX !== .5 || LBL.panY !== .5 : currentZoom * oldMirrorZoom() > 100.5 || crop;
     $('btnAdj').classList.toggle('changed', ch); $('btnCanvas').classList.toggle('changed', crop && !page);
     $('btnRot').classList.toggle('changed', !page && !!src && rot !== 0); $('btnFlip').classList.toggle('changed', !page && !!src && !!mirror);
-    mfView(); grip.setAttribute('aria-valuenow', String(Math.round(stageSize.get() * 100))); }
+    mfView(); if(shown !== src && src && shown && (src.w !== shown.w || src.h !== shown.h)) Object.assign(loupe, {on: false, z: 1, x: .5, y: .5}); shown = src; look(); grip.setAttribute('aria-valuenow', String(Math.round(stageSize.get() * 100))); }
   window.stageSync = sync;
   { const az = applyZoom; applyZoom = function(){ const r = az.apply(this, arguments); sync(); return r; }; }
   { const sc = stopCam; stopCam = function(){ const r = sc.apply(this, arguments); liveZ = 1; vid.style.scale = ''; return r; }; }
@@ -36,13 +42,20 @@
       else { if(oldMirrorZoom() > 1) send('fmZoom', 100); frameZoom(+zs.value); }
       sync(); return; }
     const v = +t.value / 1000;
-    if(m && !(frameMode() === 'size' && !stream && !inZine())) m.move && m.move(a, v);
+    if(m && (m.loupe || !(frameMode() === 'size' && !stream && !inZine()))) m.move && m.move(a, v);
     else if(labelPan()){ if(a) LBL.panY = v; else LBL.panX = v; lblSave(); if(lastArgs) renderBitmapToView(...lastArgs); }
     else frameMove(a, a && frameMode() === 'size' ? 1 - v : v);
     sync(); }, true);
+  /* two fingers on the picture = look closer */
+  { const pts = new Map(); let d0 = 0, z0 = 1; const box = $('stageBox'), far = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    box.addEventListener('pointerdown', e => { if(e.pointerType !== 'touch' || stream || !src || doodling() || inZine()) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if(pts.size === 2){ d0 = far(); z0 = loupe.on ? loupe.z : 1; } });
+    box.addEventListener('pointermove', e => { if(!pts.has(e.pointerId)) return; const was = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if(pts.size === 2 && d0 > 10){ e.preventDefault(); loupe.on = true; loupe.z = Math.min(8, Math.max(1, z0 * far() / d0)); look(); }
+      else if(pts.size === 1 && loupe.on && loupe.z > 1.01){ const r = view.getBoundingClientRect(); loupe.x = Math.min(1, Math.max(0, loupe.x - (e.clientX - was[0]) / Math.max(1, r.width - r.width / loupe.z))); loupe.y = Math.min(1, Math.max(0, loupe.y - (e.clientY - was[1]) / Math.max(1, r.height - r.height / loupe.z))); look(); } });
+    ['pointerup', 'pointercancel'].forEach(ev => box.addEventListener(ev, e => { pts.delete(e.pointerId); if(loupe.on && loupe.z < 1.05) loupeSet(false); else if(loupe.on) sync(); })); }
   function show(v){ adj.hidden = !v; body.classList.toggle('adj-open', v); $('btnAdj').setAttribute('aria-expanded', String(v)); stageSize.set(stageSize.get()); }
   $('btnAdj').addEventListener('click', () => show(adj.hidden));
-  $('btnAdjReset').addEventListener('click', () => { const m = special();
+  $('btnAdjReset').addEventListener('click', () => { if(loupe.on){ loupeSet(false); return; } const m = special();
     if(m){ m.set(100); if(m.moved !== undefined){ m.move(0, .5); m.move(1, .5); } }
     if(!m || m.moved !== undefined){ if(oldMirrorZoom() > 1) send('fmZoom', 100); if(labelPan()){ LBL.zoom = 1; LBL.panX = LBL.panY = .5; lblSave(); } frameReset(); if(src) draw(); }
     applyZoom(); });

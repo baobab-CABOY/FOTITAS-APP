@@ -1,8 +1,9 @@
 'use strict';
 /* PRINT ADJUSTMENTS (owner, 2026-12-23): the same settings for every printer, in Paper & labels, saved per printer (by Bluetooth name):
    side margins · move left / right · space before · extra space after (between prints) · cool-off between prints.
+   Labels have the margins and the cool-off; moving a label and its overshoot are above.
    They only change the PICTURE handed to the driver (white columns / rows, a narrower drawing) and when a print starts. No command changes:
-   at the defaults every printer gets exactly the bytes it got before (tests/transcripts). Labels: only the cool-off; a label keeps its own position settings.
+   at the defaults every printer gets exactly the bytes it got before (tests/transcripts).
    The picture is drawn again at the new width from the photo, so dots are never stretched. Safe by comparison: the same recipe is first run at 384 dots and must
    give exactly the picture on screen. If not (strips, live effects, Shader Lab, Roll reprints) it is only made smaller when it has to be, never bigger.
    WIDE HEADS: the Phomemo M221 (576 dots) gets a picture as wide as its roll. Its paper moved 1.3 mm sideways between two owner prints of the same roll,
@@ -68,12 +69,21 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   const NAMES = {side: 'Side margins', dx: 'Move left / right', top: 'Space before the print', after: 'Extra space between prints', cool: 'Cool-off between prints'};
   const box = el('div', 'sub-box'), who = el('p', 'bhint'), rows = {}; box.id = 'tuneBox'; who.id = 'tuneWho'; box.append(el('p', 'label', 'Adjust the print'), who);
   TUNE_SET.forEach(([k, lo, hi, step]) => { const l = el('label', 'sl'), b = el('b'), i = el('input'); l.append(el('span', '', NAMES[k]), b, i); Object.assign(i, {type: 'range', min: lo, max: hi, step, id: 'tune_' + k}); box.append(l); rows[k] = {l, b, i};
-    i.addEventListener('input', () => { const t = read(); t[k] = +i.value; write(t); show(); }); });
-  const reset = el('button', 'pill', 'Back to normal'); reset.type = 'button'; reset.id = 'tuneReset'; reset.addEventListener('click', () => { write(null); show(); }); box.append(reset);
+    i.addEventListener('input', () => { const t = read(); t[k] = +i.value; write(t); show(); if(!onRoll() && src) schedule(); }); });
+  const reset = el('button', 'pill', 'Back to normal'); reset.type = 'button'; reset.id = 'tuneReset'; reset.addEventListener('click', () => { write(null); show(); if(!onRoll() && src) schedule(); }); box.append(reset);
   $('lpLabelOnly').after(box);
+  /* ---- labels: side and top margins too (owner, 2026-12-25): the picture is fitted into a smaller label in the middle of the real one ---- */
+  { const lf = labelFit; labelFit = function(o){ const t = read(), a = Math.min(t.side, labelLock ? labelLock.wMm / 2 - 4 : 0), b = Math.min(t.top, labelLock ? labelLock.hMm / 2 - 4 : 0), z = LBL.shape === 'flag' || LBL.shape === 'barbell';
+      if(!labelOn() || !o || o.color || o.labelFit || z || window.__lpTest || !(a > 0 || b > 0)) return lf.apply(this, arguments);
+      const lock = labelLock, bleed = LBL.bleed; let r; try{ labelLock = {...lock, wMm: lock.wMm - 2 * Math.max(0, a), hMm: lock.hMm - 2 * Math.max(0, b)}; LBL.bleed = 0; r = lf.apply(this, arguments); } finally { labelLock = lock; LBL.bleed = bleed; }
+      if(!r || !r.labelFit || !r.view) return r;
+      const H1 = Math.max(8, Math.round(lock.hMm * 8)), y0 = (H1 - r.h) >> 1, m = new Uint8Array(r.w * H1); m.set(r.mono, y0 * r.w);
+      const G = r.view.guide, w1 = Math.min(Math.round(lock.wMm) * 8, 384), L = G.L, vw = L ? H1 : w1, vh = L ? w1 : H1, v = new Uint8Array(vw * vh), vx = (vw - r.view.w) >> 1, vy = (vh - r.view.h) >> 1;
+      for(let y = 0; y < r.view.h; y++) v.set(r.view.mono.subarray(y * r.view.w, (y + 1) * r.view.w), (y + vy) * vw + vx);
+      return {...r, mono: m, h: H1, W: w1, view: {mono: v, w: vw, h: vh, guide: {...G, I: {x: 0, y: 0, w: vw, h: vh}, bp: 0}}}; }; }
   function show(){ const t = read(), H = head(), roll = onRoll();
-    TUNE_SET.forEach(([k]) => { const r = rows[k]; r.i.value = t[k]; r.i.disabled = !nameNow(); r.l.hidden = k !== 'cool' && (!roll || (H.narrow && (k === 'side' || k === 'dx')));
-      r.b.textContent = k === 'cool' ? t.cool + ' s' : k === 'side' ? t.side + ' mm · ' + T('picture') + ' ' + width(t, H) / 8 + ' mm' : (k === 'dx' && t.dx > 0) || k === 'after' ? '+' + t[k] + ' mm' : t[k] + ' mm'; });
+    TUNE_SET.forEach(([k]) => { const r = rows[k]; r.i.value = t[k]; r.i.disabled = !nameNow(); r.l.hidden = roll ? H.narrow && (k === 'side' || k === 'dx') : k === 'dx' || k === 'after'; r.l.firstChild.textContent = T(k === 'top' && !roll ? 'Top and bottom margins' : NAMES[k]);   /* a label: moving it is above, and the printer itself goes to the next one */
+      r.b.textContent = k === 'cool' ? t.cool + ' s' : k === 'side' && roll ? t.side + ' mm · ' + T('picture') + ' ' + width(t, H) / 8 + ' mm' : (k === 'dx' && t.dx > 0) || k === 'after' ? '+' + t[k] + ' mm' : t[k] + ' mm'; });
     who.textContent = nameNow() ? T('Saved for this printer:') + ' ' + nameNow() : T('Connect a printer: each one keeps its own settings.'); }
   { const s = lpSync; lpSync = function(){ const r = s.apply(this, arguments); show(); return r; }; }
   window.tuneShow = show; show();

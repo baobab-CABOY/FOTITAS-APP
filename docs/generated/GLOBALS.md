@@ -16,6 +16,7 @@ None.
 - `src/core/hd-canvas.js` (11): hdBig, hdDraw, hdHeld, hdKeep, hdOf, hdPixels, hdRegion, hdReplay, hdScale, hdSource, hdWatch
 - `src/core/premium.js` (0)
 - `src/core/framing.js` (19): applyZoom, canvasAllowed, clampCrop, cropRect, cvF, fitView, frameAxis, frameHalf, frameMode, frameMove, frameNew, frameReset, frameZoom, liveRect, pxView, stageMaxH, stageW, viewOnlyZoom, zoomChanged
+- `src/core/frame.js` (3): composeWithFrame, drawFrameDeco, getStampText
 - `src/core/mods/controls.js` (1): modControl
 - `src/core/mods/host.js` (4): defineMod, modOff, modPictureBack, modResetAll
 - `src/mods/look/mod.js` (0)
@@ -53,7 +54,7 @@ None.
 - `src/mods/store/mod.js` (0)
 - `legacy/01a-helpers.js` (7): errStr, log, scrollToStage, setLiveCountdown, tabToggleClick, triggerFlash, wireTabToggle
 - `legacy/01b-printer-table.js` (38): attachDevice, autoPickModel, autoReconnectKnown, connect, copyLog, darkComp, detectModel, detectModelScores, disconnect, discover, fillVariant, fillWritable, getC, headTemp, heatAdd, heatBudget, heatHalf, heatRefresh, heatTick, heatWait, labelFit, labelNativeOK, lblSave, lighterFor, lighterNow, modelMatches, monoDots, pickerFilters, renderFuseIcon, sendHex, setBatteryPct, setHeatAlert, setLabelLock, setPrinterNote, setState, timiniMatch, updBurn, updateCamSign
-- `legacy/01c-picture-engine.js` (29): blank, buildPosterStrips, composeWithFrame, computeGrayForSize, ditherGrayToMono, draw, drawFrameDeco, drawFx, drawOff, drawRegionColor, exportBlob, exportCanvas, exportCurrentImage, getStampText, isTouchDevice, kidFace, lookExtras, offAdjust, pickPosterStrip, renderBitmapToView, renderHD, renderTile, schedule, srcBoxFor, srcMip, syncSoftSliderVisibility, updSplitDots, updTabDots, viewDims
+- `legacy/01c-picture-engine.js` (26): blank, buildPosterStrips, computeGrayForSize, ditherGrayToMono, draw, drawFx, drawOff, drawRegionColor, exportBlob, exportCanvas, exportCurrentImage, isTouchDevice, kidFace, lookExtras, offAdjust, pickPosterStrip, renderBitmapToView, renderHD, renderTile, schedule, srcBoxFor, srcMip, syncSoftSliderVisibility, updSplitDots, updTabDots, viewDims
 - `src/mods/look/presets.js` (3): applyLook, refreshLookBadge, setLookUI
 - `legacy/01d-camera.js` (10): grabFrameCanvas, runFastSlitForBooth, runPhotoBooth, setCameraFacing, shot, startCam, startScanOnce, stopCam, toggleSelfie, updateVideoPreviewTransform
 - `src/mods/endless/endless.js` (6): endlessAppend, finishSlitScan, grabWeirdSlice, queueWeirdImg, startWeirdPrint, startWeirdScan
@@ -172,6 +173,7 @@ None.
 - `src/library/sync.js` (0)
 - `src/core/mods/hd.js` (1): hdWith
 - `src/core/mods/stack.js` (0)
+- `src/mods/look/auto.js` (2): lookAuto, lookAutoRun
 - `src/app/hd-switch.js` (0)
 - `src/core/mods/panel.js` (2): modPanel, modReveal
 - `src/app/undo.js` (0)
