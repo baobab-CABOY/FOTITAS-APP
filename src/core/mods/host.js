@@ -27,7 +27,8 @@ function modOff(cardId){
 /* ON / OFF (owner, 2026-12-25). OFF keeps the mod "loaded": its button stays, grey, and one touch brings back exactly what was there, until another photo comes.
    again() in mod.js = how a mod comes back by itself; TRANSFORM mods are paused steps (stack.js); every other picture mod: its picture is kept here. */
 const MOD_KEPT = Object.create(null);
-const modLoaded = id => { const m = MODHOST.card[id], k = MOD_KEPT[id]; if(!m || !m.on || m.on()) return false; return m.steps ? STK.has(m.id) : !!(k && (k.again || k.plain === lastPlainSrc)); };
+const modLoaded = id => { const m = MODHOST.card[id], k = MOD_KEPT[id]; if(!m || !m.on) return false; try{ if(m.on()) return false; }catch(_){ return false; }   /* its code is not loaded yet */
+  return m.steps ? STK.has(m.id) : !!(k && (k.again || k.plain === lastPlainSrc)); };
 function modSet(id, v){ const m = MODHOST.card[id]; if(!m || !m.on || !!v === !!m.on()) return;
   if(!v){ if(!m.steps) MOD_KEPT[id] = m.again ? {again: true} : m.ownPicture !== false && src && src.mod ? {src, plain: lastPlainSrc, f: {currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner}} : null; modOff(id); }
   else if(m.steps) STK.turn(m.id, true);

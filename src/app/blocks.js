@@ -87,6 +87,7 @@
     fotiAsk('🎞 ' + T('Use this picture'), '', [...acts, [T('Cancel'), null]]);
   }
   window.rollUse = use; let rollN = 0; window.rollState = n => { rollN = n; state(); };   /* the list itself: src/library/roll.js */
+  $('stylePanel').addEventListener('click', e => { if(e.target.closest('[data-theme]')) try{ localStorage.setItem('fotitasThemeMine', '1'); }catch(_){} });
   $('btnCook').textContent = '🍳';
   /* V1.9.7: Frame and Strip became mods. Kits saved before did not know them: add them once, so nobody loses them. */
   try{ if(!localStorage.getItem('fotitasKitsFS')){ MOD_KITS.forEach(k => { if(k.ids.length) ['tabFrameCard', 'tabStripCard'].forEach(i => { if(!k.ids.includes(i)) k.ids.push(i); }); }); localStorage.setItem('fotitasModKits', JSON.stringify(MOD_KITS)); localStorage.setItem('fotitasKitsFS', '1'); } }catch(_){}

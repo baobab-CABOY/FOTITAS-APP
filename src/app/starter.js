@@ -7,4 +7,5 @@ function starterNew(){ try{ return !localStorage.getItem('fotitasTheme') && !loc
 const STARTER_NOW = starterNew();
 const starterOff = all => all.map(m => m.id).filter(id => !STARTER.mods.includes(id));
 /* a new account made on this phone starts the same way */
-function starterApply(){ setTheme(STARTER.theme, true); modsOff = starterOff(MODS); modsApply(); }
+function starterApply(){ try{ if(localStorage.getItem('fotitasThemeMine')) return; }catch(_){}   /* a theme chosen by hand before is kept, with its mods */
+  setTheme(STARTER.theme, true); modsOff = starterOff(MODS); modsApply(); }

@@ -12,7 +12,7 @@ args = sys.argv[1:]; SDF = args.pop(args.index('--sd') + 1) if '--sd' in args el
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-INIT = """localStorage.setItem('fotitaGuest','1'); localStorage.setItem('fotitasOnboarded','1'); { let s=7; Math.random=()=>(s=(s*16807)%2147483647)/2147483647; }
+INIT = """localStorage.setItem('fotitasModsOff',localStorage.getItem('fotitasModsOff')||'[]'); localStorage.setItem('fotitaGuest','1'); localStorage.setItem('fotitasOnboarded','1'); { let s=7; Math.random=()=>(s=(s*16807)%2147483647)/2147483647; }
  const RD=Date; const T0=1766600000000; Date.prototype.toISOString=function(){ return '2026-12-25T10:00:00.000Z'; }; Date.prototype.toLocaleDateString=function(){ return 'Friday 25 December'; };"""
 SETUP = """()=>{ document.querySelectorAll('.ob-ov').forEach(e=>e.remove()); $('acctOverlay').hidden=true; document.body.classList.remove('acct-open'); window.confirm=()=>true; window.__err=[]; { const l=log; log=function(t,k){ if(k==='err') __err.push(String(t)); return l.apply(this,arguments); }; }
  /* a photo with fine detail everywhere: thin lines and small words that a small copy cannot hold */

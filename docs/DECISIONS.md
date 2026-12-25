@@ -154,3 +154,8 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-25 TRANSFORM mods stack in the order they are switched on, with a number (owner).** Frame last: it goes around everything (the agent's choice).
 - **2026-12-25 New mods although mods were paused (owner's list of 25 December):** Printer auto test (ROOT), Test prints and Thermocolor (TRANSFORM). Still to do from the list: Printer Doctor from scratch, guided tour, five more languages, gamification.
 - **2026-12-25 The auto test may change speed and darkness (owner's request).** Only within what FOTITAS already sends: intensity at most 178 of 255, M02X density 1 to 4 (4 = today's), M110 speed 1 to 5 (3 = today's; the others `unverified`); data is never sent faster than today.
+- **2026-12-25 (evening, owner): nothing is called BETA any more**, the version is V1.10.0. The internal channel names of `docs/RELEASES.md` stay.
+- **2026-12-25 New phones and new accounts start with Kawaii and few mods (owner).** The 7 mods are the agent's choice.
+- **2026-12-25 The ON / OFF button stays while a mod is loaded (owner);** also in the head of the open mod. Changes "an open mod shows only ✕" of 24 December.
+- **2026-12-25 Frame is SHAPE, Test prints is ROOT, SHAPE mods exclude each other (owner).**
+- **2026-12-25 Same print = same picture:** saving or printing something that is already in the Roll or the cloud makes no second one (owner: no doubles).

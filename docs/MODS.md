@@ -1,4 +1,4 @@
-# Mods: the contract every mod follows (V1.9.9, 2026-12-25)
+# Mods: the contract every mod follows (V1.10.0, 2026-12-25)
 
 For anyone, person or AI, who adds or changes a **built-in** mod. Files people make themselves: `MOD-PROTOCOL.md`. Shared functions with examples: `MOD-KIT.md`. What was checked, mod by mod: `MODS-REVIEW.md`.
 
@@ -67,7 +67,10 @@ SD is today's picture, exactly. HD is the same mod with the same settings, made 
 - The switch is `hdOn()` (`src/app/hd-switch.js`), the premium rule `premium.can('hd')` (`src/core/premium.js`). A mod never asks for either.
 
 ### TRANSFORM mods stack
-In the order they were switched on (`src/core/mods/stack.js`). Ask `STK.input('id')` for the picture to work on; null = the photo. A new one needs a line in `RUN` and `KEY` there. Frame is always last.
+In the order they were switched on (`src/core/mods/stack.js`). Ask `STK.input('id')` for the picture to work on; null = the photo. Opening a mod must work on whatever is on the stage: never go back to the photo. A new one needs a line in `RUN` and `KEY` there. `RUN` must give the same picture for the same input. OFF is a pause: `off()` of the mod is not called.
+
+### ON / OFF of the other mods
+OFF keeps the picture, ON puts it back (`modSet` in `host.js`) until another photo comes. A mod without its own picture gives `again()`. SHAPE mods exclude each other (`modShapes`).
 
 ### Several prints from one touch
 `printPlan(() => mine ? {wait, feed, jobs: [{name, make, speed?, power?, soft?}]} : null)` (`src/core/print-plan.js`). Never call a printer yourself.

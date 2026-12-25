@@ -1,3 +1,15 @@
+## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
+- 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
+- 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.
+- ⏻ **ON / OFF stays while a mod is loaded**, on the tile and in the open mod. OFF pauses it, ON brings back exactly the same.
+- 🖼 **SHAPE mods exclude each other** (Frame, Strip, Sticker Sheet, Haiku). Frame is SHAPE, Test prints is ROOT.
+- 🎞 **One Roll for the phone and the cloud:** every picture once, 📱 ☁, touch = it comes back as it was saved (sketch, filter off and print-only pictures too). ⋯ = keep, save in the cloud, take out of one or both, download, make public. My cloud opens the same list. The same print saved again makes no second one, on the phone or in the cloud.
+- 🪞 Funny Mirror: Swirl has one slider that turns both ways; every mirror has Where (left-right, up-down) and Size of the area.
+- 🧾 Auto test: one card per test with its values as chips, about 15 cm for the quick set, no paper pushed out between prints on the M02X.
+- 🔍 Look closer: both sliders reach every edge. ✨ Auto sits next to Adjust.
+- The word BETA is gone; Doodle and the 11 generators are ordinary mods.
+- Tests: `people.py` (real taps in random order), `roll_cloud.py` (two phones, one pretend cloud). **Not proven:** the real cloud server, a real iPhone, paper.
+
 ## V1.9.9 BETA (2026-12-25, Claude; HD everywhere, three new mods; NOT live until the owner says "merge")
 - 📐 **HD in every mod that makes a picture**, with one HD button under the picture and one in Export. ON: exports, posters and 300 dpi prints are made from the whole photo. OFF: exactly the picture of before. Listed as Premium (`src/core/premium.js`), free during the BETA. Live, video and endless prints have no HD and say so.
 - 🔢 TRANSFORM mods work on top of each other, in the order you switch them on; the number is on the ON button. Frame is always last.
