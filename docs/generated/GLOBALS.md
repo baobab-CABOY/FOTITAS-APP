@@ -172,15 +172,15 @@ None.
 - `src/app/paper.js` (1): askPaper
 - `src/app/tune.js` (0)
 - `src/core/print-plan.js` (3): dotsOf, runPlan, softDots
-- `src/mods/autotest/autotest.js` (4): atJobs, atPhoto, atSheet, atShow
-- `src/mods/testprints/testprints.js` (4): tpPick, tpRun, tpSheet, tpSteps
-- `src/mods/thermocolor/thermocolor.js` (5): tcLayers, tcPlate, tcRun, tcTable, tcTogether
-- `src/mods/thermocolor/back.js` (8): tcBackUI, tcCorners, tcFlat, tcMeet, tcPersp, tcRebuild, tcSpots, tcTake
 - `src/app/classic.js` (0)
 - `src/app/picker.js` (0)
 - `src/library/sync.js` (0)
 - `src/core/mods/hd.js` (1): hdWith
 - `src/core/mods/stack.js` (0)
+- `src/mods/autotest/autotest.js` (4): atJobs, atPhoto, atSheet, atShow
+- `src/mods/testprints/testprints.js` (4): tpPick, tpRun, tpSheet, tpSteps
+- `src/mods/thermocolor/thermocolor.js` (5): tcLayers, tcPlate, tcRun, tcTable, tcTogether
+- `src/mods/thermocolor/back.js` (8): tcBackUI, tcCorners, tcFlat, tcMeet, tcPersp, tcRebuild, tcSpots, tcTake
 - `src/mods/look/auto.js` (2): lookAuto, lookAutoRun
 - `src/app/hd-switch.js` (0)
 - `src/core/mods/panel.js` (2): modPanel, modReveal

@@ -171,15 +171,15 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/paper.js` | – | 6 | 52 | 10: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, paperFields |
 | `src/app/tune.js` | – | 11 | 102 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
 | `src/core/print-plan.js` | – | 4 | 32 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
-| `src/mods/autotest/autotest.js` | – | 10 | 55 | 9: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atTick |
-| `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
-| `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
-| `src/mods/thermocolor/back.js` | – | 9 | 50 | 11: tcSpots, tcCorners, tcPersp, tcGreyOf, tcFlat, at, strip, tcMeet, tcRebuild, tcTake, tcBackUI |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
 | `src/core/mods/stack.js` | – | 11 | 82 | 8: grab, quietly, bake, outOf, inOf, asSrc, again, boardAway |
+| `src/mods/autotest/autotest.js` | – | 10 | 55 | 9: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atTick |
+| `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
+| `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
+| `src/mods/thermocolor/back.js` | – | 9 | 50 | 11: tcSpots, tcCorners, tcPersp, tcGreyOf, tcFlat, at, strip, tcMeet, tcRebuild, tcTake, tcBackUI |
 | `src/mods/look/auto.js` | – | 3 | 30 | 4: lookAuto, pct, step, lookAutoRun |
 | `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
 | `src/core/mods/panel.js` | – | 4 | 35 | 6: modPanel, only, show, add, put, modReveal |
