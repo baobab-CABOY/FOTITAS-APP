@@ -86,7 +86,7 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
   /* OFF, ON and the number */
   MODHOST.all.forEach(m => { if(!(m.id in RUN)) return; const on = m.on; m.on = () => stream || !STK.has(m.id) ? on() : STK.isOn(m.id); m.steps = true; MOD_ON[m.card] = m.on; });
   { const o0 = modOff; modOff = function(card){ const m = MODHOST.card[card]; if(!m || !(m.id in RUN) || !STK.turn(m.id, false)) return o0.apply(this, arguments); modSwSync(); log(m.name + ' off', 'ok'); }; }
-  { const l0 = loadRollItem; loadRollItem = async function(){ STK.clear(); STK.base = null; const r = await l0.apply(this, arguments); shapeSaved = MODHOST.all.filter(m => m.family === 'shape' && m.on && m.on()).map(m => m.id); STK.clear(); STK.base = src; if(src) STK.own.delete(src); return r; }; }
+  { const l0 = loadRollItem; loadRollItem = async function(){ STK.clear(); STK.base = null; preFx = betaFx = null; boardAway(); const r = await l0.apply(this, arguments); shapeSaved = MODHOST.all.filter(m => m.family === 'shape' && m.on && m.on()).map(m => m.id); STK.clear(); STK.base = src; if(src) STK.own.delete(src); return r; }; }
   { const r0 = modResetAll; modResetAll = function(){ STK.clear(); STK.base = null; return r0.apply(this, arguments); }; }
   { const s0 = modSwSync; modSwSync = function(){ const r = s0.apply(this, arguments), ids = STK.order();
       MODHOST.all.forEach(m => { if(!(m.id in RUN)) return; const c = $(m.card), b = c && c.querySelector('.mod-sw b'); if(!b) return; const i = ids.lastIndexOf(m.id), t = i < 0 ? '' : String(i + 1); if((b.dataset.n || '') !== t){ if(t) b.dataset.n = t; else delete b.dataset.n; } }); return r; }; }

@@ -34,7 +34,7 @@ function defineGen(def){
   MOD_ON[cardId] = () => !!(src && src.mod === 'gen:' + def.id);
   { const tg = card.querySelector('.tab-toggle'); wireTabToggle(tg); try{ decorateTabToggle(tg); }catch(_){} }   /* V1.8.2: the cards could not be opened (wired at startup only) */
   card.querySelector('.tab-toggle').addEventListener('click', () => setTimeout(() => { if(card.classList.contains('open') && def.autorun !== false && !(src && src.mod === 'gen:' + def.id)) run(true); }, 30));
-  MODS.push({id: cardId, icon: def.icon, name: def.name, desc: def.desc, cat: 'make', beta: true});
+  MODS.push({id: cardId, icon: def.icon, name: def.name, desc: def.desc, cat: 'make'});
   MOD_ON[cardId] = () => !!(src && src.mod === 'gen:' + def.id);
   return def;
 }

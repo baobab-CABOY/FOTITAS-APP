@@ -3,7 +3,7 @@ defineMod({
   id: 'look', card: 'tabLookCard', icon: '🎨', name: 'Look',
   desc: 'How the dots are made',
   family: 'look', home: 'lfGrid',
-  tabs: {Style: 'offNote lkAuto presetBar myLooksRow mode invert asciiOpts', Adjust: 'br ct gm th sf lkSharp lkShadow lkHigh lkVig'},
+  tabs: {Style: 'offNote presetBar myLooksRow mode invert asciiOpts', Adjust: 'br ct gm th sf lkSharp lkShadow lkHigh lkVig'},
   help: () => ({t: 'Look', what: 'Turns your photo into a black-and-white print: choose a look (dither style) and tune brightness, contrast, gamma and the dot pattern.',
     pic: HSVG('<rect x="20" y="18" width="70" height="74"/><circle cx="55" cy="48" r="14"/><path d="M28 86l20-20 14 12 10-8 14 16"/><path d="M110 55h20"/><path d="M124 48l8 7-8 7"/><rect x="142" y="18" width="40" height="74" fill="#111"/><rect x="148" y="24" width="28" height="50" fill="#fff" stroke="none"/><path d="M150 82h24" stroke="#fff"/>'),
     ideas: ['Try 3 looks on the same photo and print them side by side.', 'Add the date as a caption for a diary page.', 'Polaroid frame + name = instant name tag.']}),
@@ -15,7 +15,7 @@ defineMod({
   </button>
   <div class="tab-body" id="tabLookBody" hidden>
     <p id="offNote" class="pano-status" hidden>Filters OFF: the photo keeps its original colors and resolution. Brightness, contrast, gamma, invert, frame and caption still apply; strips are ignored. Save exports the colour result. Print uses a basic dither.</p>
-    <button type="button" class="pill cap-start" id="lkAuto">✨ Auto</button>
+    <button type="button" class="pill cap-start" id="lkAuto" data-stay>✨ Auto</button>
     <div class="presets" id="presetBar">
       <button type="button" class="pill" data-look="natural">Natural</button>
       <button type="button" class="pill active" data-look="portrait">High-Key Portrait</button>

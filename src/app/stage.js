@@ -10,7 +10,14 @@
   let z8mag = 1, own = false;
   /* 🔍 LOOK CLOSER (owner, 2026-12-25): the same three sliders, or two fingers, make the picture bigger on the screen only. Nothing is cropped, the print does not change. */
   const loupe = {on: false, z: 1, x: .5, y: .5}, sheet = $('paperSheet'); let shown = null;
-  function look(){ const z = loupe.on && !stream && !inZine() && !doodling() ? loupe.z : 1; sheet.style.transform = z > 1.001 ? 'scale(' + z + ') translate(' + (.5 - loupe.x) * 100 * (1 - 1 / z) + '%,' + (.5 - loupe.y) * 100 * (1 - 1 / z) + '%)' : doodling() ? sheet.style.transform : ''; $('stageBox').classList.toggle('louped', z > 1.001); $('btnLoupe').setAttribute('aria-pressed', String(loupe.on)); $('btnLoupe').classList.toggle('on', loupe.on); }
+  /* how far the bigger picture sticks out of its block, left-right and up-down, and where its middle is without zoom: so both ends of both sliders show the real edge */
+  function room(z){ const t = sheet.style.transform; sheet.style.transform = ''; const b = $('stageBox').getBoundingClientRect(), v = view.getBoundingClientRect(), s = sheet.getBoundingClientRect(); sheet.style.transform = t;
+    const ax = (o, d, S, p) => { const mid = s[o] + s[d] / 2, a = mid + (v[o] - mid) * z, e = a + v[d] * z, lo = b[o] + b[d] - 8 - e, hi = b[o] + 8 - a; return hi > lo ? [hi, lo] : [(hi + lo) / 2, (hi + lo) / 2]; };   /* [slider at 0: the first edge, slider at 1: the last edge] */
+    return {x: ax('left', 'width'), y: ax('top', 'height')}; }
+  function look(){ const z = loupe.on && !stream && !inZine() && !doodling() ? loupe.z : 1;
+    if(z > 1.001){ const r = loupe.room = room(z), at = (q, t) => q[0] + (q[1] - q[0]) * t; sheet.style.transformOrigin = '50% 50%'; sheet.style.transform = 'translate(' + at(r.x, loupe.x).toFixed(1) + 'px,' + at(r.y, loupe.y).toFixed(1) + 'px) scale(' + z + ')'; }
+    else if(!doodling()) sheet.style.transform = '';
+    $('stageBox').classList.toggle('louped', z > 1.001); $('btnLoupe').setAttribute('aria-pressed', String(loupe.on)); $('btnLoupe').classList.toggle('on', loupe.on); }
   function loupeSet(v){ loupe.on = v; if(!v || loupe.z < 1.01) Object.assign(loupe, {z: v ? 2 : 1, x: .5, y: .5}); applyZoom(); }
   $('btnLoupe').addEventListener('click', () => loupeSet(!loupe.on));
   function special(){
@@ -51,7 +58,7 @@
     box.addEventListener('pointerdown', e => { if(e.pointerType !== 'touch' || stream || !src || doodling() || inZine()) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if(pts.size === 2){ d0 = far(); z0 = loupe.on ? loupe.z : 1; } });
     box.addEventListener('pointermove', e => { if(!pts.has(e.pointerId)) return; const was = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
       if(pts.size === 2 && d0 > 10){ e.preventDefault(); loupe.on = true; loupe.z = Math.min(8, Math.max(1, z0 * far() / d0)); look(); }
-      else if(pts.size === 1 && loupe.on && loupe.z > 1.01){ const r = view.getBoundingClientRect(); loupe.x = Math.min(1, Math.max(0, loupe.x - (e.clientX - was[0]) / Math.max(1, r.width - r.width / loupe.z))); loupe.y = Math.min(1, Math.max(0, loupe.y - (e.clientY - was[1]) / Math.max(1, r.height - r.height / loupe.z))); look(); } });
+      else if(pts.size === 1 && loupe.on && loupe.z > 1.01){ const go = (q, v, d) => { const w = q[0] - q[1]; return w > 1 ? Math.min(1, Math.max(0, v - d / w)) : v; }, r = loupe.room; if(r){ loupe.x = go(r.x, loupe.x, e.clientX - was[0]); loupe.y = go(r.y, loupe.y, e.clientY - was[1]); look(); } } });
     ['pointerup', 'pointercancel'].forEach(ev => box.addEventListener(ev, e => { pts.delete(e.pointerId); if(loupe.on && loupe.z < 1.05) loupeSet(false); else if(loupe.on) sync(); })); }
   function show(v){ adj.hidden = !v; body.classList.toggle('adj-open', v); $('btnAdj').setAttribute('aria-expanded', String(v)); stageSize.set(stageSize.get()); }
   $('btnAdj').addEventListener('click', () => show(adj.hidden));

@@ -21,7 +21,7 @@ setTimeout(async ()=>{
  const F=w.supabase.__db;
  const lastLog=()=>ev(`$('log').lastChild.textContent`);
  await wait(900);
- await T('version label',()=>{ if(!/V1\.\d+\.\d+ BETA/.test(ev(`document.title`))) throw new Error(ev('document.title')); });
+ await T('version label',()=>{ if(!/V1\.\d+\.\d+$/.test(ev(`document.title`))||/beta/i.test(ev(`document.title`))) throw new Error(ev('document.title')); });
  await T('cloud is configured, community uses the server',()=>{ const r=ev(`[cloudOn(), COMM.store.name]`); if(r.join()!=='true,cloud') throw new Error(r); });
  ev(`acctShow()`);
  await T('V1.8.3 sign-in card: language, then Sign in / Create / Just try',()=>{ if(ev(`$('acctHome').hidden`)) throw new Error('home hidden'); if(!ev(`$('acctLangs').children.length`)) throw new Error('no languages'); ev(`$('btnGoIn').click()`); if(ev(`$('cloudBox').hidden`)) throw new Error('cloud box hidden'); });

@@ -9,7 +9,7 @@ defineMod({
   sizes: [],   /* makes no picture */
   panel: String.raw`<div class="card tab-card mod-card" id="tabModCard">
   <button type="button" class="tab-toggle" data-target="tabModBody">
-    <span class="chev">🧩 Mod Store <small class="beta-tag">BETA</small></span>
+    <span class="chev">🧩 Mod Store</span>
     <span id="modCount" class="mod-count"></span>
   </button>
   <div class="tab-body" id="tabModBody" hidden>

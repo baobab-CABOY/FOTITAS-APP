@@ -73,13 +73,13 @@ function init(){
   let fmMode = 'bulge';
   const fmMake = () => { const f = cv => fmPicture(cv, fmMode, +$('fmAmt').value, +$('fmPos').value); f.mod = 'mirror'; return f; };
   const fmApply = () => { if(window.fotQuiet && Date.now() < window.fotQuiet) return;   /* V1.8.4: Reset / start-up re-fire sliders: they must not switch the mirror on */
-    const u = FM_USES[fmMode] || ''; $('fmSpinRow').hidden = !u.includes('s'); $('fmFadeRow').hidden = !u.includes('f'); $('fmLayersRow').hidden = !u.includes('r'); $('fmLineRow').hidden = !u.includes('l'); $('fmAmtRow').hidden = !u.includes('a'); $('fmPosRow').hidden = !u.includes('p'); $('fmXRow').hidden = !u.includes('x'); $('fmPosL').textContent = u.includes('x') ? 'Centre ↑ ↓' : 'Where (up ↔ down)'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value;
+    fmUi(fmMode);
     preFx = fmMake();
     if(src && src.mod === 'mirror' && src.base) src = src.base;
     if(src) draw(); if(stream){ liveFxStart(); }
   };
-  FM_MODES.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.fm = k; b.classList.toggle('active', k === fmMode); b.addEventListener('click', () => { if(/^k\d/.test(k) && !/^k\d/.test(fmMode)){ $('fmPos').value = 50; $('fmX').value = 50; } fmMode = k; document.querySelectorAll('#fmModes [data-fm]').forEach(x => x.classList.toggle('active', x.dataset.fm === k)); fmApply(); }); $('fmModes').appendChild(b); });
-  let fmT = 0; ['fmAmt', 'fmPos', 'fmX', 'fmZoom', 'fmSpin', 'fmFade', 'fmLayers', 'fmLine'].forEach(i => on(i, i === 'fmLine' ? 'change' : 'input', () => { $('fmZoomV').textContent = $('fmZoom').value + '%'; $('fmSpinV').textContent = $('fmSpin').value + '°'; $('fmFadeV').textContent = $('fmFade').value; $('fmLayersV').textContent = +$('fmLayers').value ? $('fmLayers').value : 'auto'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value; clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
+  FM_MODES.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.fm = k; b.classList.toggle('active', k === fmMode); b.addEventListener('click', () => { fmPick(k, fmMode); fmMode = k; document.querySelectorAll('#fmModes [data-fm]').forEach(x => x.classList.toggle('active', x.dataset.fm === k)); fmApply(); }); $('fmModes').appendChild(b); });
+  let fmT = 0; ['fmAmt', 'fmPos', 'fmX', 'fmZoom', 'fmSpin', 'fmFade', 'fmLayers', 'fmLine', 'fmArea', 'fmTurn'].forEach(i => on(i, i === 'fmLine' ? 'change' : 'input', () => { fmUi(fmMode); clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
   on('btnFmLive', 'click', () => { if(!preFx) fmApply(); if(!stream) $('btnLive').click(); else liveFxStart(); });
   document.querySelector('#tabMirrorCard > .tab-toggle').addEventListener('click', () => { if($('tabMirrorCard').classList.contains('open') && !preFx) fmApply();  });
   /* a new mod starts from the photo, not from the previous mod's result (receipt, sheet…) */
@@ -94,7 +94,7 @@ function init(){
   $('betaMod').value = 'none';
   showMod();
 }
-try{ init(); log('Mods ready: Sticker Sheet, Receipts, Time Smear, Sketch, Haiku, Funny Mirror · beta: Doodle', 'ok'); }catch(e){ log('BETA lab failed to start: ' + (e && e.message || e), 'err'); }
+try{ init(); log('Mods ready: Sticker Sheet, Receipts, Time Smear, Sketch, Haiku, Funny Mirror, Doodle', 'ok'); }catch(e){ log('Mods failed to start: ' + (e && e.message || e), 'err'); }
 window.__beta = {B, SM, smRender, stickerSheet, stickerSheet2, receipt, photoStrip, smear, smStrobe, smTrails, smFinish, smLong, smSlices, smRadial, collage, asciiArt, sketch, sketch2, haikuPick, haikuCard, haikuCard2, HK50, funnyMirror, gridSheet, current, send, rcAddLine, rcTotal, dpShow, dpBake};
 
 

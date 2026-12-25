@@ -70,9 +70,10 @@ None.
 - `src/mods/sticker/sticker.js` (18): buildLabelCanvas, buildStickerCanvas, favAdd, favLoad, favRender, favSave, lblFit, stkFrameEff, stkIconAtFn, stkKindEff, stkPad, stkRand, stkRememberPhoto, stkRenderPicker, stkSetKeys, stkSync, updateZineLivePreview, zineShowTab
 - `legacy/01f-wiring.js` (14): applyForm, asciiSync, capPanel, collectForm, lfStripRestore, liveShutterSync, loadRollItem, makeThumb, saveToHistory, snapshotState, stereoEyeOp, stripCardSync, stripResume, stripSuspend
 - `src/core/icons.js` (7): alLoad, alSvg, iconLibOpen, iconLibRender, tbEnsure, tbFilter, tbSearch
-- `legacy/01g-roll.js` (21): canvasFrom, cloudMonoCanvas, cloudSdBlob, cloudUploadCanvas, deserializeItem, encodeEl, exportRoll, importRollFile, loadImgEl, packMono, renderHistory, rollAsk, rollAskOld, rollAutoTags, rollCloudList, rollItemCanvas, rollLoadAsked, rollTags, serializeItem, unpackMono, workInProgress
+- `legacy/01g-roll.js` (18): canvasFrom, cloudMonoCanvas, cloudSdBlob, deserializeItem, encodeEl, exportRoll, importRollFile, loadImgEl, packMono, renderHistory, rollAsk, rollAutoTags, rollItemCanvas, rollLoadAsked, rollTags, serializeItem, unpackMono, workInProgress
 - `legacy/01h-print.js` (59): applyPreset, cookCanvas, crc32s, crc8, curDriver, decodeStatus, doPrint, fitHead, frescoPace, getStatus, m02xBlock, m02xEndJob, m02xFooter, m02xHeader, m02xNote, m02xWrite, masterStop, modelReady, nbAsk, nbCounts, nbIdentify, nbImagePackets, nbOnBytes, nbPkt, nbTask, nbWait, onNotify, p51, p56, packRows, pkt, ppgPkt, printerReady, probeSize, regBands, regChar, regChunks, regDryEnd, regFit, regHeatGate, regListen, regOut, regPack, regResample, regRx, regWait, restSleep, rot180Mono, sessionClose, sessionOpen, testPattern, tinyHead, tinyJob, tinyRle, tinyRow, tinyTail, updPrint, waitCmd, wr
 - `legacy/01i-live-reset.js` (10): appReset, canvasLum, fotiAsk, liveFxStart, liveFxSync, liveFxTick, lumToMono, makeSink, panicStop, printOpticContinuous
+- `src/app/starter.js` (2): starterApply, starterNew
 - `legacy/01j-shell.js` (11): decorateTabToggle, idleMin, kitDone, kitEdit, kitSaveNow, kitsRender, modSwSync, modsApply, restoreLabelPrefs, saveLabelPrefs, setTheme
 - `legacy/01k-profiles.js` (15): acctDb, acctDelete, acctForm, acctHash, acctInfo, acctKeep, acctLoad, acctSaveSettings, acctSettings, acctSettingsSoon, acctShow, acctSignIn, acctSignOut, acctSoon, idb
 - `legacy/01l-help.js` (11): helpApply, helpOpen, plActive, plAll, plApplyActive, plCheck, plHex, plRead, plRender, plSaveAll, plWrite
@@ -97,7 +98,7 @@ None.
 - `legacy/02c-old-ascii.js` (0)
 - `src/mods/sketch/sketch2.js` (3): despeck, minF, sketch2
 - `src/mods/haiku/haiku2.js` (1): haikuCard2
-- `src/mods/mirror/mirror.js` (5): fmKaleido, fmPicture, fmSlices, fmTunnel, funnyMirror
+- `src/mods/mirror/mirror.js` (9): fmKaleido, fmMake1, fmPick, fmPicture, fmSlices, fmTunnel, fmUi, fmWindow, funnyMirror
 - `src/mods/doodle/doodle.js` (10): dpBake, dpDot, dpKeep, dpOverlay, dpPt, dpSeg, dpShow, dpSync, dpWire2, dpZoom
 - `legacy/02d-lab-wiring.js` (2): init, showMod
 - `src/mods/blend/blend.js` (0)
@@ -186,4 +187,5 @@ None.
 - `src/core/mods/panel.js` (2): modPanel, modReveal
 - `src/app/undo.js` (0)
 - `src/app/blocks.js` (0)
+- `src/library/roll.js` (0)
 - `src/app/stage.js` (0)

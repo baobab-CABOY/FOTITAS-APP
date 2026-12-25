@@ -41,7 +41,7 @@ window.fotiToast = toast;
     const go = () => { if(user) return; const y = Math.max(0, scrollY + tgt.getBoundingClientRect().top - 70); window.scrollTo({top: y, behavior: 'instant'}); };
     [150, 500, 900, 1500, 2300, 3300, 3800].forEach(t => setTimeout(go, t)); return r; }; }
 
-/* ---- mods in pipeline order: MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT (BETA mods sit with their family, orange) ---- */
+/* ---- mods in pipeline order: MAKE · TRANSFORM · SHAPE · EXPERIENCES · ROOT ---- */
 const CAT_ORDER = ['make', 'transform', 'shape', 'experience', 'root', 'diy'];
 const CAT_NAME = {make: '📷 MAKE', transform: '🔁 TRANSFORM', shape: '🖼 SHAPE', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', diy: '🧩 DIY'};
 function modOrder(){
@@ -50,9 +50,9 @@ function modOrder(){
     d.style.order = String(i * 10); });
   [...g.querySelectorAll(':scope > .mod-div')].sort((a, b) => +a.style.order - +b.style.order).reverse().forEach(d => g.prepend(d));
   const seen = {};
-  g.querySelectorAll(':scope > .tab-card').forEach(c => { const m = (typeof MODS !== 'undefined') && MODS.find(x => x.id === c.id); let k = c.id === 'tabModCard' ? 'store' : (m && m.cat) || c.dataset.cat || 'make'; if(k === 'beta' || k === 'creative') k = 'experience';
+  g.querySelectorAll(':scope > .tab-card').forEach(c => { const m = (typeof MODS !== 'undefined') && MODS.find(x => x.id === c.id); let k = c.id === 'tabModCard' ? 'store' : (m && m.cat) || c.dataset.cat || 'make';
     const o = k === 'store' ? 99 : CAT_ORDER.indexOf(k) * 10 + 1; [...c.children].forEach(ch => { if(ch.classList.contains('tab-toggle') || ch.classList.contains('tab-body')) ch.style.order = String(o); });
-    c.classList.toggle('is-beta', !!(m && m.beta)); if(!c.hidden && k !== 'store') seen[k] = 1; });
+    if(!c.hidden && k !== 'store') seen[k] = 1; });
   g.querySelectorAll(':scope > .mod-div').forEach(d => d.hidden = !seen[d.dataset.c]);
 }
 window.modOrder = modOrder;

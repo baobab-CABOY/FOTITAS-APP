@@ -23,7 +23,7 @@ async function rollUsage(){ if(!signedCloud()){ ROLL.used = null; rollHead(); re
     if(ROLL.full){ const files = (sbOk(await sb.storage.from('cloud').list(CLOUD.user.id, {limit: 1000})) || []); ROLL.sizes.clear();
       files.forEach(f => { const stem = f.name.replace(/(\.src)?\.[a-z]+$/i, ''), k = CLOUD.user.id + '/' + stem; ROLL.sizes.set(k, (ROLL.sizes.get(k) || 0) + ((f.metadata && f.metadata.size) || 0)); }); } }catch(_){}
   try{ const v = await vidAll(); ROLL.vid = v.reduce((s, o) => s + ((o.blob && o.blob.size) || 0), 0); ROLL.vidSizes = new Map(v.map(o => [o.id, (o.blob && o.blob.size) || 0])); }catch(_){}
-  rollHead(); if(ROLL.full) renderHistory(); }
+  rollHead(); }
 function rollHead(){ let h = $('rollSpace'); if(!h){ h = document.createElement('div'); h.id = 'rollSpace'; h.className = 'roll-space'; $('histList').before(h); }
   const vid = ROLL.vid ? ' · 📱 ' + T('videos') + ' ' + mb(ROLL.vid) : '';
   if(signedCloud() && !(typeof CLOUD !== 'undefined' && CLOUD.admin) && ROLL.used != null){ const p = Math.min(1, ROLL.used / CLOUD_LIMIT);
@@ -39,16 +39,6 @@ function rollHead(){ let h = $('rollSpace'); if(!h){ h = document.createElement(
     if(!ACCT.user && historyQueue.length > 10){ historyQueue.length = 10; renderHistory();
       if(!ROLL.warnedGuest){ ROLL.warnedGuest = true; fotiAsk('📱 ' + T('Your Roll is full (10 pictures)'), T('Without an account the Roll keeps your last 10 pictures, only on this phone, and they are gone when the app is closed. Make a free FOTITAS account to keep everything in your cloud.'), [['✨ ' + T('Make my account'), () => acctShow()], [T('OK')]]); } }
     setTimeout(rollUsage, 4000); return r; }; }
-/* the old lines go: no "Show my cloud pictures here", no "ONLY stored on this device" (kept only in "Just try it" mode) */
-/* #rollCloudRow is hidden by CSS (the old code still writes to it) */
-{ const _rh = renderHistory; renderHistory = function(){ const r = _rh.apply(this, arguments);
-    const w = $('rollWarn'); let guest = false; try{ guest = !!localStorage.getItem('fotitaGuest') && !ACCT.user; }catch(_){} if(w) w.hidden = !(guest && historyQueue.length);
-    if(ROLL.full && signedCloud() && !$('histList').querySelector('.roll-cloud-h')){ const mark = document.createElement('i'); mark.className = 'roll-cloud-h'; mark.hidden = true; $('histList').appendChild(mark); rollCloudList($('histList')); }
-    if(ROLL.full){ $('histList').querySelectorAll('.hitem').forEach((el, i) => { const it = historyQueue[i]; if(!it || el.querySelector('.hsize')) return; let n = 0;
-        if(it.video && ROLL.vidSizes) n = ROLL.vidSizes.get(it.video) || 0; else if(it.cloud) n = ROLL.sizes.get(String(it.cloud).replace(/(\.src)?\.[a-z]+$/i, '')) || 0;
-        if(n){ const s = document.createElement('span'); s.className = 'hsize'; s.textContent = mb(n) + (it.video ? ' 📱' : ''); el.appendChild(s); } }); }
-    rollHead(); return r; }; }
-let rollShowCloudKeep = rollShowCloud; void rollShowCloudKeep;
 /* compact Roll (last few) ↔ full screen Roll */
 function rollFull(on){ ROLL.full = on; const card = $('histList').closest('.card'); card.classList.toggle('roll-full', on); document.body.classList.toggle('roll-open', on);
   $('btnRollFull').textContent = on ? '✕' : '⤢ ' + T('All'); if(on){ card.scrollTop = 0; rollUsage(); } renderHistory(); }

@@ -38,7 +38,7 @@ function kidFrameNow(final){
     for(let r = 0; r < rows; r++){ const y = KID.scanY % h; bx.drawImage(f, 0, y, w, 1, 0, y, w, 1); KID.scanY++; }
     const o = document.createElement('canvas'); o.width = w; o.height = h; const ox = o.getContext('2d'); ox.drawImage(KID.scanBuf, 0, 0);
     if(!final){ ox.fillStyle = '#ff2e63'; ox.fillRect(0, KID.scanY % h, w, 4); } f = o; }
-  if(window.__beta){ if(KID.silly) f = window.__beta.funnyMirror(f, KID.silly, 55, 35); else if(KID.kal) f = window.__beta.funnyMirror(f, KID.kal, 60, 50); }
+  if(window.__beta){ if(KID.silly) f = window.__beta.funnyMirror(f, KID.silly, 55, 35, 0, true); else if(KID.kal) f = window.__beta.funnyMirror(f, KID.kal, 60, 50, 0, true); }
   return f;
 }
 function soFrame(){

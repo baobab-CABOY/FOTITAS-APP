@@ -53,12 +53,7 @@ function blobToCanvas(blob){ return new Promise((res, rej) => { const u = URL.cr
 async function cloudSaveCurrent(){
   if(!last){ log('Cloud: make something first.', 'err'); return; }
   if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return; }
-  try{
-    const it = snapshotState(); const re = it && it.kind === 'image' && it.src && it.src.el;   /* re-editable: the source picture + its settings */
-    const cv = re ? it.src.el : exportCanvas(false).sc;
-    const path = await cloudUploadCanvas(cv, it ? rollTags(it) : [], re ? cloudItemSettings(it) : null, re ? cloudMonoCanvas(last) : null);
-    if(path && !$('cloudPage').hidden) cloudRender();
-  }catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud is full (10 MB).' : errStr(e)), 'err'); }
+  const was = historyQueue[0]; saveToHistory(null, true); await rollToCloud(historyQueue[0]); void was;
 }
 async function cloudRender(){
   const list = $('cloudList'); list.innerHTML = ''; list.className = 'comm-list cloud-list comm-view-' + ($('cloudView') ? $('cloudView').value : 'small');   /* V1.8.4: same views as Community → Art */
@@ -100,7 +95,7 @@ async function cloudRender(){
 }
 function cloudOpen(){ if(!$('commPage').hidden) commClose(); $('cloudPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); cloudRender(); }
 function cloudClose(){ $('cloudPage').hidden = true; document.body.classList.remove('comm-open'); }
-$('btnCloud').addEventListener('click', cloudOpen);
+$('btnCloud').addEventListener('click', () => cloudOpenRoll());
 $('btnCloudPageBack').addEventListener('click', cloudClose);
 { const cv = $('cloudView'); try{ cv.value = localStorage.getItem('fotitasCloudView') || 'small'; }catch(_){} cv.addEventListener('change', () => { try{ localStorage.setItem('fotitasCloudView', cv.value); }catch(_){} cloudRender(); }); }
 $('btnExportCloud').addEventListener('click', () => { $('exportMenu').hidden = true; cloudSaveCurrent(); });
@@ -286,7 +281,7 @@ async function cloudAuth(create){
     }
     const user = (d && d.user) || (d && d.session && d.session.user);
     if(!user) throw new Error('No user returned');
-    await cloudStart(user, u);
+    if(create) starterApply(); await cloudStart(user, u);
     if(create && rec){ try{ sbOk(await sb.from('recovery').upsert({user_id: user.id, email: rec})); }catch(e){ log('Recovery email not saved: '+errStr(e), 'err'); } }
     $('cloudPass').value = ''; $('cloudRecovery').value = ''; $('cloudRecovery').hidden = true; $('cloudAge').checked = false; cloudCreating = false; $('btnCloudNew').textContent = 'Create account'; cloudMsg('');
     $('acctOverlay').hidden = true;

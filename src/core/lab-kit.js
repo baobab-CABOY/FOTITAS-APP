@@ -26,7 +26,7 @@ function send(cv, note, quiet){   /* quiet = live re-render: no scroll, no log l
   const keep = src && src.mod === 'beta' && quiet ? {zoom: currentZoom} : null;
   src = {el: cv, w: cv.width, h: cv.height, mod: 'beta', bm: $('betaMod').value}; B.outSrc = src; rot = 0; mirror = false; sidewaysBanner = false;
   draw(); if(quiet) return; void keep; scrollToStage();
-  log('β ' + note + ' (' + cv.width + '×' + cv.height + ')', 'ok'); msg(note + ' → stage');
+  log(note + ' (' + cv.width + '×' + cv.height + ')', 'ok'); msg(note + ' → stage');
 }
 /* The photo currently on the stage (cropped and rotated as you see it), as a colour canvas */
 function current(maxW){
@@ -54,7 +54,7 @@ async function fileToCanvas(f){
 }
 function pick(multi, cb){
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = !!multi;
-  i.onchange = async () => { const out = []; for(const f of i.files){ try{ out.push(await fileToCanvas(f)); }catch(e){ log('β image load failed', 'err'); } } if(out.length) cb(out); };
+  i.onchange = async () => { const out = []; for(const f of i.files){ try{ out.push(await fileToCanvas(f)); }catch(e){ log('This picture could not be opened', 'err'); } } if(out.length) cb(out); };
   i.click();
 }
 async function snap(){

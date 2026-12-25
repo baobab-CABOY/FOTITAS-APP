@@ -28,7 +28,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.9.9 BETA ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.10.0 ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 
@@ -41,20 +41,16 @@ function setTheme(t, quiet){
 }
 $('btnStyling').addEventListener('click', () => { $('stylePanel').hidden = !$('stylePanel').hidden; });
 $('stylePanel').addEventListener('click', e => { const b = e.target.closest('button[data-theme]'); if(b) setTheme(b.dataset.theme); });
-{ let t = 'zine'; try{ t = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){} setTheme(t, true); }
+{ let t = STARTER_NOW ? STARTER.theme : 'zine'; try{ t = localStorage.getItem('fotitasTheme') || t; }catch(_){} setTheme(t, true); }
 
-/* ---------- Mod Store (BETA, V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
+/* ---------- Mod Store (V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
 const MODS = modList();   /* each mod says who it is in src/mods/<id>/mod.js */
-const MOD_CATS = {all: 'All', make: '📷 MAKE', transform: '🔁 TRANSFORM', shape: '🖼 SHAPE', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', beta: '🧪 BETA LAB', diy: '🧩 DIY'};   /* V1.8.4: pipeline categories (docs/DECISIONS.md 2026-12-14) */
+const MOD_CATS = {all: 'All', make: '📷 MAKE', transform: '🔁 TRANSFORM', shape: '🖼 SHAPE', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', diy: '🧩 DIY'};   /* V1.8.4: pipeline categories (docs/DECISIONS.md 2026-12-14) */
 let modCat = 'all';
 const MOD_MIN = ['tabZineCard', 'tabBoothCard'];
 let modsOff = [];
 try{ modsOff = JSON.parse(localStorage.getItem('fotitasModsOff') || '[]') || []; }catch(_){ modsOff = []; }
-/* BETA mods start switched off: each one is added to the "off" list the first time this device sees it */
-{ let seen = []; try{ seen = JSON.parse(localStorage.getItem('fotitasBetaSeen') || '[]') || []; }catch(_){}
-  MODS.filter(m => m.beta && !seen.includes(m.id)).forEach(m => { if(!modsOff.includes(m.id)) modsOff.push(m.id); seen.push(m.id); });
-  if(!seen.includes('dec9-fb')){ seen.push('dec9-fb'); modsOff = modsOff.filter(x => x !== 'tabBlendCard' && x !== 'tabAsciiCard' && x !== 'tabMorphCard'); try{ localStorage.setItem('fotitasModsOff', JSON.stringify(modsOff)); }catch(_){} }   /* Dec 9: Face Blend is a full mod now */
-  try{ localStorage.setItem('fotitasBetaSeen', JSON.stringify(seen)); }catch(_){} }
+if(STARTER_NOW) modsOff = starterOff(MODS);
 function modsApply(){
   MODS.forEach(m => { const el = $(m.id); if(el){ el.hidden = modsOff.includes(m.id); el.dataset.cat = m.cat; } });
   const cats = $('modCats'); cats.innerHTML = '';
@@ -63,13 +59,11 @@ function modsApply(){
     const b = $('stripChoiceBar').querySelector('[data-strips="1"]'); if(b) b.click();
   }
   const g = $('modGrid'); g.innerHTML = '';
-  let sep = false;
   { const diy = modCat === 'diy'; $('modGrid').hidden = diy; if($('msDiyBox')) $('msDiyBox').hidden = !(diy || modCat === 'all'); }
-  MODS.filter(m => modCat === 'all' || (modCat === 'beta' ? m.beta : m.cat === modCat && !(m.beta && modCat !== 'beta'))).forEach(m => {
-    if(m.beta && !sep && modCat === 'all'){ sep = true; const d = document.createElement('div'); d.className = 'mod-sep'; d.textContent = '🧪 BETA LAB: experiments, off until you add them. They may change or break.'; g.appendChild(d); }
+  MODS.filter(m => modCat === 'all' || m.cat === modCat).forEach(m => {
     const on = KIT_EDIT ? KIT_EDIT.ids.includes(m.id) : !modsOff.includes(m.id), b = document.createElement('button');
     b.type = 'button'; b.className = 'mod-item' + (on ? '' : ' off'); b.dataset.mod = m.id; b.dataset.cat = m.cat;
-    b.innerHTML = '<b>'+m.icon+' '+m.name+'<span class="mod-q" data-q="1" title="What is it?">?</span></b>'+(m.beta ? '<i class="beta-big">BETA</i>' : '')+'<span>'+m.desc+'</span><span class="mod-more" hidden></span><span class="mod-state">'+(on ? '✓ INSTALLED' : '+ ADD')+'</span>';
+    b.innerHTML = '<b>'+m.icon+' '+m.name+'<span class="mod-q" data-q="1" title="What is it?">?</span></b>'+'<span>'+m.desc+'</span><span class="mod-more" hidden></span><span class="mod-state">'+(on ? '✓ INSTALLED' : '+ ADD')+'</span>';
     g.appendChild(b);
   });
   $('modCount').textContent = (MODS.length - modsOff.length) + '/' + MODS.length;

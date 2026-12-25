@@ -4,7 +4,7 @@
      name    the control with that id, together with its label          ^name   the whole row the control sits in
      ~name   the first element with that class                          =Some_text   a small title
    The controls are moved, never copied: ids and listeners stay. What a mod forgets to list lands in More, so nothing can get lost (tests/t35.js checks). Loaded last. */
-const PANEL_TABS = ['Start', 'Photos', 'Pages', 'Text', 'Paint', 'Edit', 'Style', 'Subject', 'Background', 'Adjust', 'Finish', 'More'];
+const PANEL_TABS = ['Start', 'Photos', 'Pages', 'Text', 'Paint', 'Edit', 'Style', 'Subject', 'Background', 'Adjust', 'Where', 'Finish', 'More'];
 function modPanel(m){
   const card = $(m.card), body = card && card.querySelector(':scope > .tab-body'); if(!body || body.querySelector('.mk-tabs')) return;
   body.classList.add('mk'); if(!m.tabs) return;
@@ -32,3 +32,5 @@ MODHOST.all.forEach(m => { try{ modPanel(m); }catch(e){ log(m.name + ' panel: ' 
 { const s = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function(){ if(this.closest && this.closest('.mk-page[hidden]')) modReveal(this); return s ? s.apply(this, arguments) : undefined; }; }
 /* opened, looked, nothing done, closed: such a mod goes OFF by itself (idle() in mod.js). With something done, closing never switches a mod off. */
 MODHOST.all.forEach(m => { const t = m.idle && $(m.card) && $(m.card).querySelector(':scope > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(() => { if(!$(m.card).classList.contains('open') && m.on && m.on() && m.idle()){ modOff(m.card); if(m.steps) STK.drop(m.id); modSwSync(); } }, 80)); });
+/* Look: Auto sits beside Adjust, always in sight (owner, 2026-12-25) */
+{ const t = document.querySelector('#tabLookCard .mk-tabs [data-tab=Adjust]'); if(t) t.after($('lkAuto')); }

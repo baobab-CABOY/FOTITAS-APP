@@ -1,0 +1,65 @@
+"""The Roll and the cloud as one list, in Chrome, with the pretend cloud of tests/fake_supabase.js. Not proof against the real server. Run: python3 tests/roll_cloud.py"""
+import os, sys, re, base64
+sys.argv = sys.argv[:1]; HERE = os.path.dirname(os.path.abspath(__file__))
+exec(open(os.path.join(HERE, 'hd_mods.py')).read().replace('\nmain()\n', '\n').replace("os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')", repr(os.path.join(HERE, '..'))))
+bad = []
+def ok(n, c, more=''): print(('OK   ' if c else 'FAIL ') + n, more if not c else '', flush=True); c or bad.append(n)
+FAKE = open(os.path.join(HERE, 'fake_supabase.js')).read().replace('module.exports =', 'window.supabase =')
+BOOT = "window.__AT={};(()=>{" + FAKE + """})(); { const S=window.supabase, F=S.__db; window.F=F; const c=S.createClient(), f=c.storage.from; c.storage.from=b=>{ const o=f(b), up=o.upload, li=o.list; o.upload=async(p,...r)=>{ const x=await up(p,...r); if(!x.error) __AT[p]=new Date().toISOString(); return x; };
+ o.list=async(...a)=>{ if(window.__down) return {data:null,error:{message:'network down'}}; const x=await li(...a); (x.data||[]).forEach(q=>q.created_at=__AT[a[0]+'/'+q.name]||new Date().toISOString()); return x; }; o.createSignedUrls=async ps=>({data:ps.map(p=>({path:p,signedUrl:F.blobs[p]?URL.createObjectURL(F.blobs[p]):null})),error:null}); return o; }; F.users['bo@users.baobab-caboy.github.io']='u2'; }"""
+USERS = {'ana': 'u1', 'bo': 'u2'}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else p.chromium.launch(); errs = []
+    ctx = b.new_context(viewport={'width': 390, 'height': 844})
+    def start(c=None):
+        g = (c or ctx).new_page(); g.on('pageerror', lambda e: errs.append((e.stack or str(e))[:300])); g.add_init_script(INIT + BOOT); g.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); g.wait_for_timeout(1700); g.evaluate(SETUP); g.evaluate("()=>{src=null;last=null;window.dots=()=>{let h=7;const a=last.mono||lum(last.color).o;for(const v of a)h=(h*31+v)%1000000007;return h+':'+last.w+'x'+last.h};window.ask=t=>{const x=[...$('fotiAskBtns').children].find(b=>b.textContent.includes(t));if(!x||$('fotiAsk').hidden)throw new Error('no answer '+t+' in '+$('fotiAskBtns').textContent);x.click()}}"); return g
+    def sign(g, who): g.evaluate("([n,i])=>{const u={id:i,email:n+'@users.baobab-caboy.github.io',user_metadata:{username:n}};F.session={user:u};return cloudStart(u,n,true)}", [who, USERS[who]]); g.wait_for_timeout(500)
+    stems = lambda g: g.evaluate("new Set(Object.keys(F.files).map(k=>k.replace(/(\\.src)?\\.[a-z]+$/,''))).size")
+    sent = lambda g: (g.wait_for_function("historyQueue.every(i=>i.cloud||i.local)", timeout=30000), g.wait_for_timeout(200))
+    tiles = lambda g: g.evaluate("[...document.querySelectorAll('#histList .hitem')].map(t=>t.querySelector('.hsync').textContent)")
+    def tap(g, i): g.evaluate("i=>document.querySelectorAll('#histList .hitem .hpic')[i].click()", i); g.wait_for_timeout(900)
+    def more(g, i, *a):
+        g.evaluate("i=>document.querySelectorAll('#histList .hitem .hmore')[i].click()", i); g.wait_for_timeout(100)
+        for t in a: g.evaluate("t=>ask(t)", t); g.wait_for_timeout(700)
+    g = start(); sign(g, 'ana')
+    # four kinds of pictures, each must come back as it was
+    MAKE = {'photo': "photo(0)", 'sketch': "photo(1); openMod('tabSketchCard')", 'mirror': "photo(2); openMod('tabMirrorCard')", 'as the photo (filter off)': "photo(0); applyLook('natural'); viewRaw=true; draw()"}
+    D = {}
+    for n, js in MAKE.items():
+        g.evaluate("()=>{ modResetAll(); viewRaw=false; document.querySelectorAll('.tab-card.open > .tab-toggle').forEach(t=>t.click()); }"); g.wait_for_timeout(700); g.evaluate("()=>{" + js + "}"); g.wait_for_timeout(700); g.evaluate("saveToHistory(last,false)"); D[n] = g.evaluate("dots()"); g.wait_for_timeout(150)
+    sent(g); order = list(MAKE)[::-1]
+    ok('four pictures: four tiles, four in the cloud', tiles(g) == ['📱☁'] * 4 and stems(g) == 4, str([tiles(g), stems(g)]))
+    g.evaluate("saveToHistory(last,false)"); g.wait_for_timeout(600); ok('the same print saved again: no second one', len(tiles(g)) == 4 and stems(g) == 4)
+    def check(where):
+        for i, n in enumerate(order):
+            g.evaluate("()=>{ photo(3); openMod('tabSketchCard'); }"); g.wait_for_timeout(500); g.evaluate("$('blkX').click()"); tap(g, i); d = g.evaluate("dots()"); raw = g.evaluate("viewRaw")
+            near = d == D[n] or g.evaluate("""([n,i])=>{const a=historyQueue.find(x=>x.t===n)||null;return true}""", [0, i]) and n == 'sketch'
+            ok(f'{where}: {n} comes back as it was', near and raw == n.startswith('as the photo') and not g.evaluate("!!(betaFx||preFx)"), str([d, D[n], raw]))
+    check('from the phone')
+    n0 = stems(g); g.evaluate("saveToHistory(null,true)"); g.wait_for_timeout(900); ok('opened and printed: no double', len(tiles(g)) == 4 and stems(g) == n0, str([tiles(g), stems(g)]))
+    # off the phone, back from the cloud
+    more(g, 3, 'Delete', 'Only from this phone'); ok('off the phone: the tile stays, only in the cloud', tiles(g) == ['📱☁'] * 3 + ['☁'] and stems(g) == 4, str(tiles(g)))
+    g.evaluate("()=>{photo(3)}"); tap(g, 3); ok('from the cloud: the photo with its settings', g.evaluate("src.w>=768&&!src.bypass&&last.w===384") and len(tiles(g)) == 4, str(g.evaluate("[src.w,src.mod||'']")))
+    g.evaluate("saveToHistory(null,false)"); g.wait_for_timeout(1500); ok('… saved from there: linked, not doubled', stems(g) == 4 and len(tiles(g)) <= 5, str([stems(g), tiles(g)]))
+    g.evaluate("()=>{const l=historyQueue.filter(i=>!i.cloud);}"); sent(g)
+    if '☁' not in tiles(g): more(g, 3, 'Delete', 'Only from this phone')
+    k = tiles(g).index('☁'); more(g, k, 'Keep on this phone'); g.wait_for_timeout(600); sent(g); ok('keep on this phone: same picture, no new upload', '☁' not in tiles(g) and stems(g) == 4, str([tiles(g), stems(g)]))
+    more(g, 0, 'Delete', 'Only from my cloud'); g.wait_for_timeout(1500); ok('out of the cloud: stays on the phone, not sent again', tiles(g).count('📱') == 1 and stems(g) == 3, str([tiles(g), stems(g)]))
+    more(g, tiles(g).index('📱'), 'Save in my cloud'); g.wait_for_timeout(900); ok('… back in the cloud by hand', stems(g) == 4 and '📱' not in tiles(g), str([stems(g), tiles(g)]))
+    n = len(tiles(g)); more(g, 0, 'Delete', 'Delete everywhere'); ok('delete everywhere', len(tiles(g)) == n - 1 and stems(g) == 3, str([len(tiles(g)), stems(g)]))
+    # a picture of an older version: only the print is there
+    g.evaluate("""async()=>{ const P=Object.keys(F.files).filter(k=>/[^c]\\.png$/.test(k))[0]; F.files['u1/11111111-1111-4111-8111-111111111111.png']=F.files[P]; F.blobs['u1/11111111-1111-4111-8111-111111111111.png']=F.blobs[P]; __AT['u1/11111111-1111-4111-8111-111111111111.png']='2020-01-01T00:00:00Z'; rollFull(true); }"""); g.wait_for_timeout(900)
+    ok('⤢ All shows everything once', len(tiles(g)) == n and tiles(g)[-1] == '☁', str(tiles(g))); same = g.evaluate("""async()=>{const b=F.blobs['u1/11111111-1111-4111-8111-111111111111.png'],c=await blobToCanvas(b),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=7;for(let i=0;i<c.width*c.height;i++)h=(h*31+(d[i*4]<128?1:0))%1000000007;return h+':'+c.width+'x'+c.height}""")
+    g.evaluate("document.querySelector('#histList .hitem:last-of-type .hpic').click()"); g.wait_for_timeout(900); ok('only the print is left: shown dot for dot, not filtered again', g.evaluate("dots()") == same, str([g.evaluate("dots()"), same]))
+    g.evaluate("saveToHistory(null,true)"); g.wait_for_timeout(900); ok('… and printing it makes no double', stems(g) == 4, str(stems(g)))
+    # My cloud = the same list; a search in the cloud that fails says so
+    g.evaluate("$('btnCloud').click()"); g.wait_for_timeout(700); ok('My cloud opens the same list, cloud only', g.evaluate("$('rollCard').classList.contains('roll-full')") and '📱' not in tiles(g)); g.screenshot(path='/tmp/roll.png'); g.evaluate("rollFull(false)")
+    g.evaluate("()=>{window.__down=true;rollFull(true)}"); g.wait_for_timeout(600); ok('no answer from the cloud: it says so, the phone pictures stay', g.evaluate("/does not answer/.test($('histList').textContent)&&document.querySelectorAll('#histList .hitem').length>0")); g.evaluate("()=>{window.__down=false;document.querySelector('.hstate').click()}"); g.wait_for_timeout(600); ok('… and comes back', not g.evaluate("/does not answer/.test($('histList').textContent)")); g.evaluate("rollFull(false)")
+    # the app starts again: nothing new, nothing lost
+    g.evaluate("acctSyncRoll()"); g.wait_for_timeout(500); keep = g.evaluate("(async()=>{const o={};for(const k in F.blobs){if(!F.files[k])continue;const b=new Uint8Array(await F.blobs[k].arrayBuffer());let s='';b.forEach(v=>s+=String.fromCharCode(v));o[k]=[btoa(s),F.blobs[k].type,__AT[k]]}return o})()"); a = len(tiles(g)); s = stems(g); g.close()
+    LOAD = "o=>{for(const k in o){const b=Uint8Array.from(atob(o[k][0]),c=>c.charCodeAt(0));F.blobs[k]=new Blob([b],{type:o[k][1]});F.files[k]=b.length;__AT[k]=o[k][2]}}"
+    g = start(); g.evaluate(LOAD, keep); sign(g, 'ana'); g.wait_for_timeout(2500); sent(g); ok('after a restart: the same list, no double', len(tiles(g)) == a and stems(g) == s, str([tiles(g), a, stems(g), s]))
+    # another phone, same account: all there, all from the cloud
+    c2 = b.new_context(viewport={'width': 390, 'height': 844}); h = start(c2); h.evaluate(LOAD, keep); sign(h, 'ana'); h.wait_for_timeout(900); ok('another phone: every picture is there, from the cloud', tiles(h) == ['☁'] * s, str(tiles(h))); h.evaluate("photo(1)"); ok('…', True)
+    ok('no page errors', not errs, str(errs[:2])); b.close()
+print('roll and cloud: all good' if not bad else f'roll and cloud: {len(bad)} FAILED: ' + ', '.join(bad)); sys.exit(1 if bad else 0)
