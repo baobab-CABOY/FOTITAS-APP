@@ -31,4 +31,4 @@ function modReveal(e){ const p = e && e.closest && e.closest('.mk-page'), c = p 
 MODHOST.all.forEach(m => { try{ modPanel(m); }catch(e){ log(m.name + ' panel: ' + (e && e.message || e), 'err'); } });
 { const s = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function(){ if(this.closest && this.closest('.mk-page[hidden]')) modReveal(this); return s ? s.apply(this, arguments) : undefined; }; }
 /* opened, looked, nothing done, closed: such a mod goes OFF by itself (idle() in mod.js). With something done, closing never switches a mod off. */
-MODHOST.all.forEach(m => { const t = m.idle && $(m.card) && $(m.card).querySelector(':scope > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(() => { if(!$(m.card).classList.contains('open') && m.on && m.on() && m.idle()) modOff(m.card); }, 80)); });
+MODHOST.all.forEach(m => { const t = m.idle && $(m.card) && $(m.card).querySelector(':scope > .tab-toggle'); if(t) t.addEventListener('click', () => setTimeout(() => { if(!$(m.card).classList.contains('open') && m.on && m.on() && m.idle()){ modOff(m.card); if(m.steps) STK.drop(m.id); modSwSync(); } }, 80)); });

@@ -70,6 +70,7 @@ async function cmodsRender(list){
       act.appendChild(dl); act.appendChild(vt); box.appendChild(c); });
   }catch(e){ const p = document.createElement('p'); p.className = 'bhint'; p.textContent = noServer(e) ? SERVER_SOON : 'Could not load the community mods: ' + errStr(e); box.appendChild(p); }
 }
+document.querySelector('#tabUserModCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabUserModCard').classList.contains('open') && modLoaded('tabUserModCard')) modSet('tabUserModCard', true); }, 60));
 umLoad();
 if(!UM.list.length) umInstall(UMOD_SAMPLE, true);   /* one example so the card is never empty */
 umRender();

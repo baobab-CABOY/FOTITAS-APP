@@ -6,6 +6,7 @@ defineMod({
   on: () => !stripSaved && (selectedStrips > 1 || !!posterGap),
   ownPicture: false,   /* it works on your picture; it does not make another one */
   off: () => stripSuspend(),
+  again: () => { if(stripSaved && (stripSaved.n > 1 || stripSaved.gap)){ selectedStrips = stripSaved.n; posterGap = stripSaved.gap; activeStripIdx = stripSaved.act || 0; stripSaved = null; schedule(); } },
   tabs: {Start: 'stripBar stripChoiceBar', Adjust: 'btnPosterGap posterRes posterScaleMode ~hint-box'},
   help: () => ({t: 'Strip', what: 'Cuts the picture into 2–8 long strips that you print one by one and tape side by side into a big poster. Closing it keeps the strips; the ON button puts the whole picture back.',
     pic: HSVG('<rect x="40" y="15" width="38" height="80"/><rect x="82" y="15" width="38" height="80"/><rect x="124" y="15" width="38" height="80"/>'),

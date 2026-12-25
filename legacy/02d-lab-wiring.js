@@ -81,14 +81,14 @@ function init(){
   FM_MODES.forEach(([k, t]) => { const b = pillBtn(t); b.dataset.fm = k; b.classList.toggle('active', k === fmMode); b.addEventListener('click', () => { if(/^k\d/.test(k) && !/^k\d/.test(fmMode)){ $('fmPos').value = 50; $('fmX').value = 50; } fmMode = k; document.querySelectorAll('#fmModes [data-fm]').forEach(x => x.classList.toggle('active', x.dataset.fm === k)); fmApply(); }); $('fmModes').appendChild(b); });
   let fmT = 0; ['fmAmt', 'fmPos', 'fmX', 'fmZoom', 'fmSpin', 'fmFade', 'fmLayers', 'fmLine'].forEach(i => on(i, i === 'fmLine' ? 'change' : 'input', () => { $('fmZoomV').textContent = $('fmZoom').value + '%'; $('fmSpinV').textContent = $('fmSpin').value + '°'; $('fmFadeV').textContent = $('fmFade').value; $('fmLayersV').textContent = +$('fmLayers').value ? $('fmLayers').value : 'auto'; FM_X = +$('fmX').value; $('fmXV').textContent = $('fmX').value; $('fmAmtV').textContent = $('fmAmt').value; $('fmPosV').textContent = $('fmPos').value; clearTimeout(fmT); fmT = setTimeout(fmApply, 120); }));
   on('btnFmLive', 'click', () => { if(!preFx) fmApply(); if(!stream) $('btnLive').click(); else liveFxStart(); });
-  document.querySelector('#tabMirrorCard > .tab-toggle').addEventListener('click', () => { if($('tabMirrorCard').classList.contains('open') && !preFx){ backToPhoto(); fmApply(); } });
+  document.querySelector('#tabMirrorCard > .tab-toggle').addEventListener('click', () => { if($('tabMirrorCard').classList.contains('open') && !preFx) fmApply();  });
   /* a new mod starts from the photo, not from the previous mod's result (receipt, sheet…) */
   const backToPhoto = () => { if(src && src.mod === 'beta' && B.photo){ src = {el: B.photo, w: B.photo.width, h: B.photo.height}; rot = 0; mirror = false; } };
   /* each former Beta Lab module is its own card: opening it selects it, closing it switches it off */
   document.querySelectorAll('.tab-card[data-bm]').forEach(card => {
     card.querySelector(':scope > .tab-toggle').addEventListener('click', () => {
-      if(card.classList.contains('open')){ if(card.dataset.bm !== 'doodle') backToPhoto(); card.querySelector('.tab-body').prepend($('betaStrip')); $('betaMod').value = card.dataset.bm; showMod(); }
-      /* Dec 9: closing keeps the mod ON (switch in its bubble) */
+      if(card.classList.contains('open')){ if(MODHOST.card[card.id].family !== 'transform') backToPhoto(); card.querySelector('.tab-body').prepend($('betaStrip')); $('betaMod').value = card.dataset.bm; showMod(); }
+      else if(card.dataset.bm === 'doodle') dpShow(false);   /* closed: the drawing is a step */
     });
   });
   $('betaMod').value = 'none';

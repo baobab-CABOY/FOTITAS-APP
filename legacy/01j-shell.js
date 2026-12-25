@@ -129,7 +129,7 @@ setInterval(() => {
 
 /* ====================== Dec 9: mod ON switch ======================
    Closing a mod keeps its effect. While a closed mod is still active, its bubble shows a switch in place of its name
-   (the icon stays): tap it to switch the mod off and get the photo from before the mod back. */
+   (the icon stays): tap = off, tap again = back on (src/core/mods/host.js). */
 { const ao = document.getElementById('acctOverlay'); if(ao){ const f = () => document.body.classList.toggle('acct-open', !ao.hidden); new MutationObserver(f).observe(ao, {attributes: true, attributeFilter: ['hidden']}); f(); } }   /* Dec 9: profile scrolls, page behind stays still */
 { const cb = document.getElementById('chalBox'), cp = document.getElementById('chalPanel'); if(cb && cp) cp.appendChild(cb); }
 let lastPlainSrc = null, lastDrawnSrc = null; const modBase = new WeakMap();   /* V1.8.1: the picture shown before each mod, to go back to */
@@ -143,7 +143,7 @@ const bmOn = bm => !!(src && src.mod === 'beta' && src.bm === bm);
 const fxOn = k => !!(typeof betaFx === 'function' && betaFx && betaFx.mod === k);
 const MOD_ON = modOnMap();
 function modSwSync(){
-  Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c) return; let on = false; try{ on = MOD_ON[id](); }catch(_){} c.classList.toggle('mod-on', on); });
+  Object.keys(MOD_ON).forEach(id => { const c = $(id); if(!c) return; let on = false; try{ on = MOD_ON[id](); }catch(_){} c.classList.toggle('mod-on', on); const ld = !on && modLoaded(id), s = c.querySelector('.mod-sw'); c.classList.toggle('mod-loaded', ld); if(s){ s.setAttribute('aria-checked', on); const b = s.querySelector('b'), t = on ? 'ON' : 'OFF'; if(b.textContent !== t) b.textContent = t; } }); modShapes();
 }
 function decorateTabToggle(t){
   const c = t.closest('.tab-card'), ch = t.querySelector('.chev');
@@ -154,8 +154,8 @@ function decorateTabToggle(t){
     const rest = ch.innerHTML; ch.innerHTML = '<i class="ti">' + icon + '</i><span class="tn">' + rest + '</span>';
   }
   if(!MOD_ON[c.id]) return;
-  const sw = document.createElement('span'); sw.className = 'mod-sw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', 'true'); sw.title = 'ON: tap to switch it off'; sw.innerHTML = '<i></i><b>ON</b>';
-  sw.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); modOff(c.id); });
+  const sw = document.createElement('span'); sw.className = 'mod-sw'; sw.setAttribute('role', 'switch'); sw.title = 'On / off'; sw.innerHTML = '<i></i><b>ON</b>';
+  sw.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); modSet(c.id, !MOD_ON[c.id]()); });
   ch.after(sw);
 }
 document.querySelectorAll('#tabGrid > .tab-card > .tab-toggle, #lfGrid > .tab-card > .tab-toggle').forEach(decorateTabToggle);

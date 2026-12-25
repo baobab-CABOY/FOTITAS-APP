@@ -6,7 +6,7 @@ function umOnOffSync(){ const on = MOD_ON.tabUserModCard(); $('btnUmOnOff').text
 $('btnUmOnOff').addEventListener('click', () => { if(MOD_ON.tabUserModCard()){ modOff('tabUserModCard'); } else { if(!UM.cur && UM.list[0]) umPick(UM.list[0].mod.id); umRun(false); } umOnOffSync(); });
 function addModSwitch(id){ const c = $(id), t = c && c.querySelector(':scope > .tab-toggle'); if(!t || t.querySelector('.mod-sw') || !MOD_ON[id]) return; const ch = t.querySelector('.chev');
   const sw = document.createElement('span'); sw.className = 'mod-sw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', 'true'); sw.title = 'ON: tap to switch it off'; sw.innerHTML = '<i></i><b>ON</b>';
-  sw.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); modOff(id); try{ umOnOffSync(); }catch(_){} }); (ch || t.firstChild).after(sw); }
+  sw.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); modSet(id, !MOD_ON[id]()); try{ umOnOffSync(); }catch(_){} }); (ch || t.firstChild).after(sw); }
 ['tabUserModCard', 'tabVideoCard'].forEach(addModSwitch); setInterval(() => { try{ umOnOffSync(); modSwSync(); }catch(_){} }, 1500);
 
 

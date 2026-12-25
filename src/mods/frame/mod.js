@@ -2,10 +2,11 @@
 defineMod({
   id: 'frame', card: 'tabFrameCard', icon: '🖼', name: 'Frame',
   desc: 'Borders, stamps and your text around the picture',
-  family: 'transform',
+  family: 'shape',
   on: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
   ownPicture: false,   /* it works on your picture; it does not make another one */
   off: () => { $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); },
+  again: () => frameBack(),
   tabs: {Style: 'frame frameThick', Text: 'caption framePos stampOpt stampDate frameFont frameAlign frameSize'},
   help: () => ({t: 'Frame', what: 'Put a border and your text around the picture: instant film, cinema stub, film, stamp, receipt, comic and more. Choose the font, size and where the text sits.',
     pic: HSVG('<rect x="55" y="12" width="90" height="86" rx="3"/><rect x="65" y="20" width="70" height="56" fill="#111"/>'),

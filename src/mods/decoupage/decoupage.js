@@ -233,6 +233,7 @@ function cutHD(el, o, r, side){ const q = Math.min(4, hdScale(r.w, r.h, side), M
   const outW = Math.round(r.w * q), sh = el.naturalHeight || el.height, sw = el.naturalWidth || el.width, oh = Math.round(sh * outW / sw), up = m => { if(!m) return m; const n = new Uint8Array(outW * oh); for(let y = 0; y < oh; y++){ const sy = Math.min(r.h - 1, Math.floor(y * r.h / oh)) * r.w; for(let x = 0; x < outW; x++) n[y * outW + x] = m[sy + Math.min(r.w - 1, Math.floor(x * r.w / outW))]; } return n; };
   const big = hdOf(el); return cutoutCanvas(el, {...o, q, outW, thick: o.thick * q, shift: o.shift * q, smooth: o.smooth * q, full: (big && big.make(side)) || el, edit: o.edit && {w: outW, h: oh, paint: up(o.edit.paint), lasso: up(o.edit.lasso)}}).canvas; }
 function cutRun(){
+  if(!STK.mute && STK.has('decoupage')){ const st = STK.input('decoupage'); if(st && !(cutOriginal && cutOriginal.from === st)){ cutOriginal = {el: fitCanvas(st, 1600), from: st}; } }   /* the picture under it changed while it was paused */
   const base = cutOriginal || (src && src.el ? src : null);
   if(!base || !base.el){ $('cutInfo').textContent = 'Load a photo first (Camera or Library).'; return; }
   if(!cutOriginal) cutOriginal = {el: fitCanvas(base.el, 1600)};

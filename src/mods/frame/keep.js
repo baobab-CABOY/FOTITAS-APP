@@ -5,8 +5,8 @@
     const r = _mo.apply(this, arguments);
     if(keep){ $('labelNudgeX').value = keep.nx; $('labelNudgeY').value = keep.ny; Object.assign(LBL, {bleed: keep.bleed, panX: keep.panX, panY: keep.panY, zoom: keep.zoom, orient: keep.orient}); lblSave(); try{ if(keep.light != null) localStorage.setItem('fotitasLighter', keep.light); saveLabelPrefs(); lpLoad(); }catch(_){} }
     return r; };
-  document.querySelector('#tabFrameCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if(!$('tabFrameCard').classList.contains('open') || !mem) return;
-    if($('frame').value === 'none' && $('stampOpt').value === 'none' && !$('caption').value.trim()){ FK.forEach(k => { const e = $(k); if(e && mem[k] != null){ e.value = mem[k]; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); } }); toast('↩ ' + T('Your frame is back')); } }, 60)); }
+  window.frameBack = () => { if(!mem) return; if($('frame').value === 'none' && $('stampOpt').value === 'none' && !$('caption').value.trim()){ FK.forEach(k => { const e = $(k); if(e && mem[k] != null){ e.value = mem[k]; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); } }); schedule(); } };
+  document.querySelector('#tabFrameCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabFrameCard').classList.contains('open')) frameBack(); }, 60)); }
 { const v = $('btnVidRec'); if(v) v.classList.add('gone'); }   /* the 15 s video lives in 🎬 Video, not under the picture */
 
 /* the date you choose yourself: its field shows only for "Another date…" and starts at today */

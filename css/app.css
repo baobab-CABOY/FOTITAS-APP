@@ -1469,3 +1469,7 @@ body.adj-open .stage-col .burn-box{bottom:auto!important;top:8px;right:40px!impo
 #tabGrid>.tab-card[data-cat=diy]>.tab-toggle,#tabGrid>.tab-card[data-cat=store]>.tab-toggle,.mod-item[data-cat=diy]{background:#e3f7e9!important;border-color:#16a34a!important;border-left-width:6px!important}
 #stageBox.louped{overflow:hidden!important;touch-action:none}#stageBox.louped #view{image-rendering:pixelated!important}#stageBox{touch-action:pan-y}#btnLoupe.on{background:var(--accent)!important;color:#fff!important}
 .at-list{display:grid;gap:8px}.at-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,45%) auto;gap:2px 6px;align-items:center}.at-row input[type=text]{margin:0;min-width:0}.at-row small{grid-column:1/-1;opacity:.7}.at-row i{font-style:normal;font-weight:700}
+/* ON / OFF: stays while the mod is loaded, grey when off; also in the head of the open mod (owner, 2026-12-25) */
+.tab-card.mod-loaded:not(.open)>.tab-toggle .mod-sw{display:inline-flex}.tab-card.mod-loaded .mod-sw i,.mod-sw.off i{background:#9ca3af}.tab-card.mod-loaded .mod-sw b,.mod-sw.off b{color:#6b7280}
+body.minimal-mode #tabGrid>.tab-card.mod-loaded:not(.open)>.tab-toggle .mod-sw{margin:0 auto!important;transform:none!important}
+#blkSw{display:inline-flex;margin:0 0 0 auto;min-height:30px;flex:0 0 auto;width:auto}#blkSw[hidden]{display:none}

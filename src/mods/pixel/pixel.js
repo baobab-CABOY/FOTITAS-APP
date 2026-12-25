@@ -58,7 +58,7 @@ function pxSync(){
   const c = pxCanvasOut(); sidewaysBanner = false; rot = 0; mirror = false;
   src = {el: c, w: c.width, h: c.height, mod: 'pixel', keepView: true}; draw(); updTabDots();
 }
-function pxNew(cols, rows){ PX.cols = cols; PX.rows = rows; PX.d = new Int16Array(cols * rows); PX.undo = []; PX.redo = []; pxRender(); }
+function pxNew(cols, rows){ PX.cols = cols; PX.rows = rows; PX.d = new Int16Array(cols * rows); PX.undo = []; PX.redo = []; PX.painted = true; pxRender(); }
 function pxGrabPhoto(){
   if(PX.live && PX.base) return PX.base;
   if(STK.mute) return PX.base; { const st = STK.input('pixel'); if(st) return PX.base = fitCanvas(st, 900); }
@@ -70,7 +70,7 @@ function pxGrabPhoto(){
   return PX.base;
 }
 function pxFromPhoto(quiet){
-  const base = pxGrabPhoto();
+  const base = pxGrabPhoto(); PX.painted = false;
   if(!base){ if(!quiet) log('Pixel Art: load or take a photo first.', 'err'); return false; }
   if(!PX.live) pxPush();
   const cols = +$('pxCols').value, rows = Math.max(4, Math.min(cols * 3, Math.round(cols * base.height / base.width)));
@@ -127,7 +127,7 @@ $('pxCv').addEventListener('pointerdown', e => {
   if(PX.tool === 'pan'){ PX.pan = {x: e.clientX, y: e.clientY, cx: cropCx, cy: cropCy}; try{ $('pxCv').setPointerCapture(e.pointerId); }catch(_){} return; }
   const p = pxCell(e); if(!p) return;
   if(PX.tool === 'pick'){ PX.col = PX.d[p[1] * PX.cols + p[0]]; PX.tool = 'pen'; pxTools(); pxSwatches(); return; }
-  pxPush();
+  pxPush(); PX.painted = true;
   if(PX.tool === 'fill'){ pxFill(p[0], p[1]); if(PX.mirror) pxFill(PX.cols - 1 - p[0], p[1]); pxRender(); pxSync(); return; }
   PX.drawing = true; PX.last = p; pxPaint(p[0], p[1]); pxRender();
   try{ $('pxCv').setPointerCapture(e.pointerId); }catch(_){}

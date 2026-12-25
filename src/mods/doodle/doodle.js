@@ -11,7 +11,7 @@ function dpShow(on){
   if(!on){ if(!ov.hidden && !DP2.noKeep) dpKeep(ov); DP2.noKeep = false; ov.hidden = true; document.body.classList.remove('doodling'); try{ undoSync(); }catch(_){} dpZoom(1); const zs = $('zoomSlider'); if(zs){ zs.value = 100; } return; }
   if(!src){ const c = mk(384, +$('dpH').value); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); src = {el: c, w: c.width, h: c.height}; rot = 0; mirror = false; draw(); }
   let layer = null;
-  if(!document.body.classList.contains('doodling')){ if(src && src.doodled && src.base){ layer = src.dpLayer || null; DP2.base = src.base; src = src.base; src.keepView = true; draw(); } else DP2.base = src; }
+  if(!document.body.classList.contains('doodling')){ if(src && src.doodled && src.base){ layer = src.dpLayer || null; STK.pop('doodle'); DP2.base = src.base; src = src.base; src.keepView = true; draw(); } else DP2.base = src; }
   ov.width = v.width; ov.height = v.height; ov.hidden = false; document.body.classList.add('doodling'); DP2.undo = []; DP2.redo = [];
   if(layer){ ov.getContext('2d').drawImage(layer, 0, 0, ov.width, ov.height); }   /* V1.8.2: carry on where you left off */
   try{ undoSync(); }catch(_){}
@@ -51,10 +51,10 @@ function dpWire2(ov){
 }
 /* V1.8.2: leaving Doodle bakes the strokes into the picture and keeps the layer, so reopening lets you edit them */
 function dpKeep(ov){ const x = ov.getContext('2d'); let ink = false; try{ const d = x.getImageData(0, 0, ov.width, ov.height).data; for(let i = 3; i < d.length; i += 16) if(d[i]){ ink = true; break; } }catch(_){}
-  if(!ink) return; const layer = hdDraw(() => { const q = mk(ov.width, ov.height); q.getContext('2d').drawImage(ov, 0, 0); return q; }); const base = DP2.base; dpBake(); if(src && src.doodled){ src.base = base || src.base; src.dpLayer = layer; } }
+  if(!ink) return; const layer = hdDraw(() => { const q = mk(ov.width, ov.height); q.getContext('2d').drawImage(ov, 0, 0); return q; }); const base = DP2.base; dpBake(); if(src && src.doodled){ src.base = base || src.base; src.dpLayer = layer; const t = STK.list[STK.list.length - 1]; if(t && t.id === 'doodle') t.layer = layer; } }
 function dpBake(){
   const ov = $('dpStage'); if(!ov || ov.hidden) return;
-  const base = (src && src.mod === 'beta') ? src.el : current(1600); if(!base){ return; } STK.took = {id: 'doodle', el: base};
+  const steps = STK.list.length > 0, base = steps ? STK.result(1600) : (src && src.mod === 'beta') ? src.el : current(1600);   /* steps: with everything that is on, Sketch too */ if(!base){ return; } STK.took = {id: 'doodle', el: base, f: steps && STK.frame ? {...STK.frame} : null}; $('betaMod').value = 'doodle';
   const c = hdDraw(() => { const q = mk(base.width, base.height), x = q.getContext('2d'); x.drawImage(base, 0, 0); x.drawImage(ov, 0, 0, q.width, q.height); return q; });
   ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); DP2.undo = []; send(c, 'Doodle'); if(src && src.el === c || (src && src.w === c.width && src.h === c.height)){ src.doodled = true; src.base = DP2.base || null; }
 }

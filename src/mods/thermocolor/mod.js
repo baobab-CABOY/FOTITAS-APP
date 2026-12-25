@@ -5,6 +5,7 @@ defineMod({
   family: 'transform',
   on: () => !!(src && src.mod === 'thermocolor'),
   off: () => STK.giveStage('tabThermocolorCard'),
+  again: () => tcRun(),
   tabs: {Start: 'tcHint tcShow', Photos: 'tcBackHint ^tcB0 tcSat ^tcForget', Style: 'tcInks tcC1 tcC2 tcC3 tcPaper tcDots tcGrain', Adjust: 'tcShift tcTurn tcPower tcLight', Finish: 'tcPrint tcMarks tcFlip tcWait'},
   help: () => ({t: 'Thermocolor', what: '1. PRINT makes three black prints: the red, the green and the blue of your photo. 2. In Photos, take a picture of each print. 3. FOTITAS finds the black squares, lays the prints on each other and gives you the photo in colour, with the real dots of your paper. With the other inks it works like an offset press or a riso: one black print for each ink.', pic: HSVG('<circle cx="85" cy="48" r="28"/><circle cx="115" cy="48" r="28"/><circle cx="100" cy="74" r="28"/>'), ideas: ['Scratch or fold one of the three prints before you photograph it.', 'Pink and blue only: a two-colour concert poster.', 'Shift the inks a little, like a cheap comic from 1965.']}),
   reset: () => { TC.back = []; TC.h = 0; TC.photo = null; },

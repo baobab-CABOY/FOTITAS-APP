@@ -5,6 +5,7 @@ defineMod({
   family: 'root',
   on: () => !!(src && src.mod === 'autotest'),
   off: () => STK.giveStage('tabAutotestCard'),
+  again: () => atShow(),
   tabs: {Start: 'atHint ^atAll', Edit: 'atList', Adjust: 'atWait atFeed atCode', Finish: 'atOne'},
   help: () => ({t: 'Printer auto test', what: 'Choose the tests, change their numbers, touch PRINT: the printer makes them one after the other, each with its name above. ■ stops everything.', pic: HSVG('<path d="M60 20h80v80H60zM70 34h60M70 48h40M70 62h60M70 76h20"/>'), ideas: ['Run it once with a new roll and keep the paper.', 'Print the darkness test with two brands of paper.', 'Send the photo of the result to the Printer Doctor.']}),
   sizes: [],   /* a test must be the printer's own dots */

@@ -23,7 +23,7 @@ setInterval(capLiveLabel, 700);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabGrid .tab-toggle, #lfGrid .tab-toggle'); if(!t) return; if(capOpen() && !slitActive){ ['scan', 'booth'].forEach(k => { $(k + 'Panel').hidden = true; }); $('btnBoothMenu').classList.remove('active'); $('btnScanMenu').classList.remove('active'); capLiveLabel(); } }, true);
 
 /* Decoupage: opening it cuts the photo out (so it is ON, with its switch, like the other mods) */
-document.querySelector('#tabCollageCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabCollageCard').classList.contains('open') && src && !src.mod && !src.pano){ try{ cutOriginal = null; cutEdits = null; cutRun(); }catch(_){} } }, 60));
+document.querySelector('#tabCollageCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabCollageCard').classList.contains('open') && src && !MOD_ON.tabCollageCard()) $('btnCutout').click(); }, 60));
 /* General: live view size, filter + crop button colours */
 setInterval(() => {
   $('btnLiveFx').classList.toggle('fx-on', !!liveFx && !viewRaw); $('btnLiveFx').classList.toggle('fx-off', !liveFx || !!viewRaw);

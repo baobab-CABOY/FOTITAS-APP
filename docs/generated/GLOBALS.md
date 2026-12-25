@@ -18,7 +18,7 @@ None.
 - `src/core/framing.js` (19): applyZoom, canvasAllowed, clampCrop, cropRect, cvF, fitView, frameAxis, frameHalf, frameMode, frameMove, frameNew, frameReset, frameZoom, liveRect, pxView, stageMaxH, stageW, viewOnlyZoom, zoomChanged
 - `src/core/frame.js` (3): composeWithFrame, drawFrameDeco, getStampText
 - `src/core/mods/controls.js` (1): modControl
-- `src/core/mods/host.js` (4): defineMod, modOff, modPictureBack, modResetAll
+- `src/core/mods/host.js` (6): defineMod, modOff, modPictureBack, modResetAll, modSet, modShapes
 - `src/mods/look/mod.js` (0)
 - `src/mods/frame/mod.js` (0)
 - `src/mods/strip/mod.js` (0)

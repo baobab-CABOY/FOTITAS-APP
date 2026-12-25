@@ -13,10 +13,11 @@
   const iconOf = c => { const i = c.querySelector(':scope > .tab-toggle .ti'); return i ? i.cloneNode(true) : el('i'); };
 
   /* ---- 2. the head of the open mod ---- */
-  const back = el('div', 'blkBack'), head = el('div', 'blkHead'), x = el('button', 'blkX', '', '✕'), name = el('b', 'blkName');
-  head.append(x, name); body.append(back, head);
+  const back = el('div', 'blkBack'), head = el('div', 'blkHead'), x = el('button', 'blkX', '', '✕'), name = el('b', 'blkName'), sw = el('button', 'blkSw', 'mod-sw'); sw.setAttribute('role', 'switch'); sw.append(el('i'), el('b'));
+  head.append(x, name, sw); body.append(back, head);
   const toggle = c => c.querySelector(':scope > .tab-toggle');
   x.addEventListener('click', () => { if(cur) toggle(cur).click(); });
+  sw.addEventListener('click', () => { if(cur && MOD_ON[cur.id]) modSet(cur.id, !MOD_ON[cur.id]()); state(); });   /* on / off without closing: before and after */
 
 
   /* ---- 3. the Roll bar ---- */
@@ -53,6 +54,7 @@
   }
   function place(){ root.style.setProperty('--blkTop', px(body.classList.contains('blk-side') ? 4 : $('mainStageCard').getBoundingClientRect().bottom + 4)); }
   function state(){
+    { const id = cur && cur.id, on = !!(id && MOD_ON[id] && MOD_ON[id]()), show = on || !!(id && modLoaded(id)); sw.hidden = !show; if(show){ sw.classList.toggle('off', !on); sw.setAttribute('aria-checked', String(on)); sw.lastChild.textContent = on ? 'ON' : 'OFF'; } }
     x.title = T('Close (the mod stays on)'); x.setAttribute('aria-label', x.title);
     lbl.textContent = '🎞 ' + T('Roll'); num.textContent = historyQueue.length || ''; chev.textContent = rollOpen ? '▾' : '▴';
     if(window.stageSync) window.stageSync();

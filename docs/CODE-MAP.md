@@ -6,7 +6,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
-| `css/app.css` | – | 162 | 1472 | – |
+| `css/app.css` | – | 163 | 1476 | – |
 | `vendor/timini/catalog.js` | – | 41 | 4 | (data / vendor) |
 | `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
 | `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
@@ -17,10 +17,10 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/core/framing.js` | – | 5 | 62 | 21: viewOnlyZoom, canvasAllowed, cvF, frameHalf, frameClamp, clampCrop, cropRect, frameMode, frameAxis, frameMove, frameZoom, frameReset, frameNew, frameChanged, liveRect, stageW, stageMaxH, fitView, applyZoom, zoomChanged, pxView |
 | `src/core/frame.js` | – | 17 | 195 | 4: getStampText, drawFrameDeco, box, composeWithFrame |
 | `src/core/mods/controls.js` | – | 2 | 17 | 2: modControl, make |
-| `src/core/mods/host.js` | – | 3 | 37 | 7: defineMod, modList, modOnMap, modHelp, modOff, modPictureBack, modResetAll |
+| `src/core/mods/host.js` | – | 5 | 48 | 10: defineMod, modList, modOnMap, modHelp, modOff, modLoaded, modSet, modShapes, modPictureBack, modResetAll |
 | `src/mods/look/mod.js` | – | 5 | 67 | 0:  |
-| `src/mods/frame/mod.js` | – | 5 | 73 | 0:  |
-| `src/mods/strip/mod.js` | – | 4 | 77 | 0:  |
+| `src/mods/frame/mod.js` | – | 5 | 74 | 0:  |
+| `src/mods/strip/mod.js` | – | 5 | 78 | 0:  |
 | `src/mods/mural/mod.js` | – | 5 | 79 | 0:  |
 | `src/mods/dexp/mod.js` | – | 4 | 91 | 0:  |
 | `src/mods/sticker/mod.js` | – | 8 | 126 | 0:  |
@@ -51,9 +51,9 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/video/mod.js` | – | 1 | 18 | 0:  |
 | `src/mods/diy/mod.js` | – | 2 | 24 | 0:  |
 | `src/mods/store/mod.js` | – | 2 | 26 | 0:  |
-| `src/mods/autotest/mod.js` | – | 2 | 24 | 0:  |
-| `src/mods/testprints/mod.js` | – | 3 | 31 | 0:  |
-| `src/mods/thermocolor/mod.js` | – | 4 | 39 | 0:  |
+| `src/mods/autotest/mod.js` | – | 2 | 25 | 0:  |
+| `src/mods/testprints/mod.js` | – | 3 | 32 | 0:  |
+| `src/mods/thermocolor/mod.js` | – | 4 | 40 | 0:  |
 | `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
 | `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
 | `legacy/01c-picture-engine.js` | – | 38 | 715 | 28: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, ditherGrayToMono, add, kidFace, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
@@ -75,7 +75,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/01j-shell.js` | – | 16 | 167 | 13: restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modSwSync, decorateTabToggle |
 | `legacy/01k-profiles.js` | – | 10 | 153 | 19: acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete |
 | `legacy/01l-help.js` | – | 17 | 157 | 13: HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender |
-| `src/mods/decoupage/decoupage.js` | – | 28 | 350 | 21: cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutHD, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end |
+| `src/mods/decoupage/decoupage.js` | – | 28 | 351 | 21: cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutHD, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end |
 | `legacy/01m-community.js` | – | 77 | 679 | 62: badWords, ideaOnePager, mono, wrap, commSettingsText, commOpenShare, commPost, commOpen, commClose, commDate, activeModNames, commToRoll, commReportPicker, commCard, commLoadMore, commRender, musOpts, musApply, musShow, musClockDraw, hand, musHideOn, musIsColour, musItemsFilterAsync, musHideRender, musItemsFilter, musSevenSeg, dig, museumStart, museumShow, museumBar, museumStop, musTagsOn, musTagsRender, musDemo, musPreviewStart, step, musPreviewStop, agreeKey, agreeHas, agreeAsk, done, noServer, needCloudUser, profileOpen, profileRender, profClose, pubLoad, savedRender, chalPick, chalToday, chalOpenCard, chalGo, chalOn, chalDone, chalRender, voteRender, voteSuggest, sw, addC, voteList, votePoll |
 | `legacy/01n-cloud.js` | – | 38 | 435 | 29: cloudOn, cloudLib, cloud, sbOk, dataUrlBlob, cloudUuid, cloudMsg, cloudApply, cloudPushSettings, mb, blobToCanvas, cloudSaveCurrent, cloudRender, cloudOpen, cloudClose, cloudRoles, admUrl, admPostCard, admBanForm, admPosts, admStats, cnt, adminRender, cloudStart, cloudUname, cloudAuth, cloudSignOut, cloudDeleteAccount, T |
 | `src/mods/selfomaton/selfomaton.js` | – | 10 | 128 | 13: soSync, soStart, soStatus, soTick, soCountdown, kidFrameNow, soFrame, soFlash, soStrip, soScan, soGo, soStop, soUnlock |
@@ -131,7 +131,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08d-search.js` | – | 7 | 56 | 7: srchNorm, srchBuild, srchRender, srchOpen, srchClose, rowOf, setM |
 | `src/mods/stereo/adjust.js` | – | 2 | 26 | 2: stCardCanvas, stShow |
 | `src/mods/diy/engine.js` | – | 22 | 170 | 22: UMOD, has, N, bad, str, NAMES, fromOpen, parse, num, clamp, ref, val, cv, ctx, px, lum, lut, conv, remap, draw, run, hdSide |
-| `src/mods/diy/diy.js` | – | 9 | 77 | 10: umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender |
+| `src/mods/diy/diy.js` | – | 9 | 78 | 10: umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender |
 | `src/mods/video/photobooth.js` | – | 6 | 62 | 10: pbBuild, pbCam, pbOpen, pbClose, pbFrame, pbCompose, pbTick, pbDemo, tick, pbSnap |
 | `src/mods/video/record.js` | – | 3 | 31 | 6: vrStart, pick, loop, vrStop, vrBadge, vrDone |
 | `legacy/08e-welcome.js` | – | 9 | 84 | 11: obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T |
@@ -175,7 +175,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
-| `src/core/mods/stack.js` | – | 11 | 82 | 8: grab, quietly, bake, outOf, inOf, asSrc, again, boardAway |
+| `src/core/mods/stack.js` | – | 13 | 95 | 13: grab, quietly, bake, cut, outOf, inOf, lastOn, asSrc, inked, cropInside, show, boardAway, penDown |
 | `src/mods/autotest/autotest.js` | – | 10 | 55 | 9: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atTick |
 | `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
 | `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
@@ -184,5 +184,5 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
 | `src/core/mods/panel.js` | – | 4 | 35 | 6: modPanel, only, show, add, put, modReveal |
 | `src/app/undo.js` | – | 12 | 97 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
-| `src/app/blocks.js` | – | 8 | 97 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |
+| `src/app/blocks.js` | – | 9 | 99 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |
 | `src/app/stage.js` | – | 12 | 93 | 12: doodling, look, loupeSet, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |
