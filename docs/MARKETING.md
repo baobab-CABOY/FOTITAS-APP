@@ -19,17 +19,22 @@ Last updated 2026-12-25. **Proposal, not decided by the owner yet.** The order o
 
 Before paying for any ad: name search for FOTITAS (`LAUNCH-CHECKLIST.md` E).
 
-## 2. The first three videos (made 2026-12-25)
+## 2. The first eight videos (redone 2026-12-25)
 
-Built with [Shipreel](https://github.com/reidwcoleman/shipreel) (text, timing, render) from pictures the real app made (V1.9.7). MP4, 1080 x 1920. Files were sent to the owner; they are not in the repo. Original sound; cat photo "Chelsea" by Stéfan van der Walt, CC0 (scikit-image).
+Look: the owner's Cat printer mascot, sticker labels and Cute colours from the "FOTITAS icon sets" design, his cat photo, his real printer clip and his photo of seven printers. Every print on the mascot's paper is a picture the real app made (V1.9.7). MP4, 1080 x 1920, original sound. Files were sent to the owner; they are not in the repo. They replace the three videos with the yellow printer.
 
-| Post | Video | Length | Caption to paste |
-|---|---|---|---|
-| 1st | **Cat invoice**: "my cat has lived here 4 years and never paid rent" | 18 s | What does your pet owe you? Tell me and I'll make the invoice. Made with FOTITAS. #catsoftiktok #thermalprinter |
-| 2nd | **Only black dots**: starts inside the dots, pulls out to the cat, loops | 10.6 s | At what second did you see the cat? Made with FOTITAS. #thermalprinter #pixelart |
-| 3rd | **1 cat photo, 14 prints** | 12.6 s | Which number goes on your fridge? Made with FOTITAS. #thermalprinter #miniprinter |
+| Post | Video | Length | Real printer footage | Caption to paste |
+|---|---|---|---|---|
+| 1 | **Cat invoice**: "my cat pays zero rent" | 16 s | yes | What does your pet owe you? #catsoftiktok #thermalprinter |
+| 2 | **Guess the photo** while it prints | 13 s | yes, most of it | At what second did you get it? #thermalprinter #guess |
+| 3 | **Only dots**: zoom out of the cat's eye, loops | 13 s | yes | When did you see the cat? #thermalprinter #pixelart |
+| 4 | **7 printers, 1 photo**: vote | 12 s | photo | Vote 1 to 7. #miniprinter #thermalprinter |
+| 5 | **My cat's week** in 7 prints | 14 s | no | Which day are you? #catsoftiktok |
+| 6 | **Night shift** of a tiny printer | 15 s | no | Be nice to your printer. #thermalprinter |
+| 7 | **My cat dropped a single** | 15 s | yes | What is your cat's hit song? #catsoftiktok |
+| 8 | **1 cat, 12 prints** | 14 s | no | Which number goes on your fridge? #miniprinter |
 
-**The yellow printer is a cartoon, not proof of a print.** Never use these clips as "works with" evidence. The strongest next step is to replace the cartoon with a real print of the same picture.
+The mascot is a cartoon, not proof of a print. The printer clip is sped up in every video. The printers have drawn faces that also cover brand names. The end card says "free web beta" with the web address: change it to the App Store when 1.0 is out.
 
 ## 3. Film these with a real printer (about one hour)
 
