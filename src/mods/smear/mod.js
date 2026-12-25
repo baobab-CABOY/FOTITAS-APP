@@ -5,6 +5,7 @@ defineMod({
   family: 'make',
   on: () => bmOn('smear'),
   help: () => ({t: 'Time Smear', what: 'Records a few seconds of video, then turns time into a picture: strobe, trails, photo-finish, melt, long exposure, slices, ripple.', pic: HSVG('<path d="M20 90c30-60 60 0 90-40s40 0 70-30"/><path d="M20 70c30-60 60 0 90-40"/>'), ideas: ['A friend jumping 7 times.', 'Cars as light trails at night.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabSmearCard" data-bm="smear">
   <button type="button" class="tab-toggle" data-target="tabSmearBody"><span class="chev">🌊 Time Smear</span><span class="tab-dot" id="dotSmear"></span></button>
   <div class="tab-body" id="tabSmearBody" hidden>

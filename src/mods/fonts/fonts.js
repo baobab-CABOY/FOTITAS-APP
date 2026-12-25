@@ -40,7 +40,8 @@ async function fontAdd(rec){
   LBL_FONTS[rec.key] = '{s}px "' + fam + '",sans-serif';
   if(!FONTS_MINE.some(f => f.key === rec.key)) FONTS_MINE.push({key: rec.key, name: rec.name});
 }
-function fnPreview(){
+function fnPreview(){ hdDraw(fnPreview0); }
+function fnPreview0(){
   if(!$d('tabFontCard') || !$d('tabFontCard').classList.contains('open')) return;
   const k = $d('fnGlobal').value, t = $d('fnSample').value || 'Be bold, italicize!', c = document.createElement('canvas'); c.width = W; const x = c.getContext('2d');
   let s = 64; for(; s > 12; s -= 2){ x.font = fontCss(k, s); if(wrapCanvasText(x, t, W - 32).length * s * 1.2 <= 260) break; }
@@ -61,7 +62,8 @@ function fontGlobalSet(k){
   FONT_GLOBAL = k; try{ localStorage.setItem('fotitasFont', k); }catch(_){}
   ['lblFont', 'frameFont', 'bnFont', 'unFont', 'ppFont', 'fnGlobal', 'z8Font'].forEach(id => { const s = $d(id); if(s && [...s.options].some(o => o.value === k)){ s.value = k; s.dispatchEvent(new Event('change', {bubbles: true})); } });
 }
-function fontTestPage(){
+function fontTestPage(){ hdDraw(fontTestPage0); }
+function fontTestPage0(){
   const all = [...FONT_LIST, ...FONTS_MINE.map(f => [f.key, f.name])].filter(([k]) => fontActive(k)), rowH = 58, c = document.createElement('canvas'); c.width = W; c.height = 40 + all.length * rowH + 20;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#000'; x.textBaseline = 'top';
   x.font = 'bold 18px "Space Mono",monospace'; x.fillText('FONT TEST · ' + new Date().toISOString().slice(0, 10), 10, 10);

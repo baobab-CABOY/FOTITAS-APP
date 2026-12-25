@@ -11,7 +11,7 @@ const fmEl = id => FM_KEPT ? FM_KEPT[id] : $(id);
 const fmKeep = () => { const o = {x: FM_X}; ['fmZoom', 'fmSpin', 'fmFade', 'fmLayers', 'fmLine'].forEach(id => { const e = $(id); if(e) o[id] = {value: e.value, checked: e.checked}; }); return o; };
 /* the mirrored picture, with its HD recipe */
 function fmPicture(photo, mode, amt, pos){ const kept = fmKeep();
-  return hdRecipe(funnyMirror(photo, mode, amt, pos), side => { const x = FM_X; try{ FM_KEPT = kept; FM_X = kept.x; return funnyMirror(modPicture(photo, side), mode, amt, pos, side); } finally { FM_KEPT = null; FM_X = x; } }); }
+  return hdRecipe(funnyMirror(photo, mode, amt, pos), side => { const x = FM_X; try{ FM_KEPT = kept; FM_X = kept.x; return funnyMirror(modPicture(photo, side), mode, amt, pos, side); } finally { FM_KEPT = null; FM_X = x; } }, photo); }
 function fmKaleido(a, W, H, n, cyf, cxf){
   const ad = a.getContext('2d').getImageData(0, 0, W, H).data, c = mk(W, H), x = c.getContext('2d'), od = x.createImageData(W, H), cx = W * (cxf || .5), cy = H * cyf, seg = Math.PI * 2 / n, spin = +((fmEl('fmSpin') || {}).value || 0) * Math.PI / 180;
   for(let y = 0; y < H; y++) for(let xx = 0; xx < W; xx++){

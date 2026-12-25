@@ -41,7 +41,8 @@ function smear(frames, mode){
   }
   return c;
 }
-function smRender(){
+function smRender(){ hdDraw(smRender0); }
+function smRender0(){
   if(!SM.frames || SM.frames.length < 2){ msg('Record a clip first.'); return; }
   const m = $('ssMode').value, f = SM.frames; let c;
   if(m === 'strobe') c = smStrobe(f, +$('ssSens').value);
@@ -51,14 +52,14 @@ function smRender(){
   send(o, 'Time smear · ' + SM_LABEL[m]);
 }
 const slitRun = guard('Time smear', async () => {
-  const dur = +$('ssDur').value, F = Math.min(96, Math.round(dur * 12)), frames = [];
+  const dur = +$('ssDur').value, fine = hdOn(), F = Math.min(fine ? 72 : 96, Math.round(dur * 12)), fw = fine ? 512 : 320, fh = fw * 3 / 4, frames = [];   /* HD on while recording: bigger frames, a few less (memory) */
   await runCam(async () => {
     if(!(await countdown(3, 'get ready'))) return;
     const t0 = performance.now();
     for(let i = 0; i < F; i++){
       if(!stream || B.abort) return;
       setLiveCountdown('● ' + Math.max(0, dur - (performance.now() - t0) / 1000).toFixed(1) + 's');
-      const c = grabFrameCanvas(false); if(c){ const d = mk(320, 240); cover(d.getContext('2d'), c, 0, 0, 320, 240); frames.push(d); }
+      const c = grabFrameCanvas(false); if(c){ const d = mk(fw, fh); cover(d.getContext('2d'), c, 0, 0, fw, fh); frames.push(d); }
       await sleep(Math.max(0, t0 + (i + 1) * dur * 1000 / F - performance.now()));
     }
     setLiveCountdown(null);

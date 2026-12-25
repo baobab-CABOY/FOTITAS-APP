@@ -155,7 +155,8 @@ function computeStereoAlignment(cvL, cvR){
   };
 }
 
-function autoAlignAndComposeStereo(recompute = true){
+function autoAlignAndComposeStereo(recompute = true){ hdDraw(() => stereoCompose(recompute)); }
+function stereoCompose(recompute){
   const smod = nextSrcMod || 'stereo';
   if(!stereoL || !stereoR){
     log('Load or snap both Left and Right images first.','err');
@@ -206,14 +207,7 @@ function autoAlignAndComposeStereo(recompute = true){
   const mode = $('stereoMode').value;
   if(mode === 'anaglyph'){
     const out = document.createElement('canvas'); out.width = cw; out.height = ch;
-    const octx = out.getContext('2d');
-    const idL = rectL.getContext('2d').getImageData(0, 0, cw, ch).data;
-    const idR = rectR.getContext('2d').getImageData(0, 0, cw, ch).data;
-    const outId = octx.createImageData(cw, ch);
-    for(let i = 0; i < idL.length; i += 4){
-      outId.data[i] = idL[i]; outId.data[i+1] = idR[i+1]; outId.data[i+2] = idR[i+2]; outId.data[i+3] = 255;
-    }
-    octx.putImageData(outId, 0, 0);
+    hdPixels(out, [rectL, rectR], (o, [idL, idR]) => { for(let i = 0; i < idL.length; i += 4){ o[i] = idL[i]; o[i+1] = idR[i+1]; o[i+2] = idR[i+2]; o[i+3] = 255; } });
     sidewaysBanner = false; 
     src = {el: out, w: cw, h: ch, mod: smod}; rot = 0; draw();
     return;

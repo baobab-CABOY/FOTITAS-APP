@@ -15,7 +15,7 @@ function rawCanvas(el, w, h){
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
   c.getContext('2d').drawImage(el, 0, 0, c.width, c.height);
-  return c;
+  return hdCopyOf(c, el);
 }
 
 function setDexpSide(slot, el, w, h){
@@ -60,7 +60,8 @@ async function captureDexpSlot(slot){
   if(snap){ setDexpSide(slot, snap, snap.width, snap.height); stopCam(); }
 }
 
-function combineDoubleExposure(andScroll){
+function combineDoubleExposure(andScroll){ hdDraw(() => dexpCombine(andScroll)); }
+function dexpCombine(andScroll){
   if(!dexpA || !dexpB){
     if(andScroll) log('Capture or load both Exposure A and Exposure B first.','err');
     return;
@@ -99,13 +100,8 @@ function combineDoubleExposure(andScroll){
   const bdy = (ch - bdh) / 2 + (by / 100) * Math.max(40, (bdh - ch) / 2 + ch * 0.25);
   { const r = (+$('dexpBR').value || 0) * Math.PI / 180; $('dxbrv').textContent = $('dexpBR').value + '°'; bctx.save(); bctx.translate(cw / 2, ch / 2); bctx.rotate(r); bctx.translate(-cw / 2, -ch / 2); bctx.drawImage(dexpB, bdx, bdy, bdw, bdh); bctx.restore(); }
 
-  const dA = actx.getImageData(0, 0, cw, ch).data;
-  const dB = bctx.getImageData(0, 0, cw, ch).data;
-
   const out = document.createElement('canvas'); out.width = cw; out.height = ch;
-  const octx = out.getContext('2d');
-  const outId = octx.createImageData(cw, ch);
-
+  hdPixels(out, [cA, cB], (o, [dA, dB]) => {
   for(let i = 0; i < dA.length; i += 4){
     const lumA = 0.299*dA[i] + 0.587*dA[i+1] + 0.114*dA[i+2];
     const lumB = 0.299*dB[i] + 0.587*dB[i+1] + 0.114*dB[i+2];
@@ -130,11 +126,10 @@ function combineDoubleExposure(andScroll){
     }
 
     const v = Math.max(0, Math.min(255, Math.round(val)));
-    outId.data[i] = outId.data[i+1] = outId.data[i+2] = v;
-    outId.data[i+3] = 255;
+    o[i] = o[i+1] = o[i+2] = v;
+    o[i+3] = 255;
   }
-
-  octx.putImageData(outId, 0, 0);
+  });
   clearInterval(wiggleTimer); wiggleTimer = null;
   sidewaysBanner = false; 
   src = {el: out, w: cw, h: ch, mod: 'dexp'}; rot = 0; stopCam(); draw();

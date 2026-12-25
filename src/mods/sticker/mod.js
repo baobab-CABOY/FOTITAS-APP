@@ -7,6 +7,7 @@ defineMod({
   help: () => ({t: 'Sticker', what: 'Useful signs (arrows, warnings, medicine, cold food…), cute drawings, labels in any size or grid, QR codes. Keep the ones you like in ★ Favorites.',
     pic: HSVG('<path d="M30 20h60v70H30z"/><path d="M40 35h40M40 47h40M40 59h28"/><path d="M130 30c8-14 30-4 22 10l-11 14-11-14c-8-14 14-24 22-10" fill="#111"/><rect x="118" y="66" width="56" height="26" stroke-dasharray="5 4"/>'),
     ideas: ['Cat-eye stickers for everyone at a party.', 'Print a to-do list each morning.', 'Tickets for a pretend show with kids.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabZineCard">
   <button type="button" class="tab-toggle" data-target="tabZineBody">
     <span class="chev">🏷 Sticker</span>

@@ -6,6 +6,7 @@ defineMod({
   help: () => ({t: 'Mod Store', what: 'Choose which modules show in your app. Removing one only hides it; add it back any time.',
     pic: HSVG('<rect x="25" y="20" width="40" height="30"/><rect x="80" y="20" width="40" height="30"/><rect x="135" y="20" width="40" height="30" stroke-dasharray="5 4"/><rect x="25" y="62" width="40" height="30"/><rect x="80" y="62" width="40" height="30" stroke-dasharray="5 4"/>'),
     ideas: ['Minimal kit for a workshop with beginners.', 'Hide what you never use to keep it calm.']}),
+  sizes: [],   /* makes no picture */
   panel: String.raw`<div class="card tab-card mod-card" id="tabModCard">
   <button type="button" class="tab-toggle" data-target="tabModBody">
     <span class="chev">🧩 Mod Store <small class="beta-tag">BETA</small></span>

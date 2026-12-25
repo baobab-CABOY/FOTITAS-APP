@@ -81,4 +81,5 @@ document.querySelector('#tabStoryCard > .tab-toggle').addEventListener('click', 
   const fs = $('ssFont'), ref = $('lblFont'); if(ref && fs.options.length < 3){ const cur = fs.value; fs.innerHTML = ref.innerHTML; fs.value = [...fs.options].some(o => o.value === 'typewriter') ? 'typewriter' : (cur || fs.options[0].value); }
   if(SS.items.length && !(src && src.mod === 'story')) ssApply(true); }, 40));
 try{ addModSwitch('tabStoryCard'); }catch(_){}
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+ssPanel = hdFn(ssPanel); ssStrip = hdFn(ssStrip);

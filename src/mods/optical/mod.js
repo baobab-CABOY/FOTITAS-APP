@@ -11,6 +11,7 @@ defineMod({
   help: () => ({t: 'Optical', what: 'Op-art generator: moiré rings, spirals, waves and more. Set a paper length to print one long continuous strip.',
     pic: HSVG('<circle cx="100" cy="55" r="40"/><circle cx="100" cy="55" r="28"/><circle cx="100" cy="55" r="16"/><circle cx="108" cy="50" r="40"/>'),
     ideas: ['A 3 m spiral strip as a party streamer.', 'Moiré rings behind a word.', 'Kaleidoscope folds for a hypnotic poster.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabOpticCard">
   <button type="button" class="tab-toggle" data-target="tabOpticBody">
     <span class="chev">🌀 Optical</span>

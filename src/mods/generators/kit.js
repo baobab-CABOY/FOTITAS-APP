@@ -23,7 +23,7 @@ function defineGen(def){
   (def.controls || []).forEach(c => box.append(modControl({id: 'g_' + def.id + '_' + c.k, type: KIND[c.t] || 'text', label: c.l, value: c.v, min: c.min, max: c.max, step: c.step, options: c.o, placeholder: c.ph, maxLength: c.t === 'area' ? 0 : c.max || 60}).el));
   const opts = () => { const o = {}; (def.controls || []).forEach(c => { const e = $('g_' + def.id + '_' + c.k); if(!e) return; o[c.k] = c.t === 'check' ? e.checked : c.t === 'range' ? +e.value : e.value; }); return o; };
   def.opts = opts;
-  const run = (quiet) => { let c; try{ c = def.render(opts(), def.photo ? genPhoto() : null); }catch(e){ log(def.name + ': ' + errStr(e), 'err'); return; } if(!c) return;
+  const run = (quiet) => { let c; try{ c = hdDraw(() => def.render(opts(), def.photo ? genPhoto() : null)); }catch(e){ log(def.name + ': ' + errStr(e), 'err'); return; } if(!c) return;
     try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'gen:' + def.id, bypass: !!def.bypass}; draw(); try{ updTabDots(); }catch(_){} if(!quiet){ scrollToStage(); log(def.icon + ' ' + def.name + ' (' + c.width + '×' + c.height + ')', 'ok'); } };
   def.run = run;
   const btns = card.querySelector('.gen-btns'); const go = pillBtn(def.go || '▶ Make it'); go.classList.add('cap-start'); go.addEventListener('click', () => run(false)); btns.appendChild(go);

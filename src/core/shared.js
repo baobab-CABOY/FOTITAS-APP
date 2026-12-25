@@ -16,10 +16,13 @@ function fitCanvas(el, maxSide){
   const w = el.videoWidth || el.naturalWidth || el.width, h = el.videoHeight || el.naturalHeight || el.height;
   const k = Math.min(1, maxSide / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, 0, 0, c.width, c.height); return c;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, 0, 0, c.width, c.height); return hdCopyOf(c, el);
 }
 /* HD: a mod that makes a picture says here how to make that very picture again, bigger: hdRecipe(canvas, side => canvas, input).
    The recipe keeps its own photo and settings, so it stays right when the person changes photo, mod or slider, or takes an older picture from the Roll.
    It lives with the canvas and is forgotten with it (never saved): without a recipe, HD export uses the picture as it is. */
 const HD_RECIPES = new WeakMap();
 function hdRecipe(canvas, make, input){ HD_RECIPES.set(canvas, {make, input}); return canvas; }
+/* c is a smaller copy of the whole picture el: HD takes it from el again. Not for a video (it has moved on). */
+function hdCopyOf(c, el){ const r = hdOf(el), n = Math.max(el.naturalWidth || el.width, el.naturalHeight || el.height); if(el.videoWidth || !(r || n > Math.max(c.width, c.height))) return c;
+  return hdRecipe(c, side => (r && r.make(side)) || (n <= side ? el : fitCanvas(el, side))); }

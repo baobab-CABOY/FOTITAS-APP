@@ -6,6 +6,7 @@ defineMod({
   on: () => !!(src && src.mod === 'blend'),
   tabs: {Photos: '~fb-slots ^fbSwap fbMsg', Style: 'fbT fbArea fbStyle fbWhoRow fbPiecesRow', Adjust: 'fbFeatherRow fbSize fbShape fbTone fbMesh'},
   help: () => ({t: 'Face Blend', what: 'Add face A and face B: the faces are found automatically, warped to the shape in between and mixed. The face model (about 19 MB) downloads the first time you open this mod.', pic: HSVG('<circle cx="70" cy="58" r="34"/><circle cx="130" cy="58" r="34"/>'), ideas: ['You and your best friend as one person.', 'Parent + child.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card blend-card" id="tabBlendCard">
   <button type="button" class="tab-toggle" data-target="tabBlendBody">
     <span class="chev">🎭 Face Blend</span>

@@ -5,6 +5,7 @@ defineMod({
   family: 'experience',
   on: () => !!VR.rec || !!(window.VID && VID.on),
   reset: () => { if(window.VID && VID.on) vidMode(false); },
+  live: true,   /* made while it records or prints: SD only */
   panel: String.raw`<div class="card tab-card" id="tabVideoCard">
   <button type="button" class="tab-toggle" data-target="tabVideoBody"><span class="chev">🎬 Video</span></button>
   <div class="tab-body" id="tabVideoBody" hidden>

@@ -8,6 +8,7 @@ defineMod({
   idle: () => !mfWorked() && $('mfBg').value === 'keep',
   reset: () => { clearTimeout(MF.t); cancelAnimationFrame(MF.raf); MF.base = null; MF.lastOut = null; MF.hasMask = false; MF.maps = {}; MF.srcKey = null; MF.src = null; },
   tabs: {Paint: 'mfTools mfSize mfStr mfAmt mfTarget ^mfClear', Subject: '^mfAuto mfShow mfModel mfFeather mfGrow mfCut mfMsg', Background: 'mfBg mfOtherBox'},
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabMaskCard">
   <button type="button" class="tab-toggle" data-target="tabMaskBody"><span class="chev">🦌 Mask &amp; Fawn</span></button>
   <div class="tab-body" id="tabMaskBody" hidden>

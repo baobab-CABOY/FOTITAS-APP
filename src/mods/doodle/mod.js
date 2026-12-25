@@ -7,6 +7,7 @@ defineMod({
   off: () => { try{ DP2_noKeep(); dpShow(false); dpZoom(1); }catch(_){} if(src && src.doodled && src.base){ src = src.base; src.keepView = true; } },
   reset: () => { DP2_noKeep(); dpShow(false); document.body.classList.remove('doodling'); },
   help: () => ({t: 'Doodle (BETA)', what: 'Draw on the main picture with ink, pencil, marker or spray, with rulers, symmetry and a grid.', pic: HSVG('<path d="M30 90c20-40 40-50 60-20s40 10 60-40"/>'), ideas: ['Moustaches on everyone.', 'A symmetrical mandala.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabDoodleCard" data-bm="doodle">
   <button type="button" class="tab-toggle" data-target="tabDoodleBody"><span class="chev">🖍 Doodle <i class="beta-chip">BETA</i></span><span class="tab-dot" id="dotDoodle"></span></button>
   <div class="tab-body" id="tabDoodleBody" hidden>

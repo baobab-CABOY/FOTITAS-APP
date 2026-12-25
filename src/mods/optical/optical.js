@@ -189,13 +189,12 @@ function opticPatternCanvas(P, totalH, yMap, gOf){
   let {pat, f1, f2, ox, oy, warp, pinch, folds, phase, poster, cosT, sinT, foldSector} = P;
   const B = P;   /* V1.8.0 "evolve": every parameter drifts along the strip with unrelated periods, so it never repeats */
   const c = document.createElement('canvas'); c.width = W; c.height = totalH;
-  const ctx = c.getContext('2d');
-  const id = ctx.createImageData(W, totalH);
+  hdPixels(c, [], (px, _, w1, h1, q) => {   /* q = 1 in SD; in HD every dot is worked out again, q times finer */
   const cx = W / 2, cy = 192;
   const maxR = Math.hypot(cx, cy);
 
-  for(let yy = 0; yy < totalH; yy++){
-    const y = yMap(yy);
+  for(let y1 = 0; y1 < h1; y1++){
+    const yy = y1 / q, y = yMap(yy);
     if(B.seamless){ const g = gOf ? gOf(yy) : yy, i = Math.floor(g / 384), t = (g - i * 384) / 384, sm = t * t * (3 - 2 * t), R = (k, n) => { const v = Math.sin((i + n) * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }, L = k => R(k, 0) + (R(k, 1) - R(k, 0)) * sm;
       f1 = B.f1 * (1 + 0.4 * L(1)); f2 = B.f2 * (1 + 0.4 * L(2)); warp = B.warp * (1 + 0.35 * L(3)); phase = B.phase + 3 * L(4); ox = B.ox + 60 * L(5); oy = B.oy + 60 * L(6);
       const tw = (B.twistDeg + 60 * L(7)) * Math.PI / 180; cosT = Math.cos(tw); sinT = Math.sin(tw); }
@@ -204,8 +203,8 @@ function opticPatternCanvas(P, totalH, yMap, gOf){
       warp = B.warp * (1 + 0.3 * Math.sin(g / 2110 + 2)); phase = B.phase + g * 0.0035;
       ox = B.ox + 40 * Math.sin(g / 1090); oy = B.oy + 40 * Math.cos(g / 1490);
       const tw = (B.twistDeg + 25 * Math.sin(g / 2570)) * Math.PI / 180; cosT = Math.cos(tw); sinT = Math.sin(tw); }
-    for(let x = 0; x < W; x++){
-      const dx0 = x - cx, dy0 = y - cy;
+    for(let x1 = 0; x1 < w1; x1++){
+      const x = x1 / q, dx0 = x - cx, dy0 = y - cy;
       let dx = dx0 * cosT - dy0 * sinT;
       let dy = dx0 * sinT + dy0 * cosT;
       let r = Math.hypot(dx, dy);
@@ -257,11 +256,10 @@ function opticPatternCanvas(P, totalH, yMap, gOf){
         normLum = Math.round(normLum / step) * step;
       }
       const lum = Math.max(0, Math.min(255, Math.round(normLum)));
-      const j = (yy * W + x) * 4;
-      id.data[j] = id.data[j+1] = id.data[j+2] = lum; id.data[j+3] = 255;
+      const j = (y1 * w1 + x1) * 4;
+      px[j] = px[j+1] = px[j+2] = lum; px[j+3] = 255;
     }
-  }
-  ctx.putImageData(id, 0, 0);
+  } });
   return c;
 }
 
@@ -304,22 +302,11 @@ function applyOverallTextOverlay(baseCv, P){
 
   if(P.txtMode === 'warp'){
     const warped = document.createElement('canvas'); warped.width = w; warped.height = h;
-    const wctx = warped.getContext('2d');
-    const srcD = tctx.getImageData(0, 0, w, h).data;
-    const dstId = wctx.createImageData(w, h);
-    for(let y = 0; y < h; y++){
-      for(let x = 0; x < w; x++){
-        const dx = Math.round(Math.sin(y * (0.04 + P.f1 * 0.002) + P.phase) * 8 * P.warp);
-        const dy = Math.round(Math.cos(x * (0.04 + P.f2 * 0.002) - P.phase) * 6 * P.warp);
-        const sx = x - dx, sy = y - dy;
-        if(sx >= 0 && sx < w && sy >= 0 && sy < h){
-          const si = (sy * w + sx) * 4;
-          const di = (y * w + x) * 4;
-          dstId.data[di] = srcD[si]; dstId.data[di+1] = srcD[si+1]; dstId.data[di+2] = srcD[si+2]; dstId.data[di+3] = srcD[si+3];
-        }
-      }
-    }
-    wctx.putImageData(dstId, 0, 0);
+    hdPixels(warped, [tLayer], (o, [srcD], w1, h1, q) => {
+      for(let y = 0; y < h1; y++) for(let x = 0; x < w1; x++){
+        const dx = Math.round(Math.sin(y / q * (0.04 + P.f1 * 0.002) + P.phase) * 8 * P.warp * q), dy = Math.round(Math.cos(x / q * (0.04 + P.f2 * 0.002) - P.phase) * 6 * P.warp * q), sx = x - dx, sy = y - dy;
+        if(sx >= 0 && sx < w1 && sy >= 0 && sy < h1){ const si = (sy * w1 + sx) * 4, di = (y * w1 + x) * 4; o[di] = srcD[si]; o[di+1] = srcD[si+1]; o[di+2] = srcD[si+2]; o[di+3] = srcD[si+3]; }
+      } });
     tctx.clearRect(0, 0, w, h);
     tctx.drawImage(warped, 0, 0);
   }
@@ -402,18 +389,19 @@ function opticRowsCanvas(P, y0, rows, fit, H){
   /* fade: the last F rows of each tile cross-fade into the next tile's start, continued backwards (seamless) */
   const yNext = g => { const i = Math.floor(g / 384), d = (i + 1) * 384 - g, s0 = yMap((i + 1) * 384), dir = Math.sign(yMap((i + 1) * 384 + 1) - s0) || 1; return s0 - d * dir; };
   const B = applyOverallTextOverlay(opticPatternCanvas(P, rows, r => yNext(y0 + r), r => y0 + r), P);
-  const xa = A.getContext('2d'), da = xa.getImageData(0, 0, A.width, rows), db = B.getContext('2d').getImageData(0, 0, B.width, rows);
-  for(let r = 0; r < rows; r++){ const g = y0 + r, loc = ((g % 384) + 384) % 384, t = loc >= 384 - F ? (loc - (384 - F)) / F : 0; if(!t) continue;
-    const w = t * t * (3 - 2 * t); for(let x = 0, j = r * A.width * 4; x < A.width; x++, j += 4) for(let c = 0; c < 3; c++) da.data[j + c] = da.data[j + c] * (1 - w) + db.data[j + c] * w; }
-  xa.putImageData(da, 0, 0); return A;
+  hdPixels(A, [A, B], (o, [da, db], w1, h1, q) => { o.set(da);
+    for(let r = 0; r < h1; r++){ const g = y0 + r / q, loc = ((g % 384) + 384) % 384, t = loc >= 384 - F ? (loc - (384 - F)) / F : 0; if(!t) continue;
+      const w = t * t * (3 - 2 * t); for(let x = 0, j = r * w1 * 4; x < w1; x++, j += 4) for(let c = 0; c < 3; c++) o[j + c] = da[j + c] * (1 - w) + db[j + c] * w; } });
+  return A;
 }
 function opticFullCanvas(maxRows, quiet){
   const full = Math.round(Math.min(opticLenCm(), 300) * 80), H = maxRows ? Math.min(maxRows, full) : full, P = opticParams(), fit = $('opticFit').value;
   const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
-  for(let y0 = 0; y0 < H; y0 += 192){ const rows = Math.min(192, H - y0), cv = opticRowsCanvas(P, y0, rows, fit, full), mono = lumToMono(canvasLum(cv), W, rows, y0), id = ox.createImageData(W, rows);
-    for(let i = 0, j = 0; i < mono.length; i++, j += 4){ const v = mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; } ox.putImageData(id, 0, y0); }
+  for(let y0 = 0; y0 < H; y0 += 192){ const rows = Math.min(192, H - y0), cv = opticRowsCanvas(P, y0, rows, fit, full), band = document.createElement('canvas'); band.width = W; band.height = rows;
+    hdPixels(band, [cv], (o, [d], w1, h1, q) => { const lum = new Float32Array(w1 * h1); for(let i = 0, j = 0; i < lum.length; i++, j += 4) lum[i] = 0.299*d[j] + 0.587*d[j+1] + 0.114*d[j+2];
+      const mono = lumToMono(lum, w1, h1, Math.round(y0 * q)); for(let i = 0, j = 0; i < mono.length; i++, j += 4){ o[j] = o[j+1] = o[j+2] = mono[i] ? 0 : 255; o[j+3] = 255; } }); ox.drawImage(band, 0, y0); }
   if(!quiet && opticLenCm() > 300) log('Optical export capped at 300 cm (memory).', 'err');
   return out;
 }
-
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+buildOpticArtCanvas = hdFn(buildOpticArtCanvas); buildCipherSlipCanvas = hdFn(buildCipherSlipCanvas);

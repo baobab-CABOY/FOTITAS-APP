@@ -194,12 +194,12 @@ function blendFaces(A, B, o){
       if(o.area !== 'faceB') for(let p = 0; p < W * H; p++) WB[p * 3 + c] = (WB[p * 3 + c] - b[c][0]) * gb + mT;
     }
   }
-  const out = new Uint8ClampedArray(W * H * 4);
+  const out = new Uint8ClampedArray(W * H * 4), q = o.q || 1;   /* q: how much bigger than SD (HD) */
   const sty = o.style || 'mix', n = o.pieces || 8, ey = (o.eyeY || .4) * H, ef = (o.eyeFrac || .31) * W, rnd = (i) => { let z = (i * 2654435761) >>> 0; z ^= z >>> 13; z = Math.imul(z, 1274126177) >>> 0; return (z & 0xffff) / 65536; };
-  const soft = (v, e) => Math.max(0, Math.min(1, v / Math.max(1e-6, e) + .5)), fe = (o.feather || 0) * 1.6 + .01;   /* Dec 9: soft edges on every piece style */
+  const soft = (v, e) => Math.max(0, Math.min(1, v / Math.max(1e-6, e) + .5)), fe = ((o.feather || 0) * 1.6 + .01) * q;   /* Dec 9: soft edges on every piece style */
   for(let p = 0; p < W * H; p++){
     const px = p % W, py = p / W | 0; let pat = 1;   /* Dec 8: creative blend styles = where B shows (0..1) */
-    if(sty === 'split') pat = soft(px - W / 2, 6 + (o.feather || 0) * 3);
+    if(sty === 'split') pat = soft(px - W / 2, (6 + (o.feather || 0) * 3) * q);
     else if(sty === 'stripes'){ const cw = W / n, u = px / cw, f = u - Math.floor(u); pat = (Math.floor(u) % 2) ? soft(Math.min(f, 1 - f) * cw, fe) : 1 - soft(Math.min(f, 1 - f) * cw, fe); }
     else if(sty === 'checker'){ const cw = W / n, u = px / cw, v = py / cw, fu = u - Math.floor(u), fv = v - Math.floor(v), d = Math.min(fu, 1 - fu, fv, 1 - fv) * cw, on1 = (Math.floor(u) + Math.floor(v)) % 2; pat = on1 ? soft(d, fe) : 1 - soft(d, fe); }
     else if(sty === 'mosaic') pat = rnd(((px / (W / n)) | 0) * 131 + ((py / (W / n)) | 0)) < t ? 1 : 0;
@@ -294,14 +294,14 @@ function render(){
   FB.busy = true;
   requestAnimationFrame(() => {
     try{
-      const o = opts(), r = blendFaces(pixels(A), pixels(B), o);
-      const cv = mkc(r.W, r.H), x = cv.getContext('2d'); x.putImageData(new ImageData(r.data, r.W, r.H), 0, 0);
-      if(o.mesh){
-        x.strokeStyle = 'rgba(34,197,94,.7)'; x.lineWidth = 0.6; x.beginPath();
-        for(let k = 0; k < r.tris.length; k += 3){ const a = r.tris[k], b = r.tris[k + 1], c = r.tris[k + 2];
-          x.moveTo(r.mean[2 * a], r.mean[2 * a + 1]); x.lineTo(r.mean[2 * b], r.mean[2 * b + 1]); x.lineTo(r.mean[2 * c], r.mean[2 * c + 1]); x.closePath(); }
-        x.stroke();
-      }
+      const o = opts(), PA = pixels(A), PB = pixels(B); let r;
+      const paint = o2 => { r = blendFaces(PA, PB, o2); const k = o2.q || 1, cv = mkc(r.W, r.H), x = cv.getContext('2d'); x.putImageData(new ImageData(r.data, r.W, r.H), 0, 0);
+        if(o2.mesh){ x.strokeStyle = 'rgba(34,197,94,.7)'; x.lineWidth = 0.6 * k; x.beginPath();
+          for(let i = 0; i < r.tris.length; i += 3){ const a = r.tris[i], b = r.tris[i + 1], c = r.tris[i + 2];
+            x.moveTo(r.mean[2 * a], r.mean[2 * a + 1]); x.lineTo(r.mean[2 * b], r.mean[2 * b + 1]); x.lineTo(r.mean[2 * c], r.mean[2 * c + 1]); x.closePath(); }
+          x.stroke(); }
+        return cv; };
+      const cv = hdRecipe(paint(o), side => { const q = Math.min(hdScale(o.W, o.H, side), Math.sqrt(2.6e6 / (o.W * o.H))), ms = r; if(q < 1.1) return null; try{ return paint({...o, q, W: Math.round(o.W * q), H: Math.round(o.H * q)}); } finally { r = ms; } });
       FB.last = {o, ms: r.ms, tris: r.tris.length / 3};
       if(stream || slitActive) stopCam();
       src = {el: cv, w: cv.width, h: cv.height, mod: 'blend'}; FB.outSrc = src; rot = 0; mirror = false; sidewaysBanner = false;

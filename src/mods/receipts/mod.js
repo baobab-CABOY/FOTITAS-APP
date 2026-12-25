@@ -8,6 +8,7 @@ defineMod({
   root: '.bpanel',
   help: () => ({t: 'Receipts', what: 'Make shop receipts: quantity, what, price. Presets add a line or +1. Keep receipts in the till and print the till total.',
     pic: HSVG('<path d="M60 10h80v95l-10-6-10 6-10-6-10 6-10-6-10 6-10-6-10 6z"/><path d="M72 30h56M72 45h40M72 60h56"/>'), ideas: ['A lemonade stand that prints real receipts.', 'A receipt of your day.', 'Pretend shop with the kids.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabReceiptCard" data-bm="receipt">
   <button type="button" class="tab-toggle" data-target="tabReceiptBody"><span class="chev">🧾 Receipts</span><span class="tab-dot" id="dotReceipt"></span></button>
   <div class="tab-body" id="tabReceiptBody" hidden>

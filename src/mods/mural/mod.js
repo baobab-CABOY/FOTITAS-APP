@@ -8,6 +8,7 @@ defineMod({
   help: () => ({t: 'Mural', what: 'Stitches several photos into one very long print (up to metres). Add frames from the camera or the library, reorder them, print.',
     pic: HSVG('<rect x="10" y="30" width="180" height="50"/><path d="M10 70l30-25 25 20 30-30 35 30 25-15 35 25"/><path d="M55 30v50M100 30v50M145 30v50" stroke-dasharray="4 4"/>'),
     ideas: ['Walk down a street and shoot every 5 steps.', 'Make a timeline of a day: one photo per hour.', 'SD mode if you add many photos on a phone.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card pano-card" id="tabPanoCard">
   <button type="button" class="tab-toggle" data-target="tabPanoBody">
     <span class="chev">🌅 Mural</span>

@@ -6,6 +6,7 @@ defineMod({
   on: () => !!(src && src.mod === 'banner'),
   tabs: {Text: 'bnText bnFont bnStyle bnSize', Style: 'bnIcons bnPlace bnBorder bnInfo'},
   help: () => ({t: 'Banner', what: 'Type a message: it prints sideways along the paper, as long as it needs. Outline or filled letters, icons between the words or along the edges.', pic: HSVG('<rect x="20" y="40" width="160" height="40"/>'), ideas: ['HAPPY BIRTHDAY across the door.', 'A shop sign for a lemonade stand.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabBannerCard">
   <button type="button" class="tab-toggle" data-target="tabBannerBody"><span class="chev">📜 Banner</span><span class="tab-dot"></span></button>
   <div class="tab-body" id="tabBannerBody" hidden>

@@ -8,6 +8,7 @@ defineMod({
   help: () => ({t: 'Endless', what: 'A live scanner that keeps going: the camera image is printed line by line, forever, while you move things in front of it.',
     pic: HSVG('<path d="M20 30h160M20 45h160M20 60h160M20 75h160" /><path d="M20 30c30 10 60-10 90 10s60 0 70 20" stroke-width="5"/>'),
     ideas: ['Slowly turn a flower in front of the camera.', 'Dance in front of it for a long weird ribbon.', 'Leave it running at a party as live decor.']}),
+  live: true,   /* made while it records or prints: SD only */
   panel: String.raw`<div class="card tab-card weird-card" id="tabWeirdCard">
   <button type="button" class="tab-toggle" data-target="tabWeirdBody">
     <span class="chev">〰 Endless</span>

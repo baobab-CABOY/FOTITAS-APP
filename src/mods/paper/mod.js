@@ -15,6 +15,7 @@ defineMod({
     modSwSync(); log('Paper & labels off: continuous roll, default settings.', 'ok'); return 'done'; },
   tabs: {Start: '~pp-cat lpPaper lpMedia lpCustom', Adjust: 'lpLabelOnly tuneBox lpLight lpInfo'},
   help: () => ({t: 'Paper & labels', what: 'Pick the paper (roll, label sizes, 15 mm tape): the print is cut to that size, no blank paper wasted. Real QR codes and barcodes (Code 128, EAN-13, UPC-A) that phones and scanners read. Turn, copies, gap, cut marks.', pic: HSVG('<rect x="50" y="30" width="100" height="70"/>'), ideas: ['QR label to your website.', 'Price tags for a garage sale.']}),
+  sizes: [],   /* makes no picture */
   panel: String.raw`<div class="card tab-card" id="tabPaperCard">
   <button type="button" class="tab-toggle" data-target="tabPaperBody"><span class="chev">📏 Paper &amp; labels</span><span class="tab-dot"></span></button>
   <div class="tab-body" id="tabPaperBody" hidden>

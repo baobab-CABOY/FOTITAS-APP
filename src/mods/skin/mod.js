@@ -4,6 +4,7 @@ defineMod({
   desc: 'Your own look for the app: colours, background picture, texture, buttons, how the mods look',
   family: 'root',
   tabs: {Start: 'skBase ^skSave skSaved ^skExport', Style: '~skin-cols skRad skSh skBw skFont skTile skIcon', Background: '^skBgPick skBgOp ^skTex skTexOp'},
+  sizes: [],   /* makes no picture */
   panel: String.raw`<div class="card tab-card" id="tabSkinCard">
   <button type="button" class="tab-toggle" data-target="tabSkinBody"><span class="chev">🎨 My skin</span></button>
   <div class="tab-body" id="tabSkinBody" hidden>

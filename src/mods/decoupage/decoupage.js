@@ -110,7 +110,8 @@ function cutHull(pts){ pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr 
   for(const p of pts){ while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
   for(let i = pts.length - 1; i >= 0; i--){ const p = pts[i]; while(up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   up.pop(); lo.pop(); return lo.concat(up); }
-function cutAlgoMask(om, el, w, h, algo, geo){
+function cutAlgoMask(om, el, w, h, algo, geo, q, known){   /* q: how much bigger than SD (HD); known: the faces that were found for this photo */
+  q = q || 1; const R2 = Math.round(2 * q), fc = known || (cutFaces.el === el ? cutFaces.faces : null);
   const M = w * h, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', {willReadFrequently: true});
   let minX = w, minY = h, maxX = -1, maxY = -1, pts = [];
   for(let y = 0; y < h; y++) for(let xx = 0; xx < w; xx++) if(om[y * w + xx]){ if(xx < minX) minX = xx; if(xx > maxX) maxX = xx; if(y < minY) minY = y; if(y > maxY) maxY = y;
@@ -118,7 +119,7 @@ function cutAlgoMask(om, el, w, h, algo, geo){
   if(maxX < 0){ minX = w * .2; maxX = w * .8; minY = h * .15; maxY = h * .9; }
   const read = () => { const a = x.getImageData(0, 0, w, h).data, m = new Uint8Array(M); for(let i = 0; i < M; i++) m[i] = a[i * 4 + 3] > 127 ? 1 : 0; return m; };
   x.fillStyle = '#000';
-  if(algo === 'sticker'){ if(pts.length < 3) return om; const hl = cutHull(pts); x.beginPath(); hl.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.lineJoin = 'round'; x.lineWidth = Math.max(8, w * .03); x.fill(); x.strokeStyle = '#000'; x.stroke(); return read(); }
+  if(algo === 'sticker'){ if(pts.length < 3) return om; const hl = cutHull(pts); x.beginPath(); hl.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.lineJoin = 'round'; x.lineWidth = Math.max(8 * q, w * .03); x.fill(); x.strokeStyle = '#000'; x.stroke(); return read(); }
   if(algo === 'geo'){ const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, r = Math.max(maxX - minX, maxY - minY) / 2 * 1.08, s = r * 2;
     x.beginPath();
     if(geo === 'round'){ const rr = s * .2, l = cx - r, t = cy - r; x.moveTo(l + rr, t); x.arcTo(l + s, t, l + s, t + s, rr); x.arcTo(l + s, t + s, l, t + s, rr); x.arcTo(l, t + s, l, t, rr); x.arcTo(l, t, l + s, t, rr); }
@@ -126,8 +127,8 @@ function cutAlgoMask(om, el, w, h, algo, geo){
     else if(geo === 'heart'){ heartPath(x, cx - r * 1.1, cy - r * 1.05, r * 2.2, r * 2.15); }
     else x.arc(cx, cy, r, 0, 7);
     x.closePath(); x.fill(); return read(); }
-  if(algo === 'people' && cutFaces.el === el && cutFaces.faces){   /* V1.8.0: faces from the MediaPipe face model (any colour, up to 6 people) */
-    const m = new Uint8Array(M), fo = cutFaces.faces;
+  if(algo === 'people' && fc){   /* V1.8.0: faces from the MediaPipe face model (any colour, up to 6 people) */
+    const m = new Uint8Array(M), fo = fc;
     if(!fo.length) return om;
     for(const f of fo){   /* f = face-oval points normalised 0..1 */
       const P = f.map(([u, v]) => [u * w, v * h]); let x0 = w, x1 = 0, y0 = h, y1 = 0; P.forEach(([a, b]) => { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); });
@@ -137,23 +138,23 @@ function cutAlgoMask(om, el, w, h, algo, geo){
     }
     const shape = read(), near = cutMorph(shape, w, h, Math.max(4, Math.round(w / 40)), true);
     for(let i = 0; i < M; i++) m[i] = shape[i] || (om[i] && near[i]) ? 1 : 0;   /* the colour-based subject only where it touches a person */
-    return cutMorph(cutMorph(m, w, h, 2, true), w, h, 2, false);
+    return cutMorph(cutMorph(m, w, h, R2, true), w, h, R2, false);
   }
   if(algo === 'people'){ cutFindFaces(el); /* until the face model answers: skin tones (YCbCr) grown into face + body shapes */
     const im = document.createElement('canvas'); im.width = w; im.height = h; const ix = im.getContext('2d', {willReadFrequently: true}); ix.drawImage(el, 0, 0, w, h); const d = ix.getImageData(0, 0, w, h).data;
     let sk = new Uint8Array(M); for(let i = 0; i < M; i++){ const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], cb = 128 - .169 * r - .331 * g + .5 * b, cr = 128 + .5 * r - .419 * g - .081 * b; if(cb > 77 && cb < 127 && cr > 133 && cr < 173 && r > 60) sk[i] = 1; }
-    sk = cutMorph(cutMorph(sk, w, h, 2, false), w, h, 2, true);
+    sk = cutMorph(cutMorph(sk, w, h, R2, false), w, h, R2, true);
     let fx0 = w, fy0 = h, fx1 = -1, fy1 = -1; for(let y = 0; y < h; y++) for(let xx = 0; xx < w; xx++) if(sk[y * w + xx]){ if(xx < fx0) fx0 = xx; if(xx > fx1) fx1 = xx; if(y < fy0) fy0 = y; if(y > fy1) fy1 = y; }
     const m = om.slice();
     if(fx1 > 0){ const fw = fx1 - fx0, fh = fy1 - fy0, cx = (fx0 + fx1) / 2; x.beginPath(); x.ellipse(cx, fy0 + fh * .45, fw * .62, fh * .7, 0, 0, 7); x.fill();
       x.beginPath(); x.moveTo(cx - fw * 1.3, h); x.quadraticCurveTo(cx - fw * 1.2, fy1 + fh * .25, cx, fy1 + fh * .1); x.quadraticCurveTo(cx + fw * 1.2, fy1 + fh * .25, cx + fw * 1.3, h); x.closePath(); x.fill();
       const add = read(); for(let i = 0; i < M; i++) if(add[i] || sk[i]) m[i] = 1; }
-    return cutMorph(cutMorph(m, w, h, 2, true), w, h, 2, false);
+    return cutMorph(cutMorph(m, w, h, R2, true), w, h, R2, false);
   }
   return om;
 }
 function cutoutCanvas(el, opt){
-  opt = opt || {};
+  opt = opt || {}; const q = opt.q || 1;
   const thick = opt.thick || 14, outW = opt.outW || W, shift = Math.round(opt.shift || 0), smooth = opt.smooth == null ? 2 : opt.smooth;
   const sw = el.videoWidth || el.naturalWidth || el.width, sh = el.videoHeight || el.naturalHeight || el.height;
   const oh = Math.round(sh * outW / sw), M = outW * oh;
@@ -180,7 +181,7 @@ function cutoutCanvas(el, opt){
     const ma = bx.getImageData(0, 0, outW, oh).data; om = new Uint8Array(M);
     for(let i = 0; i < M; i++) om[i] = ma[i*4+3] > 127 ? 1 : 0;
   }
-  if(!(E && E.lasso) && opt.algo && opt.algo !== 'auto' && opt.algo !== 'ai') om = cutAlgoMask(om, el, outW, oh, opt.algo, opt.geo);
+  if(!(E && E.lasso) && opt.algo && opt.algo !== 'auto' && opt.algo !== 'ai') om = cutAlgoMask(om, el, outW, oh, opt.algo, opt.geo, q, opt.faces);
   if(E && E.paint) for(let i = 0; i < M; i++){ const v = E.paint[i]; if(v === 1) om[i] = 1; else if(v === 2) om[i] = 0; }
   if(shift > 0){ const dO = cutChamfer(om, outW, oh); for(let i = 0; i < M; i++) if(dO[i] <= shift) om[i] = 1; }
   else if(shift < 0){ const inv = new Uint8Array(M); for(let i = 0; i < M; i++) inv[i] = om[i] ? 0 : 1; const dI = cutChamfer(inv, outW, oh); for(let i = 0; i < M; i++) if(dI[i] <= -shift) om[i] = 0; }
@@ -191,7 +192,7 @@ function cutoutCanvas(el, opt){
   /* 7. compose */
   const out = document.createElement('canvas'); out.width = outW; out.height = oh;
   const ox = out.getContext('2d', {willReadFrequently: true});
-  ox.fillStyle = '#fff'; ox.fillRect(0, 0, outW, oh); ox.drawImage(el, 0, 0, outW, oh);
+  ox.fillStyle = '#fff'; ox.fillRect(0, 0, outW, oh); ox.drawImage(opt.full || el, 0, 0, outW, oh);
   const od = ox.getImageData(0, 0, outW, oh), p = od.data, ring = opt.color === 'white' ? 255 : 0, keepBg = opt.bg === 'keep';
   let minX = outW, minY = oh, maxX = 0, maxY = 0;
   for(let i = 0; i < M; i++){
@@ -203,13 +204,13 @@ function cutoutCanvas(el, opt){
   /* 8. expressions around the outline */
   const ex = opt.expr || [], n = opt.n == null ? 6 : opt.n;
   if(ex.length && n > 0 && fg){
-    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, rx = (maxX - minX) / 2 + thick + 26, ry = (maxY - minY) / 2 + thick + 26, sz = Math.round(Math.max(26, Math.min(64, outW * 0.12)));
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, rx = (maxX - minX) / 2 + thick + 26 * q, ry = (maxY - minY) / 2 + thick + 26 * q, sz = Math.round(Math.max(26 * q, Math.min(64 * q, outW * 0.12)));
     let placed = 0;
     for(let k = 0; k < n * 3 && placed < n; k++){
       const ang = -Math.PI / 2 + (k * 2.399963) , px = cx + Math.cos(ang) * rx, py = cy + Math.sin(ang) * ry;
       if(px < sz / 2 || px > outW - sz / 2 || py < sz / 2 || py > oh - sz / 2) continue;
       const pi = Math.round(py) * outW + Math.round(px); if(dist[pi] <= thick + sz * 0.45) continue;
-      const key = ex[placed % ex.length], ic = stkHalo(stkIconCanvas(key, sz), 3);
+      const key = ex[placed % ex.length], ic = stkHalo(stkIconCanvas(key, sz), Math.round(3 * q));
       ox.save(); ox.translate(px, py); ox.rotate((k % 2 ? 1 : -1) * 0.25); ox.drawImage(ic, -ic.width / 2, -ic.height / 2); ox.restore(); placed++;
     }
   }
@@ -227,12 +228,17 @@ function cutAIRun(){   /* V1.8.4: run the AI once per photo, then cut */
       if(cutAI && cutAI.el === el){ cutAI.mask = m; cutAI.busy = false; cutRun(); } }
     catch(e){ cutAI = null; $('cutAlgo').value = 'auto'; log('Decoupage AI: ' + errStr(e) + ' (background colours used instead)', 'warn'); cutRun(); $('cutInfo').textContent = T('The AI could not run here') + ' (' + errStr(e) + '). ' + T('Background colours used instead.'); } })();
 }
+/* the same cut-out, bigger: the edge is found again at the new size, your brush marks are enlarged, the photo comes from the original */
+function cutHD(el, o, r, side){ const q = Math.min(4, hdScale(r.w, r.h, side), Math.sqrt(6e6 / (r.w * r.h))); if(q < 1.1) return null;
+  const outW = Math.round(r.w * q), sh = el.naturalHeight || el.height, sw = el.naturalWidth || el.width, oh = Math.round(sh * outW / sw), up = m => { if(!m) return m; const n = new Uint8Array(outW * oh); for(let y = 0; y < oh; y++){ const sy = Math.min(r.h - 1, Math.floor(y * r.h / oh)) * r.w; for(let x = 0; x < outW; x++) n[y * outW + x] = m[sy + Math.min(r.w - 1, Math.floor(x * r.w / outW))]; } return n; };
+  const big = hdOf(el); return cutoutCanvas(el, {...o, q, outW, thick: o.thick * q, shift: o.shift * q, smooth: o.smooth * q, full: (big && big.make(side)) || el, edit: o.edit && {w: outW, h: oh, paint: up(o.edit.paint), lasso: up(o.edit.lasso)}}).canvas; }
 function cutRun(){
   const base = cutOriginal || (src && src.el ? src : null);
   if(!base || !base.el){ $('cutInfo').textContent = 'Load a photo first (Camera or Library).'; return; }
   if(!cutOriginal) cutOriginal = {el: fitCanvas(base.el, 1600)};
   if($('cutAlgo').value === 'ai' && !(cutAI && cutAI.el === cutOriginal.el && cutAI.mask)){ if(!(cutAI && cutAI.busy && cutAI.el === cutOriginal.el)) cutAIRun(); return; }
-  const r = cutoutCanvas(cutOriginal.el, cutOpts());
+  const el0 = cutOriginal.el, o = cutOpts(); if(o.edit) o.edit = {...o.edit, paint: o.edit.paint && o.edit.paint.slice(), lasso: o.edit.lasso && o.edit.lasso.slice()}; if(cutFaces.el === el0) o.faces = cutFaces.faces;
+  const r = cutoutCanvas(el0, o); hdRecipe(r.canvas, side => cutHD(el0, o, r, side));
   cutLast = r;
   const rerun = !!(src && src.mod === 'collage');
   src = {el: r.canvas, w: r.canvas.width, h: r.canvas.height, mod: 'collage', keepView: rerun};   /* V1.8.0: slider re-cuts keep the crop (owner: could not crop) */
@@ -248,7 +254,7 @@ $('btnCutout').addEventListener('click', () => {
     /* V1.8.0: crop first, then cut: only the cropped part is cut out */
     if(src && src.el && (currentZoom > 100 || (canvasMode && (canvasW < 1 || canvasH < 1)))){
       try{ const b = srcBoxFor(cropRect()), c = document.createElement('canvas'); c.width = Math.round(b.w); c.height = Math.round(b.h);
-        c.getContext('2d').drawImage(src.el, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); cutOriginal = {el: fitCanvas(c, 1600)}; currentZoom = 100; cropCx = cropCy = 0.5; canvasW = canvasH = 1;
+        c.getContext('2d').drawImage(src.el, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); { const s0 = src, R = {x: b.x, y: b.y, w: b.w, h: b.h}; if(hdOf(s0.el)) hdRecipe(c, side => hdRegion(s0, 0, false, R, side)); } cutOriginal = {el: fitCanvas(c, 1600)}; currentZoom = 100; cropCx = cropCy = 0.5; canvasW = canvasH = 1;
         log('Decoupage: cutting out the cropped part only', 'ok'); }catch(e){ log('Decoupage crop: '+errStr(e), 'err'); }
     }
   }

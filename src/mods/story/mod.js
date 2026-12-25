@@ -6,6 +6,7 @@ defineMod({
   on: () => !!(src && src.mod === 'story'),
   reset: () => { if(SS.reset) SS.reset(); },
   tabs: {Photos: '^ssAdd ssList ssEmpty', Style: 'ssShape ssPos ssFont ssSize ssGap ssFrame ssNum', Finish: '^ssStrip ssDelay ssMsg'},
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabStoryCard">
   <button type="button" class="tab-toggle" data-target="tabStoryBody"><span class="chev">📚 Short story</span></button>
   <div class="tab-body" id="tabStoryBody" hidden>

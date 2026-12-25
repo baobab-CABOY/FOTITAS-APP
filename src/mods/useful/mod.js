@@ -6,6 +6,7 @@ defineMod({
   on: () => !!(src && src.mod === 'useful'),
   tabs: {Text: 'unTpl unHead unEmojiRow unBodyRow ^unShuffle', Style: 'unFontRow unSizeRow unRowsRow unFrame unDateRow'},
   help: () => ({t: 'Useful', what: 'Quick notes and templates: to-do, shopping list, habit tracker, weekly plan, thought of the day, lined and dot paper, a month calendar, tickets and name tags. Heading, date, emoji and font are yours.', pic: HSVG('<rect x="60" y="20" width="80" height="90"/>'), ideas: ['A habit tracker on the fridge.', 'The shopping list, printed.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabUsefulCard">
   <button type="button" class="tab-toggle" data-target="tabUsefulBody"><span class="chev">🗒 Useful</span><span class="tab-dot"></span></button>
   <div class="tab-body" id="tabUsefulBody" hidden>

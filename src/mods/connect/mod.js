@@ -3,6 +3,7 @@ defineMod({
   id: 'connect', card: 'tabPrinterWizCard', icon: '🔌', name: 'Connect your own printer',
   desc: 'Guided tests to make any printer work, shared with everyone',
   family: 'root',
+  sizes: [],   /* makes no picture */
   panel: String.raw`<div class="card tab-card" id="tabPrinterWizCard">
   <button type="button" class="tab-toggle" data-target="tabPrinterWizBody"><span class="chev">🔌 Connect your own printer</span></button>
   <div class="tab-body" id="tabPrinterWizBody" hidden>

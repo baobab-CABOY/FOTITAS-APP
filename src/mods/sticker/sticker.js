@@ -270,4 +270,5 @@ function updateZineLivePreview(force){
 ].forEach(id => {
   ['input', 'change'].forEach(k => $(id).addEventListener(k, () => updateZineLivePreview()));   /* never pass the event: it counted as "force" */
 });
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+buildStickerCanvas = hdFn(buildStickerCanvas); buildLabelCanvas = hdFn(buildLabelCanvas);

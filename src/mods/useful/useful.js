@@ -49,4 +49,5 @@ function unTplSet(){
   $d('unBody').placeholder = t === 'thought' ? 'Your thought (empty = a surprise)' : t === 'week' ? 'One line per day (optional)' : t === 'note' ? 'Write anything…' : 'One item per line';
   $d('unRowsRow').hidden = t === 'thought' || t === 'cal' || t === 'ticket' || t === 'tag';
 }
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+buildUseful = hdFn(buildUseful);

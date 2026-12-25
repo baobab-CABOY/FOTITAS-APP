@@ -7,6 +7,7 @@ defineMod({
   tabs: {Text: '^btnHkNew hkL1 hkL2 hkL3 hkName', Style: 'hkWhere hkFont hkShape hkPic'},
   root: '.bpanel',
   help: () => ({t: 'Haiku', what: 'Write a haiku (three lines), your name and the place; pick one of 8 layouts. 🎲 fills in a classic one.', pic: HSVG('<circle cx="100" cy="45" r="32"/><path d="M60 95h80M70 108h60"/>'), ideas: ['A haiku for every walk.', 'Mail one to someone far away.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabHaikuCard" data-bm="haiku">
   <button type="button" class="tab-toggle" data-target="tabHaikuBody"><span class="chev">🌸 Haiku</span><span class="tab-dot" id="dotHaiku"></span></button>
   <div class="tab-body" id="tabHaikuBody" hidden>

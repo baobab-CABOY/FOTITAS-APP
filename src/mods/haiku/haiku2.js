@@ -30,4 +30,5 @@ function haikuCard2(photo, h, shape){
   if(where){ x.font = '11px ' + FM; x.fillText(where, Wd / 2, y); y += 20; }
   const out = mk(Wd, y + 18), ox = out.getContext('2d'); ox.drawImage(c, 0, 0, Wd, y + 18, 0, 0, Wd, y + 18); return out;
 }
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+haikuCard2 = hdFn(haikuCard2);

@@ -4,6 +4,7 @@ defineMod({
   desc: 'One font for all mods, import your own',
   family: 'root',
   help: () => ({t: 'Fonts', what: 'Choose the font every mod uses (labels, frame caption, banner, notes). Import your own .ttf or .otf: it stays on this device. Test page prints every font.', pic: HSVG('<text x="100" y="80" font-size="60" text-anchor="middle">Aa</text>'), ideas: ['Your handwriting font everywhere.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabFontCard">
   <button type="button" class="tab-toggle" data-target="tabFontBody"><span class="chev">🔤 Fonts</span><span class="tab-dot"></span></button>
   <div class="tab-body" id="tabFontBody" hidden>

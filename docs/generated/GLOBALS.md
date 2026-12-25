@@ -12,7 +12,9 @@ None.
 - `src/app/channel.js` (0)
 - `src/engine/transport/web.js` (0)
 - `src/engine/transport/serial.js` (0)
-- `src/core/shared.js` (5): armed, fitCanvas, hdRecipe, monoToCanvas, pillBtn
+- `src/core/shared.js` (6): armed, fitCanvas, hdCopyOf, hdRecipe, monoToCanvas, pillBtn
+- `src/core/hd-canvas.js` (11): hdBig, hdDraw, hdHeld, hdKeep, hdOf, hdPixels, hdRegion, hdReplay, hdScale, hdSource, hdWatch
+- `src/core/premium.js` (0)
 - `src/core/framing.js` (19): applyZoom, canvasAllowed, clampCrop, cropRect, cvF, fitView, frameAxis, frameHalf, frameMode, frameMove, frameNew, frameReset, frameZoom, liveRect, pxView, stageMaxH, stageW, viewOnlyZoom, zoomChanged
 - `src/core/mods/controls.js` (1): modControl
 - `src/core/mods/host.js` (4): defineMod, modOff, modPictureBack, modResetAll
@@ -57,8 +59,8 @@ None.
 - `src/mods/endless/endless.js` (6): endlessAppend, finishSlitScan, grabWeirdSlice, queueWeirdImg, startWeirdPrint, startWeirdScan
 - `src/mods/mural/mural.js` (13): addPanoCanvas, autoAlignMural, composeFresco, frameStats, frescoLayout, moveFrame, nudgeFrame, removeFrame, renderPanoFrames, snapPanoFrame, stitchPanorama, stitchSoon, updFrescoStatus
 - `legacy/01e-load.js` (8): drawThumb, grabFromSlotVideo, loadFile, normStereo, normalizeLandscapeCanvas, startDualSlotLive, stopDualSlotLive, syncDualSlotLiveVideos
-- `src/mods/stereo/stereo.js` (11): autoAlignAndComposeStereo, captureStereoSlot, clearStereoSlot, computeStereoAlignment, importStereoFile, mpoSplit, runAutoStereo, setStereoSide, stereoBlobImg, stereoSplit, stereoTrim
-- `src/mods/dexp/dexp.js` (7): captureDexpSlot, clearDexpSlot, combineDoubleExposure, dexpFromCurrent, drawThumbContain, rawCanvas, setDexpSide
+- `src/mods/stereo/stereo.js` (12): autoAlignAndComposeStereo, captureStereoSlot, clearStereoSlot, computeStereoAlignment, importStereoFile, mpoSplit, runAutoStereo, setStereoSide, stereoBlobImg, stereoCompose, stereoSplit, stereoTrim
+- `src/mods/dexp/dexp.js` (8): captureDexpSlot, clearDexpSlot, combineDoubleExposure, dexpCombine, dexpFromCurrent, drawThumbContain, rawCanvas, setDexpSide
 - `src/mods/optical/optical.js` (14): applyOverallTextOverlay, buildCipherSlipCanvas, buildOpticArtCanvas, drawQrFinder, opticDice, opticFadeRows, opticFullCanvas, opticLenCm, opticMapping, opticParams, opticPatternCanvas, opticRowsCanvas, stickerTab, wrapCanvasText
 - `src/mods/sticker/art.js` (12): sk, skArrowUp, skC, skE, skFace, skL, skP, stkFrame, stkHalo, stkIconCanvas, stkRR, stkStarPath
 - `src/mods/sticker/sticker.js` (18): buildLabelCanvas, buildStickerCanvas, favAdd, favLoad, favRender, favSave, lblFit, stkFrameEff, stkIconAtFn, stkKindEff, stkPad, stkRand, stkRememberPhoto, stkRenderPicker, stkSetKeys, stkSync, updateZineLivePreview, zineShowTab
@@ -70,7 +72,7 @@ None.
 - `legacy/01j-shell.js` (11): decorateTabToggle, idleMin, kitDone, kitEdit, kitSaveNow, kitsRender, modSwSync, modsApply, restoreLabelPrefs, saveLabelPrefs, setTheme
 - `legacy/01k-profiles.js` (15): acctDb, acctDelete, acctForm, acctHash, acctInfo, acctKeep, acctLoad, acctSaveSettings, acctSettings, acctSettingsSoon, acctShow, acctSignIn, acctSignOut, acctSoon, idb
 - `legacy/01l-help.js` (11): helpApply, helpOpen, plActive, plAll, plApplyActive, plCheck, plHex, plRead, plRender, plSaveAll, plWrite
-- `src/mods/decoupage/decoupage.js` (12): cutAIRun, cutAlgoMask, cutAutoMask, cutChamfer, cutEditSync, cutEnsureEdits, cutFindFaces, cutHull, cutMorph, cutOpts, cutRun, cutoutCanvas
+- `src/mods/decoupage/decoupage.js` (13): cutAIRun, cutAlgoMask, cutAutoMask, cutChamfer, cutEditSync, cutEnsureEdits, cutFindFaces, cutHD, cutHull, cutMorph, cutOpts, cutRun, cutoutCanvas
 - `legacy/01m-community.js` (54): activeModNames, agreeAsk, agreeHas, agreeKey, badWords, chalDone, chalGo, chalOn, chalOpenCard, chalPick, chalRender, chalToday, commCard, commClose, commDate, commLoadMore, commOpen, commOpenShare, commPost, commRender, commReportPicker, commSettingsText, commToRoll, ideaOnePager, musApply, musClockDraw, musDemo, musHideOn, musHideRender, musIsColour, musItemsFilter, musItemsFilterAsync, musOpts, musPreviewStart, musPreviewStop, musSevenSeg, musShow, musTagsOn, musTagsRender, museumBar, museumShow, museumStart, museumStop, needCloudUser, noServer, profClose, profileOpen, profileRender, pubLoad, savedRender, voteList, votePoll, voteRender, voteSuggest
 - `legacy/01n-cloud.js` (23): admBanForm, admPostCard, admPosts, admStats, admUrl, adminRender, blobToCanvas, cloud, cloudApply, cloudAuth, cloudClose, cloudDeleteAccount, cloudLib, cloudOpen, cloudPushSettings, cloudRender, cloudRoles, cloudSaveCurrent, cloudSignOut, cloudStart, dataUrlBlob, mb, sbOk
 - `src/mods/selfomaton/selfomaton.js` (13): kidFrameNow, soCountdown, soFlash, soFrame, soGo, soScan, soStart, soStatus, soStop, soStrip, soSync, soTick, soUnlock
@@ -81,7 +83,7 @@ None.
 - `src/mods/sticker-sheet/sheet.js` (1): stickerSheet
 - `src/mods/receipts/slip.js` (1): receipt
 - `legacy/02a-old-strip.js` (1): photoStrip
-- `src/mods/smear/smear.js` (7): smBg, smFinish, smPix, smRender, smStrobe, smTrails, smear
+- `src/mods/smear/smear.js` (8): smBg, smFinish, smPix, smRender, smRender0, smStrobe, smTrails, smear
 - `legacy/02b-old-lab.js` (2): asciiArt, collage
 - `src/mods/sketch/sketch.js` (2): boxBlur, sketch
 - `src/mods/haiku/haiku.js` (3): haikuCard, haikuPick, hkFS
@@ -99,7 +101,7 @@ None.
 - `src/core/shapes.js` (7): bow, coverInto, daisy, heartPath, photoStrip9, shapePath, star5
 - `legacy/05-dec9b.js` (4): boothCompose, capLiveLabel, capOpen, grabFx
 - `src/core/codes.js` (1): fqrDraw
-- `src/mods/fonts/fonts.js` (9): fdbAll, fdbDel, fdbPut, fnPreview, fontAdd, fontGlobalSet, fontTestPage, fontsRefresh, toStage
+- `src/mods/fonts/fonts.js` (11): fdbAll, fdbDel, fdbPut, fnPreview, fnPreview0, fontAdd, fontGlobalSet, fontTestPage, fontTestPage0, fontsRefresh, toStage
 - `src/mods/banner/banner.js` (1): buildBanner
 - `src/mods/useful/useful.js` (3): buildUseful, unFont, unTplSet
 - `src/mods/paper/label-pictures.js` (5): buildPaper, ppOne, ppSheet, ppSize, ppSync
@@ -168,7 +170,8 @@ None.
 - `src/app/classic.js` (0)
 - `src/app/picker.js` (0)
 - `src/library/sync.js` (0)
-- `src/core/mods/hd.js` (0)
+- `src/core/mods/hd.js` (1): hdWith
+- `src/app/hd-switch.js` (0)
 - `src/core/mods/panel.js` (2): modPanel, modReveal
 - `src/app/undo.js` (0)
 - `src/app/blocks.js` (0)

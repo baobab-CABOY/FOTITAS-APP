@@ -4,7 +4,7 @@ const DP2 = {undo: [], redo: [], tool: 'pen', drawing: false, pts: [], start: nu
 const DP_TOOLS = [['pen', '🖊 Ink'], ['pencil', '✏️ Pencil'], ['marker', '🖍 Marker'], ['spray', '💨 Spray'], ['white', '⚪ White'], ['eraser', '🧽 Eraser']];
 function dpOverlay(){
   let ov = $('dpStage'); if(ov) return ov;
-  ov = document.createElement('canvas'); ov.id = 'dpStage'; ov.className = 'dp-stage'; $('paperSheet').appendChild(ov); dpWire2(ov); return ov;
+  ov = hdWatch(document.createElement('canvas'), true); ov.id = 'dpStage'; ov.className = 'dp-stage'; $('paperSheet').appendChild(ov); dpWire2(ov); return ov;
 }
 function dpShow(on){
   const ov = dpOverlay(), v = $('view');
@@ -23,7 +23,7 @@ window.DP2 = DP2; window.dpShow = dpShow; window.dpZoom = dpZoom; window.DP2_noK
 window.addEventListener('input', e => { if(e.target && e.target.id === 'zoomSlider' && document.body.classList.contains('doodling')){ e.stopImmediatePropagation(); dpZoom(+e.target.value / 100); } }, true);
 function dpSync(){ const ov = $('dpStage'), v = $('view'); if(!ov || ov.hidden) return; ov.style.left = v.offsetLeft + 'px'; ov.style.top = v.offsetTop + 'px'; ov.style.width = v.offsetWidth + 'px'; ov.style.height = v.offsetHeight + 'px';
   { const k = v.offsetWidth / Math.max(1, v.width), g = (+$('dpGs').value || 16) * k; ov.style.backgroundSize = g + 'px ' + g + 'px'; ov.style.backgroundPosition = ((+$('dpGx').value || 0) % (+$('dpGs').value || 16)) * k + 'px ' + ((+$('dpGy').value || 0) % (+$('dpGs').value || 16)) * k + 'px'; }
-  if(ov.width !== v.width || ov.height !== v.height){ const t = mk(ov.width, ov.height); t.getContext('2d').drawImage(ov, 0, 0); ov.width = v.width; ov.height = v.height; ov.getContext('2d').drawImage(t, 0, 0, ov.width, ov.height); } }
+  if(ov.width !== v.width || ov.height !== v.height){ const t = hdDraw(() => { const q = mk(ov.width, ov.height); q.getContext('2d').drawImage(ov, 0, 0); return q; }); ov.width = v.width; ov.height = v.height; ov.getContext('2d').drawImage(t, 0, 0, ov.width, ov.height); } }
 window.addEventListener('resize', () => { try{ dpSync(); }catch(_){} }); setInterval(() => { try{ dpSync(); }catch(_){} }, 700);
 function dpPt(ov, e){ const r = ov.getBoundingClientRect(); let px = (e.clientX - r.left) * ov.width / r.width, py = (e.clientY - r.top) * ov.height / r.height;
   if($('dpGuide').value === 'grid'){ const g = +$('dpGs').value || 16, gx = (+$('dpGx').value || 0) % g, gy = (+$('dpGy').value || 0) % g; px = Math.round((px - gx) / g) * g + gx; py = Math.round((py - gy) / g) * g + gy; } return [px, py]; }   /* V1.8.2: snaps to exactly the drawn grid */
@@ -51,11 +51,11 @@ function dpWire2(ov){
 }
 /* V1.8.2: leaving Doodle bakes the strokes into the picture and keeps the layer, so reopening lets you edit them */
 function dpKeep(ov){ const x = ov.getContext('2d'); let ink = false; try{ const d = x.getImageData(0, 0, ov.width, ov.height).data; for(let i = 3; i < d.length; i += 16) if(d[i]){ ink = true; break; } }catch(_){}
-  if(!ink) return; const layer = mk(ov.width, ov.height); layer.getContext('2d').drawImage(ov, 0, 0); const base = DP2.base; dpBake(); if(src && src.doodled){ src.base = base || src.base; src.dpLayer = layer; } }
+  if(!ink) return; const layer = hdDraw(() => { const q = mk(ov.width, ov.height); q.getContext('2d').drawImage(ov, 0, 0); return q; }); const base = DP2.base; dpBake(); if(src && src.doodled){ src.base = base || src.base; src.dpLayer = layer; } }
 function dpBake(){
   const ov = $('dpStage'); if(!ov || ov.hidden) return;
   const base = (src && src.mod === 'beta') ? src.el : current(1600); if(!base){ return; }
-  const c = mk(base.width, base.height), x = c.getContext('2d'); x.drawImage(base, 0, 0); x.drawImage(ov, 0, 0, c.width, c.height);
+  const c = hdDraw(() => { const q = mk(base.width, base.height), x = q.getContext('2d'); x.drawImage(base, 0, 0); x.drawImage(ov, 0, 0, q.width, q.height); return q; });
   ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); DP2.undo = []; send(c, 'Doodle'); if(src && src.el === c || (src && src.w === c.width && src.h === c.height)){ src.doodled = true; src.base = DP2.base || null; }
 }
 

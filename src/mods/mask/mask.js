@@ -5,7 +5,7 @@ const MF = {base: null, w: 0, h: 0, tool: 'blur', maps: {}, fx: {}, mask: null, 
 const MF_MAX = 1000;
 const mfCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 /* review: reuse scratch canvases (iPhone Safari has a small canvas memory budget) */
-const MF_POOL = {}; function mfTmp(k){ let c = MF_POOL[k]; if(!c || c.width !== MF.w || c.height !== MF.h){ c = MF_POOL[k] = mfCv(MF.w, MF.h); } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return c; }
+const MF_POOL = {}; function mfTmp(k){ if(HD_REC) return mfCv(MF.w, MF.h);   /* a picture that must be remembered for HD gets its own */ let c = MF_POOL[k]; if(!c || c.width !== MF.w || c.height !== MF.h){ c = MF_POOL[k] = mfCv(MF.w, MF.h); } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); return c; }
 const mfFrame = () => JSON.stringify((lastPlainSrc && lastPlainSrc.frame) || 0);   /* the photo is taken as you see it: another crop = another start */
 const mfWorked = () => MF.hasMask || Object.values(MF.maps).some(m => m && m.used);   /* paint is never thrown away because the crop changed: it comes back with the crop it was made on */
 function mfLoadBase(){
@@ -13,32 +13,31 @@ function mfLoadBase(){
   const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, k = Math.min(1, MF_MAX / Math.max(w0, h0));
   if(MF.base && (MF.src === im || (src && src.mod === 'maskfawn') || (MF.srcKey === lastPlainSrc && (MF.frame === mfFrame() || mfWorked())))) return true;   /* review: genPhoto() makes a new canvas each call */
   MF.srcKey = lastPlainSrc; MF.frame = mfFrame();
-  MF.src = im; MF.w = Math.round(w0 * k); MF.h = Math.round(h0 * k); MF.base = mfCv(MF.w, MF.h); const x = MF.base.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, MF.w, MF.h); x.drawImage(im, 0, 0, MF.w, MF.h);
+  MF.src = im; MF.w = Math.round(w0 * k); MF.h = Math.round(h0 * k); MF.base = mfCv(MF.w, MF.h); const x = MF.base.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, MF.w, MF.h); x.drawImage(im, 0, 0, MF.w, MF.h); hdCopyOf(MF.base, im);
   MF.maps = {}; ['blur', 'dodge', 'burn', 'pix'].forEach(k2 => MF.maps[k2] = mfCv(MF.w, MF.h)); MF.mask = mfCv(MF.w, MF.h); MF.fx = {}; MF.hasMask = false;
   const cv = $('mfCv'), cw = Math.min(MF.w, 768); cv.width = cw; cv.height = Math.round(MF.h * cw / MF.w); $('mfMsg').textContent = '';
   return true;
 }
 /* the full-picture version of each effect, made once per setting */
 function mfFxImg(kind){
-  const amt = +$('mfAmt').value, key = kind + ':' + amt; if(MF.fx[kind] && MF.fx[kind].key === key) return MF.fx[kind].c;
+  const amt = +$('mfAmt').value, key = kind + ':' + amt; if(MF.fx[kind] && MF.fx[kind].key === key && (!HD_REC || HD_LOGS.has(MF.fx[kind].c))) return MF.fx[kind].c;
   let c; const b = MF.base;
   if(kind === 'blur'){ c = mfCv(MF.w, MF.h); const x = c.getContext('2d'); const s = Math.max(1, Math.round(amt / 2)), t = mfCv(MF.w / s, MF.h / s); t.getContext('2d').drawImage(b, 0, 0, t.width, t.height);   /* down-up = blur that also works on iPhone */
-    const t2 = mfCv(t.width / 2, t.height / 2); t2.getContext('2d').drawImage(t, 0, 0, t2.width, t2.height); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(t2, 0, 0, MF.w, MF.h); }
-  else if(kind === 'pix'){ const s = Math.max(2, Math.round(amt * 1.5)), t = mfCv(Math.ceil(MF.w / s), Math.ceil(MF.h / s)); t.getContext('2d').drawImage(b, 0, 0, t.width, t.height); c = mfCv(MF.w, MF.h); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, t.width * s, t.height * s); }
-  else { c = mfCv(MF.w, MF.h); const x = c.getContext('2d'); x.drawImage(b, 0, 0); const id = x.getImageData(0, 0, MF.w, MF.h), d = id.data, k = 0.25 + amt / 40;
-    for(let i = 0; i < d.length; i += 4) for(let j = 0; j < 3; j++){ const v = d[i + j] / 255; d[i + j] = 255 * (kind === 'dodge' ? 1 - Math.pow(1 - v, 1 + k) : Math.pow(v, 1 + k)); }
-    x.putImageData(id, 0, 0); }
+    const t2 = mfCv(t.width / 2, t.height / 2); t2.getContext('2d').drawImage(t, 0, 0, t2.width, t2.height); hdFlat(t2); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(t2, 0, 0, MF.w, MF.h); }
+  else if(kind === 'pix'){ const s = Math.max(2, Math.round(amt * 1.5)), t = mfCv(Math.ceil(MF.w / s), Math.ceil(MF.h / s)); t.getContext('2d').drawImage(b, 0, 0, t.width, t.height); hdFlat(t); c = mfCv(MF.w, MF.h); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, t.width * s, t.height * s); }
+  else { c = mfCv(MF.w, MF.h); const k = 0.25 + amt / 40;
+    hdPixels(c, [b], (o, [d]) => { for(let i = 0; i < d.length; i += 4){ for(let j = 0; j < 3; j++){ const v = d[i + j] / 255; o[i + j] = 255 * (kind === 'dodge' ? 1 - Math.pow(1 - v, 1 + k) : Math.pow(v, 1 + k)); } o[i + 3] = d[i + 3]; } }); }
   MF.fx[kind] = {key, c}; return c;
 }
 function mfMaskSoft(){   /* the subject mask with edge softness */
-  const f = +$('mfFeather').value; if(!f) return MF.mask; const c = mfTmp('soft'), x = c.getContext('2d'), s = Math.max(1, f / 2), t = mfCv(MF.w / s, MF.h / s);
-  t.getContext('2d').drawImage(MF.mask, 0, 0, t.width, t.height); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, MF.w, MF.h); return c;
+  const f = +$('mfFeather').value, M = HD_REC ? hdStill(MF.mask) : MF.mask; if(!f) return M; const c = mfTmp('soft'), x = c.getContext('2d'), s = Math.max(1, f / 2), t = mfCv(MF.w / s, MF.h / s);
+  t.getContext('2d').drawImage(M, 0, 0, t.width, t.height); hdFlat(t); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, MF.w, MF.h); return c;
 }
 function mfCompose(keep){
   const out = keep ? mfCv(MF.w, MF.h) : mfTmp('out'), x = out.getContext('2d'), tgt = $('mfTarget').value, soft = MF.hasMask ? mfMaskSoft() : null;
   const limit = (c, mode) => { if(!soft || mode === 'all') return c; const t = mfTmp('lim'), y = t.getContext('2d'); y.drawImage(c, 0, 0); y.globalCompositeOperation = mode === 'subj' ? 'destination-in' : 'destination-out'; y.drawImage(soft, 0, 0); return t; };
   x.drawImage(MF.base, 0, 0);
-  ['blur', 'pix', 'dodge', 'burn'].forEach(k => { const m = MF.maps[k]; if(!m || !m.used) return; const t = mfTmp('fx'), y = t.getContext('2d'); y.drawImage(mfFxImg(k), 0, 0); y.globalCompositeOperation = 'destination-in'; y.drawImage(m, 0, 0); x.drawImage(limit(t, tgt), 0, 0); });
+  ['blur', 'pix', 'dodge', 'burn'].forEach(k => { const m = MF.maps[k]; if(!m || !m.used) return; const t = mfTmp('fx'), y = t.getContext('2d'); y.drawImage(mfFxImg(k), 0, 0); y.globalCompositeOperation = 'destination-in'; y.drawImage(HD_REC ? hdStill(m) : m, 0, 0); x.drawImage(limit(t, tgt), 0, 0); });
   /* background and the other picture */
   const bg = $('mfBg').value;
   if(soft && bg !== 'keep'){
@@ -64,7 +63,7 @@ function mfShow(){
 }
 function mfApply(quiet){
   if(window.fotQuiet && Date.now() < window.fotQuiet) return;
-  if(!MF.base && !mfLoadBase()) return;   /* V1.8.4: after OFF, any change turns it back on */ MF.lastOut = mfCompose(true); mfShow();   /* keep = its own canvas: it goes to the stage */
+  if(!MF.base && !mfLoadBase()) return;   /* V1.8.4: after OFF, any change turns it back on */ MF.lastOut = hdDraw(() => mfCompose(true)); mfShow();   /* keep = its own canvas: it goes to the stage */
   clearTimeout(MF.t); MF.t = setTimeout(() => { try{ if(stream) stopCam(); }catch(_){} sidewaysBanner = false; if(!(src && src.mod === 'maskfawn')){ rot = 0; mirror = false; } src = {el: MF.lastOut, w: MF.w, h: MF.h, mod: 'maskfawn'}; draw(); try{ updTabDots(); modSwSync(); }catch(_){} if(!quiet) scrollToStage(); }, 90);
 }
 /* painting */

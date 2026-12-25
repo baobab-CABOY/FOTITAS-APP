@@ -8,6 +8,7 @@ defineMod({
   help: () => ({t: 'Double Exposure', what: 'Blends two photos into one, like old film shot twice: a face filled with trees, a city inside a silhouette.',
     pic: HSVG('<circle cx="80" cy="55" r="34"/><circle cx="120" cy="55" r="34"/><path d="M100 30v50"/>'),
     ideas: ['Profile portrait + a forest.', 'Two friends blended into one face.', 'Your hand + the sky.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card dexp-card" id="tabDexpCard">
   <button type="button" class="tab-toggle" data-target="tabDexpBody">
     <span class="chev">🎞 Double Exposure</span>

@@ -116,6 +116,7 @@ function normStereo(el, w, h, keepAspect){
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return c;
 }
+normStereo = hdFn(normStereo);
 function normalizeLandscapeCanvas(el, w, h){
   let sx = 0, sy = 0, sw = w, sh = h;
   if(h > w){

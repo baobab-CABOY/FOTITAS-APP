@@ -18,7 +18,7 @@ function cover(ctx, img, x, y, w, h){
 }
 function scaleTo(c, maxW){
   if(c.width <= maxW) return c;
-  const d = mk(maxW, c.height * maxW / c.width); const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, d.width, d.height); return d;
+  const d = mk(maxW, c.height * maxW / c.width); const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, d.width, d.height); return hdCopyOf(d, c);
 }
 function send(cv, note, quiet){   /* quiet = live re-render: no scroll, no log line */
   if(window.fotQuiet && Date.now() < window.fotQuiet) return;   /* V1.8.4: no mod comes back on during Reset */
@@ -40,6 +40,7 @@ function current(maxW){
     const R = cropRect();
     const k = Math.min(1, 1600 / Math.max(R.w, R.h));
     cv = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R);
+    if(k < 1 || hdOf(src.el)){ const s0 = src, r0 = rot, m0 = mirror; hdRecipe(cv, side => hdRegion(s0, r0, m0, R, side)); }
   } finally { rot = sr; sidewaysBanner = sb; }
   B.photo = cv; return scaleTo(cv, maxW || 1600);
 }
@@ -48,7 +49,7 @@ async function fileToCanvas(f){
   try{
     const im = new Image(); im.src = url; await im.decode();
     const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
-    const c = mk(im.naturalWidth * k, im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c;
+    const c = mk(im.naturalWidth * k, im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return hdCopyOf(c, im);
   } finally { setTimeout(() => URL.revokeObjectURL(url), 3000); }
 }
 function pick(multi, cb){
@@ -115,3 +116,5 @@ function gridSheet(frames, cols, labels){
   });
   return c;
 }
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+gridSheet = hdFn(gridSheet);

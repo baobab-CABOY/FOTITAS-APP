@@ -33,4 +33,5 @@ const bnApply = () => { if(!$d('tabBannerCard') || $d('tabBannerBody').hidden) r
   rot = 0; mirror = false; currentZoom = 100; cropCx = .5; cropCy = .5; src = {el: c, w: c.width, h: c.height, mod: 'banner'}; sidewaysBanner = true; draw(); try{ updTabDots(); }catch(_){}
   const cm = c.width / 8 / 10, inv = $d('bnStyle').value === 'inverse';
   $d('bnInfo').innerHTML = '≈ ' + Math.round(cm) + ' cm long' + (inv ? '<br><b class="bn-warn">⚠ White on black is almost all black: the head gets very hot on long banners. Print in parts or with pauses, and let the printer cool down.</b>' : ''); };
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+buildBanner = hdFn(buildBanner);

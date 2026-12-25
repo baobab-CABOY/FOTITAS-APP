@@ -8,6 +8,7 @@ defineMod({
   root: '.bpanel',
   help: () => ({t: 'Sticker Sheet', what: 'Fill a sheet with stickers (circle, heart, star…) or a collage layout. Choose the grid and spacing; it tells you the exact size on the thermal roll and on an A4 PDF.',
     pic: HSVG('<circle cx="50" cy="40" r="22"/><circle cx="100" cy="40" r="22"/><circle cx="150" cy="40" r="22"/><circle cx="50" cy="90" r="22"/><circle cx="100" cy="90" r="22"/>'), ideas: ['12 tiny faces of your friends.', 'A heart sheet for valentines.', 'A 2 × 2 collage of one afternoon.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card" id="tabStickerSheetCard" data-bm="sticker">
   <button type="button" class="tab-toggle" data-target="tabStickerSheetBody"><span class="chev">🔖 Sticker Sheet</span><span class="tab-dot" id="dotStkSheet"></span></button>
   <div class="tab-body" id="tabStickerSheetBody" hidden>

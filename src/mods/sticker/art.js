@@ -373,3 +373,5 @@ function stkFrame(x, w, h, kind){
   }
   x.restore();
 }
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+stkIconCanvas = hdFn(stkIconCanvas);

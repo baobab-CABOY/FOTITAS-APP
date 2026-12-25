@@ -42,4 +42,5 @@ function stkPdf(){
   w.document.write('<!doctype html><html><head><title>FOTITAS sticker sheet</title><style>@page{size:A4;margin:0}html,body{margin:0}img{width:210mm;display:block}</style></head><body><img src="' + url + '"><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
   w.document.close();
 }
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+stickerSheet2 = hdFn(stickerSheet2);

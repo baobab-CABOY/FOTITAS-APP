@@ -7,6 +7,7 @@ defineMod({
   help: () => ({t: 'Zine Maker', what: 'Make an eight-page mini-book from one sheet of paper. Add up to four pictures per page, create several text boxes, move and edit each layer, then export the finished pages or folding sheet.',
     pic: HSVG('<path d="M35 18h55v74H35zM110 18h55v74h-55z"/><path d="M46 34h32M46 47h32M46 60h22M121 34h32M121 47h32M121 60h22"/><path d="M100 18v74" stroke-dasharray="3 4"/>'),
     ideas: ['Start with Load example zine, then replace the pictures and words.', 'Move each image and text layer directly on the page.', 'Export the folding sheet to make a tiny eight-page book.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card z8-card" id="tabBookletCard">
   <button type="button" class="tab-toggle" data-target="tabBookletBody">
     <span class="chev">📖 Zine Maker</span><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>

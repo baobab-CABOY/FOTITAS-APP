@@ -34,4 +34,5 @@ function receipt(o){
   x.lineWidth = 2; x.beginPath(); for(let i = 0; i <= Wd; i += 12){ x.lineTo(i, y + (i / 12 % 2 ? 9 : 0)); } x.stroke(); y += 14;
   const out = mk(Wd, y), ox = out.getContext('2d'); ox.drawImage(c, 0, 0, Wd, y, 0, 0, Wd, y); return out;
 }
-
+/* HD: drawn again, bigger (src/core/hd-canvas.js) */
+receipt = hdFn(receipt);

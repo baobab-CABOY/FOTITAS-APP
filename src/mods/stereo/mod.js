@@ -8,6 +8,7 @@ defineMod({
   help: () => ({t: 'Stereoscopic 3D', what: 'Two photos taken a few cm apart become a 3D card you can see with crossed eyes or a cheap viewer.',
     pic: HSVG('<rect x="20" y="25" width="75" height="60"/><rect x="105" y="25" width="75" height="60"/><circle cx="55" cy="55" r="12"/><circle cx="142" cy="55" r="12"/>'),
     ideas: ['Step 6 cm sideways between the two shots.', 'Close objects (a hand, a cup) look the most 3D.', 'Make a set of 3D postcards.']}),
+  sizes: ['sd', 'hd'],
   panel: String.raw`<div class="card tab-card stereo-card" id="tabStereoCard">
   <button type="button" class="tab-toggle" data-target="tabStereoBody">
     <span class="chev">👓 Stereoscopic 3D</span>

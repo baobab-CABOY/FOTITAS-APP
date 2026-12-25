@@ -812,7 +812,7 @@ function renderHD(maxW){
   const across = extra ? R.h : R.w, along = extra ? R.w : R.h;
   let HW = Math.max(W, Math.min(maxW || 3200, Math.round(across)));
   let hh = Math.max(8, Math.round(along * HW / across));
-  if(HW * hh > 24e6){ const k = Math.sqrt(24e6 / (HW * hh)); HW = Math.max(W, Math.round(HW * k)); hh = Math.max(8, Math.round(hh * k)); }
+  if(HW * hh > 16e6){ const k = Math.sqrt(16e6 / (HW * hh)); HW = Math.max(W, Math.round(HW * k)); hh = Math.max(8, Math.round(hh * k)); }
   if($('mode').value === 'off' && !(src && src.bypass)){   /* Off look: the colour crop at full size, with frame / caption */
     let cv = drawRegionColor(HW, hh, R);
     if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas || cv;
@@ -846,7 +846,7 @@ function exportCanvas(hd){
       for(let i = 0, j = 0; i < r.mono.length; i++, j += 4){ const v = r.mono[i] ? 0 : 255; id.data[j] = id.data[j+1] = id.data[j+2] = v; id.data[j+3] = 255; }
       x.putImageData(id, 0, 0); tag = '-HD';
     }
-    else log(betaFx ? 'HD: live effects export at printer size.' : 'HD: the original is not bigger than the print. Exporting printer size.', 'ok');
+    else log('HD: the original is not bigger than the print. Exporting printer size.', 'ok');
   }
   if(sc){ /* HD canvas ready */ }
   else if(last.color){ sc = last.color; }
@@ -888,8 +888,6 @@ function exportBlob(sc, tag){
   }, 'image/png');
 }
 $('btnSave').addEventListener('click', () => { if(!last) return; $('exportMenu').hidden = !$('exportMenu').hidden; });
-$('btnExportSD').addEventListener('click', () => { $('exportMenu').hidden = true; exportCurrentImage(false); });
-$('btnExportHD').addEventListener('click', () => { $('exportMenu').hidden = true; exportCurrentImage(true); });
 
 $('btnSaveRoll').addEventListener('click', () => {
   if(!last) return;

@@ -26,8 +26,9 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   function redraw(mono, w, to){   /* the print on screen at another width; null = cannot be drawn again exactly */
     if(!src || src.bypass || !last || last.mono !== mono || last.labelFit || betaFx || src.opticLong || selectedStrips > 1) return null;
-    try{ const a = drawAt(w); if(!a || !a.mono || !same(a.mono, mono)) return null; const b = drawAt(to); return b && b.mono && b.w === to ? b : null; }catch(_){ return null; }
+    try{ const a = drawAt(w); if(!a || !a.mono || !same(a.mono, mono)) return null; const b = hdOn() && to > w ? hdWith(HD_SIDE, () => drawAt(to)) : drawAt(to); return b && b.mono && b.w === to ? b : null; }catch(_){ return null; }
   }
+  window.tuneRedraw = redraw;
   function place(mono, w, h, t){
     const H = head(), to = width(t, H), dx = H.narrow ? 0 : Math.round(t.dx * 8);
     let p = {mono, w, h}; if(to !== w){ const q = redraw(mono, w, to); if(q) p = q; else if(to < w){ const f = regFit(mono, w, h, to); p = {mono: f.m, w: f.w, h: f.h}; } }
