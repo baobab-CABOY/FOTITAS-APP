@@ -1,3 +1,15 @@
+## V1.9.9 BETA (2026-12-25, Claude; HD everywhere, three new mods; NOT live until the owner says "merge")
+- 📐 **HD in every mod that makes a picture**, with one HD button under the picture and one in Export. ON: exports, posters and 300 dpi prints are made from the whole photo. OFF: exactly the picture of before. Listed as Premium (`src/core/premium.js`), free during the BETA. Live, video and endless prints have no HD and say so.
+- 🔢 TRANSFORM mods work on top of each other, in the order you switch them on; the number is on the ON button. Frame is always last.
+- 🧾 New: **Printer auto test**. 15 tests (speed, intensity, length, alignment, greys, lines, dots, dead dots, evenness, solid black, shapes, text, QR, dithers, photo), numbers you can change, one PRINT for all.
+- 🎞 New: **Test prints**. The same picture many times, one or two settings changing; touch the best one and it becomes your Look.
+- 🌈 New: **Thermocolor**. Red, green and blue as three black prints; photograph them and the colour comes back, lined up by itself. Also cyan / magenta / yellow (and black), riso and own inks, with grain, shift and offset patterns.
+- ✨ Look: **Auto** sets the sliders for this picture and this shader. 🔍 Look closer (button or two fingers) without cropping.
+- 📏 Paper & labels: side, top and bottom margins and cool-off on labels too, for every printer.
+- 🖼 Frame: text above works in every frame, text on one side leaves no hole elsewhere, the date is in Text, with a date of your own. Decoupage can be switched off. Every family has one colour.
+- 🔧 `src/core/print-plan.js`: several prints from one touch, through the normal `doPrint` (heat, cool-off, Stop). M02X darkness and M110 speed can be changed **only** during an auto test; otherwise the bytes are the same (`tests/transcripts`).
+- Tests: `hd_mods.py`, `hd_switch.py`, `stack.py`, `new_mods.py`. **Not proven on paper yet:** the auto test, 300 dpi in HD, label margins, Thermocolor with real prints.
+
 ## V1.9.8 BETA (2026-12-24, Claude; every mod in its own folder; NOT live until the owner says "merge")
 - 🧩 Every open mod has the same tabs in the same order (Start, Photos, Text, Paint, Style, Adjust, Finish…): no more long scroll. Nothing was removed.
 - 🦌 Mask & Fawn: you paint on the big picture, also when it is zoomed, turned or mirrored. ◐ shows the dots. A new background without a subject says what to do. Opened and closed with nothing done = off.

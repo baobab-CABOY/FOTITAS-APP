@@ -11,7 +11,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
 | `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
 | `src/engine/transport/serial.js` | – | 3 | 50 | 2: serial, wrap |
-| `src/core/shared.js` | – | 2 | 29 | 6: armed, pillBtn, monoToCanvas, fitCanvas, hdRecipe, hdCopyOf |
+| `src/core/shared.js` | – | 2 | 31 | 7: armed, pillBtn, monoToCanvas, fitCanvas, hdRecipe, hdCopyOf, showsColour |
 | `src/core/hd-canvas.js` | – | 11 | 93 | 18: hdProto, hdSize, hdSource, hdWatch, hdRaw, hdCopy, hdFlat, hdStill, hdDraw, hdOf, hdHeld, hdKeep, hdFn, hdScale, hdPixels, hdBig, hdReplay, hdRegion |
 | `src/core/premium.js` | – | 0 | 13 | 0:  |
 | `src/core/framing.js` | – | 5 | 62 | 21: viewOnlyZoom, canvasAllowed, cvF, frameHalf, frameClamp, clampCrop, cropRect, frameMode, frameAxis, frameMove, frameZoom, frameReset, frameNew, frameChanged, liveRect, stageW, stageMaxH, fitView, applyZoom, zoomChanged, pxView |
@@ -139,7 +139,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
 | `src/mods/mask/mask.js` | – | 18 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
-| `i18n/data.js` | – | 320 | 5026 | (data / vendor) |
+| `i18n/data.js` | – | 340 | 5310 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
 | `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
 | `src/mods/story/story.js` | – | 9 | 86 | 8: ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T |

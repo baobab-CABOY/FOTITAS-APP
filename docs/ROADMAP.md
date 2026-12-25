@@ -81,7 +81,7 @@ Not mods, so they move out: Paper & labels (print setting), Connect your own pri
 
 Owner, 2026-12-23: every mod has an SD **and** an HD version. HD is added beside SD; it never replaces it.
 
-**State (V1.9.8):** real HD in Look, Frame, Strip, Funny Mirror, Sketch, Pixel Art and DIY; the others say SD only.
+**State (V1.9.9):** real HD in every mod that makes a picture, one switch (HD button under the picture, Export), listed as Premium and free in the BETA. No HD where the picture is made while it prints or records (endless, video). 300 dpi HD prints: not proven on paper.
 **Before V1.9.8:** HD export exists (up to 3,200 px across), but only the look is redone in HD. Most mods first shrink the photo (caps between 640 and 1,600 px are in the code), and live effects have no HD at all.
 
 | | SD | HD |

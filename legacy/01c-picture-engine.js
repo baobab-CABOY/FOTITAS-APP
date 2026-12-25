@@ -379,7 +379,7 @@ function computeGrayForSize(targetW, targetH, reg){
   { const lk = byp ? 0 : lighterNow(); if(lk > 0){ const e = 1 / (1 + 1.6 * lk), lift = 0.22 * lk; for(let i = 0; i < g.length; i++){ let v = 255 * Math.pow(Math.max(0, Math.min(255, g[i])) / 255, e); g[i] = v + (255 - v) * lift; } } }   /* V1.8.3 Lighter: a tone curve before the dots (was: thinning dots after) */
   return g;
 }
-/* V1.8.1 Look: sharpen, open shadows, save highlights, vignette (on the grey picture, before the dither) */
+/* Look: sharpen, open shadows, save highlights, vignette (on the grey picture, before the dither) */
 function lookExtras(g, w, h){
   const sh = +(($('lkSharp') || {}).value || 0) / 100, lo = +(($('lkShadow') || {}).value || 0) / 100, hi = +(($('lkHigh') || {}).value || 0) / 100, vg = +(($('lkVig') || {}).value || 0) / 100;
   if(lo || hi){ for(let i = 0; i < g.length; i++){ let v = g[i] / 255; if(lo) v += lo * 0.6 * v * (1 - v) * (1 - v) * 2.2; if(hi) v -= hi * 0.6 * v * v * (1 - v) * 2.2; g[i] = v < 0 ? 0 : v > 1 ? 255 : v * 255; } }
@@ -611,7 +611,7 @@ function draw(){
   if(betaFx && !src.pano){
     try{ drawFx(); return; }catch(e){ log('Live effect failed: ' + (e && e.message || e), 'err'); betaFx = null; }
   }
-  if(($('mode').value === 'off' || (src && src.inColor)) && !(src && src.bypass)){ drawOff(); return; }
+  if(showsColour()){ drawOff(); return; }
   const chosen = buildPosterStrips(cropRect(), selectedStrips); if(chosen) chosen.fromDraw = true;
   renderBitmapToView(chosen, (selectedStrips > 1 ? 'Strip '+(activeStripIdx+1)+'/'+selectedStrips+' selected' : '') + (sidewaysBanner ? ' Sideways' : ''), sidewaysBanner, posterOverview);
 }
@@ -626,7 +626,7 @@ function renderHD(maxW){
   let HW = Math.max(W, Math.min(maxW || 3200, Math.round(across)));
   let hh = Math.max(8, Math.round(along * HW / across));
   if(HW * hh > 16e6){ const k = Math.sqrt(16e6 / (HW * hh)); HW = Math.max(W, Math.round(HW * k)); hh = Math.max(8, Math.round(hh * k)); }
-  if(($('mode').value === 'off' || (src && src.inColor)) && !(src && src.bypass)){   /* Off look: the colour crop at full size, with frame / caption */
+  if(showsColour()){   /* Off look: the colour crop at full size, with frame / caption */
     let cv = drawRegionColor(HW, hh, R);
     if($('frame').value !== 'none' || getStampText() || $('caption').value.trim()) cv = composeWithFrame(null, cv.width, cv.height, cv.width, cv).canvas || cv;
     return {color: cv, w: cv.width, h: cv.height};

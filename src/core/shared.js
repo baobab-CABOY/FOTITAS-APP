@@ -26,3 +26,5 @@ function hdRecipe(canvas, make, input){ HD_RECIPES.set(canvas, {make, input}); r
 /* c is a smaller copy of the whole picture el: HD takes it from el again. Not for a video (it has moved on). */
 function hdCopyOf(c, el){ const r = hdOf(el), n = Math.max(el.naturalWidth || el.width, el.naturalHeight || el.height); if(el.videoWidth || !(r || n > Math.max(c.width, c.height))) return c;
   return hdRecipe(c, side => (r && r.make(side)) || (n <= side ? el : fitCanvas(el, side))); }
+/* the stage shows the picture in its colours: the Off look, or a mod whose picture is in colour (src.inColor) */
+const showsColour = () => ($('mode').value === 'off' || !!(src && src.inColor)) && !(src && src.bypass);
