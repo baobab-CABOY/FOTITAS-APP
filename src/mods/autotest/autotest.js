@@ -10,7 +10,7 @@ function atPhoto(x, y0, w, h, mode){   /* the photo, else a grey ball with soft 
 const atGrey = (x, X, Y, w, h, f) => { for(let y = 0; y < h; y++) for(let i = 0; i < w; i++) if((BAYER[(y & 7) * 8 + (i & 7)] + .5) / 64 < f(i / w, y / h)) x.fillRect(X + i, Y + y, 1, 1); };
 const atSample = x => { atGrey(x, 0, 4, 250, 44, u => u); x.fillRect(258, 4, 44, 44); for(let i = 0; i < 8; i++) x.fillRect(310 + i * 9, 4, 1 + (i >> 1), 44); };
 const AT_TESTS = [
-  {k: 'speed', t: 'Speed', v: '1, 2, 3, 4, 5', lo: 1, hi: 5, on: true, h: 56, draw: atSample, speed: v => v, note: '1 slow · 3 normal · 5 fast'},
+  {k: 'speed', t: 'Speed', v: '1, 2, 3, 4, 5', lo: 1, hi: 5, on: true, h: 56, draw: atSample, speed: v => Math.round(v), note: '1 slow · 5 fast'},
   {k: 'dark', t: 'Intensity', v: '0, 25, 50, 75, 100', unit: ' %', lo: 0, hi: 100, on: true, h: 56, draw: atSample, power: v => v / 100, note: '100 % = the strongest FOTITAS allows'},
   {k: 'long', t: 'Length', v: '10, 20, 30', unit: ' cm', lo: 2, hi: 200, on: true, h: v => v * 80, note: 'Check it with a ruler',
     draw: (x, v) => { x.fillRect(0, 0, 384, 2); x.fillRect(0, v * 80 - 2, 384, 2); x.font = 'bold 18px monospace'; for(let mm = 0; mm < v * 10; mm++){ const y = mm * 8; x.fillRect(0, y, mm % 10 ? (mm % 5 ? 10 : 18) : 40, 1); x.fillRect(384 - (mm % 10 ? 6 : 20), y, 20, 1); if(mm && mm % 10 === 0) x.fillText(String(mm / 10), 48, y + 6); } x.fillText('END', 170, v * 80 - 12); }},
@@ -41,7 +41,7 @@ function atShow(){ if(window.fotQuiet && Date.now() < window.fotQuiet) return; c
   /* the stage shows them side by side, long ones cut; the printer gets each one whole */
   const n = L.length > 12 ? 3 : L.length > 4 ? 2 : 1, col = new Array(n).fill(10), P = L.map(j => { const s = j.sheet(), i = col.indexOf(Math.min(...col)), h = Math.min(s.height, 330), q = {s, X: 10 + i * 398, Y: col[i], h}; col[i] += h + 14; return q; }), c = document.createElement('canvas'); c.width = n * 398 + 6; c.height = Math.max(60, ...col);
   { const x = c.getContext('2d'); x.fillStyle = '#d9d4c7'; x.fillRect(0, 0, c.width, c.height); P.forEach(q => { x.drawImage(q.s, 0, 0, 384, q.h, q.X, q.Y, 384, q.h); if(q.h < q.s.height){ x.fillStyle = '#d9d4c7'; for(let k = 0; k < 24; k++){ x.beginPath(); x.moveTo(q.X + k * 16, q.Y + q.h + 1); x.lineTo(q.X + k * 16 + 8, q.Y + q.h - 9); x.lineTo(q.X + k * 16 + 16, q.Y + q.h + 1); x.fill(); } } }); } if(stream) stopCam();
-  sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'autotest', inColor: true}; draw(); }
+  STK.takeStage('autotest'); sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'autotest', inColor: true}; draw(); }
 AT_TESTS.forEach(t => { const r = document.createElement('div'), l = document.createElement('label'), on = document.createElement('input'), s = document.createElement('span'); r.className = 'at-row'; on.type = 'checkbox'; on.checked = !!t.on; on.id = 'at_' + t.k; s.textContent = t.t; l.className = 'chk'; l.append(on, ' ', s); r.append(l); const o = AT.rows[t.k] = {on};
   if(t.v !== undefined){ const i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = t.v; i.id = 'atv_' + t.k; i.maxLength = 60; i.setAttribute('aria-label', t.t); o.v = i; r.append(i); i.addEventListener('change', atShow); if(t.unit){ const u = document.createElement('i'); u.textContent = t.unit.trim(); r.append(u); } }
   if(t.note){ const p = document.createElement('small'); p.textContent = t.note; r.append(p); } on.addEventListener('change', atShow); $('atList').append(r); });
@@ -51,4 +51,4 @@ $('atAll').addEventListener('click', () => atTick(() => true)); $('atNone').addE
 printPlan(() => { if(!src || src.mod !== 'autotest') return null; let L = atJobs(); if($('atOne').checked){ const P = L.filter(j => j.picture); if(P.length > 1){ L = L.filter(j => !j.picture); L.push({name: T_('Picture tests'), sheet: () => atJoin(P)}); } }
   return {wait: +$('atWait').value, feed: 8 * +$('atFeed').value, jobs: L.map(j => ({name: j.name, speed: j.speed, power: j.power, soft: j.soft, make: () => dotsOf(j.sheet())}))}; });
 document.querySelector('#tabAutotestCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabAutotestCard').classList.contains('open') && !(src && src.mod === 'autotest')) atShow(); }, 40));
-addModSwitch('tabAutotestCard');
+STK.owner('autotest'); addModSwitch('tabAutotestCard');

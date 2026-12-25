@@ -51,9 +51,9 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/video/mod.js` | – | 1 | 18 | 0:  |
 | `src/mods/diy/mod.js` | – | 2 | 24 | 0:  |
 | `src/mods/store/mod.js` | – | 2 | 26 | 0:  |
-| `src/mods/autotest/mod.js` | – | 2 | 23 | 0:  |
-| `src/mods/testprints/mod.js` | – | 2 | 30 | 0:  |
-| `src/mods/thermocolor/mod.js` | – | 4 | 38 | 0:  |
+| `src/mods/autotest/mod.js` | – | 2 | 24 | 0:  |
+| `src/mods/testprints/mod.js` | – | 3 | 31 | 0:  |
+| `src/mods/thermocolor/mod.js` | – | 4 | 39 | 0:  |
 | `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
 | `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
 | `legacy/01c-picture-engine.js` | – | 38 | 715 | 28: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, ditherGrayToMono, add, kidFace, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
@@ -139,7 +139,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
 | `src/mods/mask/mask.js` | – | 18 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
-| `i18n/data.js` | – | 340 | 5310 | (data / vendor) |
+| `i18n/data.js` | – | 341 | 5314 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
 | `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
 | `src/mods/story/story.js` | – | 9 | 86 | 8: ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T |
@@ -169,8 +169,8 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/printers/rongta.js` | – | 10 | 118 | 11: crc, pack, unpack, dataOf, tlv, md5, proof, tree, image, is, status |
 | `src/app/unknown.js` | – | 3 | 42 | 5: read, known, kiosk, ask, allowed |
 | `src/app/paper.js` | – | 6 | 52 | 10: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, paperFields |
-| `src/app/tune.js` | – | 10 | 101 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
-| `src/core/print-plan.js` | – | 3 | 31 | 4: softDots, runPlan, gone, dotsOf |
+| `src/app/tune.js` | – | 11 | 102 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/core/print-plan.js` | – | 4 | 32 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
 | `src/mods/autotest/autotest.js` | – | 10 | 55 | 9: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atTick |
 | `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
 | `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
@@ -179,7 +179,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
 | `src/library/sync.js` | – | 18 | 175 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
-| `src/core/mods/stack.js` | – | 9 | 74 | 8: grab, quietly, bake, outOf, inOf, asSrc, again, boardAway |
+| `src/core/mods/stack.js` | – | 11 | 82 | 8: grab, quietly, bake, outOf, inOf, asSrc, again, boardAway |
 | `src/mods/look/auto.js` | – | 3 | 30 | 4: lookAuto, pct, step, lookAutoRun |
 | `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
 | `src/core/mods/panel.js` | – | 4 | 35 | 6: modPanel, only, show, add, put, modReveal |

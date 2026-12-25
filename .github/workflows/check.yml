@@ -51,3 +51,5 @@ jobs:
       - run: pip install playwright==1.49.1
       # uses the Chrome already installed on the GitHub runner (/usr/bin/google-chrome), no browser download
       - run: python3 tests/e2e_mods.py
+      - run: python3 tests/new_mods.py
+      - run: python3 tests/stack.py

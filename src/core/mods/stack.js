@@ -31,7 +31,15 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
     lastSrcRef = src; }
   /* Pixel Art shows its own drawing board on the stage. When another mod goes on top, the board closes and the drawing stays as a step. */
   function boardAway(){ if(!PX.on) return; PX.on = false; $('pxOn').checked = false; document.body.classList.remove('px-on'); pxHome.parentNode.insertBefore($('pxWrap'), pxHome); if(PX.prevLook) applyLook(PX.prevLook); PX.prevSrc = null; try{ pxView(); }catch(_){} }
+  /* TESTS AND THERMOCOLOR take the whole stage: what was on (photo, stack, mirror, sketch, zoom) waits, and comes back exactly on OFF */
+  let waiting = null; const OWNERS = new Set();
   Object.assign(STK, {
+    owner: id => OWNERS.add(id),
+    /* the picture with everything that is on, cropped and turned, max w wide; null = none */
+    result(w){ if(stream || !src || src.bypass || (src.mod && OWNERS.has(src.mod))) return null; const s = src; try{ const n = STK.list.length, el = n ? outOf(n - 1) : s.el; if(n) src = {el, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height}; const R = cropRect(), W = Math.max(8, Math.min(w, Math.round(R.w))); return drawRegionColor(W, Math.max(8, Math.round(W * R.h / R.w)), R); } finally { src = s; } },
+    takeStage(id){ if(src && OWNERS.has(src.mod)){ return; } if(PX.on) boardAway(); waiting = {src, stk: STK.snap(() => 0), preFx, betaFx, f: grab()}; preFx = betaFx = null; STK.clear(); void id; },
+    giveStage(card){ const q = waiting; waiting = null; if(!q) return undefined; preFx = q.preFx; betaFx = q.betaFx; src = q.src; STK.put(q.stk); if(src){ src.keepView = true; STK.own.add(src); lastSrcRef = src; } give(q.f); if(src) draw(); else { last = null; schedule(); }
+      const c = $(card); if(c.classList.contains('open')) c.querySelector(':scope > .tab-toggle').click(); modSwSync(); return 'done'; },
     has: id => at(id) >= 0,
     /* the picture mod `id` must work on; null = start from the photo, as always */
     input(id){ const i = at(id); if(id !== 'doodle' && i > 0) return outOf(i - 1); if(id !== 'doodle' && i === 0) return STK.list.length > 1 ? inOf(0) : null; if(STK.list.length) return outOf(STK.list.length - 1); return src && src.mod && src === STK.base && src.el && !STK.own.has(src) && !src.pano ? src.el : null; },

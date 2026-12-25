@@ -40,8 +40,8 @@ function tcRebuild(F, inks, paper, sat, light){ const {w, h} = F.find(Boolean), 
   x.putImageData(d, 0, 0); return c; }
 /* the buttons: one photo for each print; several photos at once fill the next ones too */
 async function tcTake(i, files){ const n = tcSet().inks.length; for(const f of [...files].slice(0, n - i)){ let el; try{ el = await fileToCanvas(f); }catch(_){ el = null; } if(!el){ toast(T_('This photo cannot be opened')); continue; }
-    toast(T_('Looking for the four black squares…')); await sleep(30); const flat = tcFlat(el, 960, TC.photo ? tcHeight(TC.photo) : TC.h || 0);
-    if(!flat){ toast(T_('I cannot see the four black squares. Lay the print flat, in even light, with all four corners in the photo.')); i++; continue; } if(!TC.photo && !TC.h) TC.h = Math.round(flat.h * 384 / 960); TC.back[i] = flat; i++; }
+    toast(T_('Looking for the four black squares…')); await sleep(30); const known = TC.h || (TC.photo ? tcHeight(TC.photo) : 0); let flat = known ? tcFlat(el, 960, known) : null, free = !flat; if(!flat) flat = tcFlat(el, 960, 0);   /* the prints may be of another photo than the one on the stage: then the shape is measured */
+    if(!flat){ toast(T_('I cannot see the four black squares. Lay the print flat, in even light, with all four corners in the photo.')); i++; continue; } if(free && !TC.back.some(Boolean)) TC.h = Math.round(flat.h * 384 / 960); TC.back[i] = flat; i++; }
   if(TC.back.some(Boolean)){ $('tcShow').value = 'back'; tcRun(); } tcBackUI(); }
 function tcBackUI(){ const o = tcSet(); [0, 1, 2, 3].forEach(i => { const b = $('tcB' + i); b.hidden = i >= o.inks.length; if(!b.hidden) b.textContent = (TC.back[i] ? '✓ ' : '📷 ') + tcName(i); }); $('tcSat').closest('label').hidden = !TC.back.some(Boolean); $('tcForget').hidden = !TC.back.some(Boolean); }
 [0, 1, 2, 3].forEach(i => { $('tcB' + i).addEventListener('click', () => { $('tcFile').dataset.i = i; $('tcFile').value = ''; $('tcFile').click(); }); });

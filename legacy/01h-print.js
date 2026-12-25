@@ -856,7 +856,7 @@ async function probeSize(){
 async function doPrint(m, isReprint){
   if(isPrintingSessionActive || overheated || !m){
     log('Print request ignored: session active or overheated','err');
-    return;
+    return false;
   }
 
   const jobId = 'job_' + Date.now() + '_' + Math.random().toString(36).substr(2,4);
@@ -875,9 +875,9 @@ async function doPrint(m, isReprint){
     log(`Starting print job [${jobId}] via ${driver.name}…`, 'ok');
     await driver.printBitmap(m.mono, m.w, m.h, jobId);
   }catch(e){
-    log('Print failed: '+errStr(e),'err');
+    log('Print failed: '+errStr(e),'err'); return false;
   }finally{
-    if(!currentPrintJobId || currentPrintJobId === jobId) sessionClose();   /* a stopped job must not cancel the next one */
+    if(!currentPrintJobId || currentPrintJobId === jobId) sessionClose();   /* not the next job */
     log(`Print job [${jobId}] finished & session unlocked.`, 'ok');
   }
 }

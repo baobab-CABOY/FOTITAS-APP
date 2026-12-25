@@ -6,7 +6,7 @@ bad = 0
 def ok(n, c, more=''):
     global bad; bad += not c; print(('OK   ' if c else 'FAIL ') + n, more)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}); errs = []
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}); errs = []
     def fresh():
         g = ctx.new_page(); g.on('pageerror', lambda e: errs.append((e.stack or str(e))[:300])); g.add_init_script(INIT); g.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); g.wait_for_timeout(1800); g.evaluate(SETUP); g.wait_for_timeout(300)
         g.evaluate("()=>{ window.__exp=[]; exportBlob=(c,t)=>__exp.push([c.width,c.height,t]); window.dots=()=>{let h=7;for(const v of last.mono)h=(h*31+v)%1000000007;return h+':'+last.w+'x'+last.h}; }"); return g

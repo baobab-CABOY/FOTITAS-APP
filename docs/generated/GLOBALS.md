@@ -173,7 +173,7 @@ None.
 - `src/app/tune.js` (0)
 - `src/core/print-plan.js` (3): dotsOf, runPlan, softDots
 - `src/mods/autotest/autotest.js` (4): atJobs, atPhoto, atSheet, atShow
-- `src/mods/testprints/testprints.js` (5): tpBase, tpPick, tpRun, tpSheet, tpSteps
+- `src/mods/testprints/testprints.js` (4): tpPick, tpRun, tpSheet, tpSteps
 - `src/mods/thermocolor/thermocolor.js` (5): tcLayers, tcPlate, tcRun, tcTable, tcTogether
 - `src/mods/thermocolor/back.js` (8): tcBackUI, tcCorners, tcFlat, tcMeet, tcPersp, tcRebuild, tcSpots, tcTake
 - `src/app/classic.js` (0)

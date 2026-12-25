@@ -13,7 +13,7 @@ M = {'mirror': ('tabMirrorCard', "$('fmModes').querySelector('[data-fm=splitL]')
  'pixel': ('tabPixelCard', '', "set('pxCols',$('pxCols').options?1:60)"),
  'diy': ('tabUserModCard', "umInstall(JSON.stringify({fotitas_mod:1,id:'inv',name:'Inv',controls:[{id:'a',type:'slider',label:'a',min:0,max:80,value:0}],steps:[{op:'invert'},{op:'brightness',amount:'$a'}]}),true); umPick('inv'); umRun(true)", "UM.vals.a=60; umRun(true)")}
 with sync_playwright() as p:
-    b = p.chromium.launch(); errs = []
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else p.chromium.launch(); errs = []
     def fresh():
         g = b.new_page(viewport={'width': 390, 'height': 844}); g.on('pageerror', lambda e: errs.append((e.stack or str(e))[:400])); g.add_init_script(INIT); g.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); g.wait_for_timeout(1800); g.evaluate(SETUP); g.wait_for_timeout(300)
         g.evaluate("()=>{ window.dots=()=>{ if(!last.mono){ const m=lum(last.color||last.canvas); return hash(m); } let h=7;for(const v of last.mono)h=(h*31+v)%1000000007;return h+':'+last.w+'x'+last.h }; window.closeAll=()=>document.querySelectorAll('.tab-card.open > .tab-toggle').forEach(t=>t.click()); }"); return g

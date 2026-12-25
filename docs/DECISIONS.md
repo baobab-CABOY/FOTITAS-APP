@@ -153,4 +153,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-25 HD is a Premium feature (owner).** One switch for the whole app. `src/core/premium.js` holds the list; `PREMIUM_FREE = true` while in BETA. Payment is stage 7.
 - **2026-12-25 TRANSFORM mods stack in the order they are switched on, with a number (owner).** Frame last: it goes around everything (the agent's choice).
 - **2026-12-25 New mods although mods were paused (owner's list of 25 December):** Printer auto test (ROOT), Test prints and Thermocolor (TRANSFORM). Still to do from the list: Printer Doctor from scratch, guided tour, five more languages, gamification.
-- **2026-12-25 The auto test may change speed and darkness (owner's request).** Only within what FOTITAS already sends: intensity at most 178 of 255, M02X density 1 to 4 (4 = today's), M110 speed 1 to 5 (3 = today's).
+- **2026-12-25 The auto test may change speed and darkness (owner's request).** Only within what FOTITAS already sends: intensity at most 178 of 255, M02X density 1 to 4 (4 = today's), M110 speed 1 to 5 (3 = today's; the others `unverified`); data is never sent faster than today.

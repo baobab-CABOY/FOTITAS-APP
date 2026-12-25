@@ -3,6 +3,8 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"1 slow · 5 fast": "1 lent · 5 rapide",
+"The printer had a problem: the rest was not sent.": "L'imprimante a eu un problème : le reste n'a pas été envoyé.",
 "Printer auto test": "Test auto de l'imprimante",
 "Test prints": "Tirages d'essai",
 "Speed, darkness, length, alignment: every test in one go": "Vitesse, noirceur, longueur, alignement : tous les tests d'un coup",
@@ -2642,6 +2644,8 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"1 slow · 5 fast": "1 lento · 5 rápido",
+"The printer had a problem: the rest was not sent.": "La impresora tuvo un problema: el resto no se envió.",
 "Printer auto test": "Prueba automática de la impresora",
 "Test prints": "Pruebas de impresión",
 "Speed, darkness, length, alignment: every test in one go": "Velocidad, oscuridad, longitud, alineación: todas las pruebas de una vez",

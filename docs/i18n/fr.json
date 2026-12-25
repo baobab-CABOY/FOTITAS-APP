@@ -1,6 +1,7 @@
 {
  "0 = single square (4.8 cm). Enter e.g. 300 for a continuous 3 m strip.": "0 = un seul carré (4,8 cm). Mets par ex. 300 pour une bande continue de 3 m.",
  "1 slow · 3 normal · 5 fast": "1 lent · 3 normal · 5 rapide",
+ "1 slow · 5 fast": "1 lent · 5 rapide",
  "1 · Large": "1 · Grand",
  "1 · continuous, no steps": "1 · continu, sans pas",
  "1, 2, 3, 4 and 6 dots": "1, 2, 3, 4 et 6 points",
@@ -2170,6 +2171,7 @@
  "The pictures are free, but the Community as a whole (the database) belongs to FOTITAS: no scraping or bulk downloading. FOTITAS may show, sort and use the posts to run and promote the app.": "Les images sont libres, mais la Communauté dans son ensemble (la base de données) appartient à FOTITAS : pas d'aspiration ni de téléchargement en masse. FOTITAS peut montrer, trier et utiliser les posts pour faire vivre et promouvoir l'appli.",
  "The printer does not answer": "L’imprimante ne répond pas",
  "The printer finds labels by": "L’imprimante repère les étiquettes par",
+ "The printer had a problem: the rest was not sent.": "L'imprimante a eu un problème : le reste n'a pas été envoyé.",
  "The printer pauses between blocks so the head cools and never jams. Used only when printing a mural.": "L'imprimante fait une pause entre les blocs pour que la tête refroidisse et ne bloque jamais. Utilisé seulement pour les fresques.",
  "The printer's own intensity": "L'intensité de l'imprimante",
  "The profile is missing": "Il manque au profil",
