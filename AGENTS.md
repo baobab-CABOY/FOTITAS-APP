@@ -41,6 +41,7 @@ Run the tests for what you touched; the full suite (`cd tests && npm test`, `pyt
 ## Cheap sessions
 - Never read a big file whole (`i18n/data.js`, `css/app.css`): `grep -rn NAME legacy src | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are. After editing a file in `src/`, `legacy/`, `css/` or `i18n/`, run `node scripts/verify-split.mjs --stamp` (CI checks the `?v=`) `node scripts/budget.mjs` (`--update` after a shrink) and `node scripts/dup-globals.mjs` (`--write` after adding a global).
 - **Helpers (owner, 2026-12-23): start them without being asked.** The main chat plans. `builder` (Sonnet): a planned change over several files or a long test run. `reviewer` (Opus, fresh, read-only): before the owner is asked to merge printer, heat, contract, library, cloud, database or transcript changes, and before a release. `chores` (Haiku): long mechanical jobs. Small fix, question or docs: do it yourself. One builder at a time. After the App Store launch: a printer researcher (reads logs, drafts drivers); owner prints stay the limit. More: `docs/ROADMAP.md` §9.
+- **Skills** in `.claude/skills/` (list: its `README.md`): open one only when the task is a screen, accessibility or iPhone design review.
 - A task names its files; do not search the whole repo. Batch the owner's requests. Screenshots only when the look changes.
 
 ## Docs per task

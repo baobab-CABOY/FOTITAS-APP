@@ -35,6 +35,7 @@ Note 2026-12-17: the `multi/` fork was removed; "MULTI 0.2" mentions below are h
 - SC03h: detect + feed fixed (PR #30). Paper and tuning options planned in the engine: tasks 2.10b / 2.10c.
 - Task 1.7 file split (main `1a743bb`, V1.9.1): owner reports "done" after the Bluefy test (page, Français, print on M02X and C9). No log pasted.
 - Supabase: signed-out reads of `printer_catalog`, `suggestions`, `community_mods` failed ("permission denied for function is_admin"). Fix `v192_anon_read_fix` **applied 2026-12-18**, checked with rolled-back SQL; not yet tried from the app.
+- Receipts mod: ticking "Current photo" after opening it prints the receipt inside itself, not the photo (seen 2026-12-25, V1.9.7, Chrome, no printer). Not fixed.
 - Free Cloud check runs before each upload, so one account can overshoot 10 MB (seen 10.4 MB).
 - M110: long prints (over ~10–15 cm) and darkness; labels after the V1.9.0 `labelFit` rewrite need a real label print (M110 + B1).
 - B1: picture on the continuous roll looks distorted (labels fine); cooling starts early.
