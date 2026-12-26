@@ -1,3 +1,4 @@
+'use strict';
 /* Advanced → "Classic Bluetooth printer": older printers without Bluetooth LE (some Rongta, Nelko P21, Brother P-touch…), only where the browser can reach them.
    Web Serial does not tell the printer's name, so the person picks the driver first in the printer list. */
 if(window.FOTITAS_SPP && FOTITAS_SPP.available() && window.V2 && $('printerVariant')){

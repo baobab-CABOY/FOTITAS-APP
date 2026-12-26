@@ -1,3 +1,4 @@
+'use strict';
 /* Two small compressors some printers require. No library: both are written from the public formats (RFC 1950 / 1951, LZMA specification). */
 {
   /* zlib stream with a 1 KB window (header 28 15): label printers only keep 1 KB, so the browser's own 32 KB compressor cannot be used */

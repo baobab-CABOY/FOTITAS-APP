@@ -1,14 +1,39 @@
 {
   "_about": "Task 1.8 ratchets. Limits may only go down: node scripts/budget.mjs --update. See the header of scripts/budget.mjs.",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "limits": {
-    "legacyBytes": 1193476,
-    "innerHTML": 161,
+    "legacyBytes": 563447,
+    "innerHTML": 104,
     "btWrites": 0
   },
   "slack": {
     "legacyBytes": 2048,
     "innerHTML": 0,
     "btWrites": 0
+  },
+  "movedHtml": {
+    "src/core/icons.js": 4,
+    "src/core/lab-kit.js": 1,
+    "src/core/mods/host.js": 1,
+    "src/mods/banner/banner.js": 1,
+    "src/mods/diy/diy.js": 4,
+    "src/mods/diy/guide.js": 1,
+    "src/mods/fonts/fonts.js": 4,
+    "src/mods/generators/kit.js": 1,
+    "src/mods/kid/kid.js": 1,
+    "src/mods/look/looks.js": 2,
+    "src/mods/mask/mask.js": 1,
+    "src/mods/mural/mural.js": 1,
+    "src/mods/optical/optical.js": 1,
+    "src/mods/paper/catalog.js": 7,
+    "src/mods/video/photobooth.js": 1,
+    "src/mods/pixel/pixel.js": 1,
+    "src/mods/receipts/receipts.js": 2,
+    "src/mods/skin/skin.js": 1,
+    "src/mods/stereo/adjust.js": 2,
+    "src/mods/sticker/sticker.js": 2,
+    "src/mods/story/story.js": 2,
+    "src/mods/video/video.js": 3,
+    "src/mods/zine/zine.js": 3
   }
 }

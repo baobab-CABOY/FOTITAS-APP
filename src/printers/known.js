@@ -1,3 +1,4 @@
+'use strict';
 /* Printers whose name looked like another printer's, so they got the wrong commands. Known by name, no driver here: nothing is sent.
    Nelko P21 / P22 were read as "P2…" = Phomemo P2 (docs/PRINTERS.md §2). They speak TSPL text on a 96-dot head (merlinschumacher/nelko-p21-capture). Plain script, needs legacy/. */
 {

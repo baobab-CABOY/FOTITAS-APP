@@ -1,9 +1,4 @@
 {
-  "_about": "Task 1.6: duplicates that exist today and are accepted until their code moves to src/. A new one fails CI. See scripts/dup-globals.mjs.",
-  "known": {
-    "heartPath": {
-      "files": "01-main.js, 05-dec9b.js",
-      "note": "Found 2026-12-18: every heart (frames, shapes, themes) uses the later parametric heart from 05-dec9b.js; the V1.7.3 bezier heart in 01-main.js L999 is dead code. Same arguments, so nothing crashes. Not changed: app code needs the owner's merge"
-    }
-  }
+  "_about": "Task 1.6: duplicates that are accepted. None since 2026-12-24 (the dead heartPath went). A new one fails CI. See scripts/dup-globals.mjs.",
+  "known": {}
 }

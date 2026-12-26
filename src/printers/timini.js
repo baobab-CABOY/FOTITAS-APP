@@ -1,3 +1,4 @@
+'use strict';
 /* TIMINI V2: the printer families of TiMini Print Community that FOTITAS did not have yet (cat V5G / V5X / V5C, A4 cats, ESC * cats,
    Phomemo ESC, Luck and Luck A4, Instaprint, HPRT, Eleph, ToPrint, YK Astra). Re-implementation of timiniprint/protocol/ and printing/runtime/,
    Apache-2.0, Copyright 2026 Daniel Banecki: vendor/timini/LICENSE + NOTICE. The printer list is vendor/timini/catalog.js.

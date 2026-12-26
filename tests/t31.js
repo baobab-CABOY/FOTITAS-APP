@@ -78,7 +78,7 @@ setTimeout(async ()=>{
  await conn(`mkFF('M221')`); T('another printer starts on its own 58 mm roll',()=>ok(ev('LBL.rollW')===58,ev('LBL.rollW')));
  await conn(`mkFF('Q218E35M0690033')`); T('… and this one remembers 80 mm',()=>ok(ev('LBL.rollW')===80,ev('LBL.rollW')));
  ev(`(()=>{ LBL.rollW=58; paperApply(paperById('40x30')); })()`); await wait(30); set('cool',0); j=await job(); T('labels: in the middle, as before',()=>{ ok(j.W===576&&Math.abs((j.lo+j.hi)/2-287.5)<=1&&j.ink<=384&&j.h===240,show(j)); return show(j); });
- T('labels: only the cool-off is offered',()=>ok(['side','dx','top','after'].every(hid)&&!hid('cool')));
+ T('labels: margins and cool-off are offered (V1.9.9), the rest is above',()=>ok(['dx','after','side','top'].every(hid)&&['lside','ltop','cool'].every(k=>!hid(k))));
  await conn(`mkFF('M110')`); ev('LBL.rollW=80; paperApply(null)'); await wait(30); await conn(`mkFF('Q218E35M0690033')`); ev(`document.querySelector('#printerNote [data-paper="roll"]').click()`); await wait(30); photo(); j=await job();
  T('label here, 80 mm on another printer, back to the roll here: still 58 mm',()=>is(j,576,80,416));
 

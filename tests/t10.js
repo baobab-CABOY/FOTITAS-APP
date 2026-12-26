@@ -17,11 +17,11 @@ setTimeout(async ()=>{
  const ev=c=>w.eval(c);
  const T=(n,f)=>{try{const r=f();console.log('OK  ',n,r===undefined?'':r)}catch(e){console.log('FAIL',n,e.stack.split('\n').slice(0,4).join(' | '))}};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- ev(`window.mk=(W,H,seed,col)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=col||g;x.fillRect(0,0,W,H);x.fillStyle='#000';x.font=(H/5)+'px sans-serif';x.fillText('ABC'+(seed||''),W*0.4,H*0.6);return c}`);
+ ev(`window.Tk=(W,H,seed,col)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=col||g;x.fillRect(0,0,W,H);x.fillStyle='#000';x.font=(H/5)+'px sans-serif';x.fillText('ABC'+(seed||''),W*0.4,H*0.6);return c}`);
  await wait(400);
  const sv=(n)=>{ const du=ev(`(()=>{const c=src&&src.el; return c&&c.toDataURL? c.toDataURL('image/png'):null})()`); if(du){require('fs').mkdirSync('/tmp/bo2',{recursive:true});require('fs').writeFileSync('/tmp/bo2/'+n+'.png',Buffer.from(du.split(',')[1],'base64'));} return du?'saved':'nosrc'; };
  const click=id=>ev(`$('${id}').click()`);
- const photo=()=>{ev(`src={el:mk(800,600,'x'),w:800,h:600};rot=0;draw()`)};
+ const photo=()=>{ev(`src={el:Tk(800,600,'x'),w:800,h:600};rot=0;draw()`)};
  T('photomaton tab',()=>ev(`(()=>{const b=$('tabBoothBody');return ['btnScan','btnBooth','scanSecs','scanDir','boothCount','boothDelay','stTheme','btnStLib'].map(i=>b.contains($(i))).join()+' dot='+!!$('dotBooth')+' capture-has-scan='+$('btnLive').closest('.card').contains($('btnScan'))+' modes='+[...$('boothCount').options].map(o=>o.value).join('|')+' betaStrip='+!!document.querySelector('[data-bm=strip]')})()`));
  T('open photomaton',()=>{ if(ev(`!!document.getElementById('btnBoothMenu')`)){ ev(`document.getElementById('btnBoothMenu').click()`); return ev(`!document.getElementById('boothPanel').hidden`); } ev(`document.querySelector('[data-target=tabBoothBody]').click()`); return ev(`!document.getElementById('tabBoothBody').hidden`)});
  // dblclick reset
@@ -45,7 +45,7 @@ setTimeout(async ()=>{
  ev(`$('asciiSet').value='classic';$('asciiSize').value='8';$('zoomSlider').value=100;$('zoomSlider').dispatchEvent(new Event('input',{bubbles:true}));applyLook('portrait')`); await wait(200);
  }
  // smear
- const fr=`Array.from({length:40},(_,i)=>{const c=mk(320,240,''+i,'#ddd');const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(10+i*6,80,50,90);return c})`;
+ const fr=`Array.from({length:40},(_,i)=>{const c=Tk(320,240,''+i,'#ddd');const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(10+i*6,80,50,90);return c})`;
  ev(`__beta.SM.frames=${fr}`);
  for(const m of ['strobe','trailsD','trailsL','finish','melt','wave']){ ev(`$('ssMode').value='${m}';$('ssMode').dispatchEvent(new Event('change'))`); await wait(150); T('smear '+m,()=>sv('smear_'+m)+' '+ev('src.w+"x"+src.h')+' '+ev(`$('betaMsg').textContent`)); }
  // haiku

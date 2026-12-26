@@ -1,3 +1,4 @@
+'use strict';
 /* Task 1.5 (docs/ARCHITECTURE-REVIEW.md §10): which release channel this page is. Plain script, loaded before legacy/.
    stable  = the friends' address (Cloudflare project without "-beta", or our own domain later, task 1.5b)
    beta    = main, on the Cloudflare project ending in "-beta"

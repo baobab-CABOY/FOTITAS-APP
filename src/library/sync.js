@@ -1,3 +1,4 @@
+'use strict';
 /* ROLL AND CLOUD, PART 1 (docs/ROLL-CLOUD-FIX.md §4): no picture is lost, none is uploaded twice.
    Each Roll picture has a fixed id (cid), written to the phone BEFORE the upload and used as the file name in the cloud. An upload that stops half-way goes on
    where it stopped; one that finished is remembered on the phone. The server has no UPDATE rule for the cloud: "already exists" = done.
@@ -17,9 +18,9 @@
   const touch = it => { dirty.add(it); acctSoon(); };
 
   /* ---- the item file ---- */
-  const FIELDS = ['cid', 'look', 'adopt', 'local'];
-  { const s = serializeItem; serializeItem = async function(it){ const o = await s.apply(this, arguments); FIELDS.forEach(k => { if(it[k]) o[k] = it[k]; }); return o; }; }
-  { const d = deserializeItem; deserializeItem = async function(o){ const it = await d.apply(this, arguments); if(it) FIELDS.forEach(k => { if(o[k]) it[k] = o[k]; }); return it; }; }
+  const FIELDS = ['cid', 'look', 'adopt', 'local'], PIC = ['bypass', 'inColor'];   /* PIC: a picture that is already dots, or in colour, stays so */
+  { const s = serializeItem; serializeItem = async function(it){ const o = await s.apply(this, arguments); FIELDS.forEach(k => { if(it[k]) o[k] = it[k]; }); if(o.src && it.src) PIC.forEach(k => { if(it.src[k]) o.src[k] = true; }); return o; }; }
+  { const d = deserializeItem; deserializeItem = async function(o){ const it = await d.apply(this, arguments); if(it){ FIELDS.forEach(k => { if(o[k]) it[k] = o[k]; }); if(o.src && it.src) PIC.forEach(k => { if(o.src[k]) it.src[k] = true; }); } return it; }; }
 
   /* ---- phone: one save at a time; a change during a save starts another round ---- */
   let running = null, again = false;
@@ -53,6 +54,7 @@
   async function lookCanvas(it){ if(it.look && it.look.m) return cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}); if(it.look && it.look.d) return canvasFrom(await loadImgEl(it.look.d)); return it.mono ? cloudMonoCanvas(it) : null; }
 
   /* ---- cloud ---- */
+  window.rollCloud = {uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => { index = null; return cloudIndex(mine()); }};
   const box = async () => (await cloud()).storage.from('cloud');
   async function listAll(uid){ const b = await box(), out = []; for(let at = 0;; at += 1000){ const p = sbOk(await b.list(uid, {limit: 1000, offset: at, sortBy: {column: 'name', order: 'asc'}})) || []; out.push(...p); if(p.length < 1000) return out; } }
   /* what is really in the cloud, read once per sign-in: {name: {png, src, json}} */
@@ -67,7 +69,7 @@
   const stemOf = p => String(p).split('/').pop().replace(/(\.src)?\.[a-z]+$/i, '');
   const sizeOf = f => (f && f.metadata && f.metadata.size) || 0, bytes = async b => new Uint8Array(await new Response(b).arrayBuffer().catch(() => b.arrayBuffer()));
   const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-  const metaOf = it => { const s = cloudItemSettings(it); return s ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, s))], {type: 'application/json'}) : null; };
+  const metaOf = it => { const s = cloudItemSettings(it), pic = {}; if(s && it.src) PIC.forEach(k => { if(it.src[k]) pic[k] = true; }); if(Object.keys(pic).length) s.pic = pic; return s ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, s))], {type: 'application/json'}) : null; };
   /* older pictures were uploaded under other names: same settings and same photo, byte for byte = that is its copy */
   async function adopt(it, uid, sd, meta){
     if(!meta) return null; const sets = await cloudIndex(uid);
@@ -81,8 +83,9 @@
     const uid = mine(); if(!uid || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
     if(!it.cid){ it.cid = uuid(); touch(it); } await acctSyncRoll();   /* the id is on the phone before anything is sent */
     if(mine() !== uid) return null;
-    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), done = p => { it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
-    if(it.adopt){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
+    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), done = p => { if(index && index.uid === uid){ const S = stemOf(p), at = new Date(it.t).toISOString(), now = index.sets.get(S) || {}; index.sets.set(S, {png: now.png || {name: S + '.png', created_at: at}, src: now.src || (sd && {name: S + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), created_at: at}), json: now.json || (meta && {name: S + '.json', created_at: at})}); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
+    const gone = () => mine() === uid && !loading && !historyQueue.some(o => o === it || o.cid === it.cid);   /* deleted while it was being sent */
+    if(it.adopt !== false && !it.part){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
     const old = it.part && it.cloud ? stemOf(it.cloud) : null, key = old || it.cid;   /* part: its photo file is missing in the cloud, send it under the same name */
     const have = (sbOk(await b.list(uid, {limit: 100, search: key})) || []).map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
     const stem = have.length ? stemOf(have[0]) : it.cid + cloudTagSuffix(rollTags(it)), send = [];
@@ -91,7 +94,8 @@
     if(meta && !have.includes(stem + '.json')) send.push([stem + '.json', meta]);
     const total = send.reduce((s, x) => s + x[1].size, 0);
     if(send.length && !CLOUD.admin){ const used = sbOk(await (await cloud()).rpc('cloud_used')) || 0; if(used + total > CLOUD_LIMIT) throw Object.assign(new Error('your Free Cloud SD is full (' + mb(used) + ' of 10 MB). Delete something first.'), {full: true}); }
-    for(const [n, blob] of send){ if(mine() !== uid) return null; try{ sbOk(await b.upload(uid + '/' + n, blob, {contentType: blob.type, upsert: false})); }catch(e){ if(!already(e)) throw e; } }
+    for(const [n, blob] of send){ if(mine() !== uid || gone()) return null; try{ sbOk(await b.upload(uid + '/' + n, blob, {contentType: blob.type, upsert: false})); }catch(e){ if(!already(e)) throw e; } }
+    if(gone()){ await cloudRemove(uid + '/' + stem + '.png'); return null; }
     return done(uid + '/' + stem + '.png');
   }
   const busy = new Map(), upload = it => { let p = busy.get(it); if(!p){ p = put(it).finally(() => busy.delete(it)); busy.set(it, p); } return p; };   /* a tap and the auto-save never send the same picture side by side */
@@ -121,7 +125,13 @@
   { const s = saveToHistory; saveToHistory = function(img){
       const before = historyQueue.slice(), r = s.apply(this, arguments), it = historyQueue[0]; if(!it || before.includes(it)) return r;
       while(historyQueue.some(o => o !== it && o.t === it.t)) it.t++;   /* the time is the key on the phone */
-      it.cid = uuid(); const z = it.src && it.src.mod === 'zine8'; it.look = z ? lookOf({color: it.src.el}) : lookOf(img || last); if(loading) during.push(it);
+      it.cid = uuid(); const z = it.src && it.src.mod === 'zine8', raw = viewRaw && !stream && it.kind === 'image' && !z;
+      it.look = z ? lookOf({color: it.src.el}) : raw ? lookOf({color: view}) : lookOf(img || last); if(raw) it.st.raw = true;   /* saved as you see it: with the filter, or the photo itself */
+      if(it.look && it.look.m && !labelOn()){ const c = cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}), t = it.thumb, x = t.getContext('2d'), k = Math.min(192 / c.width, 152 / c.height, 1); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, t.width, t.height); }   /* the small picture = the print */
+      /* the same print again is the same picture: no second one, on the phone or in the cloud */
+      const same = o => o && o !== it && o.look && it.look && o.w === it.w && o.h === it.h && !!(o.st && o.st.raw) === raw && (it.look.m ? o.look.m === it.look.m : !!it.look.d && o.look.d === it.look.d), far = !stream && (!img || img === last) && window.rollOpened && rollOpened(it), twin = historyQueue.find(same) || (far && historyQueue.includes(far) ? far : null);
+      if(twin || far){ historyQueue.splice(historyQueue.indexOf(it), 1); if(!twin) rollKeep(far); window.rollSaved = twin || far; if(!arguments[1]) toast(T('Already in your Roll')); renderHistory(); return r; }
+      window.rollSaved = it; renderHistory(); if(loading) during.push(it);
       acctSoon(); setTimeout(autoCloudRun, 50); return r; }; }
   { const l = loadRollItem; loadRollItem = async function(it){ const r = await l.apply(this, arguments); if(it && !it.look && historyQueue.includes(it)) setTimeout(() => takeLook(it), 400); return r; }; }
   { const f = importRollFile; importRollFile = async function(){ const had = historyQueue.slice(), r = await f.apply(this, arguments);   /* the same picture imported twice stays one */
@@ -171,3 +181,5 @@
 
   window.rollBadge = it => it.cloud && acctUid() && inCloud(it, acctUid()) ? '☁✓' : mine() && !it.local && (AUTOC.full || it.wait) ? '📱 ' + T('not in your cloud') : '📱';
 }
+/* Sketch is drawn while the picture is shown: what is saved is the drawing, and opening a picture never puts the effects of before on it */
+{ const s = snapshotState; snapshotState = function(){ const it = s.apply(this, arguments); if(it && it.kind === 'image' && betaFx && betaFx.mod === 'sketch' && !stream && STK.isOn('sketch')){ const el = STK.full(); it.src = {el, w: el.width, h: el.height, mod: 'sketched'}; it.label = 'Sketch'; it.autoTags = ['sketches']; } return it; }; }

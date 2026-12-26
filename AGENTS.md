@@ -21,7 +21,7 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 ## Where code goes
 - **One plan: `docs/ROADMAP.md`.** Never write an order of work, phases or a second roadmap in another file. How to build: `docs/ARCHITECTURE-REVIEW.md` (contracts §2, templates §3, task cards §10).
 - New code goes in `src/` behind the contracts. Old code (`index.html`, later `legacy/`) may only **shrink**; bug fixes there stay minimal.
-- New mods are paused until the mod host exists (stage 5). Before the App Store launch only real bugs and what Apple needs.
+- A mod = one folder `src/mods/<id>/` with `mod.js` (`docs/MODS.md`). Reuse `docs/MOD-KIT.md` first. New mods stay paused. Before the App Store launch only real bugs and what Apple needs.
 - Every mod gets SD **and** HD (`ROADMAP.md` §4). SD keeps today's picture exactly.
 - No `navigator.bluetooth` outside the transport layer. Drivers send only through the heat/safety guard.
 - No new libraries, services, uploads, trackers or accounts without the owner's yes. A build step (Vite) is approved from task 2.1.
@@ -39,7 +39,7 @@ GitHub `baobab-CABOY/FOTITAS-APP`. Check the latest tree before writing; never t
 Run the tests for what you touched; the full suite (`cd tests && npm test`, `python3 tests/e2e_mods.py`) for printer, Bluetooth, heat, data or mod changes and before a release. Report failures and the pass/fail count only. Say plainly what was not testable. Simulation is never hardware proof. Every bug fix adds a test that would have caught it.
 
 ## Cheap sessions
-- Never read a big file whole (`legacy/01-main.js`, `legacy/08-dec9d.js`, `i18n/data.js`, `css/app.css`): `grep -n NAME legacy/*.js | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are. After editing a file in `legacy/`, `css/` or `i18n/`, run `node scripts/verify-split.mjs --stamp` (CI checks the `?v=`) `node scripts/budget.mjs` (`--update` after a shrink) and `node scripts/dup-globals.mjs` (`--write` after adding a global).
+- Never read a big file whole (`i18n/data.js`, `css/app.css`): `grep -rn NAME legacy src | cut -c1-200`, then read at most 80 lines at a time. `docs/CODE-MAP.md` says where things are. After editing a file in `src/`, `legacy/`, `css/` or `i18n/`, run `node scripts/verify-split.mjs --stamp` (CI checks the `?v=`) `node scripts/budget.mjs` (`--update` after a shrink) and `node scripts/dup-globals.mjs` (`--write` after adding a global).
 - **Helpers (owner, 2026-12-23): start them without being asked.** The main chat plans. `builder` (Sonnet): a planned change over several files or a long test run. `reviewer` (Opus, fresh, read-only): before the owner is asked to merge printer, heat, contract, library, cloud, database or transcript changes, and before a release. `chores` (Haiku): long mechanical jobs. Small fix, question or docs: do it yourself. One builder at a time. After the App Store launch: a printer researcher (reads logs, drafts drivers); owner prints stay the limit. More: `docs/ROADMAP.md` §9.
 - **Skills** in `.claude/skills/` (list: its `README.md`): open one only when the task is a screen, accessibility or iPhone design review.
 - A task names its files; do not search the whole repo. Batch the owner's requests. Screenshots only when the look changes.

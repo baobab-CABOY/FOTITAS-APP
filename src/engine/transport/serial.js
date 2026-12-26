@@ -1,3 +1,4 @@
+'use strict';
 /* CLASSIC BLUETOOTH (serial port profile) through Web Serial: Chrome on a computer (117+) and on Android. Never on an iPhone: Apple allows Classic
    printers only with an MFi contract (docs/PRINTER-PROTOCOLS.md). Plain script, loaded after web.js.
    A classic printer is shown to the app as a device with one service and one characteristic (00001101…), so every driver that lists that

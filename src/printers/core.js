@@ -1,3 +1,4 @@
+'use strict';
 /* PRINTERS V2: the shared part of every driver in src/printers/. Plain script, loaded after legacy/ and src/app/peripage.js.
    Owner rule (2026-12-23): a V2 driver stands BESIDE the older one. It never replaces it and never changes what an older name is detected as.
    NOTHING here has been printed by FOTITAS yet: every driver is unverified (docs/STATUS.md). Sources and licences: docs/PRINTER-PROTOCOLS.md §13.

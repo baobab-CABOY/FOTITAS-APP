@@ -29,6 +29,7 @@ async def main():
       if not r['open']:   # some mods need a first action (a button) to make a picture: press its main button if it has one
         await pg.evaluate(f"(()=>{{const b=document.querySelector('#{mid} .tab-body button.primary, #{mid} .tab-body .cap-start'); if(b) b.click();}})()"); await pg.wait_for_timeout(900); r['open']=await on(); r['needsButton']=True
       await pg.evaluate(f"modOff('{mid}')"); await pg.wait_for_timeout(500); r['off']=not await on()
+      await pg.evaluate("document.querySelectorAll('.tab-card.open > .tab-toggle').forEach(t=>t.click())"); await pg.wait_for_timeout(200)   # OFF leaves the panel open since V1.10.0
       await tog(); r['reopen']=await on()
       await pg.evaluate(f"(()=>{{const s=document.querySelector('#{mid} .tab-body input[type=range]'); if(!s) return; s.value=String((+s.min+ +s.max)/2|0); s.dispatchEvent(new Event('input',{{bubbles:true}})); s.dispatchEvent(new Event('change',{{bubbles:true}}));}})()"); await pg.wait_for_timeout(700)
       r['slider']=await on()

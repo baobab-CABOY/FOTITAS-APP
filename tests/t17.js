@@ -21,7 +21,7 @@ setTimeout(async ()=>{
  const F=w.supabase.__db;
  const lastLog=()=>ev(`$('log').lastChild.textContent`);
  await wait(900);
- await T('version label',()=>{ if(!/V1\.\d+\.\d+ BETA/.test(ev(`document.title`))) throw new Error(ev('document.title')); });
+ await T('version label',()=>{ if(!/V1\.\d+\.\d+$/.test(ev(`document.title`))||/beta/i.test(ev(`document.title`))) throw new Error(ev('document.title')); });
  await T('cloud is configured, community uses the server',()=>{ const r=ev(`[cloudOn(), COMM.store.name]`); if(r.join()!=='true,cloud') throw new Error(r); });
  ev(`acctShow()`);
  await T('V1.8.3 sign-in card: language, then Sign in / Create / Just try',()=>{ if(ev(`$('acctHome').hidden`)) throw new Error('home hidden'); if(!ev(`$('acctLangs').children.length`)) throw new Error('no languages'); ev(`$('btnGoIn').click()`); if(ev(`$('cloudBox').hidden`)) throw new Error('cloud box hidden'); });
@@ -33,7 +33,7 @@ setTimeout(async ()=>{
  F.confirmOn=true;
  await T('Confirm email still on: clear owner message',async ()=>{ const m=await auth('zed','password1',true); if(!/Confirm email/.test(m)) throw new Error(m); });
  F.confirmOn=false;
- ev(`setTheme('papyrus', true)`);
+ ev(`$('stylePanel').querySelector('[data-theme="papyrus"]').click()`);
  await T('create account signs in, card closes',async ()=>{ await auth('Ana','password1',true,'ana@real.ca'); const r=ev(`[!!CLOUD.user, ACCT.user && ACCT.user.cloud, ACCT.user && ACCT.user.display, $('acctOverlay').hidden, localStorage.getItem('fotitaUser'), CLOUD.username]`); if(!r[0]||!r[1]||r[2]!=='ana'||!r[3]||!/^cloud:/.test(r[4])||r[5]!=='ana') throw new Error(r); return '@'+r[5]; });
  await T('account email is the username address, never mailed',()=>{ if(!F.pw['ana@users.baobab-caboy.github.io']) throw new Error(Object.keys(F.pw)); });
  await T('recovery email saved privately',()=>{ const r=F.tables.recovery[0]; if(!r||r.email!=='ana@real.ca'||r.user_id!=='u1') throw new Error(JSON.stringify(F.tables.recovery)); });

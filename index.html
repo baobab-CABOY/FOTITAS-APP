@@ -17,7 +17,7 @@
     "Capture & Source Controls"              LIVE · Booth · Scanline (#capCard, #boothPanel, #scanPanel)
     "V1.7.3: Look · Frame · Strip"        #lfGrid: Look, Frame (#frame), Strip / poster
     "V1.7.2: all module tabs live"        #tabGrid: every mod card (data-target="tab…Body")
-    "Mod Store (BETA)"                    #tabModCard
+    "Mod Store"                    #tabModCard
     "Camera Roll / Reprint Queue"            #histList, tags, cloud
     "Clean Collapsible Console Card"         Advanced & Debug (memory, idle disconnect, log)
   JS (task 1.7: each old script block is one file in legacy/, loaded in the order 01…11; after editing one, run node scripts/verify-split.mjs --stamp)
@@ -56,8 +56,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.9.7 BETA</title>
-<link rel="stylesheet" href="css/app.css?v=d45ce4eefc">
+<title>FOTITAS — Zinester Print Lab V1.10.0</title>
+<link rel="stylesheet" href="css/app.css?v=0f3f25b03f">
 </head>
 <body>
 
@@ -425,8 +425,8 @@
       <button id="btnMasterStop" class="master-stop-btn" title="Stop active print / stream / scanner" aria-label="Stop">■</button>
     </div>
     <div id="exportMenu" class="export-menu" hidden>
-      <button type="button" id="btnExportSD">🖨 Printer size<small>384 px wide, exactly what prints</small></button>
-      <button type="button" id="btnExportHD">✨ HD<small>full resolution, same look (for screens, big prints)</small></button>
+      <button type="button" id="btnExportSD">⬆ Export<small></small></button>
+      <button type="button" id="btnExportHD" aria-pressed="false"><b>○ HD OFF</b><small></small></button>
       <button type="button" id="btnExportCloud">☁ Save to my cloud<small>keep this final image in your account (any device)</small></button>
     </div>
 
@@ -496,6 +496,7 @@
         <label class="adj-y" title="Move up / down"><span>↕</span><input id="panY" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop Y"></label>
         <label class="adj-z" title="Zoom"><span id="zoomVal">100%</span><input id="zoomSlider" type="range" min="100" max="400" step="any" value="100" aria-label="Image Zoom"></label>
         <label class="adj-x" title="Move left / right"><span>↔</span><input id="panX" type="range" min="0" max="1000" step="1" value="500" disabled aria-label="Crop X"></label>
+        <button type="button" id="btnLoupe" title="Look closer: only on the screen, nothing is cropped" aria-label="Look closer without cropping" aria-pressed="false">🔍</button>
         <button type="button" id="btnAdjReset" title="Back to the whole picture" aria-label="Back to the whole picture">↺</button>
       </div>
       </div>
@@ -504,6 +505,7 @@
       <span class="undo-bar"><button type="button" id="btnUndo" title="Undo (⌘Z)" aria-label="Undo" disabled>↶</button><button type="button" id="btnRedo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled>↷</button></span>
       <button type="button" id="btnCanvas" class="icon-only" title="Crop: the ← → and ↑ ↓ sliders change the width and height of the picture (crop each side)" aria-label="Crop">⬚</button>
       <button type="button" id="btnAdj" class="icon-only" title="Zoom and move" aria-label="Zoom and move" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button>
+      <button type="button" id="btnHD" class="icon-only" aria-pressed="false" aria-label="HD on / off">HD</button>
       <button type="button" id="btnLiveFx" class="icon-only" title="Filter on / off" aria-label="Filter on / off">◐</button>
       <button id="btnRot" class="icon-only" title="Rotate 90°" aria-label="Rotate 90°">↻</button>
       <button id="btnOrient" class="icon-only" title="Label: portrait / landscape (turns the label, not the picture)" aria-label="Portrait or landscape label" hidden>▯</button>
@@ -574,843 +576,39 @@
 
 <!-- V1.7.3: Look stands alone, above the mods (owner, 2026-12-24) -->
 <div id="lfGrid">
-<div class="card tab-card lf-card" id="tabLookCard">
-  <button type="button" class="tab-toggle" data-target="tabLookBody">
-    <span class="chev">🎨 Look</span>
-    <span id="lookBadge" class="poster-badge">High-Key Portrait</span>
-  </button>
-  <div class="tab-body" id="tabLookBody" hidden>
-    <p id="offNote" class="pano-status" hidden>Filters OFF: the photo keeps its original colors and resolution. Brightness, contrast, gamma, invert, frame and caption still apply; strips are ignored. Save exports the colour result. Print uses a basic dither.</p>
-    <div class="presets" id="presetBar">
-      <button type="button" class="pill" data-look="natural">Natural</button>
-      <button type="button" class="pill active" data-look="portrait">High-Key Portrait</button>
-      <button type="button" class="pill cool-pill" data-look="cutest">💖 Cutest</button>
-      <button type="button" class="pill" data-look="lines">〰 Scanlines</button>
-      <button type="button" class="pill" data-look="gameboy">Game Boy</button>
-      <button type="button" class="pill" data-look="halftone">Halftone</button>
-      <button type="button" class="pill" data-look="ascii">ASCII</button>
-      <button type="button" class="pill" data-look="blueprint">Blueprint</button>
-      <button type="button" class="pill" data-look="off" title="No filter at all: original colors and resolution (for Save / Export)">⊘ Off</button>
-    </div>
-      <div class="grid2" style="margin-top:6px">
-      <label class="sl" style="margin-top:4px">Shader
-        <select id="mode" aria-label="Render mode">
-          <option value="atk">Atkinson (crisp contrast)</option>
-          <option value="fs" selected>Floyd-Steinberg (smooth)</option>
-          <option value="stucki">Stucki (sharp detail)</option>
-          <option value="bayer">Bayer 8×8 (retro grid)</option>
-          <option value="gameboy">Game Boy 4-Shade (128px)</option>
-          <option value="halftone">Halftone Comic Dots</option>
-          <option value="lines">Engraved Scanlines</option>
-          <option value="ascii">ASCII Text Matrix</option>
-          <option value="soft">Soft Threshold</option>
-          <option value="off">Off · no filter, original colors</option>
-        </select>
-      </label>
-        <label class="sl" style="margin-top:4px">&nbsp;<input id="invert" type="checkbox" style="width:auto"> Invert black &amp; white</label>
-      </div>
-      <div class="grid2" id="asciiOpts" hidden>
-        <label class="sl">Letters<select id="asciiSet"><option value="classic" selected>Classic ramp</option><option value="blocks">Blocks</option><option value="binary">Binary 0 1</option><option value="dots">Dots</option><option value="hatch">Hatching</option><option value="letters">Letters A–Z</option><option value="words">Your words</option></select></label>
-        <label class="sl">Letter size <b id="asciiSizeV">8</b><input id="asciiSize" type="range" min="1" max="24" value="8"></label>
-        <label class="sl">Spacing <b id="asciiGapV">0</b><input id="asciiGap" type="range" min="0" max="8" value="0"></label>
-        <label class="sl" id="asciiTextRow">Your words<input id="asciiText" maxlength="60" value="FOTITAS "></label>
-      </div>
-      <div class="grid2 lf-sliders">
-      <label class="sl">Brightness <b id="brv"></b><input id="br" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">Contrast <b id="ctv"></b><input id="ct" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">Gamma <b id="gmv"></b><input id="gm" type="range" min="0.5" max="2.5" step="0.05" value="1.22"></label>
-      <label class="sl">Threshold <b id="thv"></b><input id="th" type="range" min="0" max="255" value="136"></label>
-      <label class="sl" id="softRow">Softness (soft threshold) <b id="sfv"></b><input id="sf" type="range" min="0" max="100" value="60"></label>
-      <label class="sl">Sharpen <b id="lkSharpV">0</b><input id="lkSharp" type="range" min="0" max="100" value="0"></label>
-      <label class="sl">Open the shadows <b id="lkShadowV">0</b><input id="lkShadow" type="range" min="0" max="100" value="0"></label>
-      <label class="sl">Save the highlights <b id="lkHighV">0</b><input id="lkHigh" type="range" min="0" max="100" value="0"></label>
-      <label class="sl">Vignette <b id="lkVigV">0</b><input id="lkVig" type="range" min="-100" max="100" value="0" title="Right: darker corners · Left: lighter corners"></label>
-      </div>
-      </div>
-</div>
+
 </div>
 
 <!-- V1.7.2: all module tabs live in one grid so compact mode can sit them side by side -->
 <div id="tabGrid">
-<div class="card tab-card" id="tabFrameCard">
-  <button type="button" class="tab-toggle" data-target="tabFrameBody">
-    <span class="chev"><svg class="ti-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><rect x="7" y="7" width="10" height="10" rx=".5" stroke-width="1.6"/></svg>Frame</span>
-    <span class="tab-dot" id="dotFrame" style="--dotc:#f59e0b"></span>
-  </button>
-  <div class="tab-body" id="tabFrameBody" hidden>
-      <div class="grid2">
-      <label class="sl" style="margin-top:4px">Frame
-        <select id="frame">
-          <option value="none" selected>Borderless Full Bleed</option>
-          <option value="polaroid">Instant Film (Polaroid)</option>
-          <option value="torn">Torn paper</option>
-          <option value="comic">Comic panel</option>
-          <option value="circle">Round badge</option>
-          <option value="heart">Heart shape</option>
-          <option value="kidFaces">Funny faces</option>
-          <option value="kidMonsters">Little monsters</option>
-          <option value="kidClouds">Clouds</option>
-          <option value="kidCrown">Crown &amp; stars</option>
-          <option value="kidBubbles">Bubbles WOW</option>
-          <option value="ticket">Cinema Stub</option>
-          <option value="film">35mm Sprocket Strip</option>
-          <option value="simple">Thin border</option>
-          <option value="thick">Bold border</option>
-          <option value="rounded">Rounded corners</option>
-          <option value="double">Double line</option>
-          <option value="dots">Dotted</option>
-          <option value="stamp">Postage stamp</option>
-          <option value="receipt">Receipt (zigzag)</option>
-          <option value="hearts">Hearts</option>
-          <option value="stars">Stars</option>
-          <option value="tape">Washi tape corners</option>
-        </select>
-      </label>
-        <label class="sl" style="margin-top:4px">Date stamp
-      <select id="stampOpt">
-        <option value="none" selected>No date stamp</option>
-        <option value="date">Date (YYYY.MM.DD)</option>
-        <option value="datetime">Date + Time</option>
-        <option value="sign">Caption only</option>
-      </select>
-        </label>
-      </div>
-      <label class="sl" for="caption">Text</label>
-      <input id="caption" placeholder="Your text (shows in the frame)" maxlength="42">
-      <div class="grid3" style="margin-top:4px">
-        <label class="sl">Font<select id="frameFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select></label>
-        <label class="sl">Align<select id="frameAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select></label>
-        <label class="sl">Size <b id="frameSizeV">13</b><input id="frameSize" type="range" min="8" max="40" value="13"></label>
-      </div>
-      <div class="grid2" style="margin-top:4px">
-        <label class="sl">Border <b id="frameThickV">6</b><input id="frameThick" type="range" min="1" max="30" value="6"></label>
-        <label class="sl">Text goes<select id="framePos"><option value="bottom" selected>Below</option><option value="top">Above</option><option value="left">Left side (up)</option><option value="right">Right side (down)</option><option value="sides">Both sides</option></select></label>
-      </div>
-      </div>
-</div>
-<div class="card tab-card" id="tabStripCard">
-  <button type="button" class="tab-toggle" data-target="tabStripBody">
-    <span class="chev"><svg class="ti-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="3" width="5" height="18" rx="1"/><rect x="9.5" y="3" width="5" height="18" rx="1"/><rect x="16.5" y="3" width="5" height="18" rx="1"/></svg>Strip</span>
-    <span class="tab-dot" id="dotStrip" style="--dotc:#2563eb"></span>
-  </button>
-  <div class="tab-body" id="tabStripBody" hidden>
-    <p class="bhint">Strip cuts the picture into long strips to print a big poster. Close it and the strips stay; the ON button puts the whole picture back.</p>
-<!-- Tab 4: Poster Strip (Up to 10 Strips, Vertical/Horizontal, Scaling Resolution, 30s Cool-Off Guidance) -->
-<div class="poster-card" id="tabPosterCard">
-  <div class="poster-head">
-    <span class="tab-dot" id="dotPoster" style="--dotc:#2563eb" hidden></span><span id="posterDims" hidden></span>
-    <div id="stripBar" class="strip-tabs" hidden></div>
-  </div>
-  <div id="tabPosterBody">
-    <p class="label" style="margin-bottom:4px">Number of Strips (1 – 10)</p>
-    <div class="strip-pills" id="stripChoiceBar">
-      <button type="button" class="strip-choice active" data-strips="1">1<span>58mm</span></button>
-      <button type="button" class="strip-choice" data-strips="2">2<span>116mm</span></button>
-      <button type="button" class="strip-choice" data-strips="3">3<span>174mm</span></button>
-      <button type="button" class="strip-choice" data-strips="4">4<span>232mm</span></button>
-      <button type="button" class="strip-choice" data-strips="5">5<span>290mm</span></button>
-      <button type="button" class="strip-choice" data-strips="6">6<span>348mm</span></button>
-      <button type="button" class="strip-choice" data-strips="7">7<span>406mm</span></button>
-      <button type="button" class="strip-choice" data-strips="8">8<span>464mm</span></button>
-      <button type="button" class="strip-choice" data-strips="9">9<span>522mm</span></button>
-      <button type="button" class="strip-choice" data-strips="10">10<span>580mm</span></button>
-    </div>
 
-    <div class="grid2" style="margin-top:8px">
-      <label class="sl" style="margin-top:0">Paper gap (skips 4 mm per joint)
-        <button type="button" id="btnPosterGap" class="pill" style="border-radius:6px">▯ Gap: OFF</button>
-      </label>
-      <label class="sl" style="margin-top:0">Rotate image
-        <button type="button" id="btnRotPoster" class="pill" style="border-radius:6px" title="Rotate 90°">↻ Rotate 90°</button>
-      </label>
-      <label class="sl" style="margin-top:0">Quality
-        <select id="posterRes">
-          <option value="hd" selected>HD · each strip dithered sharp</option>
-          <option value="sd">SD · whole image dithered, then split (big pixels)</option>
-        </select>
-      </label>
-      <label class="sl" style="margin-top:0">Scaling / Detail Resolution (HD)
-        <select id="posterScaleMode">
-          <option value="1" selected>1× Standard (Full Pixel)</option>
-          <option value="2">2× Fine Dither (Half Dot Pitch)</option>
-          <option value="3">3× Micro Dither (Ultra-Fine)</option>
-        </select>
-      </label>
-    </div>
 
-    <div class="hint-box">
-      <div><strong>🌡 Printhead Care Tip:</strong> Multi-strip posters heat the thermal bar continuously. Use a <strong>30s cool-off</strong> between strip prints and a <strong>lower heat / intensity setting</strong> (e.g. 62) so the printhead heats slower and less.</div>
-      <div class="row" style="margin-top:6px">
-        <button type="button" id="btnApplyCool30" class="pill cool-pill" style="border-radius:6px">❄ Set 30s Cool-Off + Low Heat (62)</button>
-      </div>
-    </div>
-
-    <p class="bhint">Tip: tap a strip on the preview to pick the one you print.</p>
-  </div>
-</div>
-  </div>
-</div>
 <!-- Tab 8: Fresco (multi-photo stitch) -->
-<div class="card tab-card pano-card" id="tabPanoCard">
-  <button type="button" class="tab-toggle" data-target="tabPanoBody">
-    <span class="chev">🌅 Mural</span>
-    <span class="tab-dot" id="dotPano" style="--dotc:#0d9488"></span>
-  </button>
-  <div class="tab-body" id="tabPanoBody" hidden>
-    <p style="font-size:11.5px;color:var(--mut);margin:0 0 8px">
-      Add as many photos as you like (camera or library). They stitch automatically, in this order. Zoom and arrows only help you look closer, they never crop the mural.
-    </p>
-    <div class="row">
-      <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff" title="Takes a frame from the live camera">● Live frame</button>
-      <button type="button" id="btnPanoLoad">🖼 Add Files</button>
-      <button type="button" id="btnPanoRoll" title="Pick frames from your Camera Roll">🎞 From roll</button>
-      <button type="button" id="btnPanoCur" title="Add the photo on the stage">＋ Current photo</button>
-      <button type="button" id="btnPanoClear" style="flex:0 0 74px">Clear</button>
-    </div>
-    <div id="panoFrameList" style="margin-top:8px;font-size:11.5px;color:var(--mut)">No frames yet.</div>
-    <div id="panoBadge" class="pano-status"></div>
-    <label class="sl" style="margin-top:6px">Quality
-      <select id="panoRes">
-        <option value="sd" selected>SD · phone-safe (frames ≤ 1280 px, best for many photos)</option>
-        <option value="hd">HD · full detail (frames ≤ 4096 px, few photos)</option>
-      </select>
-    </label>
-    <div class="grid2" style="margin-top:6px">
-      <label class="sl" style="margin-top:0">Stitch Direction
-        <select id="panoDir">
-          <option value="horizontal" selected>Horizontal (Left → Right)</option>
-          <option value="vertical">Vertical (Top → Bottom, reviewed sideways)</option>
-        </select>
-      </label>
-      <label class="sl" style="margin-top:0">Line send delay
-        <select id="panoLineMs"><option value="0" selected>Default</option><option value="10">10 ms / line</option><option value="20">20 ms</option><option value="30">30 ms</option><option value="45">45 ms</option><option value="60">60 ms · slowest</option></select>
-      </label>
-    </div>
-    <div class="grid2">
-      <label class="sl">Rest every
-        <select id="panoRestEvery"><option value="0.5">0.5 cm</option><option value="1">1 cm</option><option value="2">2 cm</option><option value="3" selected>3 cm</option><option value="5">5 cm</option><option value="10">10 cm</option></select>
-      </label>
-      <label class="sl">Rest for
-        <select id="panoRest"><option value="0">Off (no rest)</option><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="4">4 s</option><option value="6">6 s</option><option value="8">8 s</option><option value="12">12 s</option><option value="15">15 s</option></select>
-      </label>
-    </div>
-    <p style="font-size:11px;color:var(--mut);margin:4px 0 0">The printer pauses between blocks so the head cools and never jams. Used only when printing a mural.</p>
-    <label class="sl">Overlap &amp; Feather Blend <b id="povOverlap">25%</b>
-      <input id="panoOverlap" type="range" min="5" max="60" value="25">
-    </label>
-    <label class="sl">Exposure match (aligns each photo's lightness) <b id="povExp">0%</b>
-      <input id="panoExp" type="range" min="0" max="100" value="0">
-    </label>
-    <p class="label" style="margin-top:10px">Fine-tune the joins</p>
-    <div class="row">
-      <button type="button" id="btnPanoAlign" title="Finds how each photo lines up with the one before it">✨ Auto-align</button>
-      <button type="button" id="btnPanoStraight" style="flex:0 0 auto" title="Forget all alignment nudges">↺ Straighten</button>
-    </div>
-    <p class="bhint" style="margin:4px 0 0">Or nudge a photo by hand with ↑ ↓ ‹ › under it.</p>
-    <div class="grid2">
-      <label class="sl">Join style
-        <select id="panoSeam"><option value="feather" selected>Soft fade</option><option value="smooth">Extra smooth</option><option value="hard">Clean cut</option></select>
-      </label>
-      <label class="sl">Lens edge fix <b id="povVig">0%</b>
-        <input id="panoVig" type="range" min="0" max="100" value="0">
-      </label>
-    </div>
-  </div>
-</div>
+
 
 <!-- Tab 3: Double Exposure Tab -->
-<div class="card tab-card dexp-card" id="tabDexpCard">
-  <button type="button" class="tab-toggle" data-target="tabDexpBody">
-    <span class="chev">🎞 Double Exposure</span>
-    <span class="tab-dot" id="dotDexp" style="--dotc:#f59e0b"></span><span id="dexpBadge" hidden></span>
-  </button>
-  <div class="tab-body" id="tabDexpBody" hidden>
-    <div class="stereo-slots">
-      <div class="stereo-slot" id="slotDexpA">
-        <div class="slot-head">
-          <strong>EXPOSURE A (BASE)</strong>
-          <button type="button" id="btnClearDexpA" class="slot-x" title="Clear A">✕</button>
-        </div>
-        <div class="stereo-media">
-          <video id="vidDexpA" playsinline muted autoplay hidden></video>
-          <canvas id="cvDexpA" width="200" height="150"></canvas>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapDexpA">📷 Snap A</button>
-          <button type="button" id="btnCurDexpA" title="Use the picture on the stage">▣ Current</button>
-          <button type="button" id="btnLoadDexpA">🖼 File</button>
-        </div>
-      </div>
-      <div class="stereo-slot" id="slotDexpB">
-        <div class="slot-head">
-          <strong>EXPOSURE B (OVERLAY)</strong>
-          <button type="button" id="btnClearDexpB" class="slot-x" title="Clear B">✕</button>
-        </div>
-        <div class="stereo-media">
-          <video id="vidDexpB" playsinline muted autoplay hidden></video>
-          <canvas id="cvDexpB" width="200" height="150"></canvas>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapDexpB">📷 Snap B</button>
-          <button type="button" id="btnCurDexpB" title="Use the picture on the stage">▣ Current</button>
-          <button type="button" id="btnLoadDexpB">🖼 File</button>
-        </div>
-      </div>
-    </div>
 
-    <div class="grid2">
-      <label class="sl" style="margin-top:0">Blend Mode
-        <select id="dexpMode">
-          <option value="silhouette" selected>Silhouette Mask (A cuts B)</option>
-          <option value="hilo">Highlights of A → Shadows of B</option>
-          <option value="screen">Additive Screen (Lighten)</option>
-          <option value="multiply">Darkroom Multiply (Shadows)</option>
-          <option value="xor">Phase Interference (XOR)</option>
-        </select>
-      </label>
-      <div class="grid2" style="gap:6px">
-      <label class="sl" id="dexpMixWrap" style="margin-top:0">Mix <b id="dxmv">65%</b>
-        <input id="dexpMix" type="range" min="0" max="100" value="65">
-      </label>
-      <label class="sl" style="margin-top:0">High / low <b id="dxtv">100</b>
-        <input id="dexpThresh" type="range" min="10" max="245" value="100">
-      </label>
-      </div>
-    </div>
-
-    <div class="grid3">
-      <label class="sl">A pos X <b id="dxaxv">0</b><input id="dexpAX" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">A pos Y <b id="dxayv">0</b><input id="dexpAY" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">A zoom <b id="dxazv">100%</b><input id="dexpAZ" type="range" min="100" max="300" value="100"></label>
-      <label class="sl">A turn <b id="dxarv">0°</b><input id="dexpAR" type="range" min="-180" max="180" value="0"></label>
-    </div>
-
-    <div class="grid3">
-      <label class="sl">B pos X <b id="dxpxv">0</b><input id="dexpBX" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">B pos Y <b id="dxpyv">0</b><input id="dexpBY" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">B zoom <b id="dxpzv">100%</b><input id="dexpBZ" type="range" min="100" max="300" value="100"></label>
-      <label class="sl">B turn <b id="dxbrv">0°</b><input id="dexpBR" type="range" min="-180" max="180" value="0"></label>
-    </div>
-
-    <div class="row" style="margin-top:8px">
-      <button type="button" id="btnDexpSwap">⇄ Swap A / B</button>
-    </div>
-  </div>
-</div>
 
 <!-- Tab 5: Zine Maker Studio -->
-<div class="card tab-card" id="tabZineCard">
-  <button type="button" class="tab-toggle" data-target="tabZineBody">
-    <span class="chev">🏷 Sticker</span>
-    <span class="tab-dot" id="dotZine" style="--dotc:#ec4899"></span><span id="zineModeBadge" hidden></span>
-  </button>
-  <div class="tab-body" id="tabZineBody" hidden>
-    <div class="phase3-tabs" id="p3Tabs">
-      <button type="button" class="active" data-tab="p3Sticker" data-mode="icons">🔣 Icons</button>
-      <button type="button" class="toggle-btn" data-tab="p3Type">🏷 Label</button>
-      <button type="button" class="toggle-btn" data-tab="p3Cipher">◼ QR</button>
-      <button type="button" class="toggle-btn" data-tab="p3Fav">★ Favorites</button>
-    </div>
 
-    <!-- V1.7.3 Label (was Note): one line by default, label sheets in a grid -->
-    <div id="p3Type" hidden>
-      <label class="sl" style="margin-top:0" for="lblText">Text</label>
-      <textarea id="lblText" rows="1" maxlength="160">make art, not war</textarea>
-      <p class="label" style="margin-top:8px">Ideas</p>
-      <div class="lbl-sugg" id="lblSugg"></div>
-      <div class="grid2" style="margin-top:6px">
-        <label class="sl" style="margin-top:0">Font
-          <select id="lblFont"><option value="mono" selected>Mono</option><option value="typewriter">Typewriter</option><option value="impact">Impact</option><option value="sans">Clean sans</option><option value="georgia">Serif italic</option><option value="marker">Marker</option><option value="hand">Handwritten</option><option value="comic">Comic</option><option value="stencil">Stencil</option><option value="round">Rounded</option></select>
-        </label>
-        <label class="sl" style="margin-top:0">Style
-          <select id="lblStyle"><option value="impact">Impact Label tape</option><option value="border">Border</option><option value="rounded" selected>Rounded</option><option value="double">Double line</option><option value="banner">White on black</option><option value="dymo">Dymo tape (embossed)</option><option value="cut">Cut line ✂</option><option value="tag">Tag with hole</option><option value="plain">Text only</option></select>
-        </label>
-        <label class="sl">Align
-          <select id="lblAlign"><option value="left">Left</option><option value="center" selected>Centre</option><option value="right">Right</option></select>
-        </label>
-        <label class="sl">Direction
-          <select id="lblDir"><option value="h" selected>Horizontal</option><option value="v">Vertical (spines, jars)</option></select>
-        </label>
-        <label class="sl">Text size <b id="lblSizeV">28</b><input id="lblSize" type="range" min="10" max="90" value="28"></label>
-        <label class="sl">Label height <b id="lblHV">14 mm</b><input id="lblH" type="range" min="6" max="60" value="14"></label>
-        <label class="sl">Across <b id="lblColsV">1</b><input id="lblCols" type="range" min="1" max="4" value="1"></label>
-        <label class="sl">Down <b id="lblRowsV">1</b><input id="lblRows" type="range" min="1" max="12" value="1"></label>
-      </div>
-    </div>
-
-    <!-- Sub-tab 2: QR Code / Barcode -->
-    <div id="p3Cipher" hidden>
-      <input id="cipherInput" placeholder="URL, secret note, or clue…" maxlength="80">
-      <div class="grid2" style="margin-top:6px">
-        <select id="cipherStyle">
-          <option value="qr" selected>QR code</option>
-          <option value="barcode">Barcode (Code 128)</option>
-          <option value="rot13">ROT13 Secret Dispatch</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Sub-tab 3: Optical Generator -->
-    <!-- Sub-tab: Stickers, frames and templates -->
-    <div id="p3Sticker">
-      <div class="grid2">
-        <label class="sl" style="margin-top:0" id="stkKindRow">Make
-          <select id="stkKind">
-            <option value="todo" selected>To-do list</option>
-            <option value="lined">Lined note</option>
-            <option value="dots">Dot grid paper</option>
-            <option value="cal">Month calendar</option>
-            <option value="ticket">Ticket / coupon</option>
-            <option value="tag">"Hello my name is"</option>
-          </select>
-        </label>
-        <label class="sl" style="margin-top:0" id="stkFrameRow">Frame
-          <select id="stkFrame">
-            <option value="none">No frame</option>
-            <option value="line">Thin line</option>
-            <option value="double">Double line</option>
-            <option value="rounded" selected>Rounded</option>
-            <option value="dashed">Cut line ✂</option>
-            <option value="scallop">Scallop</option>
-            <option value="dots">Dots</option>
-            <option value="hearts">Hearts</option>
-            <option value="stars">Stars</option>
-            <option value="cats">Cats</option>
-            <option value="film">Film strip</option>
-            <option value="stamp">Postage stamp</option>
-          </select>
-        </label>
-      </div>
-      <div class="stk-textline" hidden>
-        <input id="stkText" maxlength="40">
-        <label class="sl" id="stkSizeRow">Size <b id="stkSizeV">70%</b><input id="stkSize" type="range" min="20" max="100" value="70"></label>
-        <label class="sl"><span id="stkNLabel">Rows</span> <b id="stkNV">1</b><input id="stkN" type="range" min="1" max="20" value="1"></label>
-      </div>
-      <div id="stkIconsBox">
-      <div class="phase3-tabs stk-sets" id="stkSets"><button type="button" data-set="useful" class="active">🧭 Functional</button><button type="button" data-set="cute">🐱 Cute</button><button type="button" data-set="words">💬 Words</button><button type="button" data-set="library">📚 Library</button></div>
-      <div id="stkLibRow" class="stk-lib" hidden><input id="stkLibQ" placeholder="Search 3,800 drawings: cat, cake, bike…" autocomplete="off"><select id="stkLibCat" aria-label="Category"></select><p id="stkLibMsg" class="bhint"></p></div>
-      <div class="row" style="margin-top:8px"><button type="button" id="stkMix" class="pill" title="A random mix from this set (tap again for a new mix)">🎲 Mix</button></div>
-      <div class="stk-grid" id="stkIcons"></div>
-      </div>
-      <div id="stkPhotoRow" class="stk-photo-box">
-        <div class="stk-photo-grid">
-          <label class="cute-sw stk-onsw"><input type="checkbox" id="stkUsePhoto"><i></i><b>Add To Photo</b></label>
-          <div class="grid2 stk-pos4" id="stkPos" hidden>
-            <label class="sl">↔ <input id="stkX" type="range" min="0" max="100" value="85" aria-label="Sticker left / right"></label>
-            <label class="sl">↕ <input id="stkY" type="range" min="0" max="100" value="10" aria-label="Sticker up / down"></label>
-            <label class="sl">Size <input id="stkPSize" type="range" min="10" max="100" value="40" aria-label="Sticker size"></label>
-            <label class="sl">⟳ <input id="stkRot" type="range" min="-180" max="180" value="0" aria-label="Sticker rotation"></label>
-          </div>
-        </div>
-        <p id="stkPhotoInfo" style="font-size:11.5px;color:var(--mut);margin:2px 0 0" hidden></p>
-      </div>
-    </div>
-
-    <div id="p3Fav" hidden>
-      <p id="favEmpty" class="bhint">Nothing here yet. Tap ☆ Add to favorites in Useful, Cute, Label or QR.</p>
-      <div class="fav-grid" id="favGrid"></div>
-    </div>
-    <div class="row" id="favBar" style="margin-top:8px"><button type="button" id="btnFavAdd" class="pill">☆ Add to favorites</button></div>
-  </div>
-</div>
 
 <!-- V1.7.3: Optical has its own module (was a Zine Studio sub-tab) -->
-<div class="card tab-card" id="tabOpticCard">
-  <button type="button" class="tab-toggle" data-target="tabOpticBody">
-    <span class="chev">🌀 Optical</span>
-    <span class="tab-dot" id="dotOptic" style="--dotc:#6366f1"></span>
-  </button>
-  <div class="tab-body" id="tabOpticBody" hidden>
-    <div id="p3Optic">
-      <div class="optic-len">
-        <div class="grid2">
-          <label class="sl" style="margin-top:0">Total paper length (cm) <input id="opticLenCm" type="number" min="0" max="500" step="1" value="0" inputmode="decimal"></label>
-          <label class="sl" style="margin-top:0">Repeat / Alter Mode
-            <select id="opticFit">
-              <option value="evolve" selected>Ever-changing flow (never repeats)</option>
-              <option value="seamless">Seamless repeat, every tile different</option>
-              <option value="repeat">Mirror Tiles (Seamless)</option>
-              <option value="tile">Standard Tile Repeat</option>
-              <option value="flipY">Alternating Flip-Y Tiles</option>
-              <option value="brick">Offset Brick Shift</option>
-              <option value="wave">Wave-Displaced Repeat</option>
-            </select>
-          </label>
-        </div>
-        <label class="sl">Fade between tiles <b id="opticFadeV">0%</b><input id="opticFade" type="range" min="0" max="100" step="5" value="0"></label>
-        <div class="row"><button type="button" id="btnOpticDice" class="pill">🎲 Surprise me</button><button type="button" id="btnOpticWhole" class="pill">🔍 Whole strip, as printed</button></div>
-        <p id="opticLenInfo" style="font-size:11.5px;color:var(--mut);margin:6px 0 0">0 = single square (4.8 cm). Enter e.g. 300 for a continuous 3 m strip.</p>
-      </div>
 
-      <div class="grid2" style="margin-top:8px">
-        <select id="opticPattern">
-          <option value="moire">1. Interference Moiré Rings</option>
-          <option value="spiral">2. Hypnotic Op-Art Spiral</option>
-          <option value="sunburst">3. Cyanotype Sunburst</option>
-          <option value="waves">4. Caustic Water Waves</option>
-          <option value="voronoi">5. Kaleido Prism Lattice</option>
-          <option value="glitch">6. Scanline CRT Harmonics</option>
-        </select>
-        <select id="opticTextMode">
-          <option value="clean" selected>Overlay Text: Crisp Stamp</option>
-          <option value="warp">Overlay Text: Rippled / Warped</option>
-        </select>
-      </div>
-
-      <div class="grid2" style="margin-top:6px">
-        <label class="sl" style="margin-top:0">Text Style
-          <select id="opticTextStyle">
-            <option value="mono" selected>Mono Bold</option>
-            <option value="serif">Editorial Serif</option>
-            <option value="stamp">Hollow Outline</option>
-            <option value="boxed">Solid Banner Box</option>
-          </select>
-        </label>
-        <label class="sl" style="margin-top:0">Text Blend
-          <select id="opticTextBlend">
-            <option value="source-over" selected>Normal Ink</option>
-            <option value="multiply">Multiply (Darken)</option>
-            <option value="screen">Screen (Lighten)</option>
-            <option value="difference">Difference (Phase)</option>
-            <option value="exclusion">Exclusion (Invert)</option>
-          </select>
-        </label>
-      </div>
-
-      <input id="opticOverlayText" placeholder="Overall image text (rendered once, never repeated)…" maxlength="36" style="margin-top:6px">
-
-      <div class="grid3" style="margin-top:4px">
-        <label class="sl">Text X <b id="otxv">0</b><input id="opticTextX" type="range" min="-150" max="150" value="0"></label>
-        <label class="sl">Text Y <b id="otyv">0</b><input id="opticTextY" type="range" min="-150" max="150" value="0"></label>
-        <label class="sl">Text Zoom <b id="otzv">100%</b><input id="opticTextZoom" type="range" min="40" max="300" step="5" value="100"></label>
-      </div>
-
-      <div class="grid2" style="margin-top:4px">
-        <label class="sl">1. Frequency <b id="opv1">18</b><input id="opticFreq" type="range" min="4" max="48" value="18"></label>
-        <label class="sl">2. Second Layer <b id="opv2">19</b><input id="opticFreq2" type="range" min="4" max="48" value="19"></label>
-        <label class="sl">3. Offset X <b id="opv3">26</b><input id="opticOffX" type="range" min="-120" max="120" value="26"></label>
-        <label class="sl">4. Offset Y <b id="opv4">-18</b><input id="opticOffY" type="range" min="-120" max="120" value="-18"></label>
-        <label class="sl">5. Twist / Angle <b id="opv5">0°</b><input id="opticTwist" type="range" min="-180" max="180" value="0"></label>
-        <label class="sl">6. Contrast / Warp <b id="opv6">1.0</b><input id="opticWarp" type="range" min="0.4" max="3.0" step="0.1" value="1.0"></label>
-        <label class="sl">7. Radial Pinch <b id="opv7">0.0</b><input id="opticPinch" type="range" min="-2.5" max="2.5" step="0.1" value="0.0"></label>
-        <label class="sl">8. Kaleidoscope Folds <b id="opv8">1</b><input id="opticFolds" type="range" min="1" max="12" step="1" value="1"></label>
-        <label class="sl">9. Phase Drift <b id="opv9">0.0</b><input id="opticPhase" type="range" min="0" max="6.28" step="0.1" value="0.0"></label>
-        <label class="sl">10. Posterize Bands <b id="opv10">0</b><input id="opticPoster" type="range" min="0" max="12" step="1" value="0"></label>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- 8-page cut-and-fold zine editor -->
-<div class="card tab-card z8-card" id="tabBookletCard">
-  <button type="button" class="tab-toggle" data-target="tabBookletBody">
-    <span class="chev">📖 Zine Maker</span><span class="tab-dot" id="dotBooklet" style="--dotc:#e65a32"></span>
-  </button>
-  <div class="tab-body" id="tabBookletBody" hidden>
-    <p class="bhint">Make a tiny book from one sheet of paper. Add pictures, write, drag your words into place, then export a folding sheet or print each page on your pocket printer.</p>
-    <div class="z8-toolbar">
-      <button type="button" id="z8Demo" class="pill">✦ Load example zine</button>
-      <button type="button" id="z8Icons" class="pill">🏷 Icon library</button>
-      <button type="button" id="z8PageLeft" class="pill" title="Swap this page with the one before">◀ Move page</button><button type="button" id="z8PageRight" class="pill" title="Swap this page with the one after">Move page ▶</button>
-    </div>
-    <div class="z8-layout">
-      <div><div class="z8-pages" id="z8Pages" aria-label="Eight zine pages"></div>
-      <div class="z8-toolbar z8-page-move"><button type="button" id="z8PrevPage" class="pill z8-nav" title="Edit the page before" aria-label="Previous page">◀</button><b id="z8PageNo" class="z8-pageno">Page 1 / 8</b><button type="button" id="z8NextPage" class="pill z8-nav" title="Edit the page after" aria-label="Next page">▶</button></div></div>
-      <div class="z8-editor">
-        <div class="z8-page-wrap" id="z8PageWrap"><canvas id="z8Preview" width="600" height="848" aria-label="Selected zine page composition"></canvas><span class="z8-drag-hint">Select a layer below, then drag it on the page</span></div>
-        <div class="z8-zoom-row"><label for="z8Zoom" class="own-zoom">Page size</label><input class="own-zoom" id="z8Zoom" type="range" min="20" max="85" value="45"><b id="z8ZoomVal" class="own-zoom">45%</b><button type="button" id="z8ViewPhoto" class="pill" hidden>🖼 Photo</button></div>
-        <div class="z8-toolbar z8-layer-tools">
-          <label class="pill z8-upload">＋ Add pictures<input id="z8Image" type="file" accept="image/*" multiple hidden></label>
-          <button type="button" id="z8AddText" class="pill">＋ Text box</button>
-          <select id="z8Layer" aria-label="Selected layer"><option value="text:0">Text 1</option></select>
-          <button type="button" id="z8LayerUp" class="pill" title="Bring the selected layer forward">▲ Forward</button>
-          <button type="button" id="z8LayerDown" class="pill" title="Send the selected layer back">▼ Back</button>
-          <button type="button" id="z8Auto" class="pill" title="1st tap: centre left-right · 2nd tap: centre top-bottom">⇔ Align</button>
-          <button type="button" id="z8RemoveLayer" class="pill">Remove layer</button>
-        </div>
-        <label class="sl">Selected text <textarea id="z8Text" rows="3" placeholder="Write a few lines…"></textarea></label>
-        <div class="grid2">
-          <label class="sl">Typeface
-            <select id="z8Font">
-              <option value="typewriter">Typewriter</option><option value="dynamo">Dynamo (bold)</option><option value="hand">Handwritten</option><option value="steno">Stenographer</option><option value="wingdings">Wingdings / symbols</option><option value="impact">Impact</option><option value="georgia">Georgia</option><option value="comic">Comic hand</option><option value="marker">Marker</option><option value="sans">Clean sans</option>
-            </select>
-          </label>
-          <div class="row z8-text-toggles"><button type="button" id="z8Back" class="pill" title="A solid box behind the text">▮ Backing: OFF</button><button type="button" id="z8Inv" class="pill" title="White text instead of black">◐ Invert: OFF</button></div>
-        </div>
-        <div class="grid2">
-          <label class="sl">Size <b id="z8SizeVal">34</b><input id="z8Size" type="range" min="12" max="90" value="34"></label>
-          <label class="sl">Rotate <b id="z8RotVal">0°</b><input id="z8Rot" type="range" min="-180" max="180" value="0"></label>
-        </div>
-        <div class="grid2 z8-image-controls">
-          <label class="sl">Brightness <b id="z8BrightVal">100%</b><input id="z8Bright" type="range" min="0" max="200" value="100"></label>
-          <label class="sl">Contrast <b id="z8ContrastVal">100%</b><input id="z8Contrast" type="range" min="0" max="250" value="100"></label>
-          <label class="sl">Saturation <b id="z8SatVal">100%</b><input id="z8Sat" type="range" min="0" max="200" value="100"></label>
-          <label class="sl">Grayscale <b id="z8GrayVal">0%</b><input id="z8Gray" type="range" min="0" max="100" value="0"></label>
-          <label class="sl">Invert <b id="z8InvertVal">0%</b><input id="z8Invert" type="range" min="0" max="100" value="0"></label>
-          <label class="sl">Sepia <b id="z8SepiaVal">0%</b><input id="z8Sepia" type="range" min="0" max="100" value="0"></label>
-        </div>
-        <div class="z8-toolbar"><button type="button" id="z8ClearText" class="pill" hidden>Clear selected text</button><button type="button" id="z8ResetImage" class="pill" hidden>Reset image edits</button><button type="button" id="z8ImagePNG" class="pill">↓ Save selected image</button></div>
-        <div class="z8-toolbar">
-          <button type="button" id="z8PrintPage" class="pill">🖨 Prepare this page for printer</button>
-          <button type="button" id="z8PagePNG" class="pill">↓ Page PNG</button>
-        </div>
-      </div>
-    </div>
-    <div class="z8-export">
-      <h3>Make the paper copy</h3>
-      <p class="bhint">The folding sheet places pages in the classic one-sheet 8-page order: the top row is rotated, the bottom row stays upright. Print this sheet on A4 landscape, then fold and cut it.</p>
-      <div class="z8-toolbar">
-        <button type="button" id="z8SheetPNG" class="pill">↓ Folding-sheet PNG · 300 dpi</button>
-        <button type="button" id="z8PDF" class="pill">Print / Save as PDF</button>
-        <button type="button" id="z8Share" class="pill">👥 Share to Community</button>
-        <button type="button" id="z8Guide" class="pill">Print the fold guide</button>
-      </div>
-      <div class="z8-fold">
-        <h3>Fold your zine · one sheet, eight pages</h3>
-        <ol>
-          <li>Print one-sided on A4 landscape at 100% / Actual size. Do not use “Fit to page”.</li>
-          <li>Fold in half the long way (top edge to bottom edge), crease, then open it flat.</li>
-          <li>Fold in half the short way (left edge to right edge), crease, then open it flat.</li>
-          <li>Fold each short end in to meet the centre crease, like two doors. Crease, then open the sheet: you should see four columns and two rows.</li>
-          <li>Fold in half the short way again. Cut along the centre line from the folded edge, stopping halfway across the folded sheet — the cut crosses only the two middle panels.</li>
-          <li>Unfold. Fold in half the long way again and push the two ends toward each other; the slit opens into a diamond / cross. Collapse it flat into a little book, with page 1 on the cover and page 8 at the back.</li>
-        </ol>
-        <p class="bhint">Old-school tip: take your master to a photocopy shop, make a little stack, trade copies with friends, and bring a few to a zine fair. Please share FOTITAS with the next zinester. ✦</p>
-      </div>
-    </div>
-  </div>
-</div>
+
 
 <!-- Collage mod (V1.4.0): cut the subject out with a thick outline -->
-<div class="card tab-card" id="tabCollageCard">
-  <button type="button" class="tab-toggle" data-target="tabCollageBody">
-    <span class="chev">✂️ Decoupage</span>
-    <span class="tab-dot" id="dotCollage"></span>
-  </button>
-  <div class="tab-body" id="tabCollageBody" hidden>
-    <p class="bhint">Finds the person, animal or object and draws a thick outline around it, ready to cut out. Works best on a plain background (wall, sky, table).</p>
-    <label class="sl" style="margin-top:0">How to cut<select id="cutAlgo"><option value="ai" selected>🤖 AI: find people (best)</option><option value="auto">✂ Subject (background colours)</option><option value="people">🙂 People &amp; faces</option><option value="sticker">🏷 Simple sticker outline</option><option value="geo">⬟ Geometric shape</option></select></label>
-    <label class="sl" id="cutGeoRow" hidden>Shape<select id="cutGeo"><option value="circle" selected>Circle</option><option value="round">Rounded square</option><option value="star">Star</option><option value="heart">Heart</option><option value="burst">Burst</option></select></label>
-    <div class="row"><button type="button" id="btnCutout" class="pill">✂️ Cut out my photo</button><button type="button" id="btnCutUndo" class="pill">↺ Original</button></div>
-    <div class="grid2">
-      <label class="sl">Outline <b id="cutThickV">14 px</b><input id="cutThick" type="range" min="4" max="40" value="14"></label>
-      <label class="sl">Find edges <b id="cutTolV">30</b><input id="cutTol" type="range" min="0" max="100" value="30" title="Low = gentle (keeps more of the subject). High = removes more background."></label>
-      <label class="sl">Edge in / out <b id="cutShiftV">0 px</b><input id="cutShift" type="range" min="-24" max="24" value="0" title="Shrink (left) or grow (right) the cut-out edge"></label>
-      <label class="sl">Smooth edge <b id="cutSmoothV">2</b><input id="cutSmooth" type="range" min="0" max="6" value="2"></label>
-      <label class="sl">Outline colour<select id="cutColor"><option value="black" selected>Black</option><option value="white">White</option></select></label>
-      <label class="sl">Around it<select id="cutBg"><option value="white" selected>White paper</option><option value="keep">Keep the photo</option></select></label>
-    </div>
-    <p class="label" style="margin-top:8px">Expressions around it</p>
-    <div id="cutExpr" class="cut-expr">
-      <button type="button" data-e="heart" class="active">♥ Hearts</button>
-      <button type="button" data-e="peace">☮ Peace</button>
-      <button type="button" data-e="star">★ Stars</button>
-      <button type="button" data-e="sparkle">✦ Sparkles</button>
-      <button type="button" data-e="note">♪ Music</button>
-      <button type="button" data-e="bolt">⚡ Bolts</button>
-    </div>
-    <label class="sl">How many <b id="cutNV">6</b><input id="cutN" type="range" min="0" max="14" value="6"></label>
-    <p id="cutInfo" class="bhint"></p>
-    <div id="cutEditBox" hidden>
-      <p class="label" style="margin-top:8px">✏️ EDGE</p>
-      <div id="cutTools" class="cut-expr">
-        <button type="button" data-tool="erase" class="active">－ Erase</button>
-        <button type="button" data-tool="add">＋ Paint in</button>
-        <button type="button" id="btnCutEditUndo">↶ Undo</button>
-        <button type="button" id="btnCutEditClear">↺ Clear fixes</button>
-      </div>
-      <label class="sl">Brush <b id="cutBrushV">18 px</b><input id="cutBrush" type="range" min="4" max="60" value="18"></label>
-      <canvas id="cutEditCv" width="384" height="288"></canvas>
-      <p class="bhint">Bright = kept, faded = cut away. Erase what should go, paint in what was missed. The cut-out updates as you paint.</p>
-    </div>
-  </div>
-</div>
+
 
 <!-- V1.7.3 Pixel Art mod -->
-<div class="card tab-card" id="tabPixelCard">
-  <button type="button" class="tab-toggle" data-target="tabPixelBody">
-    <span class="chev">👾 Pixel Art</span>
-    <span class="tab-dot" id="dotPixel" style="--dotc:#10b981"></span>
-  </button>
-  <label class="px-switch px-head-sw" title="Pixel Art on / off"><input type="checkbox" id="pxOn" aria-label="Pixel Art on / off"><span class="px-knob" aria-hidden="true"></span><b id="pxOnLabel" hidden></b></label>
-  <div class="tab-body" id="tabPixelBody" hidden>
-    <div class="row px-start">
-      <button type="button" id="pxFromPhoto">📷 From my photo</button>
-      <button type="button" id="pxNew">⬜ New blank</button>
-      <button type="button" id="pxLive">● Live</button>
-    </div>
-    <div class="row px-live-tools" id="pxLiveTools" hidden><button type="button" id="pxLiveFlip" class="pill">🔄 Flip camera</button><button type="button" id="pxLiveShot" class="pill cap-start">📸 Take it</button></div>
-    <div class="px-mode" role="group" aria-label="Black and white or colour">
-      <button type="button" id="pxModeBW">◐ Black &amp; white</button>
-      <button type="button" id="pxModeCol" class="active">🎨 Colour</button>
-      <input type="checkbox" id="pxColor" hidden checked>
-    </div>
-    <label class="sl" id="pxPalRow">Palette
-      <select id="pxPal"><option value="pico8" selected>PICO-8 · 16</option><option value="sweetie16">Sweetie 16</option><option value="endesga32">Endesga 32</option><option value="gameboy">Game Boy · 4</option><option value="gray4">2-bit grey · 4</option><option value="icecream">Ice cream GB · 4</option><option value="cga">CGA · 4</option><option value="oil6">Oil 6</option><option value="nyx8">Nyx 8</option><option value="slso8">SLSO 8</option><option value="pastel">Pastel 8</option></select>
-    </label>
-    <div class="grid2">
-      <label class="sl">Pixels across
-        <select id="pxCols"><option value="16">16 · chunky</option><option value="24">24</option><option value="32">32</option><option value="48">48</option><option value="64">64</option><option value="96">96</option><option value="128">128</option><option value="192" selected>192</option><option value="384">384 · every dot</option></select>
-      </label>
-      <label class="sl">Photo filter
-        <select id="pxFilter"><option value="clean">Clean blocks</option><option value="dither" selected>Dithered (retro grid)</option><option value="fs">Smooth dither (Floyd–Steinberg)</option><option value="noise">Grainy (noise)</option><option value="poster">Posterize (flat areas)</option><option value="outline">Outline (edges only)</option><option value="bold">Bold contrast</option></select>
-      </label>
-      <label class="sl">Brightness <b id="pxBrV">0</b><input id="pxBr" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl">Contrast <b id="pxCtV">0</b><input id="pxCt" type="range" min="-80" max="150" value="0"></label>
-    </div>
-    <div class="px-tools" id="pxTools">
-      <button type="button" data-tool="pen" title="Pencil: draw pixels">✏️<small>Pencil</small></button>
-      <button type="button" data-tool="eraser" title="Eraser: back to paper">⌫<small>Eraser</small></button>
-      <button type="button" data-tool="fill" title="Fill: colour a whole area">🪣<small>Fill</small></button>
-      <button type="button" data-tool="dither" title="Dither brush: every other pixel (checkerboard)">▦<small>Dither</small></button>
-      <button type="button" data-tool="pick" title="Pick: take a colour from the drawing">💧<small>Pick</small></button>
-      <button type="button" data-tool="pan" title="Move: drag to look around when zoomed">✋<small>Move</small></button>
-      <button type="button" id="pxMirror" title="Mirror: whatever you draw on the left is copied on the right">⇋<small>Mirror</small></button>
-      <button type="button" id="pxGrid" title="Grid lines on / off (they never print)">#<small>Grid</small></button>
-      <button type="button" id="pxUndo" title="Undo" hidden>↶<small>Undo</small></button>
-      <button type="button" id="pxRedo" title="Redo" hidden>↷<small>Redo</small></button>
-    </div>
-    <div class="px-pal" id="pxPalette"></div>
-    <div class="px-wrap" id="pxWrap"><canvas id="pxCv" width="320" height="320"></canvas></div>
-    <div class="px-view own-zoom" id="pxViewRow">
-      <label class="sl">Size <b id="pxSizeV">45%</b><input id="pxSize" type="range" min="20" max="85" value="45"></label>
-      <label class="sl">Zoom <b id="pxMagV">1×</b><input id="pxMag" type="range" min="1" max="8" step="any" value="1"></label>
-    </div>
-    <p id="pxInfo" class="bhint"></p>
-    <button type="button" id="pxClear" hidden>Clear</button>
-  </div>
-</div>
+
 
 <!-- Tab 6: Endless Weird (endless image built line by line, optional live print) -->
-<div class="card tab-card weird-card" id="tabWeirdCard">
-  <button type="button" class="tab-toggle" data-target="tabWeirdBody">
-    <span class="chev">〰 Endless</span>
-    <span class="tab-dot" id="dotWeird" style="--dotc:#9333ea"></span><span id="weirdBadge" hidden></span>
-  </button>
-  <div class="tab-body" id="tabWeirdBody" hidden>
-    <div class="warning-banner">
-      <span>⚠️</span>
-      <div><strong>PAPER WARNING:</strong> with live print ON the paper keeps coming out, endlessly, until you press Stop.</div>
-    </div>
-    <p style="font-size:11.5px;color:var(--mut);margin:0 0 8px">
-      The slit sweeps up and down over the live camera and every line is added to ONE endless image: scan twice as long and the image is twice as long. Going up, each step can be read in reverse (option). Stop keeps the image so you can print it normally.
-    </p>
-    <div class="grid2">
-      <label class="sl" style="margin-top:0">Sweep direction
-        <select id="weirdSweepDir"><option value="v" selected>Vertical (up / down)</option><option value="h">Horizontal (left / right)</option></select>
-      </label>
-      <label class="sl" style="margin-top:0">Print while scanning
-        <select id="weirdPrint"><option value="on" selected>ON: live print</option><option value="off">OFF: store the image only</option></select>
-      </label>
-      <label class="sl">Lines per step
-        <select id="weirdStep"><option value="1">1 · continuous, no steps</option><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option></select>
-      </label>
-      <label class="sl">Reverse on the way up
-        <select id="weirdReverse"><option value="yes" selected>Yes · steps read in reverse going up</option><option value="no">No · every step read the same way</option></select>
-      </label>
-      <label class="sl">Scan speed
-        <select id="weirdScanSpeed"><option value="20">Very slow · 20 lines/s</option><option value="40">Slow · 40</option><option value="80" selected>Normal · 80</option><option value="160">Fast · 160</option><option value="320">Very fast · 320</option><option value="640">Max · 640</option></select>
-      </label>
-    </div>
-    <label class="sl">Line send delay to the printer (ms per line)
-      <select id="weirdLineMs"><option value="12">12 ms · fastest</option><option value="18">18 ms</option><option value="25" selected>25 ms · default</option><option value="35">35 ms</option><option value="50">50 ms</option><option value="80">80 ms · slowest</option></select>
-    </label>
-    <p style="font-size:11px;color:var(--mut);margin:6px 0 0">If the printer stalls or skips lines, raise the send delay. While printing, the scan can never run faster than the printer takes lines.</p>
-    <div class="row" style="margin-top:10px">
-      <button id="btnStartWeirdScan" type="button" style="background:var(--accent2);color:#fff">▶ Start Endless</button>
-    </div>
-  </div>
-</div>
+
 
 <!-- Tab 2: Stereoscopic 3D Card Builder -->
-<div class="card tab-card stereo-card" id="tabStereoCard">
-  <button type="button" class="tab-toggle" data-target="tabStereoBody">
-    <span class="chev">👓 Stereoscopic 3D</span>
-    <span class="tab-dot" id="dotStereo" style="--dotc:#e11d48"></span><span id="stereoMetrics" hidden></span>
-  </button>
-  <div class="tab-body" id="tabStereoBody" hidden>
-    <div class="stereo-slots">
-      <div class="stereo-slot" id="slotL">
-        <div class="slot-head">
-          <strong>LEFT EYE (L)</strong>
-          <button type="button" id="btnClearL" class="slot-x" title="Clear Left Eye & restart live">✕</button>
-        </div>
-        <div class="stereo-media">
-          <video id="vidStereoL" playsinline muted autoplay hidden></video>
-          <canvas id="cvStereoL" width="200" height="150"></canvas>
-          <div class="slot-guide"></div>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapL">📷 Snap L</button>
-          <button type="button" id="btnLoadL">🖼 File</button>
-        </div>
-      </div>
-      <div class="stereo-slot" id="slotR">
-        <div class="slot-head">
-          <strong>RIGHT EYE (R)</strong>
-          <button type="button" id="btnClearR" class="slot-x" title="Clear Right Eye & restart live">✕</button>
-        </div>
-        <div class="stereo-media">
-          <video id="vidStereoR" playsinline muted autoplay hidden></video>
-          <canvas id="cvStereoR" width="200" height="150"></canvas>
-          <div class="slot-guide"></div>
-        </div>
-        <div class="stereo-slot-btns">
-          <button type="button" id="btnSnapR">📷 Snap R</button>
-          <button type="button" id="btnLoadR">🖼 File</button>
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <button type="button" id="btnStereoChaCha" hidden>⚡ AUTO</button>
-      <button type="button" id="btnStereoAlign">🎯 Auto-Align &amp; Build</button>
-      <button type="button" id="btnStereoSwap" style="flex:0 0 46px" title="Swap Left & Right">⇄</button>
-      <button type="button" id="btnStereoClearAll" style="flex:0 0 46px" title="Clear Both Eyes">✕</button>
-    </div>
-    <div class="grid2" style="margin-top:6px">
-      <label class="sl" style="margin-top:4px">Viewer Layout
-        <select id="stereoMode">
-          <option value="sideways65">Sideways 65mm Card (full 58mm)</option>
-          <option value="anaglyph">Red/Cyan Anaglyph</option>
-          <option value="wiggle">Preview Wiggle (2D Print)</option>
-        </select>
-      </label>
-      <label class="sl" style="margin-top:4px">Stereo Window <b id="swv">0px</b>
-        <input id="stereoWindow" type="range" min="-24" max="24" value="0">
-      </label>
-    </div>
-    <details class="st-adj" style="margin-top:6px"><summary>🔧 Fine-tune the alignment</summary>
-      <label class="sl">Up / down <b id="stAdjYV">0px</b><input id="stAdjY" type="range" min="-40" max="40" value="0"></label>
-      <label class="sl">Tilt <b id="stAdjRV">0.0°</b><input id="stAdjR" type="range" min="-30" max="30" value="0"></label>
-      <label class="sl">Depth (left / right) <b id="stAdjXV">0px</b><input id="stAdjX" type="range" min="-40" max="40" value="0"></label>
-      <button type="button" id="btnStAdj0" class="pill">Reset fine-tune</button>
-    </details>
-    <div class="row" style="margin-top:6px"><button type="button" id="btnStView" class="pill" title="See the card the way you hold it in the viewer">👓 View for glasses</button><button type="button" id="btnStFull" class="pill">⛶ Full screen</button></div>
-    <p class="label" style="margin-top:10px">📥 Import a 3D photo</p>
-    <div class="row">
-      <select id="stereoImportType" aria-label="3D photo type" style="flex:1 1 auto">
-        <option value="auto" selected>Auto (MPO, or side by side L | R)</option>
-        <option value="sbs">Side by side · parallel (L | R)</option>
-        <option value="cross">Side by side · cross-eyed (R | L)</option>
-        <option value="ou">Over / under (L on top)</option>
-      </select>
-      <button type="button" id="btnStereoImport" style="flex:0 0 auto">📥 Import</button>
-    </div>
-    <p class="bhint" style="margin:4px 0 0">For pairs from i3DSteroid and similar apps: one side-by-side image (or an .mpo file). Borders are trimmed and it is fitted to the 3D card. Pick cross-eyed if the left and right look swapped.</p>
-    <input id="fStereoSBS" type="file" accept="image/*,.mpo,.MPO" hidden>
-    <div class="grid2">
-      <label class="sl own-zoom">Zoom <b id="stZoomV">100%</b><input id="stZoom" type="range" min="100" max="300" value="100"></label>
-      <label class="sl" style="margin-top:0">Eye shape<select id="stEyeShape"><option value="land" selected>Landscape 4:3</option><option value="sq">Square</option><option value="port">Portrait 3:4</option><option value="orig">As shot</option></select></label>
-      <label class="sl own-zoom">← Move → <b id="stPanXV">0</b><input id="stPanX" type="range" min="-100" max="100" value="0"></label>
-      <label class="sl own-zoom">↑ Move ↓ <b id="stPanYV">0</b><input id="stPanY" type="range" min="-100" max="100" value="0"></label>
-    </div>
-    <p class="bhint" style="margin:4px 0 0">Both eyes are cropped by exactly the same window, so the 3D depth stays right. The main zoom only looks closer at the card, it never cuts it.</p>
-    <div class="stereo-tip">
-      <p class="bhint" style="margin:8px 0 4px"><b>Best dither for 3D: Stucki.</b> It keeps the finest detail at 384 dots, and its dots follow the picture, so both eyes see matching texture. Avoid Bayer, halftone and lines: their fixed grid looks like a flat screen in front of the 3D.</p>
-      <button type="button" id="btnStereoDither" class="pill">Use Stucki for 3D</button>
-    </div>
-  </div>
-</div>
+
 
 
 <!-- BETA lab: experimental modules, each one separate -->
@@ -1422,420 +620,46 @@
   <span class="tab-dot" id="dotBeta"></span>
 </div>
 
-<div class="card tab-card" id="tabStickerSheetCard" data-bm="sticker">
-  <button type="button" class="tab-toggle" data-target="tabStickerSheetBody"><span class="chev">🔖 Sticker Sheet</span><span class="tab-dot" id="dotStkSheet"></span></button>
-  <div class="tab-body" id="tabStickerSheetBody" hidden>
-    <div class="bpanel" data-bm="sticker" hidden>
-      <div class="row"><button type="button" id="btnStkLib">🖼 Add photos</button><button type="button" id="btnStkSnap">📷 Snap</button><button type="button" id="btnStkCur">＋ Current</button><button type="button" id="btnStkClear" style="flex:0 0 64px">Clear</button></div>
-      <div id="stkThumbs" class="bthumbs"></div>
-      <div class="grid2">
-        <label class="sl">Layout<select id="stkLayout"><option value="stickers" selected>Stickers in a grid</option><option value="g22">Collage 2 × 2</option><option value="v2">Collage 2 stacked</option><option value="v3">Collage 3 stacked</option><option value="h2">Collage side by side</option><option value="l12">Collage 1 big + 2</option><option value="l21">Collage 2 + 1 big</option><option value="big">Collage 1 big + 3</option><option value="pile">Polaroid pile</option></select></label>
-        <label class="sl">Shape<select id="stkShape"><option value="circle" selected>Circle</option><option value="round">Rounded</option><option value="square">Square</option><option value="heart">Heart</option><option value="star">Star</option></select></label>
-        <label class="sl">Grid: columns<select id="stkCols"><option value="1">1 · Large</option><option value="2">2 · Medium</option><option value="3" selected>3 · Small</option><option value="4">4</option><option value="5">5</option><option value="6">6 · Tiny</option></select></label>
-        <label class="sl">Rows<select id="stkRows"><option value="0" selected>As many as photos</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
-        <label class="sl">Spacing <b id="stkGapV">16</b><input id="stkGap" type="range" min="0" max="40" value="16"></label>
-        <label class="sl">Paper<select id="stkOut"><option value="thermal" selected>Thermal roll (48 mm)</option><option value="pdf">PDF · A4 sheet</option></select></label>
-      </div>
-      <div class="chkrow"><label class="chk"><input type="checkbox" id="stkCut" checked> Dashed cut line</label><label class="chk"><input type="checkbox" id="stkFill" checked> Repeat photos to fill the grid</label><label class="chk"><input type="checkbox" id="stkFilter" checked> Show the print filter</label></div>
-      <p id="stkSizeInfo" class="bhint"></p>
-      <div class="row"><button type="button" id="btnStkPdf" class="pill" hidden>📄 Open the A4 PDF</button></div>
-    </div>
-  </div>
-</div>
 
-<div class="card tab-card" id="tabReceiptCard" data-bm="receipt">
-  <button type="button" class="tab-toggle" data-target="tabReceiptBody"><span class="chev">🧾 Receipts</span><span class="tab-dot" id="dotReceipt"></span></button>
-  <div class="tab-body" id="tabReceiptBody" hidden>
-    <div class="bpanel" data-bm="receipt" hidden>
-      <div class="grid2"><input id="rcTitle" value="FOTITAS CAFE" maxlength="18" placeholder="Shop name"><input id="rcFooter" value="THANK YOU" maxlength="22" placeholder="Footer"></div>
-      <div class="rc-entry"><input id="rcQty" type="number" min="1" max="99" value="1" aria-label="Quantity"><span>–</span><input id="rcText" maxlength="24" placeholder="What"><span>–</span><input id="rcPrice" inputmode="decimal" maxlength="8" placeholder="0.00" aria-label="Price"><button type="button" id="btnRcAdd" class="pill">＋</button></div>
-      <div id="rcPresets" class="row rc-presets"></div>
-      <div id="rcList" class="rc-list"></div>
-      <div class="chkrow"><label class="chk"><input type="checkbox" id="rcPhoto"> Current photo</label><label class="chk"><input type="checkbox" id="rcBarcode" checked> Barcode</label><label class="chk"><input type="checkbox" id="rcDate" checked> Date</label></div>
-      <div class="rc-till"><p class="label">💰 Till</p><p id="rcTillInfo" class="bhint"></p>
-        <div class="row"><button type="button" id="btnRcKeep" class="pill">🧾 Keep in till + new</button><button type="button" id="btnRcTotal" class="pill">🖨 Till total</button><button type="button" id="btnRcEmpty" class="pill">Empty</button></div></div>
-    </div>
-  </div>
-</div>
 
-<div class="card tab-card" id="tabSmearCard" data-bm="smear">
-  <button type="button" class="tab-toggle" data-target="tabSmearBody"><span class="chev">🌊 Time Smear</span><span class="tab-dot" id="dotSmear"></span></button>
-  <div class="tab-body" id="tabSmearBody" hidden>
-    <div class="bpanel" data-bm="smear" hidden>
-      <p class="bhint">Records a short clip once; then try every effect without recording again. Stand still, then move. Keep the phone steady.</p>
-      <div class="grid2">
-        <label class="sl">Duration<select id="ssDur"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="8">8 s</option></select></label>
-        <label class="sl">Effect<select id="ssMode"><option value="strobe" selected>Strobe (you, 7 times)</option><option value="trailsD">Dark trails</option><option value="trailsL">Light trails</option><option value="finish">Photo-finish (time → right)</option><option value="melt">Melt (time ↓)</option><option value="wave">Wave melt</option><option value="longexp">Long exposure (ghosts)</option><option value="slices">Time slices (stripes)</option><option value="radial">Time ripple (from the centre)</option></select></label>
-      </div>
-      <label class="sl">Strobe sensitivity<input id="ssSens" type="range" min="15" max="90" value="40"></label>
-      <div class="row"><button type="button" id="btnSsGo" class="pill cap-start">● Record</button></div>
-    </div>
-  </div>
-</div>
 
-<div class="card tab-card" id="tabSketchCard" data-bm="sketch">
-  <button type="button" class="tab-toggle" data-target="tabSketchBody"><span class="chev">✏️ Sketch</span><span class="tab-dot" id="dotSketch"></span></button>
-  <div class="tab-body" id="tabSketchBody" hidden>
-    <div class="bpanel" data-bm="sketch" hidden>
-      <p class="bhint">Always live, even on the camera. Line drawings print cleaner than shaded photos.</p>
-      <div class="grid2">
-        <label class="sl">Style<select id="skMode"><option value="pencil" selected>Pencil</option><option value="line">Ink line</option><option value="charcoal">Charcoal</option><option value="hatch">Cross-hatching</option><option value="comic">Comic (ink + black)</option><option value="contour">Contours</option></select></label>
-        <label class="sl">Line thickness <b id="skThickV">1</b><input id="skThick" type="range" min="0" max="4" value="1"></label>
-        <label class="sl">Detail <b id="skRV">fine</b><input id="skR" type="range" min="1" max="5" value="1"></label>
-        <label class="sl">Line strength<input id="skGain" type="range" min="1" max="10" value="3"></label>
-        <label class="sl">Shading<input id="skShade" type="range" min="0" max="80" value="15"></label>
-        <label class="sl">Clean-up (fewer specks)<input id="skClean" type="range" min="0" max="3" value="1"></label>
-      </div>
-    </div>
-  </div>
-</div>
 
-<div class="card tab-card" id="tabHaikuCard" data-bm="haiku">
-  <button type="button" class="tab-toggle" data-target="tabHaikuBody"><span class="chev">🌸 Haiku</span><span class="tab-dot" id="dotHaiku"></span></button>
-  <div class="tab-body" id="tabHaikuBody" hidden>
-    <div class="bpanel" data-bm="haiku" hidden>
-      <div class="row"><button type="button" id="btnHkNew" class="pill cap-start">🎲 Random classic haiku</button></div>
-      <input id="hkL1" maxlength="40" placeholder="Line 1"><input id="hkL2" maxlength="48" placeholder="Line 2"><input id="hkL3" maxlength="40" placeholder="Line 3">
-      <div class="grid2"><input id="hkName" maxlength="28" placeholder="Your name"><input id="hkWhere" maxlength="32" placeholder="Date / place"></div>
-      <div class="grid2">
-        <label class="sl">Font<select id="hkFont"><option value="serif" selected>Serif</option></select></label>
-        <label class="sl">Layout<select id="hkShape"><option value="circle" selected>Ink circle (enso)</option><option value="rect">Framed photo</option><option value="vertical">Vertical, Japanese style</option><option value="big">Big first line</option><option value="scroll">Hanging scroll</option><option value="typewriter">Typewriter</option><option value="none">Text only</option></select></label>
-        <label class="cute-sw" style="margin-top:20px" title="Put the picture in the haiku"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg><input type="checkbox" id="hkPic" checked><i></i></label>
-      </div>
-    </div>
-  </div>
-</div>
 
-<div class="card tab-card" id="tabDoodleCard" data-bm="doodle">
-  <button type="button" class="tab-toggle" data-target="tabDoodleBody"><span class="chev">🖍 Doodle <i class="beta-chip">BETA</i></span><span class="tab-dot" id="dotDoodle"></span></button>
-  <div class="tab-body" id="tabDoodleBody" hidden>
-    <div class="bpanel" data-bm="doodle" hidden>
-      <p class="bhint">Draw right on the main picture. Blank page = start from white.</p>
-      <div class="row dp-tools" id="dpTools"></div>
-      <div class="grid2">
-        <label class="sl">Size <b id="dpSizeV">6</b><input id="dpSize" type="range" min="1" max="40" value="6"></label>
-        <label class="sl">Guide<select id="dpGuide"><option value="none" selected>Free hand</option><option value="line">Straight lines (ruler)</option><option value="sym">Mirror symmetry</option><option value="quad">4-way symmetry</option><option value="grid">Grid snap</option></select></label>
-        <label class="sl">Smoothing <b id="dpSmoothV">3</b><input id="dpSmooth" type="range" min="0" max="8" value="3"></label>
-        <label class="sl">Stabilizer (streamline) <b id="dpStabV">0</b><input id="dpStab" type="range" min="0" max="40" value="0"></label>
-        <label class="sl">Page<select id="dpH"><option value="384" selected>Square</option><option value="576">Tall</option><option value="768">Very tall</option></select></label>
-      </div>
-      <div class="grid2" id="dpGridRow" hidden><label class="sl">Grid size <b id="dpGsV">16</b><input id="dpGs" type="range" min="6" max="64" value="16"></label><label class="sl">Grid shift ← → <b id="dpGxV">0</b><input id="dpGx" type="range" min="0" max="63" value="0"></label><label class="sl">Grid shift ↑ ↓ <b id="dpGyV">0</b><input id="dpGy" type="range" min="0" max="63" value="0"></label></div>
-      <div class="row"><button type="button" id="dpClear">Clear</button><button type="button" id="dpBlank">⬜ Blank page</button></div>
-      <p class="bhint">↶ ↷ on the picture undo your strokes. Your drawing stays when you close Doodle; open it again to keep drawing.</p>
-      <button type="button" id="dpUndo" hidden></button><button type="button" id="dpRedo" hidden></button><button type="button" id="dpSend" hidden></button>
-      <canvas id="dpCv" width="384" height="384" hidden></canvas>
-    </div>
-  </div>
-</div>
+
+
+
+
+
+
 
 <!-- V1.7.3 Dec 8 BETA: Face Blend (ported from feat/face-blend; MediaPipe vendored in /vendor/mediapipe, loaded only when this mod is opened) -->
-<div class="card tab-card blend-card" id="tabBlendCard">
-  <button type="button" class="tab-toggle" data-target="tabBlendBody">
-    <span class="chev">🎭 Face Blend</span>
-    <span class="tab-dot" id="dotBlend"></span>
-  </button>
-  <div class="tab-body" id="tabBlendBody" hidden>
-    <div class="fb-slots">
-      <div class="fb-slot">
-        <canvas id="fbThumbA" width="120" height="150"></canvas>
-        <div class="fb-btns fb-row"><button type="button" id="fbSnapA" title="Live selfie camera, 3 s timer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button type="button" id="fbCamA" title="Phone camera app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" id="fbLibA" title="Photo library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6" fill="currentColor"/></svg></button></div>
-      </div>
-      <div class="fb-slot">
-        <canvas id="fbThumbB" width="120" height="150"></canvas>
-        <div class="fb-btns fb-row"><button type="button" id="fbSnapB" title="Live selfie camera, 3 s timer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button type="button" id="fbCamB" title="Phone camera app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" id="fbLibB" title="Photo library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6" fill="currentColor"/></svg></button></div>
-      </div>
-    </div>
-    <label class="sl">A ← mix → B<input id="fbT" type="range" min="0" max="100" value="50"></label>
-    <div class="grid2">
-      <label class="sl">Blend<select id="fbArea"><option value="faceA" selected>Face only · A's hair &amp; background</option><option value="faceB">Face only · B's hair &amp; background</option><option value="all">Whole photo</option></select></label>
-      <label class="sl">Style<select id="fbStyle"><option value="mix" selected>Smooth mix</option><option value="eyes">Eyes only</option><option value="mouth">Mouth only</option><option value="ghost">Ghost (see-through)</option><option value="split">Half &amp; half</option><option value="stripes">Stripes</option><option value="checker">Checkerboard</option><option value="mosaic">Mosaic pieces</option><option value="rings">Rings</option></select></label>
-      <div class="sl" id="fbWhoRow" hidden>Taken from<div class="row fb-who"><button type="button" class="pill active" data-fbwho="B">B</button><button type="button" class="pill" data-fbwho="A">A</button></div></div>
-      <label class="sl" id="fbPiecesRow" hidden>Pieces <b id="fbPiecesV">8</b><input id="fbPieces" type="range" min="2" max="24" value="8"></label>
-      <label class="sl" id="fbFeatherRow" hidden>Soft edges <b id="fbFeatherV">3</b><input id="fbFeather" type="range" min="0" max="10" value="3"></label>
-      <label class="sl">Framing<select id="fbSize"><option value="close">Close-up</option><option value="normal" selected>Head</option><option value="wide">Head &amp; shoulders</option></select></label>
-      <label class="sl">Shape<select id="fbShape"><option value="45" selected>Portrait 4:5</option><option value="34">Portrait 3:4</option><option value="sq">Square</option></select></label>
-    </div>
-    <div class="row" style="gap:14px"><label class="chk"><input type="checkbox" id="fbTone" checked> Match skin tone</label><label class="chk"><input type="checkbox" id="fbMesh"> Show mesh</label></div>
-    <div class="row" style="margin-top:6px"><button type="button" id="fbSwap">⇄ Swap A / B</button><button type="button" id="fbClear" style="flex:0 0 80px">Clear</button></div>
-    <div id="fbMsg" class="pano-status" style="min-height:16px"></div>
-  </div>
-</div>
 
-<div class="card tab-card" id="tabPrinterWizCard">
-  <button type="button" class="tab-toggle" data-target="tabPrinterWizBody"><span class="chev">🔌 Connect your own printer</span></button>
-  <div class="tab-body" id="tabPrinterWizBody" hidden>
-    <p class="bhint">Your printer is not in FOTITAS, or it does not print? Go through these tests together with FOTITAS. If one works, it works for you right away, and once an admin checks it, for everyone (open source).</p>
-    <div id="wzBody"></div><p class="bhint" id="wzMsg" aria-live="polite"></p>
-  </div>
-</div>
-<div class="card tab-card" id="tabMirrorCard">
-  <button type="button" class="tab-toggle" data-target="tabMirrorBody"><span class="chev">🪞 Funny Mirror</span><span class="tab-dot" id="dotMirror"></span></button>
-  <div class="tab-body" id="tabMirrorBody" hidden>
-    <div id="fmModes" class="row fm-modes"><button type="button" id="btnFmLive" class="fm-live" title="Live camera"><span class="live-dot"></span>LIVE</button></div>
-    <div class="grid2"><label class="sl" id="fmAmtRow">Strength <b id="fmAmtV">60</b><input id="fmAmt" type="range" min="0" max="100" value="60"></label>
-    <label class="sl" id="fmXRow" hidden>Centre ← → <b id="fmXV">50</b><input id="fmX" type="range" min="0" max="100" value="50"></label>
-    <label class="sl" id="fmPosRow"><span id="fmPosL">Where (up ↔ down)</span> <b id="fmPosV">35</b><input id="fmPos" type="range" min="0" max="100" value="35"></label>
-    <label class="sl own-zoom">Zoom in <b id="fmZoomV">100%</b><input id="fmZoom" type="range" min="100" max="300" step="5" value="100"></label>
-    <label class="sl" id="fmSpinRow" hidden>Spin <b id="fmSpinV">0°</b><input id="fmSpin" type="range" min="-180" max="180" value="0"></label>
-    <label class="sl" id="fmFadeRow" hidden>Fade between layers <b id="fmFadeV">0</b><input id="fmFade" type="range" min="0" max="100" value="0"></label>
-    <label class="sl" id="fmLayersRow" hidden>Layers <b id="fmLayersV">auto</b><input id="fmLayers" type="range" min="0" max="14" value="0"></label></div>
-    <div class="chkrow" id="fmLineRow" hidden><label class="chk"><input type="checkbox" id="fmLine"> White line between layers</label></div>
-  </div>
-</div>
+
+
+
 
 <!-- Selfomaton (V1.4.0): the whole app becomes a self-service photo booth -->
-<div class="card tab-card" id="tabSelfoCard">
-  <button type="button" class="tab-toggle" data-target="tabSelfoBody">
-    <span class="chev">🤳 Selfomaton</span>
-    <span class="tab-dot" id="dotSelfo"></span>
-  </button>
-  <div class="tab-body" id="tabSelfoBody" hidden>
-    <p class="bhint">Turns this phone into a photo booth guests use by themselves. Set it up, tap Ready: guests only see the camera and one big button. Leaving needs your profile password. The look, frame and caption from Look &amp; Frame are applied to every print.</p>
-    <div class="grid2">
-      <label class="sl">What it makes
-        <select id="soMode">
-          <option value="selfie" selected>Selfie (1 photo)</option>
-          <option value="booth3">Booth strip ×3</option>
-          <option value="booth4">Booth strip ×4</option>
-          <option value="scan">Scanline (slow scan)</option>
-          <option value="cutout">Cut-out sticker</option>
-        </select>
-      </label>
-      <label class="sl">Camera
-        <select id="soCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select>
-      </label>
-      <label class="sl">Countdown <b id="soCountV">3 s</b><input id="soCount" type="range" min="0" max="10" value="3"></label>
-      <label class="sl">Between strip photos <b id="soGapV">2 s</b><input id="soGap" type="range" min="1" max="6" value="2"></label>
-      <label class="sl">Wait between prints <b id="soCoolV">20 s</b><input id="soCool" type="range" min="0" max="120" step="5" value="20"></label>
-      <label class="sl">Scan time <b id="soScanV">4 s</b><input id="soScan" type="range" min="2" max="12" value="4"></label>
-    </div>
-    <input id="soTitle" type="text" maxlength="40" placeholder="Event name shown on screen + printed (optional)" style="margin-top:6px">
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="soShowResult" checked> Show the result for 4 s after each photo</label>
-    <label class="chk"><input type="checkbox" id="soNoPrinterOk"> Allow photos with no printer connected (preview only)</label>
-    <button type="button" id="btnSoReady" class="pill so-ready">✅ Ready: start the Selfomaton</button>
-    <p id="soMsg" class="bhint"></p>
-  </div>
-</div>
+
 
 <!-- V1.7.3 Kid mode: the Selfomaton for little ones -->
-<div class="card tab-card" id="tabKidCard">
-  <button type="button" class="tab-toggle" data-target="tabKidBody">
-    <span class="chev">🧸 Kid mode</span>
-    <span class="tab-dot" id="dotKid"></span>
-  </button>
-  <div class="tab-body" id="tabKidBody" hidden>
-    <p class="bhint">One giant button, a big 3-2-1, the photo prints while the little printer works hard, then a short wait. Nothing else to tap. Leaving needs your password (FOTITAS account or device profile).</p>
-    <p class="label" style="margin-top:6px">World (only you can change it)</p>
-    <div id="kidFrames" class="kid-frames"></div>
-    <div class="grid2">
-      <label class="sl" style="margin-top:0">Camera<select id="kidCam"><option value="user" selected>Front (selfie)</option><option value="environment">Back</option></select></label>
-      <input type="hidden" id="kidLook" value="cutest">
-      <label class="sl">Wait between photos <b id="kidWaitV">10 s</b><input id="kidWait" type="range" min="5" max="120" step="5" value="10"></label>
-      <input type="checkbox" id="kidPrint" checked hidden>
-    </div>
-    <div class="row kid-printer"><button type="button" id="btnKidBt" class="pill">🔵 Connect the printer</button><label class="chk" style="margin:0"><input type="checkbox" id="kidNoPrinter"> Allow photos with no printer</label></div>
-    <button type="button" id="btnKidStart" class="pill so-ready kid-start">🧸 Start Kid mode ✨</button>
-    <p id="kidMsg" class="bhint"></p>
-  </div>
-</div>
-
-<div class="card tab-card" id="tabBannerCard">
-  <button type="button" class="tab-toggle" data-target="tabBannerBody"><span class="chev">📜 Banner</span><span class="tab-dot"></span></button>
-  <div class="tab-body" id="tabBannerBody" hidden>
-    <textarea id="bnText" rows="1" maxlength="200">HAPPY BIRTHDAY</textarea>
-    <div class="grid2">
-      <label class="sl">Font<select id="bnFont"><option value="mono">Mono</option></select></label>
-      <label class="sl">Letters<select id="bnStyle"><option value="fill" selected>Filled</option><option value="outline">Outline</option><option value="double">Double outline</option><option value="shadow">Shadow</option><option value="inverse">White on black</option></select></label>
-      <label class="sl">Icons<select id="bnIcons"><option value="none">None</option><option value="stars" selected>Stars</option><option value="hearts">Hearts</option><option value="flowers">Flowers</option><option value="cute">Cute</option><option value="party">Party</option><option value="arrows">Arrows</option><option value="mine">My sticker</option></select></label>
-      <label class="sl">Where<select id="bnPlace"><option value="between" selected>Between words</option><option value="edges">Along the edges</option><option value="both">Both</option></select></label>
-      <label class="sl">Letter size <b id="bnSizeV">80%</b><input id="bnSize" type="range" min="30" max="100" value="80"></label>
-      <label class="cute-sw" style="margin-top:20px"><input type="checkbox" id="bnBorder"><i></i>Border</label>
-    </div>
-    <p id="bnInfo" class="bhint bn-info"></p>
-  </div>
-</div>
-
-<div class="card tab-card" id="tabUsefulCard">
-  <button type="button" class="tab-toggle" data-target="tabUsefulBody"><span class="chev">🗒 Useful</span><span class="tab-dot"></span></button>
-  <div class="tab-body" id="tabUsefulBody" hidden>
-    <div class="grid2">
-      <label class="sl" style="margin-top:0">Template<select id="unTpl"><option value="note">Quick note</option><option value="todo" selected>To-do list</option><option value="shop">Shopping list</option><option value="habit">Habit tracker</option><option value="week">Weekly plan</option><option value="thought">Thought of the day</option><option value="lined">Lined note</option><option value="dots">Dot grid paper</option><option value="cal">Month calendar</option><option value="ticket">Ticket / coupon</option><option value="tag">"Hello my name is"</option></select></label>
-      <label class="sl" style="margin-top:0" id="unFontRow">Font<select id="unFont"><option value="mono">Mono</option></select></label>
-    </div>
-    <div class="grid2"><input id="unHead" maxlength="40" placeholder="Heading"><label id="unEmojiRow" class="un-emoji"><input id="unEmoji" maxlength="8" placeholder="Emoji ✨"></label></div>
-    <div id="unBodyRow"><textarea id="unBody" rows="4" maxlength="800"></textarea></div>
-    <div class="grid2">
-      <label class="sl" id="unSizeRow">Text size <b id="unSizeV">22</b><input id="unSize" type="range" min="12" max="44" value="22"></label>
-      <label class="sl" id="unRowsRow">Lines <b id="unRowsV">6</b><input id="unRows" type="range" min="1" max="20" value="6"></label>
-      <label class="sl">Frame<select id="unFrame"><option value="none" selected>None</option><option value="simple">Simple</option><option value="double">Double</option><option value="rounded">Rounded</option><option value="dashed">Cut line ✂</option><option value="scallop">Scallop</option><option value="dots">Dots</option><option value="hearts">Hearts</option><option value="stars">Stars</option><option value="stamp">Postage stamp</option></select></label>
-      <label class="cute-sw" id="unDateRow" style="margin-top:20px"><input type="checkbox" id="unDate" checked><i></i>Date</label>
-    </div>
-    <div class="row"><button type="button" id="unShuffle" class="pill">🎲 Thought of the day</button></div>
-  </div>
-</div>
-
-<div class="card tab-card" id="tabPaperCard">
-  <button type="button" class="tab-toggle" data-target="tabPaperBody"><span class="chev">📏 Paper &amp; labels</span><span class="tab-dot"></span></button>
-  <div class="tab-body" id="tabPaperBody" hidden>
-    <p class="bhint">What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.</p>
-    <div class="grid2">
-      <label class="sl" style="margin-top:0">Paper<select id="lpPaper"><option value="roll">Roll (continuous)</option><option value="30x20">Label 30 × 20</option><option value="30x50">Label 30 × 50</option><option value="40x30" selected>Label 40 × 30</option><option value="50x30">Label 50 × 30</option><option value="50x40">Label 50 × 40</option><option value="40x60">Label 40 × 60</option><option value="50x80">Label 50 × 80</option><option value="custom">Custom…</option></select></label>
-      <label class="sl lp-lab" style="margin-top:0">The printer finds labels by<select id="lpMedia"><option value="gap">Gaps between labels</option><option value="mark">Black marks</option></select></label>
-    </div>
-    <div class="grid2" id="lpCustom" hidden><label class="sl">Width mm<input id="lpW" type="number" min="10" max="80" value="40"></label><label class="sl">Length mm<input id="lpH" type="number" min="10" max="200" value="30"></label></div>
-    <div id="lpLabelOnly">
-    <div class="row lp-orient"><button type="button" class="pill" data-o="P">▯ Portrait</button><button type="button" class="pill" data-o="L">▭ Landscape</button></div>
-    <div class="grid2">
-      <label class="sl">Safe margin (overshoot) <b id="lpBleedV">1 mm</b><input id="lpBleed" type="range" min="0" max="5" step="0.5" value="1"></label>
-      <label class="sl">Move left / right <b id="lpNxV">0 mm</b><input id="lpNx" type="range" min="-10" max="10" step="0.5" value="0"></label>
-      <label class="sl">Move up / down <b id="lpNyV">0 mm</b><input id="lpNy" type="range" min="-10" max="10" step="0.5" value="0"></label>
-    </div>
-    <div class="row"><button type="button" class="pill cap-start" id="lpTest">🖨 Print an alignment test</button></div>
-    </div>
-    <label class="sl">Lighter for this printer <b id="lpLightV">0 %</b><input id="lpLight" type="range" min="0" max="100" step="5" value="0"></label>
-    <p class="bhint" id="lpInfo"></p>
-  </div>
-</div>
-
-<div class="card tab-card" id="tabFontCard">
-  <button type="button" class="tab-toggle" data-target="tabFontBody"><span class="chev">🔤 Fonts</span><span class="tab-dot"></span></button>
-  <div class="tab-body" id="tabFontBody" hidden>
-    <label class="sl" style="margin-top:0">Font for every mod<select id="fnGlobal"><option value="mono">Mono</option></select></label>
-    <div class="row"><button type="button" id="fnImport" class="pill">＋ Import .ttf / .otf</button><button type="button" id="fnTest" class="pill">🖨 Test page</button></div>
-    <input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
-    <input id="fnSample" maxlength="60" value="Be bold, italicize!" placeholder="Your words for the test page">
-    <p class="label" style="margin-top:8px">Fonts in the app <small>(switch off the ones you don't want in the lists)</small></p><div id="fnAll" class="fn-mine"></div>
-    <p class="label" style="margin-top:8px">My fonts</p><p id="fnNone" class="bhint">None yet. Fonts you import stay on this device.</p><div id="fnMine" class="fn-mine"></div>
-  </div>
-</div>
 
 
-<!-- Mod Store (BETA): choose which modules show in the app -->
-<div class="card tab-card" id="tabSkinCard">
-  <button type="button" class="tab-toggle" data-target="tabSkinBody"><span class="chev">🎨 My skin</span></button>
-  <div class="tab-body" id="tabSkinBody" hidden>
-    <p class="bhint">Make the app yours: start from a theme, then change colours, background, texture, buttons and how the mods look. Saved on this phone.</p>
-    <label class="sl" style="margin-top:0">Start from a theme<select id="skBase"></select></label>
-    <p class="label" style="margin-top:8px">Colours</p>
-    <div class="skin-cols"><label>Background<input type="color" id="skBg"></label><label>Cards<input type="color" id="skCard"></label><label>Text<input type="color" id="skFg"></label><label>Lines<input type="color" id="skLine"></label><label>Accent<input type="color" id="skAcc"></label></div>
-    <p class="label" style="margin-top:8px">Background picture</p>
-    <div class="row"><button type="button" id="skBgPick" class="pill">🖼 My picture</button><button type="button" id="skBgNone" class="pill">✕ None</button><select id="skBgFit" aria-label="Background fit"><option value="cover" selected>Fill the screen</option><option value="tile">Tile</option><option value="top">Banner on top</option></select></div>
-    <label class="sl">Picture strength <b id="skBgOpV">100%</b><input id="skBgOp" type="range" min="10" max="100" value="100"></label>
-    <p class="label" style="margin-top:8px">Texture on top</p>
-    <div class="row"><select id="skTex" aria-label="Texture"><option value="none" selected>None</option><option value="grain">Paper grain</option><option value="dots">Dots</option><option value="grid">Grid</option><option value="lines">Lines</option><option value="scan">Scanlines</option><option value="mine">My texture</option></select><button type="button" id="skTexPick" class="pill">🖼 My texture</button></div>
-    <label class="sl">Texture strength <b id="skTexOpV">25%</b><input id="skTexOp" type="range" min="5" max="80" value="25"></label>
-    <p class="label" style="margin-top:8px">Buttons &amp; cards</p>
-    <div class="grid2">
-      <label class="sl">Corners<select id="skRad"><option value="">Theme</option><option value="0">Square</option><option value="8">Soft</option><option value="18">Round</option><option value="999">Pill</option><option value="blob">Blob</option></select></label>
-      <label class="sl">Shadow<select id="skSh"><option value="">Theme</option><option value="none">None</option><option value="hard">Hard (zine)</option><option value="soft">Soft</option><option value="glow">Glow</option></select></label>
-      <label class="sl">Outline<select id="skBw"><option value="">Theme</option><option value="0">None</option><option value="1">Thin</option><option value="2">Normal</option><option value="4">Bold</option></select></label>
-      <label class="sl">App font<select id="skFont"><option value="">Theme</option><option value='"Space Mono","Courier New",monospace'>Mono</option><option value='"FT Special Elite","Courier New",monospace'>Typewriter</option><option value='"FT Permanent Marker",cursive'>Marker</option><option value='"FT Bangers",Impact,sans-serif'>Comic</option><option value='Georgia,serif'>Serif</option><option value='-apple-system,system-ui,sans-serif'>Clean</option></select></label>
-    </div>
-    <p class="label" style="margin-top:8px">How the mods look</p>
-    <div class="grid2">
-      <label class="sl">Tiles<select id="skTile"><option value="">Theme</option><option value="filled">Filled with colour</option><option value="sticker">Stickers (tilted)</option><option value="glass">Glass</option><option value="flat">Flat</option></select></label>
-      <label class="sl">Icon size <b id="skIconV">100%</b><input id="skIcon" type="range" min="70" max="160" value="100"></label>
-    </div>
-    <div class="row" style="margin-top:8px"><input id="skName" maxlength="20" placeholder="Skin name" aria-label="Skin name"><button type="button" id="skSave" class="pill cap-start">💾 Save skin</button></div>
-    <div id="skSaved" class="row skin-saved"></div>
-    <div class="row"><button type="button" id="skExport" class="pill">⬆ Export</button><button type="button" id="skImport" class="pill">⬇ Import</button><button type="button" id="skReset" class="pill">↺ Back to the theme</button></div>
-    <input type="file" id="skFile" accept="image/*" hidden><input type="file" id="skJson" accept=".json,.fotitas-skin,application/json" hidden>
-  </div>
-</div>
-<div class="card tab-card" id="tabStoryCard">
-  <button type="button" class="tab-toggle" data-target="tabStoryBody"><span class="chev">📚 Short story</span></button>
-  <div class="tab-body" id="tabStoryBody" hidden>
-    <div class="row"><button type="button" id="ssAdd" class="pill cap-start">＋ Add a picture</button><button type="button" id="ssAddCur" class="pill">＋ The picture on the stage</button></div>
-    <input type="file" id="ssFile" accept="image/*" multiple hidden>
-    <div id="ssList" class="ss-list"></div>
-    <p id="ssEmpty" class="bhint">One picture, one or two lines of text, as many as you like: a little story that prints top to bottom.</p>
-    <div class="grid2">
-      <label class="sl">Picture shape<select id="ssShape"><option value="free" selected>As taken</option><option value="sq">Square</option><option value="43">Wide 4:3</option><option value="34">Tall 3:4</option></select></label>
-      <label class="sl">Text<select id="ssPos"><option value="below" selected>Below the picture</option><option value="above">Above the picture</option></select></label>
-      <label class="sl">Font<select id="ssFont"><option value="typewriter" selected>Typewriter</option></select></label>
-      <label class="sl">Text size <b id="ssSizeV">22</b><input id="ssSize" type="range" min="12" max="44" value="22"></label>
-      <label class="sl">Space between <b id="ssGapV">6 mm</b><input id="ssGap" type="range" min="0" max="20" value="6"></label>
-      <label class="sl">Frame<select id="ssFrame"><option value="none">None</option><option value="thin" selected>Thin line</option><option value="bold">Bold</option><option value="film">Film strip</option></select></label>
-    </div>
-    <label class="chk"><input type="checkbox" id="ssNum" checked> Number the pictures (1, 2, 3…)</label>
-    <p class="label" style="margin-top:8px">Print</p>
-    <div class="row"><button type="button" id="ssStrip" class="pill cap-start">📜 As one strip</button><button type="button" id="ssEach" class="pill">🎞 One picture at a time</button></div>
-    <label class="sl">Wait between pictures <b id="ssDelayV">10 s</b><input id="ssDelay" type="range" min="0" max="120" step="5" value="10"></label>
-    <p id="ssMsg" class="bhint"></p>
-  </div>
-</div>
-<div class="card tab-card" id="tabMaskCard">
-  <button type="button" class="tab-toggle" data-target="tabMaskBody"><span class="chev">🦌 Mask &amp; Fawn</span></button>
-  <div class="tab-body" id="tabMaskBody" hidden>
-    <p class="bhint">Paint effects with your finger, cut out the subject, and put it on another picture.</p>
-    <div class="mf-tools" id="mfTools">
-      <button type="button" class="pill active" data-t="blur">🌫 Blur</button><button type="button" class="pill" data-t="dodge">☀️ Dodge</button><button type="button" class="pill" data-t="burn">🌑 Burn</button><button type="button" class="pill" data-t="pix">▦ Pixels</button><button type="button" class="pill" data-t="clean">🧽 Clean</button>
-      <span class="mf-sep"></span>
-      <button type="button" class="pill" data-t="subj">🖌 Paint subject</button><button type="button" class="pill" data-t="bg">✂️ Paint background</button>
-    </div>
-    <div class="mf-wrap"><canvas id="mfCv" width="384" height="384"></canvas></div>
-    <div class="grid2">
-      <label class="sl">Brush <b id="mfSizeV">40</b><input id="mfSize" type="range" min="6" max="160" value="40"></label>
-      <label class="sl">Strength <b id="mfStrV">50</b><input id="mfStr" type="range" min="5" max="100" value="50"></label>
-      <label class="sl">Effects touch<select id="mfTarget"><option value="all">Everywhere</option><option value="subj">The subject only</option><option value="bg">The background only</option></select></label>
-      <label class="sl">Effect size <b id="mfAmtV">8</b><input id="mfAmt" type="range" min="2" max="30" value="8"></label>
-    </div>
-    <p class="label">✨ Subject and background</p>
-    <div class="row"><button type="button" id="mfAuto" class="pill cap-start">✨ Find the subject (AI)</button><button type="button" id="mfAll" class="pill">Whole picture</button><button type="button" id="mfNone" class="pill">Clear the mask</button><button type="button" id="mfInv" class="pill">⇄ Swap</button></div>
-    <div class="grid2">
-      <label class="sl">AI model<select id="mfModel"><option value="0">People, close up</option><option value="1">People, wider</option></select></label>
-      <label class="sl">Edge softness <b id="mfFeatherV">4</b><input id="mfFeather" type="range" min="0" max="30" value="4"></label>
-      <label class="sl">Grow / shrink <b id="mfGrowV">0</b><input id="mfGrow" type="range" min="-20" max="20" value="0"></label>
-      <label class="sl">How sure <b id="mfCutV">50</b><input id="mfCut" type="range" min="10" max="90" value="50"></label>
-      <label class="sl">Background<select id="mfBg"><option value="keep">Keep it</option><option value="white">White</option><option value="black">Black</option><option value="blur">Blurred</option><option value="pix">Pixels</option><option value="dots">Dots</option><option value="other">Another picture</option></select></label>
-      <label class="sl">Show the mask<select id="mfShow"><option value="edit">While painting it</option><option value="always">Always</option><option value="never">Never</option></select></label>
-    </div>
-    <div id="mfOtherBox" hidden>
-      <p class="label">🖼 Another picture</p>
-      <div class="row"><button type="button" id="mfOtherFile" class="pill">📂 Pick a photo</button><span class="bhint">or tap one from your Roll:</span></div>
-      <div id="mfRoll" class="mf-roll"></div>
-      <label class="sl">The other picture goes<select id="mfOrder"><option value="behind">Behind my subject (new background)</option><option value="inside">Inside my subject (my background stays)</option></select></label>
-      <input type="file" id="mfOtherIn" accept="image/*" hidden>
-    </div>
-    <div class="row" style="margin-top:6px"><button type="button" id="mfClear" class="pill">Clear the effects</button><button type="button" id="mfOff" class="pill">Off</button></div>
-    <p class="bhint" id="mfMsg"></p>
-  </div>
-</div>
-<div class="card tab-card" id="tabVideoCard">
-  <button type="button" class="tab-toggle" data-target="tabVideoBody"><span class="chev">🎬 Video</span></button>
-  <div class="tab-body" id="tabVideoBody" hidden>
-    <p class="bhint">Tiny videos with your look and effects on. The camera starts by itself; the big button becomes ⏺ REC (15 s max, the countdown shows on the stage).</p>
-    <div class="row"><button type="button" id="btnVidCard" class="pill cap-start">⏺ Record (15 s)</button><button type="button" id="btnPbCard" class="pill">🌀 Time-bending photobooth</button></div>
-    <p class="label" style="margin-top:8px">🎞 My videos</p><div id="vidList" class="vid-list"></div><p id="vidNone" class="bhint">No video yet.</p>
-  </div>
-</div>
-<div class="card tab-card" id="tabUserModCard">
-  <button type="button" class="tab-toggle" data-target="tabUserModBody"><span class="chev">🧩 DIY mods</span></button>
-  <div class="tab-body" id="tabUserModBody" hidden>
-    <p class="bhint">Make your own mod with any AI, or get one from the community. A mod can only change the picture.</p>
-    <div class="row"><button type="button" id="btnUmGuide" class="pill">📖 Download the AI guide (.md)</button><button type="button" id="btnUmOnOff" class="pill"></button></div>
-    <div id="umList" class="row um-list"></div>
-    <div id="umCtl" class="um-ctl"></div>
-    <div class="row" id="umBtns" hidden><button type="button" id="btnUmApply" class="pill cap-start">▶ Apply</button><button type="button" id="btnUmOff" class="pill">Off</button><button type="button" id="btnUmShare" class="pill">🌍 Share</button><button type="button" id="btnUmExport" class="pill">💾 File</button><button type="button" id="btnUmDel" class="pill">🗑</button></div>
-    <div class="row" style="margin-top:6px"><button type="button" id="btnUmImport" class="pill">📥 Import a .fotitas file</button></div>
-    <input type="file" id="fUserMod" accept=".fotitas,.json,application/json" multiple hidden>
-  </div>
-</div>
-<div class="card tab-card mod-card" id="tabModCard">
-  <button type="button" class="tab-toggle" data-target="tabModBody">
-    <span class="chev">🧩 Mod Store <small class="beta-tag">BETA</small></span>
-    <span id="modCount" class="mod-count"></span>
-  </button>
-  <div class="tab-body" id="tabModBody" hidden>
-    <p class="bhint">Pick the modules you want in your app. Removing one only hides it: nothing is deleted, and you can add it back any time.</p>
-    <div class="row mod-kits mod-top"><button type="button" id="btnModAll" class="pill">Install all</button><button type="button" id="btnModMin" class="pill">Minimal kit</button><span id="modKits"></span></div>
-    <div id="modKitEdit" class="mod-kit-edit" hidden><input id="modKitName" maxlength="20" aria-label="Kit name"><span>Tap the mods for this kit (saved as you tap)</span><button type="button" id="btnKitSave" class="pill cap-start">✓ Done</button><button type="button" id="btnKitCancel" class="pill">Cancel</button></div>
-    <div id="modCats" class="mod-cats"></div>
-    <div id="modGrid" class="mod-grid"></div>
-    <div id="msDiyBox"><p class="label" style="margin-top:12px">🧩 DIY mods</p><div id="msMyMods" class="row um-list"></div>
-    <div class="row"><button type="button" id="btnMsImport" class="pill">📥 Import</button><button type="button" id="btnMsCommunity" class="pill">🌍 Community mods</button></div></div>
-  </div>
-</div>
+
+
+
+
+
+
+
+
+
+<!-- Mod Store: choose which modules show in the app -->
+
+
+
+
+
+
 </div><!-- /#tabGrid -->
 
 <!-- Camera Roll / Reprint Queue -->
@@ -1864,7 +688,7 @@
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.9.7 BETA</p>
+      <p class="label">FOTITAS V1.10.0</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -1970,39 +794,187 @@
 </div>
 
 <script src="vendor/timini/catalog.js"></script>
-<script src="src/app/channel.js?v=7757177ff3"></script>
-<script src="src/engine/transport/web.js?v=c15ff58a8e"></script>
-<script src="src/engine/transport/serial.js?v=d4e3067dd5"></script>
-<script src="src/core/framing.js?v=0371e26add"></script>
-<script src="legacy/01-main.js?v=b880ea0952"></script>
-<script id="betaScript" src="legacy/02-beta.js?v=a8eeccf4ac"></script>
-<script id="blendScript" src="legacy/03-blend.js?v=c3539cb7a3"></script>
-<script src="legacy/04-zine.js?v=dfdcf902ad"></script>
+<script src="src/app/channel.js?v=94a881714c"></script>
+<script src="src/engine/transport/web.js?v=82edf725a1"></script>
+<script src="src/engine/transport/serial.js?v=353a85a28b"></script>
+<script src="src/core/shared.js?v=164b723726"></script>
+<script src="src/core/hd-canvas.js?v=4e46f2b6e2"></script>
+<script src="src/core/premium.js?v=c13f38c81d"></script>
+<script src="src/core/framing.js?v=bf9a25f673"></script>
+<script src="src/core/frame.js?v=a1c94387ab"></script>
+<!-- the mods: one folder each. The order here is the order in the app -->
+<script src="src/core/mods/controls.js?v=0c3597fc93"></script>
+<script src="src/core/mods/host.js?v=5a68f80dc8"></script>
+<script src="src/mods/look/mod.js?v=f731fc1e06"></script>
+<script src="src/mods/frame/mod.js?v=51b45e018c"></script>
+<script src="src/mods/strip/mod.js?v=e227e5b901"></script>
+<script src="src/mods/mural/mod.js?v=6e0726f674"></script>
+<script src="src/mods/dexp/mod.js?v=9e4b0de883"></script>
+<script src="src/mods/sticker/mod.js?v=a470375cc7"></script>
+<script src="src/mods/optical/mod.js?v=a0bdc5e230"></script>
+<script src="src/mods/zine/mod.js?v=b61c59f7c4"></script>
+<script src="src/mods/decoupage/mod.js?v=c9944864b5"></script>
+<script src="src/mods/pixel/mod.js?v=04df5b8650"></script>
+<script src="src/mods/endless/mod.js?v=cd5d4ef981"></script>
+<script src="src/mods/stereo/mod.js?v=bdf1c6d94c"></script>
+<script src="src/mods/sticker-sheet/mod.js?v=0845e2b325"></script>
+<script src="src/mods/receipts/mod.js?v=b941b9c534"></script>
+<script src="src/mods/smear/mod.js?v=c10178f1cb"></script>
+<script src="src/mods/sketch/mod.js?v=d0dd30c997"></script>
+<script src="src/mods/haiku/mod.js?v=e4fb288dc6"></script>
+<script src="src/mods/doodle/mod.js?v=a2edbbefa7"></script>
+<script src="src/mods/blend/mod.js?v=ddf3f0b6b4"></script>
+<script src="src/mods/connect/mod.js?v=31cc110ed6"></script>
+<script src="src/mods/mirror/mod.js?v=3ec7a74957"></script>
+<script src="src/mods/selfomaton/mod.js?v=2073d4ea8f"></script>
+<script src="src/mods/kid/mod.js?v=12d4200f61"></script>
+<script src="src/mods/banner/mod.js?v=17a310a86f"></script>
+<script src="src/mods/useful/mod.js?v=4da063447e"></script>
+<script src="src/mods/paper/mod.js?v=746ae73b62"></script>
+<script src="src/mods/fonts/mod.js?v=f637f0d7e6"></script>
+<script src="src/mods/skin/mod.js?v=d14ac9c5cf"></script>
+<script src="src/mods/story/mod.js?v=f530dc7e6e"></script>
+<script src="src/mods/mask/mod.js?v=e654bbe6da"></script>
+<script src="src/mods/video/mod.js?v=0761db244c"></script>
+<script src="src/mods/diy/mod.js?v=0ef6641a96"></script>
+<script src="src/mods/store/mod.js?v=86550cd388"></script>
+<script src="src/mods/autotest/mod.js?v=714215273e"></script>
+<script src="src/mods/testprints/mod.js?v=ba3b7c5e02"></script>
+<script src="src/mods/thermocolor/mod.js?v=b306e09540"></script>
+<script src="legacy/01a-helpers.js?v=a53cbebe70"></script>
+<script src="legacy/01b-printer-table.js?v=936062b2cd"></script>
+<script src="legacy/01c-picture-engine.js?v=74c829de5a"></script>
+<script src="src/mods/look/presets.js?v=22d62ca310"></script>
+<script src="legacy/01d-camera.js?v=cfe7db5794"></script>
+<script src="src/mods/endless/endless.js?v=40f4a96220"></script>
+<script src="src/mods/mural/mural.js?v=0019d04128"></script>
+<script src="legacy/01e-load.js?v=9e048799aa"></script>
+<script src="src/mods/stereo/stereo.js?v=c57ba0a4f1"></script>
+<script src="src/mods/dexp/dexp.js?v=abf1842b34"></script>
+<script src="src/mods/optical/optical.js?v=46e5b3737f"></script>
+<script src="src/mods/sticker/art.js?v=a8c1846469"></script>
+<script src="src/mods/sticker/sticker.js?v=53b6418d22"></script>
+<script src="legacy/01f-wiring.js?v=a15b211f72"></script>
+<script src="src/core/icons.js?v=51866248d5"></script>
+<script src="legacy/01g-roll.js?v=ce30787266"></script>
+<script src="legacy/01h-print.js?v=f07a72b3a2"></script>
+<script src="legacy/01i-live-reset.js?v=62704b6a65"></script>
+<script src="src/app/starter.js?v=58fa0db853"></script>
+<script src="legacy/01j-shell.js?v=826458a8a8"></script>
+<script src="legacy/01k-profiles.js?v=0a0e80fc2e"></script>
+<script src="legacy/01l-help.js?v=224fff24fe"></script>
+<script src="src/mods/decoupage/decoupage.js?v=296fba9d67"></script>
+<script src="legacy/01m-community.js?v=407f90ebcc"></script>
+<script src="legacy/01n-cloud.js?v=3c11c60d6a"></script>
+<script src="src/mods/selfomaton/selfomaton.js?v=7c0cefa330"></script>
+<script src="src/mods/pixel/pixel.js?v=08f3e11420"></script>
+<script src="src/mods/kid/kid.js?v=9a88dd3806"></script>
+<script src="legacy/01o-end.js?v=5c37ec6ad3"></script>
+<script src="src/core/lab-kit.js?v=ff1c74e0c9"></script>
+<script src="src/mods/sticker-sheet/sheet.js?v=5d4aad6f2c"></script>
+<script src="src/mods/receipts/slip.js?v=67aa69a6dc"></script>
+<script src="legacy/02a-old-strip.js?v=ab7132360e"></script>
+<script src="src/mods/smear/smear.js?v=fb025644cf"></script>
+<script src="legacy/02b-old-lab.js?v=b7db2402b6"></script>
+<script src="src/mods/sketch/sketch.js?v=a3b6c817db"></script>
+<script src="src/mods/haiku/haiku.js?v=b8f251a9b4"></script>
+<script src="src/mods/sticker-sheet/builder.js?v=bb636b1c86"></script>
+<script src="src/mods/receipts/receipts.js?v=9f88ff459c"></script>
+<script src="src/mods/smear/more.js?v=7e493951f7"></script>
+<script src="legacy/02c-old-ascii.js?v=e605da0df6"></script>
+<script src="src/mods/sketch/sketch2.js?v=18036e6148"></script>
+<script src="src/mods/haiku/haiku2.js?v=ead253992e"></script>
+<script src="src/mods/mirror/mirror.js?v=bd4945a2ba"></script>
+<script src="src/mods/doodle/doodle.js?v=08d84e604f"></script>
+<script src="legacy/02d-lab-wiring.js?v=a0c79ca9a5"></script>
+<script src="src/mods/blend/blend.js?v=da84a159fc"></script>
+<script src="src/mods/zine/zine.js?v=f94a8ac27d"></script>
 
-<script id="dec9b" src="legacy/05-dec9b.js?v=4650633502"></script>
-<script id="dec9Mods" src="legacy/06-dec9-mods.js?v=6896a24257"></script>
+<script src="src/core/shapes.js?v=5aeafd5529"></script>
+<script src="legacy/05-dec9b.js?v=7fe89a9636"></script>
+<script src="src/core/codes.js?v=9242a04203"></script>
+<script src="src/mods/fonts/fonts.js?v=c493c31630"></script>
+<script src="src/mods/banner/banner.js?v=49d9d06284"></script>
+<script src="src/mods/useful/useful.js?v=190c143ec7"></script>
+<script src="src/mods/paper/label-pictures.js?v=4b6b681797"></script>
+<script src="legacy/06a-first-print.js?v=85df3c19b8"></script>
+<script src="src/mods/sticker/packs.js?v=3194b79aff"></script>
+<script src="legacy/06b-wiring.js?v=e0152f5f6c"></script>
 <script id="dec9c" src="legacy/07-dec9c.js?v=6f96c992dc"></script>
-<script id="dec9d" src="legacy/08-dec9d.js?v=0191825c73"></script>
-<script src="i18n/data.js?v=9c448aa097"></script>
+<script src="legacy/08a-ideas.js?v=8c656d3cae"></script>
+<script src="legacy/08b-printer-wizard.js?v=b2d8377c7b"></script>
+<script src="src/mods/generators/kit.js?v=2408fd81ab"></script>
+<script src="src/mods/generators/coloring.js?v=434429d553"></script>
+<script src="src/mods/generators/journal.js?v=c1c590ad15"></script>
+<script src="src/mods/generators/reflect.js?v=35c9b969e7"></script>
+<script src="src/mods/generators/badge.js?v=0dc2150744"></script>
+<script src="src/mods/generators/bingo.js?v=7109495d87"></script>
+<script src="src/mods/generators/calendar.js?v=69c675d9ca"></script>
+<script src="src/mods/generators/postcard.js?v=8fe0e22d50"></script>
+<script src="src/mods/generators/song.js?v=f2d2d289ee"></script>
+<script src="src/mods/generators/jigsaw.js?v=d748c8c81a"></script>
+<script src="src/mods/generators/memory.js?v=86aeb134d6"></script>
+<script src="src/mods/generators/shader.js?v=9ef630a11e"></script>
+<script src="legacy/08c-lab-list.js?v=197e265bd5"></script>
+<script src="src/mods/paper/paper.js?v=312d4c5a71"></script>
+<script src="legacy/08d-search.js?v=8ce84dc44d"></script>
+<script src="src/mods/stereo/adjust.js?v=e7657b3867"></script>
+<script src="src/mods/diy/engine.js?v=cddb63203f"></script>
+<script src="src/mods/diy/diy.js?v=8bf9bdaaf9"></script>
+<script src="src/mods/video/photobooth.js?v=8ed44c5218"></script>
+<script src="src/mods/video/record.js?v=931430eab9"></script>
+<script src="legacy/08e-welcome.js?v=046900f450"></script>
+<script src="src/mods/diy/guide.js?v=a7e3efdc60"></script>
+<script src="legacy/08f-tour.js?v=7736299ad3"></script>
+<script src="src/mods/mask/mask.js?v=f4e84846b9"></script>
+<script src="legacy/08g-end.js?v=3af918759b"></script>
+<script src="i18n/data.js?v=1897124e7a"></script>
 <script id="i18n" src="legacy/09-i18n.js?v=9698a41588"></script>
-<script id="v184" src="legacy/10-v184.js?v=d7851c73fb"></script>
-<script id="v190" src="legacy/11-v190.js?v=079064e7f3"></script>
-<script src="src/app/peripage.js?v=c40e1263d6"></script>
-<script src="src/printers/known.js?v=39d45fe15e"></script>
-<script src="src/printers/core.js?v=c352aaa771"></script>
-<script src="src/printers/deflate.js?v=bb3bce1472"></script>
-<script src="src/printers/timini.js?v=89960dd540"></script>
-<script src="src/printers/pocket.js?v=60ba5bbb79"></script>
-<script src="src/printers/labels.js?v=398ccb8b17"></script>
-<script src="src/printers/rongta.js?v=3ab785ec6f"></script>
-<script src="src/app/unknown.js?v=367c8e21c1"></script>
-<script src="src/app/paper.js?v=efeddabafb"></script>
-<script src="src/app/tune.js?v=d64f8093dc"></script>
-<script src="src/app/classic.js?v=79c38a4c6c"></script>
-<script src="src/app/picker.js?v=c083713fc4"></script>
-<script src="src/library/sync.js?v=304b8e6ed1"></script>
-<script src="src/app/undo.js?v=7a0ed61db2"></script>
-<script src="src/app/blocks.js?v=8041fa14cd"></script>
-<script src="src/app/stage.js?v=4e18bd1124"></script>
+<script src="legacy/10a-session.js?v=3ff42d9b06"></script>
+<script src="src/mods/story/story.js?v=ccc43292a7"></script>
+<script src="src/mods/video/video.js?v=31b625582b"></script>
+<script src="src/mods/skin/skin.js?v=72cf8afbf9"></script>
+<script src="legacy/10b-end.js?v=2acff6a6f0"></script>
+<script src="legacy/11a-shell.js?v=99ec647ef1"></script>
+<script src="src/mods/video/player.js?v=44f9e793c3"></script>
+<script src="src/mods/paper/catalog.js?v=9c618a9c43"></script>
+<script src="src/mods/look/looks.js?v=463386feb7"></script>
+<script src="legacy/11b-roll.js?v=17eabb76e1"></script>
+<script src="legacy/11c-live.js?v=2a600fb826"></script>
+<script src="src/mods/sticker/start.js?v=5defa4b3c9"></script>
+<script src="src/mods/pixel/frame.js?v=f53740469f"></script>
+<script src="src/mods/story/roll.js?v=d97e5455e8"></script>
+<script src="src/mods/frame/keep.js?v=798e6dfe23"></script>
+<script src="legacy/11d-printers.js?v=db54592442"></script>
+<script src="legacy/11e-tour.js?v=c433408cb8"></script>
+<script src="src/mods/sticker/phone.js?v=e519438e20"></script>
+<script src="src/app/peripage.js?v=74d63291a7"></script>
+<script src="src/printers/known.js?v=786ac781f0"></script>
+<script src="src/printers/core.js?v=3c6525be29"></script>
+<script src="src/printers/deflate.js?v=eb7d7d443e"></script>
+<script src="src/printers/timini.js?v=ae70ff6e32"></script>
+<script src="src/printers/pocket.js?v=001511d98d"></script>
+<script src="src/printers/labels.js?v=adde5220dd"></script>
+<script src="src/printers/rongta.js?v=39f9c9b37d"></script>
+<script src="src/app/unknown.js?v=31c646a15a"></script>
+<script src="src/app/paper.js?v=5be0d42dd3"></script>
+<script src="src/app/tune.js?v=a3a517055a"></script>
+<script src="src/core/print-plan.js?v=d6dfa4c88d"></script>
+<script src="src/app/classic.js?v=d8fe139b3d"></script>
+<script src="src/app/picker.js?v=37405d6c10"></script>
+<script src="src/library/sync.js?v=a456eb2c47"></script>
+<script src="src/core/mods/hd.js?v=ada50c48b9"></script>
+<script src="src/core/mods/stack.js?v=ff509b5d79"></script>
+<script src="src/mods/autotest/autotest.js?v=0226078bc1"></script>
+<script src="src/mods/testprints/testprints.js?v=582a146828"></script>
+<script src="src/mods/thermocolor/thermocolor.js?v=f63f47d65d"></script>
+<script src="src/mods/thermocolor/back.js?v=f2c3e3fed8"></script>
+<script src="src/mods/look/auto.js?v=b11f72b22e"></script>
+<script src="src/app/hd-switch.js?v=0f682745e2"></script>
+<script src="src/core/mods/panel.js?v=79244585fe"></script>
+<script src="src/app/undo.js?v=a184920131"></script>
+<script src="src/app/blocks.js?v=7cf27afba8"></script>
+<script src="src/library/roll.js?v=e6c216992a"></script>
+<script src="src/app/stage.js?v=2e19fb8717"></script>
 </body>
 </html>

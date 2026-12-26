@@ -1,0 +1,38 @@
+'use strict';
+/* TEST PRINTS: a grid of the same picture, one or two Look settings changing by steps around where they are now. Real print dots (384 wide): what is on the paper is what the Look will give. */
+const TP_WHAT = {br: 'Brightness', ct: 'Contrast', gm: 'Gamma', th: 'Threshold', lkSharp: 'Sharpen', lkShadow: 'Open the shadows', lkHigh: 'Save the highlights', lkVig: 'Vignette', mode: 'Shader'}, TP_SHORT = {br: 'BRI', ct: 'CON', gm: 'GAM', th: 'THR', lkSharp: 'SHA', lkShadow: 'SHD', lkHigh: 'HIG', lkVig: 'VIG', mode: ''};
+const TP = {base: null, cells: [], pick: -1};
+['tpA', 'tpB'].forEach((id, k) => { Object.entries({...(k ? {none: 'Nothing'} : {}), ...TP_WHAT}).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; $(id).append(o); }); $(id).value = k ? 'ct' : 'br'; });
+$('mode').querySelectorAll('optgroup').forEach((g, i) => { if(g.label === '—') return; const o = document.createElement('option'); o.value = i; o.textContent = g.label; $('tpSet').append(o); });
+/* n values around the current one, inside what the slider can do; the current one is always among them when n is odd */
+function tpSteps(id, n, far){ if(id === 'none') return [null]; const e = $(id);
+  if(id === 'mode'){ const g = $('mode').querySelectorAll('optgroup')[+$('tpSet').value || 0], L = [...g.children].map(o => o.value), i = Math.max(0, L.indexOf(e.value)); return Array.from({length: Math.min(n, L.length)}, (_, k) => L[(i + k) % L.length]); }
+  const lo = +e.min, hi = +e.max, st = +e.step || 1, now = +e.value, R = (hi - lo) / 2 * far / 100; let a = now - R, b = now + R; if(a < lo){ b = Math.min(hi, b + lo - a); a = lo; } if(b > hi){ a = Math.max(lo, a - (b - hi)); b = hi; }
+  return n < 2 ? [now] : [...new Set(Array.from({length: n}, (_, k) => +(Math.round((a + (b - a) * k / (n - 1)) / st) * st).toFixed(2)))]; }
+const tpWord = (id, v) => v === null ? '' : id === 'mode' ? v : TP_SHORT[id] + ' ' + v;
+function tpSheet(){
+  const B = TP.base, gap = Math.round(8 * +$('tpGap').value), a = $('tpA').value, b = $('tpB').value === a ? 'none' : $('tpB').value, A = tpSteps(a, +$('tpAn').value, +$('tpAr').value), C = tpSteps(b, +$('tpBn').value, +$('tpBr').value), how = $('tpShow').value, lab = $('tpLabels').checked ? (b === 'none' ? 28 : 40) : 0;
+  const w = Math.floor((384 - gap * (A.length - 1)) / A.length), asp = B.height / B.width, full = Math.round(384 * asp), h = Math.max(16, how === 'whole' ? Math.round(w * asp) : how === 'detail' ? Math.round(w * Math.min(1.25, Math.max(.75, asp))) : Math.floor(full / C.length));
+  const c = document.createElement('canvas'); c.width = 384; c.height = Math.ceil((C.length * (h + lab + gap) - gap) / 8) * 8; const x = c.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, 384, c.height); TP.cells = [];
+  const ids = [...new Set([a, b])].filter(i => i !== 'none'), was = ids.map(i => $(i).value), S = [src, rot, mirror, sidewaysBanner]; let n = 0;
+  try{ src = {el: B, w: B.width, h: B.height}; rot = 0; mirror = false; sidewaysBanner = false;
+    C.forEach((vb, r) => A.forEach((va, k) => { $(a).value = va; if(vb !== null) $(b).value = vb; const X = k * (w + gap), Y = r * (h + lab + gap), s = B.width / 384;
+      const R = how === 'whole' ? {x: 0, y: 0, w: B.width, h: B.height} : how === 'detail' ? {x: Math.max(0, B.width - w * s) * $('tpX').value / 100, y: Math.max(0, B.height - h * s) * $('tpY').value / 100, w: w * s, h: h * s} : {x: X * s, y: r * h * s, w: w * s, h: h * s};
+      const m = ditherGrayToMono(computeGrayForSize(w, h, R), w, h, $('mode').value, +$('th').value, +$('sf').value, 0, 1), d = x.createImageData(w, h), inv = $('invert').checked ? 1 : 0; for(let i = 0; i < m.length; i++){ d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = m[i] ^ inv ? 0 : 255; d.data[i * 4 + 3] = 255; } x.putImageData(d, X, Y); n++;
+      if(lab){ x.fillStyle = '#000'; const f = Math.min(13, Math.floor(w / 5.2)); x.font = 'bold ' + f + 'px monospace'; x.save(); x.beginPath(); x.rect(X, Y + h, w, lab); x.clip(); x.fillText('#' + n, X + 1, Y + h + 12); x.fillText(tpWord(a, va), X + 1, Y + h + 24); x.fillText(tpWord(b, vb), X + 1, Y + h + 36); x.restore(); }
+      TP.cells.push({X, Y, w, h: h + lab, set: {[a]: va, ...(vb !== null ? {[b]: vb} : {})}, n}); }));
+  } finally { ids.forEach((i, k) => { $(i).value = was[k]; }); [src, rot, mirror, sidewaysBanner] = S; }
+  return c; }
+const tpBase = () => STK.result(1200) || genPhoto();
+function tpRun(){ if(window.fotQuiet && Date.now() < window.fotQuiet) return; if(!(src && src.mod === 'testprints' && TP.base)){ TP.base = stream ? null : tpBase(); TP.pick = -1; } if(!TP.base){ $('tpHint').textContent = T_('Load or take a photo first'); return; }
+  const c = tpSheet(); ['tpAn', 'tpBn', 'tpX', 'tpY'].forEach(i => { $(i + 'V').textContent = $(i).value; }); ['tpAr', 'tpBr'].forEach(i => { $(i + 'V').textContent = $(i).value + ' %'; }); $('tpGapV').textContent = $('tpGap').value + ' mm';
+  const isM = $('tpA').value === 'mode' || $('tpB').value === 'mode', det = $('tpShow').value === 'detail', one = $('tpB').value === 'none' || $('tpB').value === $('tpA').value; $('tpSet').closest('label').hidden = !isM; ['tpX', 'tpY'].forEach(i => { $(i).closest('label').hidden = !det; }); $('tpAr').closest('label').hidden = $('tpA').value === 'mode'; $('tpBr').closest('label').hidden = one || $('tpB').value === 'mode'; $('tpBn').closest('label').hidden = one;
+  $('tpHint').textContent = TP.cells.length + ' ' + T_('tests') + ' · ' + (c.height / 80).toFixed(1) + ' cm ' + T_('of paper. Print, then touch the best one here.'); tpPick(TP.pick);
+  STK.takeStage('testprints'); sidewaysBanner = false; rot = 0; mirror = false; src = {el: c, w: c.width, h: c.height, mod: 'testprints', bypass: true}; draw(); }
+function tpPick(i){ const q = TP.cells[i]; TP.pick = q ? i : -1; $('tpUse').disabled = !q; $('tpUse').textContent = q ? '✓ ' + T_('Use test') + ' #' + q.n + ' · ' + Object.entries(q.set).map(([k, v]) => tpWord(k, v)).join(' · ') : T_('Touch the best one on the picture'); }
+$('view').addEventListener('click', e => { if(!src || src.mod !== 'testprints' || stream) return; const r = $('view').getBoundingClientRect(), R = cropRect(), x = R.x + (e.clientX - r.left) / r.width * R.w, y = R.y + (e.clientY - r.top) / r.height * R.h, i = TP.cells.findIndex(q => x >= q.X && x < q.X + q.w && y >= q.Y && y < q.Y + q.h); if(i >= 0) tpPick(i); });
+$('tpUse').addEventListener('click', () => { const q = TP.cells[TP.pick]; if(!q) return; const set = {...q.set}; modOff('tabTestprintsCard'); Object.entries(set).forEach(([i, v]) => { $(i).value = v; ['input', 'change'].forEach(t => $(i).dispatchEvent(new Event(t, {bubbles: true}))); }); if(src) draw(); toast(T_('Your Look is now test') + ' #' + q.n); });
+['tpAn', 'tpAr', 'tpBn', 'tpBr', 'tpX', 'tpY', 'tpGap'].forEach(i => { let t = 0; $(i).addEventListener('input', () => { clearTimeout(t); t = setTimeout(tpRun, 60); }); }); ['tpShow', 'tpA', 'tpB', 'tpSet', 'tpLabels'].forEach(i => $(i).addEventListener('change', tpRun));
+['br', 'ct', 'gm', 'th', 'sf', 'lkSharp', 'lkShadow', 'lkHigh', 'lkVig', 'mode', 'invert'].forEach(i => { let t = 0; $(i).addEventListener('input', () => { if(!src || src.mod !== 'testprints') return; clearTimeout(t); t = setTimeout(() => { if(src && src.mod === 'testprints') tpRun(); }, 120); }); });
+document.querySelector('#tabTestprintsCard > .tab-toggle').addEventListener('click', () => setTimeout(() => { if($('tabTestprintsCard').classList.contains('open') && !(src && src.mod === 'testprints')) tpRun(); }, 40));
+STK.owner('testprints'); addModSwitch('tabTestprintsCard');

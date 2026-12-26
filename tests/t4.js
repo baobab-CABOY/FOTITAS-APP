@@ -17,14 +17,14 @@ setTimeout(async ()=>{
  const ev=c=>w.eval(c);
  const T=(n,f)=>{try{const r=f();console.log('OK  ',n,r===undefined?'':r)}catch(e){console.log('FAIL',n,e.stack.split('\n').slice(0,4).join(' | '))}};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- ev(`window.mk=(W,H,seed,col)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=col||g;x.fillRect(0,0,W,H);x.fillStyle='#000';x.font=(H/5)+'px sans-serif';x.fillText('ABC'+(seed||''),W*0.4,H*0.6);return c}`);
+ ev(`window.Tk=(W,H,seed,col)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=col||g;x.fillRect(0,0,W,H);x.fillStyle='#000';x.font=(H/5)+'px sans-serif';x.fillText('ABC'+(seed||''),W*0.4,H*0.6);return c}`);
  await wait(400); T('empty art shown at start',()=>ev(`'hidden='+$('emptyArt').hidden+' logo svg='+($('emptyImg').tagName==='svg')`));
  T('top bar',()=>ev(`[!document.querySelector('.verbar'),!document.querySelector('.logo-fotitas'),!$('btnDisc'),!!$('btnPanic'),!!$('bleAll'),$('printerModel').options[0].textContent,$('printerModel').options[1].textContent,document.querySelectorAll('.topbar button').length+' buttons',$('fuseSvg').innerHTML.slice(0,30)].join(' | ')`));
  T('topbar order',()=>ev(`(()=>{const t=document.querySelector('.topbar');const order=['printerModel','bleAll','heatChip','batChip','btnPanic'].map(i=>i[0]==='.'?document.querySelector(i):$(i));let ok=true;for(let i=1;i<order.length;i++) ok=ok&&!!(order[i-1].compareDocumentPosition(order[i])&4);return ok+' · BT left of Print: '+($('btnConnect').nextElementSibling===$('btnPrint'))})()`));
  T('capture order',()=>ev(`(()=>{const ids=['btnLive','btnSelfie','btnScan','btnBooth','btnCam','btnLib'].map(i=>$(i));let ok=true;for(let i=1;i<ids.length;i++) ok=ok&&!!(ids[i-1].compareDocumentPosition(ids[i])&4);return ok+' banner='+!!$('btnBanner')+' scanModes='+[...$('scanDir').options].map(o=>o.value).join('')+' secs='+$('scanSecs').options.length})()`));
  T('tabs dots',()=>ev(`['dotStereo','dotDexp','dotPoster','dotZine','dotWeird','dotPara','dotPano'].map(i=>!!$(i)).join()+' badges left: '+document.querySelectorAll('.tab-toggle .poster-badge').length`));
  T('look custom',()=>{ev(`applyLook('portrait')`);const a=ev(`$('lookBadge').textContent`);ev(`$('br').value=30;$('br').dispatchEvent(new Event('input'))`);const b=ev(`$('lookBadge').textContent`);ev(`applyLook('gameboy')`);return a+' -> '+b+' -> '+ev(`$('lookBadge').textContent`)});
- T('empty art hidden after image',()=>{ev(`src={el:mk(400,300),w:400,h:300};draw()`);return 'x'});
+ T('empty art hidden after image',()=>{ev(`src={el:Tk(400,300),w:400,h:300};draw()`);return 'x'});
  await wait(400); T('  hidden?',()=>ev(`$('emptyArt').hidden`));
  ev(`src=null;last=null;lastSrcRef=null`);await wait(400); T('  back when cleared',()=>ev(`$('emptyArt').hidden`));
  // random scan
@@ -47,7 +47,7 @@ setTimeout(async ()=>{
  T('  stored',()=>ev(`'src.mod='+(src&&src.mod)+' last='+(last&&last.w+'x'+last.h)+' printBtnEnabled='+!$('btnPrint').disabled`));
  // fresco
  ev(`src=null;panoFrames=[];$('panoDir').value='horizontal'`);
- T('fresco add 6 frames (no max)',()=>{for(let i=0;i<6;i++) ev(`addPanoCanvas(mk(1200,900,'${i}','#'+(${i}*30+60).toString(16).padStart(2,'0').repeat(3)))`);return ev(`panoFrames.length+' frames, '+$('panoBadge').textContent+' | dotPano='+$('dotPano').classList.contains('on')+' maxFramesEl='+!!$('panoMaxFrames')+' stitchBtn='+!!$('btnPanoStitch')`)});
+ T('fresco add 6 frames (no max)',()=>{for(let i=0;i<6;i++) ev(`addPanoCanvas(Tk(1200,900,'${i}','#'+(${i}*30+60).toString(16).padStart(2,'0').repeat(3)))`);return ev(`panoFrames.length+' frames, '+$('panoBadge').textContent+' | dotPano='+$('dotPano').classList.contains('on')+' maxFramesEl='+!!$('panoMaxFrames')+' stitchBtn='+!!$('btnPanoStitch')`)});
  T('fresco reorder',()=>{ev(`const a=panoFrames[2];moveFrame(2,-1);window.__ok=panoFrames[1]===a`);return ev(`__ok+' btns='+document.querySelectorAll('#panoFrameList button').length`)});
  T('no paper limit setting',()=>ev(`'panoMaxCm='+!!$('panoMaxCm')+' lineMs='+!!$('panoLineMs')+' rest='+$('panoRest').value+' status='+$('panoBadge').textContent`));
  ev(`stitchPanorama(false,true)`);
@@ -59,7 +59,7 @@ setTimeout(async ()=>{
  T('  zoom back',()=>ev(`(()=>{let s=0;const m=last.mono;for(let i=0;i<m.length;i+=7)s=(s*31+m[i])%1000003;return s+':'+last.w+'x'+last.h+':'+view.width+'x'+view.height})()`));
  // roll
  T('roll save fresco',()=>{ev(`$('caption').value='hello';applyLook('cutest');$('stampOpt').value='sign';draw();saveToHistory(last)`);return ev(`historyQueue.length+' '+historyQueue[0].kind+' '+historyQueue[0].label+' frames='+historyQueue[0].frames.length`)});
- ev(`src=null;panoFrames=[];renderPanoFrames();$('caption').value='';applyLook('natural');src={el:mk(800,600),w:800,h:600};rot=0;draw();$('btnRot').click();`);await wait(50);
+ ev(`src=null;panoFrames=[];renderPanoFrames();$('caption').value='';applyLook('natural');src={el:Tk(800,600),w:800,h:600};rot=0;draw();$('btnRot').click();`);await wait(50);
  T('roll save photo',()=>{ev(`saveToHistory(last)`);return ev(`historyQueue.length+' '+historyQueue[0].kind+' rot='+historyQueue[0].st.rot+' label='+historyQueue[0].label+' look='+historyQueue[0].st.look`)});
  ev(`applyLook('portrait');rot=0;src=null;panoFrames=[];$('caption').value='';draw()`);
  await ev(`loadRollItem(historyQueue[1])`).catch(e=>console.log('loaderr',e.message));await wait(80);
@@ -81,8 +81,8 @@ setTimeout(async ()=>{
  await ev(`loadRollItem(historyQueue.find(i=>i.kind==='image'))`);await wait(100);
  T('  imported photo restores',()=>ev(`'rot='+rot+' src='+src.w+'x'+src.h+' print='+last.w+'x'+last.h+' look='+$('lookBadge').textContent`));
  T('theme',()=>{ev(`setTheme('gameboy')`);const a=ev(`document.documentElement.getAttribute('data-theme')`);ev(`setTheme('zine')`);return a+' -> '+ev(`document.documentElement.getAttribute('data-theme')`)+' buttons='+ev(`document.querySelectorAll('#stylePanel button').length`)});
- T('contain still',()=>{ev(`src={el:mk(300,1200),w:300,h:1200};rot=0;currentZoom=100;draw()`);return ev(`view.style.width+' x '+view.style.height`)});
- T('heat dry run',()=>{ev(`window.__w=[];src={el:mk(800,600),w:800,h:600};draw();heat.pct=0`);return 'ready'});
+ T('contain still',()=>{ev(`src={el:Tk(300,1200),w:300,h:1200};rot=0;currentZoom=100;draw()`);return ev(`view.style.width+' x '+view.style.height`)});
+ T('heat dry run',()=>{ev(`window.__w=[];src={el:Tk(800,600),w:800,h:600};draw();heat.pct=0`);return 'ready'});
  await ev(`(async()=>{const jid=sessionOpen();await phomemoDriver.printBitmap(last.mono,last.w,last.h,jid);sessionClose();})()`).catch(e=>console.log('printerr',e.message));
  T('  after',()=>ev(`'writes='+__w.length+' heat='+Math.round(heat.pct)+'%'`));
 
@@ -102,7 +102,7 @@ setTimeout(async ()=>{
  await wait(2000); ev(`$('btnStartWeirdScan').click()`); await wait(1200);
  T('endless weird live print',()=>ev(`'writes='+__w.length+' src.h='+src.h+' session='+isPrintingSessionActive`));
  // fresco rest + delay on M02X: instrumented
- ev(`src=null;panoFrames=[];$('panoDir').value='horizontal';$('panoRest').value='4';$('panoLineMs').value='10';for(let i=0;i<8;i++) addPanoCanvas(mk(1200,900,''+i))`);
+ ev(`src=null;panoFrames=[];$('panoDir').value='horizontal';$('panoRest').value='4';$('panoLineMs').value='10';for(let i=0;i<8;i++) addPanoCanvas(Tk(1200,900,''+i))`);
  await ev(`(async()=>{const jid=sessionOpen();await phomemoDriver.printBitmap(last.mono,last.w,last.h,jid);sessionClose();})()`).catch(e=>console.log('printerr',e.message));
  T('fresco rest breaks',()=>ev(`(()=>{const t=document.getElementById('log').textContent;return 'rests='+(t.match(/Overheat guard: resting/g)||[]).length+' rows='+last.h+' pano='+!!src.pano})()`));
 
@@ -111,15 +111,15 @@ setTimeout(async ()=>{
  T('reverse option',()=>{ev(`(()=>{const c=document.createElement('canvas');c.width=384;c.height=512;const x=c.getContext('2d');for(let y=0;y<512;y++){x.fillStyle='rgb('+(y%256)+',0,0)';x.fillRect(0,y,384,1)}window.__t=x})()`);
    return ev(`(()=>{const a=grabWeirdSlice(__t,'v',100,5,384,512,false).data, b=grabWeirdSlice(__t,'v',100,5,384,512,true).data;return 'down first row R='+a[0]+' last='+a[4*384*4]+' | up first='+b[0]+' last='+b[4*384*4]+' optionYes='+$('weirdReverse').value})()`)});
 
- ev(`src={el:mk(800,600,'q','#3a7bd5'),w:800,h:600};rot=0;mirror=false;panoFrames=[];$('frame').value='polaroid';applyLook('off')`); await wait(300);
+ ev(`src={el:Tk(800,600,'q','#3a7bd5'),w:800,h:600};rot=0;mirror=false;panoFrames=[];$('frame').value='polaroid';applyLook('off')`); await wait(300);
  T('OFF look',()=>ev(`'mode='+$('mode').value+' badge='+$('lookBadge').textContent+' color='+(last.color?last.color.width+'x'+last.color.height:'none')+' printMono='+last.w+'x'+last.h+' note='+!$('offNote').hidden+' smoothing='+view.style.imageRendering`));
  ev(`$('btnRot').click()`); await wait(300);
  T('  OFF keeps crop/rotate',()=>ev(`'rot='+rot+' color='+last.color.width+'x'+last.color.height`));
  ev(`applyLook('natural')`); await wait(300);
  T('  OFF to Natural brings filters back',()=>ev(`'color='+(last.color?'yes':'no')+' mono='+last.w+'x'+last.h+' note='+!$('offNote').hidden`));
- ev(`panoFrames=[];src=null;for(let i=0;i<3;i++) addPanoCanvas(mk(1200,900,''+i));applyLook('off')`); await wait(500);
+ ev(`panoFrames=[];src=null;for(let i=0;i<3;i++) addPanoCanvas(Tk(1200,900,''+i));applyLook('off')`); await wait(500);
  T('  OFF with fresco',()=>ev(`'color='+(last.color?last.color.width+'x'+last.color.height:'none')+' rot='+rot`));
  ev(`saveToHistory(last)`);
  T('  OFF roll round trip',()=>ev(`historyQueue[0].form.mode+' '+historyQueue[0].kind`));
- ev(`applyLook('natural');panoFrames=[];src={el:mk(800,600),w:800,h:600};draw()`);
+ ev(`applyLook('natural');panoFrames=[];src={el:Tk(800,600),w:800,h:600};draw()`);
  process.exit()},1500);

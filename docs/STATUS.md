@@ -1,6 +1,6 @@
 # FOTITAS status (single place for "what is verified")
 
-Last updated 2026-12-23 (V1.9.5). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
+Last updated 2026-12-25 (V1.9.9: nothing new printed; unverified on paper: auto test, 300 dpi HD, label margins, Thermocolor). Rule: a row changes only after a real print or a pasted debug log, and it names the app version. Everything else stays `unverified`.
 Session notes, software checks and old open items: `docs/archive/STATUS-HISTORY.md` (moved unedited 2026-12-17 and 2026-12-18). This file: printer table + what is open now.
 
 

@@ -1,3 +1,4 @@
+'use strict';
 /* POCKET V2: Marklife, Phomemo tape and D30, Paperang, receipt printers, Funny Print, HPRT-type A4 rolls. Plain script, needs core.js + timini.js.
    Where the bytes come from (licences: docs/PRINTER-PROTOCOLS.md §13):
      Marklife        OpenTLP (MIT) and eigger/hass-marklife (MIT); credits on FF03

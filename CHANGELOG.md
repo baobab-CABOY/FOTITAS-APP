@@ -1,4 +1,38 @@
-## V1.9.7 BETA (2026-12-24, Claude; one set of picture tools for every mod; owner: "do this, then merge into a new version that is live")
+## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
+- 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
+- 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.
+- ⏻ **ON / OFF stays while a mod is loaded**, on the tile and in the open mod. OFF pauses it, ON brings back exactly the same.
+- 🖼 **SHAPE mods exclude each other** (Frame, Strip, Sticker Sheet, Haiku). Frame is SHAPE, Test prints is ROOT.
+- 🎞 **One Roll for the phone and the cloud:** every picture once, 📱 ☁, touch = it comes back as it was saved (sketch, filter off and print-only pictures too). ⋯ = keep, save in the cloud, take out of one or both, download, make public. My cloud opens the same list. The same print saved again makes no second one, on the phone or in the cloud.
+- 🪞 Funny Mirror: Swirl has one slider that turns both ways; every mirror has Where (left-right, up-down) and Size of the area.
+- 🧾 Auto test: one card per test with its values as chips, about 15 cm for the quick set, no paper pushed out between prints on the M02X.
+- 🔍 Look closer: both sliders reach every edge. ✨ Auto sits next to Adjust.
+- The word BETA is gone; Doodle and the 11 generators are ordinary mods.
+- Tests: `people.py` (real taps in random order), `roll_cloud.py` (two phones, one pretend cloud). **Not proven:** the real cloud server, a real iPhone, paper.
+
+## V1.9.9 BETA (2026-12-25, Claude; HD everywhere, three new mods; NOT live until the owner says "merge")
+- 📐 **HD in every mod that makes a picture**, with one HD button under the picture and one in Export. ON: exports, posters and 300 dpi prints are made from the whole photo. OFF: exactly the picture of before. Listed as Premium (`src/core/premium.js`), free during the BETA. Live, video and endless prints have no HD and say so.
+- 🔢 TRANSFORM mods work on top of each other, in the order you switch them on; the number is on the ON button. Frame is always last.
+- 🧾 New: **Printer auto test**. 15 tests (speed, intensity, length, alignment, greys, lines, dots, dead dots, evenness, solid black, shapes, text, QR, dithers, photo), numbers you can change, one PRINT for all.
+- 🎞 New: **Test prints**. The same picture many times, one or two settings changing; touch the best one and it becomes your Look.
+- 🌈 New: **Thermocolor**. Red, green and blue as three black prints; photograph them and the colour comes back, lined up by itself. Also cyan / magenta / yellow (and black), riso and own inks, with grain, shift and offset patterns.
+- ✨ Look: **Auto** sets the sliders for this picture and this shader. 🔍 Look closer (button or two fingers) without cropping.
+- 📏 Paper & labels: side, top and bottom margins and cool-off on labels too, for every printer.
+- 🖼 Frame: text above works in every frame, text on one side leaves no hole elsewhere, the date is in Text, with a date of your own. Decoupage can be switched off. Every family has one colour.
+- 🔧 `src/core/print-plan.js`: several prints from one touch, through the normal `doPrint` (heat, cool-off, Stop). M02X darkness and M110 speed can be changed **only** during an auto test; otherwise the bytes are the same (`tests/transcripts`).
+- Tests: `hd_mods.py`, `hd_switch.py`, `stack.py`, `new_mods.py`. **Not proven on paper yet:** the auto test, 300 dpi in HD, label margins, Thermocolor with real prints.
+
+## V1.9.8 BETA (2026-12-24, Claude; every mod in its own folder; NOT live until the owner says "merge")
+- 🧩 Every open mod has the same tabs in the same order (Start, Photos, Text, Paint, Style, Adjust, Finish…): no more long scroll. Nothing was removed.
+- 🦌 Mask & Fawn: you paint on the big picture, also when it is zoomed, turned or mirrored. ◐ shows the dots. A new background without a subject says what to do. Opened and closed with nothing done = off.
+- 🐞 Moving a slider of a DIY mod no longer loses the crop of your photo.
+- 🖼 A mod switched off gives your photo back with its own zoom, crop and turn. A crop stays when a mod makes its picture again.
+- 📐 HD export is really HD in Funny Mirror, Sketch, Pixel Art and DIY mods. For a mod without HD yet, the app says so. A picture taken back from the Roll after a restart is exported at the size it has.
+- 📄 DIY mods: a second, universal file format (`openmod/1`). Old files work as before. Grain, dots and waves are the same size in HD.
+- 🔧 11 old files became 103 parts; 33 mods live in `src/mods/`, behind one host (`src/core/mods/`). `legacy/` halved (about 1,190 → 590 KB). Printer bytes: identical.
+- Tests `t35` (the contract), `walk_mods.py` (touches every control). Docs: `MODS.md` (new), `MOD-KIT.md`, `MOD-PROTOCOL.md`, `MODS-REVIEW.md`.
+
+## V1.9.7 BETA (2026-12-24, Claude; one set of picture tools for every mod; owner: "do this, then merge into a new version that is live"; live)
 - 🖼 Zoom, move, ⬚ crop, turn, mirror and ◐ are the same in every mod, Pixel Art included: ⬚ also works on Mural, Banner, Optical, 3D cards and sideways pictures, where it was refused before. In Pixel Art the tools act on your drawing; what you see is what prints. The live camera has a zoom too.
 - 🎚 The sliders moved: ↕ left of the picture, zoom right of it, ↔ see-through on its lower edge. Size is now a grip under the picture: drag it; two taps = normal size.
 - 🧩 MAKE, TRANSFORM, SHAPE… each keep their own lines; a free place stays empty.

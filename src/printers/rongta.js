@@ -1,3 +1,4 @@
+'use strict';
 /* RONGTA R22 / R22A / R22B: own language (packets A3 1E 1C, a handshake, Huffman-packed picture). Plain script, needs core.js.
    Facts from typedrat/rongta (no licence: facts only, none of its code), which compared them with Rongta's own library and printed on a real R22
    over CLASSIC Bluetooth (2026-09-18). Over Bluetooth LE: the owner's R22A printed four 50 x 30 labels from V1.9.2 (Chrome on a Mac, 2026-12-23);

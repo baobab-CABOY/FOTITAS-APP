@@ -1,0 +1,12 @@
+/* 5. 🎯 People bingo: an icebreaker grid */
+const BINGO = ['has a plant at home', 'speaks 3 languages', 'was born in winter', 'can whistle', 'made something by hand this month', 'has a pet', 'loves to dance', 'has been on a boat this year', 'is wearing something green', 'writes a journal', 'plays an instrument', 'has moved country', 'can cook a dish from their childhood', 'took a photo of the sky today', 'has the same first letter as you', 'likes mornings', 'has a funny scar story', 'knows a magic trick', 'volunteers somewhere', 'has never seen snow', 'collects something', 'has read a poem this week', 'can name 5 birds', 'met someone new today', 'laughed out loud today'];
+defineGen({id: 'bingo', icon: '🎯', name: 'People bingo', desc: 'Icebreaker: find someone who…', go: '🎲 New card',
+  controls: [{k: 'size', t: 'select', l: 'Grid', o: [['3', '3 × 3'], ['4', '4 × 4'], ['5', '5 × 5']], v: '4'}, {k: 'title', t: 'text', l: 'Title', v: 'FIND SOMEONE WHO…', max: 30}, {k: 'own', t: 'area', l: 'Your own prompts (one per line, optional)', ph: 'has been to Japan\nloves spicy food'}, {k: 'free', t: 'check', l: 'Free square in the middle', v: true}],
+  render(o){ const n = +o.size, W = 384, cell = Math.floor((W - 16) / n), H = 70 + cell * n + 30, c = genCv(W, H), x = c.getContext('2d');
+    const own = (o.own || '').split('\n').map(s => s.trim()).filter(Boolean), pool = [...genShuffle(own), ...genShuffle(BINGO.filter(b => !own.includes(b)))].slice(0, n * n);   /* V1.8.3: your prompts always come first (they were shuffled into 50 built-in ones and mostly lost) */
+    x.font = genFont(22); x.textAlign = 'center'; x.fillText(T_(o.title || ''), W / 2, 40); x.lineWidth = 2; let k = 0;
+    for(let r = 0; r < n; r++) for(let q = 0; q < n; q++){ const X = 8 + q * cell, Y = 60 + r * cell; x.strokeRect(X, Y, cell, cell); const mid = o.free && n % 2 && r === (n - 1) / 2 && q === (n - 1) / 2;
+      if(mid){ x.font = genFont(18); x.fillText('★ ' + T_('FREE'), X + cell / 2, Y + cell / 2 + 6); continue; }
+      const raw = pool[k++ % pool.length], t = own.includes(raw) ? raw : T_(raw); let px = n === 5 ? 11 : n === 4 ? 13 : 16; x.font = genFont(px, 'normal'); const lines = Math.ceil(x.measureText(t).width / (cell - 10)); genWrap(x, t, X + cell / 2, Y + cell / 2 - (lines - 1) * (px + 2) / 2 + 4, cell - 10, px + 2); }
+    x.font = genFont(11, 'normal'); x.fillText(T_('Write their name in the square · first full line wins'), W / 2, H - 10); return c; }});
+

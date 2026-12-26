@@ -1,3 +1,4 @@
+'use strict';
 // @ts-check
 /**
  * FAKE PRINTER ANSWERS (task 2.2). What a printer sends back when it receives a command, as pure functions:

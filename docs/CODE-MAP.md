@@ -1,43 +1,190 @@
-# FOTITAS code map (generated 2026-12-24, `scripts/code-map.py`)
+# FOTITAS code map (generated 2026-12-25, `scripts/code-map.py`)
 
-Read this instead of the code. Line numbers move; names do not. Find a name: `grep -n 'function NAME' legacy/*.js | cut -c1-200`.
+Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 169 KB, 2008 lines.
+`index.html` (markup only since task 1.7): 79 KB, 980 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
-| `css/app.css` | – | 157 | 1446 | – |
+| `css/app.css` | – | 166 | 1488 | – |
 | `vendor/timini/catalog.js` | – | 41 | 4 | (data / vendor) |
-| `src/app/channel.js` | – | 1 | 18 | (data / vendor) |
-| `src/engine/transport/web.js` | – | 7 | 145 | (data / vendor) |
-| `src/engine/transport/serial.js` | – | 3 | 49 | (data / vendor) |
-| `src/core/framing.js` | – | 5 | 54 | (data / vendor) |
-| `legacy/01-main.js` | – | 619 | 8387 | 568: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle, f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog, BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, getStampText, ditherGrayToMono, add, heartPath, kidFace, drawFrameDeco, box, composeWithFrame, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob, setLookUI, refreshLookBadge, applyLook, stopCam, updateVideoPreviewTransform, startCam, setCameraFacing, toggleSelfie, grabFrameCanvas, shot, runPhotoBooth, runFastSlitForBooth, startScanOnce, fillCells, tick, endlessAppend, startWeirdPrint, grabWeirdSlice, queueWeirdImg, startWeirdScan, tailAppend, tick, finishSlitScan, frameStats, renderPanoFrames, nudgeFrame, autoAlignMural, edges, at, moveFrame, removeFrame, frRes, frescoLayout, updFrescoStatus, addPanoCanvas, snapPanoFrame, composeFresco, stitchPanorama, stitchSoon, panoOpen, loadFile, syncDualSlotLiveVideos, startDualSlotLive, stopDualSlotLive, grabFromSlotVideo, drawThumb, normStereo, normalizeLandscapeCanvas, setStereoSide, clearStereoSlot, captureStereoSlot, runAutoStereo, computeStereoAlignment, getGray, tryAt, rng, autoAlignAndComposeStereo, stereoTrim, lum, flatRow, flatCol, stereoSplit, half, mpoSplit, stereoBlobImg, importStereoFile, g, drawThumbContain, rawCanvas, setDexpSide, clearDexpSlot, captureDexpSlot, combineDoubleExposure, dexpFromCurrent, stickerTab, wrapCanvasText, drawQrFinder, buildCipherSlipCanvas, isFinderArea, opticParams, opticLenCm, opticPatternCanvas, applyOverallTextOverlay, opticMapping, buildOpticArtCanvas, opticDice, R, opticFadeRows, opticRowsCanvas, yNext, opticFullCanvas, stkRR, stkStarPath, sk, skC, skE, skP, skL, skFace, skArrowUp, stkIconCanvas, stkHalo, stkFrame, stkPad, stkRememberPhoto, stkKindEff, stkFrameEff, buildStickerCanvas, font, stkSync, stkRand, stkSetKeys, stkIconAtFn, stkRenderPicker, lblFit, buildLabelCanvas, lblRows, vals, favLoad, favSave, favAdd, favRender, zineShowTab, updateZineLivePreview, isOpen, capPanel, liveShutterSync, stripSuspend, stripResume, stripCardSync, lfStripRestore, asciiSync, stereoEyeOp, tf, collectForm, applyForm, makeThumb, snapshotState, saveToHistory, loadRollItem, iconLibRender, iconLibOpen, alLoad, alSvg, esc, tbEnsure, tbSearch, tbFilter, rollAutoTags, rollTags, rollItemCanvas, cloudSdBlob, cloudMonoCanvas, cloudUploadCanvas, cloudItemSettings, rollCloudList, rollAsk, rollAskOld, workInProgress, rollLoadAsked, go, renderHistory, encodeEl, packMono, unpackMono, loadImgEl, canvasFrom, dim, serializeItem, deserializeItem, exportRoll, importRollFile, sleep, crc8, pkt, wr, onNotify, waitCmd, packRows, decodeStatus, getStatus, testPattern, m02xHeader, m02xFooter, m02xBlock, frescoPace, restSleep, m02xWrite, rot180Mono, m02xNote, m02xEndJob, regDry, regStop, regInten, regRot, regWait, regFire, regOut, regChunks, regChunk, regDryEnd, regBands, regFit, regPack, crc8p7, p51, nbPkt, findFF, nbWidth, tinyRle, tinyEnergy, tinyHead, tinyRow, tinyTail, tinyJob, modelOf, labelMedia, regHeatGate, regResample, fitHead, gsv0, regPause, findFF02, nbOnBytes, nbWait, nbAsk, nbCounts, nbImagePackets, flush, nbIdentify, nbTask, p56, crc32s, ppgPkt, regChar, regRx, regListen, modelReady, curDriver, updPrint, probeSize, doPrint, cookCanvas, applyPreset, printerReady, sessionOpen, sessionClose, masterStop, liveFxSync, liveFxStart, liveFxTick, appReset, keep, fotiAsk, lumToMono, canvasLum, makeSink, flush, panicStop, printOpticContinuous, restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modOff, modSwSync, decorateTabToggle, acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete, HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender, monoToCanvas, fitCanvas, cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end, badWords, ideaOnePager, mono, wrap, commSettingsText, commOpenShare, commPost, commOpen, commClose, commDate, activeModNames, commToRoll, commReportPicker, commCard, commLoadMore, commRender, musOpts, musApply, musShow, musClockDraw, hand, musHideOn, musIsColour, musItemsFilterAsync, musHideRender, musItemsFilter, musSevenSeg, dig, museumStart, museumShow, museumBar, museumStop, musTagsOn, musTagsRender, musDemo, musPreviewStart, step, musPreviewStop, agreeKey, agreeHas, agreeAsk, done, noServer, needCloudUser, profileOpen, profileRender, profClose, pubLoad, savedRender, chalPick, chalToday, chalOpenCard, chalGo, chalOn, chalDone, chalRender, voteRender, voteSuggest, sw, addC, voteList, votePoll, cloudOn, cloudLib, cloud, sbOk, dataUrlBlob, cloudUuid, cloudMsg, cloudApply, cloudPushSettings, mb, blobToCanvas, armed, pillBtn, cloudSaveCurrent, cloudRender, cloudOpen, cloudClose, cloudRoles, admUrl, admPostCard, admBanForm, admPosts, admStats, cnt, adminRender, cloudStart, cloudUname, cloudAuth, cloudSignOut, cloudDeleteAccount, T, soSync, soStart, soStatus, soTick, soCountdown, kidFrameNow, soFrame, soFlash, soStrip, soScan, soGo, soStop, soUnlock, pxPal, pxHex, pxLum, pxDarkest, pxNearest, pxPush, pxCellPx, pxRender, pxSwatches, pxCanvasOut, pxSync, pxNew, pxGrabPhoto, pxFromPhoto, pick, pxCell, pxPaint, put, pxLine, pxFill, pxTools, pxSetColour, pxPower, pxLiveStop, kidStart, kidFxStart, kidFxStop, kidFxTick, kidNext, kidTheme, kidEnd, updEmptyArt, reset, memUsed, add, memCap, memRoom, memSkipSrc, memFitImage, memDenied, memAllow, memRefresh, setMemMode |
-| `legacy/02-beta.js` | betaScript | 82 | 739 | 86: msg, mk, rnd, guard, cover, scaleTo, send, current, fileToCanvas, pick, snap, countdown, runCam, thumbs, shapePath, heart, star, gridSheet, stickerSheet, receipt, center, dash, photoStrip, smPix, smBg, smStrobe, smTrails, smFinish, smear, smRender, collage, asciiArt, boxBlur, sketch, haikuPick, hkFS, haikuCard, stickerSheet2, stkOpts, stkList, stkRebuild, stkA4, stkPdf, rcLoad, rcSave, rcTill, rcTotal, rcText, rcAddLine, rcUi, rcLive, smLong, smSlices, smRadial, minF, despeck, sketch2, haikuCard2, pic, fit, fmKaleido, fmTunnel, smp, fmSlices, funnyMirror, dpOverlay, dpShow, dpZoom, dpSync, dpPt, dpDot, dpSeg, dpWire2, end, dpKeep, dpBake, showMod, on, init, rcAdd, skApply, hkRender, hkNew, fmMake, fmApply, backToPhoto |
-| `legacy/03-blend.js` | blendScript | 25 | 383 | 34: fbMsg, mkc, absUrl, now, L, simFrom, simApply, simInv, delaunay, circ, affTri, hull, cr, blurMask, blendFaces, side, samp, soft, loadScript, ensureModel, detect, toCanvas, fileToCanvas, pickFile, thumb, opts, pixels, render, setSlot, stagePhoto, snapSlot, init, fbVis, restore |
-| `legacy/04-zine.js` | – | 26 | 145 | 24: makeText, makePage, download, current, ensurePage, wrapLines, demoArt, drawPage, syncLayers, sync, pageCanvas, sheetCanvas, iconLayer, demo, setCurrent, clearDemo, updateImage, readSync, hasWork, stack, topZ, moveLayer, movePage, copy |
-| `legacy/05-dec9b.js` | dec9b | 7 | 83 | 11: heartPath, shapePath, coverInto, star5, bow, daisy, photoStrip9, boothCompose, grabFx, capOpen, capLiveLabel |
-| `legacy/06-dec9-mods.js` | dec9Mods | 47 | 390 | 48: FQR, raw, dataCw, gmul, rsDiv, rsRem, bit, make, FBAR, code128, ean13, upca, draw, fqrDraw, fontActive, fontCss, toStage, keepScroll, fontOpts, fontOpts0, fdb, fdbAll, fdbPut, fdbDel, fontAdd, fnPreview, fontsRefresh, fontGlobalSet, fontTestPage, buildBanner, icon, bnApply, unFont, buildUseful, unApply, unTplSet, ppSize, ppOne, buildPaper, ppSheet, ppApply, ppSync, wzTest, EMO, mineSync, wire, deb, on2 |
+| `src/app/channel.js` | – | 1 | 19 | 1: channelOf |
+| `src/engine/transport/web.js` | – | 7 | 146 | 8: createQueue, bt, copy, rawWrite, listen, known, createLegacyBT, createWebTransport |
+| `src/engine/transport/serial.js` | – | 3 | 50 | 2: serial, wrap |
+| `src/core/shared.js` | – | 2 | 31 | 7: armed, pillBtn, monoToCanvas, fitCanvas, hdRecipe, hdCopyOf, showsColour |
+| `src/core/hd-canvas.js` | – | 11 | 93 | 18: hdProto, hdSize, hdSource, hdWatch, hdRaw, hdCopy, hdFlat, hdStill, hdDraw, hdOf, hdHeld, hdKeep, hdFn, hdScale, hdPixels, hdBig, hdReplay, hdRegion |
+| `src/core/premium.js` | – | 0 | 13 | 0:  |
+| `src/core/framing.js` | – | 5 | 62 | 21: viewOnlyZoom, canvasAllowed, cvF, frameHalf, frameClamp, clampCrop, cropRect, frameMode, frameAxis, frameMove, frameZoom, frameReset, frameNew, frameChanged, liveRect, stageW, stageMaxH, fitView, applyZoom, zoomChanged, pxView |
+| `src/core/frame.js` | – | 17 | 195 | 4: getStampText, drawFrameDeco, box, composeWithFrame |
+| `src/core/mods/controls.js` | – | 2 | 17 | 2: modControl, make |
+| `src/core/mods/host.js` | – | 5 | 49 | 10: defineMod, modList, modOnMap, modHelp, modOff, modLoaded, modSet, modShapes, modPictureBack, modResetAll |
+| `src/mods/look/mod.js` | – | 5 | 67 | 0:  |
+| `src/mods/frame/mod.js` | – | 5 | 74 | 0:  |
+| `src/mods/strip/mod.js` | – | 5 | 78 | 0:  |
+| `src/mods/mural/mod.js` | – | 5 | 79 | 0:  |
+| `src/mods/dexp/mod.js` | – | 4 | 91 | 0:  |
+| `src/mods/sticker/mod.js` | – | 8 | 126 | 0:  |
+| `src/mods/optical/mod.js` | – | 6 | 101 | 0:  |
+| `src/mods/zine/mod.js` | – | 8 | 90 | 0:  |
+| `src/mods/decoupage/mod.js` | – | 4 | 56 | 0:  |
+| `src/mods/pixel/mod.js` | – | 6 | 70 | 0:  |
+| `src/mods/endless/mod.js` | – | 3 | 52 | 0:  |
+| `src/mods/stereo/mod.js` | – | 6 | 101 | 0:  |
+| `src/mods/sticker-sheet/mod.js` | – | 3 | 33 | 0:  |
+| `src/mods/receipts/mod.js` | – | 2 | 27 | 0:  |
+| `src/mods/smear/mod.js` | – | 2 | 24 | 0:  |
+| `src/mods/sketch/mod.js` | – | 2 | 30 | 0:  |
+| `src/mods/haiku/mod.js` | – | 2 | 27 | 0:  |
+| `src/mods/doodle/mod.js` | – | 3 | 33 | 0:  |
+| `src/mods/blend/mod.js` | – | 5 | 42 | 0:  |
+| `src/mods/connect/mod.js` | – | 0 | 15 | 0:  |
+| `src/mods/mirror/mod.js` | – | 2 | 30 | 0:  |
+| `src/mods/selfomaton/mod.js` | – | 3 | 44 | 0:  |
+| `src/mods/kid/mod.js` | – | 2 | 33 | 0:  |
+| `src/mods/banner/mod.js` | – | 2 | 26 | 0:  |
+| `src/mods/useful/mod.js` | – | 3 | 29 | 0:  |
+| `src/mods/paper/mod.js` | – | 4 | 42 | 0:  |
+| `src/mods/fonts/mod.js` | – | 1 | 20 | 0:  |
+| `src/mods/skin/mod.js` | – | 4 | 40 | 0:  |
+| `src/mods/story/mod.js` | – | 2 | 33 | 0:  |
+| `src/mods/mask/mod.js` | – | 4 | 50 | 0:  |
+| `src/mods/video/mod.js` | – | 1 | 18 | 0:  |
+| `src/mods/diy/mod.js` | – | 2 | 24 | 0:  |
+| `src/mods/store/mod.js` | – | 2 | 26 | 0:  |
+| `src/mods/autotest/mod.js` | – | 2 | 25 | 0:  |
+| `src/mods/testprints/mod.js` | – | 3 | 32 | 0:  |
+| `src/mods/thermocolor/mod.js` | – | 4 | 40 | 0:  |
+| `legacy/01a-helpers.js` | – | 3 | 87 | 9: log, hex, short, errStr, scrollToStage, triggerFlash, setLiveCountdown, tabToggleClick, wireTabToggle |
+| `legacy/01b-printer-table.js` | – | 49 | 605 | 49: f16, fullU, modelMatches, timiniMatch, hit, timiniReady, printerById, printerByName, pickerFilters, getC, heatBudget, heatHalf, heatTick, heatAdd, monoDots, headTemp, heatRefresh, updBurn, setPrinterNote, setLabelLock, labelSensor, labelPan, LBL, lblSave, labelNativeOK, labelFit, lighterFor, lighterNow, darkComp, heatWait, renderFuseIcon, updateCamSign, setHeatAlert, setBatteryPct, setState, attachDevice, autoReconnectKnown, detectModelScores, is, detectModel, fits, fillVariant, autoPickModel, connect, discover, fillWritable, sendHex, disconnect, copyLog |
+| `legacy/01c-picture-engine.js` | – | 38 | 715 | 28: BAYER, updSplitDots, updTabDots, syncSoftSliderVisibility, schedule, blank, ditherGrayToMono, add, kidFace, renderBitmapToView, srcMip, viewDims, srcBoxFor, computeGrayForSize, lookExtras, renderTile, buildPosterStrips, pickPosterStrip, drawRegionColor, offAdjust, drawOff, drawFx, draw, renderHD, isTouchDevice, exportCurrentImage, exportCanvas, exportBlob |
+| `src/mods/look/presets.js` | – | 2 | 56 | 3: setLookUI, refreshLookBadge, applyLook |
+| `legacy/01d-camera.js` | – | 13 | 323 | 12: stopCam, updateVideoPreviewTransform, startCam, setCameraFacing, toggleSelfie, grabFrameCanvas, shot, runPhotoBooth, runFastSlitForBooth, startScanOnce, fillCells, tick |
+| `src/mods/endless/endless.js` | – | 9 | 191 | 8: endlessAppend, startWeirdPrint, grabWeirdSlice, queueWeirdImg, startWeirdScan, tailAppend, tick, finishSlitScan |
+| `src/mods/mural/mural.js` | – | 17 | 334 | 17: frameStats, renderPanoFrames, nudgeFrame, autoAlignMural, edges, at, moveFrame, removeFrame, frRes, frescoLayout, updFrescoStatus, addPanoCanvas, snapPanoFrame, composeFresco, stitchPanorama, stitchSoon, panoOpen |
+| `legacy/01e-load.js` | – | 4 | 133 | 8: loadFile, syncDualSlotLiveVideos, startDualSlotLive, stopDualSlotLive, grabFromSlotVideo, drawThumb, normStereo, normalizeLandscapeCanvas |
+| `src/mods/stereo/stereo.js` | – | 16 | 343 | 20: setStereoSide, clearStereoSlot, captureStereoSlot, runAutoStereo, computeStereoAlignment, getGray, tryAt, rng, autoAlignAndComposeStereo, stereoCompose, stereoTrim, lum, flatRow, flatCol, stereoSplit, half, mpoSplit, stereoBlobImg, importStereoFile, g |
+| `src/mods/dexp/dexp.js` | – | 8 | 176 | 8: drawThumbContain, rawCanvas, setDexpSide, clearDexpSlot, captureDexpSlot, combineDoubleExposure, dexpCombine, dexpFromCurrent |
+| `src/mods/optical/optical.js` | – | 19 | 408 | 17: stickerTab, wrapCanvasText, drawQrFinder, buildCipherSlipCanvas, isFinderArea, opticParams, opticLenCm, opticPatternCanvas, applyOverallTextOverlay, opticMapping, buildOpticArtCanvas, opticDice, R, opticFadeRows, opticRowsCanvas, yNext, opticFullCanvas |
+| `src/mods/sticker/art.js` | – | 32 | 378 | 12: stkRR, stkStarPath, sk, skC, skE, skP, skL, skFace, skArrowUp, stkIconCanvas, stkHalo, stkFrame |
+| `src/mods/sticker/sticker.js` | – | 22 | 275 | 22: stkPad, stkRememberPhoto, stkKindEff, stkFrameEff, buildStickerCanvas, font, stkSync, stkRand, stkSetKeys, stkIconAtFn, stkRenderPicker, lblFit, buildLabelCanvas, lblRows, vals, favLoad, favSave, favAdd, favRender, zineShowTab, updateZineLivePreview, isOpen |
+| `legacy/01f-wiring.js` | – | 12 | 171 | 15: capPanel, liveShutterSync, stripSuspend, stripResume, stripCardSync, lfStripRestore, asciiSync, stereoEyeOp, tf, collectForm, applyForm, makeThumb, snapshotState, saveToHistory, loadRollItem |
+| `src/core/icons.js` | – | 5 | 57 | 8: iconLibRender, iconLibOpen, alLoad, alSvg, esc, tbEnsure, tbSearch, tbFilter |
+| `legacy/01g-roll.js` | – | 10 | 134 | 21: rollAutoTags, rollTags, rollItemCanvas, cloudSdBlob, cloudMonoCanvas, cloudItemSettings, rollAsk, workInProgress, rollLoadAsked, go, renderHistory, encodeEl, packMono, unpackMono, loadImgEl, canvasFrom, dim, serializeItem, deserializeItem, exportRoll, importRollFile |
+| `legacy/01h-print.js` | – | 64 | 968 | 76: sleep, crc8, pkt, wr, onNotify, waitCmd, packRows, decodeStatus, getStatus, testPattern, m02xHeader, m02xFooter, m02xBlock, frescoPace, restSleep, m02xWrite, rot180Mono, m02xNote, m02xEndJob, regDry, regStop, regInten, regRot, regWait, regFire, regOut, regChunks, regChunk, regDryEnd, regBands, regFit, regPack, crc8p7, p51, nbPkt, findFF, nbWidth, tinyRle, tinyEnergy, tinyHead, tinyRow, tinyTail, tinyJob, modelOf, labelMedia, regHeatGate, regResample, fitHead, gsv0, regPause, findFF02, nbOnBytes, nbWait, nbAsk, nbCounts, nbImagePackets, flush, nbIdentify, nbTask, p56, crc32s, ppgPkt, regChar, regRx, regListen, modelReady, curDriver, updPrint, probeSize, doPrint, cookCanvas, applyPreset, printerReady, sessionOpen, sessionClose, masterStop |
+| `legacy/01i-live-reset.js` | – | 11 | 213 | 12: liveFxSync, liveFxStart, liveFxTick, appReset, keep, fotiAsk, lumToMono, canvasLum, makeSink, flush, panicStop, printOpticContinuous |
+| `src/app/starter.js` | – | 1 | 13 | 3: starterNew, starterOff, starterApply |
+| `legacy/01j-shell.js` | – | 15 | 161 | 13: restoreLabelPrefs, saveLabelPrefs, setTheme, modsApply, kitsRender, kitSaveNow, kitEdit, kitDone, idleMin, bmOn, fxOn, modSwSync, decorateTabToggle |
+| `legacy/01k-profiles.js` | – | 10 | 153 | 19: acctDb, idb, acctGet, acctPut, acctHash, acctKey, acctKeep, acctForm, acctSettings, acctSaveSettings, acctSoon, acctSettingsSoon, acctLoad, acctInfo, acctShow, acctMsg, acctSignIn, acctSignOut, acctDelete |
+| `legacy/01l-help.js` | – | 17 | 157 | 13: HSVG, helpApply, helpOpen, plAll, plSaveAll, plActive, plRead, plWrite, plHex, plCheck, plU, plApplyActive, plRender |
+| `src/mods/decoupage/decoupage.js` | – | 28 | 351 | 21: cutChamfer, cutMorph, cutAutoMask, cd2, isBg, cutFindFaces, cutHull, cutAlgoMask, read, cutoutCanvas, cutOpts, cutAIRun, T, cutHD, cutRun, cutEditSync, cutEnsureEdits, pos, dab, line, end |
+| `legacy/01m-community.js` | – | 77 | 679 | 62: badWords, ideaOnePager, mono, wrap, commSettingsText, commOpenShare, commPost, commOpen, commClose, commDate, activeModNames, commToRoll, commReportPicker, commCard, commLoadMore, commRender, musOpts, musApply, musShow, musClockDraw, hand, musHideOn, musIsColour, musItemsFilterAsync, musHideRender, musItemsFilter, musSevenSeg, dig, museumStart, museumShow, museumBar, museumStop, musTagsOn, musTagsRender, musDemo, musPreviewStart, step, musPreviewStop, agreeKey, agreeHas, agreeAsk, done, noServer, needCloudUser, profileOpen, profileRender, profClose, pubLoad, savedRender, chalPick, chalToday, chalOpenCard, chalGo, chalOn, chalDone, chalRender, voteRender, voteSuggest, sw, addC, voteList, votePoll |
+| `legacy/01n-cloud.js` | – | 38 | 430 | 29: cloudOn, cloudLib, cloud, sbOk, dataUrlBlob, cloudUuid, cloudMsg, cloudApply, cloudPushSettings, mb, blobToCanvas, cloudSaveCurrent, cloudRender, cloudOpen, cloudClose, cloudRoles, admUrl, admPostCard, admBanForm, admPosts, admStats, cnt, adminRender, cloudStart, cloudUname, cloudAuth, cloudSignOut, cloudDeleteAccount, T |
+| `src/mods/selfomaton/selfomaton.js` | – | 10 | 128 | 13: soSync, soStart, soStatus, soTick, soCountdown, kidFrameNow, soFrame, soFlash, soStrip, soScan, soGo, soStop, soUnlock |
+| `src/mods/pixel/pixel.js` | – | 16 | 205 | 24: pxPal, pxHex, pxLum, pxDarkest, pxNearest, pxPush, pxCellPx, pxRender, pxSwatches, pxCanvasOut, pxSync, pxNew, pxGrabPhoto, pxFromPhoto, pick, pxCell, pxPaint, put, pxLine, pxFill, pxTools, pxSetColour, pxPower, pxLiveStop |
+| `src/mods/kid/kid.js` | – | 7 | 72 | 7: kidStart, kidFxStart, kidFxStop, kidFxTick, kidNext, kidTheme, kidEnd |
+| `legacy/01o-end.js` | – | 5 | 99 | 12: updEmptyArt, reset, memUsed, add, memCap, memRoom, memSkipSrc, memFitImage, memDenied, memAllow, memRefresh, setMemMode |
+| `src/core/lab-kit.js` | – | 7 | 121 | 18: msg, mk, rnd, guard, cover, scaleTo, send, current, fileToCanvas, pick, snap, countdown, runCam, thumbs, be_shapePath, heart, star, gridSheet |
+| `src/mods/sticker-sheet/sheet.js` | – | 0 | 16 | 1: stickerSheet |
+| `src/mods/receipts/slip.js` | – | 2 | 39 | 3: receipt, center, dash |
+| `legacy/02a-old-strip.js` | – | 1 | 29 | 1: photoStrip |
+| `src/mods/smear/smear.js` | – | 4 | 69 | 8: smPix, smBg, smStrobe, smTrails, smFinish, smear, smRender, smRender0 |
+| `legacy/02b-old-lab.js` | – | 3 | 54 | 2: collage, asciiArt |
+| `src/mods/sketch/sketch.js` | – | 2 | 26 | 2: boxBlur, sketch |
+| `src/mods/haiku/haiku.js` | – | 17 | 34 | 3: haikuPick, hkFS, haikuCard |
+| `src/mods/sticker-sheet/builder.js` | – | 4 | 47 | 6: stickerSheet2, stkOpts, stkList, stkRebuild, stkA4, stkPdf |
+| `src/mods/receipts/receipts.js` | – | 2 | 28 | 8: rcLoad, rcSave, rcTill, rcTotal, rcText, rcAddLine, rcUi, rcLive |
+| `src/mods/smear/more.js` | – | 1 | 11 | 3: smLong, smSlices, smRadial |
+| `legacy/02c-old-ascii.js` | – | 0 | 4 | 0:  |
+| `src/mods/sketch/sketch2.js` | – | 3 | 29 | 4: minF, despeck, sketch2, skOptions |
+| `src/mods/haiku/haiku2.js` | – | 3 | 35 | 3: haikuCard2, pic, fit |
+| `src/mods/mirror/mirror.js` | – | 12 | 97 | 13: fmEl, fmKeep, fmPicture, fmWindow, fmKaleido, fmTunnel, smp, fmSlices, funnyMirror, fmMake1, fmUi, v, fmPick |
+| `src/mods/doodle/doodle.js` | – | 7 | 63 | 11: dpOverlay, dpShow, dpZoom, dpSync, dpPt, dpDot, dpSeg, dpWire2, end, dpKeep, dpBake |
+| `legacy/02d-lab-wiring.js` | – | 10 | 101 | 10: showMod, on, init, rcAdd, skApply, hkRender, hkNew, fmMake, fmApply, backToPhoto |
+| `src/mods/blend/blend.js` | – | 26 | 383 | 34: fbMsg, mkc, absUrl, now, L, simFrom, simApply, simInv, delaunay, circ, affTri, hull, cr, blurMask, blendFaces, side, samp, soft, loadScript, ensureModel, detect, toCanvas, fileToCanvas, pickFile, thumb, opts, pixels, render, setSlot, stagePhoto, snapSlot, init, fbVis, restore |
+| `src/mods/zine/zine.js` | – | 26 | 145 | 24: makeText, makePage, download, current, ensurePage, wrapLines, demoArt, drawPage, syncLayers, sync, pageCanvas, sheetCanvas, iconLayer, demo, setCurrent, clearDemo, updateImage, readSync, hasWork, stack, topZ, moveLayer, movePage, copy |
+| `src/core/shapes.js` | – | 5 | 51 | 7: heartPath, shapePath, coverInto, star5, bow, daisy, photoStrip9 |
+| `legacy/05-dec9b.js` | – | 2 | 33 | 4: boothCompose, grabFx, capOpen, capLiveLabel |
+| `src/core/codes.js` | – | 10 | 98 | 14: FQR, raw, dataCw, gmul, rsDiv, rsRem, bit, make, FBAR, code128, ean13, upca, draw, fqrDraw |
+| `src/mods/fonts/fonts.js` | – | 9 | 75 | 17: fontActive, fontCss, toStage, keepScroll, fontOpts, fontOpts0, fdb, fdbAll, fdbPut, fdbDel, fontAdd, fnPreview, fnPreview0, fontsRefresh, fontGlobalSet, fontTestPage, fontTestPage0 |
+| `src/mods/banner/banner.js` | – | 4 | 38 | 3: buildBanner, icon, bnApply |
+| `src/mods/useful/useful.js` | – | 6 | 54 | 4: unFont, buildUseful, unApply, unTplSet |
+| `src/mods/paper/label-pictures.js` | – | 5 | 48 | 6: ppSize, ppOne, buildPaper, ppSheet, ppApply, ppSync |
+| `legacy/06a-first-print.js` | – | 1 | 12 | 1: wzTest |
+| `src/mods/sticker/packs.js` | – | 7 | 42 | 2: EMO, mineSync |
+| `legacy/06b-wiring.js` | – | 3 | 35 | 3: wire, deb, on2 |
 | `legacy/07-dec9c.js` | dec9c | 9 | 76 | 6: envInfo, btList, scanAll, buildReport, wnMsg, openWN |
-| `legacy/08-dec9d.js` | dec9d | 201 | 1446 | 145: tagList, jumpSnap, jumpApply, IDEA_GO, chMine, chMineSave, chActLabel, chMineList, chal9Render, chReminder, youStar, youOpen, go, urlToCanvas, youSection, youTile, youRender, cloudNameTags, cloudTagSuffix, I, ideaActLabel, ideasDecorate, ideasFilter, addPrinterProfile, REG_OK, myPrinters, wzLog, wzCandidates, wzTestBitmap, wzUseDriver, wzPrint, wzSay, wzAsk, wzRender, wzStep, wzProfile, wzReport, wzSend, T_, genFont, genCv, genPhoto, genCover, genWrap, genRnd, genShuffle, defineGen, opts, run, genSymbol, lpSetSize, lpSync, lpLoad, lpOrient, srchNorm, srchBuild, srchRender, srchOpen, srchClose, rowOf, setM, stCardCanvas, stShow, UMOD, has, N, bad, str, parse, num, clamp, ref, val, cv, ctx, px, lum, lut, conv, remap, draw, run, umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender, pbBuild, pbCam, pbOpen, pbClose, pbFrame, pbCompose, pbTick, pbDemo, tick, pbSnap, vrStart, pick, loop, vrStop, vrBadge, vrDone, obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T, umOnOffSync, addModSwitch, tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace, mfCv, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
-| `i18n/data.js` | – | 318 | 4999 | (data / vendor) |
+| `legacy/08a-ideas.js` | – | 40 | 304 | 23: tagList, jumpSnap, jumpApply, IDEA_GO, chMine, chMineSave, chActLabel, chMineList, chal9Render, chReminder, youStar, youOpen, go, urlToCanvas, youSection, youTile, youRender, cloudNameTags, cloudTagSuffix, I, ideaActLabel, ideasDecorate, ideasFilter |
+| `legacy/08b-printer-wizard.js` | – | 19 | 154 | 15: addPrinterProfile, REG_OK, myPrinters, wzLog, wzCandidates, wzTestBitmap, wzUseDriver, wzPrint, wzSay, wzAsk, wzRender, wzStep, wzProfile, wzReport, wzSend |
+| `src/mods/generators/kit.js` | – | 5 | 42 | 11: T_, genFont, genCv, genPhoto, genCover, genWrap, genRnd, genShuffle, defineGen, opts, run |
+| `src/mods/generators/coloring.js` | – | 2 | 18 | 0:  |
+| `src/mods/generators/journal.js` | – | 3 | 19 | 0:  |
+| `src/mods/generators/reflect.js` | – | 3 | 22 | 1: genSymbol |
+| `src/mods/generators/badge.js` | – | 2 | 15 | 0:  |
+| `src/mods/generators/bingo.js` | – | 2 | 13 | 0:  |
+| `src/mods/generators/calendar.js` | – | 1 | 13 | 0:  |
+| `src/mods/generators/postcard.js` | – | 2 | 15 | 0:  |
+| `src/mods/generators/song.js` | – | 2 | 15 | 0:  |
+| `src/mods/generators/jigsaw.js` | – | 1 | 12 | 0:  |
+| `src/mods/generators/memory.js` | – | 1 | 12 | 0:  |
+| `src/mods/generators/shader.js` | – | 7 | 36 | 0:  |
+| `legacy/08c-lab-list.js` | – | 0 | 5 | 0:  |
+| `src/mods/paper/paper.js` | – | 6 | 47 | 4: lpSetSize, lpSync, lpLoad, lpOrient |
+| `legacy/08d-search.js` | – | 7 | 56 | 7: srchNorm, srchBuild, srchRender, srchOpen, srchClose, rowOf, setM |
+| `src/mods/stereo/adjust.js` | – | 2 | 26 | 2: stCardCanvas, stShow |
+| `src/mods/diy/engine.js` | – | 22 | 170 | 22: UMOD, has, N, bad, str, NAMES, fromOpen, parse, num, clamp, ref, val, cv, ctx, px, lum, lut, conv, remap, draw, run, hdSide |
+| `src/mods/diy/diy.js` | – | 9 | 78 | 10: umLoad, umSave, umInstall, umPick, umRun, umRender, umLive, umImportClick, umShare, cmodsRender |
+| `src/mods/video/photobooth.js` | – | 6 | 62 | 10: pbBuild, pbCam, pbOpen, pbClose, pbFrame, pbCompose, pbTick, pbDemo, tick, pbSnap |
+| `src/mods/video/record.js` | – | 3 | 31 | 6: vrStart, pick, loop, vrStop, vrBadge, vrDone |
+| `legacy/08e-welcome.js` | – | 9 | 84 | 11: obDemo, scene, tick, obShow, T, done, acctGuessLangs, acctLangRender, acctFlow, acctStep, T |
+| `src/mods/diy/guide.js` | – | 11 | 18 | 2: umOnOffSync, addModSwitch |
+| `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
+| `src/mods/mask/mask.js` | – | 19 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
+| `legacy/08g-end.js` | – | 1 | 12 | 0:  |
+| `i18n/data.js` | – | 346 | 5410 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
-| `legacy/10-v184.js` | v184 | 37 | 301 | 35: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T, ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T, vdb, vdbDo, vidAll, vidPoster, vidKeep, vidListRender, vidPlayerEl, vidPlay, vidClose, vidCountEl, vidMode, skinSmall, skinClean, num, skinApply, skinUI, skinSavedRender, autoCloudOn |
-| `legacy/11-v190.js` | v190 | 100 | 741 | 48: T, toast, useChal, modOrder, filt, PAPER_CAT, paperById, paperCurrent, paperApply, shapeIn, SHAPED, lfIntegral, drawLabelGuide, path, paperTileSvg, tiles, SHADERS, V, hash, blur, each, ordered, CL, screen, myLooks, myLooksSave, myLookNow, myLookApply, myLooksRender, use, signedCloud, rollCap, cloudLostSet, rollUsage, rollHead, rollFull, close, myGallery, capOpenSafe, put, same, fam, tsplInv, tourDemo, sphere, person, fromBlob, add |
-| `src/app/peripage.js` | – | 10 | 162 | (data / vendor) |
-| `src/printers/known.js` | – | 0 | 7 | (data / vendor) |
-| `src/printers/core.js` | – | 16 | 185 | (data / vendor) |
-| `src/printers/deflate.js` | – | 3 | 45 | (data / vendor) |
-| `src/printers/timini.js` | – | 16 | 148 | (data / vendor) |
-| `src/printers/pocket.js` | – | 13 | 108 | (data / vendor) |
-| `src/printers/labels.js` | – | 26 | 178 | (data / vendor) |
-| `src/printers/rongta.js` | – | 10 | 117 | (data / vendor) |
-| `src/app/unknown.js` | – | 3 | 41 | (data / vendor) |
-| `src/app/paper.js` | – | 6 | 51 | (data / vendor) |
-| `src/app/tune.js` | – | 9 | 89 | (data / vendor) |
-| `src/app/classic.js` | – | 1 | 17 | (data / vendor) |
-| `src/app/picker.js` | – | 3 | 31 | (data / vendor) |
-| `src/library/sync.js` | – | 18 | 174 | (data / vendor) |
-| `src/app/undo.js` | – | 12 | 95 | (data / vendor) |
-| `src/app/blocks.js` | – | 8 | 96 | (data / vendor) |
-| `src/app/stage.js` | – | 8 | 76 | (data / vendor) |
+| `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
+| `src/mods/story/story.js` | – | 9 | 86 | 8: ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T |
+| `src/mods/video/video.js` | – | 8 | 58 | 11: vdb, vdbDo, vidAll, vidPoster, vidKeep, vidListRender, vidPlayerEl, vidPlay, vidClose, vidCountEl, vidMode |
+| `src/mods/skin/skin.js` | – | 11 | 75 | 6: skinSmall, skinClean, num, skinApply, skinUI, skinSavedRender |
+| `legacy/10b-end.js` | – | 1 | 16 | 1: autoCloudOn |
+| `legacy/11a-shell.js` | – | 9 | 89 | 5: T, toast, useChal, modOrder, filt |
+| `src/mods/video/player.js` | – | 1 | 11 | 0:  |
+| `src/mods/paper/catalog.js` | – | 29 | 227 | 11: PAPER_CAT, paperById, paperCurrent, paperApply, shapeIn, SHAPED, lfIntegral, drawLabelGuide, path, paperTileSvg, tiles |
+| `src/mods/look/looks.js` | – | 17 | 119 | 14: v9_SHADERS, V, hash, blur, each, ordered, CL, screen, myLooks, myLooksSave, myLookNow, myLookApply, myLooksRender, use |
+| `legacy/11b-roll.js` | – | 9 | 71 | 8: signedCloud, rollCap, cloudLostSet, rollUsage, rollHead, rollFull, close, myGallery |
+| `legacy/11c-live.js` | – | 2 | 16 | 1: capOpenSafe |
+| `src/mods/sticker/start.js` | – | 0 | 9 | 0:  |
+| `src/mods/pixel/frame.js` | – | 1 | 11 | 2: put, same |
+| `src/mods/story/roll.js` | – | 2 | 11 | 0:  |
+| `src/mods/frame/keep.js` | – | 2 | 15 | 0:  |
+| `legacy/11d-printers.js` | – | 13 | 92 | 2: fam, tsplInv |
+| `legacy/11e-tour.js` | – | 7 | 61 | 3: tourDemo, sphere, person |
+| `src/mods/sticker/phone.js` | – | 2 | 14 | 2: fromBlob, add |
+| `src/app/peripage.js` | – | 10 | 163 | 13: B, L, onFlow, onReply, check, room, send, firmware, headFor, adler32, packed, HEAD_LEN, printJob |
+| `src/printers/known.js` | – | 0 | 8 | 0:  |
+| `src/printers/core.js` | – | 16 | 186 | 13: B, txt, starts, L, heard, find, context, job, refused, add, norm, hits, learn |
+| `src/printers/deflate.js` | – | 3 | 46 | 3: zlib10, lzmaLiterals, lzoLiterals |
+| `src/printers/timini.js` | – | 16 | 149 | 22: pkt, row, gs, z, tiny, v5g, v5c, v5x, phomemo, luck, PAPER3, hprt, inv, tspl, toprint, eleph, elephEsc, insta, yk, recipe, models, build |
+| `src/printers/pocket.js` | – | 13 | 109 | 5: gs, pic, marklife, receipt, crc16 |
+| `src/printers/labels.js` | – | 26 | 179 | 16: pick3, pack, inkTiles, tspl, count, zplData, zpl, cpcl, pm290, sh, mk, svCmd, svData, svBuffers, ix, jpeg |
+| `src/printers/rongta.js` | – | 10 | 118 | 11: crc, pack, unpack, dataOf, tlv, md5, proof, tree, image, is, status |
+| `src/app/unknown.js` | – | 3 | 42 | 5: read, known, kiosk, ask, allowed |
+| `src/app/paper.js` | – | 6 | 52 | 10: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, paperFields |
+| `src/app/tune.js` | – | 11 | 102 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/core/print-plan.js` | – | 4 | 33 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
+| `src/app/classic.js` | – | 1 | 18 | 0:  |
+| `src/app/picker.js` | – | 3 | 32 | 0:  |
+| `src/library/sync.js` | – | 21 | 186 | 22: T, uuid, mine, acctUid, inCloud, touch, round, lookOf, lookCanvas, box, listAll, cloudIndex, stemOf, sizeOf, equal, metaOf, adopt, already, put, waiting, takeLook, older |
+| `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
+| `src/core/mods/stack.js` | – | 13 | 97 | 13: grab, quietly, bake, cut, outOf, inOf, lastOn, asSrc, inked, cropInside, show, boardAway, penDown |
+| `src/mods/autotest/autotest.js` | – | 12 | 63 | 12: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atMarks, atTick, atGroups, atSoft |
+| `src/mods/testprints/testprints.js` | – | 7 | 39 | 6: tpSteps, tpWord, tpSheet, tpBase, tpRun, tpPick |
+| `src/mods/thermocolor/thermocolor.js` | – | 10 | 48 | 8: tcRgb, tcSet, tcTable, tcLayers, tcTogether, tcPlate, tcName, tcRun |
+| `src/mods/thermocolor/back.js` | – | 9 | 50 | 11: tcSpots, tcCorners, tcPersp, tcGreyOf, tcFlat, at, strip, tcMeet, tcRebuild, tcTake, tcBackUI |
+| `src/mods/look/auto.js` | – | 3 | 30 | 4: lookAuto, pct, step, lookAutoRun |
+| `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
+| `src/core/mods/panel.js` | – | 4 | 37 | 6: modPanel, only, show, add, put, modReveal |
+| `src/app/undo.js` | – | 12 | 97 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
+| `src/app/blocks.js` | – | 8 | 96 | 12: el, side, openCard, nameOf, iconOf, toggle, isFull, rollShow, layout, place, state, use |
+| `src/library/roll.js` | – | 13 | 89 | 19: cidOf, localOf, madeAt, rows, tagsOf, links, fetchItem, sig, openItem, open, busy, keep, offPhone, offCloud, menu, whereText, remove, tile, refresh |
+| `src/app/stage.js` | – | 13 | 100 | 13: doodling, room, look, loupeSet, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |
