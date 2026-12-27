@@ -159,4 +159,4 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-25 The ON / OFF button stays while a mod is loaded (owner);** also in the head of the open mod. Changes "an open mod shows only ✕" of 24 December.
 - **2026-12-25 Frame is SHAPE, Test prints is ROOT, SHAPE mods exclude each other (owner).**
 - **2026-12-25 Same print = same picture:** saving or printing something that is already in the Roll or the cloud makes no second one (owner: no doubles).
-- **2026-12-26 Pinch to zoom and crop the picture (owner).** Pinch in and out zooms the picture itself, as well as the sliders, which stay. Changes "two fingers = look closer" of 25 December. Place in the order (1.0, with the new design) and keeping look closer on its 🔍 button are the agent's proposal.
+- **2026-12-26 Pinch to zoom and crop the picture (owner).** Pinch in and out zooms the picture itself, as well as the sliders, which stay. Changes "two fingers = look closer" of 25 December. It goes in the next update (owner), with the Android library bug. Keeping look closer on its 🔍 button is the agent's proposal.

@@ -2,6 +2,11 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-25 · Android: Library does not open a picture until Live was on (OPEN)
+- **Symptom (owner, a friend's Android phone):** opening a picture from the library did nothing useful; after turning Live on, it worked. Reported 2026-12-26.
+- **Cause:** not found. Phone, Android version, browser and app version not noted. The button only opens a hidden file field (`fLib`, `legacy/01f-wiring.js`), so look first at what `loadFile` and the stage need before Live has ever run.
+- **Fix, test:** none yet.
+
 ## 2026-12-23 · Arrow sticker again, cropped live photo, doubled tiles (Claude)
 - **Arrow:** the default sticker is an up arrow. The sticker controls passed their event as the "force" argument, so any background event drew it over the photo; and a restored session that held a sticker was rebuilt with the default one when the icon library finished loading. Fix: no force from events, nothing rebuilt while Sticker and Optical are closed. Seen in Chrome before and after.
 - **Live photo cut:** the photo was cut to the shape of the live box (1174 × 342 on a wide window: 1280 × 373 of 960). Fix: whole camera picture, and the live view shows all of it.
