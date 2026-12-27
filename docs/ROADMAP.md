@@ -23,6 +23,8 @@ Android and Pro may move earlier (any time after stage 3) if the owner says so.
 
 **Next web update (real bugs, 2026-12-23):** Roll and cloud lose, hide and double pictures. Part 1 is live (V1.9.5). The owner's doubles are cleaned up (2026-12-23). The three-block screen is built (V1.9.6). Next: safe saving and one library for Roll, cloud and YOU (owner, 2026-12-23): `LIBRARY-REBUILD.md`. It does not block stage 1.
 
+**For 1.0, with the new design (owner, 2026-12-26):** pinch on the picture to zoom and crop it, and drag to move it, the natural way on a phone. The sliders stay and follow the fingers. Today two fingers only "look closer" (`src/app/stage.js`): bigger on the screen, print unchanged, while the guided tour already says "Pinch or use the side sliders to zoom and move". *Finished when:* pinch and sliders give the same crop, what is on the screen is what prints, Undo goes back, drawing mods (Doodle, Pixel Art, Mask & Fawn) still draw with one finger, and it works in Bluefy and in Chrome on Android. Look closer keeps its 🔍 button.
+
 **Side jobs, never blocking stage 1:** stable link for friends (1.5, 1.5b) · real Roll / mod / settings exports as test data (1.4, needed before stage 5).
 
 **One progress number after 1.0:** the size of `legacy/` (CI refuses growth).
