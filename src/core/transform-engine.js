@@ -30,12 +30,12 @@ function inputCanvas(image,max=1100){
  const k=Math.min(1,max/Math.max(w,h)),c=cv(Math.round(w*k),Math.round(h*k)),x=ctx(c);
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(image,0,0,c.width,c.height);return c;
 }
-function pixels(image,max=1100){const c=inputCanvas(image,max),x=ctx(c),im=x.getImageData(0,0,c.width,c.height);return {c,x,im,d:im.data,w:c.width,h:c.height};}
+function pixels(image,max=1600){const c=inputCanvas(image,max),x=ctx(c),im=x.getImageData(0,0,c.width,c.height);return {c,x,im,d:im.data,w:c.width,h:c.height};}
 function finish(p){p.x.putImageData(p.im,0,0);return p.c;}
 function grey(p){for(let i=0;i<p.d.length;i+=4){const v=lum(p.d[i],p.d[i+1],p.d[i+2]);p.d[i]=p.d[i+1]=p.d[i+2]=v;}return p;}
 function noise(seed,x,y){return (hash((seed|0)^Math.imul(x+1,374761393)^Math.imul(y+1,668265263))>>>0)/4294967295;}
 function halftone(image,s={}){
- const {c}=pixels(image,1000),w=c.width,h=c.height,cell=clamp(s.scale||10,3,32),power=(s.strength||68)/100,out=cv(w,h),x=ctx(out);
+ const {c}=pixels(image,1600),w=c.width,h=c.height,cell=clamp(s.scale||10,3,32),power=(s.strength||68)/100,out=cv(w,h),x=ctx(out);
  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#111';
  const angle=((s.variation||37)-50)*.018,cs=Math.cos(angle),sn=Math.sin(angle),diag=Math.ceil(Math.hypot(w,h)/cell);
  for(let gy=-diag;gy<diag;gy++)for(let gx=-diag;gx<diag;gx++){
@@ -151,7 +151,7 @@ function flow(image,s){
  return out;
 }
 function ascii(image,s){
- const p=pixels(image,900),{w,h,d}=p,cell=clamp(s.scale||12,5,28),out=cv(w,h),x=ctx(out),ramp='@%#*+=-:. ',rand=rng(s.variation+71);
+ const p=pixels(image,1600),{w,h,d}=p,cell=clamp(s.scale||12,5,28),out=cv(w,h),x=ctx(out),ramp='@%#*+=-:. ',rand=rng(s.variation+71);
  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.font='bold '+Math.max(6,cell*1.15)+'px monospace';
  for(let y=0;y<h;y+=cell)for(let xx=0;xx<w;xx+=cell){const i=(Math.min(h-1,y+cell/2)*w+Math.min(w-1,xx+cell/2))*4,v=lum(d[i],d[i+1],d[i+2]),ch=ramp[Math.min(ramp.length-1,Math.floor(v/256*ramp.length))];if(ch!==' ')x.fillText(ch,xx+cell/2,y+cell/2);}
  return out;
