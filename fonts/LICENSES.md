@@ -12,6 +12,8 @@ From Google Fonts, packaged by Fontsource (npm `@fontsource/*`). Latin subset, w
 | sedgwick-ave-display.woff2 | Sedgwick Ave Display (Kevin Burke, Pedro Vergani) | SIL OFL 1.1 |
 | reenie-beanie.woff2 | Reenie Beanie (James Grieshaber) | SIL OFL 1.1 |
 | saira-extra-condensed.woff2 | Saira Extra Condensed 700 (Omnibus-Type) | SIL OFL 1.1 |
+| bagel-fat-one.woff2 | Bagel Fat One (Kyungwon Kim, JAMO) | SIL OFL 1.1 |
+| m-plus-rounded-500.woff2, m-plus-rounded-800.woff2 | M PLUS Rounded 1c (Coji Morishita) | SIL OFL 1.1 |
 All may be used, embedded and redistributed in apps (including paid store apps); OFL fonts may not be sold on their own.
 
 ## Not Google Fonts (V1.8.4)

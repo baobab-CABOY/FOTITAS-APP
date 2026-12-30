@@ -1,8 +1,8 @@
-# FOTITAS code map (generated 2026-12-25, `scripts/code-map.py`)
+# FOTITAS code map (generated 2026-12-29, `scripts/code-map.py`)
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 79 KB, 980 lines.
+`index.html` (markup only since task 1.7): 79 KB, 982 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|

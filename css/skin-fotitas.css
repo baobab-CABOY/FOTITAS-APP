@@ -1,0 +1,137 @@
+/* THE FOTITAS SKIN (theme "fotitas"): the look of the character maker, in the app.
+   The picture area is the room of the roll mascot. All controls lie on a torn sheet of roll paper in front of it. Every slider knob and switch is the end of a paper roll.
+   Kept on purpose (docs/DECISIONS.md): Print is a red cut-out, Bluetooth is blue, Live is never Print red. Fonts and pictures are only fetched when this skin is on.
+   Everything here starts with html[data-theme="fotitas"], so no other theme can change. Mascot pictures: assets/skin/, exported from the character maker. */
+@font-face{font-family:"Bagel Fat One";src:url('../fonts/bagel-fat-one.woff2') format('woff2');font-display:swap}
+@font-face{font-family:"M PLUS Rounded 1c";font-weight:400 600;src:url('../fonts/m-plus-rounded-500.woff2') format('woff2');font-display:swap}
+@font-face{font-family:"M PLUS Rounded 1c";font-weight:700 900;src:url('../fonts/m-plus-rounded-800.woff2') format('woff2');font-display:swap}
+
+html[data-theme="fotitas"]{
+  --bg:#bfe3f7;--fg:#221a2e;--mut:#63586f;--card:#ffffff;--line:#221a2e;--accent:#7c3aed;--accent-bright:#9333ea;--accent2:#1e5bd8;
+  --ok:#157a4a;--warn:#b45309;--danger:#c81e3a;--logbg:#221a2e;--logfg:#e9dcff;--err:#ff9db0;--rx:#a9dcff;--tx:#ffe08a;
+  --tile:#f3eff9;--sky:#cdeafa;--floor:#f7dfa9;--sun:#ffd23f;--pink:#ff6fae;--room:url('../assets/skin/roll.svg');
+  --disp:"Bagel Fat One","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;
+  /* the end of a roll: hole, brown core, sheets */
+  --roll:radial-gradient(circle,#14120c 0 17%,#c99a63 18% 28%,#221a2e 29% 32%,#fff 33% 42%,#d5cfc6 43% 46%,#fff 47% 55%,#d5cfc6 56% 59%,#fff 60%);
+  color-scheme:light}
+@media (prefers-color-scheme:dark){html[data-theme="fotitas"]{
+  --bg:#2b2350;--fg:#f8f3ff;--mut:#bdb0d3;--card:#1d1728;--line:#0f0b17;--accent:#c4a8ff;--accent-bright:#d6c2ff;--accent2:#9cc4ff;
+  --ok:#6fe0a5;--warn:#ffc46b;--danger:#ff8a9e;--logbg:#0f0b17;
+  --tile:#2f2640;--sky:#3b3170;--floor:#5a4a8c;--room:url('../assets/skin/sleep.svg');color-scheme:dark}}
+
+html[data-theme="fotitas"] body{background:var(--bg);font-family:"M PLUS Rounded 1c",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:500}
+html[data-theme="fotitas"] :is(button,input,select,textarea,.pill,.label,.bhint,.sl,summary){font-family:inherit;letter-spacing:0}
+html[data-theme="fotitas"] :is(h1,h2,h3,.acct-title,.ob-h){font-family:var(--disp);font-weight:400;letter-spacing:.01em}
+
+/* surfaces: no outlines, soft corners. The sheet has the only decorated edge */
+html[data-theme="fotitas"] :is(.card,.topbar,.stage-card,.acct-box,.sub-box,.comm-card){background:var(--card);border:0;border-radius:22px;box-shadow:none}
+html[data-theme="fotitas"] .topbar{border-radius:26px}
+html[data-theme="fotitas"] .sub-box{background:var(--tile)}
+html[data-theme="fotitas"] .topbar .conn-group{border:0;background:none;box-shadow:none}
+html[data-theme="fotitas"] #mainStageCard .stage-card{border-radius:26px}
+/* the torn sheet: teeth of a paper cutter */
+html[data-theme="fotitas"] #capCard{position:relative;border-radius:0 0 22px 22px;margin-top:20px;overflow:visible}
+html[data-theme="fotitas"] #capCard::before{content:"";position:absolute;left:0;right:0;top:-8px;height:9px;background:conic-gradient(from 135deg at 50% 0,var(--card) 90deg,#0000 0) 0 0/16px 8px repeat-x;pointer-events:none}
+
+/* buttons */
+html[data-theme="fotitas"] :is(button,.pill,select,.chip-toggle):not(.tab-toggle):not(.zinester-print):not(.conn-fuse):not(#btnLive):not(#blkRoll):not(.comm-btn):not(.master-stop-btn){background:var(--tile);color:var(--fg);border:0;border-radius:14px;box-shadow:none;font-weight:800;text-transform:none;text-shadow:none}
+html[data-theme="fotitas"] :is(.icon-only,.micro,.cap-ico,.icon-cta):not(.comm-btn):not(.master-stop-btn){border-radius:16px}
+html[data-theme="fotitas"] :is(input,textarea):not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]){background:var(--tile);color:var(--fg);border:2px solid transparent;border-radius:14px;box-shadow:none}
+html[data-theme="fotitas"] :is(button,.pill,.icon-only,.chip-toggle):not(#btnLive):not(.tab-toggle):not(.zinester-print):not(.help-tog):is(.active,.on:not(.fx-off),[aria-pressed=true]){background:var(--accent)!important;color:var(--card)!important}
+html[data-theme="fotitas"] button:active:not(:disabled):not(.zinester-print):not(#blkRoll):not(.tab-toggle){transform:scale(.96)}
+html[data-theme="fotitas"] :is(button,select,input,textarea,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html[data-theme="fotitas"] button.conn-fuse{border:0;border-radius:50%;box-shadow:none}
+html[data-theme="fotitas"] .comm-btn{border:0;border-radius:16px;box-shadow:none;background:linear-gradient(100deg,#ffd23f,#ff8fbf 55%,#b79bff);color:#221a2e}
+html[data-theme="fotitas"] button.master-stop-btn{background:#221a2e;color:#fff;border:0;border-radius:16px;box-shadow:none}
+@media (prefers-color-scheme:dark){html[data-theme="fotitas"] button.master-stop-btn{background:#fff;color:#221a2e}}
+/* Print: still the red cut-out, now a fat strip of paper with torn ends */
+html[data-theme="fotitas"] button.zinester-print{font:400 20px/1 var(--disp);letter-spacing:.02em;text-transform:none;text-shadow:none;color:#fff;background:#d92d17;border:0;border-radius:0;transform:rotate(-1.2deg);box-shadow:none;
+  -webkit-mask:conic-gradient(from 45deg at 0 50%,#000 90deg,#0000 0) 0 0/6px 12px repeat-y,conic-gradient(from -135deg at 100% 50%,#000 90deg,#0000 0) 100% 0/6px 12px repeat-y,linear-gradient(#000 0 0) 50% 0/calc(100% - 11px) 100% no-repeat;mask:conic-gradient(from 45deg at 0 50%,#000 90deg,#0000 0) 0 0/6px 12px repeat-y,conic-gradient(from -135deg at 100% 50%,#000 90deg,#0000 0) 100% 0/6px 12px repeat-y,linear-gradient(#000 0 0) 50% 0/calc(100% - 11px) 100% no-repeat}
+html[data-theme="fotitas"] .cta-row button.zinester-print{font-size:20px;gap:6px}
+html[data-theme="fotitas"] button.zinester-print::before{content:none}
+html[data-theme="fotitas"] button.zinester-print::after{border:0;border-radius:6px;background:#fff;color:#221a2e;font:800 10px/1 "M PLUS Rounded 1c",system-ui,sans-serif;letter-spacing:0;padding:4px 5px;transform:none}
+html[data-theme="fotitas"] button.zinester-print .star-edge{color:var(--sun);text-shadow:none}
+html[data-theme="fotitas"] button.zinester-print:active:not(:disabled){transform:rotate(-1.2deg) scale(.96)}
+html[data-theme="fotitas"] button.zinester-print:disabled{background:#8c8198;color:#fff;opacity:.75}
+/* capture row */
+html[data-theme="fotitas"] .capture-box{background:none;border:0;box-shadow:none;padding:6px 0 0;margin:0 0 12px}
+html[data-theme="fotitas"] #btnLive{font:400 23px/1 var(--disp)!important;letter-spacing:.02em;text-transform:none;background:var(--sun)!important;color:#221a2e!important;border:0!important;border-radius:22px;box-shadow:none!important;transform:none}
+html[data-theme="fotitas"] body.live-on #btnLive{background:var(--accent)!important;color:var(--card)!important}
+html[data-theme="fotitas"] .cap-ico{border-radius:22px!important}
+
+/* mods: soft paper tiles. The app gives each kind its colour with !important, for light screens only: here the same kinds, mixed into the paper so they also work at night */
+html[data-theme="fotitas"] :is(.tab-card,.mod-item){--tint:#7c3aed}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item)[data-cat=make]{--tint:#ffb700}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item)[data-cat=transform]{--tint:#18aef0}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item)[data-cat=shape]{--tint:#ff4f9d}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item):is([data-cat=experience],[data-cat=creative]){--tint:#a566ff}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item)[data-cat=root]{--tint:#7d86a6}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item):is([data-cat=diy],[data-cat=store]){--tint:#2bbf74}
+html[data-theme="fotitas"] :is(.tab-card,.mod-item)[data-cat=beta]{--tint:#ff8a2b}
+html[data-theme="fotitas"] body :is(#tabGrid,#lfGrid)>.tab-card{border:0;box-shadow:none;background:none}
+html[data-theme="fotitas"] body :is(#tabGrid,#lfGrid)>.tab-card>.tab-toggle,html[data-theme="fotitas"] body .mod-item[data-cat]{background:color-mix(in srgb,var(--tint) 22%,var(--card))!important;color:var(--fg);border:0!important;border-radius:18px;box-shadow:none}
+html[data-theme="fotitas"] body :is(#tabGrid,#lfGrid)>.tab-card>.tab-toggle{font-weight:800;font-size:13.5px;letter-spacing:0;text-transform:none}
+html[data-theme="fotitas"] #tabGrid>.mod-div{margin-top:12px;font:400 17px/1.2 var(--disp);letter-spacing:.01em;text-transform:none;color:var(--fg)}
+html[data-theme="fotitas"] #tabGrid>.mod-div::after{border:0}
+html[data-theme="fotitas"] .tab-body{border-color:transparent}
+html[data-theme="fotitas"] .console-toggle{text-transform:none}
+
+/* sliders and switches: the end of a paper roll */
+html[data-theme="fotitas"] input[type=range]{-webkit-appearance:none;appearance:none;height:34px;background:none;cursor:pointer;accent-color:var(--accent)}
+html[data-theme="fotitas"] input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--accent) 26%,var(--tile))}
+html[data-theme="fotitas"] input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--accent) 26%,var(--tile))}
+html[data-theme="fotitas"] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;border:2.5px solid #221a2e;background:var(--roll)}
+html[data-theme="fotitas"] input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:50%;border:2.5px solid #221a2e;background:var(--roll)}
+html[data-theme="fotitas"] .px-knob{border:0;background:color-mix(in srgb,var(--fg) 24%,var(--card))}
+html[data-theme="fotitas"] .px-knob::after{top:2px;left:2px;width:26px;height:26px;box-sizing:border-box;border:2.5px solid #221a2e;background:var(--roll)}
+html[data-theme="fotitas"] .px-switch input:checked+.px-knob{background:var(--accent)}
+html[data-theme="fotitas"] .px-switch input:checked+.px-knob::after{left:24px;background:var(--roll)}
+html[data-theme="fotitas"] input:is([type=checkbox],[type=radio]){accent-color:var(--accent)}
+
+/* the room of the mascot: only while there is no picture. With a picture the paper is plain, so the print is judged on white */
+html[data-theme="fotitas"] #stageBox{border:0;border-radius:18px;background:var(--tile)}
+html[data-theme="fotitas"] #emptyArt{border-radius:18px;overflow:hidden;background:linear-gradient(var(--sky) 0 76%,var(--floor) 76%);align-items:stretch}
+html[data-theme="fotitas"] #emptyArt::before,html[data-theme="fotitas"] #emptyArt::after{content:none}
+html[data-theme="fotitas"] #emptyPaper{aspect-ratio:auto;width:100%;height:100%;max-width:none;flex-direction:column;align-items:center;padding:16px 0 10px;background:var(--room) 50% 100%/auto calc(100% - 78px) no-repeat;background-origin:content-box}
+html[data-theme="fotitas"] #emptyPaper::before{content:"FOTITAS";font:400 clamp(40px,14vw,58px)/1 var(--disp);color:var(--fg);letter-spacing:.01em}
+html[data-theme="fotitas"] #emptyImg{display:none}
+html[data-theme="fotitas"] #stageGrip::before{border:0;height:6px;background:color-mix(in srgb,var(--fg) 34%,var(--card))}
+
+/* with a picture on the table he leaves the room and looks over the edge of the Roll */
+html[data-theme="fotitas"] body.blk #rollCard:not(.roll-full){border-width:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -3px 0 color-mix(in srgb,var(--fg) 14%,transparent)!important;background:var(--card)}
+html[data-theme="fotitas"] body.blk:not(.blk-rolled) #rollCard:not(.roll-full){overflow:visible}
+html[data-theme="fotitas"] body.blk:has(#emptyArt[hidden]):not(.blk-rolled) #rollCard:not(.roll-full)::before{content:"";position:absolute;right:44px;bottom:100%;width:70px;height:40px;background:url('../assets/skin/peek.svg') 50% 100%/100% auto no-repeat;pointer-events:none}
+html[data-theme="fotitas"] #blkRoll>b{font:400 18px/1 var(--disp)}
+
+/* welcome screen */
+html[data-theme="fotitas"] .ob-ov{background:linear-gradient(var(--sky) 0 72%,var(--floor) 72%)}
+html[data-theme="fotitas"] .ob-box{color:var(--fg)}
+html[data-theme="fotitas"] .ob-h{line-height:1}
+html[data-theme="fotitas"] .ob-sub{font-weight:500}
+html[data-theme="fotitas"] .ob-snap{font-size:30px!important;position:relative;margin-top:14px}
+html[data-theme="fotitas"] .ob-card canvas{border:0;border-radius:18px;box-shadow:none}
+html[data-theme="fotitas"] .ob-ov :is(button,.pill):not(.zinester-print):not(.active){background:var(--card)}
+
+/* small notices */
+html[data-theme="fotitas"] .chal-rem{border:0;border-radius:18px;background:var(--sun);color:#221a2e;box-shadow:none}
+html[data-theme="fotitas"] .chal-rem .pill{background:#fff;color:#221a2e}
+html[data-theme="fotitas"] .topbar button.help-tog.on:not(#btnLive){background:var(--tile);color:var(--accent)}
+html[data-theme="fotitas"] .chip-toggle span{border:0;background:var(--tile);color:var(--fg);font-size:12px;letter-spacing:0}
+html[data-theme="fotitas"] .chip-toggle input:checked+span{background:var(--accent);color:var(--card)}
+html[data-theme="fotitas"] .chip-toggle{background:none!important}
+
+/* an open mod: the same sheet of paper, tinted like its tile */
+html[data-theme="fotitas"] body.blk-mod #blkHead:not([hidden]){border:0;border-radius:22px 22px 0 0}
+html[data-theme="fotitas"] #blkHead{font:400 18px/1 var(--disp)}
+html[data-theme="fotitas"] body :is(#tabGrid,#lfGrid)>.tab-card.open>.tab-body{border-color:transparent!important;background:color-mix(in srgb,var(--tint) 8%,var(--card))!important}
+
+html[data-theme="fotitas"] .tab-card>.tab-body .mk-tabs{background:color-mix(in srgb,var(--tint) 8%,var(--card))!important}
+
+/* wide screens: Print stays a button, not a banner. On its side the phone has no room for the mascot on the Roll */
+@media (min-width:700px){html[data-theme="fotitas"] .cta-row button.zinester-print{flex:0 1 300px;margin-right:auto}}
+html[data-theme="fotitas"] body.blk.blk-side:has(#emptyArt[hidden]):not(.blk-rolled) #rollCard:not(.roll-full)::before{content:none}
+
+/* he waits behind the SNAP button */
+html[data-theme="fotitas"] .ob-sub{margin-bottom:0}
+html[data-theme="fotitas"] .ob-sub::after{content:"";display:block;width:150px;height:86px;margin:2px auto -9px;background:url('../assets/skin/peek.svg') 50% 100%/100% auto no-repeat}
+@media (max-height:760px){html[data-theme="fotitas"] .ob-sub::after{width:104px;height:59px}}
