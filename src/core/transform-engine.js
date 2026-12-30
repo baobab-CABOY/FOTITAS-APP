@@ -123,10 +123,10 @@ function slice(image,s){
  return out;
 }
 function stereogram(image,s){
- const p=pixels(image),{w,h,d}=p,pattern=clamp(s.scale||12,8,70),depth=(s.strength||68)/100,rand=rng(s.variation+33),out=cv(w,h),x=ctx(out),row=new Uint8Array(w);
- for(let y=0;y<h;y++){for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4,v=lum(d[i],d[i+1],d[i+2])/255,shift=Math.round((1-v)*pattern*.45*depth);row[xx]=noise(s.variation+Math.floor(y/3),Math.max(0,xx-shift),y)>.5?0:255;}
-  for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=row[xx];}}
- return finish(p);
+ const p=pixels(image),{w,h,d}=p,eye=clamp(Math.round(w/Math.max(5,Math.round(s.scale||12))),12,Math.floor(w/2)),depth=(s.strength||68)/100,rand=rng(s.variation+33),out=cv(w,h),x=ctx(out),im=x.createImageData(w,h),dst=im.data,links=new Int32Array(w),row=new Uint8Array(w);
+ for(let y=0;y<h;y++){links.fill(-1);for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4,v=lum(d[i],d[i+1],d[i+2])/255,sep=clamp(Math.round(eye*(1-(1-v)*depth*.42)),8,eye),left=xx-Math.floor(sep/2),right=left+sep;if(left>=0&&right<w)links[right]=left;}
+  for(let xx=0;xx<w;xx++){const from=links[xx];row[xx]=from>=0&&from<xx?row[from]:(rand()>.5?255:0);const i=(y*w+xx)*4;dst[i]=dst[i+1]=dst[i+2]=row[xx];dst[i+3]=255;}}
+ x.putImageData(im,0,0);return out;
 }
 function cellular(image,s){
  const p=pixels(image),{w,h,d}=p,step=clamp(s.scale||12,4,28),cols=Math.ceil(w/step),rows=Math.ceil(h/step),rand=rng(s.variation+44),a=new Uint8Array(cols*rows),b=new Uint8Array(a.length);
@@ -135,10 +135,13 @@ function cellular(image,s){
  const out=cv(w,h),x=ctx(out);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#111';for(let y=0;y<rows;y++)for(let xx=0;xx<cols;xx++)if(a[y*cols+xx])x.fillRect(xx*step,y*step,step,step);return out;
 }
 function voronoi(image,s){
- const p=pixels(image),{w,h,d}=p,step=clamp(s.scale||12,6,36),rand=rng(s.variation+57),out=cv(w,h),x=ctx(out);
- x.fillStyle='#fff';x.fillRect(0,0,w,h);
- for(let y=0;y<h;y+=step)for(let xx=0;xx<w;xx+=step){const jx=(rand()-.5)*step*.7,jy=(rand()-.5)*step*.7,cx=clamp(xx+step/2+jx,0,w-1),cy=clamp(y+step/2+jy,0,h-1),i=(Math.round(cy)*w+Math.round(cx))*4,brightness=lum(d[i],d[i+1],d[i+2]);x.fillStyle='rgb('+brightness+','+brightness+','+brightness+')';const r=step*(.45+rand()*.25);x.beginPath();x.moveTo(cx+r,cy);for(let k=1;k<7;k++){const a=k*Math.PI/3;x.lineTo(cx+Math.cos(a)*r*(.8+rand()*.4),cy+Math.sin(a)*r*(.8+rand()*.4));}x.closePath();x.fill();}
- return out;
+ const p=pixels(image),{w,h,d}=p,step=clamp(s.scale||12,7,42),rand=rng(s.variation+57),cols=Math.ceil(w/step),rows=Math.ceil(h/step),sites=[];
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const sx=clamp((gx+.5)*step+(rand()-.5)*step*.8,0,w-1),sy=clamp((gy+.5)*step+(rand()-.5)*step*.8,0,h-1),i=(Math.round(sy)*w+Math.round(sx))*4;sites.push({x:sx,y:sy,r:d[i],g:d[i+1],b:d[i+2]});}
+ const out=cv(w,h),x=ctx(out),im=x.createImageData(w,h),dst=im.data;
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const gx=Math.floor(xx/step),gy=Math.floor(y/step);let best=Infinity,second=Infinity,site=null;
+  for(let sy=Math.max(0,gy-1);sy<=Math.min(rows-1,gy+1);sy++)for(let sx=Math.max(0,gx-1);sx<=Math.min(cols-1,gx+1);sx++){const q=sites[sy*cols+sx],dd=(q.x-xx)**2+(q.y-y)**2;if(dd<best){second=best;best=dd;site=q;}else if(dd<second)second=dd;}
+  const i=(y*w+xx)*4,edge=Math.sqrt(second)-Math.sqrt(best)<step*.12;dst[i]=edge?20:site.r;dst[i+1]=edge?20:site.g;dst[i+2]=edge?20:site.b;dst[i+3]=255;}
+ x.putImageData(im,0,0);return out;
 }
 function flow(image,s){
  const p=pixels(image),{w,h,d}=p,rand=rng(s.variation+61),out=cv(w,h),x=ctx(out),count=Math.round(400+(s.strength||68)*30),steps=clamp(Math.round(s.scale||12),4,45);
