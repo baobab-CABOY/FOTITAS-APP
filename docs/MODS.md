@@ -74,7 +74,7 @@ The 20-mod Transform Lab batch uses one dependency-free canvas engine (`src/core
 
 IDs: `riso`, `film-damage`, `stipple`, `glitch`, `pixel-sort`, `datamosh`, `displace`, `linocut`, `posterize`, `mosaic`, `moire`, `topography`, `slice`, `stereogram`, `cellular`, `voronoi`, `flow-field`, `ascii`, `droste`, `noise-lab`.
 
-All have Strength / Scale / Variation controls and deterministic output for the same source and settings. The app reads restored control values when rebuilding a transform. The test bench calls `FOTITAS_TRANSFORMS.apply(id, image, settings)`; the app calls `FOTITAS_TRANSFORMS.make(id, image)` so its existing HD recipe is attached to the transformed picture. They remain experimental until real-device and thermal-print review.
+All have Strength / Scale / Variation controls and deterministic output for the same source and settings. The app reads restored control values when rebuilding a transform. HD recipes rerender from the full source and cap the transform canvas at 1600 px on the long edge for memory and phone performance. The test bench calls `FOTITAS_TRANSFORMS.apply(id, image, settings)`; the app calls `FOTITAS_TRANSFORMS.make(id, image)` so its existing HD recipe is attached to the transformed picture. They remain experimental until real-device and thermal-print review.
 
 ### ON / OFF of the other mods
 OFF keeps the picture, ON puts it back (`modSet` in `host.js`) until another photo comes. A mod without its own picture gives `again()`. SHAPE mods exclude each other (`modShapes`).
