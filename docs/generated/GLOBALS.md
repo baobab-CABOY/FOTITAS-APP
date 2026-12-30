@@ -169,9 +169,13 @@ None.
 - `src/printers/pocket.js` (0)
 - `src/printers/labels.js` (0)
 - `src/printers/rongta.js` (0)
+- `src/printers/tspl.js` (0)
+- `src/printers/more.js` (0)
 - `src/app/unknown.js` (0)
 - `src/app/paper.js` (1): askPaper
 - `src/app/tune.js` (0)
+- `src/app/wide-label.js` (0)
+- `src/app/setups.js` (0)
 - `src/core/print-plan.js` (3): dotsOf, runPlan, softDots
 - `src/app/classic.js` (0)
 - `src/app/picker.js` (0)

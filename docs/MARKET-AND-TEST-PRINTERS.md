@@ -93,6 +93,26 @@ Existing owner-reported units first; purchase only to cover distinct protocol fa
 
 Prices are rough shopping budgets, not live Canadian delivered quotes. The six-family coverage is a test strategy, not a proven percentage of all printers. Peripage and Paperang should wait until a Classic-Bluetooth bridge/native transport is available.
 
+## 5b. What to test next (2026-12-30)
+
+**Owned (owner's list):** PeriPage A6, Phomemo M110, T02, M02S, Clabel CT221D, Beeprt BY-480BT, and those in `STATUS.md` (M02X, C9, SC03h, B1, Rongta R22A, M221). **Owned, no print recorded yet: T02, M02S.**
+
+**To buy: one printer per driver that never printed for us.** Order = how common, and how much one print would prove. The order is a judgement, not a measurement.
+
+| # | Printer | Proves | Note |
+|---|---|---|---|
+| 1 | Nelko P21 | `label2`, 12 mm labels | "10K+ bought in past month" on Amazon.com, seen 2026-12-30 |
+| 2 | LX-D02 / Dolewa ("Fun(ny) Print") | `funny2` | MiniPrint calls it Xiqi. The box rarely says it: look for the app name Funny Print |
+| 3 | YHK (sold as anko and others) | `yhk` | Bluetooth name starts with YHK |
+| 4 | Marklife P12 or P15 | `marklife2` | |
+| 5 | Phomemo D30, or P12 | `dq`, or `phtape` | |
+| 6 | Luck Jingle mini, or a Fichero | `luck2`, or `aiyin2` | |
+| 7 | Niimbot D11 or D110 | the narrow Niimbot jobs | B1 is the only Niimbot printed |
+| 8 | Paperang P2 | `paperang2`, 300 dpi | Often Classic Bluetooth only: Chrome on the Mac, not the iPhone |
+| 9 | A 58 mm receipt printer that says BLE or iPhone | `escpos2` | Without BLE it cannot work on an iPhone |
+
+Less common, later: MakeID, Supvan / Katasymbol, DYMO LetraTag 200B, Detonger, Instax Link.
+
 ## 6. Strategic implications
 
 - Do not sell compatibility as universal. Publish a verified model list based on successful real prints.

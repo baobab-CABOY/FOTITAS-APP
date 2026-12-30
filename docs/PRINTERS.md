@@ -33,12 +33,12 @@ How to read "Proof":
 | Marklife L11 | P12, P15 (and P7, P11) | `10 FF` commands, plain picture | BLE FF00, credits on FF03 | `marklife2` | in app | Printed by others (P12, P15) |
 | Marklife YXQ | S2, P50, S8, X2, D210… | `1F` commands, zip-compressed picture, **a different order per model** | BLE FF00 | `marklife2` | in app; S2 has its own order | Printed by others (S2 only) |
 | Marklife JBIG | D100, D200, X4, L100, X8, U210 | JBIG-compressed picture | BLE / Classic | none | not possible yet | Nobody has a working encoder |
-| **Phomemo M832 (A4)** | M832 | same words as the M02 family, 300 dpi, whole page in one block | "M832" over Classic; BLE unknown | none | **to build** | Printed by others |
+| **Phomemo M832 (A4)** | M832, M832D | same words as the M02 family, 300 dpi, whole page in one block | "M832" over Classic; FF02 over BLE is a hint in one project | `m832` | V1.10.1 | Printed by others |
 | Phomemo tape | P12, A30 | six start commands + block | BLE FF00 | `phtape` | in app | Read only |
 | Funny Print | LX-D, BH-01 | check answer, numbered packets | BLE FFE6 | `funny2` | in app | Read only |
 | Others | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 | in app | Mixed |
-| **YHK** | `YHK-xxxx`, anko JLR-79430 | ESC/POS picture blocks + `1D 49 F0` darkness, **needs flow control** | BLE ISSC 49535343 (advertises AF30), Classic | none (falls to `escpos`; `mini2` CorePrint is near) | **to build** | Printed by others (BLE and USB) |
-| **Clabel** | CT221D, probably CT221B, CT230B | unknown; the maker's CT230B page says TSPL and ESC/POS | Bluetooth, channel unknown | none | **log needed** | Unknown |
+| **YHK** | `YHK-xxxx`, anko JLR-79430 | ESC/POS picture blocks + `1D 49 F0` darkness, **needs flow control** | BLE ISSC 49535343 (advertises AF30), Classic | `yhk` | V1.10.1 | Printed by others (BLE and USB) |
+| **TSPL labels and rolls** | Clabel CT221D (CT221B, CT320 by name only), Beeprt BY-480BT / BY-482BT / BY-426 | TSPL text, 0 = black | BLE ISSC 49535343, 18F0, FFF0 | `tspl2` (new); `tspl` | V1.10.1 | **Printed by us with the older `tspl`** (both, V1.10.0, owner log 2026-12-30; too much blank paper, Beeprt 48 mm wide only). `tspl2`: not printed yet |
 | Poooli | L1, L2, L3 | own language, **not** proven to be Paperang | Classic in the one write-up found | none | wait | Unknown to us (page could not be opened) |
 
 ## 2. To do, in order
@@ -52,12 +52,12 @@ The 18 V2 drivers are live since V1.9.3 (owner, 2026-12-23). None of them has pr
 | 3 | **Done in the next version:** an unknown printer is asked about before M02X commands are sent (`src/app/unknown.js`) | Any unknown FF00 printer got the M02X driver, with a warning only in the log | Seen in simulation. Owner decided 2026-12-23: ask first |
 | 4 | **S2 done in V1.9.3:** captured order, tested. Still open: P50 group, its own order | S2 capture: `1F 70 01 d`, `10 FF F1 02`, picture, `1D 0C`, `10 FF F1 45`. PR 35 sent one mixed order to S2, P50, P80 and D-models | S2 high; P50 and others only read |
 | 5 | **Done in V1.9.3:** Marklife D100, D200 no longer get the zip picture. A plain `D100` still goes to a cat driver there | PR 35 sent them the zip picture. One project lists D100 as JBIG, another puts D100 and D200 together on a separate closed library. The plain name `D100` goes to a cat driver | Medium: nobody printed on one |
-| 6 | Phomemo M832 | `1F 11` paper, `1F 11 02` darkness, `1F 11 35 00`, one `GS v 0`, feed `1B 64`. Never use these bytes on an M02X | High for Classic; BLE unknown |
+| 6 | **Built in V1.10.1:** Phomemo M832 | `1F 11` paper, `1F 11 02` darkness, `1F 11 35 00`, one `GS v 0`, feed `1B 64`. Never use these bytes on an M02X | High for Classic; BLE unknown |
 | 7 | Names missing: ET-Z0535, Jammuk_S2, M50 (like S2); LP25, BARABOGOP12 (like P12) | Same hardware under another name | Listed by one project, untested |
 | 8 | Label sizes missing (§4) | From the owner's spreadsheet | Sizes only, no risk to a printer |
-| 9 | YHK: own driver (100-row bands, at most two waiting, each confirmed) | Only language on MiniPrint's list without a proper driver here (`PRINTER-PROTOCOLS.md` §15) | High for one model printed by its author |
-| 10 | Clabel CT221D: name + language | Seen in MiniPrint by the owner 2026-12-30; unknown to FOTITAS | Low: no log yet |
-| 11 | Names: `DOLEWA` (like LX-D), `M100` (like M110) | Same hardware families under another name | Listed by other projects, untested here |
+| 9 | **Built in V1.10.1:** YHK, own driver with flow control | `PRINTER-PROTOCOLS.md` §15 | High for one model printed by its author; no print by us |
+| 10 | **Built in V1.10.1:** Clabel CT221D and Beeprt BY-480BT, driver `tspl2` | Owner logs 2026-12-30, `PRINTER-PROTOCOLS.md` §16 | Language sure (printed with `tspl`); pulling the paper back and the wide page are not printed yet |
+| 11 | **Built in V1.10.1:** names `DOLEWA` (like LX-D), `M100` (like M110) | Same hardware families under another name | Listed by other projects, untested here |
 
 R22 facts to build from (typedrat/rongta has **no licence**: facts only, write our own code): packet `A3 1E 1C 00 len type class sub len data crc`; ask `01/01` and `01/06`; answer with 16 characters of MD5(serial + fixed text); darkness `05/04` = `03 08 0–15`; picture `05/0B`, `05/0E`, `05/0D`, `05/0C`, Huffman-compressed, 1 = black, 384 dots. Finished = "printing" then "idle", never the first "idle".
 
@@ -104,7 +104,7 @@ Spreadsheet errors: its calculator shows 0 padding for a 50 mm label, but 50 mm 
 Written by a script from the app itself. After a printer change: `cd tests && npm ci`, then `node scripts/printer-table.cjs`. Which driver a Bluetooth name gets: `node scripts/printer-table.cjs --detect NAME`. Run the script again after every printer change.
 
 <!-- generated:start (node scripts/printer-table.cjs) -->
-280 model rows, 32 drivers.
+289 model rows, 35 drivers.
 
 ### `aiyin2`
 
@@ -232,7 +232,7 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
 |---|---|---|---|
-| Funny Print LX-D / BH-01 | 384 | 203 | `LX-D` `BH-01` `LX-D02` `LX-D2` `LX-D3` `LX-D5` |
+| Funny Print LX-D / BH-01 | 384 | 203 | `LX-D` `DOLEWA` `BH-01` `LX-D02` `LX-D2` `LX-D3` `LX-D5` |
 
 ### `gb0x`
 
@@ -319,6 +319,13 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Phomemo M220 / M221 (labels) | 576 | 203 | `M220` `M221` `Q054` `Q155` |
 | Phomemo M221 (labels) | 576 | 203 | `M221` `Q218` |
 | Phomemo label printer (Q-name) | 384 | 203 | `Q0` `Q1` `Q2` |
+| Ponek / Aimotech M100 (labels) | 384 | 203 | `M100` `CY-M100` |
+
+### `m832`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Phomemo M832 / M832D (A4, 2352 dots) | 2352 | 300 | `M832` |
 
 ### `makeid`
 
@@ -535,11 +542,28 @@ Written by a script from the app itself. After a printer change: `cd tests && np
 | Rongta RP410 / RP420 / RP425 (4-inch, TSPL) | 832 | 203 | `RP410` `RP420` `RP421` `RP425` `RP4` |
 | Rongta / Rekdom label printer (TSPL) | 384 | 203 | `RONGTA` `Rongta` `REKDOM` `Rekdom` `RT-L` `RTL` |
 
+### `tspl2`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| Clabel CT221D / CT221B (2 inch) | 384 | 203 | `CT221` `Clabel 221` `CLABEL` |
+| Beeprt BY-480BT / BY-482BT / BY-426 (4 inch) | 864 | 203 | `BY-480` `BY-482` `BY-426` `Beeprt` `PEDOOLO` |
+| Clabel CT320B / CT320D (3 inch) | 576 | 203 | `CT320` |
+| Other TSPL printer, 2 inch (48 mm) | 384 | 203 | picked by hand |
+| Other TSPL printer, 3 inch (72 mm) | 576 | 203 | picked by hand |
+| Other TSPL printer, 4 inch (104 mm) | 832 | 203 | picked by hand |
+
 ### `v5c`
 
 | Model | Dots | dpi | Bluetooth names (first 8) |
 |---|---|---|---|
 | Cat YTB01 (V5C, 56 88) | 384 | 203 | `YTB01` |
+
+### `yhk`
+
+| Model | Dots | dpi | Bluetooth names (first 8) |
+|---|---|---|---|
+| YHK mini printer (58 mm) | 384 | 203 | `YHK` |
 
 ### Recognised, no driver yet
 

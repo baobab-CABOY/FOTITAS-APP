@@ -17,6 +17,8 @@ Full report, including the projects used for facts only: `docs/PRINTER-PROTOCOLS
 - **flutter_lpapi_printer**, https://github.com/tony-cloud/flutter_lpapi_printer, Copyright (c) 2026 Tony Lu: Detonger (`labels.js`)
 - **InstaxBLE**, https://github.com/javl/InstaxBLE, Copyright (c) 2023 Jasper van Loenen: Instax Link (`labels.js`)
 - **RongtaBleSdk**, https://github.com/wagenheimer/RongtaBleSdk, Copyright (c) 2026 Cezar Wagenheimer: CPCL picture for the RPP30 (`labels.js`)
+- **Gnzlt/ThermalPrinter**, https://github.com/Gnzlt/ThermalPrinter, Copyright (c) 2026 Gnzlt: YHK order of commands and flow control (`more.js`)
+- **Thermal Banner Printer**, https://github.com/creuzerm/ThermalBannerPrinter, Copyright (c) 2026 Thermal Banner Printer Contributors: Phomemo M832 order of commands (`more.js`)
 - **python-paperang**, https://github.com/tinyprinter/python-paperang, Copyright (c) 2017 ihc童鞋@提不起劲: Paperang frames (`pocket.js`)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:

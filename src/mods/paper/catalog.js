@@ -79,8 +79,9 @@ function lfIntegral(o){ if(o.__I) return o.__I; const w = o.w, h = o.h, I = new 
    shapes mask the print; the view shows the margin and a red line on the label edge. Print bytes keep the same layout as before. */
 labelFit = function(o, nat){
   if(!labelOn() || !o || o.color || o.labelFit) return o;
-  const W = Math.min(384, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8)), bp = Math.round((+LBL.bleed || 0) * 8);
-  const md = (typeof modelOf === 'function') ? modelOf(($('printerModel') || {}).value) : null, HW = Math.max(8, Math.floor(Math.min(384, md && md.w ? md.w * 203 / (md.dpi || 203) : 384) / 8) * 8);
+  const CAP = window.__labelCap || 384;   /* src/app/wide-label.js: the whole head, only while a wide label is made for the printer */
+  const W = Math.min(CAP, Math.round(labelLock.wMm * 8 / 8) * 8), H = Math.max(8, Math.round(labelLock.hMm * 8)), bp = Math.round((+LBL.bleed || 0) * 8);
+  const md = (typeof modelOf === 'function') ? modelOf(($('printerModel') || {}).value) : null, HW = Math.max(8, Math.floor(Math.min(CAP, md && md.w ? md.w * 203 / (md.dpi || 203) : CAP) / 8) * 8);
   const PW = Math.min(HW, W + 2 * bp), PH = H, LH = H + 2 * bp, L = LBL.orient === 'L', CW = L ? LH : PW, CH = L ? PW : LH;
   const Wv = Math.min(W, PW), vb = Math.max(0, Math.round((PW - Wv) / 2));
   const I = L ? {x: bp, y: vb, w: H, h: Wv} : {x: vb, y: bp, w: Wv, h: H};   /* the real label inside the composition */
@@ -119,14 +120,14 @@ labelFit = function(o, nat){
   /* 4. shapes: clear what is outside the die-cut (grown by the safe margin so a small drift never shows white) */
   if(SHAPED(sh)){ const gx = (I.w + 2 * bp) / I.w, gy = (I.h + 2 * bp) / I.h;
     for(let y = 0; y < CH; y++) for(let x = 0; x < CW; x++){ const u = .5 + ((x + .5 - I.x) / I.w - .5) / gx, v = .5 + ((y + .5 - I.y) / I.h - .5) / gy; if(!(L ? shapeIn(sh, 1 - v, u) : shapeIn(sh, u, v))) comp[y * CW + x] = 0; } }
-  /* 5. print buffer (same layout as V1.8.2): 384 wide, label length rows, landscape turned 90° for the head */
+  /* 5. print buffer (same layout as V1.8.2): CAP wide, label length rows, landscape turned 90° for the head */
   const left = LBL.al === 'left' || (typeof LEFT_ALIGNED !== 'undefined' && LEFT_ALIGNED.includes(($('printerModel') || {}).value) && PW < HW);
-  const m = new Uint8Array(384 * PH), ox = left ? 0 : (384 - PW) >> 1, nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
+  const m = new Uint8Array(CAP * PH), ox = left ? 0 : (CAP - PW) >> 1, nx = Math.round((+($('labelNudgeX') || {}).value || 0) * 8), ny = Math.round((+($('labelNudgeY') || {}).value || 0) * 8);
   for(let y = 0; y < PH; y++){ const ty = y + ny; if(ty < 0 || ty >= PH) continue;
-    for(let x = 0; x < PW; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= 384) continue; const yy = y + bp, v = L ? comp[(CH - 1 - x) * CW + yy] : comp[yy * CW + x]; m[ty * 384 + tx] = v; } }
+    for(let x = 0; x < PW; x++){ const tx = ox + x + nx; if(tx < 0 || tx >= CAP) continue; const yy = y + bp, v = L ? comp[(CH - 1 - x) * CW + yy] : comp[yy * CW + x]; m[ty * CAP + tx] = v; } }
   /* 6. the view: the whole composition with the margin, plus a guide (red label edge, dashed safe line, spine) */
   const guide = {I, bp, sh, zoned, L, sp, zl, safe: SHAPED(sh) ? 14 : 0, rad: Math.round((+LBL.rad || 0) * 8)};
-  return {mono: m, w: 384, h: PH, labelFit: true, native, W: PW, view: {mono: comp, w: CW, h: CH, guide}};
+  return {mono: m, w: CAP, h: PH, labelFit: true, native, W: PW, view: {mono: comp, w: CW, h: CH, guide}};
 };
 function drawLabelGuide(x, G, vw, vh){
   const I = G.I, k = vw / Math.max(1, (G.I.x * 2 + G.I.w)); void k;

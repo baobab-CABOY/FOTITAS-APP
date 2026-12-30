@@ -497,12 +497,12 @@ MiniPrint (App Store id 6758412942, Google Play `com.mini.priner.cat.printer.blu
 | Xiqi | `funny2` | have, unverified. Xiqi / DOLEWA make the LX-D printers of the Funny Print app. A `DOLEWA` name on FFE6 already gets `funny2` in simulation, but has no model row |
 | Paperang | `paperang`, `paperang2` | have, unverified |
 | PeriPage | `peripage` | have; printed by us (one unit) |
-| **YHK** | none of its own | **missing**, see below |
+| **YHK** | `yhk` since V1.10.1 (was: missing) | unverified, see below |
 | ESC/POS | `escpos`, `escpos2` | have, unverified |
 | PrintMaster | `m110`, `dq`, `phtape` | have; M110 printed by us. Print Master is the app for Phomemo label printers |
 | Quyin | `m02x`, `phomemo`, `m110`, `tspl` / `label2` | mostly have. Quyin (Zhuhai Quin) is the maker of Phomemo. Its LZO-compressed TSPL label printers (D450BT…) are not built |
 
-Widths: 300, 384, 576, 864, 1600, 1664, 2400. We have 384, 576, 864, 1600, 1632, 1664, 1728, 2448, 2496 and others. No 300 row and no 2400 row (the M832 class, still to build). A width is a setting, not a language.
+Widths: 300, 384, 576, 864, 1600, 1664, 2400. We have 384, 576, 864, 1600, 1632, 1664, 1728, 2448, 2496 and others. No 300 row; the 2400 class is the M832 (2352 dots, V1.10.1). A width is a setting, not a language.
 Ours and not on its list: Niimbot, Rongta R22A, Luck, Marklife, TSPL / ZPL / CPCL, Detonger, MakeID, LetraTag, Supvan, Instax, P-touch.
 
 ### YHK: facts to build from
@@ -514,7 +514,7 @@ Ours and not on its list: Niimbot, Rongta R22A, Luck, Marklife, TSPL / ZPL / CPC
 - In FOTITAS today (simulation): `YHK-3A5F` on ISSC gets `escpos`. TiMini's current list puts YHK with the CTP-500 / CorePrint clones; our `instaprint_core` recipe sends the same commands, at darkness 12 / 15 / 18 and without the confirmed bands.
 
 ### Clabel CT221D: what is known
-203 dpi, 48 mm (384 dots), 50 mm/s, labels with gaps, "Clabel trade" app. The maker's page for the CT230B names TSPL and ESC/POS; for the CT221D the language is **not found**. In FOTITAS today (simulation): ISSC → `escpos`; FF00 → the "Unknown printer" question. Next: a connection log.
+203 dpi, 48 mm (384 dots), 50 mm/s, labels with gaps, "Clabel trade" app. The maker's page for the CT230B names TSPL and ESC/POS; for the CT221D the language is **not found**. In FOTITAS today (simulation): ISSC → `escpos`; FF00 → the "Unknown printer" question. **Answered by the owner's log the same day: TSPL, §16.**
 
 ### Sources
 
@@ -527,5 +527,47 @@ Ours and not on its list: Niimbot, Rongta R22A, Luck, Marklife, TSPL / ZPL / CPC
 | [mckennajp/label_maker](https://github.com/mckennajp/label_maker) | `3eacb6f` | none found: facts only | M100 = Quyin, M110 class |
 | [thermal-label/labelife](https://github.com/thermal-label/labelife) | `72bcf85` | MIT | Quyin / Aimo family, LZO; its models are untested |
 | [hktonylee/d450bt-driver](https://github.com/hktonylee/d450bt-driver) | search result only | not checked | Quyin D450BT, TSPL with LZO |
-| [creuzerm/ThermalBannerPrinter](https://github.com/creuzerm/ThermalBannerPrinter) | search result only | not checked | M832 / M08F, 300 dpi, 2352 dots |
+| [creuzerm/ThermalBannerPrinter](https://github.com/creuzerm/ThermalBannerPrinter) | `97e548a` | MIT | M832: `docs/protocols/1f11-gsv0.md` |
 | [Clabel CT230B](https://manuals.plus/clabel/ct230b-label-printer-manual), [CT221D manual](https://m.media-amazon.com/images/I/A1ROiI4cgPL.pdf) | search result only | – | Clabel facts above |
+
+## 16. TSPL on the Clabel CT221D and the Beeprt BY-480BT (owner logs, 2026-12-30, V1.10.0, Chrome on a Mac)
+
+**What the logs show**
+
+| | Clabel CT221D (`CT221D-3LNO`) | Beeprt BY-480BT (`BY-480BT_9902-LE`) |
+|---|---|---|
+| Channels | ISSC `49535343-fe7d…` (write `…8841…`), `18F0` / `2AF1` | FEE7, FFF0, ISSC, 180A: the same layout as the BY-482BT in Jordan-Dev-Stuff/Label-Printer |
+| Old name detection | `escpos`, a guess | `escpos`, a guess |
+| ESC/POS | sent three times on 40 × 30 labels | "none": nothing came out |
+| TSPL (`tspl`) | "ok" | printed |
+| Owner's words | 58 mm paper fine, "too much blank paper in between prints"; labels "wouldn't stay aligned", "printing and stopping" | the same blank paper, "at the start"; "couldn't print wider or smaller than 58mm paper" |
+
+**Causes**
+1. *Labels in chunks, not aligned:* the log has the label jobs at 06:47 going out as ESC/POS (384 × 240 rows), not TSPL. ESC/POS prints while the data arrives and does not look for the gap. The hand-picked `tspl` was forgotten at the reconnect, because only V2 drivers were remembered. Proven in simulation (`t36`).
+2. *48 mm only:* the page was always 384 dots; the paper settings only reached the M221. The BY-482BT's own driver file says head 108 mm (863 dots), paper 3 to 110 mm, up to 1000 mm long, gap 3 mm.
+3. *Blank paper:* most likely the way from the print head to the tear bar. TSPL printers push a finished print out to the bar (`SET TEAR ON`); on a roll these two seem to start the next print from there. **A guess from the TSPL manual and the owner's description, not measured.**
+
+**The `tspl2` driver:** `SIZE` (roll or label, real width) · `GAP` 2 or 3 mm on labels, 0 on a roll · `DIRECTION 1,0` · `REFERENCE 0,0` · `SET TEAR ON` · `DENSITY` as before · `SPEED 2` · `CLS` · `BITMAP` (bands of 512 rows) · on a roll `BACKFEED n` (dots; 10 mm to start with, slider 0 to 20 mm; never in a stopped job) · `PRINT 1,1`. Stop = `CLS`, nothing is printed. On a 40 × 30 label the picture and the order are the same as the older driver that printed (`t36`); only `SET TEAR ON` is new.
+**Careful:** pulling back further than the distance from the head to the tear bar can make the printer lose the paper. TSC's manual warns about jams. Models never seen start at 0.
+Not known: the real head-to-bar distance; whether `BACKFEED` is obeyed; the longest picture a CT221D takes; the order of the pieces of a picture longer than 30 cm. Endless strips are sent piece by piece and still get the blank paper.
+
+| Source | Commit | Licence | Used for |
+|---|---|---|---|
+| [Jordan-Dev-Stuff/Label-Printer](https://github.com/Jordan-Dev-Stuff/Label-Printer) `docs/protocol.md` | `51ae021` | MIT | BY-482BT: channels, head, order, seen on a real one. Facts only |
+| [RunTheWall/tspl-cups-driver](https://github.com/RunTheWall/tspl-cups-driver) | `1afbd69` | MIT | Looked at: other TSPL printers stop short of the tear bar on a roll |
+| [hktonylee/d450bt-driver](https://github.com/hktonylee/d450bt-driver) | `7f0b2f6` | GPL-2.0: facts only | `SET TEAR ON` is sent by a maker's driver |
+| [TSC TSPL / TSPL2 manual](https://shop.mediaform.de/media/wysiwyg/downloads/armilla/TSC_TSPL_TSPL2_Programming.pdf) | – | published manual | `BACKFEED`, `SET TEAR`, `GAP` |
+
+## 17. V1.10.1 printed on the CT221D and the BY-480BT (owner logs and photos, 2026-12-30, Chrome on a Mac): what was wrong
+
+| Seen on paper | Cause | V1.10.2 |
+|---|---|---|
+| Negative on both, black around the picture | **On both printers a 1 in `BITMAP` is black.** The TSPL manual and three other drivers say 0. Proof: our white margin (all ones) came out black | `ink1` on their rows (also CT221B, CT320, BY-482BT and BY-426: a guess, same makers; the BY-482BT notes of another project say the opposite). Other TSPL printers keep the manual's way; a switch per printer turns it round |
+| Clabel on a roll: words | The printer was in receipt mode, where it speaks ESC/POS. Its manual names a gap label mode, a continuous label mode and a ticket mode; change = function button held while switching on | On a roll the Clabel gets ESC/POS. A switch goes back to TSPL |
+| Clabel labels: picture about 6 mm to one side, cut off there (measured on the photo: 33 to 34 of 40 mm) | The page was as wide as the label (`SIZE 40`); the Clabel does not put such a page in the middle of the label. Its manual says to push the roll against the left side | The page is the whole head (`SIZE 48`), nothing is cut at the label edge, and "Find where my label lies" prints a ruler. **Where the middle really is: not known until that print** |
+| Clabel labels: sometimes over two labels | Not proven. Two suspects: `SET TEAR ON`, new in V1.10.1 and sent before every job; or the printer in its continuous label mode, which does not look for gaps | `SET TEAR` is gone from normal jobs; button "Learn the gap" sends `GAPDETECT` |
+| Beeprt: another size with the dither off | That picture took a path that stayed 48 mm wide | Same width for every look |
+
+**Did V1.10.1 change the colours?** No: the picture bytes were the same as in the older `tspl` driver (`t36` compares them). What changed: FOTITAS now chose TSPL by itself, where the Clabel got ESC/POS before, and nobody had looked at the polarity on paper. The test only proved "same as before", not "right".
+Blank paper on the Beeprt: about 25 to 30 mm between prints on the photo. Whether `BACKFEED` does anything is still not known.
+Sources: [CT221D manual](https://m.media-amazon.com/images/I/A1ROiI4cgPL.pdf), [installation guide](https://manualspro.net/182931-clabel-ct221d-label-printer-installation-guide), the owner's photos.

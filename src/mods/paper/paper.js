@@ -29,7 +29,7 @@ $('btnOrient').addEventListener('click', () => lpOrient(LBL.orient === 'L' ? 'P'
 /* alignment test: the label outline, a centre cross and ticks every 5 mm, through the normal label path (bleed hidden) */
 $('lpTest').addEventListener('click', async () => {
   if(!labelLock){ log('Choose a label size first.', 'warn'); return; } if(!printerReady()){ log('Connect the printer first.', 'warn'); return; }
-  const L = LBL.orient === 'L', W = Math.min(384, labelLock.wMm * 8), H = labelLock.hMm * 8, vw = L ? H : W, vh = L ? W : H, c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d');
+  const L = LBL.orient === 'L', W = Math.min(window.wideLabelHead ? wideLabelHead() : 384, labelLock.wMm * 8), H = labelLock.hMm * 8, vw = L ? H : W, vh = L ? W : H, c = document.createElement('canvas'); c.width = vw; c.height = vh; const x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, vw, vh); x.strokeStyle = '#000';
   for(let k = 0; k <= 4; k++){ x.lineWidth = k ? 1 : 2; x.strokeRect(k * 8 + (k ? 0.5 : 1), k * 8 + (k ? 0.5 : 1), vw - k * 16 - (k ? 1 : 2), vh - k * 16 - (k ? 1 : 2)); }   /* V1.8.3: frames at 0, 1, 2, 3, 4 mm: count the missing lines on each side */
   x.lineWidth = 2; x.beginPath(); x.moveTo(vw / 2, vh / 2 - 20); x.lineTo(vw / 2, vh / 2 + 20); x.moveTo(vw / 2 - 20, vh / 2); x.lineTo(vw / 2 + 20, vh / 2); x.stroke();
