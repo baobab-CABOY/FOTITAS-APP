@@ -51,6 +51,7 @@ const PRINTERS=[
  {id:'aiyin2',   dev:'PD-A4_1',     model:'aiyin2',   svc:'ff00',  note:'V2 driver: PD-A4 roll (unverified)'},
  {id:'label2',   dev:'RP425_1',     model:'label2',   svc:'ff00',  force:true, note:'V2 driver: Rongta RP425 in ZPL (unverified)'},
  {id:'detonger', dev:'DETONG',      model:'detonger', svc:'ff00',  note:'V2 driver: Detonger labels (unverified)'},
+ {id:'tspl2',    dev:'CT221D-3LNO', model:'tspl2',    svc:'18f0',  note:'V2 driver: Clabel CT221D, TSPL on a roll (unverified)'},
  {id:'custom',   dev:'MTP-II',      model:'custom',   svc:'18f0',  force:true, profile:'escpos', note:'Printer profile (★) from the built-in ESC/POS template (unverified)'},
 ];
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);

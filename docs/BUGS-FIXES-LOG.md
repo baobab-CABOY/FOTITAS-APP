@@ -357,3 +357,8 @@ Top bar and order · capture order · no `btnBanner` · scan modes `v h r` · ra
 - **Fix:** `docs/supabase/v192_anon_read_fix.sql` splits each into a signed-out policy without `is_admin()` and a signed-in policy with the old rule (same visible rows). **Applied 2026-12-18** (`fotitas_v192_anon_read_fix`, owner OK); signed-out and signed-in selects checked, no error.
 - **Test after applying:** the same `set local role anon` selects return counts; Community ideas and mods load while signed out.
 
+## 2026-12-30 · V1.10.1: Clabel CT221D, Beeprt BY-480BT (Claude, owner logs)
+- **Hand-picked driver forgotten:** an older driver chosen by hand (or found with Connect your own printer) was gone at the next connection, so a CT221D went back to ESC/POS. Cause: `learn()` in `src/printers/core.js` kept V2 drivers only. Fix: also older ones, when no table knows the name. Test: `t36` memory.
+- **Never wider than 48 mm on a 4-inch printer:** the page was 384 dots everywhere but the M221, and `labelFit` had the same limit built in. Fix: `tspl2` + `src/app/tune.js` (roll = page) + `src/app/wide-label.js`. Test: `t36`, 50 to 107 mm rolls and a 100 × 150 label.
+- **Blank paper between prints on a roll:** `BACKFEED` before the print, slider per printer. **Not proven: needs the owner's print.**
+- **Stop in a TSPL picture** left the printer waiting for the rest. Fix in `tspl2`: the band is filled up, then `CLS`. The older `tspl` is unchanged.

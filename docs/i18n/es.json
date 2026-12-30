@@ -510,6 +510,7 @@
  "Cool pause between prints (sec)": "Pausa de enfriamiento entre impresiones (s)",
  "Cool-down half-life, s (guess, tune it)": "Vida media del enfriamiento, s (estimación, ajústalo)",
  "Cool-off between prints": "Enfriamiento entre impresiones",
+ "Pull the paper back before printing": "Retroceder el papel antes de imprimir",
  "Copied. Paste it to Claude, add what you saw on the paper, then paste the answer below.": "Copiado. Pégalo a Claude, añade lo que viste en el papel y pega la respuesta abajo.",
  "Copies": "Copias",
  "Copy a sticker on your iPhone (touch and hold → Copy), then tap here": "Copia una pegatina en tu iPhone (mantén pulsado → Copiar) y toca aquí",

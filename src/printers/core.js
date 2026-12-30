@@ -105,8 +105,8 @@
       progress: p => { $('info').textContent = 'Printing… ' + Math.min(100, Math.round(p * 100)) + '%'; }};
   }
 
-  async function job(drv, mono, w, h, jobId){
-    const md = modelOf(drv.id) || V2.byName(drv.id, (dev && dev.name) || '') || drv.models[0], c = context(drv, md, jobId), k = c.k; k.fault = null; k.error = null; k.next = 0;
+  async function job(drv, mono, w, h, jobId, back){
+    const md = modelOf(drv.id) || V2.byName(drv.id, (dev && dev.name) || '') || drv.models[0], c = context(drv, md, jobId), k = c.k; c.back = back || 0; k.fault = null; k.error = null; k.next = 0;
     c.media = labelMedia(); c.level = Math.max(1, Math.min(5, 1 + Math.round(regInten() / 44.5)));   /* 1 light … 3 normal (the app's default) … 5 dark */
     const fe = $('feed'); c.feed = fe.value === fe.defaultValue ? null : Math.max(0, Math.min(255, +fe.value | 0));
     if(drv.prepare) await drv.prepare(c);
@@ -116,7 +116,7 @@
     k.busy = true;
     try{
       for(let y = 0, i = 0; y < f.h && !c.stopped(); y += step, i++){
-        const rows = Math.min(step, f.h - y), dots = monoDots(f.m, y * f.w, (y + rows) * f.w);
+        const rows = Math.min(step, f.h - y), dots = monoDots(f.m, y * f.w, (y + rows) * f.w) * (drv.page ? 384 / Math.max(384, f.w) : 1);   /* a wide page: the same heat per mm of head */
         if(safe){ const left = Math.max(5, 100 - dots / heatBudget() * 100); if(heatTick() > left) await heatWait(left, jobId); if(c.stopped()) break; }   /* pauses only between closed jobs */
         const seg = {m: f.m.subarray(y * f.w, (y + rows) * f.w), w: f.w, h: rows, first: !i, last: y + rows >= f.h, index: i, total: Math.ceil(f.h / step)};
         if(!c.dry) heatAdd(dots);
@@ -144,7 +144,8 @@
           if(w !== 384) throw new Error('Width must be 384');
           if(refused((dev && dev.name) || '')) throw new Error(drv.name + ' refused: these bytes are reported to jam or brick an M02X. Use the M02X driver.');
           regState.paused = false; if(regDry()) log('DRY RUN: nothing will be sent to the printer', 'ok');
-          await job(drv, mono, w, h, jobId); regDryEnd(); log(drv.name + ': job sent' + (regStop(jobId) ? ' (stopped early)' : ''), 'ok');
+          const g = drv.page && window.tunePage ? tunePage(mono) : null, p = g && g.p;   /* src/app/tune.js: a page as wide as the paper */
+          await job(drv, p ? p.mono : mono, p ? p.w : w, p ? p.h : h, jobId, g ? g.back : 0); regDryEnd(); log(drv.name + ': job sent' + (regStop(jobId) ? ' (stopped early)' : ''), 'ok');
         };
         const run = tail.then(go); tail = run.catch(() => {}); return run;
       }};
@@ -159,9 +160,12 @@
     return out.sort((a, b) => b.best - a.best).map(x => x.m);
   }
   const KEY = 'fotitasDriverFor', memory = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(_){ return {}; } };
+  const namedOld = n => modelMatches(n).length > 0 || !!printerByName(n);
   const oldDetect = detectModel;
   detectModel = function(){
     const name = (dev && dev.name) || '', keep = memory()[name];
+    const o = keep && !DRV[keep.drv] && REG[keep.drv];   /* an older driver, chosen by hand for a printer nobody knows by name */
+    if(o && o.find && o.find() && !namedOld(name)){ curModel = MODEL_BY_ID[keep.model] || PRINTER_MODELS.find(m => m.drv === keep.drv) || null; log('Using the driver you chose for this printer: ' + o.name, 'ok'); return keep.drv; }
     if(keep && DRV[keep.drv] && find(DRV[keep.drv])){ curModel = MODEL_BY_ID[keep.model] || hits(name, keep.drv)[0] || DRV[keep.drv].models[0]; log('Using the driver you chose for this printer: ' + DRV[keep.drv].label, 'ok'); return keep.drv; }
     const old = oldDetect.apply(this, arguments), by = printerByName(name), known = modelMatches(name).some(m => m.drv === old) || !!(by && by.id === old);   /* known = the older table itself says this driver, not a guess from the services */
     if(old && (known || old === 'tiny' || (old === 'cat' && !hits(name).length))) return old;
@@ -174,10 +178,12 @@
     if(d && (!curModel || curModel.drv !== id)) curModel = hits((dev && dev.name) || '', id)[0] || d.models[0];
     return oldFill.call(this, keep || !!d);
   };
-  /* a V2 driver picked by hand is remembered for this printer; picking an older one forgets it */
-  const learn = () => { const name = dev && dev.name, id = $('printerModel').value; if(!name || !dev.gatt || !dev.gatt.connected) return;
-    const all = memory(); if(DRV[id]) all[name] = {drv: id, model: curModel && curModel.drv === id ? curModel.id : ''}; else delete all[name];
+  /* a driver picked by hand is remembered for this printer; an older one only when no table knows the name (else picking it just forgets the V2 choice).
+     Owner log 2026-12-30: a CT221D that printed with `tspl` went back to ESC/POS at the next connection */
+  const learn = pick => { const name = dev && dev.name, id = typeof pick === 'string' ? pick : $('printerModel').value; if(!name || !dev.gatt || !dev.gatt.connected) return;
+    const all = memory(); if(DRV[id] || (REG[id] && id !== 'custom' && !namedOld(name))) all[name] = {drv: id, model: curModel && curModel.drv === id ? curModel.id : ''}; else delete all[name];
     try{ localStorage.setItem(KEY, JSON.stringify(all)); }catch(_){} };
+  { const wl = wzLog; wzLog = function(t){ const r = wl.apply(this, arguments), g = /^driver (\w+): ok$/.exec(t); if(g) learn(g[1]); return r; }; }   /* Connect your own printer: "Text, clear" */
   $('printerModel').addEventListener('change', () => setTimeout(learn, 0)); { const s = $('printerVariant'); if(s) s.addEventListener('change', () => setTimeout(learn, 0)); }
 
   window.V2 = {add, DRV, memory: () => L().mem, oldDetect: () => oldDetect(), PAIR, SERIAL, B, cat, txt, le, be, be4, le4, starts, hits, refused, byName: (id, n) => hits(n, id)[0] || null,

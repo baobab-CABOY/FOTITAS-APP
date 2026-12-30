@@ -1,3 +1,9 @@
+## V1.10.1 (2026-12-30, Claude; printers; NOT live until the owner says "merge")
+- 🖨 **Clabel CT221D and Beeprt BY-480BT** are found by their name and have a new driver (`tspl2`): the whole width of the paper (50, 58, 80 mm, 4 inch), labels up to 100 × 150, less blank paper on a roll (new slider "Pull the paper back before printing").
+- 🖨 New: **YHK** and **Phomemo M832**; Dolewa and M100 are recognised.
+- 🐞 A driver picked by hand, or found with Connect your own printer, is remembered for that printer.
+- Tests: `t36`. **Not proven on paper:** all of the new driver code.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.

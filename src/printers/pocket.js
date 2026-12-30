@@ -83,7 +83,7 @@
   const crc16 = d => { let c = 0; for(const b of d){ c ^= b << 8; for(let i = 0; i < 8; i++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c; };
   V2.funnyCheck = (rnd, mac) => { const c = rnd.map(r => crc16([r, ...mac])); return {low: c.map(x => x & 255), high: c.map(x => x >> 8)}; };
   V2.add({id: 'funny2', label: 'Funny Print LX-D / BH-01', short: 'Funny LX', pairs: [['ffe6', 'ffe1', 'ffe2']], send: {size: 100, gap: 0, rows: 90}, maxRows: 4000,
-    models: [{label: 'Funny Print LX-D / BH-01', w: 384, v2: ['LX-D', 'BH-01', 'LX-D02', 'LX-D2', 'LX-D3', 'LX-D5'], ev: 'reported', note: 'recipe from TiMini Print'}],
+    models: [{label: 'Funny Print LX-D / BH-01', w: 384, v2: ['LX-D', 'DOLEWA', 'BH-01', 'LX-D02', 'LX-D2', 'LX-D3', 'LX-D5'], ev: 'reported', note: 'recipe from TiMini Print'}],
     async talk(c, s){
       const m = c.k.mem, is = (...h) => b => starts(b, h);
       if(!m.known && !c.dry){

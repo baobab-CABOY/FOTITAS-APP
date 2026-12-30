@@ -1,8 +1,8 @@
-# FOTITAS code map (generated 2026-12-25, `scripts/code-map.py`)
+# FOTITAS code map (generated 2026-12-30, `scripts/code-map.py`)
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 79 KB, 980 lines.
+`index.html` (markup only since task 1.7): 79 KB, 983 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
 | `src/mods/mask/mask.js` | – | 19 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
-| `i18n/data.js` | – | 346 | 5410 | (data / vendor) |
+| `i18n/data.js` | – | 346 | 5412 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
 | `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
 | `src/mods/story/story.js` | – | 9 | 86 | 8: ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T |
@@ -149,7 +149,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/10b-end.js` | – | 1 | 16 | 1: autoCloudOn |
 | `legacy/11a-shell.js` | – | 9 | 89 | 5: T, toast, useChal, modOrder, filt |
 | `src/mods/video/player.js` | – | 1 | 11 | 0:  |
-| `src/mods/paper/catalog.js` | – | 29 | 227 | 11: PAPER_CAT, paperById, paperCurrent, paperApply, shapeIn, SHAPED, lfIntegral, drawLabelGuide, path, paperTileSvg, tiles |
+| `src/mods/paper/catalog.js` | – | 29 | 228 | 11: PAPER_CAT, paperById, paperCurrent, paperApply, shapeIn, SHAPED, lfIntegral, drawLabelGuide, path, paperTileSvg, tiles |
 | `src/mods/look/looks.js` | – | 17 | 119 | 14: v9_SHADERS, V, hash, blur, each, ordered, CL, screen, myLooks, myLooksSave, myLookNow, myLookApply, myLooksRender, use |
 | `legacy/11b-roll.js` | – | 9 | 71 | 8: signedCloud, rollCap, cloudLostSet, rollUsage, rollHead, rollFull, close, myGallery |
 | `legacy/11c-live.js` | – | 2 | 16 | 1: capOpenSafe |
@@ -162,15 +162,18 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/sticker/phone.js` | – | 2 | 14 | 2: fromBlob, add |
 | `src/app/peripage.js` | – | 10 | 163 | 13: B, L, onFlow, onReply, check, room, send, firmware, headFor, adler32, packed, HEAD_LEN, printJob |
 | `src/printers/known.js` | – | 0 | 8 | 0:  |
-| `src/printers/core.js` | – | 16 | 186 | 13: B, txt, starts, L, heard, find, context, job, refused, add, norm, hits, learn |
+| `src/printers/core.js` | – | 17 | 192 | 14: B, txt, starts, L, heard, find, context, job, refused, add, norm, hits, namedOld, learn |
 | `src/printers/deflate.js` | – | 3 | 46 | 3: zlib10, lzmaLiterals, lzoLiterals |
 | `src/printers/timini.js` | – | 16 | 149 | 22: pkt, row, gs, z, tiny, v5g, v5c, v5x, phomemo, luck, PAPER3, hprt, inv, tspl, toprint, eleph, elephEsc, insta, yk, recipe, models, build |
 | `src/printers/pocket.js` | – | 13 | 109 | 5: gs, pic, marklife, receipt, crc16 |
 | `src/printers/labels.js` | – | 26 | 179 | 16: pick3, pack, inkTiles, tspl, count, zplData, zpl, cpcl, pm290, sh, mk, svCmd, svData, svBuffers, ix, jpeg |
 | `src/printers/rongta.js` | – | 10 | 118 | 11: crc, pack, unpack, dataOf, tlv, md5, proof, tree, image, is, status |
+| `src/printers/tspl.js` | – | 4 | 39 | 2: num, tspl |
+| `src/printers/more.js` | – | 3 | 40 | 0:  |
 | `src/app/unknown.js` | – | 3 | 42 | 5: read, known, kiosk, ask, allowed |
-| `src/app/paper.js` | – | 6 | 52 | 10: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, paperFields |
-| `src/app/tune.js` | – | 11 | 102 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/app/paper.js` | – | 6 | 54 | 11: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, rolls, paperFields |
+| `src/app/tune.js` | – | 12 | 106 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/app/wide-label.js` | – | 2 | 25 | 1: wide |
 | `src/core/print-plan.js` | – | 4 | 33 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |

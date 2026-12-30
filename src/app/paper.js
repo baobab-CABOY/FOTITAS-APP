@@ -33,14 +33,16 @@ function askPaper(){
   const e = $('printerNote'), T = t => (window.__i18n ? window.__i18n.tr(t) : t); if(!e || !dev) return;
   paperRestore();
   const drv = $('printerModel').value, md = modelOf(drv), narrow = !!(md && md.w && md.w <= 128), sensor = LABEL_DRIVERS.includes(drv);
-  const list = PAPER_CLASSIC[drv === 'dq' ? 'dq' : narrow ? 'niimbotD' : drv === 'niimbot' ? 'niimbotB' : 'm110'].map(paperById).filter(Boolean);
+  const list = (md && md.wideLabels ? ['100x150', '40x30', '50x30', '60x40', '70x50', '100x50', '100x100'] : PAPER_CLASSIC[drv === 'dq' ? 'dq' : narrow ? 'niimbotD' : drv === 'niimbot' ? 'niimbotB' : 'm110']).map(paperById).filter(Boolean);
   const lk = 'fotitasPaper:' + (dev.name || '?'), cur = labelLock ? paperCurrent() : null, last = paperRead(lk), now = labelLock ? (cur && list.includes(cur) ? cur.id : 'custom') : paperRead(paperKey()) || last ? 'roll' : null;
   e.replaceChildren(); const t = document.createElement('b'); t.textContent = '🏷 ' + T('What is in the printer?') + ' '; e.appendChild(t);
   const chip = (txt, v, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.paper = v; b.textContent = txt; b.style.margin = '2px'; if(v === now) b.style.outline = '2px solid #ec4899'; b.addEventListener('click', () => { paperWrite(lk, v); fn(); log('Paper in the printer: ' + txt, 'ok'); }); e.appendChild(b); };
   const roll = () => chip('🧻 ' + T('Continuous roll'), 'roll', () => { paperApply(null); setPrinterNote('🧻 ' + T('Continuous roll: prints are not cut to a label.')); });
+  /* printers that take several roll widths ask for the width too (owner, 2026-12-30: a BY-480BT only printed 48 mm) */
+  const rolls = () => [50, 58, 80, 107].forEach(mm => chip('🧻 ' + T('Roll') + ' ' + (mm === 107 ? '4"' : mm + ' mm'), now === 'roll' && LBL.rollW === mm ? 'roll' : 'roll' + mm, () => { LBL.rollW = mm; paperApply(null); tuneShow(); if(src) schedule(); setPrinterNote('🧻 ' + T('Continuous roll: prints are not cut to a label.')); }));
   if(!sensor) roll();
   list.forEach(p => chip(p.s === 'round' && p.w === p.h ? '⚪ ⌀' + p.w : p.s === 'flag' ? '🔌 ' + p.w + '×' + p.h : p.w + '×' + p.h, p.id, () => { paperApply(p); setPrinterNote('🏷 ' + p.n + ': ' + T('every print fits one label.') + (sensor ? '' : ' ' + T('This printer may not stop at the gap: line up each label by hand.'))); }));
-  if(sensor) roll();
+  if(md && md.wideLabels) rolls(); else if(sensor) roll();
   chip('✏️ ' + T('Custom…'), 'custom', () => { setPrinterNote(''); chalOpenCard('tabPaperCard'); setTimeout(paperFields, 80); });   /* opening the card reloads its fields first */
   e.hidden = false; tuneShow();   /* src/app/tune.js: this printer's own settings */
 }
