@@ -84,6 +84,8 @@ Delete = one question, "Delete from phone and cloud?", then **Trash for 30 days*
 - **Expected side effect:** Roll pictures that pointed to a removed copy show 📱 instead of ☁✓ until step 3.
 - **Step 5 built first (owner: "yes", 2026-12-23), V1.9.6:** `src/app/blocks.js`, `src/app/undo.js`, `tests/t33.js`, `tests/t34.js`. Second round after the owner's first look (2026-12-24, `DECISIONS.md`). Checked in Chromium at 1290×900, 390×844, 375×600 and 844×390, all 32 mods on a phone, 25 themes, the tour. Not yet seen on a real iPhone or in Bluefy. The Roll bar still shows the old Roll until step 4.
 - **Step 4, a first version, V1.10.0 (2026-12-25):** one list on the storage of today, `src/library/roll.js`, `tests/roll_cloud.py`. Delete is at once, no 30-day Trash yet.
+- **2026-12-30 (owner):** Roll = cloud, one place, no phone / cloud choice any more (replaces the 📱/☁ marks and filters of §5). Trash built (table `library_trash`).
+- **2026-12-30:** YOU keeps only what is public, the old My cloud page is deleted (part of step 6), refresh and deletion repaired: `BUGS-FIXES-LOG.md`, `tests/cloud_life.py`. No new doubles on the server since V1.9.5 (checked by content).
 - **Steps 1, 3 and 6:** not built. New server tables come with step 3.
 
 ## 9. The owner's answers, 2026-12-23

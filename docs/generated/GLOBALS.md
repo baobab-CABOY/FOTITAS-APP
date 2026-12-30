@@ -79,7 +79,7 @@ None.
 - `legacy/01l-help.js` (11): helpApply, helpOpen, plActive, plAll, plApplyActive, plCheck, plHex, plRead, plRender, plSaveAll, plWrite
 - `src/mods/decoupage/decoupage.js` (13): cutAIRun, cutAlgoMask, cutAutoMask, cutChamfer, cutEditSync, cutEnsureEdits, cutFindFaces, cutHD, cutHull, cutMorph, cutOpts, cutRun, cutoutCanvas
 - `legacy/01m-community.js` (54): activeModNames, agreeAsk, agreeHas, agreeKey, badWords, chalDone, chalGo, chalOn, chalOpenCard, chalPick, chalRender, chalToday, commCard, commClose, commDate, commLoadMore, commOpen, commOpenShare, commPost, commRender, commReportPicker, commSettingsText, commToRoll, ideaOnePager, musApply, musClockDraw, musDemo, musHideOn, musHideRender, musIsColour, musItemsFilter, musItemsFilterAsync, musOpts, musPreviewStart, musPreviewStop, musSevenSeg, musShow, musTagsOn, musTagsRender, museumBar, museumShow, museumStart, museumStop, needCloudUser, noServer, profClose, profileOpen, profileRender, pubLoad, savedRender, voteList, votePoll, voteRender, voteSuggest
-- `legacy/01n-cloud.js` (23): admBanForm, admPostCard, admPosts, admStats, admUrl, adminRender, blobToCanvas, cloud, cloudApply, cloudAuth, cloudClose, cloudDeleteAccount, cloudLib, cloudOpen, cloudPushSettings, cloudRender, cloudRoles, cloudSaveCurrent, cloudSignOut, cloudStart, dataUrlBlob, mb, sbOk
+- `legacy/01n-cloud.js` (20): admBanForm, admPostCard, admPosts, admStats, admUrl, adminRender, blobToCanvas, cloud, cloudApply, cloudAuth, cloudDeleteAccount, cloudLib, cloudPushSettings, cloudRoles, cloudSaveCurrent, cloudSignOut, cloudStart, dataUrlBlob, mb, sbOk
 - `src/mods/selfomaton/selfomaton.js` (13): kidFrameNow, soCountdown, soFlash, soFrame, soGo, soScan, soStart, soStatus, soStop, soStrip, soSync, soTick, soUnlock
 - `src/mods/pixel/pixel.js` (22): pxCanvasOut, pxCell, pxCellPx, pxDarkest, pxFill, pxFromPhoto, pxGrabPhoto, pxHex, pxLine, pxLiveStop, pxLum, pxNearest, pxNew, pxPaint, pxPal, pxPower, pxPush, pxRender, pxSetColour, pxSwatches, pxSync, pxTools
 - `src/mods/kid/kid.js` (6): kidEnd, kidFxStart, kidFxStop, kidFxTick, kidStart, kidTheme
@@ -152,7 +152,7 @@ None.
 - `src/mods/video/player.js` (0)
 - `src/mods/paper/catalog.js` (7): drawLabelGuide, lfIntegral, paperApply, paperById, paperCurrent, paperTileSvg, shapeIn
 - `src/mods/look/looks.js` (5): myLookApply, myLookNow, myLooks, myLooksRender, myLooksSave
-- `legacy/11b-roll.js` (5): cloudLostSet, myGallery, rollFull, rollHead, rollUsage
+- `legacy/11b-roll.js` (4): cloudLostSet, rollFull, rollHead, rollUsage
 - `legacy/11c-live.js` (0)
 - `src/mods/sticker/start.js` (0)
 - `src/mods/pixel/frame.js` (0)
@@ -188,4 +188,5 @@ None.
 - `src/app/undo.js` (0)
 - `src/app/blocks.js` (0)
 - `src/library/roll.js` (0)
+- `src/library/account.js` (0)
 - `src/app/stage.js` (0)

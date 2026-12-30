@@ -496,7 +496,6 @@ body.comm-open{overflow:hidden}
 .comm-who{font:600 11px/1.2 monospace;color:var(--mut)}
 .comm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:10px 0 6px}
 .cloud-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cloud-meter{height:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 10px}.cloud-meter i{display:block;height:100%;width:calc(var(--p,0) * 100%);background:var(--accent)}
 .adm-hidden{outline:3px dashed #e11d48}.adm-hidden .comm-img{opacity:.45}.adm-ban{display:grid;gap:6px;margin-top:8px}.adm-ban textarea,.adm-ban input{width:100%;font:inherit}.adm-sub{display:grid;gap:8px;margin-top:8px}
 #commAdminTab{background:#111;color:#fff}
 .ban-notice{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}.ban-notice .card{max-width:420px}
@@ -1360,15 +1359,6 @@ body.roll-open{overflow:hidden}.roll-full-btn{font-weight:900}
 .roll-meter{flex:1;min-width:80px;height:8px;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;display:block}.roll-meter b{display:block;height:100%;background:#22c55e}.roll-space.hot .roll-meter b{background:#ef4444}
 .hitem{position:relative}.hsize{position:absolute;left:4px;top:4px;background:#000b;color:#fff;font:700 10px/1 monospace;padding:2px 4px;border-radius:5px}
 #btnAccount.lost{background:#fde68a!important;outline:2px dashed #dc2626}
-/* My cloud: tiny = squares, no text; tap = big */
-#cloudList.comm-view-tiny .cloud-card{aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px!important}
-#cloudList.comm-view-tiny .cloud-card .comm-img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
-#cloudList.comm-view-tiny .cloud-card > :not(.comm-img){display:none!important}
-#cloudList .cloud-card .comm-img{cursor:zoom-in}
-.cloud-zoom{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.cloud-zoom[hidden]{display:none}
-.cloud-zoom img{max-width:94vw;max-height:74vh;object-fit:contain;background:#fff;border-radius:8px;box-shadow:0 6px 30px #000}
-.cloud-zoom > .pill{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;background:#fff;color:#111}.cz-acts{margin-top:12px;gap:8px;justify-content:center}.cz-acts .pill{background:#fff;color:#111}
-.cloud-card.in-gal{outline:3px solid #f59e0b}
 /* Live = shutter */
 #btnLive.as-shot{background:linear-gradient(135deg,#fde047,#f472b6)!important}#btnLive.as-shot .live-dot{background:#fff;box-shadow:0 0 0 3px #dc2626}
 #btnLive.as-shot::after{content:" 📸"}.live-stop{min-width:40px;font-weight:900;background:#111!important;color:#fff!important}.live-stop[hidden]{display:none!important}
@@ -1485,3 +1475,4 @@ body.minimal-mode #tabGrid>.tab-card.mod-loaded:not(.open)>.tab-toggle .mod-sw{m
 .hitem.far .hpic{outline:2px dashed color-mix(in srgb,var(--line) 45%,transparent);outline-offset:-2px}.hitem.busy{opacity:.5;pointer-events:none}.hstate{grid-column:1/-1;margin:4px auto!important;width:auto}#histList>.bhint{grid-column:1/-1}
 #histList .hitem .hpic{border-radius:6px!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;min-height:0!important;background:#fff!important}#histList .hitem .hmore{border-radius:8px!important;padding:0!important;margin:0!important;min-height:0!important;box-shadow:none!important}
 .card.roll-full #histList{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;overflow:visible}.card.roll-full #histList .hitem{width:auto;min-width:0;flex:none}.card.roll-full .hpic{height:118px!important}
+.hpic img.wait{opacity:.25}.hpic img.wait[src=""],.hpic img.wait:not([src]){visibility:hidden}.hsync[hidden]{display:none}

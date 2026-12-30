@@ -43,7 +43,7 @@ setTimeout(async ()=>{
  await T('a change syncs to the server',()=>{ if(F.tables.settings[0].data.theme!=='kawaii') throw new Error(F.tables.settings[0].data.theme); });
  await T('signed-in card says settings sync everywhere',()=>{ ev(`acctShow()`); const t=ev(`$('acctInfo').textContent`); ev(`$('acctOverlay').hidden=true`); if(!/sync to every device/.test(t)) throw new Error(t); });
  // another device: remote has newer settings
- ev(`$('btnAcctOut').click()`); await wait(200);
+ F.session.access_token='tk'; ev(`localStorage.setItem('fotitaCloudAuth','{"access_token":"tk"}'); $('btnAcctOut').click()`); await wait(200);
  await T('sign out ends the account session',()=>{ if(ev(`!!CLOUD.user`)||F.session) throw new Error('still in'); });
  F.tables.settings[0].data=Object.assign({},F.tables.settings[0].data,{theme:'retro80'}); F.tables.settings[0].updated_at=new Date(Date.now()+60000).toISOString();
  ev(`setTheme('zine', true)`);

@@ -2,6 +2,39 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-30 (night) · One library, Trash, no doubles (Claude)
+Owner's report from the iPhone. Server logs: one browser on that phone ran a version from before V1.9.5 on raw.githack.com (it tried to upload `my9s7zwz__photos.png`, a name the server refuses since V1.9.5, and showed .json and .src files as pictures); another browser on the same phone ran the new build and saved normally.
+| Report | Cause | Fix |
+|---|---|---|
+| "Your free cloud is full" on the admin account | The old version reads any refusal as "full" | Space is asked from the server (`library_space`), per account; an app that is too old says so (`app_info.min_build`, from this version on) |
+| Missing pictures, raw photo instead of the edited one, "?" tiles | The old version showed every file of a picture as a picture | Not in this version. New here: a loaded tile is kept, not loaded again at each change |
+| App reloads when connecting to Bluetooth | **Likely, not proven:** up to 40 full photos in memory; iPhones reload a page that takes too much | Only small pictures and settings stay in memory; the photo is read from the disk when opened |
+| Printing a saved picture saves it again | A new printer, paper or heat gives other dots, so it looked new | Same photo + same edits = same picture (`printed()` in sync.js) |
+| Reopened picture prints slightly other dots | The photo on the disk is compressed | The saved dots are used until something is changed |
+| The Roll changes order when pictures leave the phone | Sorted by upload time | The time is in the file name (`<id>_<time>__tags`) |
+| Ban button did nothing | It stopped with an error (`.adm-msg` does not exist) | Repaired; private and shared pictures and posts go too |
+- **Found by the review, fixed before the merge, each with a test:** the saved dots were shown after a crop; a cropped picture was not saved when printed; a story lost its pictures after a restart; Mask took the small picture of the Roll; a picture brought back from a file while in the Trash disappeared again; saving a picture that had just gone to the Trash; one unreadable picture stopped the export. The phone's own copy (full photo, mural) now waits in the Trash too.
+- Pictures left as "only on this phone" by older versions are linked to their copy in the account when it is the very same print (nothing is sent). Two sweeps of the phone's Trash never run together.
+- **Server (applied live, owner asked):** `docs/supabase/v200_library.sql`, Edge Function `library-clean` (nightly + after a ban or an account deletion). bambi: no space limit. Doubles (same photo, same print) put in the Trash: bambi 25, bapou 7; they can be put back until 2027-01-29.
+
+## 2026-12-30 · Roll, cloud and account: deep test (Claude)
+Tests: `tests/cloud_life.py` (15 of its checks fail on the version before). Seen with the pretend cloud in Chrome. On the real server: the access rules, and account deletion leaving private files, tried inside a transaction that was undone.
+| Bug | Cause | Fix |
+|---|---|---|
+| **Deleting an account left its private pictures on the server** (privacy page promises they go) | `delete_me` removes rows, not files; the app only cleaned the public ones | `cloudWipe`: private files first, checked; if that fails the account stays and it says so |
+| Signing out on one device signed out all of them | Supabase default scope is "global" | scope "local" |
+| Sign-in ended = "Your cloud is full" | A refusal was always read as "full" | The server is asked; the app listens for the end of the sign-in and says "not connected"; comes back by itself (`src/library/account.js`) |
+| Cloud pictures disappeared while the list was read, or when there was no answer | The old list was thrown away first | It stays until the new one is complete |
+| Pictures of another device only after a restart or opening the Roll | No refresh on coming back | Refresh on return, at most once a minute |
+| Broken tiles after about an hour | Picture links expire, were kept | Renewed |
+| "Deleted" although nothing was deleted | The server answers "fine" with an empty list | Checked |
+| Last cloud picture deleted elsewhere = "does not answer" for ever | An empty list was never trusted | Trusted when the server counts 0 |
+| An open tab wrote its old settings over newer ones, 41 times in a day | Sent at every hide, changed or not | Only when changed |
+| Space used asked every minute (287 times in a day from one tab) | A timer | Added up from the list that is already here |
+| Private pictures listed again in Community → YOU, and an unused My cloud page | Left over | Removed; one button opens the Roll |
+- **Found by the review, fixed in the same pull request:** a late sign-in answer brought back an account or mixed two; an upload ending after a switch showed in the next account; auto-save could send pictures during account deletion; a slow sign-out signed out the next person; "full" was inherited by the next account; the sign-in key stayed on the phone after signing out while not connected; a picture without a link was asked for without end; a deleted picture could stay on the phone's disk when it was not on screen; signing out while settings were being sent left the account remembered. The app itself now takes a picture off the phone only when its cloud copy was seen in the last 2 minutes.
+- ~~Open: an admin ban also leaves the private files~~ done the same night, see above.
+
 ## 2026-12-25 · Android: Library does not open a picture until Live was on (OPEN)
 - **Symptom (owner, a friend's Android phone):** opening a picture from the library did nothing useful; after turning Live on, it worked. Reported 2026-12-26.
 - **Cause:** not found. Phone, Android version, browser and app version not noted. The button only opens a hidden file field (`fLib`, `legacy/01f-wiring.js`), so look first at what `loadFile` and the stage need before Live has ever run.

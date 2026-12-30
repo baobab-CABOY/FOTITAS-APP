@@ -1,5 +1,8 @@
 'use strict';
-/* ROLL AND CLOUD, PART 1 (docs/ROLL-CLOUD-FIX.md §4): no picture is lost, none is uploaded twice.
+/* ONE LIBRARY (owner, 2026-12-30): signed in, the Roll IS the cloud. The phone only keeps the last pictures at hand, for speed and without internet.
+   In memory: the small picture and the settings. The photo itself stays on the phone's disk until the picture is opened (40 full photos in memory made the iPhone reload the page).
+   Deleted = in the Trash for 30 days (table library_trash, docs/supabase/v200_library.sql); a picture of the Trash also leaves the other devices.
+   No picture is lost, none is uploaded twice (docs/ROLL-CLOUD-FIX.md §4).
    Each Roll picture has a fixed id (cid), written to the phone BEFORE the upload and used as the file name in the cloud. An upload that stops half-way goes on
    where it stopped; one that finished is remembered on the phone. The server has no UPDATE rule for the cloud: "already exists" = done.
    Fields on a Roll item (saved in IndexedDB "fotita", still version 1, and in .fotitas files):
@@ -7,8 +10,9 @@
      cloud  "<user>/<name>"   adopt  older picture: look for its copy in the cloud first      local  stays on this phone (made while signed out)
    Plain script, loaded after legacy/. Replaces acctSyncRoll and the auto-save queue of V1.8.5. */
 {
-  const T = s => (window.__i18n ? window.__i18n.tr(s) : s), dirty = new Set(), KEEP_MAX = 40;
+  const T = s => (window.__i18n ? window.__i18n.tr(s) : s), dirty = new Set(), binning = new Set(), KEEP_MAX = 40;
   const uuid = () => crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  const BUILD = window.FOTITAS_BUILD = 20261230;   /* raise it when an older app must not write to the cloud any more (table app_info) */
   window.cloudId = uuid;   /* the server accepts only these names: older versions uploaded doubles under time names */
   let loading = 0, during = [], chain = Promise.resolve(); const parked = new Set();   /* parked: on the phone's disk, not on screen */
   /* the signed-in cloud account, only when the Roll on screen is really that account's */
@@ -18,9 +22,22 @@
   const touch = it => { dirty.add(it); acctSoon(); };
 
   /* ---- the item file ---- */
-  const FIELDS = ['cid', 'look', 'adopt', 'local'], PIC = ['bypass', 'inColor'];   /* PIC: a picture that is already dots, or in colour, stays so */
-  { const s = serializeItem; serializeItem = async function(it){ const o = await s.apply(this, arguments); FIELDS.forEach(k => { if(it[k]) o[k] = it[k]; }); if(o.src && it.src) PIC.forEach(k => { if(it.src[k]) o.src[k] = true; }); return o; }; }
-  { const d = deserializeItem; deserializeItem = async function(o){ const it = await d.apply(this, arguments); if(it){ FIELDS.forEach(k => { if(o[k]) it[k] = o[k]; }); if(o.src && it.src) PIC.forEach(k => { if(o.src[k]) it.src[k] = true; }); } return it; }; }
+  const FIELDS = ['cid', 'look', 'adopt', 'local', 'ph', 'back'], PIC = ['bypass', 'inColor'];   /* PIC: a picture that is already dots, or in colour, stays so */
+  const onDisk = it => ACCT.user ? idb('roll', 'readonly', st => st.get([ACCT.user.key, it.t])) : Promise.resolve(null);
+  const thumbOf = async o => o.thumb ? canvasFrom(await loadImgEl(o.thumb)) : document.createElement('canvas');
+  let whole = null, light = null;   /* the full reader of an item; the small one */
+  /* the photo of a picture, back from the disk (or from the cloud) */
+  async function hydrate(it){ if(!it || !it.light) return it; const o = await onDisk(it).catch(() => null); if(!it.light) return it; let f = null, far = false;
+    if(o) try{ f = await whole(o); }catch(e){ log('Roll: ' + errStr(e), 'warn'); }
+    if(!f && it.cloud && window.rollFetch) { f = await window.rollFetch(it); far = true; }
+    if(!f) throw new Error('this picture is not on the phone any more'); if(it.light){ if(f.src) it.src = f.src; it.frames = f.frames; it.mods = f.mods; for(const k in f) if(!(k in it)) it[k] = f[k]; if(far && f.kind) it.kind = f.kind; it.light = false; } return it; }   /* a mod may keep more on its pictures (story) */
+  function slim(){ const s = ACCT.saved; if(!ACCT.user || loading) return; historyQueue.forEach(it => { if(it.light || it.kind === 'bitmap' || !s.has(it.t) || dirty.has(it) || busy.has(it) || (it.src && it.src === src)) return;
+      if(it.src) it.src = {...it.src, el: null, mips: null}; it.frames = null; it.mods = null; delete it.story; it.light = true; }); }
+  window.rollHydrate = hydrate;
+  { const s = serializeItem; serializeItem = async function(it){ if(it.light){ const o = await onDisk(it).catch(() => null); if(o){ const c = {...o, cloud: it.cloud || null}; delete c.name; FIELDS.forEach(k => { if(it[k]) c[k] = it[k]; else delete c[k]; }); return c; } await hydrate(it); } const o = await s.apply(this, arguments); FIELDS.forEach(k => { if(it[k]) o[k] = it[k]; }); if(o.src && it.src) PIC.forEach(k => { if(it.src[k]) o.src[k] = true; }); return o; }; }
+  { const d = deserializeItem; whole = async o => { const it = await d(o); if(it && o.src && it.src) PIC.forEach(k => { if(o.src[k]) it.src[k] = true; }); return it; };
+    light = async o => ({t: o.t, ts: o.ts || '', label: o.label || 'Photo', form: o.form || {}, st: o.st || {}, kind: o.kind, w: o.w, h: o.h, src: o.src ? {el: null, w: 0, h: 0, ...(o.src.opticLong && {opticLong: true}), ...(o.src.mod && {mod: o.src.mod}), ...(o.src.bm && {bm: o.src.bm})} : null, frames: null, mods: null, mono: null, thumb: await thumbOf(o), tags: Array.isArray(o.tags) ? o.tags : [], cloud: o.cloud || null, video: o.video || null, light: true});
+    deserializeItem = async function(o){ const it = loading && o.name && (o.kind === 'image' || o.kind === 'fresco') ? await light(o) : await d.apply(this, arguments); if(it){ FIELDS.forEach(k => { if(o[k]) it[k] = o[k]; }); if(o.src && it.src) PIC.forEach(k => { if(o.src[k]) it.src[k] = true; }); } return it; }; }
 
   /* ---- phone: one save at a time; a change during a save starts another round ---- */
   let running = null, again = false;
@@ -37,11 +54,11 @@
       }catch(e){ dirty.add(it); log('Profile: saving a Roll picture failed: ' + errStr(e), 'err'); }
       if(other()) return;
     }
-    for(const t of Array.from(saved)){ if(other()) return; if(!historyQueue.some(i => i.t === t)){ await idb('roll', 'readwrite', st => st.delete([name, t])); saved.delete(t); } }
+    for(const t of Array.from(saved)){ if(other()) return; if(!binning.has(t) && !historyQueue.some(i => i.t === t)){ await idb('roll', 'readwrite', st => st.delete([name, t])); saved.delete(t); } }
   }
   window.acctSyncRoll = function(){
     if(running){ again = true; return running; }
-    running = (async () => { try{ do{ again = false; await round(); } while(again); }catch(e){ log('Profile: saving the Roll failed: ' + errStr(e), 'err'); } finally { running = null; } try{ acctInfo(); }catch(_){} })();
+    running = (async () => { try{ do{ again = false; await round(); } while(again); slim(); }catch(e){ log('Profile: saving the Roll failed: ' + errStr(e), 'err'); } finally { running = null; } try{ acctInfo(); }catch(_){} })();
     return running;
   };
 
@@ -51,49 +68,90 @@
     const c = img && img.color; if(!c || !c.width) return null;
     const k = Math.min(1, 768 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return {d: o.toDataURL('image/png')};
   }
-  async function lookCanvas(it){ if(it.look && it.look.m) return cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}); if(it.look && it.look.d) return canvasFrom(await loadImgEl(it.look.d)); return it.mono ? cloudMonoCanvas(it) : null; }
+  async function lookCanvas(it){ if(!it.look) await hydrate(it); if(it.look && it.look.m) return cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}); if(it.look && it.look.d) return canvasFrom(await loadImgEl(it.look.d)); return it.mono ? cloudMonoCanvas(it) : null; }
 
   /* ---- cloud ---- */
-  window.rollCloud = {uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => { index = null; return cloudIndex(mine()); }};
+  /* its complete copy was seen in the cloud a moment ago: the only case in which the app itself may take a picture off the phone */
+  const sure = it => { const uid = acctUid(), s = uid && index && index.uid === uid && Date.now() - index.at < 120000 && inCloud(it, uid) && !it.part && index.sets.get(stemOf(it.cloud)); return !!(s && s.png); };
+  window.rollCloud = {sure, uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => cloudIndex(mine(), true),
+    trash: () => index && index.uid === mine() ? index.trash : null, bin: stems => bin(stems), back: stem => back(stem), purge: stems => purge(stems), space: () => space(), old: () => outdated, idle: () => slim(),
+    used: () => index && index.uid === mine() ? [...index.sets.values()].reduce((n, s) => n + weigh(s), 0) + index.other : null};
+  const weigh = s => sizeOf(s.png) + sizeOf(s.src) + sizeOf(s.json);
+  /* the server says how much space there is (null = no limit) and which app is too old to write */
+  let outdated = false;
+  async function space(){ const s = sbOk(await (await cloud()).rpc('library_space')); ROLL.limit = s.limit == null ? null : +s.limit; ROLL.used = +s.used || 0; const o = +s.min_build > BUILD; if(o && !outdated) log('This is an old version of FOTITAS: open the current one. Nothing is sent from here.', 'err'); outdated = o; return s; }
+
+  /* ---- the Trash ---- */
+  const binName = () => 'bin:' + ACCT.user.key;
+  const gonePhone = async stems => { const out = []; const S = new Set(stems), C = new Set(stems.map(s => s.slice(0, 36))); for(let i = historyQueue.length - 1; i >= 0; i--){ const it = historyQueue[i]; if((it.cloud && S.has(stemOf(it.cloud))) || (it.cid && C.has(it.cid))) out.push(...historyQueue.splice(i, 1)); }
+    out.forEach(it => binning.add(it.t)); for(const it of out) try{ await toBin(it); }catch(e){ log('Trash: ' + errStr(e), 'warn'); } finally { binning.delete(it.t); } if(out.length) acctSoon(); };
+  /* what this phone had of it (the full photo, the pictures of a mural) waits in the Trash of this phone too */
+  async function toBin(it){ const key = ACCT.user && ACCT.user.key, o = key && await onDisk(it); if(!o || !it.cloud) return; const used = new Set((await idb('roll', 'readonly', st => st.index('byName').getAllKeys('bin:' + key)) || []).map(k => k[1])); let t = it.t; while(used.has(t)) t++; await idb('roll', 'readwrite', st => { st.put({...o, name: 'bin:' + key, cloud: it.cloud, t}); st.delete([key, it.t]); }); ACCT.saved.delete(it.t); }
+  let sweeps = Promise.resolve(); const binSweep = () => { const p = sweeps.then(sweepOnce); sweeps = p.catch(() => {}); return p; };   /* one at a time: two would bring a picture back twice */
+  async function sweepOnce(){ if(!ACCT.user || !index) return; const key = ACCT.user.key, uid = index.uid, keys = await idb('roll', 'readonly', st => st.index('byName').getAllKeys(binName())); if(!keys || key !== 'cloud:' + uid) return;
+    for(const k of keys){ const o = await idb('roll', 'readonly', st => st.get(k)); if(!ACCT.user || ACCT.user.key !== key || !index || index.uid !== uid) return; if(!o) continue; const s = stemOf(o.cloud), t = index.trash.get(s); if(t && !t.purged) continue;
+      if(!t && index.sets.has(s) && !historyQueue.some(i => i.cid && i.cid === o.cid)){ const it = await light(o); FIELDS.forEach(f => { if(o[f]) it[f] = o[f]; }); if(o.src) PIC.forEach(f => { if(o.src[f]) it.src[f] = true; }); while(historyQueue.some(i => i.t === it.t)) it.t++; await idb('roll', 'readwrite', st => st.put({...o, name: key, t: it.t})); if(!ACCT.user || ACCT.user.key !== key) return; ACCT.saved.add(it.t); if(historyQueue.some(i => i.cid && i.cid === o.cid)) continue; historyQueue.push(it); historyQueue.sort((a, b) => b.t - a.t); }
+      await idb('roll', 'readwrite', st => st.delete(k)); } renderHistory(); }
+  /* brought back from a file while it is in the Trash: a picture of its own */
+  const revive = it => { if(!it.back || !index) return; if((it.cid && [...index.trash.keys()].some(s => s.slice(0, 36) === it.cid)) || (it.cloud && index.trash.has(stemOf(it.cloud)))){ it.cid = uuid(); it.cloud = null; it.adopt = false; } it.back = false; touch(it); };
+  window.rollParked = () => parked.size;
+  const again2 = () => { if(reading) reading.redo = true; };   /* a list on its way does not know this yet */
+  async function bin(stems){ const uid = mine(); if(!uid) throw new Error('not signed in'); for(let i = 0; i < stems.length; i += 200) sbOk(await (await cloud()).from('library_trash').upsert(stems.slice(i, i + 200).map(stem => ({user_id: uid, stem})), {onConflict: 'user_id,stem', ignoreDuplicates: true}));
+    if(mine() !== uid) return; again2(); stems.forEach(s => { if(index && index.uid === uid){ index.trash.set(s, {set: index.sets.get(s), at: Date.now()}); index.sets.delete(s); } }); await gonePhone(stems); AUTOC.full = false; if(stems.length < 6) for(const s of stems) await rollForget(/^[0-9a-f]{8}-/.test(s) ? s.slice(0, 36) : '', s).catch(() => {}); }
+  async function back(stem){ const uid = mine(); if(!uid) throw new Error('not signed in'); sbOk(await (await cloud()).from('library_trash').delete().eq('user_id', uid).eq('stem', stem)); again2(); if(index && index.uid === uid){ const t = index.trash.get(stem); index.trash.delete(stem); if(t && t.set) index.sets.set(stem, t.set); } await binSweep().catch(() => {}); }
+  async function purge(stems){ const uid = mine(); if(!uid || !index || index.uid !== uid) throw new Error('not signed in'); const b = await box(), names = stems.flatMap(s => { const t = index.trash.get(s); return t && t.set ? ['png', 'src', 'json'].filter(k => t.set[k]).map(k => uid + '/' + t.set[k].name) : []; });
+    for(let i = 0; i < names.length; i += 200) sbOk(await b.remove(names.slice(i, i + 200))); sbOk(await (await cloud()).rpc('library_forget', {stems})); again2(); const left = new Set((await trashRows(uid)).filter(r => !r.purged_at).map(r => r.stem)); stems.forEach(s => { const t = index && index.trash.get(s); if(t && !left.has(s)){ t.set = null; t.purged = true; } }); await binSweep().catch(() => {}); if(stems.some(s => left.has(s))) throw new Error('not everything was deleted'); }
   const box = async () => (await cloud()).storage.from('cloud');
   async function listAll(uid){ const b = await box(), out = []; for(let at = 0;; at += 1000){ const p = sbOk(await b.list(uid, {limit: 1000, offset: at, sortBy: {column: 'name', order: 'asc'}})) || []; out.push(...p); if(p.length < 1000) return out; } }
   /* what is really in the cloud, read once per sign-in: {name: {png, src, json}} */
-  let index = null;
-  async function cloudIndex(uid){ if(index && index.uid === uid) return index.sets; const sets = new Map(), marks = new Map(historyQueue.map(it => [it, it.cloud]));
-    for(const f of await listAll(uid)){ const m = /^(.*?)(\.src\.[a-z]+|\.json|\.[a-z]+)$/i.exec(f.name || ''); if(!m) continue; const s = sets.get(m[1]) || {}; s[m[2].startsWith('.src.') ? 'src' : m[2] === '.json' ? 'json' : 'png'] = f; sets.set(m[1], s); }
-    if(!sets.size && [...marks].some(([it, c]) => c && inCloud(it, uid))) throw new Error('the cloud answered with an empty list, not trusted');   /* an expired sign-in looks like this */
-    index = {uid, sets};
+  let index = null, reading = null;   /* the list on screen stays until the new one is complete; two questions at the same time are one */
+  function cloudIndex(uid, fresh){ if(!uid) return Promise.reject(new Error('not signed in')); if(reading && reading.uid === uid) return reading.p; if(!fresh && index && index.uid === uid) return Promise.resolve(index.sets);
+    const r = {uid, late: []}; reading = r; r.p = readIndex(uid, r.late).finally(() => { if(reading === r) reading = null; }); return r.p; }
+  async function trashRows(uid){ const out = []; for(let at = 0;; at += 1000){ const p = sbOk(await (await cloud()).from('library_trash').select('stem,deleted_at,purged_at').eq('user_id', uid).order('stem').range(at, at + 999)) || []; out.push(...p); if(p.length < 1000) return out; } }
+  async function readIndex(uid, late){ const sets = new Map(), marks = new Map(historyQueue.map(it => [it, it.cloud])); let other = 0;
+    const [files, rows] = await Promise.all([listAll(uid), trashRows(uid)]);
+    for(const f of files){ const m = /^(.*?)(\.src\.[a-z]+|\.json|\.[a-z]+)$/i.exec(f.name || ''); if(!m) continue; const s = sets.get(m[1]) || {}, k = m[2].startsWith('.src.') ? 'src' : m[2] === '.json' ? 'json' : 'png'; if(s[k]) other += sizeOf(s[k]); s[k] = f; sets.set(m[1], s); }
+    if(!sets.size && !rows.length && [...marks].some(([it, c]) => c && inCloud(it, uid)) && +(await space()).used !== 0) throw new Error('the cloud answered with an empty list, not trusted');   /* an expired sign-in looks like this; only the count of the server proves that it is really empty */
+    if(mine() !== uid) throw new Error('signed out while reading');
+    late.forEach(([stem, set]) => { if(set) sets.set(stem, set); else sets.delete(stem); });   /* sent or deleted here while the list was on its way */
+    const trash = new Map(); rows.forEach(r => { trash.set(r.stem, {set: r.purged_at ? null : sets.get(r.stem), at: Date.parse(r.deleted_at), purged: !!r.purged_at}); sets.delete(r.stem); });
+    if(reading && reading.uid === uid && reading.redo){ reading.redo = false; return readIndex(uid, late); }
+    index = {uid, sets, trash, other, at: Date.now()}; if(AUTOC.full && (ROLL.limit == null || rollCloud.used() < ROLL.limit * .97)) AUTOC.full = AUTOC.warned = false;   /* room again */
+    historyQueue.forEach(revive); gonePhone([...trash.keys()]).then(binSweep).catch(e => log('Trash: ' + errStr(e), 'warn'));   /* deleted on another device: gone here too (it is in the Trash) */
     /* a mark without its picture (deleted on another device or in an older version): no longer "in the cloud", and not sent again by itself */
+    /* its copy is there under its own id, only the mark was lost (an older version, a cut upload): linked again */
+    { const by = new Map(); sets.forEach((s, stem) => { if(s.png && s.src) by.set(stem.slice(0, 36), s.png.name); }); historyQueue.forEach(it => { if(!inCloud(it, uid) && it.cid && by.has(it.cid) && !busy.has(it)){ it.cloud = uid + '/' + by.get(it.cid); it.local = false; it.part = false; touch(it); } }); }
     historyQueue.forEach(it => { if(!inCloud(it, uid) || marks.get(it) !== it.cloud) return; const s = sets.get(stemOf(it.cloud)); if(!s || !s.png){ it.cloud = null; it.local = true; touch(it); } else it.part = !s.src && it.kind === 'image'; });
     renderHistory(); return sets; }
   const stemOf = p => String(p).split('/').pop().replace(/(\.src)?\.[a-z]+$/i, '');
   const sizeOf = f => (f && f.metadata && f.metadata.size) || 0, bytes = async b => new Uint8Array(await new Response(b).arrayBuffer().catch(() => b.arrayBuffer()));
   const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-  const metaOf = it => { const s = cloudItemSettings(it), pic = {}; if(s && it.src) PIC.forEach(k => { if(it.src[k]) pic[k] = true; }); if(Object.keys(pic).length) s.pic = pic; return s ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, s))], {type: 'application/json'}) : null; };
-  /* older pictures were uploaded under other names: same settings and same photo, byte for byte = that is its copy */
-  async function adopt(it, uid, sd, meta){
-    if(!meta) return null; const sets = await cloudIndex(uid);
-    const like = [...sets.values()].filter(s => s.png && s.src && s.json && sizeOf(s.src) === sd.size && sizeOf(s.json) === meta.size).sort((a, b) => sizeOf(b.png) - sizeOf(a.png)); if(!like.length) return null;
-    const b = await box(), A = await bytes(sd), M = await bytes(meta), get = async f => bytes(sbOk(await b.download(uid + '/' + f.name)));
-    for(const s of like) if(equal(M, await get(s.json)) && equal(A, await get(s.src))) return uid + '/' + s.png.name;
+  const metaOf = it => { const s = cloudItemSettings(it), pic = {}; if(s && it.src) PIC.forEach(k => { if(it.src[k]) pic[k] = true; }); if(Object.keys(pic).length) s.pic = pic; if(s && it.ph) s.ph = it.ph; return s ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, s))], {type: 'application/json'}) : null; };
+  /* the same photo with the same settings, or with the same print, byte for byte = that picture is there already: linked, not sent again */
+  async function adopt(it, uid, sd, meta, print){
+    const sets = await cloudIndex(uid);
+    const like = [...sets.values()].filter(s => s.png && s.src && sizeOf(s.src) === sd.size && ((meta && s.json && sizeOf(s.json) === meta.size) || (print && sizeOf(s.png) === print.size))).sort((a, b) => sizeOf(b.png) - sizeOf(a.png)); if(!like.length) return null;
+    const b = await box(), A = await bytes(sd), M = meta && await bytes(meta), P = print && await bytes(print), get = async f => bytes(sbOk(await b.download(uid + '/' + f.name)));
+    for(const s of like) if(equal(A, await get(s.src)) && ((M && s.json && equal(M, await get(s.json))) || (P && equal(P, await get(s.png))))) return uid + '/' + s.png.name;
     return null;
   }
   const already = e => /already exists|duplicate|\b23505\b|\b409\b/i.test(errStr(e) + ' ' + ((e && (e.statusCode || e.code)) || ''));
   async function put(it){
-    const uid = mine(); if(!uid || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
+    const uid = mine(); if(!uid || wiping || outdated || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
     if(!it.cid){ it.cid = uuid(); touch(it); } await acctSyncRoll();   /* the id is on the phone before anything is sent */
-    if(mine() !== uid) return null;
-    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), done = p => { if(index && index.uid === uid){ const S = stemOf(p), at = new Date(it.t).toISOString(), now = index.sets.get(S) || {}; index.sets.set(S, {png: now.png || {name: S + '.png', created_at: at}, src: now.src || (sd && {name: S + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), created_at: at}), json: now.json || (meta && {name: S + '.json', created_at: at})}); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
+    if(mine() !== uid) return null; await cloudIndex(uid); revive(it); if(!historyQueue.includes(it)) return null; await hydrate(it);
+    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), size = {}, done = p => { { const S = stemOf(p), at = new Date(it.t).toISOString(), now = (index && index.uid === uid && index.sets.get(S)) || {}, f = (e, n) => ({name: S + e, created_at: at, metadata: {size: n || 0}}); note(uid, S, {png: now.png || f('.png', size.png), src: now.src || (sd && f('.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd.size)), json: now.json || (meta && f('.json', meta.size))}); rollUsage(); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
     const gone = () => mine() === uid && !loading && !historyQueue.some(o => o === it || o.cid === it.cid);   /* deleted while it was being sent */
-    if(it.adopt !== false && !it.part){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
+    const pic = await lookCanvas(it), print = pic && await new Promise(r => pic.toBlob(r, 'image/png'));
+    if(it.adopt !== false && !it.part){ const p = await adopt(it, uid, sd, meta, print); if(p) return done(p); it.adopt = false; touch(it); }
     const old = it.part && it.cloud ? stemOf(it.cloud) : null, key = old || it.cid;   /* part: its photo file is missing in the cloud, send it under the same name */
-    const have = (sbOk(await b.list(uid, {limit: 100, search: key})) || []).map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
-    const stem = have.length ? stemOf(have[0]) : it.cid + cloudTagSuffix(rollTags(it)), send = [];
-    if(!have.includes(stem + '.png')){ const cv = await lookCanvas(it); if(!cv){ it.wait = true; return null; } send.push([stem + '.png', await new Promise(r => cv.toBlob(r, 'image/png'))]); }
+    const found = sbOk(await b.list(uid, {limit: 100, search: key})) || [], have = found.map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
+    const stem = have.length ? stemOf(have[0]) : it.cid + '_' + it.t.toString(36) + cloudTagSuffix(rollTags(it)), send = [];
+    if(!have.includes(stem + '.png')){ if(!print){ it.wait = true; return null; } send.push([stem + '.png', print]); size.png = print.size; } else size.png = sizeOf(found.find(f => f.name === stem + '.png'));
     if(!have.some(n => n.startsWith(stem + '.src.'))) send.push([stem + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd]);
     if(meta && !have.includes(stem + '.json')) send.push([stem + '.json', meta]);
     const total = send.reduce((s, x) => s + x[1].size, 0);
-    if(send.length && !CLOUD.admin){ const used = sbOk(await (await cloud()).rpc('cloud_used')) || 0; if(used + total > CLOUD_LIMIT) throw Object.assign(new Error('your Free Cloud SD is full (' + mb(used) + ' of 10 MB). Delete something first.'), {full: true}); }
+    if(send.length && ROLL.limit !== null){ const s = await space(); if(outdated) return null; if(s.limit != null && s.used + total > s.limit) throw Object.assign(new Error('your cloud is full (' + mb(s.used) + ' of ' + mb(s.limit) + '). Delete something first.'), {full: true}); }
     for(const [n, blob] of send){ if(mine() !== uid || gone()) return null; try{ sbOk(await b.upload(uid + '/' + n, blob, {contentType: blob.type, upsert: false})); }catch(e){ if(!already(e)) throw e; } }
     if(gone()){ await cloudRemove(uid + '/' + stem + '.png'); return null; }
     return done(uid + '/' + stem + '.png');
@@ -102,12 +160,20 @@
 
   /* ---- auto-save, one by one, newest first ---- */
   const waiting = uid => historyQueue.find(it => !it.video && !it.local && !it.wait && !(it.retry > Date.now()) && (!inCloud(it, uid) || it.part));
+  /* "only on this phone", from past sessions: when the account has the very same picture, it is that one, not a second. Nothing is sent */
+  const looked = new WeakSet(), unsure = uid => historyQueue.find(it => it.local && !it.video && !inCloud(it, uid) && !looked.has(it));
+  async function same(it, uid){ looked.add(it); try{ const cv = await lookCanvas(it); if(!cv) return; const mineP = await bytes(await new Promise(r => cv.toBlob(r, 'image/png'))), b = await box(); let p = null;   /* the print, dot for dot: the photo on the disk is compressed and never the same to the byte */
+      for(const [, s] of await cloudIndex(uid)) if(s.png && s.src && sizeOf(s.png) === mineP.length && equal(mineP, await bytes(sbOk(await b.download(uid + '/' + s.png.name))))){ p = uid + '/' + s.png.name; break; }
+      if(!p || mine() !== uid || !historyQueue.includes(it)) return;
+      const twin = historyQueue.find(o => o !== it && o.cloud === p); if(twin){ historyQueue.splice(historyQueue.indexOf(it), 1); acctSoon(); } else { it.cloud = p; it.local = false; touch(it); } }catch(e){ log('Cloud: ' + errStr(e), 'warn'); } finally { slim(); } }
+  /* the server said no: really full, or a sign-in that ended (looks the same from here) */
+  async function isFull(e){ if(e && e.full) return true; if(!/row-level|policy/i.test(errStr(e))) return false; try{ const s = await space(), t = index ? [...index.trash.values()].reduce((n, x) => n + (x.set ? weigh(x.set) : 0), 0) : 0; return s.limit != null && (+s.used >= s.limit || +s.used + t >= 3 * s.limit); }catch(_){ return false; } }
   let pause = 0, misses = 0;   /* the list could not be read: wait longer each time */
   window.autoCloudRun = async function(){
-    if(Date.now() < pause || AUTOC.busy || AUTOC.full || !autoCloudOn()) return; const uid = mine(); if(!uid || (!waiting(uid) && index && index.uid === uid)) return;
+    if(Date.now() < pause || outdated || AUTOC.busy || AUTOC.full || !autoCloudOn()) return; const uid = mine(); if(!uid || (!waiting(uid) && index && index.uid === uid && !unsure(uid))) return;
     AUTOC.busy = true; let it = null;
-    try{ await cloudIndex(uid); misses = 0; it = mine() === uid && waiting(uid); if(it) await upload(it); renderHistory(); }
-    catch(e){ if((e && e.full) || /row-level|policy|\bfull\b/i.test(errStr(e))){ AUTOC.full = true; renderHistory(); if(!AUTOC.warned){ AUTOC.warned = true; log('☁ Free Cloud is full (10 MB): auto-save paused. Your Roll keeps everything on this phone.', 'warn'); } }
+    try{ await cloudIndex(uid); misses = 0; it = mine() === uid && waiting(uid); if(it) await upload(it); else if(mine() === uid){ const o = unsure(uid); if(o) await same(o, uid); } renderHistory(); }
+    catch(e){ if(await isFull(e)){ AUTOC.full = true; renderHistory(); if(!AUTOC.warned){ AUTOC.warned = true; log('☁ Your cloud is full (' + mb(ROLL.limit) + '): auto-save paused. Your Roll keeps everything on this phone.', 'warn'); } }
       else { if(it){ it.tries = (it.tries || 0) + 1; it.retry = Date.now() + Math.min(3600000, 30000 * 2 ** (it.tries - 1)); } else pause = Date.now() + Math.min(3600000, 30000 * 2 ** misses++); log('☁ Auto-save: ' + errStr(e) + ' (tries again)', 'warn'); } }
     finally{ AUTOC.busy = false; setTimeout(autoCloudRun, 1200); }
   };
@@ -116,52 +182,71 @@
     try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; }
       if(!mine()){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); }
       else { it.local = false; it.wait = false; if(!it.look && !it.mono){ await loadRollItem(it); await sleep(500); takeLook(it); } if(await upload(it)) log('☁ Sent to your cloud.', 'ok'); else log('Cloud: this picture could not be drawn. Open it once, then send it again.', 'err'); } }
-    catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud is full (10 MB).' : errStr(e)), 'err'); }
+    catch(e){ log('Cloud: ' + (!e.full && await isFull(e) ? 'your cloud is full (' + mb(ROLL.limit) + ').' : errStr(e)), 'err'); }
     renderHistory();
   };
+
+  /* ---- printing never makes a second picture: the same photo with the same edits is the same picture, whatever the printer, the paper or the heat ---- */
+  const known = new Map();   /* a photo read back from the disk or the cloud is not the same to the last pixel: it keeps the name it had */
+  const photoHash = e => { const c = document.createElement('canvas'), [w, h] = dim(e); c.width = c.height = 128; const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(e, 0, 0, 128, 128); const d = x.getImageData(0, 0, 128, 128).data; let a = 2166136261, b = 5381; for(let i = 0; i < d.length; i++){ a = Math.imul(a ^ d[i], 16777619); b = (Math.imul(b, 33) + d[i]) | 0; } return w + 'x' + h + '-' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  const photoId = e => { try{ const h = photoHash(e); return known.get(h) || h; }catch(_){ return null; } };
+  const edits = it => { const f = {}; for(const k in it.form || {}){ const e = $(k); if(e && e.closest('.tab-card') && !/^(fnGlobal|posterRes|posterScaleMode)$/.test(k)) f[k] = String(it.form[k]); } const {raw, active, ...st} = it.st || {}; return sorted([f, JSON.parse(JSON.stringify(st)), !!raw]); };
+  function printed(it){ if(!it.ph || !it.src) return null; const k = edits(it), o = window.rollOnStage && rollOnStage(); return historyQueue.concat(o || []).find(x => x !== it && !x.video && x.kind === 'image' && x.ph === it.ph && edits(x) === k) || null; }
+  window.rollPhotoId = photoId;
 
   /* ---- a new picture; an older one that is opened gets its look ---- */
   const takeLook = it => { if(it.look || it.mono || it.video || !src || src !== it.src || !last || labelOn()) return; const l = lookOf(last); if(l){ it.look = l; it.wait = false; touch(it); autoCloudRun(); } };
   { const s = saveToHistory; saveToHistory = function(img){
       const before = historyQueue.slice(), r = s.apply(this, arguments), it = historyQueue[0]; if(!it || before.includes(it)) return r;
       while(historyQueue.some(o => o !== it && o.t === it.t)) it.t++;   /* the time is the key on the phone */
-      it.cid = uuid(); const z = it.src && it.src.mod === 'zine8', raw = viewRaw && !stream && it.kind === 'image' && !z;
+      it.cid = uuid(); if(it.kind === 'image' && it.src && it.src.el) it.ph = photoId(it.src.el); const z = it.src && it.src.mod === 'zine8', raw = viewRaw && !stream && it.kind === 'image' && !z;
       it.look = z ? lookOf({color: it.src.el}) : raw ? lookOf({color: view}) : lookOf(img || last); if(raw) it.st.raw = true;   /* saved as you see it: with the filter, or the photo itself */
       if(it.look && it.look.m && !labelOn()){ const c = cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}), t = it.thumb, x = t.getContext('2d'), k = Math.min(192 / c.width, 152 / c.height, 1); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, t.width, t.height); }   /* the small picture = the print */
       /* the same print again is the same picture: no second one, on the phone or in the cloud */
-      const same = o => o && o !== it && o.look && it.look && o.w === it.w && o.h === it.h && !!(o.st && o.st.raw) === raw && (it.look.m ? o.look.m === it.look.m : !!it.look.d && o.look.d === it.look.d), far = !stream && (!img || img === last) && window.rollOpened && rollOpened(it), twin = historyQueue.find(same) || (far && historyQueue.includes(far) ? far : null);
-      if(twin || far){ historyQueue.splice(historyQueue.indexOf(it), 1); if(!twin) rollKeep(far); window.rollSaved = twin || far; if(!arguments[1]) toast(T('Already in your Roll')); renderHistory(); return r; }
+      const same = o => o && o !== it && o.look && it.look && o.w === it.w && o.h === it.h && !!(o.st && o.st.raw) === raw && (it.look.m ? o.look.m === it.look.m : !!it.look.d && o.look.d === it.look.d), far = !stream && (!img || img === last) && window.rollOpened && rollOpened(it), twin = historyQueue.find(same) || (far && historyQueue.includes(far) ? far : null) || (arguments[1] && !z && !stream ? printed(it) : null);
+      if(twin || far){ historyQueue.splice(historyQueue.indexOf(it), 1); if(!twin) rollKeep(far); else if(!historyQueue.includes(twin)) rollKeep(twin); window.rollSaved = twin || far; if(!arguments[1]) toast(T('Already in your Roll')); renderHistory(); return r; }
       window.rollSaved = it; renderHistory(); if(loading) during.push(it);
       acctSoon(); setTimeout(autoCloudRun, 50); return r; }; }
-  { const l = loadRollItem; loadRollItem = async function(it){ const r = await l.apply(this, arguments); if(it && !it.look && historyQueue.includes(it)) setTimeout(() => takeLook(it), 400); return r; }; }
+  { const l = loadRollItem; loadRollItem = async function(it){ await hydrate(it); if(it && it.kind === 'image' && it.src && it.src.el) try{ const h = photoHash(it.src.el); if(!it.ph){ it.ph = known.get(h) || h; if(historyQueue.includes(it)) touch(it); } if(known.size > 200) known.clear(); known.set(h, it.ph); }catch(_){} const r = await l.apply(this, arguments); setTimeout(slim, 50); if(it && !it.look && historyQueue.includes(it)) setTimeout(() => takeLook(it), 400); return r; }; }
   { const f = importRollFile; importRollFile = async function(){ const had = historyQueue.slice(), r = await f.apply(this, arguments);   /* the same picture imported twice stays one */
       const twin = it => had.some(o => o !== it && (it.cid ? o.cid === it.cid : o.t === it.t && o.label === it.label && o.w === it.w && o.h === it.h));
       for(let i = historyQueue.length - 1; i >= 0; i--) if(!had.includes(historyQueue[i]) && twin(historyQueue[i])) historyQueue.splice(i, 1);
-      historyQueue.forEach(it => { if(had.includes(it)) return; while(historyQueue.some(o => o !== it && o.t === it.t)) it.t++; it.local = false; it.wait = false; older(it); });
+      historyQueue.forEach(it => { if(had.includes(it)) return; while(historyQueue.some(o => o !== it && o.t === it.t)) it.t++; it.local = false; it.wait = false; it.back = true; older(it); });
       let out = 0; for(let i = historyQueue.length - 1; i >= 0 && historyQueue.length > ROLL_MAX; i--) if(!had.includes(historyQueue[i])){ historyQueue.splice(i, 1); out++; }   /* room for 30: what was already here is never pushed out by a file */
       if(out) log(out + ' older pictures of the file did not fit (30 in the Roll). They are still in the file.', 'warn');
-      renderHistory(); return r; }; }
+      renderHistory(); acctSoon(); if(mine()) cloudIndex(mine(), true).then(() => autoCloudRun()).catch(() => {}); return r; }; }
   const older = it => { if(it.cloud && !(acctUid() && inCloud(it, acctUid()))){ it.cloud = null; touch(it); }   /* a mark from another account */
     if(!it.cid && !it.video){ it.cid = uuid(); if(!it.cloud) it.adopt = true; touch(it); } };
 
   /* over 30: a picture whose complete cloud copy was seen in this session leaves the phone, oldest first. One that is nowhere else stays; past 40 it leaves the screen but stays on the disk, and comes back at the next start */
-  window.rollTrim = function(){
+  window.rollTrim = function(safeOnly){
     const uid = acctUid(); if(!uid){ while(historyQueue.length > ROLL_MAX) historyQueue.pop(); return; }
     const last1 = ok => { for(let i = historyQueue.length - 1; i > 0; i--) if(ok(historyQueue[i])) return i; return -1; };
     while(historyQueue.length > ROLL_MAX){
-      let i = last1(it => index && index.uid === uid && !it.video && inCloud(it, uid) && !it.part); if(i > 0){ historyQueue.splice(i, 1); continue; }
+      let i = last1(it => !it.video && sure(it)); if(i > 0){ historyQueue.splice(i, 1); continue; }
+      if(safeOnly) return; if(index && Date.now() - index.at > 120000 && window.rollRefresh) setTimeout(() => rollRefresh(true), 0);   /* look again, then the ones that are safe can go */
       if(historyQueue.length <= KEEP_MAX) return;
-      i = last1(it => ACCT.saved.has(it.t) && !dirty.has(it) && !busy.has(it)); if(i < 0) return;
+      i = last1(it => (!inCloud(it, uid) || historyQueue.length > KEEP_MAX + 20) && ACCT.saved.has(it.t) && !dirty.has(it) && !busy.has(it)); if(i < 0) return;
       const t = historyQueue[i].t; ACCT.saved.delete(t); parked.add(t); historyQueue.splice(i, 1);
       if(parked.size === 1) log('The Roll shows 40 pictures. Older ones that are not in your cloud stay saved on this phone and come back when there is room.', 'warn');
     } };
+  /* copies of a picture that are on the disk but not on screen (no room): deleted with it, and never kept twice */
+  window.rollForget = (cid, stem) => { const name = ACCT.user && ACCT.user.key; if(!name) return Promise.resolve(); const on = new Set(historyQueue.map(i => i.t));
+    return idb('roll', 'readwrite', st => { st.index('byName').openCursor(name).onsuccess = e => { const c = e.target.result; if(!c) return; const o = c.value; if(!on.has(o.t) && ((cid && o.cid === cid) || (stem && o.cloud && stemOf(o.cloud) === stem))){ parked.delete(o.t); ACCT.saved.delete(o.t); c.delete(); } c.continue(); }; }); };
   window.rollClear = () => { parked.forEach(t => ACCT.saved.add(t)); parked.clear(); historyQueue.length = 0; renderHistory(); };   /* "Delete the whole roll": the parked ones too */
-  window.rollWipe = async name => { const keys = await idb('roll', 'readonly', st => st.index('byName').getAllKeys(name)); await idb('roll', 'readwrite', st => { (keys || []).forEach(k => st.delete(k)); }); };   /* account deleted: everything of it on this phone */
+  window.rollWipe = async name => { const keys = []; for(const n of [name, 'bin:' + name]) keys.push(...(await idb('roll', 'readonly', st => st.index('byName').getAllKeys(n)) || [])); await idb('roll', 'readwrite', st => { (keys || []).forEach(k => st.delete(k)); }); };   /* account deleted: everything of it on this phone */
   /* deleted in My cloud or on the Community page: said so in the Roll, and not sent again by itself */
-  window.cloudRemove = async p => { const s = p.replace(/\.[a-z]+$/i, ''); sbOk(await (await box()).remove([p, s + '.src.webp', s + '.src.jpg', s + '.json'])); cloudGone(p); };   /* all files of one picture */
-  window.cloudGone = p => { if(index) index.sets.delete(stemOf(p)); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
-  /* My cloud → Roll: this picture is already in the cloud */
-  window.cloudFrom = (p, el) => { const it = historyQueue[0]; if(it && !it.cloud && it.src && it.src.el === el){ it.cloud = p; touch(it); renderHistory(); } };
+  window.cloudRemove = async p => { const s = p.replace(/\.[a-z]+$/i, ''), b = await box(), got = sbOk(await b.remove([p, s + '.src.webp', s + '.src.jpg', s + '.json'])) || [];   /* all files of one picture */
+    if(!got.length){ const [uid, name] = p.split('/'); if(!(await isSigned()) || (sbOk(await b.list(uid, {limit: 100, search: stemOf(name)})) || []).some(f => stemOf(f.name) === stemOf(name))) throw new Error('the server did not delete it'); }   /* it answers "fine" also when nothing was deleted */
+    AUTOC.full = false; cloudGone(p); };
+  const isSigned = async () => { const d = sbOk(await (await cloud()).auth.getSession()); return !!(d && d.session); };
+  /* account deleted: every private file, checked. Nothing is sent until cloudWipeEnd */
+  let wiping = false;
+  window.cloudWipe = async uid => { wiping = true; try{ await Promise.allSettled([...busy.values()]); const b = await box(); if(!(await isSigned())) throw new Error('not signed in');
+    for(let left = await listAll(uid), n = Infinity; left.length; left = await listAll(uid)){ if(left.length >= n) throw new Error('your private pictures could not be removed. Try again.'); n = left.length; for(let i = 0; i < left.length; i += 200) sbOk(await b.remove(left.slice(i, i + 200).map(f => uid + '/' + f.name))); } index = null; } catch(e){ wiping = false; throw e; } };
+  window.cloudWipeEnd = () => { wiping = false; index = null; };
+  const note = (uid, stem, set) => { if(index && index.uid === uid) { if(set) index.sets.set(stem, set); else index.sets.delete(stem); } if(reading && reading.uid === uid) reading.late.push([stem, set]); };
+  window.cloudGone = p => { note(String(p).split('/')[0], stemOf(p), null); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
 
   /* ---- signing in: pictures made while signed out stay, and the person chooses ---- */
   { const a = acctLoad, load = async function(rec){
@@ -179,7 +264,6 @@
         setTimeout(autoCloudRun, 1500); } };
     acctLoad = rec => { const p = chain.then(() => load(rec)); chain = p.catch(() => {}); return p; }; }   /* one account at a time: two loads never mix */
 
-  window.rollBadge = it => it.cloud && acctUid() && inCloud(it, acctUid()) ? '☁✓' : mine() && !it.local && (AUTOC.full || it.wait) ? '📱 ' + T('not in your cloud') : '📱';
 }
 /* Sketch is drawn while the picture is shown: what is saved is the drawing, and opening a picture never puts the effects of before on it */
-{ const s = snapshotState; snapshotState = function(){ const it = s.apply(this, arguments); if(it && it.kind === 'image' && betaFx && betaFx.mod === 'sketch' && !stream && STK.isOn('sketch')){ const el = STK.full(); it.src = {el, w: el.width, h: el.height, mod: 'sketched'}; it.label = 'Sketch'; it.autoTags = ['sketches']; } return it; }; }
+{ const s = snapshotState; snapshotState = function(){ const it = s.apply(this, arguments); if(it && it.kind === 'image' && betaFx && betaFx.mod === 'sketch' && !stream && STK.isOn('sketch')){ const el = STK.full(); it.src = {el, w: el.width, h: el.height, mod: 'sketched'}; it.label = 'Sketch'; it.autoTags = ['sketches']; } if(it && it.kind === 'image' && it.src && it.src.el) it.ph = rollPhotoId(it.src.el); return it; }; }

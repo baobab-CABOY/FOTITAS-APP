@@ -40,7 +40,7 @@ async function rollLoadAsked(it, anchor){
     ['Load without saving', go], ['Cancel', null]]);
 }
 function renderHistory(){}   /* the list: src/library/roll.js */
-$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => rollClear(), 'danger'], ['Cancel']]));
+$('btnClearHist').addEventListener('click', () => rollClearAsk());
 $('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
 
 /* ---- Roll file (.fotitas): JSON with the source images inside, so it can be exported and imported on any device ---- */
@@ -88,9 +88,9 @@ async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
     const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
-    for(let i = 0; i < historyQueue.length; i++){
+    let done = 0; for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
-      parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
+      try{ const j = JSON.stringify(await serializeItem(historyQueue[i])); parts.push((done++ ? ',' : '') + j); }catch(e){ log('Not in the file: ' + historyQueue[i].label + ' ' + historyQueue[i].ts + ' (' + errStr(e) + ')', 'err'); }
       await sleep(0);
     }
     parts.push(']}');
@@ -99,13 +99,13 @@ async function exportRoll(){
     const fname = `fotitas-roll-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.fotitas`;
     const file = new File([blob], fname, {type: 'application/octet-stream'});
     if(isTouchDevice() && navigator.canShare && navigator.canShare({files: [file]})){   /* V1.7.3: computers just download */
-      try{ await navigator.share({files: [file], title: 'FOTITAS roll'}); log('Roll exported ('+historyQueue.length+' items, '+Math.round(blob.size/1024)+' KB)','ok'); return; }
+      try{ await navigator.share({files: [file], title: 'FOTITAS roll'}); log('Roll exported ('+done+' items, '+Math.round(blob.size/1024)+' KB)','ok'); return; }
       catch(e){ if(e && e.name === 'AbortError') return; }
     }
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    log('Roll exported: '+fname+' ('+historyQueue.length+' items, '+Math.round(blob.size/1024)+' KB)','ok');
+    log('Roll exported: '+fname+' ('+done+' items, '+Math.round(blob.size/1024)+' KB)','ok');
   }catch(e){ log('Roll export failed: '+errStr(e),'err'); }
 }
 async function importRollFile(f){

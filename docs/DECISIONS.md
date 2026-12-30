@@ -160,4 +160,10 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - **2026-12-25 Frame is SHAPE, Test prints is ROOT, SHAPE mods exclude each other (owner).**
 - **2026-12-25 Same print = same picture:** saving or printing something that is already in the Roll or the cloud makes no second one (owner: no doubles).
 - **2026-12-26 Pinch to zoom and crop the picture (owner).** Pinch in and out zooms the picture itself, as well as the sliders, which stay. Changes "two fingers = look closer" of 25 December. It goes in the next update (owner), with the Android library bug. Keeping look closer on its 🔍 button is the agent's proposal.
+
+## 2026-12-30 (owner)
+- One place for all pictures: the Roll is the cloud.
+- Deleted pictures go to a Trash. (30 days: Claude's choice, not discussed.)
+- Banning an account removes its pictures from the server.
+- bambi has no space limit. Printing a picture that is saved already never saves it again.
 - **2026-12-30 Printers missing next to MiniPrint go on the roadmap (owner: "add them to the roadmap").** YHK, Clabel CT221D, two names; stage 4 is the agent's choice (scope rule). Working with MiniPrint is unlikely (owner: it "didn't work with my printers"); not a final decision.
