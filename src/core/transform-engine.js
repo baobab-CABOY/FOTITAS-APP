@@ -195,7 +195,7 @@ function defineTransformMod(id){
  const el=id=>document.getElementById(p+id);
  ['Strength','Scale','Variation'].forEach(k=>{el(k).addEventListener('input',()=>{el(k+'V').textContent=el(k).value;setSettings(id,{strength:el('Strength').value,scale:el('Scale').value,variation:el('Variation').value});if(typeof STK!=='undefined'&&STK.has(id))root.transformApply(id);});});
  el('Surprise').addEventListener('click',()=>{const r=rng((Date.now()|0)^id.length);setSettings(id,{strength:Math.round(25+r()*75),scale:Math.round(4+r()*40),variation:Math.round(r()*100)});['Strength','Scale','Variation'].forEach(k=>{el(k).value=settings(id)[k.toLowerCase()];el(k+'V').textContent=el(k).value;});root.transformApply(id);});
- const toggle=document.querySelector('#'+card+' > .tab-toggle');toggle.addEventListener('click',()=>setTimeout(()=>{if(document.getElementById(card).classList.contains('open')&&!(root.STK&&root.STK.has(id)))root.transformApply(id);},120));
+ const toggle=document.querySelector('#'+card+' > .tab-toggle');toggle.addEventListener('click',()=>setTimeout(()=>{if(document.getElementById(card).classList.contains('open')&&!(typeof STK!=='undefined'&&STK.has(id)))root.transformApply(id);},120));
 }
 root.FOTITAS_TRANSFORMS={ids:IDS,meta:META,apply,make,settings,setSettings,defineMod:defineTransformMod};
 root.FOTITAS_TRANSFORM_IDS=IDS;
