@@ -59,3 +59,11 @@ Write only what is wrong: *mod, step, what you saw*.
 1. Fix what you found, one pull request per round.
 2. HD for the next mods, in this order: Decoupage, Double exposure, Mask & Fawn, Mural.
 3. People's mods: own tile, then Remix (`MOD-PROTOCOL.md` §7).
+
+## 5. Experimental Transform Lab batch (owner request, 2026-12-29)
+
+| Mod | Implemented | Automated checks | Human review |
+|---|---|---|---|
+| Riso, Film Damage, Stipple, Glitch, Pixel Sort, Datamosh, Displace, Linocut, Posterize, Mosaic, Moiré, Topography, Slice, Stereogram, Cellular, Voronoi, Flow Field, ASCII, Droste, Noise Lab | Shared deterministic canvas engine; each has its own `src/mods/<id>/mod.js` registration and TRANSFORM stack entry | `tests/transform-engine.js` covers all 20 for repeatability, dimensions, visible output and settings bounds; pending CI run | Not yet reviewed on iPhone, Chrome by eye, or printed. Riso colour separation and all thermal results need owner review |
+
+Test bench: `tools/transform-lab/`. From the repository root run `python3 -m http.server 8000`, then open `http://localhost:8000/tools/transform-lab/`. Upload a photo, choose an effect, adjust Strength / Scale / Variation, and save a PNG. Processing is local; no upload service is used.
