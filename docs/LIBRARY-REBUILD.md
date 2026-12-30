@@ -86,7 +86,8 @@ Delete = one question, "Delete from phone and cloud?", then **Trash for 30 days*
 - **Step 4, a first version, V1.10.0 (2026-12-25):** one list on the storage of today, `src/library/roll.js`, `tests/roll_cloud.py`. Delete is at once, no 30-day Trash yet.
 - **2026-12-30 (owner):** Roll = cloud, one place, no phone / cloud choice any more (replaces the 📱/☁ marks and filters of §5). Trash built (table `library_trash`).
 - **2026-12-30:** YOU keeps only what is public, the old My cloud page is deleted (part of step 6), refresh and deletion repaired: `BUGS-FIXES-LOG.md`, `tests/cloud_life.py`. No new doubles on the server since V1.9.5 (checked by content).
-- **Steps 1, 3 and 6:** not built. New server tables come with step 3.
+- **2026-12-30, V1.12.0:** picture rows (step 1) = `library_meta`, photos and prints apart; the page = `src/library/page.js`, the list and actions = `roll.js`, sending = `sync.js`. Older pictures keep their form (own photo next to the print); the photo shows under Raw too.
+- **Steps 3 and 6:** partly built.
 
 ## 9. The owner's answers, 2026-12-23
 1. Free account: print + small original (SD). HD accounts keep the full photo.

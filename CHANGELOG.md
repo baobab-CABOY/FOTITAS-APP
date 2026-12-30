@@ -1,3 +1,13 @@
+## V1.12.0 (2026-12-30, Claude: the Roll page)
+- 🎞 **The Roll is one page**, the same everywhere, opened by the Roll button at the top. Two tabs: **Raw** (photos without effects) and **Prints**.
+- A photo is stored once, however many prints are made from it. SD or HD by account type, said at the top.
+- Every print keeps its mods, settings and #hashtags; filter by them. Three views: mini, small, continuous roll.
+- **Every "load a picture" button offers Photos or Roll**, also inside mods (Double exposure, Mural, Zine…). Opening from the Roll asks: main picture or the open mod.
+- Large view: open, save or share (exactly as printed, or in HD), make public, Trash, the photo ↔ its prints.
+- Not in your account = grey surround and a small crossed-out cloud.
+- Long pictures are sharp: the page shows the printed dots themselves, and a new photo is never stored narrower than 576 px.
+- Needs `docs/supabase/v201_roll.sql`. Without it the app works as V1.11.0 did (each print carries its own photo).
+
 ## V1.11.0 (2026-12-30, Claude: one library)
 - 🎞 The Roll and the cloud are one: every picture is in your account, the same list on every device. No more phone / cloud buttons.
 - 🗑 Trash: deleted pictures wait 30 days, "Put back" is one tap.

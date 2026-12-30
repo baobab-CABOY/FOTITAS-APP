@@ -28,7 +28,7 @@ $('btnClear').addEventListener('click', () => { logEl.textContent = ''; });
 renderPanoFrames();
 syncSoftSliderVisibility();
 updateCamSign(false);
-log('FOTITAS V1.11.0 ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
+log('FOTITAS V1.12.0 ready ['+self.FOTITAS_CHANNEL+'] UA: '+navigator.userAgent);
 log('Secure context: '+window.isSecureContext+' | Web Bluetooth: '+!!navigator.bluetooth);
 autoReconnectKnown();
 

@@ -1,10 +1,10 @@
 /* THE ROLL PAGE (src/library/page.js). Colours come from the theme (--card, --fg, --line, --accent …), so it fits every one of them; the paper is always white.
    One idea carries it: the active tab and the list are one sheet of paper; in the "roll" view that sheet is the strip that leaves the printer.
    The themes style every button of the app (some with an id in the selector), so buttons are reset here once, with !important, and dressed again below. */
-.rp{--rp-grey:color-mix(in srgb,var(--fg) 34%,var(--card));--rp-soft:color-mix(in srgb,var(--fg) 8%,var(--card));--rp-hair:color-mix(in srgb,var(--fg) 16%,transparent);--rp-r:12px}
+.rp{--rp-grey:color-mix(in srgb,var(--fg) 34%,var(--card));--rp-dark:color-mix(in srgb,var(--fg) 66%,var(--card));--rp-soft:color-mix(in srgb,var(--fg) 8%,var(--card));--rp-hair:color-mix(in srgb,var(--fg) 16%,transparent);--rp-r:12px}
 .rp,.rp-sheetwrap{font-family:inherit;color:var(--fg);-webkit-tap-highlight-color:transparent}
 .rp button,.rp-sheetwrap button{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;font:inherit!important;color:inherit!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.rp button[hidden]{display:none!important}
+.rp button[hidden][hidden]{display:none!important}
 .rp button:focus-visible,.rp-sheetwrap button:focus-visible,.rp summary:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important}
 body.roll-open{overflow:hidden!important}
 body.roll-open .foti-ask{z-index:1130}
@@ -68,9 +68,9 @@ body.roll-open .foti-ask{z-index:1130}
 
 /* not saved in the account: a grey surround and a small broken cloud */
 .hitem.off .rp-pic{box-shadow:0 0 0 7px var(--rp-grey) inset;padding:7px;background:var(--rp-grey)!important}.hitem.off .rp-pic>*{filter:grayscale(1) opacity(.72)}
-.rp-off{position:absolute;top:0;right:0;width:28px;height:28px;display:grid;place-items:center;background:var(--rp-grey);color:var(--card);border-radius:0 0 0 10px}
+.rp-off{position:absolute;top:0;right:0;width:28px;height:28px;display:grid;place-items:center;background:var(--rp-dark);color:var(--card);border-radius:0 0 0 10px}
 [data-view=mini] .rp-off{width:22px;height:22px}[data-view=mini] .hitem.off .rp-pic{padding:4px;box-shadow:none}
-.rp-offnote{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:6px 10px;border-radius:9px;background:var(--rp-grey);color:var(--card);font-size:12.5px;font-weight:700}
+.rp-offnote{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:6px 10px;border-radius:9px;background:var(--rp-dark);color:var(--card);font-size:12.5px;font-weight:700}
 
 /* view: small */
 [data-view=small] .rp-list{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px 12px}
@@ -122,3 +122,4 @@ body.roll-open .foti-ask{z-index:1130}
   .rp-view:not([hidden]){display:grid;grid-template:auto 1fr auto/minmax(0,1fr) 380px;overflow:hidden}.rp-view .rp-top{grid-column:1/-1}.rp-big{overflow:auto;grid-row:2/4}.rp-info{overflow:auto}}
 @media (prefers-reduced-motion:reduce){.rp-acts{animation:none}}
 .rp-acts p{margin:-2px 10px 8px;font-size:14px;color:var(--mut)}
+.picking h2{font-size:20px}.picking .rp-top{gap:6px}

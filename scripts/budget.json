@@ -2,8 +2,8 @@
   "_about": "Task 1.8 ratchets. Limits may only go down: node scripts/budget.mjs --update. See the header of scripts/budget.mjs.",
   "updated": "2026-12-30",
   "limits": {
-    "legacyBytes": 552366,
-    "innerHTML": 96,
+    "legacyBytes": 549623,
+    "innerHTML": 94,
     "btWrites": 0
   },
   "slack": {

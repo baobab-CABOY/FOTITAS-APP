@@ -2731,7 +2731,7 @@
  "not in your account": "no está en tu cuenta",
  "This is an old version of FOTITAS. Open the current one: nothing is saved in your account from here.": "Esta es una versión antigua de FOTITAS. Abre la actual: desde aquí no se guarda nada en tu cuenta.",
  "Your account does not answer. Try again": "Tu cuenta no responde. Reintentar",
- "Delete the whole Roll?": "¿Eliminar todo el Roll?",
+ "Delete the whole Roll?": "¿Borrar todo el Roll?",
  "To the Trash for 30 days": "A la papelera durante 30 días",
  "Your cloud is full": "Tu espacio está lleno",
  "New pictures are only on this phone until there is space. Delete a few pictures.": "Las imágenes nuevas se quedan en este teléfono hasta que haya espacio. Elimina algunas.",
@@ -2794,5 +2794,6 @@
  "Clears the picture and every mod setting. Your theme, profile and Roll stay.": "Borra la imagen y los ajustes de todos los mods. Tu tema, perfil y Roll se quedan.",
  "Load this picture? What is on the stage now will be replaced (you lose the current work).": "¿Cargar esta imagen? La que está abierta se reemplazará (pierdes el trabajo actual).",
  "Load without saving": "Cargar sin guardar",
- "Tags saved": "Hashtags guardados"
+ "Tags saved": "Hashtags guardados",
+ "Delete the whole Roll": "Borrar todo el Roll"
 }

@@ -2,6 +2,14 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-30 (late) · The Roll page (Claude)
+| Report | Cause | Fix |
+|---|---|---|
+| Long pictures have a terribly low resolution | The page showed a 192 x 152 preview; the stored photo was cut to 1024 px on its **longest** side, so a strip became very narrow | The page draws the printed dots; a stored photo is at least 576 px wide (SD) or whole (HD). Photos stored before stay as small as they were; their prints are complete |
+| The same photo stored again with every print | Each print carried its own photo | Photo = its own entry (`__raw`), prints point to it (`library_meta`) |
+
+Tests: `roll_page.py`, `t33.js`; `cloud_life.py` runs with and without the new table. Not proven: the real server, an iPhone.
+
 ## 2026-12-30 (night) · One library, Trash, no doubles (Claude)
 Owner's report from the iPhone. Server logs: one browser on that phone ran a version from before V1.9.5 on raw.githack.com (it tried to upload `my9s7zwz__photos.png`, a name the server refuses since V1.9.5, and showed .json and .src files as pictures); another browser on the same phone ran the new build and saved normally.
 | Report | Cause | Fix |

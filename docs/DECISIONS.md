@@ -166,4 +166,5 @@ One line each: what, why. Newest last. Change a decision by adding a new line, n
 - Deleted pictures go to a Trash. (30 days: Claude's choice, not discussed.)
 - Banning an account removes its pictures from the server.
 - bambi has no space limit. Printing a picture that is saved already never saves it again.
+- The Roll is only called "Roll": one page with two tabs, Raw (photo without effects) and Prints. SD or HD by account type, said at the top. Offered by every button that loads a picture. Not saved = grey surround and a small broken cloud.
 - **2026-12-30 Printers missing next to MiniPrint go on the roadmap (owner: "add them to the roadmap").** YHK, Clabel CT221D, two names; stage 4 is the agent's choice (scope rule). Working with MiniPrint is unlikely (owner: it "didn't work with my printers"); not a final decision.

@@ -3,6 +3,7 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Delete the whole Roll": "Supprimer tout le Roll",
 "Tags saved": "Hashtags enregistrés",
 "Load without saving": "Charger sans enregistrer",
 "Load this picture? What is on the stage now will be replaced (you lose the current work).": "Charger cette image ? Celle qui est ouverte sera remplacée (tu perds le travail en cours).",
@@ -78,7 +79,7 @@ window.FOTITAS_I18N = {
 "not in your account": "pas dans ton compte",
 "This is an old version of FOTITAS. Open the current one: nothing is saved in your account from here.": "Ceci est une ancienne version de FOTITAS. Ouvrez la version actuelle : rien n’est enregistré dans votre compte depuis celle-ci.",
 "Your account does not answer. Try again": "Votre compte ne répond pas. Réessayer",
-"Delete the whole Roll?": "Supprimer toute le Roll ?",
+"Delete the whole Roll?": "Supprimer tout le Roll ?",
 "To the Trash for 30 days": "À la corbeille pour 30 jours",
 "Your cloud is full": "Votre espace est plein",
 "New pictures are only on this phone until there is space. Delete a few pictures.": "Les nouvelles images restent sur ce téléphone tant qu’il n’y a pas de place. Supprimez quelques images.",
@@ -2777,6 +2778,7 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"Delete the whole Roll": "Borrar todo el Roll",
 "Tags saved": "Hashtags guardados",
 "Load without saving": "Cargar sin guardar",
 "Load this picture? What is on the stage now will be replaced (you lose the current work).": "¿Cargar esta imagen? La que está abierta se reemplazará (pierdes el trabajo actual).",
@@ -2851,7 +2853,7 @@ window.FOTITAS_I18N = {
 "not in your account": "no está en tu cuenta",
 "This is an old version of FOTITAS. Open the current one: nothing is saved in your account from here.": "Esta es una versión antigua de FOTITAS. Abre la actual: desde aquí no se guarda nada en tu cuenta.",
 "Your account does not answer. Try again": "Tu cuenta no responde. Reintentar",
-"Delete the whole Roll?": "¿Eliminar todo el Roll?",
+"Delete the whole Roll?": "¿Borrar todo el Roll?",
 "To the Trash for 30 days": "A la papelera durante 30 días",
 "Your cloud is full": "Tu espacio está lleno",
 "New pictures are only on this phone until there is space. Delete a few pictures.": "Las imágenes nuevas se quedan en este teléfono hasta que haya espacio. Elimina algunas.",
