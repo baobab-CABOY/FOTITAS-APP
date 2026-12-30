@@ -16,6 +16,7 @@ ascii:['ASCII','Rebuild the photo from characters'], droste:['Droste','Recursive
 'noise-lab':['Noise Lab','Fractal noise and controlled chaos'], datamosh:['Datamosh','Compression-like image melting'],
 glitch:['Glitch','Digital corruption and displaced blocks'], displace:['Displace','Warp the photo with a field']
 };
+const ICONS={riso:'🟥','film-damage':'🎞️',stipple:'⚫',glitch:'📺','pixel-sort':'↗️',datamosh:'🫠',displace:'🌊',linocut:'🪵',posterize:'📰',mosaic:'🧩',moire:'🌀',topography:'🗺️',slice:'✂️',stereogram:'👁️',cellular:'🧬',voronoi:'🔷','flow-field':'🖋️',ascii:'🔡',droste:'♾️','noise-lab':'🎲'};
 const DEFAULT={strength:68,scale:12,variation:37};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c;};
@@ -191,7 +192,7 @@ function defineTransformMod(id){
  const meta=META[id];if(!meta||typeof root.defineMod!=='function')throw new Error('Unknown FOTITAS transform mod: '+id);
  const cap=id.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),card='tab'+cap[0].toUpperCase()+cap.slice(1)+'Card',body=card.replace('Card','Body'),p='tr'+cap[0].toUpperCase()+cap.slice(1);
  const panel='<div class="card tab-card" id="'+card+'"><button type="button" class="tab-toggle" data-target="'+body+'"><span class="chev">✳ '+meta[0]+'</span></button><div class="tab-body" id="'+body+'" hidden><p class="bhint">'+meta[1]+'</p><div class="grid2"><label class="sl">Strength <b id="'+p+'StrengthV">68</b><input id="'+p+'Strength" type="range" min="0" max="100" value="68"></label><label class="sl">Scale <b id="'+p+'ScaleV">12</b><input id="'+p+'Scale" type="range" min="2" max="80" value="12"></label><label class="sl">Variation <b id="'+p+'VariationV">37</b><input id="'+p+'Variation" type="range" min="0" max="100" value="37"></label></div><button type="button" class="pill" id="'+p+'Surprise">🎲 Surprise</button></div></div>';
- root.defineMod({id,card,icon:'✳',name:meta[0],desc:meta[1],family:'transform',sizes:['sd','hd'],tabs:{Adjust:p+'Strength '+p+'Scale '+p+'Variation '+p+'Surprise'},on:()=>typeof STK!=='undefined'&&STK.isOn(id),help:()=>({t:meta[0],what:meta[1],ideas:['Try it on a portrait, then on a landscape.','Stack it with another TRANSFORM mod.']}),panel});
+ root.defineMod({id,card,icon:ICONS[id]||'✳',name:meta[0],desc:meta[1],family:'transform',sizes:['sd','hd'],tabs:{Adjust:p+'Strength '+p+'Scale '+p+'Variation '+p+'Surprise'},on:()=>typeof STK!=='undefined'&&STK.isOn(id),help:()=>({t:meta[0],what:meta[1],ideas:['Try it on a portrait, then on a landscape.','Stack it with another TRANSFORM mod.']}),panel});
  const el=id=>document.getElementById(p+id);
  ['Strength','Scale','Variation'].forEach(k=>{el(k).addEventListener('input',()=>{el(k+'V').textContent=el(k).value;setSettings(id,{strength:el('Strength').value,scale:el('Scale').value,variation:el('Variation').value});if(typeof STK!=='undefined'&&STK.has(id))root.transformApply(id);});});
  el('Surprise').addEventListener('click',()=>{const r=rng((Date.now()|0)^id.length);setSettings(id,{strength:Math.round(25+r()*75),scale:Math.round(4+r()*40),variation:Math.round(r()*100)});['Strength','Scale','Variation'].forEach(k=>{el(k).value=settings(id)[k.toLowerCase()];el(k+'V').textContent=el(k).value;});root.transformApply(id);});
