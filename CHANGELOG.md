@@ -1,5 +1,5 @@
 ## V1.10.1 (2026-12-30, Claude; printers; NOT live until the owner says "merge")
-- 🖨 **Clabel CT221D and Beeprt BY-480BT** are found by their name and have a new driver (`tspl2`): the whole width of the paper (50, 58, 80 mm, 4 inch), labels up to 100 × 150, less blank paper on a roll (new slider "Pull the paper back before printing").
+- 🖨 **Clabel CT221D and Beeprt BY-480BT** are found by their name and have a new driver (`tspl2`): the whole width of the paper (50, 58, 80 mm, 4 inch), labels up to 100 × 150, and it tries to waste less paper on a roll, not in endless strips (new slider "Pull the paper back before printing").
 - 🖨 New: **YHK** and **Phomemo M832**; Dolewa and M100 are recognised.
 - 🐞 A driver picked by hand, or found with Connect your own printer, is remembered for that printer.
 - Tests: `t36`. **Not proven on paper:** all of the new driver code.

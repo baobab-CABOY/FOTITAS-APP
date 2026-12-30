@@ -56,10 +56,10 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   { const dp = doPrint; doPrint = async function(m){ if(isPrintingSessionActive) return dp.apply(this, arguments); job = m; try{ return await dp.apply(this, arguments); } finally { job = null; } }; }
   { const cd = curDriver; curDriver = function(){ const d = cd.apply(this, arguments), m = job; if(!d || !m) return d;
       return Object.assign(Object.create(d), {async printBitmap(mono, w, h, jobId){
-        const t = read(); await coolOff(t, jobId); if(regStop(jobId)) return;
+        const t = read(), lab = !onRoll() && !m.isTest && !m.color && window.wideLabel ? wideLabel(mono) : null; await coolOff(t, jobId); if(regStop(jobId)) return;
         try{
           back = onRoll() ? t.back : 0;
-          const lab = !onRoll() && !m.isTest && !m.color && window.wideLabel ? wideLabel(mono) : null; if(lab){ wide = {key: mono, p: lab}; return await d.printBitmap(mono, w, h, jobId); }
+          if(lab){ wide = {key: mono, p: lab}; return await d.printBitmap(mono, w, h, jobId); }
           const plain = m.isTest || m.color || w !== 384 || !onRoll() || (!mdl().wide && !t.side && !t.dx && !t.top && !t.after);
           if(plain) return await d.printBitmap(mono, w, h, jobId);
           const p = place(mono, w, h, t); if(p.w === 384) return await d.printBitmap(p.mono, 384, p.h, jobId);
@@ -73,7 +73,7 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   const NAMES = {side: 'Side margins', dx: 'Move left / right', top: 'Space before the print', after: 'Extra space between prints', back: 'Pull the paper back before printing', lside: 'Side margins', ltop: 'Top and bottom margins', cool: 'Cool-off between prints'};
   const box = el('div', 'sub-box'), who = el('p', 'bhint'), rows = {}; box.id = 'tuneBox'; who.id = 'tuneWho'; box.append(el('p', 'label', 'Adjust the print'), who);
   TUNE_SET.forEach(([k, lo, hi, step]) => { const l = el('label', 'sl'), b = el('b'), i = el('input'); l.append(el('span', '', NAMES[k]), b, i); Object.assign(i, {type: 'range', min: lo, max: hi, step, id: 'tune_' + k}); box.append(l); rows[k] = {l, b, i};
-    i.addEventListener('input', () => { const t = read(); t[k] = +i.value; write(t); show(); if(!onRoll() && src) schedule(); }); });
+    i.addEventListener('input', () => { const s = Object.assign({}, all()[nameNow()]); s[k] = +i.value; write(s); show(); if(!onRoll() && src) schedule(); }); });
   const reset = el('button', 'pill', 'Back to normal'); reset.type = 'button'; reset.id = 'tuneReset'; reset.addEventListener('click', () => { write(null); show(); if(!onRoll() && src) schedule(); }); box.append(reset);
   $('lpLabelOnly').after(box);
   /* ---- labels: side and top margins too (owner, 2026-12-25): the picture is fitted into a smaller label in the middle of the real one ---- */

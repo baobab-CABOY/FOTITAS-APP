@@ -20,9 +20,10 @@
     }
     const gap = md.gap || 2, back = !lab && s.first ? Math.round((c.back || 0) * MM) : 0, dens = Math.max(1, Math.min(15, Math.round(regInten() / 255 * 15)));
     const head = ['SIZE ' + num(lock ? W / MM : s.w / MM) + ' mm,' + (lock ? lock.hMm : num(s.h / MM)) + ' mm', c.media === 'mark' ? 'BLINE ' + gap + ' mm,0 mm' : 'GAP ' + (lab ? gap : 0) + ' mm,0 mm', 'DIRECTION 1,0', 'REFERENCE 0,0',
-      'SET TEAR ' + (s.last || lab ? 'ON' : 'OFF'), ...(back ? ['BACKFEED ' + back] : []), 'DENSITY ' + dens, 'SPEED 2', 'CLS'].join('\r\n') + '\r\n';
+      'SET TEAR ' + (s.last || lab ? 'ON' : 'OFF'), 'DENSITY ' + dens, 'SPEED 2', 'CLS'].join('\r\n') + '\r\n';
     c.say('TSPL ' + head.trim().replace(/\r\n/g, ' · '));
-    return [{d: txt(head)}, ...pics, {get d(){ return txt(c.stopped() ? '\r\nCLS\r\nSET TEAR ON\r\n' : '\r\nPRINT 1,1\r\n'); }, end: true}];
+    /* pulled back only together with the print that moves the paper forward again: a stopped or failed job never moves it (review of PR 66) */
+    return [{d: txt(head)}, ...pics, {get d(){ return txt(c.stopped() || c.k.failed ? '\r\nCLS\r\nSET TEAR ON\r\n' : (back ? '\r\nBACKFEED ' + back : '') + '\r\nPRINT 1,1\r\n'); }, end: true}];
   }
   /* page: rolls and labels wider than 48 mm use the whole head (tune.js) · back: mm pulled back before a print on a roll · proven channel first */
   const wide = {page: true, wide: true, wideLabels: true};
@@ -30,9 +31,9 @@
     pairs: [PAIR.ff00, PAIR.issc, PAIR.f18, PAIR.fff0, PAIR.ffe0, PAIR.e781, PAIR.spp], send: {size: 180, gap: 25}, maxRows: 2400,
     models: [
       {label: 'Clabel CT221D / CT221B (2 inch)', w: 384, gap: 2, back: 10, page: true, v2: ['CT221', 'Clabel 221', 'CLABEL'], ev: 'reported', note: 'the owner printed on a CT221D with the first TSPL driver (V1.10.0)'},
-      {label: 'Beeprt BY-480BT / BY-482BT / BY-426 (4 inch)', w: 864, gap: 3, back: 10, maxRows: 8000, ...wide, v2: ['BY-480', 'BY-482', 'BY-426', 'Beeprt', 'PEDOOLO'], ev: 'reported', note: 'the owner printed 48 mm wide on a BY-480BT with the first TSPL driver (V1.10.0)'},
+      {label: 'Beeprt BY-480BT / BY-482BT / BY-426 (4 inch)', w: 864, gap: 3, back: 10, ...wide, v2: ['BY-480', 'BY-482', 'BY-426', 'Beeprt', 'PEDOOLO'], ev: 'reported', note: 'the owner printed 48 mm wide on a BY-480BT with the first TSPL driver (V1.10.0)'},
       {label: 'Clabel CT320B / CT320D (3 inch)', w: 576, gap: 2, back: 0, ...wide, v2: ['CT320'], ev: 'new', note: 'same maker as the CT221D, not tested'},
       {label: 'Other TSPL printer, 2 inch (48 mm)', w: 384, gap: 2, back: 0, page: true, v2: [], ev: 'new'},
       {label: 'Other TSPL printer, 3 inch (72 mm)', w: 576, gap: 2, back: 0, ...wide, v2: [], ev: 'new'},
-      {label: 'Other TSPL printer, 4 inch (104 mm)', w: 832, gap: 3, back: 0, maxRows: 4800, ...wide, v2: [], ev: 'new'}]});
+      {label: 'Other TSPL printer, 4 inch (104 mm)', w: 832, gap: 3, back: 0, ...wide, v2: [], ev: 'new'}]});
 }

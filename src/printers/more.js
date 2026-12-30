@@ -17,12 +17,14 @@
     async talk(c, s){
       const m = c.k.mem, until = async (ok, ms) => { for(const t = performance.now(); !c.dry && !ok(); await c.pause(10)){ c.alive(); if(c.k.fault) c.fail(c.k.fault); if(performance.now() - t > ms) return false; } return true; };
       if(s.first){ m.n = m.sent = 0; m.t = ''; await c.send(B(0x1D, 0x67, 0x53)); await c.pause(60); await c.send(ASK); m.flow = await until(() => m.n > 0, 2000) && !c.dry; m.n = 0; c.say(m.flow ? 'the printer answers: sending piece by piece' : 'no answer: sending slowly'); }
-      const room = async n => { if(m.flow && !await until(() => m.sent - m.n <= n, 8000)) c.fail('The printer stopped answering. Switch it off and on, then connect again'); };
+      const room = async n => { if(!m.flow || await until(() => m.sent - m.n <= n, 8000)) return;
+        const seen = m.n; await c.send(ASK); if(await until(() => m.n > seen, 4000)){ m.sent = m.n; return; }   /* one answer got lost: a new one means everything before it was handled */
+        if(!c.stopped()) c.fail('The printer stopped answering. Switch it off and on, then connect again'); };
       for(let y = 0; y < s.h && !c.stopped();){
         await room(1); if(c.stopped()) break;
         const left = s.h - y, n = left < BAND + 30 ? left : BAND, first = s.first && !y;   /* no tiny last piece: two questions close together get one answer */
         await c.send(cat(first ? B(0x1B, 0x40, 0x1D, 0x49, 0xF0, [10, 15, 20, 25, 30][c.level - 1]) : B(), gsv0(48, n, regPack(s.m, s.w, y, n, false)), m.flow ? ASK : B()), m.flow ? {} : {rows: n * 2});
-        m.sent++; y += n;
+        m.sent = Math.max(m.sent, m.n) + 1; y += n;
       }
       if(s.last || c.stopped()) await c.send(new Uint8Array(4).fill(10));
       await room(0);

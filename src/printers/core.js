@@ -98,7 +98,7 @@
           } else await send(s.d, s);
           if(s.d && s.ms) await regPause(s.ms);
         }
-      } catch(e){ if(open && k === L() && dev && dev.gatt && dev.gatt.connected && !e.closing) try{ for(const s of steps) if(s.end && s.d && !s.rows) await send(s.d, s); } catch(_){} throw e; }
+      } catch(e){ k.failed = true; if(open && k === L() && dev && dev.gatt && dev.gatt.connected && !e.closing) try{ for(const s of steps) if(s.end && s.d && !s.rows) await send(s.d, s); } catch(_){} throw e; }
     }
     return {k, drv, md, send, ask, wait, run, stopped, dry, alive, ch, jobId, pause: regPause, name: (dev && dev.name) || '',
       say: m => log(drv.name + ': ' + m), fail: m => { $('info').textContent = m; throw new Error(m); },
@@ -106,7 +106,7 @@
   }
 
   async function job(drv, mono, w, h, jobId, back){
-    const md = modelOf(drv.id) || V2.byName(drv.id, (dev && dev.name) || '') || drv.models[0], c = context(drv, md, jobId), k = c.k; c.back = back || 0; k.fault = null; k.error = null; k.next = 0;
+    const md = modelOf(drv.id) || V2.byName(drv.id, (dev && dev.name) || '') || drv.models[0], c = context(drv, md, jobId), k = c.k; c.back = back || 0; k.fault = null; k.error = null; k.failed = false; k.next = 0;
     c.media = labelMedia(); c.level = Math.max(1, Math.min(5, 1 + Math.round(regInten() / 44.5)));   /* 1 light … 3 normal (the app's default) … 5 dark */
     const fe = $('feed'); c.feed = fe.value === fe.defaultValue ? null : Math.max(0, Math.min(255, +fe.value | 0));
     if(drv.prepare) await drv.prepare(c);
@@ -138,13 +138,14 @@
     const listen = []; drv.pairs.forEach(p => p.slice(2).forEach(n => listen.push([p[0], n])));
     REG[drv.id] = {name: drv.name, widthPx: 384, v2: true, listen, find: () => find(drv), rx: b => heard(b.slice(), drv), print: (mono, w, h, id) => job(drv, mono, w, h, id),
       printBitmap(mono, w, h, jobId){   /* one job at a time: a new print waits until a stopped one is closed */
+        const g = drv.page && window.tunePage ? tunePage(mono) : null;   /* src/app/tune.js: a page as wide as the paper. Read now, not in the queue: a stopped job that is still closing would clear it */
         const go = async () => {
           if(regStop(jobId) || !isPrintingSessionActive){ log('Aborting printBitmap: cancelled or stale job', 'err'); return; }
           if(!(dev && dev.gatt && dev.gatt.connected && find(drv))) throw new Error(drv.name + ': not connected or its characteristic is missing');
           if(w !== 384) throw new Error('Width must be 384');
           if(refused((dev && dev.name) || '')) throw new Error(drv.name + ' refused: these bytes are reported to jam or brick an M02X. Use the M02X driver.');
           regState.paused = false; if(regDry()) log('DRY RUN: nothing will be sent to the printer', 'ok');
-          const g = drv.page && window.tunePage ? tunePage(mono) : null, p = g && g.p;   /* src/app/tune.js: a page as wide as the paper */
+          const p = g && g.p;
           await job(drv, p ? p.mono : mono, p ? p.w : w, p ? p.h : h, jobId, g ? g.back : 0); regDryEnd(); log(drv.name + ': job sent' + (regStop(jobId) ? ' (stopped early)' : ''), 'ok');
         };
         const run = tail.then(go); tail = run.catch(() => {}); return run;

@@ -29,7 +29,7 @@ Android and Pro may move earlier (any time after stage 3) if the owner says so.
 3. **Android screens react differently from the iPhone** (same evening; the app itself worked, without Bluefy). Details to be collected by the beta testers, then listed here one by one.
 
 **Printers added in V1.10.1 (owner, 2026-12-30: "just add them now", "fix the protocols and printers I mentioned").** An exception to the scope rule. Built and tested against fake printers only; bytes and sources: `PRINTER-PROTOCOLS.md` §15 and §16. *Finished when* each has a real print + log:
-1. **Clabel CT221D and Beeprt BY-480BT** (both owned): one new TSPL driver, `tspl2`: found by name, the whole width of the paper, less blank paper on a roll, labels up to 100 × 150.
+1. **Clabel CT221D and Beeprt BY-480BT** (both owned): one new TSPL driver, `tspl2`: found by name, the whole width of the paper, an attempt at less blank paper on a roll, labels up to 100 × 150.
 2. **YHK** with flow control, **Phomemo M832**, names `DOLEWA` and `M100` (none owned).
 3. Not built: Quyin label printers that only take LZO-compressed pictures (D450BT…).
 4. Which printers to buy next for testing: `MARKET-AND-TEST-PRINTERS.md` §5b.

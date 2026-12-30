@@ -547,9 +547,9 @@ Ours and not on its list: Niimbot, Rongta R22A, Luck, Marklife, TSPL / ZPL / CPC
 2. *48 mm only:* the page was always 384 dots; the paper settings only reached the M221. The BY-482BT's own driver file says head 108 mm (863 dots), paper 3 to 110 mm, up to 1000 mm long, gap 3 mm.
 3. *Blank paper:* most likely the way from the print head to the tear bar. TSPL printers push a finished print out to the bar (`SET TEAR ON`); on a roll these two seem to start the next print from there. **A guess from the TSPL manual and the owner's description, not measured.**
 
-**The `tspl2` driver:** `SIZE` (roll or label, real width) · `GAP` 2 or 3 mm on labels, 0 on a roll · `DIRECTION 1,0` · `REFERENCE 0,0` · `SET TEAR ON` · on a roll `BACKFEED n` (dots; 10 mm to start with, slider 0 to 20 mm) · `DENSITY` as before · `SPEED 2` · `CLS` · `BITMAP` (bands of 512 rows) · `PRINT 1,1`. Stop = `CLS`, nothing is printed. On a 40 × 30 label the picture and the order are the same as the older driver that printed (`t36`); only `SET TEAR ON` is new.
+**The `tspl2` driver:** `SIZE` (roll or label, real width) · `GAP` 2 or 3 mm on labels, 0 on a roll · `DIRECTION 1,0` · `REFERENCE 0,0` · `SET TEAR ON` · `DENSITY` as before · `SPEED 2` · `CLS` · `BITMAP` (bands of 512 rows) · on a roll `BACKFEED n` (dots; 10 mm to start with, slider 0 to 20 mm; never in a stopped job) · `PRINT 1,1`. Stop = `CLS`, nothing is printed. On a 40 × 30 label the picture and the order are the same as the older driver that printed (`t36`); only `SET TEAR ON` is new.
 **Careful:** pulling back further than the distance from the head to the tear bar can make the printer lose the paper. TSC's manual warns about jams. Models never seen start at 0.
-Not known: the real head-to-bar distance; whether `BACKFEED` is obeyed; the longest picture a CT221D takes; the order of the pieces of a picture longer than 30 cm (CT221D) or 1 m (Beeprt).
+Not known: the real head-to-bar distance; whether `BACKFEED` is obeyed; the longest picture a CT221D takes; the order of the pieces of a picture longer than 30 cm. Endless strips are sent piece by piece and still get the blank paper.
 
 | Source | Commit | Licence | Used for |
 |---|---|---|---|
