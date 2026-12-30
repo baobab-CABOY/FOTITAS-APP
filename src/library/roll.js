@@ -14,6 +14,8 @@
   function rows(){ const out = historyQueue.map(it => ({t: it.t, it, stem: it.cloud ? C.stem(it.cloud) : null})), sets = C.sets();
     if(sets) for(const [stem, set] of sets) if(set.png && !localOf(stem)) out.push({t: madeAt(set, stem), stem, set});
     return out.sort((a, b) => b.t - a.t); }
+  /* the picture on the stage went to the Trash: saving it again is a new picture */
+  const stale = () => { const t = opened && opened.cloud && C.trash(); if(t && t.has(C.stem(opened.cloud))) opened = null; return null; };
   window.rollRows = rows;
   const nameOf = r => { const t = cloudNameTags(r.set.png.name)[0] || 'photos', n = t === 'photos' ? 'Photo' : t; return n[0].toUpperCase() + n.slice(1); };
   const tagsOf = r => r.it ? rollTags(r.it) : cloudNameTags(r.set.png.name);
@@ -32,17 +34,17 @@
     if(!photo) it.src.bypass = true;   /* only the print is there: shown and printed dot for dot */
     if(!only) it.look = dotsOf(look) || C.lookOf({color: look}); if(form && form.ph) it.ph = form.ph; return it; }
   window.rollFetch = async it => { const st = C.stem(it.cloud), sets = C.sets() || await C.read(), set = sets.get(st); return set ? fetchItem(st, set) : null; };
-  window.rollOnStage = () => opened && src && opened.src === src ? opened : null;
+  window.rollOnStage = () => stale() || opened && src && opened.src === src ? opened : null;
   /* a print is only black and white: kept as its dots */
   function dotsOf(c){ const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, m = new Uint8Array(c.width * c.height); for(let i = 0, j = 0; j < m.length; i += 4, j++){ const v = d[i]; if((v && v !== 255) || d[i + 1] !== v || d[i + 2] !== v) return null; m[j] = v ? 0 : 1; } return C.lookOf({mono: m, w: c.width, h: c.height}); }
   /* The photo comes back a little compressed, so its dots would fall a little differently. As long as nothing is changed, the picture shows and prints the very dots it was saved with */
-  let exact = null; const stateNow = () => JSON.stringify([collectForm(), rot, mirror, currentZoom, cropCx, cropCy, sidewaysBanner, selectedStrips, activeStripIdx, currentLookKey, viewRaw, $('printerModel').value]);
+  let exact = null; const stateNow = () => JSON.stringify([collectForm(), rot, mirror, currentZoom, cropCx, cropCy, canvasW, canvasH, posterGap, sidewaysBanner, selectedStrips, activeStripIdx, currentLookKey, viewRaw, $('printerModel').value]);
   { const v = renderBitmapToView; renderBitmapToView = function(o){ if(exact && src !== exact.src) exact = null; if(exact && o && o.fromDraw && o.mono && o.w === exact.w && o.h === exact.h && (!exact.key || exact.key === stateNow())) o.mono = exact.dots.slice(); return v.apply(this, arguments); }; }
   let opened = null;   /* a cloud picture on the stage that is not on this phone */
   let sign = '', shown = null;   /* the settings a picture was opened with */
   const sig = it => JSON.stringify([it.form, {...it.st, raw: 0}]) + viewRaw;
   /* the picture that was opened and not changed since: saving or printing it is not a new picture (a copy from the cloud is a little smaller, so its dots alone cannot tell) */
-  window.rollOpened = it => opened && it.src && (it.src === opened.src || it.src.el === opened.src.el) && sig(it) === sign && last && shown && last.w === shown.w && last.h === shown.h && (last === shown || (last.mono && shown.mono && last.mono.every((v, i) => v === shown.mono[i]))) ? opened : null;
+  window.rollOpened = it => stale() || opened && it.src && (it.src === opened.src || it.src.el === opened.src.el) && sig(it) === sign && last && shown && last.w === shown.w && last.h === shown.h && (last === shown || (last.mono && shown.mono && last.mono.every((v, i) => v === shown.mono[i]))) ? opened : null;
   async function openItem(it){ if(PX.on) pxPower(false); if(document.body.classList.contains('doodling')) dpShow(false); preFx = null; betaFx = null; viewRaw = false; exact = null; await rollHydrate(it); const K = it.look && it.look.m && it.kind === 'image' && !(it.st && it.st.raw) ? {src: it.src, w: it.look.w, h: it.look.h, dots: unpackMono(it.look.m, it.look.w * it.look.h)} : null; exact = K; await loadRollItem(it); viewRaw = !!(it.st && it.st.raw); try{ liveFxSync(); }catch(_){} if(src) draw(); if(K && exact === K) K.key = stateNow(); }
   async function open(r, btn){ if(ROLL.full) rollFull(false); const go = async it => { const had = !!src; opened = null; await openItem(it); if(it.src && last){ opened = it; sign = sig(snapshotState()); shown = last; } if(had) toast('↶ ' + T('brings back what was there')); };
     try{ if(r.it){ if(window.rollUse) window.rollUse(r.it, () => go(r.it)); else await go(r.it); return; }
@@ -113,7 +115,7 @@
   { const f = rollFull; rollFull = window.rollFull = function(on){ if(!on) where = 'all'; const r = f.apply(this, arguments); if(on) refresh(true); return r; }; const s = window.rollShow; window.rollShow = function(v = true){ const r = s.apply(this, arguments); if(v) refresh(); return r; }; $('blkRoll').addEventListener('click', () => refresh()); }
   { const c = cloudStart; cloudStart = async function(){ const r = await c.apply(this, arguments); refresh(true); return r; }; }
   /* the whole Roll: to the Trash; what is only on this phone is said */
-  window.rollClearAsk = async () => { if(C.uid()) await refresh(true); const L = rows(), safe = C.uid() ? L.filter(r => r.stem).map(r => r.stem) : [], only = L.length - safe.length;
+  window.rollClearAsk = async () => { if(C.uid()) await refresh(true); const L = rows(), safe = C.uid() ? L.filter(r => r.stem).map(r => r.stem) : [], only = L.length - safe.length + rollParked();
     fotiAsk('🗑 ' + T('Delete the whole Roll?'), [safe.length && T('To the Trash for 30 days') + ': ' + safe.length + '.', only && T('Only on this phone, gone for good') + ': ' + only + '.'].filter(Boolean).join(' '), [[T('Delete'), act(null, async () => { if(safe.length) await C.bin(safe); rollClear(); rollUsage(); }), 'danger'], [T('Cancel')]]); };
   window.cloudOpenRoll = () => { if(!$('commPage').hidden) commClose(); rollFull(true); };
   renderHistory(); }

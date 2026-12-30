@@ -70,7 +70,8 @@ create or replace function public.library_due() returns table (bucket text, name
   where split_part(o.name, '/', 1) ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and exists (select 1 from auth.users)
     and ((o.bucket_id = 'cloud' and exists (select 1 from public.library_trash t where t.user_id::text = split_part(o.name, '/', 1) and t.stem = public.cloud_stem(o.name) and t.deleted_at < now() - interval '30 days'))
       -- the account no longer exists (deleted or banned)
-      or (o.bucket_id in ('cloud', 'cloud_trash') and not exists (select 1 from auth.users u where u.id::text = split_part(o.name, '/', 1))))
+      or (o.bucket_id in ('cloud', 'cloud_trash', 'community') and not exists (select 1 from auth.users u where u.id::text = split_part(o.name, '/', 1))
+          and (o.bucket_id <> 'community' or not exists (select 1 from public.posts p where p.image_path = o.name or p.gift_path = o.name))))   -- community: fotitas_v200b_library_due_shared
   limit 500 $$;
 create or replace function public.library_swept() returns void language sql security definer set search_path = '' as $$
   update public.library_trash t set purged_at = now() where t.purged_at is null and t.deleted_at < now() - interval '30 days'
@@ -79,3 +80,4 @@ create or replace function public.library_swept() returns void language sql secu
 revoke all on function public.cloud_stem(text), public.cloud_limit(), public.cloud_used(), public.cloud_room(), public.library_space(), public.library_forget(text[]), public.library_due(), public.library_swept(), public.admin_ban_delete(uuid) from public, anon, authenticated;
 grant execute on function public.cloud_stem(text), public.cloud_limit(), public.cloud_used(), public.cloud_room(), public.library_space(), public.library_forget(text[]), public.admin_ban_delete(uuid) to authenticated;
 grant execute on function public.library_due(), public.library_swept() to service_role;
+-- nightly (fotitas_v200_library_nightly): pg_cron + pg_net, job 'library-clean', '17 8 * * *', calls the Edge Function library-clean with the public anon key

@@ -13,6 +13,7 @@ Owner's report from the iPhone. Server logs: one browser on that phone ran a ver
 | Reopened picture prints slightly other dots | The photo on the disk is compressed | The saved dots are used until something is changed |
 | The Roll changes order when pictures leave the phone | Sorted by upload time | The time is in the file name (`<id>_<time>__tags`) |
 | Ban button did nothing | It stopped with an error (`.adm-msg` does not exist) | Repaired; private and shared pictures and posts go too |
+- **Found by the review, fixed before the merge, each with a test:** the saved dots were shown after a crop; a cropped picture was not saved when printed; a story lost its pictures after a restart; Mask took the small picture of the Roll; a picture brought back from a file while in the Trash disappeared again; saving a picture that had just gone to the Trash; one unreadable picture stopped the export. The phone's own copy (full photo, mural) now waits in the Trash too.
 - **Server (applied live, owner asked):** `docs/supabase/v200_library.sql`, Edge Function `library-clean` (nightly + after a ban or an account deletion). bambi: no space limit. Doubles (same photo, same print) put in the Trash: bambi 25, bapou 7; they can be put back until 2027-01-29.
 
 ## 2026-12-30 · Roll, cloud and account: deep test (Claude)

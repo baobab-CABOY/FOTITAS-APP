@@ -267,7 +267,7 @@ async function cloudDeleteAccount(){
     if(files.length) sbOk(await sb.storage.from('community').remove(files));
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
   try{ await cloudWipe(uid); sbOk(await sb.rpc('delete_me')); }catch(e){ cloudWipeEnd(); throw e; }   /* private pictures first; if that fails the account stays, so nothing is left behind */
-  CLOUD.leaving = true; CLOUD.gen++; await cloudSweep();
+  CLOUD.leaving = true; CLOUD.gen++; cloudSweep();
   const key = 'cloud:' + uid;
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}

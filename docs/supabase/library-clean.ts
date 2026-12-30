@@ -12,7 +12,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await sb.rpc("library_due"); if (error) throw error;
       if (!data || !data.length) break;
       let now = 0;
-      for (const bucket of ["cloud", "cloud_trash"]) {
+      for (const bucket of ["cloud", "cloud_trash", "community"]) {
         const names = data.filter((d: any) => d.bucket === bucket).map((d: any) => d.name);
         for (let i = 0; i < names.length; i += 100) { const r = await sb.storage.from(bucket).remove(names.slice(i, i + 100)); if (r.error) throw r.error; now += (r.data || []).length; }
       }
