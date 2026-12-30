@@ -25,7 +25,7 @@ TOUR.length = 0;
  ['#tabMirrorCard > .tab-toggle', '🟢 Still ON', 'Closed, a mod keeps working: the green ON switch says so. Tap the switch to turn it off (your settings stay).', null, null, 'mirrorClosed'],
  ['#tabGrid > .mod-div[data-c="make"]', '📷 MAKE · 🔁 TRANSFORM · 🖼 SHAPE · 🎨 EXPERIENCES', 'MAKE builds a new picture (stickers, banners…). TRANSFORM changes your photo (mirror, sketch…). SHAPE lays it out (sheets, haiku). EXPERIENCES are bigger things (zine, video, kid mode). ROOT = paper, fonts, printers.'],
  ['#modGrid', '🧩 Mod Store', 'Tap a mod to hide it or add it back. Kits switch many at once; ✏ makes your own kit.', 'tabModCard'],
- ['#histList', '🎞 Your Roll', 'Everything you save or print, with all its settings. Signed in, it is also saved in your cloud by itself.'],
+ ['#btnCloud', '🎞 Your Roll', 'Everything you save or print, with all its settings. Signed in, it is also saved in your cloud by itself.'],
  ['#btnCommunity', '🌍 Community', 'See what others print, like it, visit the Museum, get Ideas and Challenges, share your own.'],
  ['#btnAccount', '👤 Profile', 'Your account, language, theme, layout, and this tour again (at the top).']].forEach(s => TOUR.push(s));
 { const _ts = tourStart; tourStart = function(){ const lk = currentLookKey; const r = _ts.apply(this, arguments); TR.demoPrevLook = lk;   /* _ts calls tourStop first: set the demo after it */

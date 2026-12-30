@@ -21,7 +21,7 @@ defineMod({
     <div class="row">
       <button type="button" id="btnPanoSnap" style="background:var(--accent2);color:#fff" title="Takes a frame from the live camera">● Live frame</button>
       <button type="button" id="btnPanoLoad">🖼 Add Files</button>
-      <button type="button" id="btnPanoRoll" title="Pick frames from your Camera Roll">🎞 From roll</button>
+      <button type="button" id="btnPanoRoll" title="Pick frames from your Roll">🎞 From roll</button>
       <button type="button" id="btnPanoCur" title="Add the photo on the stage">＋ Current photo</button>
       <button type="button" id="btnPanoClear" style="flex:0 0 74px">Clear</button>
     </div>

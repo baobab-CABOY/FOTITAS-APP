@@ -14,14 +14,7 @@ function rollItemCanvas(it){
 /* V1.8.5 FREE CLOUD SD (owner 2026-12-15): the Roll on the phone keeps the HD picture; the cloud keeps a small copy
    (longest side 1024 px, WebP, or JPEG where WebP cannot be made, e.g. Safari) of the SOURCE picture + a small .json with its settings,
    so it can be brought back and re-edited. 10 MB per person (server policy fotitas_v185_free_cloud_sd). HD cloud + more space = paid plan (ROADMAP). */
-const CLOUD_SD_PX = 1024;
-async function cloudSdBlob(cv){
-  const w0 = cv.width || cv.naturalWidth, h0 = cv.height || cv.naturalHeight, k = Math.min(1, CLOUD_SD_PX / Math.max(w0, h0, 1));
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c.width, c.height);
-  let b = await new Promise(r => c.toBlob(r, 'image/webp', .82)); if(!b || b.type !== 'image/webp') b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-  if(!b) throw new Error('could not make the image'); return b;
-}
+let cloudSdBlob = null;   /* src/library/sync.js */
 /* the printed look (black & white dots, print size) as a small PNG: what the cloud SHOWS (owner 2026-12-15: effects must be visible) */
 function cloudMonoCanvas(m){ if(!m || !m.mono || !m.w || !m.h) return null; const c = document.createElement('canvas'); c.width = m.w; c.height = m.h; const x = c.getContext('2d'), id = x.createImageData(m.w, m.h), d = id.data;
   for(let i = 0; i < m.mono.length; i++){ const v = m.mono[i] ? 0 : 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } x.putImageData(id, 0, 0); return c; }
@@ -41,7 +34,6 @@ async function rollLoadAsked(it, anchor){
 }
 function renderHistory(){}   /* the list: src/library/roll.js */
 $('btnClearHist').addEventListener('click', () => rollClearAsk());
-$('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
 
 /* ---- Roll file (.fotitas): JSON with the source images inside, so it can be exported and imported on any device ---- */
 function encodeEl(el, w, h, maxSide){
@@ -67,7 +59,7 @@ const dim = e => [e.naturalWidth || e.width, e.naturalHeight || e.height];
 
 async function serializeItem(it){
   const o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: it.kind, w: it.w, h: it.h, tags: it.tags || [], cloud: it.cloud || null, video: it.video || null};
-  if(it.kind === 'image'){ const [w, h] = dim(it.src.el); o.src = {data: encodeEl(it.src.el, w, h, 2600), opticLong: !!it.src.opticLong, mod: it.src.mod || null, bm: it.src.bm || null}; }
+  if(it.kind === 'image'){ const [w, h] = dim(it.src.el); o.src = {data: encodeEl(it.src.el, w, h, ROLL.hd ? 4608 : 2600), opticLong: !!it.src.opticLong, mod: it.src.mod || null, bm: it.src.bm || null}; }
   else if(it.kind === 'fresco'){ o.frames = it.frames.map(f => encodeEl(f, f.width, f.height, 3000)); }
   else o.mono = packMono(it.mono);
   if(it.mods){ o.mods = {}; for(const k in it.mods){ const [w, h] = dim(it.mods[k]); o.mods[k] = encodeEl(it.mods[k], w, h, 1600); } }

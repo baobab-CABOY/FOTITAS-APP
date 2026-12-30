@@ -37,6 +37,7 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  const Q=(w,e)=>w.eval(e), all=w=>Q(w,`historyQueue.every(i=>i.cloud)`), close=async w=>{ await Q(w,'acctSyncRoll()'); for(let i=0;i<w.localStorage.length;i++){ const k=w.localStorage.key(i); LS[k]=w.localStorage.getItem(k); } w.eval(`ACCT.user=null; CLOUD.user=null; historyQueue.length=0`); w.close(); };
  const disk=async(w,who)=>w.eval(`idb('roll','readonly',s=>s.index('byName').getAll('cloud:${USERS[who].id}'))`);
 
+ F.noMeta=true;   /* the database before v201_roll.sql: one picture = 3 files. With the table: tests/roll_page.py and cloud_life.py */
  let w=await open(); await signIn(w,'ana'); const id=shot(w,1);
  await T('1 picture = 3 files, named after its fixed id',async()=>{ ok(await until(()=>all(w)),'not uploaded: '+Q(w,`logEl.textContent`).slice(-300)); ok(names('u1').length===3,names('u1').join()); ok(names('u1').every(n=>n.startsWith('u1/'+id))); });
  await T('the print look is the real one, not the thumbnail',()=>{ const p=F.blobs[names('u1').find(n=>/[^c]\.png$/.test(n))]; return p.arrayBuffer().then(b=>nc.loadImage(Buffer.from(b))).then(im=>{ ok(im.width===384,im.width); }); });
@@ -71,7 +72,7 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
 
  /* cloud full */
  F.limit=10*1024*1024; Q(w,'ROLLV.used=ROLLV.limit'); shot(w,21); await wait(1500);
- await T('cloud full: the picture is in the Roll and says so',()=>{ ok(Q(w,'historyQueue.length')===2); ok(/not in your account/.test(Q(w,`$('histList').textContent`))); ok(names('u2').length===3); });
+ await T('cloud full: the picture is in the Roll and says so',()=>{ ok(Q(w,'historyQueue.length')===2); Q(w,'rollShow(true)'); ok(Q(w,`document.querySelectorAll('#histList .hitem.off .rp-off').length`)===1); ok(/full/.test(Q(w,`$('rpNote').textContent`))); Q(w,'rollShow(false)'); ok(names('u2').length===3); });
  await close(w); w=await open(); await signIn(w,'bo'); await wait(300);
  await T('… and still there after a restart',()=>ok(Q(w,'historyQueue.length')===2));
  F.limit=0; Q(w,'AUTOC.full=false; autoCloudRun()'); await until(()=>all(w)); await T('… sent when there is room again',()=>ok(names('u2').length===6,names('u2').length));
@@ -97,7 +98,7 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  await close(w); w=await open(); await signIn(w,'ana'); await wait(500); await T('… and all that is on the disk is back at the next start',()=>ok(Q(w,'historyQueue.length')===nd,Q(w,'historyQueue.length')+' / '+nd));
  shot(w,160); await Q(w,'acctSyncRoll()'); Q(w,'rollClear()'); await Q(w,'acctSyncRoll()'); await T('"Delete the whole roll" also empties the disk',async()=>ok((await disk(w,'ana')).length===0,(await disk(w,'ana')).length));
  F.limit=0; F.files={}; F.blobs={}; Q(w,'AUTOC.full=false'); shot(w,170); await until(()=>all(w)); const pp=Q(w,'historyQueue[0].cloud');
- await Q(w,`cloudRemove(${JSON.stringify(pp)})`); await wait(2600); await T('deleted from the cloud: all 3 files gone, no ☁✓, not sent again by itself',()=>{ ok(names('u1').length===0,names('u1').join()); ok(!Q(w,'historyQueue[0].cloud')); ok(!/☁✓/.test(Q(w,`$('histList').textContent`))); });
+ await Q(w,`cloudRemove(${JSON.stringify(pp)})`); await wait(2600); await T('deleted from the cloud: all 3 files gone, no ☁✓, not sent again by itself',()=>{ ok(names('u1').length===0,names('u1').join()); ok(!Q(w,'historyQueue[0].cloud')); Q(w,'rollShow(true)'); ok(Q(w,`!!document.querySelector('#histList .hitem.off')`)); Q(w,'rollShow(false)'); });
  shot(w,171); await until(()=>Q(w,'historyQueue[0].cloud')); await Q(w,'acctSyncRoll()'); names('u1').forEach(n=>{ delete F.files[n]; delete F.blobs[n]; }); F.files['u1/other.png']=5; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>!Q(w,'historyQueue[0].cloud'));
  await T('deleted on another device: the ☁✓ goes away at the next start',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(names('u1').length===1); });
  F.uploadError='The related resource does not exist'; shot(w,172); await wait(1800); await T('a refused upload is not a success',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(Q(w,'historyQueue[0].tries')>=1); }); F.uploadError='';

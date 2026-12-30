@@ -12,7 +12,7 @@ const TOUR = [
   ['#tabGrid', '🧩 Mods', 'Each tile is a mod. Tap one to open it. ✕ closes it and it keeps working; the ON button on its tile switches it off.'],
   ['#tabZineBody', '🏷 A mod, open', 'This is the Sticker mod, open. Every mod works like this: choose, move the sliders, watch the stage, print.', 'tabZineCard'],
   ['#tabModBody', '🧩 Mod Store', 'Add or hide mods, install a kit, or make your own kit so the app shows only what you use.', 'tabModCard'],
-  ['#histList', '🗂 Your Roll', 'Everything you saved or printed. Tap one to get it back exactly as it was.'],
+  ['#btnCloud', '🎞 Your Roll', 'Everything you saved or printed. Tap one to get it back exactly as it was.'],
   ['#btnCommunity', '🌍 Community', 'See what others print, like it, visit the Museum, get Ideas and Challenges, and share your own mods.'],
   ['#btnSearch', '🔍 Search', 'Type any word to find a mod, a setting or an idea.'],
   ['#btnAccount', '👤 Profile', 'Your account, language, theme, how the mods are laid out, and this tour again.'],

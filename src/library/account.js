@@ -6,7 +6,7 @@
       if(told !== sb){ told = sb; if(sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(e => { if(e === 'SIGNED_OUT') setTimeout(ended, 0); }); }   /* never call the cloud from inside this event */
       return sb; }; }
   { const s = cloudStart; cloudStart = async function(user){ started = null; const t = busy = Date.now(); if(whose !== user.id){ whose = user.id; AUTOC.full = AUTOC.warned = ROLL.warnedFull = false; ROLL.used = null; ROLL.limit = undefined; }
-      try{ const r = await s.apply(this, arguments); rollCloud.space().then(rollHead).catch(() => {}); started = user.id; tries = 0; return r; } finally { if(busy === t) busy = 0; } }; }
+      try{ const r = await s.apply(this, arguments); rollCloud.space().then(() => rollHead()).catch(() => {}); started = user.id; tries = 0; return r; } finally { if(busy === t) busy = 0; } }; }
   /* expired, or signed out in another tab: not "cloud full", and nothing is sent any more */
   function ended(){ if(CLOUD.leaving || !CLOUD.user) return; CLOUD.user = null; CLOUD.admin = false; started = null; $('commAdminTab').hidden = true; if(ACCT.user && String(ACCT.user.key).startsWith('cloud:')) cloudLostSet(true); else renderHistory(); }
   async function wake(){ if(document.visibilityState === 'hidden' || CLOUD.leaving || !ACCT.user || !String(ACCT.user.key).startsWith('cloud:')) return;

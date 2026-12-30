@@ -281,7 +281,7 @@ function stitchSoon(){ clearTimeout(stitchTimer); stitchTimer = setTimeout(() =>
 
 $('btnPanoSnap').addEventListener('click', snapPanoFrame);
 const panoOpen = () => !!($('tabPanoBody') && !$('tabPanoBody').hidden);
-$('btnPanoRoll').addEventListener('click', () => { renderHistory(); rollShow(); log('Roll: tap "🧩 To mural" on the pictures you want, in order.', 'ok'); });
+$('btnPanoRoll').addEventListener('click', () => { rollPick({multiple: true, name: 'Mural'}).then(L => { if(L) L.forEach(c => addPanoCanvas(c)); }); });
 $('btnPanoCur').addEventListener('click', () => {
   const el = (lastPlainSrc && lastPlainSrc.el) || (src && !src.pano && src.mod !== 'fresco' && src.el);
   if(!el){ log('No photo on the stage yet.', 'err'); return; }

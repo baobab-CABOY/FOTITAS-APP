@@ -227,7 +227,7 @@ const IDEAS_MORE = [
   I('self', 'blend', 'Then and now', 'Blend an old photo of you with today.', ['Scan an old photo of yourself.', 'Open 🎭 Face Blend with a new selfie.', 'Print the in-between you.']),
   I('self', 'haiku', 'Morning pages', 'One haiku every morning for a week.', ['Each morning: one photo, one 🌸 haiku.', 'Print it.', 'At the end of the week, read them in a row.']),
   /* 🎞 Roll & curating */
-  I('roll', 'roll', 'Clean your roll', 'Keep only the best.', ['Open your 🎞 Roll.', 'Delete doubles and blurry ones.', 'Tag the keepers.', 'Send the best to ☁ the cloud.']),
+  I('roll', 'roll', 'Clean your roll', 'Keep only the best.', ['Open your 🎞 Roll.', 'Delete doubles and blurry ones.', 'Tag the keepers.', 'Make the best one public.']),
   I('roll', 'you', 'Make your gallery', 'Your public best-of.', ['Open Community → 🙋 YOU.', 'Star (☆) your 6 best pictures.', 'Check your public profile.']),
   I('roll', 'roll', 'Re-edit a favourite', 'One picture, a new life.', ['Open a favourite from the 🎞 Roll.', 'Try a new Look and a frame.', 'Save the new version next to the old one.']),
   I('roll', 'roll', 'Send to a friend', 'A picture as a message.', ['Pick a picture in the Roll.', 'Export it (↓).', 'Send it with one sentence about why.']),

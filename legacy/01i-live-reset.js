@@ -103,7 +103,7 @@ function fotiAsk(title, text, choices){
     b.addEventListener('click', () => { $('fotiAsk').hidden = true; if(fn) fn(); }); box.appendChild(b); });
   $('fotiAsk').hidden = false;
 }
-$('btnReset').addEventListener('click', () => { void resetArm; fotiAsk('↺ Fresh start?', 'Clears the picture and every mod setting. Your theme, profile and Camera Roll stay.', [['↺ Fresh start', appReset, 'danger'], ['Cancel']]); });
+$('btnReset').addEventListener('click', () => { void resetArm; fotiAsk('↺ Fresh start?', 'Clears the picture and every mod setting. Your theme, profile and Roll stay.', [['↺ Fresh start', appReset, 'danger'], ['Cancel']]); });
 $('btnAboutReset').addEventListener('click', appReset);
 
 function lumToMono(lum, w, h, yOff){

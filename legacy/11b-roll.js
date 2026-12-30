@@ -18,17 +18,10 @@ function cloudLostSet(on){ ROLL.cloudLost = on; document.body.classList.toggle('
 /* the Roll is always auto-saved to the cloud (no switch) */
 try{ localStorage.setItem('fotitasAutoCloud', '1'); }catch(_){} { const p = $('prefAutoCloud'); if(p){ const row = p.closest('.pref-row'); if(row) row.hidden = true; } }
 /* space used */
-async function rollUsage(){ if(!signedCloud()){ ROLL.used = null; rollHead(); return; }
+async function rollUsage(){ if(!signedCloud()){ ROLL.used = null; window.rollHead(); return; }
   { const n = rollCloud.used(); if(n != null) ROLL.used = n; }   /* added up from the list of the cloud: no question to the server */
   try{ ROLL.vid = (await vidAll()).reduce((s, o) => s + ((o.blob && o.blob.size) || 0), 0); }catch(_){}
-  rollHead(); }
-function rollHead(){ let h = $('rollSpace'); if(!h){ h = document.createElement('div'); h.id = 'rollSpace'; h.className = 'roll-space'; $('histList').before(h); }
-  const vid = ROLL.vid ? ' · 📱 ' + T('videos') + ' ' + mb(ROLL.vid) : '';
-  if(signedCloud() && ROLL.limit > 0 && ROLL.used != null){ const p = Math.min(1, ROLL.used / ROLL.limit);
-    h.innerHTML = '<span></span><i class="roll-meter"><b></b></i>'; h.querySelector('span').textContent = '☁ ' + mb(ROLL.used) + ' ' + T('of') + ' ' + mb(ROLL.limit) + vid; h.querySelector('b').style.width = (p * 100).toFixed(1) + '%'; h.classList.toggle('hot', p > .9); h.hidden = false; }
-  else if(!signedCloud()){ h.innerHTML = ''; const s = document.createElement('span'); s.textContent = '📱 ' + historyQueue.length + ' / ' + (ACCT.user ? ROLL_MAX : 10) + ' ' + T('on this phone only') + vid; h.appendChild(s);
-    const b = pillBtn('✨ ' + T('Make a FOTITAS account')); b.addEventListener('click', () => acctShow()); h.appendChild(b); h.hidden = false; }
-  else { h.textContent = (ROLL.used ? '☁ ' + mb(ROLL.used) : '') + vid; h.hidden = !h.textContent; } }
+  window.rollHead(); }
 /* caps: 10 without the cloud; cloud full = saved on the phone only, said once */
 { const _sh = saveToHistory; saveToHistory = function(){
     const r = _sh.apply(this, arguments);
@@ -37,10 +30,4 @@ function rollHead(){ let h = $('rollSpace'); if(!h){ h = document.createElement(
     if(!ACCT.user && historyQueue.length > 10){ historyQueue.length = 10; renderHistory();
       if(!ROLL.warnedGuest){ ROLL.warnedGuest = true; fotiAsk('📱 ' + T('Your Roll is full (10 pictures)'), T('Without an account the Roll keeps your last 10 pictures, only on this phone, and they are gone when the app is closed. Make a free FOTITAS account to keep everything in your cloud.'), [['✨ ' + T('Make my account'), () => acctShow()], [T('OK')]]); } }
     setTimeout(rollUsage, 4000); return r; }; }
-/* compact Roll (last few) ↔ full screen Roll */
-function rollFull(on){ ROLL.full = on; const card = $('histList').closest('.card'); card.classList.toggle('roll-full', on); document.body.classList.toggle('roll-open', on);
-  $('btnRollFull').textContent = on ? '✕' : '⤢ ' + T('All'); if(on){ card.scrollTop = 0; rollUsage(); } renderHistory(); }
-window.rollFull = rollFull;
-{ const btns = document.querySelector('.roll-btns'); if(btns){ const b = document.createElement('button'); b.id = 'btnRollFull'; b.type = 'button'; b.className = 'pill roll-full-btn'; b.textContent = '⤢ ' + T('All'); b.title = T('Open the whole Roll'); b.addEventListener('click', () => rollFull(!ROLL.full)); btns.prepend(b); } }
-{ const lbl = document.querySelector('.roll-btns') && document.querySelector('.roll-btns').parentElement.querySelector('.label'); if(lbl) lbl.textContent = '🎞 ' + T('Roll'); }
 setTimeout(rollUsage, 3000);

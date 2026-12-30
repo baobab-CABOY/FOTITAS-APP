@@ -54,5 +54,7 @@ jobs:
       - run: python3 tests/new_mods.py
       - run: python3 tests/stack.py
       - run: python3 tests/roll_cloud.py
+      - run: python3 tests/roll_page.py
+      - run: NOMETA=1 python3 tests/cloud_life.py
       - run: python3 tests/cloud_life.py
       - run: python3 tests/people.py 6
