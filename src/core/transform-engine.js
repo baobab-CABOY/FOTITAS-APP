@@ -187,8 +187,8 @@ function displace(image,s){
 }
 const EFFECTS={'riso':riso,'film-damage':film,'stipple':stipple,'pixel-sort':pixelSort,'linocut':linocut,'posterize':posterize,'mosaic':mosaic,'moire':moire,'topography':topography,'slice':slice,'stereogram':stereogram,'cellular':cellular,'voronoi':voronoi,'flow-field':flow,'ascii':ascii,'droste':droste,'noise-lab':noiseLab,'datamosh':datamosh,'glitch':glitch,'displace':displace};
 const state=Object.create(null);
-function settings(id){const s=state[id]||DEFAULT;return {strength:s.strength,scale:s.scale,variation:s.variation};}
-function setSettings(id,s){state[id]={strength:clamp(+s.strength||0,0,100),scale:clamp(+s.scale||1,1,100),variation:clamp(+s.variation||0,0,9999)};return settings(id);}
+function settings(id){const cap=id.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),p='tr'+cap[0].toUpperCase()+cap.slice(1),a=document.getElementById(p+'Strength'),b=document.getElementById(p+'Scale'),c=document.getElementById(p+'Variation'),s=state[id]||DEFAULT;return a&&b&&c?{strength:+a.value,scale:+b.value,variation:+c.value}:{strength:s.strength,scale:s.scale,variation:s.variation};}
+function setSettings(id,s){state[id]={strength:clamp(+s.strength||0,0,100),scale:clamp(+s.scale||1,1,100),variation:clamp(+s.variation||0,0,9999)};return {...state[id]};}
 function apply(id,image,s){if(!EFFECTS[id])throw new Error('Unknown transformation: '+id);return EFFECTS[id](image,{...DEFAULT,...(s||settings(id))});}
 function make(id,image,s){const input=inputCanvas(image,1100),opts={...settings(id),...(s||{})},out=apply(id,input,opts);if(typeof hdRecipe==='function'&&typeof modPicture==='function')return hdRecipe(out,side=>apply(id,modPicture(image,side),opts),image);return out;}
 function defineTransformMod(id){
@@ -198,7 +198,7 @@ function defineTransformMod(id){
  root.defineMod({id,card,icon:ICONS[id]||'✳',name:meta[0],desc:meta[1],family:'transform',sizes:['sd','hd'],tabs:{Adjust:p+'Strength '+p+'Scale '+p+'Variation '+p+'Surprise'},on:()=>typeof STK!=='undefined'&&STK.isOn(id),help:()=>({t:meta[0],what:meta[1],ideas:['Try it on a portrait, then on a landscape.','Stack it with another TRANSFORM mod.']}),panel});
  const el=id=>document.getElementById(p+id);
  ['Strength','Scale','Variation'].forEach(k=>{el(k).addEventListener('input',()=>{el(k+'V').textContent=el(k).value;setSettings(id,{strength:el('Strength').value,scale:el('Scale').value,variation:el('Variation').value});if(typeof STK!=='undefined'&&STK.has(id))root.transformApply(id);});});
- el('Surprise').addEventListener('click',()=>{const r=rng((Date.now()|0)^id.length);setSettings(id,{strength:Math.round(25+r()*75),scale:Math.round(4+r()*40),variation:Math.round(r()*100)});['Strength','Scale','Variation'].forEach(k=>{el(k).value=settings(id)[k.toLowerCase()];el(k+'V').textContent=el(k).value;});root.transformApply(id);});
+ el('Surprise').addEventListener('click',()=>{const r=rng((Date.now()|0)^id.length);const next=setSettings(id,{strength:Math.round(25+r()*75),scale:Math.round(4+r()*40),variation:Math.round(r()*100)});['Strength','Scale','Variation'].forEach(k=>{el(k).value=next[k.toLowerCase()];el(k+'V').textContent=el(k).value;});root.transformApply(id);});
  const toggle=document.querySelector('#'+card+' > .tab-toggle');toggle.addEventListener('click',()=>setTimeout(()=>{if(document.getElementById(card).classList.contains('open')&&!(typeof STK!=='undefined'&&STK.has(id)))root.transformApply(id);},120));
 }
 root.FOTITAS_TRANSFORMS={ids:IDS,meta:META,apply,make,settings,setSettings,defineMod:defineTransformMod};
