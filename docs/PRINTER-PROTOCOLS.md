@@ -485,3 +485,47 @@ Driver `rongta`, `src/printers/rongta.js`. Facts from typedrat/rongta (commit 3a
 - Owner's print log (V1.9.2): FF00 answered at once; credits on FF03 up to `01 31` (49 writes). After each print a notice `07/01` came with the text `0A32001E060001`. Guess: the tag in the roll, `32` = 50 mm, `1E` = 30 mm (a 50 × 30 roll was in it). Needs a second roll size.
 - Not known: length of one picture on a continuous roll, whether the printer needs its own gap setting (double-click the power button to learn a new label size, from the owner's notes), what a Stop in mid-picture does on paper.
 
+
+## 15. MiniPrint's protocol list against ours (2026-12-30)
+
+MiniPrint (App Store id 6758412942, Google Play `com.mini.priner.cat.printer.bluetooth.printer`). List read from the owner's screenshot of its "Printer settings". Owner report: "quite janky and didn't work with my printers". What its code does behind each name is not public, so the matches below come from the brand names.
+
+| MiniPrint | Ours | State |
+|---|---|---|
+| CAT | `tiny`, `gb0x`, `cat2` | have; printed by us (SC03h) |
+| V5X | `cat`, `cat2` | have; printed by us (C9) |
+| Xiqi | `funny2` | have, unverified. Xiqi / DOLEWA make the LX-D printers of the Funny Print app. A `DOLEWA` name on FFE6 already gets `funny2` in simulation, but has no model row |
+| Paperang | `paperang`, `paperang2` | have, unverified |
+| PeriPage | `peripage` | have; printed by us (one unit) |
+| **YHK** | none of its own | **missing**, see below |
+| ESC/POS | `escpos`, `escpos2` | have, unverified |
+| PrintMaster | `m110`, `dq`, `phtape` | have; M110 printed by us. Print Master is the app for Phomemo label printers |
+| Quyin | `m02x`, `phomemo`, `m110`, `tspl` / `label2` | mostly have. Quyin (Zhuhai Quin) is the maker of Phomemo. Its LZO-compressed TSPL label printers (D450BT…) are not built |
+
+Widths: 300, 384, 576, 864, 1600, 1664, 2400. We have 384, 576, 864, 1600, 1632, 1664, 1728, 2448, 2496 and others. No 300 row and no 2400 row (the M832 class, still to build). A width is a setting, not a language.
+Ours and not on its list: Niimbot, Rongta R22A, Luck, Marklife, TSPL / ZPL / CPCL, Detonger, MakeID, LetraTag, Supvan, Instax, P-touch.
+
+### YHK: facts to build from
+- Name `YHK-xxxx`; advertises AF30, prints through ISSC `49535343-fe7d…`, write `…8841…`, notify `…1e4d…`, up to 182 bytes per write. Classic on some units (abhigkar: port 2).
+- Job: `1B 40` · `1D 49 F0 n` darkness (10 to 30, 20 = normal) · `1D 76 30 00 30 00 hL hH` + 48 bytes a row, 1 = black · `0A` × 4.
+- About 47 rows a second. **No "wait" signal:** 38 KB in one go lost picture data and jammed the printer until restart; 11 KB was safe. The author sends 100-row bands, asks `1E 47 03` after each, and keeps at most two waiting.
+- Status `1D 67 53` → `err:` + byte: 0 fine, 2 no paper, 4 battery, 10 hex too hot (only 0 was seen).
+- **Never send `1B 23 23 55 50 50 47`:** believed to start a firmware update.
+- In FOTITAS today (simulation): `YHK-3A5F` on ISSC gets `escpos`. TiMini's current list puts YHK with the CTP-500 / CorePrint clones; our `instaprint_core` recipe sends the same commands, at darkness 12 / 15 / 18 and without the confirmed bands.
+
+### Clabel CT221D: what is known
+203 dpi, 48 mm (384 dots), 50 mm/s, labels with gaps, "Clabel trade" app. The maker's page for the CT230B names TSPL and ESC/POS; for the CT221D the language is **not found**. In FOTITAS today (simulation): ISSC → `escpos`; FF00 → the "Unknown printer" question. Next: a connection log.
+
+### Sources
+
+| Repository or page | Commit | Licence | For |
+|---|---|---|---|
+| [Gnzlt/ThermalPrinter](https://github.com/Gnzlt/ThermalPrinter) `PROTOCOL.md` | `299e898` | MIT | YHK over BLE and USB, printed by its author on an anko JLR-79430 |
+| [abhigkar/YHK-Cat-Thermal-Printer](https://github.com/abhigkar/YHK-Cat-Thermal-Printer) | `64caf7a` | none found: facts only | YHK over Classic |
+| [Dejniel/TiMini-Print](https://github.com/Dejniel/TiMini-Print) README | read 2026-12-30 | Apache-2.0 | YHK listed as a CTP-500 clone |
+| [ValdikSS/printer-driver-funnyprint](https://github.com/ValdikSS/printer-driver-funnyprint) | `4ef5775` | GPL-2.0: facts only | Xiqi / DOLEWA = LX-D2, D3, D5 |
+| [mckennajp/label_maker](https://github.com/mckennajp/label_maker) | `3eacb6f` | none found: facts only | M100 = Quyin, M110 class |
+| [thermal-label/labelife](https://github.com/thermal-label/labelife) | `72bcf85` | MIT | Quyin / Aimo family, LZO; its models are untested |
+| [hktonylee/d450bt-driver](https://github.com/hktonylee/d450bt-driver) | search result only | not checked | Quyin D450BT, TSPL with LZO |
+| [creuzerm/ThermalBannerPrinter](https://github.com/creuzerm/ThermalBannerPrinter) | search result only | not checked | M832 / M08F, 300 dpi, 2352 dots |
+| [Clabel CT230B](https://manuals.plus/clabel/ct230b-label-printer-manual), [CT221D manual](https://m.media-amazon.com/images/I/A1ROiI4cgPL.pdf) | search result only | – | Clabel facts above |
