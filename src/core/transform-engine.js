@@ -190,7 +190,7 @@ const state=Object.create(null);
 function settings(id){const s=state[id]||DEFAULT;return {strength:s.strength,scale:s.scale,variation:s.variation};}
 function setSettings(id,s){state[id]={strength:clamp(+s.strength||0,0,100),scale:clamp(+s.scale||1,1,100),variation:clamp(+s.variation||0,0,9999)};return settings(id);}
 function apply(id,image,s){if(!EFFECTS[id])throw new Error('Unknown transformation: '+id);return EFFECTS[id](image,{...DEFAULT,...(s||settings(id))});}
-function make(id,image,s){const input=inputCanvas(image,1100),opts={...settings(id),...(s||{})},out=apply(id,input,opts);if(typeof root.hdRecipe==='function'&&typeof root.modPicture==='function')return root.hdRecipe(out,side=>apply(id,root.modPicture(image,side),opts),image);return out;}
+function make(id,image,s){const input=inputCanvas(image,1100),opts={...settings(id),...(s||{})},out=apply(id,input,opts);if(typeof hdRecipe==='function'&&typeof modPicture==='function')return hdRecipe(out,side=>apply(id,modPicture(image,side),opts),image);return out;}
 function defineTransformMod(id){
  const meta=META[id];if(!meta||typeof root.defineMod!=='function')throw new Error('Unknown FOTITAS transform mod: '+id);
  const cap=id.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),card='tab'+cap[0].toUpperCase()+cap.slice(1)+'Card',body=card.replace('Card','Body'),p='tr'+cap[0].toUpperCase()+cap.slice(1);
