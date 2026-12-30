@@ -8,7 +8,7 @@ One folder, `src/mods/<id>/`:
 
 | File | Holds |
 |---|---|
-| `mod.js` | One call to `defineMod({...})`: who the mod is, its card, how it switches off. Loads first, runs nothing |
+| `mod.js` | One call to `defineMod({...})`, or a shared registration helper that calls it: who the mod is, its card, how it switches off. Loads first, runs nothing |
 | other files | Its code. Loads later, in the order of `index.html` |
 
 The **host** (`src/core/mods/`) does what is the same for all, and never names a mod:
@@ -67,7 +67,14 @@ SD is today's picture, exactly. HD is the same mod with the same settings, made 
 - The switch is `hdOn()` (`src/app/hd-switch.js`), the premium rule `premium.can('hd')` (`src/core/premium.js`). A mod never asks for either.
 
 ### TRANSFORM mods stack
-In the order they were switched on (`src/core/mods/stack.js`). Ask `STK.input('id')` for the picture to work on; null = the photo. Opening a mod must work on whatever is on the stage: never go back to the photo. A new one needs a line in `RUN` and `KEY` there. `RUN` must give the same picture for the same input. OFF is a pause: `off()` of the mod is not called.
+In the order they were switched on (`src/core/mods/stack.js`). Ask `STK.input('id')` for the picture to work on; null = the photo. Opening a mod must work on whatever is on the stage: never go back to the photo. A new shared-engine transform adds its ID and effect to `src/core/transform-engine.js`; the stack derives its `RUN`, `KEY` and `MODKEY` entries from `FOTITAS_TRANSFORM_IDS`. Other transform implementations still need explicit stack entries. `RUN` must give the same picture for the same input. OFF is a pause: `off()` of the mod is not called.
+
+### Experimental shared-engine transforms (owner request, 2026-12-29)
+The 20-mod Transform Lab batch uses one dependency-free canvas engine (`src/core/transform-engine.js`) so the same algorithms power both the app and `tools/transform-lab/`. Each mod still has its own folder and `mod.js`; it calls `defineTransformMod('<id>')`, which creates the normal `defineMod` entry, controls and help. The shared engine IDs are registered into `KEY`, `MODKEY` and `RUN` by `src/core/mods/stack.js`.
+
+IDs: `riso`, `film-damage`, `stipple`, `glitch`, `pixel-sort`, `datamosh`, `displace`, `linocut`, `posterize`, `mosaic`, `moire`, `topography`, `slice`, `stereogram`, `cellular`, `voronoi`, `flow-field`, `ascii`, `droste`, `noise-lab`.
+
+All have Strength / Scale / Variation controls and deterministic output for the same source and settings. The app reads restored control values when rebuilding a transform. HD recipes rerender from the full source and cap the transform canvas at 1600 px on the long edge for memory and phone performance. The test bench calls `FOTITAS_TRANSFORMS.apply(id, image, settings)`; the app calls `FOTITAS_TRANSFORMS.make(id, image)` so its existing HD recipe is attached to the transformed picture. They remain experimental until real-device and thermal-print review.
 
 ### ON / OFF of the other mods
 OFF keeps the picture, ON puts it back (`modSet` in `host.js`) until another photo comes. A mod without its own picture gives `again()`. SHAPE mods exclude each other (`modShapes`).

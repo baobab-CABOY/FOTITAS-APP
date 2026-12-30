@@ -3,10 +3,10 @@
      photo (or the picture of a MAKE mod) → 1 → 2 → 3 → crop, turn → look → shape
    Each mod keeps its own code, settings and paint. A mod asks STK.input('id') for the picture to work on (null = nothing before it: take the photo as always).
    When a mod in the middle changes, the ones after it are made again. OFF pauses one: it keeps its place, settings and paint, and ON brings it back (owner, 2026-12-25). The number is on the ON button of the tile.
-   run(el) below = "make this mod's picture from el, with its settings now". A new transform mod needs one line in RUN and one in KEY. */
+   run(el) below = "make this mod's picture from el, with its settings now". The shared-engine transform IDs are registered into RUN, KEY and MODKEY from FOTITAS_TRANSFORM_IDS. */
 const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false, frame: null, onFrame: null};
-{ const KEY = s => !s || !s.mod ? null : /^umod:/.test(s.mod) ? 'diy' : s.mod === 'beta' ? (s.bm === 'doodle' ? 'doodle' : null) : {collage: 'decoupage', pixel: 'pixel', maskfawn: 'mask', mirror: 'mirror'}[s.mod] || null;
-  const MODKEY = {decoupage: 'collage', pixel: 'pixel', mask: 'maskfawn', mirror: 'mirror', doodle: 'beta', sketch: 'sketched'}, at = id => STK.list.map(s => s.id).lastIndexOf(id);
+{ const KEY = s => !s || !s.mod ? null : /^umod:/.test(s.mod) ? 'diy' : s.mod === 'beta' ? (s.bm === 'doodle' ? 'doodle' : null) : {collage: 'decoupage', pixel: 'pixel', maskfawn: 'mask', mirror: 'mirror'}[s.mod] || (FOTITAS_TRANSFORM_IDS.includes(s.mod) ? s.mod : null);
+  const MODKEY = {decoupage: 'collage', pixel: 'pixel', mask: 'maskfawn', mirror: 'mirror', doodle: 'beta', sketch: 'sketched', ...Object.fromEntries(FOTITAS_TRANSFORM_IDS.map(id => [id, id]))}, at = id => STK.list.map(s => s.id).lastIndexOf(id);
   const grab = () => ({currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner}), give = f => { if(f) ({currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner} = f); };
   /* let a mod run its own code without touching the stage; what it would have shown comes back */
   const quietly = fn => { const s = src, l = lastSrcRef, f = grab(), g = stream; STK.mute = true; try{ fn(); return src && src !== s ? src.el : null; } finally { STK.mute = false; src = s; lastSrcRef = l; give(f); void g; } };
@@ -22,6 +22,7 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
     pixel: el => { if(!PX.painted) quietly(() => { PX.base = fitCanvas(el, 900); const u = [PX.undo, PX.redo]; pxFromPhoto(true); [PX.undo, PX.redo] = u; }); return pxCanvasOut(); },   /* what you painted by hand stays; without paint it follows the picture under it */
     doodle: (el0, s, el = cut(el0, s)) => s.layer ? hdDraw(() => { const c = document.createElement('canvas'), k = fitCanvas(el, 1600); c.width = k.width; c.height = k.height; const x = c.getContext('2d'); x.drawImage(k, 0, 0); x.drawImage(s.layer, 0, 0, c.width, c.height); return c; }) : el
   };
+  FOTITAS_TRANSFORM_IDS.forEach(id => { RUN[id] = (el, s) => FOTITAS_TRANSFORMS.make(id, el, FOTITAS_TRANSFORMS.settings(id)); });
   /* the picture after step i. A paused step (off) lets the picture through. A step is made again only when its picture before it, or its own settings, changed. */
   const outOf = i => { const s = STK.list[i], el = inOf(i); if(s.off) return cut(el, s); if(s.out && s.inp === el) return s.out; s.inp = el; return s.out = RUN[s.id](el, s) || el; };
   const inOf = i => i > 0 ? outOf(i - 1) : STK.first || STK.base.el;

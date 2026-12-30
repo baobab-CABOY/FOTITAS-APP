@@ -19,7 +19,7 @@ One stage at a time. The next one starts when "Finished when" is true.
 
 Android and Pro may move earlier (any time after stage 3) if the owner says so.
 
-**Scope rule (owner, 2026-12-21, confirmed 2026-12-23):** until 1.0 is accepted, nothing new unless it fixes a real bug or Apple needs it. Exceptions so far, all asked for by the owner: V1.9.3 (18 drivers), V1.9.4 (print settings for every printer). New mods stay paused until the mod host exists.
+**Scope rule (owner, 2026-12-21, confirmed 2026-12-23):** until 1.0 is accepted, nothing new unless it fixes a real bug or Apple needs it. Exceptions so far, all asked for by the owner: V1.9.3 (18 drivers), V1.9.4 (print settings for every printer). The owner has now explicitly requested an experimental batch of 20 TRANSFORM mods plus a standalone upload test bench; work is isolated on `feat/20-transform-mods-lab`. This does not change the live app or stage order: app code stays out of `main` until the owner reviews and says merge.
 
 **Next web update (real bugs, 2026-12-23):** Roll and cloud lose, hide and double pictures. Part 1 is live (V1.9.5). The owner's doubles are cleaned up (2026-12-23). The three-block screen is built (V1.9.6). Next: safe saving and one library for Roll, cloud and YOU (owner, 2026-12-23): `LIBRARY-REBUILD.md`. It does not block stage 1.
 

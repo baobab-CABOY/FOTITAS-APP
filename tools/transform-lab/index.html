@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FOTITAS · Transform Lab</title>
+<style>
+:root{color-scheme:light dark;font:15px/1.45 system-ui,-apple-system,sans-serif;background:#f4f1eb;color:#211f1b}
+*{box-sizing:border-box}body{margin:0;padding:22px;max-width:1100px;margin-inline:auto}
+header{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px}
+h1{font-size:26px;line-height:1.1;margin:0}p{color:#706b63;margin:5px 0 0}
+.panel{background:#fff;border:1px solid #ded8cf;border-radius:14px;padding:15px;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+label{display:grid;gap:5px;font-size:13px;color:#514c44}input,select,button{font:inherit}
+input[type=file],select{width:100%;min-height:40px;padding:8px;border:1px solid #cfc8bd;border-radius:8px;background:#fff;color:#222}
+input[type=range]{width:100%;accent-color:#24211c}
+button{border:1px solid #cfc8bd;background:#fff;border-radius:9px;padding:9px 13px;cursor:pointer;color:#222}
+button.primary{background:#222;color:#fff;border-color:#222}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;background:#fff;border:1px solid #ded8cf;border-radius:12px;padding:10px;min-width:0}
+figcaption{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#716b62;margin:0 0 8px}
+canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50%/16px 16px;border-radius:5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{font-size:12px;color:#77736c}
+@media(max-width:680px){body{padding:12px}.controls{grid-template-columns:1fr 1fr}.preview{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div><h1>✳ FOTITAS Transform Lab</h1><p>Upload a photo. Try any of the 20 new transformations. Download the result.</p></div><span class="hint">Same engine used by FOTITAS mods</span></header>
+<section class="panel">
+<div class="controls">
+<label>Photo<input id="file" type="file" accept="image/*"></label>
+<label>Transformation<select id="effect"></select></label>
+<label>Strength <output id="strengthV">68</output><input id="strength" type="range" min="0" max="100" value="68"></label>
+<label>Scale <output id="scaleV">12</output><input id="scale" type="range" min="2" max="80" value="12"></label>
+<label>Variation <output id="variationV">37</output><input id="variation" type="range" min="0" max="100" value="37"></label>
+</div>
+<div class="actions"><button id="surprise">🎲 Surprise me</button><button id="reset">Reset settings</button><button class="primary" id="save" disabled>Save PNG</button></div>
+<p class="hint" id="status">Choose an image to begin. Images are processed locally in your browser.</p>
+</section>
+<section class="preview">
+<figure><figcaption>Original</figcaption><canvas id="before" width="1" height="1"></canvas></figure>
+<figure><figcaption>Transformation</figcaption><canvas id="after" width="1" height="1"></canvas></figure>
+</section>
+<script src="../../src/core/transform-engine.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),ids=FOTITAS_TRANSFORMS.ids,meta=FOTITAS_TRANSFORMS.meta;
+let photo=null,latest=null,seed=37;
+ids.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=meta[id][0];$('effect').append(o);});
+function values(){return {strength:+$('strength').value,scale:+$('scale').value,variation:+$('variation').value};}
+function paint(){if(!photo)return;try{const id=$('effect').value;latest=FOTITAS_TRANSFORMS.apply(id,photo,values());$('after').width=latest.width;$('after').height=latest.height;$('after').getContext('2d').drawImage(latest,0,0);$('save').disabled=false;$('status').textContent=meta[id][1]+' · '+latest.width+' × '+latest.height+' px';}catch(e){$('status').textContent='Could not process image: '+e.message;$('save').disabled=true;}}
+$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const max=1100,k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo=c;$('before').width=c.width;$('before').height=c.height;$('before').getContext('2d').drawImage(c,0,0);URL.revokeObjectURL(url);paint();};img.onerror=()=>{$('status').textContent='That image could not be opened.';URL.revokeObjectURL(url);};img.src=url;});
+['effect','strength','scale','variation'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'V')&&($(id+'V').textContent=$(id).value);paint();}));
+$('surprise').addEventListener('click',()=>{const r=Math.random;$('strength').value=Math.round(20+r()*80);$('scale').value=Math.round(3+r()*42);$('variation').value=Math.round(r()*100);['strength','scale','variation'].forEach(id=>$(id+'V').textContent=$(id).value);paint();});
+$('reset').addEventListener('click',()=>{$('strength').value=68;$('scale').value=12;$('variation').value=37;['strength','scale','variation'].forEach(id=>$(id+'V').textContent=$(id).value);paint();});
+$('save').addEventListener('click',()=>{if(!latest)return;const a=document.createElement('a');a.download='fotitas-'+$('effect').value+'.png';a.href=latest.toDataURL('image/png');a.click();});
+})();
+</script>
+</body></html>

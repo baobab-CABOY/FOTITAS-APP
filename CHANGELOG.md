@@ -1,3 +1,8 @@
+## Unreleased · Experimental Transform Lab (2026-12-29)
+- Added 20 TRANSFORM mods: Riso, Film Damage, Stipple, Glitch, Pixel Sort, Datamosh, Displace, Linocut, Posterize, Mosaic, Moiré, Topography, Slice, Stereogram, Cellular, Voronoi, Flow Field, ASCII, Droste and Noise Lab.
+- Added a shared, deterministic canvas engine and an upload-based preview page at `tools/transform-lab/`; all processing stays in the browser.
+- Isolated on `feat/20-transform-mods-lab`; not merged into the live app. No printer code or printer bytes changed.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.
