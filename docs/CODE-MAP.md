@@ -2,7 +2,7 @@
 
 Read this instead of the code. Line numbers move; names do not. Find a name: `grep -rn 'function NAME' legacy src | cut -c1-200`.
 
-`index.html` (markup only since task 1.7): 79 KB, 983 lines.
+`index.html` (markup only since task 1.7): 79 KB, 984 lines.
 
 | File (load order) | id | KB | Lines | Top-level functions |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
 | `src/mods/mask/mask.js` | – | 19 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
-| `i18n/data.js` | – | 346 | 5412 | (data / vendor) |
+| `i18n/data.js` | – | 349 | 5438 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
 | `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
 | `src/mods/story/story.js` | – | 9 | 86 | 8: ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T |
@@ -168,12 +168,13 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/printers/pocket.js` | – | 13 | 109 | 5: gs, pic, marklife, receipt, crc16 |
 | `src/printers/labels.js` | – | 26 | 179 | 16: pick3, pack, inkTiles, tspl, count, zplData, zpl, cpcl, pm290, sh, mk, svCmd, svData, svBuffers, ix, jpeg |
 | `src/printers/rongta.js` | – | 10 | 118 | 11: crc, pack, unpack, dataOf, tlv, md5, proof, tree, image, is, status |
-| `src/printers/tspl.js` | – | 4 | 40 | 2: num, tspl |
+| `src/printers/tspl.js` | – | 5 | 51 | 3: num, receipt, tspl |
 | `src/printers/more.js` | – | 4 | 42 | 0:  |
 | `src/app/unknown.js` | – | 3 | 42 | 5: read, known, kiosk, ask, allowed |
-| `src/app/paper.js` | – | 6 | 54 | 11: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, rolls, paperFields |
-| `src/app/tune.js` | – | 12 | 106 | 13: mdl, read, write, head, width, onRoll, drawAt, same, redraw, place, coolOff, T, show |
+| `src/app/paper.js` | – | 7 | 56 | 11: paperKey, paperRead, paperWrite, locked, now, read, askPaper, chip, roll, rolls, paperFields |
+| `src/app/tune.js` | – | 14 | 122 | 15: mdl, read, write, head, width, onRoll, drawAt, same, redraw, redrawColor, enlarge, place, coolOff, T, show |
 | `src/app/wide-label.js` | – | 2 | 28 | 2: wide, atHead |
+| `src/app/setups.js` | – | 10 | 81 | 17: get, soon, el, start, clean, keepPos, setPos, redraw, drv, paperNow, snap, use, list, store, need, render, ruler |
 | `src/core/print-plan.js` | – | 4 | 33 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |

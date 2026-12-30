@@ -175,6 +175,7 @@ None.
 - `src/app/paper.js` (1): askPaper
 - `src/app/tune.js` (0)
 - `src/app/wide-label.js` (0)
+- `src/app/setups.js` (0)
 - `src/core/print-plan.js` (3): dotsOf, runPlan, softDots
 - `src/app/classic.js` (0)
 - `src/app/picker.js` (0)

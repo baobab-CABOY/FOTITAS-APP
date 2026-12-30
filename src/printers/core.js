@@ -105,8 +105,8 @@
       progress: p => { $('info').textContent = 'Printing… ' + Math.min(100, Math.round(p * 100)) + '%'; }};
   }
 
-  async function job(drv, mono, w, h, jobId, back){
-    const md = modelOf(drv.id) || V2.byName(drv.id, (dev && dev.name) || '') || drv.models[0], c = context(drv, md, jobId), k = c.k; c.back = back || 0; k.fault = null; k.error = null; k.failed = false; k.next = 0;
+  async function job(drv, mono, w, h, jobId, g){
+    const md = modelOf(drv.id) || V2.byName(drv.id, (dev && dev.name) || '') || drv.models[0], c = context(drv, md, jobId), k = c.k; c.back = g ? g.back : 0; c.set = g ? g.set : {}; k.fault = null; k.error = null; k.failed = false; k.next = 0;
     c.media = labelMedia(); c.level = Math.max(1, Math.min(5, 1 + Math.round(regInten() / 44.5)));   /* 1 light … 3 normal (the app's default) … 5 dark */
     const fe = $('feed'); c.feed = fe.value === fe.defaultValue ? null : Math.max(0, Math.min(255, +fe.value | 0));
     if(drv.prepare) await drv.prepare(c);
@@ -146,7 +146,7 @@
           if(refused((dev && dev.name) || '')) throw new Error(drv.name + ' refused: these bytes are reported to jam or brick an M02X. Use the M02X driver.');
           regState.paused = false; if(regDry()) log('DRY RUN: nothing will be sent to the printer', 'ok');
           const p = g && g.p;
-          await job(drv, p ? p.mono : mono, p ? p.w : w, p ? p.h : h, jobId, g ? g.back : 0); regDryEnd(); log(drv.name + ': job sent' + (regStop(jobId) ? ' (stopped early)' : ''), 'ok');
+          await job(drv, p ? p.mono : mono, p ? p.w : w, p ? p.h : h, jobId, g); regDryEnd(); log(drv.name + ': job sent' + (regStop(jobId) ? ' (stopped early)' : ''), 'ok');
         };
         const run = tail.then(go); tail = run.catch(() => {}); return run;
       }};

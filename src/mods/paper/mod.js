@@ -13,7 +13,7 @@ defineMod({
     try{ lpLoad(); }catch(_){} if(src) draw();
     const c = $('tabPaperCard'); if(c.classList.contains('open')) c.querySelector(':scope > .tab-toggle').click();
     modSwSync(); log('Paper & labels off: continuous roll, default settings.', 'ok'); return 'done'; },
-  tabs: {Start: '~pp-cat lpPaper lpMedia lpCustom', Adjust: 'lpLabelOnly tuneBox lpLight lpInfo'},
+  tabs: {Start: '~pp-cat lpPaper lpMedia lpCustom', Adjust: 'tuneTop lpLabelOnly tuneBox lpLight lpInfo'},
   help: () => ({t: 'Paper & labels', what: 'Pick the paper (roll, label sizes, 15 mm tape): the print is cut to that size, no blank paper wasted. Real QR codes and barcodes (Code 128, EAN-13, UPC-A) that phones and scanners read. Turn, copies, gap, cut marks.', pic: HSVG('<rect x="50" y="30" width="100" height="70"/>'), ideas: ['QR label to your website.', 'Price tags for a garage sale.']}),
   sizes: [],   /* makes no picture */
   panel: String.raw`<div class="card tab-card" id="tabPaperCard">
@@ -32,7 +32,7 @@ defineMod({
       <label class="sl">Move left / right <b id="lpNxV">0 mm</b><input id="lpNx" type="range" min="-10" max="10" step="0.5" value="0"></label>
       <label class="sl">Move up / down <b id="lpNyV">0 mm</b><input id="lpNy" type="range" min="-10" max="10" step="0.5" value="0"></label>
     </div>
-    <div class="row"><button type="button" class="pill cap-start" id="lpTest">🖨 Print an alignment test</button></div>
+    <div class="row"><button type="button" class="pill cap-start" id="lpTest">🖨 Print an alignment test</button><button type="button" class="pill" id="lpFind" hidden>🎯 Find where my label lies</button><button type="button" class="pill" id="lpLearn" hidden>📐 Learn the gap between labels</button></div>
     </div>
     <label class="sl">Lighter for this printer <b id="lpLightV">0 %</b><input id="lpLight" type="range" min="0" max="100" step="5" value="0"></label>
     <p class="bhint" id="lpInfo"></p>
