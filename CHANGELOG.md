@@ -1,3 +1,6 @@
+## Next (not released)
+- 🧻 **New skin: Fotitas** (Profile → Theme). The look of the character maker: the picture area is the room of the roll mascot, all controls lie on a torn sheet of roll paper, slider knobs and switches are the end of a paper roll. He waves when there is no picture, looks over the edge of the Roll when there is one, waits behind SNAP on the welcome screen, and sleeps when the phone is in dark mode. Everything is in `css/skin-fotitas.css` and `assets/skin/`; no other theme changes. Test: `t36`.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.
