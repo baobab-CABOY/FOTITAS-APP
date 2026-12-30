@@ -38,7 +38,8 @@ function acctSettings(){
 async function acctSaveSettings(){
   if(!ACCT.user) return;
   const rec = await acctGet(ACCT.user.key); if(!rec) return;
-  rec.settings = acctSettings(); rec.updated = Date.now();
+  const st = acctSettings(); if(rec.updated && JSON.stringify(st) === JSON.stringify(rec.settings)){ ACCT.stamp = rec.updated; return; }
+  rec.settings = st; rec.updated = ACCT.stamp = Date.now();
   await acctPut(rec);
 }
 /* acctSyncRoll: src/library/sync.js */

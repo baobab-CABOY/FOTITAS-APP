@@ -3,6 +3,11 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Take every picture off this phone?": "Retirer toutes les images de ce téléphone ?",
+"They stay in your cloud": "Elles restent dans votre cloud",
+"Only on this phone, gone for good": "Seulement sur ce téléphone, perdues pour de bon",
+"Take off this phone": "Retirer de ce téléphone",
+"All your private pictures are in the Roll. ⋯ on a picture makes it public": "Toutes vos images privées sont dans la pellicule. ⋯ sur une image la rend publique",
 "Turns": "Tours",
 "Where: left ↔ right": "Où : gauche ↔ droite",
 "Where: up ↕ down": "Où : haut ↕ bas",
@@ -2692,6 +2697,11 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"Take every picture off this phone?": "¿Quitar todas las imágenes de este teléfono?",
+"They stay in your cloud": "Se quedan en tu nube",
+"Only on this phone, gone for good": "Solo en este teléfono, se pierden para siempre",
+"Take off this phone": "Quitar de este teléfono",
+"All your private pictures are in the Roll. ⋯ on a picture makes it public": "Todas tus imágenes privadas están en el carrete. ⋯ en una imagen la hace pública",
 "Turns": "Vueltas",
 "Where: left ↔ right": "Dónde: izquierda ↔ derecha",
 "Where: up ↕ down": "Dónde: arriba ↕ abajo",

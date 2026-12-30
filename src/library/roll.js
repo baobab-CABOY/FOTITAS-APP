@@ -16,7 +16,8 @@
     return out.sort((a, b) => b.t - a.t); }
   const tagsOf = r => r.it ? rollTags(r.it) : cloudNameTags(r.set.png.name);
   /* pictures of the cloud: links that last an hour, asked for together */
-  async function links(names){ const now = Date.now(), need = names.filter(n => !(urls.get(n) && now - urls.get(n).t < URL_MS)); if(need.length){ const got = sbOk(await (await C.box()).createSignedUrls(need.map(n => C.uid() + '/' + n), 3600)) || []; need.forEach((n, i) => { if(got[i] && got[i].signedUrl) urls.set(n, {u: got[i].signedUrl, t: now}); }); } }
+  const fresh = n => !!urls.get(n) && Date.now() - urls.get(n).t < URL_MS;
+  async function links(names){ const now = Date.now(), need = names.filter(n => !fresh(n)); if(need.length){ const got = sbOk(await (await C.box()).createSignedUrls(need.map(n => C.uid() + '/' + n), 3600)) || []; need.forEach((n, i) => { if(got[i] && got[i].signedUrl) urls.set(n, {u: got[i].signedUrl, t: now}); }); } }
 
   /* a cloud picture as a Roll item, not yet in the Roll */
   async function fetchItem(stem, set){ const b = await C.box(), get = async f => sbOk(await b.download(C.uid() + '/' + f.name)), look = await blobToCanvas(await get(set.png)); let form = null, photo = null;
@@ -43,7 +44,7 @@
     renderHistory(); return it; }
   window.rollKeep = keep;
   const offPhone = it => { const k = historyQueue.indexOf(it); if(k >= 0) historyQueue.splice(k, 1); acctSoon(); };
-  const offCloud = async r => { const s = r.stem; await cloudRemove(r.it ? r.it.cloud : C.uid() + '/' + r.set.png.name); void s; AUTOC.full = false; rollUsage(); };
+  const offCloud = async r => { await cloudRemove(r.it ? r.it.cloud : C.uid() + '/' + r.set.png.name); rollUsage(); };
   function menu(r, b){ const it = r.it, on = !!r.stem, video = it && it.video, act = f => async () => { try{ await busy(b, f); }catch(e){ log('Cloud: ' + errStr(e), 'err'); toast(T('That did not work. Try again.')); } renderHistory(); }, L = [['🖼 ' + T('Open'), () => open(r, b)]];
     if(video) L.unshift(['▶ ' + T('Play'), () => vidPlay(it.video)]);
     if(!it) L.push(['📱 ' + T('Keep on this phone'), act(async () => { keep(await fetchItem(r.stem, r.set)); toast(T('Now on this phone too')); })]);
@@ -57,7 +58,7 @@
     else fotiAsk('🗑 ' + T('Delete this picture?'), T('There is no other copy: it will be gone.'), [[T('Delete'), done(async () => r.it ? offPhone(r.it) : offCloud(r)), 'danger'], [T('Cancel')]]); }
 
   function tile(r){ const w = el('div', 'hitem' + (r.it ? '' : ' far')), pic = el('button', 'hpic'), it = r.it; pic.title = T('Use this picture'); pic.setAttribute('aria-label', pic.title + (it ? ': ' + it.label : ''));
-    if(it){ const c = el('canvas'); c.width = it.thumb.width; c.height = it.thumb.height; c.getContext('2d').drawImage(it.thumb, 0, 0); pic.append(c); } else { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; const u = urls.get(r.set.png.name); if(u) im.src = u.u; pic.append(im); }
+    if(it){ const c = el('canvas'); c.width = it.thumb.width; c.height = it.thumb.height; c.getContext('2d').drawImage(it.thumb, 0, 0); pic.append(c); } else { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; const n = r.set.png.name, u = fresh(n) && urls.get(n); if(u){ im.src = u.u; im.onerror = () => { if(urls.get(n) === u && Date.now() - u.t > 30000){ urls.delete(n); renderHistory(); } }; } pic.append(im); }
     if(it && it.video) pic.append(el('i', 'hplay', '▶'));
     pic.addEventListener('click', () => open(r, w)); const s = el('span', 'hsync', it ? (r.stem ? '📱☁' : rollBadge(it)) : '☁'); s.title = whereText(r);
     const d = new Date(r.t), today = d.toDateString() === new Date().toDateString(), foot = el('div', 'hfoot'), more = el('button', 'hmore', '⋯'); more.setAttribute('aria-label', T('More')); more.addEventListener('click', () => menu(r, w));
@@ -73,15 +74,19 @@
     if(!show.length) box.append(el('p', 'bhint', T(L.length || where === 'all' ? 'Saved and printed pictures appear here. Touch one to get it back exactly as it was.' : 'Nothing here.')));
     if(signed && state) box.append(Object.assign(el('button', 'pill hstate', state === 'wait' ? '☁ …' : '☁ ' + T('Your cloud does not answer. Try again')), {onclick: () => refresh(true)}));
     if(L.length > max) box.append(Object.assign(el('button', 'pill hstate', '⤢ ' + T('Show all') + ' (' + L.length + ')'), {onclick: () => rollFull(true)}));
-    const far = show.filter(r => r.set && !urls.has(r.set.png.name)).map(r => r.set.png.name); if(far.length) links(far).then(() => { if(run === tick) renderHistory(); }).catch(e => log('Cloud: ' + errStr(e), 'warn'));
+    const far = show.filter(r => r.set && !fresh(r.set.png.name)).map(r => r.set.png.name); if(far.length) links(far).then(() => { if(run === tick) renderHistory(); }).catch(e => log('Cloud: ' + errStr(e), 'warn'));
     rollHead(); if(window.rollState) window.rollState(L.length); };
 
   /* what is in the cloud: read at sign-in, when the Roll is opened, and after a minute */
   let last1 = 0, running = null;
   function refresh(now){ if(!C.uid()){ state = ''; return Promise.resolve(); } if(running) return running; if(!now && Date.now() - last1 < 60000) return Promise.resolve(); last1 = Date.now(); if(!C.sets()) state = 'wait';
-    return running = C.read().then(() => { state = ''; }, e => { state = 'lost'; log('Cloud: ' + errStr(e), 'warn'); }).then(() => { running = null; renderHistory(); }); }
+    return running = C.read().then(() => { state = ''; }, e => { state = 'lost'; log('Cloud: ' + errStr(e), 'warn'); }).then(() => { running = null; renderHistory(); rollUsage(); }); }
+  window.rollRefresh = refresh;
   { const f = rollFull; rollFull = window.rollFull = function(on){ if(!on) where = 'all'; const r = f.apply(this, arguments); if(on) refresh(true); return r; }; const s = window.rollShow; window.rollShow = function(v = true){ const r = s.apply(this, arguments); if(v) refresh(); return r; }; $('blkRoll').addEventListener('click', () => refresh()); }
   { const c = cloudStart; cloudStart = async function(){ const r = await c.apply(this, arguments); refresh(true); return r; }; }
+  /* the whole Roll off this phone: says what stays */
+  window.rollClearAsk = () => { const safe = historyQueue.filter(i => i.cloud && signedCloud()).length, only = historyQueue.length - safe;
+    fotiAsk('🗑 ' + T('Take every picture off this phone?'), [safe && T('They stay in your cloud') + ': ' + safe + '.', only && T('Only on this phone, gone for good') + ': ' + only + '.'].filter(Boolean).join(' '), [[T('Take off this phone'), () => rollClear(), 'danger'], [T('Cancel')]]); };
   /* My cloud = the same list */
   window.cloudOpenRoll = () => { if(!$('commPage').hidden) commClose(); if(!signedCloud()){ acctShow(); return; } where = 'cloud'; rollFull(true); };
   window.rollCloudRow = async (stem, btn) => { const sets = await C.read(), set = sets && sets.get(stem); if(set) await open({stem, set, it: localOf(stem), t: madeAt(set)}, btn); };

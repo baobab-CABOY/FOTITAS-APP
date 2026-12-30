@@ -1,3 +1,8 @@
+## Next (2026-12-30, Claude: deep test of the Roll, the cloud and the account)
+- ☁ One place for private pictures: the Roll. It refreshes when you come back to the app, keeps its pictures while it reads, and says when a delete did not work.
+- 👤 Deleting an account really removes its private pictures. Signing out is for this device only. A sign-in that ended is said as such and comes back by itself.
+- Settings are sent only when they changed. "Delete the whole roll" says what stays in the cloud. Details: `docs/BUGS-FIXES-LOG.md`.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.

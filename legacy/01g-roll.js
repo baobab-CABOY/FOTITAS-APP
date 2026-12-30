@@ -40,7 +40,7 @@ async function rollLoadAsked(it, anchor){
     ['Load without saving', go], ['Cancel', null]]);
 }
 function renderHistory(){}   /* the list: src/library/roll.js */
-$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => rollClear(), 'danger'], ['Cancel']]));
+$('btnClearHist').addEventListener('click', () => rollClearAsk());
 $('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
 
 /* ---- Roll file (.fotitas): JSON with the source images inside, so it can be exported and imported on any device ---- */

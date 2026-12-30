@@ -2,6 +2,23 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-30 · Roll, cloud and account: deep test (Claude)
+Tests: `tests/cloud_life.py` (15 of its checks fail on the version before). Seen with the pretend cloud in Chrome. On the real server: the access rules, and account deletion leaving private files, tried inside a transaction that was undone.
+| Bug | Cause | Fix |
+|---|---|---|
+| **Deleting an account left its private pictures on the server** (privacy page promises they go) | `delete_me` removes rows, not files; the app only cleaned the public ones | `cloudWipe`: private files first, checked; if that fails the account stays and it says so |
+| Signing out on one device signed out all of them | Supabase default scope is "global" | scope "local" |
+| Sign-in ended = "Your cloud is full" | A refusal was always read as "full" | The server is asked; the app listens for the end of the sign-in and says "not connected"; comes back by itself (`src/library/account.js`) |
+| Cloud pictures disappeared while the list was read, or when there was no answer | The old list was thrown away first | It stays until the new one is complete |
+| Pictures of another device only after a restart or opening the Roll | No refresh on coming back | Refresh on return, at most once a minute |
+| Broken tiles after about an hour | Picture links expire, were kept | Renewed |
+| "Deleted" although nothing was deleted | The server answers "fine" with an empty list | Checked |
+| Last cloud picture deleted elsewhere = "does not answer" for ever | An empty list was never trusted | Trusted when the server counts 0 |
+| An open tab wrote its old settings over newer ones, 41 times in a day | Sent at every hide, changed or not | Only when changed |
+| Space used asked every minute (287 times in a day from one tab) | A timer | Added up from the list that is already here |
+| Private pictures listed again in Community → YOU, and an unused My cloud page | Left over | Removed; one button opens the Roll |
+- **Open:** an admin ban also leaves the private files of the banned account (no ban so far); needs a server rule.
+
 ## 2026-12-25 · Android: Library does not open a picture until Live was on (OPEN)
 - **Symptom (owner, a friend's Android phone):** opening a picture from the library did nothing useful; after turning Live on, it worked. Reported 2026-12-26.
 - **Cause:** not found. Phone, Android version, browser and app version not noted. The button only opens a hidden file field (`fLib`, `legacy/01f-wiring.js`), so look first at what `loadFile` and the stage need before Live has ever run.

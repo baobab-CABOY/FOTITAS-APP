@@ -54,15 +54,20 @@
   async function lookCanvas(it){ if(it.look && it.look.m) return cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}); if(it.look && it.look.d) return canvasFrom(await loadImgEl(it.look.d)); return it.mono ? cloudMonoCanvas(it) : null; }
 
   /* ---- cloud ---- */
-  window.rollCloud = {uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => { index = null; return cloudIndex(mine()); }};
+  window.rollCloud = {uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => cloudIndex(mine(), true),
+    used: () => index && index.uid === mine() ? [...index.sets.values()].reduce((n, s) => n + sizeOf(s.png) + sizeOf(s.src) + sizeOf(s.json), 0) + index.other : null};
   const box = async () => (await cloud()).storage.from('cloud');
   async function listAll(uid){ const b = await box(), out = []; for(let at = 0;; at += 1000){ const p = sbOk(await b.list(uid, {limit: 1000, offset: at, sortBy: {column: 'name', order: 'asc'}})) || []; out.push(...p); if(p.length < 1000) return out; } }
   /* what is really in the cloud, read once per sign-in: {name: {png, src, json}} */
-  let index = null;
-  async function cloudIndex(uid){ if(index && index.uid === uid) return index.sets; const sets = new Map(), marks = new Map(historyQueue.map(it => [it, it.cloud]));
-    for(const f of await listAll(uid)){ const m = /^(.*?)(\.src\.[a-z]+|\.json|\.[a-z]+)$/i.exec(f.name || ''); if(!m) continue; const s = sets.get(m[1]) || {}; s[m[2].startsWith('.src.') ? 'src' : m[2] === '.json' ? 'json' : 'png'] = f; sets.set(m[1], s); }
-    if(!sets.size && [...marks].some(([it, c]) => c && inCloud(it, uid))) throw new Error('the cloud answered with an empty list, not trusted');   /* an expired sign-in looks like this */
-    index = {uid, sets};
+  let index = null, reading = null;   /* the list on screen stays until the new one is complete; two questions at the same time are one */
+  function cloudIndex(uid, fresh){ if(!uid) return Promise.reject(new Error('not signed in')); if(reading && reading.uid === uid) return reading.p; if(!fresh && index && index.uid === uid) return Promise.resolve(index.sets);
+    const r = {uid, late: []}; reading = r; r.p = readIndex(uid, r.late).finally(() => { if(reading === r) reading = null; }); return r.p; }
+  async function readIndex(uid, late){ const sets = new Map(), marks = new Map(historyQueue.map(it => [it, it.cloud])); let other = 0;
+    for(const f of await listAll(uid)){ const m = /^(.*?)(\.src\.[a-z]+|\.json|\.[a-z]+)$/i.exec(f.name || ''); if(!m) continue; const s = sets.get(m[1]) || {}, k = m[2].startsWith('.src.') ? 'src' : m[2] === '.json' ? 'json' : 'png'; if(s[k]) other += sizeOf(s[k]); s[k] = f; sets.set(m[1], s); }
+    if(!sets.size && [...marks].some(([it, c]) => c && inCloud(it, uid)) && sbOk(await (await cloud()).rpc('cloud_used')) !== 0) throw new Error('the cloud answered with an empty list, not trusted');   /* an expired sign-in looks like this; only the count of the server proves that it is really empty */
+    if(mine() !== uid) throw new Error('signed out while reading');
+    late.forEach(([stem, set]) => { if(set) sets.set(stem, set); else sets.delete(stem); });   /* sent or deleted here while the list was on its way */
+    index = {uid, sets, other};
     /* a mark without its picture (deleted on another device or in an older version): no longer "in the cloud", and not sent again by itself */
     historyQueue.forEach(it => { if(!inCloud(it, uid) || marks.get(it) !== it.cloud) return; const s = sets.get(stemOf(it.cloud)); if(!s || !s.png){ it.cloud = null; it.local = true; touch(it); } else it.part = !s.src && it.kind === 'image'; });
     renderHistory(); return sets; }
@@ -80,16 +85,16 @@
   }
   const already = e => /already exists|duplicate|\b23505\b|\b409\b/i.test(errStr(e) + ' ' + ((e && (e.statusCode || e.code)) || ''));
   async function put(it){
-    const uid = mine(); if(!uid || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
+    const uid = mine(); if(!uid || wiping || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
     if(!it.cid){ it.cid = uuid(); touch(it); } await acctSyncRoll();   /* the id is on the phone before anything is sent */
     if(mine() !== uid) return null;
-    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), done = p => { if(index && index.uid === uid){ const S = stemOf(p), at = new Date(it.t).toISOString(), now = index.sets.get(S) || {}; index.sets.set(S, {png: now.png || {name: S + '.png', created_at: at}, src: now.src || (sd && {name: S + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), created_at: at}), json: now.json || (meta && {name: S + '.json', created_at: at})}); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
+    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), size = {}, done = p => { { const S = stemOf(p), at = new Date(it.t).toISOString(), now = (index && index.uid === uid && index.sets.get(S)) || {}, f = (e, n) => ({name: S + e, created_at: at, metadata: {size: n || 0}}); note(S, {png: now.png || f('.png', size.png), src: now.src || (sd && f('.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd.size)), json: now.json || (meta && f('.json', meta.size))}); rollUsage(); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
     const gone = () => mine() === uid && !loading && !historyQueue.some(o => o === it || o.cid === it.cid);   /* deleted while it was being sent */
     if(it.adopt !== false && !it.part){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
     const old = it.part && it.cloud ? stemOf(it.cloud) : null, key = old || it.cid;   /* part: its photo file is missing in the cloud, send it under the same name */
-    const have = (sbOk(await b.list(uid, {limit: 100, search: key})) || []).map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
+    const found = sbOk(await b.list(uid, {limit: 100, search: key})) || [], have = found.map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
     const stem = have.length ? stemOf(have[0]) : it.cid + cloudTagSuffix(rollTags(it)), send = [];
-    if(!have.includes(stem + '.png')){ const cv = await lookCanvas(it); if(!cv){ it.wait = true; return null; } send.push([stem + '.png', await new Promise(r => cv.toBlob(r, 'image/png'))]); }
+    if(!have.includes(stem + '.png')){ const cv = await lookCanvas(it); if(!cv){ it.wait = true; return null; } send.push([stem + '.png', await new Promise(r => cv.toBlob(r, 'image/png'))]); size.png = send[0][1].size; } else size.png = sizeOf(found.find(f => f.name === stem + '.png'));
     if(!have.some(n => n.startsWith(stem + '.src.'))) send.push([stem + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd]);
     if(meta && !have.includes(stem + '.json')) send.push([stem + '.json', meta]);
     const total = send.reduce((s, x) => s + x[1].size, 0);
@@ -102,12 +107,14 @@
 
   /* ---- auto-save, one by one, newest first ---- */
   const waiting = uid => historyQueue.find(it => !it.video && !it.local && !it.wait && !(it.retry > Date.now()) && (!inCloud(it, uid) || it.part));
+  /* the server said no: really full, or a sign-in that ended (looks the same from here) */
+  async function isFull(e){ if(e && e.full) return true; if(!/row-level|policy/i.test(errStr(e))) return false; try{ const n = sbOk(await (await cloud()).rpc('cloud_used')); return !CLOUD.admin && n >= CLOUD_LIMIT; }catch(_){ return false; } }
   let pause = 0, misses = 0;   /* the list could not be read: wait longer each time */
   window.autoCloudRun = async function(){
     if(Date.now() < pause || AUTOC.busy || AUTOC.full || !autoCloudOn()) return; const uid = mine(); if(!uid || (!waiting(uid) && index && index.uid === uid)) return;
     AUTOC.busy = true; let it = null;
     try{ await cloudIndex(uid); misses = 0; it = mine() === uid && waiting(uid); if(it) await upload(it); renderHistory(); }
-    catch(e){ if((e && e.full) || /row-level|policy|\bfull\b/i.test(errStr(e))){ AUTOC.full = true; renderHistory(); if(!AUTOC.warned){ AUTOC.warned = true; log('☁ Free Cloud is full (10 MB): auto-save paused. Your Roll keeps everything on this phone.', 'warn'); } }
+    catch(e){ if(await isFull(e)){ AUTOC.full = true; renderHistory(); if(!AUTOC.warned){ AUTOC.warned = true; log('☁ Free Cloud is full (10 MB): auto-save paused. Your Roll keeps everything on this phone.', 'warn'); } }
       else { if(it){ it.tries = (it.tries || 0) + 1; it.retry = Date.now() + Math.min(3600000, 30000 * 2 ** (it.tries - 1)); } else pause = Date.now() + Math.min(3600000, 30000 * 2 ** misses++); log('☁ Auto-save: ' + errStr(e) + ' (tries again)', 'warn'); } }
     finally{ AUTOC.busy = false; setTimeout(autoCloudRun, 1200); }
   };
@@ -116,7 +123,7 @@
     try{ if(btn){ btn.disabled = true; btn.textContent = '☁ …'; }
       if(!mine()){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); }
       else { it.local = false; it.wait = false; if(!it.look && !it.mono){ await loadRollItem(it); await sleep(500); takeLook(it); } if(await upload(it)) log('☁ Sent to your cloud.', 'ok'); else log('Cloud: this picture could not be drawn. Open it once, then send it again.', 'err'); } }
-    catch(e){ log('Cloud: ' + (/row-level|policy/i.test(errStr(e)) ? 'your Free Cloud is full (10 MB).' : errStr(e)), 'err'); }
+    catch(e){ log('Cloud: ' + (!e.full && await isFull(e) ? 'your Free Cloud is full (10 MB).' : errStr(e)), 'err'); }
     renderHistory();
   };
 
@@ -158,10 +165,16 @@
   window.rollClear = () => { parked.forEach(t => ACCT.saved.add(t)); parked.clear(); historyQueue.length = 0; renderHistory(); };   /* "Delete the whole roll": the parked ones too */
   window.rollWipe = async name => { const keys = await idb('roll', 'readonly', st => st.index('byName').getAllKeys(name)); await idb('roll', 'readwrite', st => { (keys || []).forEach(k => st.delete(k)); }); };   /* account deleted: everything of it on this phone */
   /* deleted in My cloud or on the Community page: said so in the Roll, and not sent again by itself */
-  window.cloudRemove = async p => { const s = p.replace(/\.[a-z]+$/i, ''); sbOk(await (await box()).remove([p, s + '.src.webp', s + '.src.jpg', s + '.json'])); cloudGone(p); };   /* all files of one picture */
-  window.cloudGone = p => { if(index) index.sets.delete(stemOf(p)); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
-  /* My cloud → Roll: this picture is already in the cloud */
-  window.cloudFrom = (p, el) => { const it = historyQueue[0]; if(it && !it.cloud && it.src && it.src.el === el){ it.cloud = p; touch(it); renderHistory(); } };
+  window.cloudRemove = async p => { const s = p.replace(/\.[a-z]+$/i, ''), b = await box(), got = sbOk(await b.remove([p, s + '.src.webp', s + '.src.jpg', s + '.json'])) || [];   /* all files of one picture */
+    if(!got.length){ const [uid, name] = p.split('/'); if(!(await isSigned()) || (sbOk(await b.list(uid, {limit: 100, search: stemOf(name)})) || []).some(f => stemOf(f.name) === stemOf(name))) throw new Error('the server did not delete it'); }   /* it answers "fine" also when nothing was deleted */
+    AUTOC.full = false; cloudGone(p); };
+  const isSigned = async () => { const d = sbOk(await (await cloud()).auth.getSession()); return !!(d && d.session); };
+  /* account deleted: every private file, checked. Nothing is sent meanwhile */
+  let wiping = false;
+  window.cloudWipe = async uid => { wiping = true; try{ await Promise.allSettled([...busy.values()]); const b = await box(); if(!(await isSigned())) throw new Error('not signed in');
+    for(let left = await listAll(uid), n = Infinity; left.length; left = await listAll(uid)){ if(left.length >= n) throw new Error('your private pictures could not be removed. Try again.'); n = left.length; for(let i = 0; i < left.length; i += 200) sbOk(await b.remove(left.slice(i, i + 200).map(f => uid + '/' + f.name))); } } finally { wiping = false; } };
+  const note = (stem, set) => { if(index) { if(set) index.sets.set(stem, set); else index.sets.delete(stem); } if(reading) reading.late.push([stem, set]); };
+  window.cloudGone = p => { note(stemOf(p), null); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
 
   /* ---- signing in: pictures made while signed out stay, and the person chooses ---- */
   { const a = acctLoad, load = async function(rec){

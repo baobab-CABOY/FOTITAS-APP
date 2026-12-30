@@ -42,6 +42,7 @@ node tests/t23.js index.html         # translations
 python3 tests/e2e_mods.py            # every mod: open / OFF / reopen / Reset
 python3 tests/people.py 12           # transform mods with real taps, random order
 python3 tests/roll_cloud.py          # the Roll and the cloud, two phones
+python3 tests/cloud_life.py          # one account on several devices: refresh, sign-out, delete
 python3 tests/new_mods.py            # auto test, test prints, Thermocolor, Auto, margins
 python3 tests/stack.py               # TRANSFORM mods on top of each other
 python3 tests/hd_mods.py             # SD = HD in every mod (hd_switch.py: the button)

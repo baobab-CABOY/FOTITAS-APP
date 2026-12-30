@@ -40,10 +40,13 @@ function cloudApply(st){
   try{ allModsOff(); }catch(_){}
   if(typeof schedule === 'function') schedule();
 }
-async function cloudPushSettings(){
+/* only when something changed here since the last time: an open tab must not write old settings over those of another device */
+const setKey = v => CLOUD.user.id + JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+async function cloudPushSettings(at){
   if(!CLOUD.user) return;
+  const data = acctSettings(), key = setKey(data); if(CLOUD.sent === key) return;
   const sb = await cloud();
-  sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data: acctSettings(), updated_at: new Date().toISOString()}));
+  sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data, updated_at: new Date(at || Date.now()).toISOString()})); CLOUD.sent = key;
 }
 /* ====================== V1.7.3: ☁ My cloud (final images only) + 🛡 Admin (moderation) ====================== */
 const CLOUD_LIMIT = 10 * 1024 * 1024;   /* Free Cloud: 10 MB per person (server policy fotitas_v185_free_cloud_sd; owner 2026-12-15: keep 10 MB for now) */
@@ -55,49 +58,7 @@ async function cloudSaveCurrent(){
   if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return; }
   saveToHistory(null, true); if(!window.rollSaved.cloud) await rollToCloud(window.rollSaved);
 }
-async function cloudRender(){
-  const list = $('cloudList'); list.innerHTML = ''; list.className = 'comm-list cloud-list comm-view-' + ($('cloudView') ? $('cloudView').value : 'small');   /* V1.8.4: same views as Community → Art */
-  if(!CLOUD.user){ $('cloudUse').textContent = 'Sign in to your FOTITAS account (👤) to keep your images here.'; return; }
-  $('cloudUse').textContent = 'Loading…';
-  try{
-    const sb = await cloud(), uid = CLOUD.user.id;
-    const all = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 1000, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
-    const files = all.filter(f => !/\.json$|\.src\.[a-z]+$/i.test(f.name)), metas = new Set(all.filter(f => /\.json$|\.src\.[a-z]+$/i.test(f.name)).map(f => f.name));
-    const used = all.reduce((s, f) => s + ((f.metadata && f.metadata.size) || 0), 0);
-    $('cloudUse').textContent = files.length + ' image' + (files.length === 1 ? '' : 's') + ' · ' + mb(used) + (CLOUD.admin ? ' · admin: no limit' : ' of 10 MB · Free Cloud');
-    $('cloudMeter').style.setProperty('--p', CLOUD.admin ? 0 : Math.min(1, used / CLOUD_LIMIT));
-    if(!files.length){ list.innerHTML = '<p class="bhint">Nothing here yet. Export (box with ↑) → ☁ Save to my cloud.</p>'; return; }
-    const paths = files.map(f => uid + '/' + f.name);
-    const signed = sbOk(await sb.storage.from('cloud').createSignedUrls(paths, 3600)) || [];
-    files.forEach((f, i) => {
-      const url = signed[i] && signed[i].signedUrl, path = paths[i], stem = f.name.replace(/\.[a-z]+$/i, ''), metaName = metas.has(stem + '.json') ? stem + '.json' : null, srcName = ['.src.webp', '.src.jpg'].map(e => stem + e).find(n => metas.has(n)) || null;
-      const card = document.createElement('div'); card.className = 'card comm-card cloud-card';
-      const img = document.createElement('img'); img.className = 'comm-img'; img.alt = 'Saved image'; if(url) img.src = url; card.appendChild(img);
-      const meta = document.createElement('p'); meta.className = 'bhint'; meta.textContent = new Date(f.created_at).toLocaleString() + ' · ' + mb((f.metadata && f.metadata.size) || 0); card.appendChild(meta);
-      const row = document.createElement('div'); row.className = 'row comm-actions';
-      const toRoll = pillBtn('→ Roll'); toRoll.addEventListener('click', async () => {
-        try{ const b = sbOk(await sb.storage.from('cloud').download(srcName && metaName ? uid + '/' + srcName : path)); const c = await blobToCanvas(b);   /* the source when there is one: re-editable */
-          let set = null; if(metaName){ try{ set = JSON.parse(await sbOk(await sb.storage.from('cloud').download(uid + '/' + metaName)).text()); }catch(_){ set = null; } }
-          if(set && set.fotitas_cloud && set.form){ await loadRollItem({kind: 'image', src: {el: c, w: c.width, h: c.height}, form: set.form, st: set.st, label: set.label, w: c.width, h: c.height}); }   /* re-editable, with its settings */
-          else { if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); }
-          if(last) saveToHistory(last); if(set && set.form && srcName) cloudFrom(path, c);
-          log('☁ → Roll: added (and on the stage)' + (set ? ' with its settings' : '') + '.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
-        try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path, metaName && uid + '/' + metaName, srcName && uid + '/' + srcName].filter(Boolean))); cloudGone(path); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const getC = async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(path)));
-      const toComm = pillBtn('🌍'); toComm.title = 'Share to Community (Art)'; toComm.addEventListener('click', async () => {   /* V1.8.4 */
-        try{ const c = await getC(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); cloudClose(); commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 200); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const toGal = pillBtn('★'); toGal.title = 'Put it in the gallery on your public profile'; armed(toGal, 'Public?', async () => { try{ const c = await getC(); if(typeof youStar === 'function') await youStar(c, ['cloud'], toGal); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      row.append(toRoll, toComm, toGal, dl, del); card.appendChild(row); list.appendChild(card);
-    });
-  }catch(e){ $('cloudUse').textContent = 'Could not load your cloud: ' + errStr(e); }
-}
-function cloudOpen(){ if(!$('commPage').hidden) commClose(); $('cloudPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); cloudRender(); }
-function cloudClose(){ $('cloudPage').hidden = true; document.body.classList.remove('comm-open'); }
 $('btnCloud').addEventListener('click', () => cloudOpenRoll());
-$('btnCloudPageBack').addEventListener('click', cloudClose);
-{ const cv = $('cloudView'); try{ cv.value = localStorage.getItem('fotitasCloudView') || 'small'; }catch(_){} cv.addEventListener('change', () => { try{ localStorage.setItem('fotitasCloudView', cv.value); }catch(_){} cloudRender(); }); }
 $('btnExportCloud').addEventListener('click', () => { $('exportMenu').hidden = true; cloudSaveCurrent(); });
 
 /* ---------- Ban notice + admin check at sign-in ---------- */
@@ -245,7 +206,8 @@ async function cloudStart(user, wantDisplay, quiet){
     await acctLoad(rec);
   } else if(pulled){ cloudApply(rec.settings); }
   ACCT.user.cloud = true;
-  if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
+  if(row && rT >= (rec.updated || 0)) CLOUD.sent = setKey(acctSettings());
+  else await cloudPushSettings(rec.updated).catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
   try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
   if(!quiet) log('Signed in as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
   await cloudRoles();
@@ -290,8 +252,10 @@ async function cloudAuth(create){
 }
 async function cloudSignOut(){
   if(!CLOUD.user) return;
-  try{ const sb = await cloud(); await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
+  CLOUD.leaving = true;
+  try{ const sb = await cloud(); await sb.auth.signOut({scope: 'local'}); }catch(_){}   /* this device only: the others stay signed in */
+  try{ localStorage.removeItem('fotitaCloudAuth'); }catch(_){}
+  CLOUD.leaving = false; CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
   log('Signed out of your FOTITAS account', 'ok');
 }
 async function cloudDeleteAccount(){
@@ -302,11 +266,12 @@ async function cloudDeleteAccount(){
     const files = (sbOk(await sb.storage.from('community').list(uid, {limit: 1000})) || []).map(f => uid + '/' + f.name).filter(f => !keep.has(f));
     if(files.length) sbOk(await sb.storage.from('community').remove(files));
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
-  sbOk(await sb.rpc('delete_me'));
+  await cloudWipe(uid);   /* private pictures first; if that fails the account stays, so nothing is left behind */
+  sbOk(await sb.rpc('delete_me')); CLOUD.leaving = true;
   const key = 'cloud:' + uid;
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
+  CLOUD.leaving = false; CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on');
   log('Cloud account deleted (settings, likes and private images removed; your Community posts stay).', 'ok');
@@ -386,7 +351,7 @@ const COMM_CLOUD = {
   }
 };
 /* hook into the device profiles */
-{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings().catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
+{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings(ACCT.stamp).catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
 { const _load = acctLoad; acctLoad = async function(rec){ await _load.apply(this, arguments); if(rec && rec.cloud && ACCT.user) ACCT.user.cloud = true; }; }
 { const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'FOTITAS account @' + CLOUD.username + ': your settings sync to every device you sign in on. ' : 'FOTITAS account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
 { const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudDelRow').hidden = true; if(!ACCT.user && !$('acctOverlay').dataset.flowOpen){ ACF.mode = 'home'; ACF.step = 0; } acctFlow(); if(false)
