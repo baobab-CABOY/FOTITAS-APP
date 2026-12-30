@@ -17,6 +17,7 @@ Tests: `tests/cloud_life.py` (15 of its checks fail on the version before). Seen
 | An open tab wrote its old settings over newer ones, 41 times in a day | Sent at every hide, changed or not | Only when changed |
 | Space used asked every minute (287 times in a day from one tab) | A timer | Added up from the list that is already here |
 | Private pictures listed again in Community → YOU, and an unused My cloud page | Left over | Removed; one button opens the Roll |
+- **Found by the review, fixed in the same pull request:** a late sign-in answer brought back an account or mixed two; an upload ending after a switch showed in the next account; auto-save could send pictures during account deletion; a slow sign-out signed out the next person; "full" was inherited by the next account; the sign-in key stayed on the phone after signing out while not connected; a picture without a link was asked for without end. The app itself now takes a picture off the phone only when its cloud copy was seen in the last 2 minutes.
 - **Open:** an admin ban also leaves the private files of the banned account (no ban so far); needs a server rule.
 
 ## 2026-12-25 · Android: Library does not open a picture until Live was on (OPEN)

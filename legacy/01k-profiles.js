@@ -35,11 +35,12 @@ function acctSettings(){
   let theme = 'zine'; try{ theme = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){}
   return {form: acctForm(collectForm()), theme, modsOff: modsOff.slice(), printerModel: $('printerModel').value, look: currentLookKey};
 }
+const sorted = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);   /* the server returns the names in another order */
 async function acctSaveSettings(){
   if(!ACCT.user) return;
   const rec = await acctGet(ACCT.user.key); if(!rec) return;
-  const st = acctSettings(); if(rec.updated && JSON.stringify(st) === JSON.stringify(rec.settings)){ ACCT.stamp = rec.updated; return; }
-  rec.settings = st; rec.updated = ACCT.stamp = Date.now();
+  const st = acctSettings(); ACCT.stamp = rec.updated; if(rec.updated && sorted(st) === sorted(rec.settings)) return;
+  rec.settings = st; if(!(CLOUD.user && CLOUD.sent === setKey(st))) rec.updated = ACCT.stamp = Date.now();   /* what came from the account is not newer than the account */
   await acctPut(rec);
 }
 /* acctSyncRoll: src/library/sync.js */
@@ -94,6 +95,7 @@ async function acctSignIn(create){
     } else {
       if(!rec){ acctMsg('No profile with that name on this device.'); return; }
       if(await acctHash(pass, rec.salt) !== rec.hash){ acctMsg('Wrong password.'); return; }
+      CLOUD.gen++;
       await acctLoad(rec);
     }
     try{ if($('acctStay').checked) localStorage.setItem('fotitaUser', key); else localStorage.removeItem('fotitaUser'); localStorage.removeItem('fotitaGuest'); }catch(_){}

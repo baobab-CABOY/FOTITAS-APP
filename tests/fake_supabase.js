@@ -21,7 +21,7 @@ function Q(t){
       if(['settings', 'likes', 'reports', 'blocks', 'recovery'].includes(t)) rows = rows.filter(r => r.user_id === me);
       if(order) rows.sort((a, b) => (a[order[0]] < b[order[0]] ? -1 : 1) * (order[1] ? -1 : 1));
       if(lim || off) rows = rows.slice(off, lim ? off + lim : undefined);
-      rows = JSON.parse(JSON.stringify(rows));
+      rows = JSON.parse(JSON.stringify(rows)); if(t === 'settings') rows.forEach(r => { const j = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [k, j(v[k])])) : v; r.data = j(r.data); });   /* jsonb: names in its own order */
       return {data: single ? (rows[0] || null) : rows, error: null};
     }
     if(!me) return err('not signed in', '42501');
@@ -64,6 +64,7 @@ const client = {
       if(!db.users[email]) db.users[email] = 'u' + (Object.keys(db.users).length + 1);
       db.session = {user: {id: db.users[email], email}}; return {data: {user: db.session.user, session: db.session}, error: null};
     },
+    admin: {async signOut(tok, scope){ (db.outs = db.outs || []).push(scope); if(db.outWait) await new Promise(r => setTimeout(r, db.outWait)); return {data: null, error: null}; }},
     onAuthStateChange(f){ db.onAuth = f; return {data: {subscription: {unsubscribe(){}}}}; },
     async getSession(){ return {data: {session: db.session}, error: null}; },
     async signOut(){ db.session = null; return {error: null}; }

@@ -54,7 +54,9 @@
   async function lookCanvas(it){ if(it.look && it.look.m) return cloudMonoCanvas({mono: unpackMono(it.look.m, it.look.w * it.look.h), w: it.look.w, h: it.look.h}); if(it.look && it.look.d) return canvasFrom(await loadImgEl(it.look.d)); return it.mono ? cloudMonoCanvas(it) : null; }
 
   /* ---- cloud ---- */
-  window.rollCloud = {uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => cloudIndex(mine(), true),
+  /* its complete copy was seen in the cloud a moment ago: the only case in which the app itself may take a picture off the phone */
+  const sure = it => { const uid = acctUid(), s = uid && index && index.uid === uid && Date.now() - index.at < 120000 && inCloud(it, uid) && !it.part && index.sets.get(stemOf(it.cloud)); return !!(s && s.png); };
+  window.rollCloud = {sure, uid: () => mine(), stem: p => stemOf(p), box: () => box(), touch: it => touch(it), lookOf: i => lookOf(i), lookCanvas: it => lookCanvas(it), sets: () => index && index.uid === mine() ? index.sets : null, read: () => cloudIndex(mine(), true),
     used: () => index && index.uid === mine() ? [...index.sets.values()].reduce((n, s) => n + sizeOf(s.png) + sizeOf(s.src) + sizeOf(s.json), 0) + index.other : null};
   const box = async () => (await cloud()).storage.from('cloud');
   async function listAll(uid){ const b = await box(), out = []; for(let at = 0;; at += 1000){ const p = sbOk(await b.list(uid, {limit: 1000, offset: at, sortBy: {column: 'name', order: 'asc'}})) || []; out.push(...p); if(p.length < 1000) return out; } }
@@ -67,7 +69,7 @@
     if(!sets.size && [...marks].some(([it, c]) => c && inCloud(it, uid)) && sbOk(await (await cloud()).rpc('cloud_used')) !== 0) throw new Error('the cloud answered with an empty list, not trusted');   /* an expired sign-in looks like this; only the count of the server proves that it is really empty */
     if(mine() !== uid) throw new Error('signed out while reading');
     late.forEach(([stem, set]) => { if(set) sets.set(stem, set); else sets.delete(stem); });   /* sent or deleted here while the list was on its way */
-    index = {uid, sets, other};
+    index = {uid, sets, other, at: Date.now()}; if(AUTOC.full && rollCloud.used() < CLOUD_LIMIT * .97) AUTOC.full = AUTOC.warned = false;   /* room again */
     /* a mark without its picture (deleted on another device or in an older version): no longer "in the cloud", and not sent again by itself */
     historyQueue.forEach(it => { if(!inCloud(it, uid) || marks.get(it) !== it.cloud) return; const s = sets.get(stemOf(it.cloud)); if(!s || !s.png){ it.cloud = null; it.local = true; touch(it); } else it.part = !s.src && it.kind === 'image'; });
     renderHistory(); return sets; }
@@ -88,7 +90,7 @@
     const uid = mine(); if(!uid || wiping || it.video) return null; if(inCloud(it, uid) && !it.part) return it.cloud;
     if(!it.cid){ it.cid = uuid(); touch(it); } await acctSyncRoll();   /* the id is on the phone before anything is sent */
     if(mine() !== uid) return null;
-    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), size = {}, done = p => { { const S = stemOf(p), at = new Date(it.t).toISOString(), now = (index && index.uid === uid && index.sets.get(S)) || {}, f = (e, n) => ({name: S + e, created_at: at, metadata: {size: n || 0}}); note(S, {png: now.png || f('.png', size.png), src: now.src || (sd && f('.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd.size)), json: now.json || (meta && f('.json', meta.size))}); rollUsage(); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
+    const sd = await cloudSdBlob(rollItemCanvas(it)), meta = metaOf(it), b = await box(), size = {}, done = p => { { const S = stemOf(p), at = new Date(it.t).toISOString(), now = (index && index.uid === uid && index.sets.get(S)) || {}, f = (e, n) => ({name: S + e, created_at: at, metadata: {size: n || 0}}); note(uid, S, {png: now.png || f('.png', size.png), src: now.src || (sd && f('.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'), sd.size)), json: now.json || (meta && f('.json', meta.size))}); rollUsage(); } it.cloud = p; it.adopt = false; it.wait = false; it.part = false; it.tries = 0; touch(it); return p; };
     const gone = () => mine() === uid && !loading && !historyQueue.some(o => o === it || o.cid === it.cid);   /* deleted while it was being sent */
     if(it.adopt !== false && !it.part){ const p = await adopt(it, uid, sd, meta); if(p) return done(p); it.adopt = false; touch(it); }
     const old = it.part && it.cloud ? stemOf(it.cloud) : null, key = old || it.cid;   /* part: its photo file is missing in the cloud, send it under the same name */
@@ -156,7 +158,7 @@
     const uid = acctUid(); if(!uid){ while(historyQueue.length > ROLL_MAX) historyQueue.pop(); return; }
     const last1 = ok => { for(let i = historyQueue.length - 1; i > 0; i--) if(ok(historyQueue[i])) return i; return -1; };
     while(historyQueue.length > ROLL_MAX){
-      let i = last1(it => index && index.uid === uid && !it.video && inCloud(it, uid) && !it.part); if(i > 0){ historyQueue.splice(i, 1); continue; }
+      let i = last1(it => !it.video && sure(it)); if(i > 0){ historyQueue.splice(i, 1); continue; }
       if(historyQueue.length <= KEEP_MAX) return;
       i = last1(it => ACCT.saved.has(it.t) && !dirty.has(it) && !busy.has(it)); if(i < 0) return;
       const t = historyQueue[i].t; ACCT.saved.delete(t); parked.add(t); historyQueue.splice(i, 1);
@@ -169,12 +171,13 @@
     if(!got.length){ const [uid, name] = p.split('/'); if(!(await isSigned()) || (sbOk(await b.list(uid, {limit: 100, search: stemOf(name)})) || []).some(f => stemOf(f.name) === stemOf(name))) throw new Error('the server did not delete it'); }   /* it answers "fine" also when nothing was deleted */
     AUTOC.full = false; cloudGone(p); };
   const isSigned = async () => { const d = sbOk(await (await cloud()).auth.getSession()); return !!(d && d.session); };
-  /* account deleted: every private file, checked. Nothing is sent meanwhile */
+  /* account deleted: every private file, checked. Nothing is sent until cloudWipeEnd */
   let wiping = false;
   window.cloudWipe = async uid => { wiping = true; try{ await Promise.allSettled([...busy.values()]); const b = await box(); if(!(await isSigned())) throw new Error('not signed in');
-    for(let left = await listAll(uid), n = Infinity; left.length; left = await listAll(uid)){ if(left.length >= n) throw new Error('your private pictures could not be removed. Try again.'); n = left.length; for(let i = 0; i < left.length; i += 200) sbOk(await b.remove(left.slice(i, i + 200).map(f => uid + '/' + f.name))); } } finally { wiping = false; } };
-  const note = (stem, set) => { if(index) { if(set) index.sets.set(stem, set); else index.sets.delete(stem); } if(reading) reading.late.push([stem, set]); };
-  window.cloudGone = p => { note(stemOf(p), null); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
+    for(let left = await listAll(uid), n = Infinity; left.length; left = await listAll(uid)){ if(left.length >= n) throw new Error('your private pictures could not be removed. Try again.'); n = left.length; for(let i = 0; i < left.length; i += 200) sbOk(await b.remove(left.slice(i, i + 200).map(f => uid + '/' + f.name))); } index = null; } catch(e){ wiping = false; throw e; } };
+  window.cloudWipeEnd = () => { wiping = false; index = null; };
+  const note = (uid, stem, set) => { if(index && index.uid === uid) { if(set) index.sets.set(stem, set); else index.sets.delete(stem); } if(reading && reading.uid === uid) reading.late.push([stem, set]); };
+  window.cloudGone = p => { note(String(p).split('/')[0], stemOf(p), null); historyQueue.forEach(it => { if(it.cloud && stemOf(it.cloud) === stemOf(p)){ it.cloud = null; it.local = true; touch(it); } }); renderHistory(); };
 
   /* ---- signing in: pictures made while signed out stay, and the person chooses ---- */
   { const a = acctLoad, load = async function(rec){

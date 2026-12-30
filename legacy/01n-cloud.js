@@ -4,7 +4,7 @@
    docs/supabase/schema.sql decides what it may do. Never put the service_role / secret key in this file.
    Synced now: settings (look, form, theme, mods, printer model). The Roll stays on this device for now. */
 const CLOUD_CFG = {url: 'https://licbayemstksbuuetezs.supabase.co', key: 'sb_publishable__BCxZ4KgbPk1PBvx3Ydaqg_PuF53UKt', lib: 'vendor/supabase-2.120.0.js'};
-const CLOUD = {sb: null, user: null, loading: null, username: '', display: ''};
+const CLOUD = {gen: 0, sb: null, user: null, loading: null, username: '', display: ''};
 const cloudOn = () => !!(CLOUD_CFG.url && CLOUD_CFG.key);
 function cloudLib(){
   if(window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
@@ -41,7 +41,7 @@ function cloudApply(st){
   if(typeof schedule === 'function') schedule();
 }
 /* only when something changed here since the last time: an open tab must not write old settings over those of another device */
-const setKey = v => CLOUD.user.id + JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+const setKey = v => CLOUD.user.id + sorted(v);
 async function cloudPushSettings(at){
   if(!CLOUD.user) return;
   const data = acctSettings(), key = setKey(data); if(CLOUD.sent === key) return;
@@ -188,29 +188,29 @@ $('admSort').addEventListener('change', () => { ADM.sort = $('admSort').value; a
 
 /* link the signed-in Supabase user to a local profile 'cloud:<id>' (no password: the email code is the lock) */
 async function cloudStart(user, wantDisplay, quiet){
-  const sb = await cloud();
+  const gen = ++CLOUD.gen, still = v => { if(gen !== CLOUD.gen) throw new Error('signed out or another sign-in meanwhile'); return v; }, sb = still(await cloud());   /* a late answer never brings an account back */
   CLOUD.user = user; CLOUD.username = (user.user_metadata && user.user_metadata.username) || String(user.email || '').split('@')[0];
-  const prof = sbOk(await sb.from('profiles').select('display').eq('user_id', user.id).maybeSingle());
+  const prof = still(sbOk(await sb.from('profiles').select('display').eq('user_id', user.id).maybeSingle()));
   let display = prof && prof.display;
-  if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
+  if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); still(sbOk(await sb.from('profiles').upsert({user_id: user.id, display}))); }
   CLOUD.display = display;
   const key = 'cloud:' + user.id;
-  let rec = await acctGet(key);
+  let rec = still(await acctGet(key));
   if(!rec) rec = {name: key, display, cloud: true, created: Date.now(), updated: 0, settings: acctSettings()};
   rec.display = display; rec.cloud = true;
-  const row = sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle());
+  const row = still(sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle()));
   const rT = row ? Date.parse(row.updated_at) : 0, pulled = !!(row && rT > (rec.updated || 0));
   if(pulled){ rec.settings = row.data; rec.updated = rT; }
-  await acctPut(rec);
+  still(await acctPut(rec));
   if(!ACCT.user || ACCT.user.key !== key){
-    await acctLoad(rec);
+    await acctLoad(rec); still();
   } else if(pulled){ cloudApply(rec.settings); }
   ACCT.user.cloud = true;
   if(row && rT >= (rec.updated || 0)) CLOUD.sent = setKey(acctSettings());
   else await cloudPushSettings(rec.updated).catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
   try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
   if(!quiet) log('Signed in as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
-  await cloudRoles();
+  await cloudRoles(); still();
   acctInfo(); if(!$('commPage').hidden) commRender();
 }
 /* V1.5.2: username + password. Supabase needs an email, so the account email is <username>@CLOUD_USER_DOMAIN
@@ -251,12 +251,12 @@ async function cloudAuth(create){
   b.disabled = false;
 }
 async function cloudSignOut(){
-  if(!CLOUD.user) return;
-  CLOUD.leaving = true;
-  try{ const sb = await cloud(); await sb.auth.signOut({scope: 'local'}); }catch(_){}   /* this device only: the others stay signed in */
-  try{ localStorage.removeItem('fotitaCloudAuth'); }catch(_){}
-  CLOUD.leaving = false; CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
-  log('Signed out of your FOTITAS account', 'ok');
+  /* here at once, also without internet; the server is told afterwards, for this device only (the others stay signed in). By then somebody else may have signed in: not touched */
+  const gen = ++CLOUD.gen, was = CLOUD.user, drop = () => { try{ localStorage.removeItem('fotitaCloudAuth'); }catch(_){} }; let tok = null; try{ tok = JSON.parse(localStorage.getItem('fotitaCloudAuth')).access_token; }catch(_){}
+  drop(); CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
+  if(was) log('Signed out of your FOTITAS account', 'ok');
+  if(tok) try{ await (await cloud()).auth.admin.signOut(tok, 'local'); }catch(_){}
+  if(gen === CLOUD.gen) drop();
 }
 async function cloudDeleteAccount(){
   if(!CLOUD.user) return;
@@ -266,12 +266,12 @@ async function cloudDeleteAccount(){
     const files = (sbOk(await sb.storage.from('community').list(uid, {limit: 1000})) || []).map(f => uid + '/' + f.name).filter(f => !keep.has(f));
     if(files.length) sbOk(await sb.storage.from('community').remove(files));
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
-  await cloudWipe(uid);   /* private pictures first; if that fails the account stays, so nothing is left behind */
-  sbOk(await sb.rpc('delete_me')); CLOUD.leaving = true;
+  try{ await cloudWipe(uid); sbOk(await sb.rpc('delete_me')); }catch(e){ cloudWipeEnd(); throw e; }   /* private pictures first; if that fails the account stays, so nothing is left behind */
+  CLOUD.leaving = true; CLOUD.gen++;
   const key = 'cloud:' + uid;
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
-  CLOUD.leaving = false; CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
+  CLOUD.leaving = false; CLOUD.user = null; cloudWipeEnd(); ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
   try{ localStorage.removeItem('fotitaUser'); }catch(_){}
   $('btnAccount').classList.remove('on');
   log('Cloud account deleted (settings, likes and private images removed; your Community posts stay).', 'ok');
@@ -351,7 +351,7 @@ const COMM_CLOUD = {
   }
 };
 /* hook into the device profiles */
-{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings(ACCT.stamp).catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
+{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && CLOUD.user && ACCT.user.key === 'cloud:' + CLOUD.user.id) await cloudPushSettings(ACCT.stamp).catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
 { const _load = acctLoad; acctLoad = async function(rec){ await _load.apply(this, arguments); if(rec && rec.cloud && ACCT.user) ACCT.user.cloud = true; }; }
 { const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'FOTITAS account @' + CLOUD.username + ': your settings sync to every device you sign in on. ' : 'FOTITAS account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
 { const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudDelRow').hidden = true; if(!ACCT.user && !$('acctOverlay').dataset.flowOpen){ ACF.mode = 'home'; ACF.step = 0; } acctFlow(); if(false)
