@@ -8,7 +8,7 @@ defineMod({
     if(labelLock && !confirm(window.__i18n ? window.__i18n.tr('Turn off labels and go back to the continuous roll with default settings?') : 'Turn off labels and go back to the continuous roll with default settings?')){ modSwSync(); return 'done'; }
     $('labelSize').value = 'off'; $('labelMedia').value = 'continuous'; setLabelLock(null);
     ['labelNudgeX', 'labelNudgeY'].forEach(k => { $(k).value = 0; $(k).dispatchEvent(new Event('input')); });
-    Object.assign(LBL, {orient: 'P', bleed: 1, panX: .5, panY: .5}); lblSave(); try{ saveLabelPrefs(); }catch(_){}
+    Object.assign(LBL, {orient: 'P', bleed: (modelOf($('printerModel').value) || {}).page ? 0 : 1, panX: .5, panY: .5}); lblSave(); try{ saveLabelPrefs(); }catch(_){}
     try{ const v = JSON.parse(localStorage.getItem('fotitasLighter') || '{}'); delete v[$('printerModel').value]; localStorage.setItem('fotitasLighter', JSON.stringify(v)); }catch(_){}
     try{ lpLoad(); }catch(_){} if(src) draw();
     const c = $('tabPaperCard'); if(c.classList.contains('open')) c.querySelector(':scope > .tab-toggle').click();

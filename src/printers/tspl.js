@@ -15,12 +15,12 @@
   function receipt(c, s){
     const {B, le} = V2, rb = s.w >> 3, out = s.first ? [{d: B(0x1B, 0x40)}] : [];
     for(let y = 0; y < s.h; y += 48){ const n = Math.min(48, s.h - y); out.push({d: cat(B(0x1D, 0x76, 0x30, 0, le(rb), le(n)), regPack(s.m, s.w, y, n, false)), row: true, gap: 15}); }
-    if(s.last) out.push({d: B(0x1B, 0x4A, c.feed === null ? 64 : c.feed), end: true});
+    out.push({get d(){ return s.last || c.stopped() || c.k.failed ? B(0x1B, 0x4A, c.feed === null ? 64 : c.feed) : B(); }, end: true});   /* also after Stop: the paper comes out */
     c.say('receipt mode (ESC/POS), ' + rb * 8 + ' × ' + s.h + ' dots'); return out;
   }
   function tspl(c, s){
     const md = c.md, lab = c.media !== 'continuous', lock = lab ? labelLock : null, set = c.set || {};
-    if(!lab && set.receipt) return receipt(c, s);
+    if(!lab && md.receipt && set.receipt) return receipt(c, s);
     if(V2.tsplLearn){ V2.tsplLearn = false; if(lock) return [{d: txt(['SIZE ' + num(md.full ? s.w / MM : lock.wMm) + ' mm,' + lock.hMm + ' mm', 'GAP ' + (md.gap || 2) + ' mm,0 mm', 'GAPDETECT'].join('\r\n') + '\r\n')}]; return []; }
     const W = lock && !md.full ? Math.max(8, Math.min(s.w, Math.round(lock.wMm) * MM)) : s.w, x0 = (s.w - W) >> 1;   /* full: the page is the whole head, so a label can be moved to where it really lies */
     let m = s.m; if(W !== s.w){ m = new Uint8Array(W * s.h); for(let y = 0; y < s.h; y++) m.set(s.m.subarray(y * s.w + x0, y * s.w + x0 + W), y * W); }   /* the label sits in the middle of the page: cut, never scaled */
@@ -39,6 +39,7 @@
   /* page: rolls and labels wider than 48 mm use the whole head (tune.js) · back: mm pulled back before a print on a roll · proven channel first */
   const wide = {page: true, wide: true, wideLabels: true};
   V2.add({id: 'tspl2', label: 'Label printers TSPL (Clabel, Beeprt…)', short: 'TSPL labels + rolls', labels: true, keep: true, one: true, page: true, build: tspl,
+    streams: c => !!c.set.receipt,   /* receipt mode prints while it receives: heat pauses between pieces, as for every other receipt printer */
     pairs: [PAIR.ff00, PAIR.issc, PAIR.f18, PAIR.fff0, PAIR.ffe0, PAIR.e781, PAIR.spp], send: {size: 180, gap: 25}, maxRows: 2400,
     models: [
       {label: 'Clabel CT221D / CT221B (2 inch)', w: 384, gap: 2, back: 10, page: true, ink1: true, full: true, receipt: true, v2: ['CT221', 'Clabel 221', 'CLABEL'], ev: 'reported', note: 'the owner printed on a CT221D with the first TSPL driver (V1.10.0)'},

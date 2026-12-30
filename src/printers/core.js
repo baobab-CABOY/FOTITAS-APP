@@ -111,7 +111,7 @@
     const fe = $('feed'); c.feed = fe.value === fe.defaultValue ? null : Math.max(0, Math.min(255, +fe.value | 0));
     if(drv.prepare) await drv.prepare(c);
     const f = drv.keep ? {m: regRot(mono), w, h} : fitHead(regRot(mono), w, h, c.md), budget = 300000, safe = $('heatSafe').checked && !c.dry;
-    const cap = Math.max(8, Math.floor((c.md.maxRows || drv.maxRows || 65535) / 8) * 8), one = c.media !== 'continuous' || drv.one, step = one ? cap : Math.max(64, Math.min(cap, Math.floor(budget / f.w / 8) * 8 || 64));
+    const cap = Math.max(8, Math.floor((c.md.maxRows || drv.maxRows || 65535) / 8) * 8), one = c.media !== 'continuous' || (drv.one && !(typeof drv.streams === 'function' && drv.streams(c))), step = one ? cap : Math.max(64, Math.min(cap, Math.floor(budget / f.w / 8) * 8 || 64));
     log(drv.name + ' print start: ' + c.md.label + ', ' + f.w + ' × ' + f.h + ' dots, ' + c.media + ' paper, darkness ' + c.level + '/5' + (c.md.ev === 'owner' ? '' : ' (new driver, not verified yet)'));
     k.busy = true;
     try{

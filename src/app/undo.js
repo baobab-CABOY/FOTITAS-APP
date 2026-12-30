@@ -56,7 +56,7 @@
     for(const k in a.v) if(k in b.v && a.v[k] !== b.v[k]) return false; return true; }
   function trim(){ const seen = new Set(); let px = 0, n = 0; for(let i = UNDO.stack.length - 1; i >= 0; i--){ const s = UNDO.stack[i], e = s.src && s.src.el; if(e && !seen.has(e)){ seen.add(e); px += (e.naturalWidth || e.width || 0) * (e.naturalHeight || e.height || 0); } if(n >= UNDO.max || (n > 5 && px > UNDO.maxPx)) break; n++; }
     const cut = UNDO.stack.length - n; if(cut > 0){ UNDO.stack.splice(0, cut); UNDO.i -= cut; } }
-  function undoPush(){ clearTimeout(UNDO.t); UNDO.t = 0; if(UNDO.busy) return; const top = UNDO.stack[UNDO.i], s = snap(top); if(equal(top, s)){ UNDO.stack[UNDO.i] = s; return; }
+  function undoPush(){ clearTimeout(UNDO.t); UNDO.t = 0; if(UNDO.busy) return; const top = UNDO.stack[UNDO.i], s = snap(top); s.pr = prNow(); if(equal(top, s)){ UNDO.stack[UNDO.i] = s; return; }
     UNDO.stack.length = UNDO.i + 1; UNDO.stack.push(s); UNDO.i++; trim(); undoSync(); }
   function undoLater(){ if(UNDO.busy) return; clearTimeout(UNDO.t); UNDO.t = setTimeout(undoPush, 300); }
   const doodle = () => body.classList.contains('doodling');
@@ -64,9 +64,12 @@
 
   /* ---- go to a step ---- */
   let hold = null;
+  const prNow = () => window.tuneStore ? tuneStore.name() : '';
+  /* paper settings belong to one printer: a step made with another one leaves them alone */
+  const foreign = (s, e) => s.pr !== prNow() && !!e.closest('#tabPaperCard');
   function quiet(s){   /* everything that runs no mod */
     for(const n in MADE){ maskNew = true; const b = s.made[n], now = MADE[n].get(b); if((now ? now.k : '') !== (b ? b.k : '')) MADE[n].set(b); } maskNew = false;
-    fields().forEach(e => { if(e.id in s.v && val(e) !== s.v[e.id]) setVal(e, s.v[e.id]); }); s.x.forEach(([e, h, t]) => { if(e.hidden !== h) e.hidden = h; if(t !== null && !e.children.length && e.textContent !== t) e.textContent = t; });
+    fields().forEach(e => { if(e.id in s.v && val(e) !== s.v[e.id] && !foreign(s, e)) setVal(e, s.v[e.id]); }); s.x.forEach(([e, h, t]) => { if(e.hidden !== h) e.hidden = h; if(t !== null && !e.children.length && e.textContent !== t) e.textContent = t; });
     const on = new Set(s.on); chosen().forEach(b => b.classList.toggle('active', on.has(b)));
     if(stripSaved){ stripSaved.n = s.strip[0]; stripSaved.gap = s.strip[1]; } else { selectedStrips = s.strip[0]; posterGap = s.strip[1]; }
     preFx = s.pre; betaFx = s.fx; if(s.live) return;
@@ -80,7 +83,7 @@
     try{
       if(stream && !s.live) stopCam();
       MADE.px.first(s.made.px); if(s.look && s.look !== currentLookKey) try{ applyLook(s.look); }catch(_){}
-      fields().forEach(e => { if(!(e.id in s.v) || val(e) === s.v[e.id]) return; setVal(e, s.v[e.id]); if(e.closest('#lfGrid, #tabFrameCard, #tabStripCard, #tabPaperCard')) ['input', 'change'].forEach(t => { try{ e.dispatchEvent(new Event(t, {bubbles: true})); }catch(_){} }); });   /* Look, Frame, Paper listen to their own fields; the other mods read them when they run */
+      fields().forEach(e => { if(!(e.id in s.v) || val(e) === s.v[e.id] || foreign(s, e)) return; setVal(e, s.v[e.id]); if(e.closest('#lfGrid, #tabFrameCard, #tabStripCard, #tabPaperCard')) ['input', 'change'].forEach(t => { try{ e.dispatchEvent(new Event(t, {bubbles: true})); }catch(_){} }); });   /* Look, Frame, Paper listen to their own fields; the other mods read them when they run */
       quiet(s);
     } finally { const again = () => { if(!equal(snap(s), s)) quiet(s); }; hold = [setTimeout(again, 130), setTimeout(() => { again(); release(); }, 480)]; undoSync(); } }
 

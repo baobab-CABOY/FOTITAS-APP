@@ -16,8 +16,8 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   let lastName = ''; const nameNow = () => { if(dev) lastName = dev.name || '?'; return lastName; };
   const mdl = () => modelOf($('printerModel').value) || {}, base = () => ({side: mdl().wide && !mdl().page ? 1 : 0, dx: 0, top: 0, after: 0, pull: 0, lside: 0, ltop: 0, cool: 0});
   const read = () => { const t = base(), s = all()[nameNow()] || {}; TUNE_SET.forEach(([k, lo, hi]) => { if(typeof s[k] === 'number' && isFinite(s[k])) t[k] = Math.min(hi, Math.max(lo, s[k])); });
-    t.swap = s.swap === true; t.receipt = typeof s.receipt === 'boolean' ? s.receipt : !!mdl().receipt; return t; };   /* two switches, TSPL printers only */
-  const write = t => { const a = all(); if(t) a[nameNow()] = t; else delete a[nameNow()]; try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(_){} };
+    t.swap = s.swap === true; t.receipt = !!mdl().receipt && s.receipt !== false; return t; };   /* two switches, TSPL printers only */
+  const write = t => { const a = all(); a[nameNow()] = Object.assign({}, t, {t: Date.now()}); try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(_){} };
   /* head in 203 dpi dots; narrow = under 48 mm: the driver shrinks the picture itself, so only spaces make sense there */
   const head = () => { const m = mdl(), w = (m.w || 384) * 203 / (m.dpi || 203); const page = m.wide && m.page ? Math.min(m.w, (LBL.rollW || 58) * 8) & ~7 : 0; return {W: page || (m.wide ? m.w : 384), narrow: w < 360, k: w < 360 ? 384 / w : 1, max: m.wide ? Math.max(64, Math.min(m.w, ((LBL.rollW || 58) - 4) * 8)) : 384}; };
   const width = (t, H) => H.narrow ? 384 : Math.max(64, Math.min(H.max - 16 * t.side - (mdl().wide ? 16 * Math.max(0, Math.abs(t.dx) - 1) : 0), H.W - 16 * Math.abs(t.dx)) & ~7);   /* wide head: past 1 mm the picture gets narrower, so no ink lands beside the paper */
@@ -39,7 +39,7 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
     return {mono: ditherGrayToMono(g, to, h, 'fs', 128, +$('sf').value, 0, 1), w: to, h};
   }
   /* last way out on a page printer: the finished dots, enlarged. Every picture gets the same width on the same paper, whatever made it */
-  function enlarge(mono, w, h, to){ const H = Math.min(PRINT_MAX_ROWS, Math.round(h * to / w)), o = new Uint8Array(to * H); for(let y = 0; y < H; y++){ const r = Math.min(h - 1, Math.floor(y * h / H)) * w; for(let x = 0; x < to; x++) o[y * to + x] = mono[r + Math.floor(x * w / to)]; } return {mono: o, w: to, h: H}; }
+  function enlarge(mono, w, h, to){ const H = Math.min(PRINT_MAX_ROWS, Math.round(h * to / w)), o = new Uint8Array(to * H); for(let y = 0; y < H; y++){ const r = Math.min(h - 1, Math.floor(y * w / to)) * w; for(let x = 0; x < to; x++) o[y * to + x] = mono[r + Math.floor(x * w / to)]; } return {mono: o, w: to, h: H}; }
   window.tuneRedraw = redraw;
   function place(mono, w, h, t, color){
     const H = head(), to = width(t, H), dx = H.narrow ? 0 : Math.round(t.dx * 8);
@@ -71,7 +71,7 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
         try{
           back = onRoll() && mdl().back !== undefined ? Math.max(0, mdl().back + t.pull) : 0;
           if(lab){ wide = {key: mono, p: lab}; return await d.printBitmap(mono, w, h, jobId); }
-          const plain = m.isTest || (m.color && !mdl().page && !mdl().wide) || w !== 384 || !onRoll() || (!mdl().wide && !t.side && !t.dx && !t.top && !t.after);
+          const plain = m.isTest || w !== 384 || !onRoll() || (!mdl().wide && !t.side && !t.dx && !t.top && !t.after);
           if(plain) return await d.printBitmap(mono, w, h, jobId);
           const p = place(mono, w, h, t, m.color); if(p.w === 384) return await d.printBitmap(p.mono, 384, p.h, jobId);
           wide = {key: mono, p}; return await d.printBitmap(mono, w, h, jobId);
@@ -104,7 +104,7 @@ const TUNE_SET = [['side', 0, 15, .5], ['dx', -10, 10, .5], ['top', 0, 40, 1], [
   function show(){ const t = read(), H = head(), roll = onRoll();
     TUNE_SET.forEach(([k]) => { const r = rows[k]; r.i.value = t[k]; r.i.disabled = !nameNow(); r.l.hidden = k === 'pull' ? !roll || mdl().back === undefined || t.receipt : k !== 'cool' && (roll ? k[0] === 'l' || (H.narrow && (k === 'side' || k === 'dx')) : k[0] !== 'l');   /* a label: moving it is above, and the printer itself goes to the next one */
       r.b.textContent = k === 'cool' ? t.cool + ' s' : k === 'side' && roll ? t.side + ' mm · ' + T('picture') + ' ' + width(t, H) / 8 + ' mm' : (k === 'dx' && t.dx > 0) || k === 'after' || (k === 'pull' && t.pull > 0) ? '+' + t[k] + ' mm' : t[k] + ' mm'; });
-    sw.receipt.l.hidden = !roll || !mdl().receipt; sw.swap.l.hidden = mdl().drv !== 'tspl2'; sw.receipt.i.checked = t.receipt; sw.swap.i.checked = t.swap; Object.values(sw).forEach(x => x.i.disabled = !nameNow());
+    sw.receipt.l.hidden = !roll || !mdl().receipt; sw.swap.l.hidden = mdl().drv !== 'tspl2' || (roll && t.receipt); sw.receipt.i.checked = t.receipt; sw.swap.i.checked = t.swap; Object.values(sw).forEach(x => x.i.disabled = !nameNow());
     who.textContent = nameNow() ? T('Saved for this printer:') + ' ' + nameNow() : T('Connect a printer: each one keeps its own settings.'); }
   { const s = lpSync; lpSync = function(){ const r = s.apply(this, arguments); show(); return r; }; }
   window.tuneShow = show; show();
