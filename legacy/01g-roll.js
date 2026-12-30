@@ -14,14 +14,7 @@ function rollItemCanvas(it){
 /* V1.8.5 FREE CLOUD SD (owner 2026-12-15): the Roll on the phone keeps the HD picture; the cloud keeps a small copy
    (longest side 1024 px, WebP, or JPEG where WebP cannot be made, e.g. Safari) of the SOURCE picture + a small .json with its settings,
    so it can be brought back and re-edited. 10 MB per person (server policy fotitas_v185_free_cloud_sd). HD cloud + more space = paid plan (ROADMAP). */
-const CLOUD_SD_PX = 1024;
-async function cloudSdBlob(cv){
-  const w0 = cv.width || cv.naturalWidth, h0 = cv.height || cv.naturalHeight, k = Math.min(1, CLOUD_SD_PX / Math.max(w0, h0, 1));
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c.width, c.height);
-  let b = await new Promise(r => c.toBlob(r, 'image/webp', .82)); if(!b || b.type !== 'image/webp') b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-  if(!b) throw new Error('could not make the image'); return b;
-}
+let cloudSdBlob = null;   /* src/library/sync.js */
 /* the printed look (black & white dots, print size) as a small PNG: what the cloud SHOWS (owner 2026-12-15: effects must be visible) */
 function cloudMonoCanvas(m){ if(!m || !m.mono || !m.w || !m.h) return null; const c = document.createElement('canvas'); c.width = m.w; c.height = m.h; const x = c.getContext('2d'), id = x.createImageData(m.w, m.h), d = id.data;
   for(let i = 0; i < m.mono.length; i++){ const v = m.mono[i] ? 0 : 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } x.putImageData(id, 0, 0); return c; }
@@ -40,8 +33,7 @@ async function rollLoadAsked(it, anchor){
     ['Load without saving', go], ['Cancel', null]]);
 }
 function renderHistory(){}   /* the list: src/library/roll.js */
-$('btnClearHist').addEventListener('click', () => fotiAsk('Delete the whole roll?', 'Every picture only on this device will be gone.', [['🗑 Delete all', () => rollClear(), 'danger'], ['Cancel']]));
-$('rollWarnQ').addEventListener('click', () => { $('rollWarnMore').hidden = !$('rollWarnMore').hidden; });
+$('btnClearHist').addEventListener('click', () => rollClearAsk());
 
 /* ---- Roll file (.fotitas): JSON with the source images inside, so it can be exported and imported on any device ---- */
 function encodeEl(el, w, h, maxSide){
@@ -67,7 +59,7 @@ const dim = e => [e.naturalWidth || e.width, e.naturalHeight || e.height];
 
 async function serializeItem(it){
   const o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: it.kind, w: it.w, h: it.h, tags: it.tags || [], cloud: it.cloud || null, video: it.video || null};
-  if(it.kind === 'image'){ const [w, h] = dim(it.src.el); o.src = {data: encodeEl(it.src.el, w, h, 2600), opticLong: !!it.src.opticLong, mod: it.src.mod || null, bm: it.src.bm || null}; }
+  if(it.kind === 'image'){ const [w, h] = dim(it.src.el); o.src = {data: encodeEl(it.src.el, w, h, ROLL.hd ? 4608 : 2600), opticLong: !!it.src.opticLong, mod: it.src.mod || null, bm: it.src.bm || null}; }
   else if(it.kind === 'fresco'){ o.frames = it.frames.map(f => encodeEl(f, f.width, f.height, 3000)); }
   else o.mono = packMono(it.mono);
   if(it.mods){ o.mods = {}; for(const k in it.mods){ const [w, h] = dim(it.mods[k]); o.mods[k] = encodeEl(it.mods[k], w, h, 1600); } }
@@ -88,9 +80,9 @@ async function exportRoll(){
   if(!historyQueue.length){ log('The roll is empty, nothing to export.', 'err'); return; }
   try{
     const parts = ['{"magic":"FOTITAS-ROLL","version":1,"app":"FOTITAS","created":' + JSON.stringify(new Date().toISOString()) + ',"items":['];
-    for(let i = 0; i < historyQueue.length; i++){
+    let done = 0; for(let i = 0; i < historyQueue.length; i++){
       $('info').textContent = 'Exporting roll ' + (i + 1) + ' / ' + historyQueue.length + '…';
-      parts.push((i ? ',' : '') + JSON.stringify(await serializeItem(historyQueue[i])));
+      try{ const j = JSON.stringify(await serializeItem(historyQueue[i])); parts.push((done++ ? ',' : '') + j); }catch(e){ log('Not in the file: ' + historyQueue[i].label + ' ' + historyQueue[i].ts + ' (' + errStr(e) + ')', 'err'); }
       await sleep(0);
     }
     parts.push(']}');
@@ -99,13 +91,13 @@ async function exportRoll(){
     const fname = `fotitas-roll-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.fotitas`;
     const file = new File([blob], fname, {type: 'application/octet-stream'});
     if(isTouchDevice() && navigator.canShare && navigator.canShare({files: [file]})){   /* V1.7.3: computers just download */
-      try{ await navigator.share({files: [file], title: 'FOTITAS roll'}); log('Roll exported ('+historyQueue.length+' items, '+Math.round(blob.size/1024)+' KB)','ok'); return; }
+      try{ await navigator.share({files: [file], title: 'FOTITAS roll'}); log('Roll exported ('+done+' items, '+Math.round(blob.size/1024)+' KB)','ok'); return; }
       catch(e){ if(e && e.name === 'AbortError') return; }
     }
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    log('Roll exported: '+fname+' ('+historyQueue.length+' items, '+Math.round(blob.size/1024)+' KB)','ok');
+    log('Roll exported: '+fname+' ('+done+' items, '+Math.round(blob.size/1024)+' KB)','ok');
   }catch(e){ log('Roll export failed: '+errStr(e),'err'); }
 }
 async function importRollFile(f){

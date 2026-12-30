@@ -56,8 +56,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FOTITAS — Zinester Print Lab V1.10.0</title>
-<link rel="stylesheet" href="css/app.css?v=0f3f25b03f">
+<title>FOTITAS — Zinester Print Lab V1.12.0</title>
+<link rel="stylesheet" href="css/app.css?v=ed96b8daf3">
+<link rel="stylesheet" href="css/roll.css?v=124fb5d0f5">
 </head>
 <body>
 
@@ -86,7 +87,7 @@
     <button id="btnSearch" type="button" class="micro" title="Search: mods, settings, ideas…" aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <button id="btnAccount" type="button" class="micro acct-btn" title="Your profile" aria-label="Profile"><svg class="acct-ico" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="5"/><path d="M6 27c1-6 5-9 10-9s9 3 10 9"/></svg></button>
     <button id="btnCommunity" type="button" class="micro comm-btn" title="Community" aria-label="Community"><svg class="comm-ico" viewBox="0 0 64 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="11" r="5"/><path d="M10 27c1-6 5-9 10-9s9 3 10 9"/><circle cx="40" cy="11" r="5"/><path d="M30 27c1-6 5-9 10-9s9 3 10 9"/><path d="M53 6l1.4 3 3 1.4-3 1.4L53 15l-1.4-3.2-3-1.4 3-1.4z" fill="currentColor" stroke-width="1"/></svg></button>
-    <button id="btnCloud" type="button" class="micro" title="My cloud: your saved images" aria-label="My cloud">☁</button>
+    <button id="btnCloud" type="button" class="micro" title="Roll: all your pictures" aria-label="Roll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><circle cx="9" cy="9" r="1.8"/><path d="M15 9v11l2-1.4 2 1.4 2-1.4V11a5 5 0 0 0-3-2h-3"/></svg></button>
     <button id="btnHelpToggle" type="button" class="micro help-tog on" title="How FOTITAS works" aria-label="How FOTITAS works">?</button>
   </div>
 
@@ -248,16 +249,6 @@
   </div>
 </div>
 
-<div id="cloudPage" class="comm-page" hidden>
-  <div class="comm-head">
-    <button type="button" id="btnCloudPageBack" class="pill">← Back</button>
-    <h2 class="comm-title">☁ My cloud</h2>
-  </div>
-  <p id="cloudUse" class="comm-note"></p>
-  <div id="cloudMeter" class="cloud-meter"><i></i></div>
-  <div class="comm-tools"><select id="cloudView" aria-label="View"><option value="tiny">░ Tiny</option><option value="small" selected>▦ Small</option><option value="infinite">∞ Infinite scroll</option><option value="large">▢ Large</option></select></div>
-  <div id="cloudList" class="comm-list cloud-list"></div>
-</div>
 <div id="fotiAsk" class="foti-ask" hidden role="dialog" aria-modal="true"><div class="foti-ask-box"><b id="fotiAskT"></b><p id="fotiAskP"></p><div id="fotiAskBtns" class="foti-ask-btns"></div></div></div>
 <div id="iconLib" class="icon-lib" hidden role="dialog" aria-label="Icon library">
   <div class="icon-lib-box card">
@@ -427,7 +418,7 @@
     <div id="exportMenu" class="export-menu" hidden>
       <button type="button" id="btnExportSD">⬆ Export<small></small></button>
       <button type="button" id="btnExportHD" aria-pressed="false"><b>○ HD OFF</b><small></small></button>
-      <button type="button" id="btnExportCloud">☁ Save to my cloud<small>keep this final image in your account (any device)</small></button>
+      <button type="button" id="btnExportCloud">🎞 Save to my Roll<small>keep this print, with its settings</small></button>
     </div>
 
     <div class="stage-row">
@@ -662,23 +653,26 @@
 
 </div><!-- /#tabGrid -->
 
-<!-- Camera Roll / Reprint Queue -->
-<div class="card">
-  <div class="row" style="align-items:center;margin-bottom:6px;flex-wrap:nowrap">
-    <p class="label" style="margin:0;flex:1">Camera Roll</p>
-    <div class="roll-btns">
-      <button id="btnRollExport" class="pill" title="Save the whole roll to a .fotitas file">⬆ Export</button>
-      <button id="btnRollImport" class="pill" title="Load a .fotitas roll file">⬇ Import</button>
-      <button id="btnClearHist" class="pill">Clear</button>
-    </div>
+<!-- THE ROLL: its own page (src/library/page.js, css/roll.css) -->
+<section id="rollPage" class="rp" role="dialog" aria-modal="true" aria-labelledby="rpTitle" hidden>
+  <header class="rp-top">
+    <button type="button" id="rpX" class="rp-ic" aria-label="Close"></button>
+    <h2 id="rpTitle">Roll</h2><button type="button" id="rpQ" class="rp-q"></button>
+    <p id="rpFor" hidden></p>
+    <button type="button" id="rpMenu" class="rp-ic" aria-label="More"></button>
+  </header>
+  <div class="rp-tabs" role="tablist">
+    <button type="button" role="tab" id="rpTabRaw" aria-controls="histList" data-tab="raw"></button>
+    <button type="button" role="tab" id="rpTabPrint" aria-controls="histList" data-tab="print"></button>
   </div>
-  <input id="fRoll" type="file" accept=".fotitas,.json,application/json,application/octet-stream" hidden>
-  <div id="rollWarn" class="roll-warn" hidden><span id="rollWarnTxt">⚠ ONLY stored on this device.</span><span class="q" id="rollWarnQ" role="button" aria-label="Why?">?</span>
-    <p id="rollWarnMore" class="bhint" hidden>The roll lives in this browser only. It disappears if you clear Safari / Bluefy data, delete the app, change phone, or if iOS cleans up storage after weeks without use. Keep copies: ⬆ Export the roll to a file, or ☁ Send pictures to your cloud (FOTITAS account).</p></div>
-  <div id="rollCloudRow" class="row" hidden style="margin-bottom:6px"><label class="chk" style="margin:0"><input type="checkbox" id="rollCloudOn"> ☁ Show my cloud pictures here</label></div>
-  <div id="rollTags" class="roll-tags"></div>
-  <div class="hist" id="histList"></div>
-</div>
+  <div class="rp-sheet">
+    <div class="rp-bar"><div id="rollTags" class="rp-chips"></div><div id="rpViews" class="rp-views" role="group" aria-label="View"></div></div>
+    <div id="rpNote" class="rp-note" hidden></div>
+    <div id="histList" class="rp-list" role="tabpanel" tabindex="-1"></div>
+  </div>
+  <footer id="rpPick" class="rp-pick" hidden></footer>
+  <div hidden><button id="btnRollExport" type="button"></button><button id="btnRollImport" type="button"></button><button id="btnClearHist" type="button"></button><input id="fRoll" type="file" accept=".fotitas,.json,application/json,application/octet-stream"></div>
+</section>
 
 <!-- Clean Collapsible Console Card -->
 <div class="card">
@@ -688,7 +682,7 @@
   </button>
   <div id="advConsoleBody" hidden>
     <div class="sub-box" style="margin-top:0;padding-top:0;border-top:0">
-      <p class="label">FOTITAS V1.10.0</p>
+      <p class="label">FOTITAS V1.12.0</p>
 
     </div>
     <div class="sub-box" id="protoLab">
@@ -808,7 +802,7 @@
 <script src="src/mods/look/mod.js?v=f731fc1e06"></script>
 <script src="src/mods/frame/mod.js?v=51b45e018c"></script>
 <script src="src/mods/strip/mod.js?v=e227e5b901"></script>
-<script src="src/mods/mural/mod.js?v=6e0726f674"></script>
+<script src="src/mods/mural/mod.js?v=802ec9ca4e"></script>
 <script src="src/mods/dexp/mod.js?v=9e4b0de883"></script>
 <script src="src/mods/sticker/mod.js?v=a470375cc7"></script>
 <script src="src/mods/optical/mod.js?v=a0bdc5e230"></script>
@@ -847,7 +841,7 @@
 <script src="src/mods/look/presets.js?v=22d62ca310"></script>
 <script src="legacy/01d-camera.js?v=cfe7db5794"></script>
 <script src="src/mods/endless/endless.js?v=40f4a96220"></script>
-<script src="src/mods/mural/mural.js?v=0019d04128"></script>
+<script src="src/mods/mural/mural.js?v=a174729831"></script>
 <script src="legacy/01e-load.js?v=9e048799aa"></script>
 <script src="src/mods/stereo/stereo.js?v=c57ba0a4f1"></script>
 <script src="src/mods/dexp/dexp.js?v=abf1842b34"></script>
@@ -856,16 +850,16 @@
 <script src="src/mods/sticker/sticker.js?v=53b6418d22"></script>
 <script src="legacy/01f-wiring.js?v=a15b211f72"></script>
 <script src="src/core/icons.js?v=51866248d5"></script>
-<script src="legacy/01g-roll.js?v=ce30787266"></script>
+<script src="legacy/01g-roll.js?v=1250ce191a"></script>
 <script src="legacy/01h-print.js?v=f07a72b3a2"></script>
-<script src="legacy/01i-live-reset.js?v=62704b6a65"></script>
+<script src="legacy/01i-live-reset.js?v=839844ee36"></script>
 <script src="src/app/starter.js?v=58fa0db853"></script>
-<script src="legacy/01j-shell.js?v=826458a8a8"></script>
-<script src="legacy/01k-profiles.js?v=0a0e80fc2e"></script>
+<script src="legacy/01j-shell.js?v=ab2515daee"></script>
+<script src="legacy/01k-profiles.js?v=5525534988"></script>
 <script src="legacy/01l-help.js?v=224fff24fe"></script>
 <script src="src/mods/decoupage/decoupage.js?v=296fba9d67"></script>
 <script src="legacy/01m-community.js?v=407f90ebcc"></script>
-<script src="legacy/01n-cloud.js?v=3c11c60d6a"></script>
+<script src="legacy/01n-cloud.js?v=cd481090ef"></script>
 <script src="src/mods/selfomaton/selfomaton.js?v=7c0cefa330"></script>
 <script src="src/mods/pixel/pixel.js?v=08f3e11420"></script>
 <script src="src/mods/kid/kid.js?v=9a88dd3806"></script>
@@ -901,7 +895,7 @@
 <script src="src/mods/sticker/packs.js?v=3194b79aff"></script>
 <script src="legacy/06b-wiring.js?v=e0152f5f6c"></script>
 <script id="dec9c" src="legacy/07-dec9c.js?v=6f96c992dc"></script>
-<script src="legacy/08a-ideas.js?v=8c656d3cae"></script>
+<script src="legacy/08a-ideas.js?v=559ecbef95"></script>
 <script src="legacy/08b-printer-wizard.js?v=b2d8377c7b"></script>
 <script src="src/mods/generators/kit.js?v=2408fd81ab"></script>
 <script src="src/mods/generators/coloring.js?v=434429d553"></script>
@@ -917,7 +911,7 @@
 <script src="src/mods/generators/shader.js?v=9ef630a11e"></script>
 <script src="legacy/08c-lab-list.js?v=197e265bd5"></script>
 <script src="src/mods/paper/paper.js?v=312d4c5a71"></script>
-<script src="legacy/08d-search.js?v=8ce84dc44d"></script>
+<script src="legacy/08d-search.js?v=192b775ecc"></script>
 <script src="src/mods/stereo/adjust.js?v=e7657b3867"></script>
 <script src="src/mods/diy/engine.js?v=cddb63203f"></script>
 <script src="src/mods/diy/diy.js?v=8bf9bdaaf9"></script>
@@ -925,28 +919,28 @@
 <script src="src/mods/video/record.js?v=931430eab9"></script>
 <script src="legacy/08e-welcome.js?v=046900f450"></script>
 <script src="src/mods/diy/guide.js?v=a7e3efdc60"></script>
-<script src="legacy/08f-tour.js?v=7736299ad3"></script>
-<script src="src/mods/mask/mask.js?v=f4e84846b9"></script>
+<script src="legacy/08f-tour.js?v=06da7feaaf"></script>
+<script src="src/mods/mask/mask.js?v=d307b806e5"></script>
 <script src="legacy/08g-end.js?v=3af918759b"></script>
-<script src="i18n/data.js?v=1897124e7a"></script>
+<script src="i18n/data.js?v=a78f8ac2d0"></script>
 <script id="i18n" src="legacy/09-i18n.js?v=9698a41588"></script>
-<script src="legacy/10a-session.js?v=3ff42d9b06"></script>
+<script src="legacy/10a-session.js?v=d27ff6fbc0"></script>
 <script src="src/mods/story/story.js?v=ccc43292a7"></script>
 <script src="src/mods/video/video.js?v=31b625582b"></script>
 <script src="src/mods/skin/skin.js?v=72cf8afbf9"></script>
-<script src="legacy/10b-end.js?v=2acff6a6f0"></script>
+<script src="legacy/10b-end.js?v=75cbbbf494"></script>
 <script src="legacy/11a-shell.js?v=99ec647ef1"></script>
 <script src="src/mods/video/player.js?v=44f9e793c3"></script>
 <script src="src/mods/paper/catalog.js?v=9c618a9c43"></script>
 <script src="src/mods/look/looks.js?v=463386feb7"></script>
-<script src="legacy/11b-roll.js?v=17eabb76e1"></script>
+<script src="legacy/11b-roll.js?v=17e4cbf471"></script>
 <script src="legacy/11c-live.js?v=2a600fb826"></script>
 <script src="src/mods/sticker/start.js?v=5defa4b3c9"></script>
 <script src="src/mods/pixel/frame.js?v=f53740469f"></script>
 <script src="src/mods/story/roll.js?v=d97e5455e8"></script>
 <script src="src/mods/frame/keep.js?v=798e6dfe23"></script>
 <script src="legacy/11d-printers.js?v=db54592442"></script>
-<script src="legacy/11e-tour.js?v=c433408cb8"></script>
+<script src="legacy/11e-tour.js?v=13c832b747"></script>
 <script src="src/mods/sticker/phone.js?v=e519438e20"></script>
 <script src="src/app/peripage.js?v=74d63291a7"></script>
 <script src="src/printers/known.js?v=786ac781f0"></script>
@@ -962,7 +956,7 @@
 <script src="src/core/print-plan.js?v=d6dfa4c88d"></script>
 <script src="src/app/classic.js?v=d8fe139b3d"></script>
 <script src="src/app/picker.js?v=37405d6c10"></script>
-<script src="src/library/sync.js?v=a456eb2c47"></script>
+<script src="src/library/sync.js?v=e364a8976b"></script>
 <script src="src/core/mods/hd.js?v=ada50c48b9"></script>
 <script src="src/core/mods/stack.js?v=ff509b5d79"></script>
 <script src="src/mods/autotest/autotest.js?v=0226078bc1"></script>
@@ -972,9 +966,11 @@
 <script src="src/mods/look/auto.js?v=b11f72b22e"></script>
 <script src="src/app/hd-switch.js?v=0f682745e2"></script>
 <script src="src/core/mods/panel.js?v=79244585fe"></script>
-<script src="src/app/undo.js?v=a184920131"></script>
-<script src="src/app/blocks.js?v=7cf27afba8"></script>
-<script src="src/library/roll.js?v=e6c216992a"></script>
+<script src="src/app/undo.js?v=53f945c70d"></script>
+<script src="src/app/blocks.js?v=3c73ddf3d6"></script>
+<script src="src/library/roll.js?v=b7287523f3"></script>
+<script src="src/library/page.js?v=77b05f1359"></script>
+<script src="src/library/account.js?v=1d74cc993d"></script>
 <script src="src/app/stage.js?v=2e19fb8717"></script>
 </body>
 </html>

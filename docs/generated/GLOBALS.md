@@ -70,7 +70,7 @@ None.
 - `src/mods/sticker/sticker.js` (18): buildLabelCanvas, buildStickerCanvas, favAdd, favLoad, favRender, favSave, lblFit, stkFrameEff, stkIconAtFn, stkKindEff, stkPad, stkRand, stkRememberPhoto, stkRenderPicker, stkSetKeys, stkSync, updateZineLivePreview, zineShowTab
 - `legacy/01f-wiring.js` (14): applyForm, asciiSync, capPanel, collectForm, lfStripRestore, liveShutterSync, loadRollItem, makeThumb, saveToHistory, snapshotState, stereoEyeOp, stripCardSync, stripResume, stripSuspend
 - `src/core/icons.js` (7): alLoad, alSvg, iconLibOpen, iconLibRender, tbEnsure, tbFilter, tbSearch
-- `legacy/01g-roll.js` (18): canvasFrom, cloudMonoCanvas, cloudSdBlob, deserializeItem, encodeEl, exportRoll, importRollFile, loadImgEl, packMono, renderHistory, rollAsk, rollAutoTags, rollItemCanvas, rollLoadAsked, rollTags, serializeItem, unpackMono, workInProgress
+- `legacy/01g-roll.js` (17): canvasFrom, cloudMonoCanvas, deserializeItem, encodeEl, exportRoll, importRollFile, loadImgEl, packMono, renderHistory, rollAsk, rollAutoTags, rollItemCanvas, rollLoadAsked, rollTags, serializeItem, unpackMono, workInProgress
 - `legacy/01h-print.js` (59): applyPreset, cookCanvas, crc32s, crc8, curDriver, decodeStatus, doPrint, fitHead, frescoPace, getStatus, m02xBlock, m02xEndJob, m02xFooter, m02xHeader, m02xNote, m02xWrite, masterStop, modelReady, nbAsk, nbCounts, nbIdentify, nbImagePackets, nbOnBytes, nbPkt, nbTask, nbWait, onNotify, p51, p56, packRows, pkt, ppgPkt, printerReady, probeSize, regBands, regChar, regChunks, regDryEnd, regFit, regHeatGate, regListen, regOut, regPack, regResample, regRx, regWait, restSleep, rot180Mono, sessionClose, sessionOpen, testPattern, tinyHead, tinyJob, tinyRle, tinyRow, tinyTail, updPrint, waitCmd, wr
 - `legacy/01i-live-reset.js` (10): appReset, canvasLum, fotiAsk, liveFxStart, liveFxSync, liveFxTick, lumToMono, makeSink, panicStop, printOpticContinuous
 - `src/app/starter.js` (2): starterApply, starterNew
@@ -79,7 +79,7 @@ None.
 - `legacy/01l-help.js` (11): helpApply, helpOpen, plActive, plAll, plApplyActive, plCheck, plHex, plRead, plRender, plSaveAll, plWrite
 - `src/mods/decoupage/decoupage.js` (13): cutAIRun, cutAlgoMask, cutAutoMask, cutChamfer, cutEditSync, cutEnsureEdits, cutFindFaces, cutHD, cutHull, cutMorph, cutOpts, cutRun, cutoutCanvas
 - `legacy/01m-community.js` (54): activeModNames, agreeAsk, agreeHas, agreeKey, badWords, chalDone, chalGo, chalOn, chalOpenCard, chalPick, chalRender, chalToday, commCard, commClose, commDate, commLoadMore, commOpen, commOpenShare, commPost, commRender, commReportPicker, commSettingsText, commToRoll, ideaOnePager, musApply, musClockDraw, musDemo, musHideOn, musHideRender, musIsColour, musItemsFilter, musItemsFilterAsync, musOpts, musPreviewStart, musPreviewStop, musSevenSeg, musShow, musTagsOn, musTagsRender, museumBar, museumShow, museumStart, museumStop, needCloudUser, noServer, profClose, profileOpen, profileRender, pubLoad, savedRender, voteList, votePoll, voteRender, voteSuggest
-- `legacy/01n-cloud.js` (23): admBanForm, admPostCard, admPosts, admStats, admUrl, adminRender, blobToCanvas, cloud, cloudApply, cloudAuth, cloudClose, cloudDeleteAccount, cloudLib, cloudOpen, cloudPushSettings, cloudRender, cloudRoles, cloudSaveCurrent, cloudSignOut, cloudStart, dataUrlBlob, mb, sbOk
+- `legacy/01n-cloud.js` (20): admBanForm, admPostCard, admPosts, admStats, admUrl, adminRender, blobToCanvas, cloud, cloudApply, cloudAuth, cloudDeleteAccount, cloudLib, cloudPushSettings, cloudRoles, cloudSaveCurrent, cloudSignOut, cloudStart, dataUrlBlob, mb, sbOk
 - `src/mods/selfomaton/selfomaton.js` (13): kidFrameNow, soCountdown, soFlash, soFrame, soGo, soScan, soStart, soStatus, soStop, soStrip, soSync, soTick, soUnlock
 - `src/mods/pixel/pixel.js` (22): pxCanvasOut, pxCell, pxCellPx, pxDarkest, pxFill, pxFromPhoto, pxGrabPhoto, pxHex, pxLine, pxLiveStop, pxLum, pxNearest, pxNew, pxPaint, pxPal, pxPower, pxPush, pxRender, pxSetColour, pxSwatches, pxSync, pxTools
 - `src/mods/kid/kid.js` (6): kidEnd, kidFxStart, kidFxStop, kidFxTick, kidStart, kidTheme
@@ -152,7 +152,7 @@ None.
 - `src/mods/video/player.js` (0)
 - `src/mods/paper/catalog.js` (7): drawLabelGuide, lfIntegral, paperApply, paperById, paperCurrent, paperTileSvg, shapeIn
 - `src/mods/look/looks.js` (5): myLookApply, myLookNow, myLooks, myLooksRender, myLooksSave
-- `legacy/11b-roll.js` (5): cloudLostSet, myGallery, rollFull, rollHead, rollUsage
+- `legacy/11b-roll.js` (2): cloudLostSet, rollUsage
 - `legacy/11c-live.js` (0)
 - `src/mods/sticker/start.js` (0)
 - `src/mods/pixel/frame.js` (0)
@@ -188,4 +188,6 @@ None.
 - `src/app/undo.js` (0)
 - `src/app/blocks.js` (0)
 - `src/library/roll.js` (0)
+- `src/library/page.js` (0)
+- `src/library/account.js` (0)
 - `src/app/stage.js` (0)

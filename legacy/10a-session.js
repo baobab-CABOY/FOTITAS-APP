@@ -29,7 +29,7 @@ async function sessionSave(force){
   try{
     const it = snapshotState(); if(!it) return; it.t = Date.now();
     let o;   /* the picture is encoded once; only the settings change between saves */
-    if(it.kind === 'image' && !it.mods && sessEnc && sessEnc.src === it.src) o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: 'image', w: it.w, h: it.h, tags: [], cloud: null, src: sessEnc.data, thumb: sessEnc.thumb};
+    if(it.kind === 'image' && !it.mods && sessEnc && sessEnc.src === it.src) o = {t: it.t, ts: it.ts, label: it.label, form: it.form, st: it.st, kind: 'image', w: it.w, h: it.h, tags: [], cloud: null, ph: it.ph, src: sessEnc.data, thumb: sessEnc.thumb};
     else { o = await serializeItem(it); if(it.kind === 'image') sessEnc = {src: it.src, data: o.src, thumb: o.thumb}; }
     o.name = SESSION_KEY[0]; o.t = SESSION_KEY[1]; o.saved = Date.now(); o.open = open; o.user = (typeof ACCT !== 'undefined' && ACCT.user) ? ACCT.user.key : '';
     await idb('roll', 'readwrite', st => st.put(o)); sessSig = sig;

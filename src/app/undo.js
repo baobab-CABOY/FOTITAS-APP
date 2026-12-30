@@ -76,7 +76,10 @@
   function release(){ if(!hold) return; hold.forEach(clearTimeout); hold = null; UNDO.busy = false; window.fotQuiet = 0; undoSync(); }
   function undoGo(d){
     if(UNDO.t || !hold) undoPush(); release();
-    let n = UNDO.i + d; while(UNDO.stack[n] && UNDO.stack[n].live && !stream) n += d; const s = UNDO.stack[n]; if(!s) return; UNDO.i = n; UNDO.busy = true; window.fotQuiet = Date.now() + 600;
+    let n = UNDO.i + d; while(UNDO.stack[n] && UNDO.stack[n].live && !stream) n += d; const s = UNDO.stack[n]; if(!s) return; UNDO.i = n; goTo(s); }
+  /* the stage is lent for a moment (HD of a Roll picture): what is there now, and back to exactly that */
+  UNDO.lend = () => { undoPush(); release(); const s = snap(null); UNDO.busy = true; return () => goTo(s); };
+  function goTo(s){ UNDO.busy = true; window.fotQuiet = Date.now() + 600;
     try{
       if(stream && !s.live) stopCam();
       MADE.px.first(s.made.px); if(s.look && s.look !== currentLookKey) try{ applyLook(s.look); }catch(_){}

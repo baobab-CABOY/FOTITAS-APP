@@ -1,3 +1,23 @@
+## V1.12.0 (2026-12-30, Claude: the Roll page)
+- 🎞 **The Roll is one page**, the same everywhere, opened by the Roll button at the top. Two tabs: **Raw** (photos without effects) and **Prints**.
+- A photo is stored once, however many prints are made from it. SD or HD by account type, said at the top.
+- Every print keeps its mods, settings and #hashtags; filter by them. Three views: mini, small, continuous roll.
+- **Every "load a picture" button offers Photos or Roll**, also inside mods (Double exposure, Mural, Zine…). Opening from the Roll asks: main picture or the open mod.
+- Large view: open, save or share (exactly as printed, or in HD), make public, Trash, the photo ↔ its prints.
+- Not in your account = grey surround and a small crossed-out cloud.
+- Long pictures are sharp: the page shows the printed dots themselves, and a new photo is never stored narrower than 576 px.
+- Needs `docs/supabase/v201_roll.sql`, applied **after** this version is live (it stops older apps from writing). Until then the app works as V1.11.0 did: each print carries its own photo.
+
+## V1.11.0 (2026-12-30, Claude: one library)
+- 🎞 The Roll and the cloud are one: every picture is in your account, the same list on every device. No more phone / cloud buttons.
+- 🗑 Trash: deleted pictures wait 30 days, "Put back" is one tap.
+- 🖨 Printing a saved picture never makes a second one. A reopened picture prints exactly the dots it was saved with.
+- 🧠 Much less memory: full photos are no longer all kept open.
+- ⛔ The Ban button works again and removes the pictures from the server.
+- ☁ One place for private pictures: the Roll. It refreshes when you come back to the app, keeps its pictures while it reads, and says when a delete did not work.
+- 👤 Deleting an account really removes its private pictures. Signing out is for this device only. A sign-in that ended is said as such and comes back by itself.
+- Settings are sent only when they changed. "Delete the whole roll" says what stays in the cloud. Details: `docs/BUGS-FIXES-LOG.md`.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.

@@ -37,6 +37,7 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  const Q=(w,e)=>w.eval(e), all=w=>Q(w,`historyQueue.every(i=>i.cloud)`), close=async w=>{ await Q(w,'acctSyncRoll()'); for(let i=0;i<w.localStorage.length;i++){ const k=w.localStorage.key(i); LS[k]=w.localStorage.getItem(k); } w.eval(`ACCT.user=null; CLOUD.user=null; historyQueue.length=0`); w.close(); };
  const disk=async(w,who)=>w.eval(`idb('roll','readonly',s=>s.index('byName').getAll('cloud:${USERS[who].id}'))`);
 
+ F.noMeta=true;   /* the database before v201_roll.sql: one picture = 3 files. With the table: tests/roll_page.py and cloud_life.py */
  let w=await open(); await signIn(w,'ana'); const id=shot(w,1);
  await T('1 picture = 3 files, named after its fixed id',async()=>{ ok(await until(()=>all(w)),'not uploaded: '+Q(w,`logEl.textContent`).slice(-300)); ok(names('u1').length===3,names('u1').join()); ok(names('u1').every(n=>n.startsWith('u1/'+id))); });
  await T('the print look is the real one, not the thumbnail',()=>{ const p=F.blobs[names('u1').find(n=>/[^c]\.png$/.test(n))]; return p.arrayBuffer().then(b=>nc.loadImage(Buffer.from(b))).then(im=>{ ok(im.width===384,im.width); }); });
@@ -70,8 +71,8 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  await T('accounts never mix',()=>{ ok(Q(w,'historyQueue.length')===1); });
 
  /* cloud full */
- F.limit=10*1024*1024; Q(w,'ROLLV.used=CLOUD_LIMIT'); shot(w,21); await wait(1500);
- await T('cloud full: the picture is in the Roll and says so',()=>{ ok(Q(w,'historyQueue.length')===2); ok(/not in your cloud/.test(Q(w,`$('histList').textContent`))); ok(names('u2').length===3); });
+ F.limit=10*1024*1024; Q(w,'ROLLV.used=ROLLV.limit'); shot(w,21); await wait(1500);
+ await T('cloud full: the picture is in the Roll and says so',()=>{ ok(Q(w,'historyQueue.length')===2); Q(w,'rollShow(true)'); ok(Q(w,`document.querySelectorAll('#histList .hitem.off .rp-off').length`)===1); ok(/full/.test(Q(w,`$('rpNote').textContent`))); Q(w,'rollShow(false)'); ok(names('u2').length===3); });
  await close(w); w=await open(); await signIn(w,'bo'); await wait(300);
  await T('… and still there after a restart',()=>ok(Q(w,'historyQueue.length')===2));
  F.limit=0; Q(w,'AUTOC.full=false; autoCloudRun()'); await until(()=>all(w)); await T('… sent when there is room again',()=>ok(names('u2').length===6,names('u2').length));
@@ -97,7 +98,7 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  await close(w); w=await open(); await signIn(w,'ana'); await wait(500); await T('… and all that is on the disk is back at the next start',()=>ok(Q(w,'historyQueue.length')===nd,Q(w,'historyQueue.length')+' / '+nd));
  shot(w,160); await Q(w,'acctSyncRoll()'); Q(w,'rollClear()'); await Q(w,'acctSyncRoll()'); await T('"Delete the whole roll" also empties the disk',async()=>ok((await disk(w,'ana')).length===0,(await disk(w,'ana')).length));
  F.limit=0; F.files={}; F.blobs={}; Q(w,'AUTOC.full=false'); shot(w,170); await until(()=>all(w)); const pp=Q(w,'historyQueue[0].cloud');
- await Q(w,`cloudRemove(${JSON.stringify(pp)})`); await wait(2600); await T('deleted from the cloud: all 3 files gone, no ☁✓, not sent again by itself',()=>{ ok(names('u1').length===0,names('u1').join()); ok(!Q(w,'historyQueue[0].cloud')); ok(!/☁✓/.test(Q(w,`$('histList').textContent`))); });
+ await Q(w,`cloudRemove(${JSON.stringify(pp)})`); await wait(2600); await T('deleted from the cloud: all 3 files gone, no ☁✓, not sent again by itself',()=>{ ok(names('u1').length===0,names('u1').join()); ok(!Q(w,'historyQueue[0].cloud')); Q(w,'rollShow(true)'); ok(Q(w,`!!document.querySelector('#histList .hitem.off')`)); Q(w,'rollShow(false)'); });
  shot(w,171); await until(()=>Q(w,'historyQueue[0].cloud')); await Q(w,'acctSyncRoll()'); names('u1').forEach(n=>{ delete F.files[n]; delete F.blobs[n]; }); F.files['u1/other.png']=5; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>!Q(w,'historyQueue[0].cloud'));
  await T('deleted on another device: the ☁✓ goes away at the next start',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(names('u1').length===1); });
  F.uploadError='The related resource does not exist'; shot(w,172); await wait(1800); await T('a refused upload is not a success',()=>{ ok(!Q(w,'historyQueue[0].cloud')); ok(Q(w,'historyQueue[0].tries')>=1); }); F.uploadError='';
@@ -112,9 +113,10 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  await T('deleting the shown ones one by one never touches the hidden ones',async()=>{ const n=Q(w,'historyQueue.length'); for(let i=0;i<n;i++) Q(w,'historyQueue.splice(0,1); renderHistory()'); await Q(w,'acctSyncRoll()'); ok((await disk(w,'ana')).length===45-n&&n<45,(await disk(w,'ana')).length+' left, '+n+' shown'); });
  await T('deleting an account leaves nothing of it on the phone',async()=>{ await Q(w,`rollWipe('cloud:u1')`); ok((await disk(w,'ana')).length===0); });
  F.limit=0; await close(w); w=await open(); await signIn(w,'ana'); shot(w,300); await until(()=>all(w)); await Q(w,'acctSyncRoll()'); await close(w);
- const keepF=F.files, keepB=F.blobs; F.files={}; F.blobs={}; w=await open(); await signIn(w,'ana'); const l0=F.lists||0; await wait(5000);
+ const keepF=F.files, keepB=F.blobs; F.files={}; F.blobs={}; F.expired=true;   /* an expired sign-in: an empty list, and the count is refused */
+ w=await open(); await signIn(w,'ana'); const l0=F.lists||0; await wait(5000);
  await T('an empty cloud list is not trusted: the ☁✓ stays, nothing is sent again, no endless loop',()=>{ ok(Q(w,'!!historyQueue[0].cloud')&&!Q(w,'historyQueue[0].local')); ok(names('u1').length===0); ok((F.lists||0)-l0<=2,(F.lists||0)-l0+' lists'); });
- F.files=keepF; F.blobs=keepB; const src=names('u1').find(n=>/src/.test(n)); delete F.files[src]; delete F.blobs[src]; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>names('u1').length===3);
+ F.expired=false; F.files=keepF; F.blobs=keepB; const src=names('u1').find(n=>/src/.test(n)); delete F.files[src]; delete F.blobs[src]; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>names('u1').length===3);
  await T('photo file missing in the cloud: sent again under the same name',()=>{ ok(names('u1').length===3&&names('u1').includes(src),names('u1').join()); });
  await Q(w,'acctSignOut()'); await Q(w,'cloudSignOut()'); await wait(50); shot(w,310); const n1=names('u1').length; Q(w,`window.__idb=idb; idb=(s,m,f)=>s==='roll'&&m==='readonly'?Promise.reject(new Error('read error')):__idb(s,m,f)`); await signIn(w,'ana').catch(()=>{}); await wait(2500); Q(w,'idb=__idb');
  await T('phone read error at sign-in: the signed-out picture is not sent without asking',()=>{ ok(Q(w,'historyQueue.some(i=>i.local)')); ok(names('u1').length===n1,names('u1').length); });

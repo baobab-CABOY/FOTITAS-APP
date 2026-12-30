@@ -4,7 +4,7 @@
    docs/supabase/schema.sql decides what it may do. Never put the service_role / secret key in this file.
    Synced now: settings (look, form, theme, mods, printer model). The Roll stays on this device for now. */
 const CLOUD_CFG = {url: 'https://licbayemstksbuuetezs.supabase.co', key: 'sb_publishable__BCxZ4KgbPk1PBvx3Ydaqg_PuF53UKt', lib: 'vendor/supabase-2.120.0.js'};
-const CLOUD = {sb: null, user: null, loading: null, username: '', display: ''};
+const CLOUD = {gen: 0, sb: null, user: null, loading: null, username: '', display: ''};
 const cloudOn = () => !!(CLOUD_CFG.url && CLOUD_CFG.key);
 function cloudLib(){
   if(window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
@@ -40,13 +40,15 @@ function cloudApply(st){
   try{ allModsOff(); }catch(_){}
   if(typeof schedule === 'function') schedule();
 }
-async function cloudPushSettings(){
+/* only when something changed here since the last time: an open tab must not write old settings over those of another device */
+const setKey = v => CLOUD.user.id + sorted(v);
+async function cloudPushSettings(at){
   if(!CLOUD.user) return;
+  const data = acctSettings(), key = setKey(data); if(CLOUD.sent === key) return;
   const sb = await cloud();
-  sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data: acctSettings(), updated_at: new Date().toISOString()}));
+  sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data, updated_at: new Date(at || Date.now()).toISOString()})); CLOUD.sent = key;
 }
 /* ====================== V1.7.3: ☁ My cloud (final images only) + 🛡 Admin (moderation) ====================== */
-const CLOUD_LIMIT = 10 * 1024 * 1024;   /* Free Cloud: 10 MB per person (server policy fotitas_v185_free_cloud_sd; owner 2026-12-15: keep 10 MB for now) */
 function mb(n){ return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
 function blobToCanvas(blob){ return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); res(c); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not open the image')); }; im.src = u; }); }
 /* ---------- My cloud ---------- */
@@ -55,49 +57,7 @@ async function cloudSaveCurrent(){
   if(!CLOUD.user){ log('Sign in to your FOTITAS account (👤) to use your cloud.', 'err'); acctShow(); return; }
   saveToHistory(null, true); if(!window.rollSaved.cloud) await rollToCloud(window.rollSaved);
 }
-async function cloudRender(){
-  const list = $('cloudList'); list.innerHTML = ''; list.className = 'comm-list cloud-list comm-view-' + ($('cloudView') ? $('cloudView').value : 'small');   /* V1.8.4: same views as Community → Art */
-  if(!CLOUD.user){ $('cloudUse').textContent = 'Sign in to your FOTITAS account (👤) to keep your images here.'; return; }
-  $('cloudUse').textContent = 'Loading…';
-  try{
-    const sb = await cloud(), uid = CLOUD.user.id;
-    const all = (sbOk(await sb.storage.from('cloud').list(uid, {limit: 1000, sortBy: {column: 'created_at', order: 'desc'}})) || []).filter(f => f.name && f.id);
-    const files = all.filter(f => !/\.json$|\.src\.[a-z]+$/i.test(f.name)), metas = new Set(all.filter(f => /\.json$|\.src\.[a-z]+$/i.test(f.name)).map(f => f.name));
-    const used = all.reduce((s, f) => s + ((f.metadata && f.metadata.size) || 0), 0);
-    $('cloudUse').textContent = files.length + ' image' + (files.length === 1 ? '' : 's') + ' · ' + mb(used) + (CLOUD.admin ? ' · admin: no limit' : ' of 10 MB · Free Cloud');
-    $('cloudMeter').style.setProperty('--p', CLOUD.admin ? 0 : Math.min(1, used / CLOUD_LIMIT));
-    if(!files.length){ list.innerHTML = '<p class="bhint">Nothing here yet. Export (box with ↑) → ☁ Save to my cloud.</p>'; return; }
-    const paths = files.map(f => uid + '/' + f.name);
-    const signed = sbOk(await sb.storage.from('cloud').createSignedUrls(paths, 3600)) || [];
-    files.forEach((f, i) => {
-      const url = signed[i] && signed[i].signedUrl, path = paths[i], stem = f.name.replace(/\.[a-z]+$/i, ''), metaName = metas.has(stem + '.json') ? stem + '.json' : null, srcName = ['.src.webp', '.src.jpg'].map(e => stem + e).find(n => metas.has(n)) || null;
-      const card = document.createElement('div'); card.className = 'card comm-card cloud-card';
-      const img = document.createElement('img'); img.className = 'comm-img'; img.alt = 'Saved image'; if(url) img.src = url; card.appendChild(img);
-      const meta = document.createElement('p'); meta.className = 'bhint'; meta.textContent = new Date(f.created_at).toLocaleString() + ' · ' + mb((f.metadata && f.metadata.size) || 0); card.appendChild(meta);
-      const row = document.createElement('div'); row.className = 'row comm-actions';
-      const toRoll = pillBtn('→ Roll'); toRoll.addEventListener('click', async () => {
-        try{ const b = sbOk(await sb.storage.from('cloud').download(srcName && metaName ? uid + '/' + srcName : path)); const c = await blobToCanvas(b);   /* the source when there is one: re-editable */
-          let set = null; if(metaName){ try{ set = JSON.parse(await sbOk(await sb.storage.from('cloud').download(uid + '/' + metaName)).text()); }catch(_){ set = null; } }
-          if(set && set.fotitas_cloud && set.form){ await loadRollItem({kind: 'image', src: {el: c, w: c.width, h: c.height}, form: set.form, st: set.st, label: set.label, w: c.width, h: c.height}); }   /* re-editable, with its settings */
-          else { if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); }
-          if(last) saveToHistory(last); if(set && set.form && srcName) cloudFrom(path, c);
-          log('☁ → Roll: added (and on the stage)' + (set ? ' with its settings' : '') + '.', 'ok'); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const dl = pillBtn('↓'); dl.title = 'Download'; dl.addEventListener('click', async () => {
-        try{ const b = sbOk(await sb.storage.from('cloud').download(path)); const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'fotitas-cloud-' + f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const del = pillBtn('🗑'); del.title = 'Delete'; armed(del, 'Delete?', async () => { try{ sbOk(await sb.storage.from('cloud').remove([path, metaName && uid + '/' + metaName, srcName && uid + '/' + srcName].filter(Boolean))); cloudGone(path); cloudRender(); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const getC = async () => blobToCanvas(sbOk(await sb.storage.from('cloud').download(path)));
-      const toComm = pillBtn('🌍'); toComm.title = 'Share to Community (Art)'; toComm.addEventListener('click', async () => {   /* V1.8.4 */
-        try{ const c = await getC(); if(stream) stopCam(); src = {el: c, w: c.width, h: c.height, mod: 'cloud'}; rot = 0; mirror = false; draw(); cloudClose(); commOpen(); $('commTabs').querySelector('[data-g="art"]').click(); setTimeout(() => { const b = $('btnCommShare'); if(b && !b.hidden) b.click(); }, 200); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      const toGal = pillBtn('★'); toGal.title = 'Put it in the gallery on your public profile'; armed(toGal, 'Public?', async () => { try{ const c = await getC(); if(typeof youStar === 'function') await youStar(c, ['cloud'], toGal); }catch(e){ log('Cloud: ' + errStr(e), 'err'); } });
-      row.append(toRoll, toComm, toGal, dl, del); card.appendChild(row); list.appendChild(card);
-    });
-  }catch(e){ $('cloudUse').textContent = 'Could not load your cloud: ' + errStr(e); }
-}
-function cloudOpen(){ if(!$('commPage').hidden) commClose(); $('cloudPage').hidden = false; document.body.classList.add('comm-open'); window.scrollTo(0, 0); cloudRender(); }
-function cloudClose(){ $('cloudPage').hidden = true; document.body.classList.remove('comm-open'); }
 $('btnCloud').addEventListener('click', () => cloudOpenRoll());
-$('btnCloudPageBack').addEventListener('click', cloudClose);
-{ const cv = $('cloudView'); try{ cv.value = localStorage.getItem('fotitasCloudView') || 'small'; }catch(_){} cv.addEventListener('change', () => { try{ localStorage.setItem('fotitasCloudView', cv.value); }catch(_){} cloudRender(); }); }
 $('btnExportCloud').addEventListener('click', () => { $('exportMenu').hidden = true; cloudSaveCurrent(); });
 
 /* ---------- Ban notice + admin check at sign-in ---------- */
@@ -144,18 +104,19 @@ function admPostCard(p, reasons, redraw){
 function admBanForm(card, uid, name, redraw){
   if(card.querySelector('.adm-ban')) return;
   const f = document.createElement('div'); f.className = 'adm-ban';
-  f.innerHTML = '<p class="label"></p><p class="bhint">Banning deletes the account and every picture it shared. It cannot be undone. Admins cannot be banned.</p><div class="row"></div>';
+  f.innerHTML = '<p class="label"></p><p class="bhint">Banning deletes the account and all its pictures from the server, private and shared. It cannot be undone. Admins cannot be banned.</p><div class="row"></div>';
   f.querySelector('.label').textContent = '⛔ Ban ' + name + '?';
-  f.querySelector('.adm-msg').value = 'Your account can no longer post to the FOTITAS Community because a post broke the rules. Contact the team if you think this is a mistake.';
   const go = pillBtn('⛔ Yes, ban', 'comm-report'), no = pillBtn('Cancel');
   /* asked twice: this form, then "Tap again" on the button */
   armed(go, 'Tap again: delete ' + name + ' for good', async () => {
     try{ const paths = String(sbOk(await CLOUD.sb.rpc('admin_ban_delete', {u: uid})) || '').split(',').filter(Boolean);
       if(paths.length){ try{ sbOk(await CLOUD.sb.storage.from('community').remove(paths)); }catch(e){ log('Admin: account deleted, file cleanup failed: ' + errStr(e), 'err'); } }
-      log('Banned: ' + name + ' and their pictures are deleted.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
+      cloudSweep(); log('Banned: ' + name + ' and their pictures are deleted.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
   no.addEventListener('click', () => f.remove());
   f.querySelector('.row').append(go, no); card.appendChild(f);
 }
+/* the server deletes the private files of accounts that no longer exist, now instead of tonight */
+const cloudSweep = async () => { try{ await (await cloud()).functions.invoke('library-clean'); }catch(_){} };
 async function admPosts(filter){
   const sb = await cloud();
   let q = sb.from('posts').select('id,user_id,gallery,author,caption,image_path,gift_path,likes,reports,hidden,created_at');
@@ -227,28 +188,29 @@ $('admSort').addEventListener('change', () => { ADM.sort = $('admSort').value; a
 
 /* link the signed-in Supabase user to a local profile 'cloud:<id>' (no password: the email code is the lock) */
 async function cloudStart(user, wantDisplay, quiet){
-  const sb = await cloud();
+  const gen = ++CLOUD.gen, still = v => { if(gen !== CLOUD.gen) throw new Error('signed out or another sign-in meanwhile'); return v; }, sb = still(await cloud());   /* a late answer never brings an account back */
   CLOUD.user = user; CLOUD.username = (user.user_metadata && user.user_metadata.username) || String(user.email || '').split('@')[0];
-  const prof = sbOk(await sb.from('profiles').select('display').eq('user_id', user.id).maybeSingle());
+  const prof = still(sbOk(await sb.from('profiles').select('display').eq('user_id', user.id).maybeSingle()));
   let display = prof && prof.display;
-  if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); sbOk(await sb.from('profiles').upsert({user_id: user.id, display})); }
+  if(!display){ display = (wantDisplay || CLOUD.username || 'artist').slice(0, 32); still(sbOk(await sb.from('profiles').upsert({user_id: user.id, display}))); }
   CLOUD.display = display;
   const key = 'cloud:' + user.id;
-  let rec = await acctGet(key);
+  let rec = still(await acctGet(key));
   if(!rec) rec = {name: key, display, cloud: true, created: Date.now(), updated: 0, settings: acctSettings()};
   rec.display = display; rec.cloud = true;
-  const row = sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle());
+  const row = still(sbOk(await sb.from('settings').select('data,updated_at').eq('user_id', user.id).maybeSingle()));
   const rT = row ? Date.parse(row.updated_at) : 0, pulled = !!(row && rT > (rec.updated || 0));
   if(pulled){ rec.settings = row.data; rec.updated = rT; }
-  await acctPut(rec);
+  still(await acctPut(rec));
   if(!ACCT.user || ACCT.user.key !== key){
-    await acctLoad(rec);
+    await acctLoad(rec); still();
   } else if(pulled){ cloudApply(rec.settings); }
   ACCT.user.cloud = true;
-  if(!row || !pulled) await cloudPushSettings().catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
-  try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
+  if(row && rT >= (rec.updated || 0)) CLOUD.sent = setKey(acctSettings());
+  else await cloudPushSettings(rec.updated).catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
+  still(); try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
   if(!quiet) log('Signed in as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
-  await cloudRoles();
+  await cloudRoles(); still();
   acctInfo(); if(!$('commPage').hidden) commRender();
 }
 /* V1.5.2: username + password. Supabase needs an email, so the account email is <username>@CLOUD_USER_DOMAIN
@@ -289,10 +251,12 @@ async function cloudAuth(create){
   b.disabled = false;
 }
 async function cloudSignOut(){
-  if(!CLOUD.user) return;
-  try{ const sb = await cloud(); await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
-  log('Signed out of your FOTITAS account', 'ok');
+  /* here at once, also without internet; the server is told afterwards, for this device only (the others stay signed in). By then somebody else may have signed in: not touched */
+  const gen = ++CLOUD.gen, was = CLOUD.user, drop = () => { try{ localStorage.removeItem('fotitaCloudAuth'); }catch(_){} }; let tok = null; try{ tok = JSON.parse(localStorage.getItem('fotitaCloudAuth')).access_token; }catch(_){}
+  drop(); CLOUD.user = null; CLOUD.admin = false; $('commAdminTab').hidden = true; if(COMM.gallery === 'admin') COMM.gallery = 'art';
+  if(was) log('Signed out of your FOTITAS account', 'ok');
+  if(tok) try{ await (await cloud()).auth.admin.signOut(tok, 'local'); }catch(_){}
+  if(gen === CLOUD.gen) drop();
 }
 async function cloudDeleteAccount(){
   if(!CLOUD.user) return;
@@ -302,12 +266,13 @@ async function cloudDeleteAccount(){
     const files = (sbOk(await sb.storage.from('community').list(uid, {limit: 1000})) || []).map(f => uid + '/' + f.name).filter(f => !keep.has(f));
     if(files.length) sbOk(await sb.storage.from('community').remove(files));
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
-  sbOk(await sb.rpc('delete_me'));
+  try{ await cloudWipe(uid); sbOk(await sb.rpc('delete_me')); }catch(e){ cloudWipeEnd(); throw e; }   /* private pictures first; if that fails the account stays, so nothing is left behind */
+  CLOUD.leaving = true; CLOUD.gen++; cloudSweep();
   const key = 'cloud:' + uid;
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
-  CLOUD.user = null; ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
-  try{ localStorage.removeItem('fotitaUser'); }catch(_){}
+  CLOUD.leaving = false; CLOUD.user = null; cloudWipeEnd(); ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
+  try{ localStorage.removeItem('fotitaUser'); localStorage.removeItem('fotitaCloudAuth'); }catch(_){}
   $('btnAccount').classList.remove('on');
   log('Cloud account deleted (settings, likes and private images removed; your Community posts stay).', 'ok');
   acctShow();
@@ -386,7 +351,7 @@ const COMM_CLOUD = {
   }
 };
 /* hook into the device profiles */
-{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && ACCT.user.cloud && CLOUD.user) await cloudPushSettings().catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
+{ const _save = acctSaveSettings; acctSaveSettings = async function(){ await _save.apply(this, arguments); if(ACCT.user && CLOUD.user && ACCT.user.key === 'cloud:' + CLOUD.user.id) await cloudPushSettings(ACCT.stamp).catch(e => log('Cloud: settings not synced: '+errStr(e), 'err')); }; }
 { const _load = acctLoad; acctLoad = async function(rec){ await _load.apply(this, arguments); if(rec && rec.cloud && ACCT.user) ACCT.user.cloud = true; }; }
 { const _info = acctInfo; acctInfo = function(){ _info.apply(this, arguments); if(ACCT.user && ACCT.user.cloud) $('acctInfo').textContent = (CLOUD.user ? 'FOTITAS account @' + CLOUD.username + ': your settings sync to every device you sign in on. ' : 'FOTITAS account (offline or signed out: changes sync next time). ') + historyQueue.length + ' roll items are saved on this device only for now.'; $('cloudDelRow').hidden = !(ACCT.user && ACCT.user.cloud && CLOUD.user); }; }
 { const _show = acctShow; acctShow = function(){ _show.apply(this, arguments); $('cloudDelRow').hidden = true; if(!ACCT.user && !$('acctOverlay').dataset.flowOpen){ ACF.mode = 'home'; ACF.step = 0; } acctFlow(); if(false)
@@ -415,7 +380,7 @@ if(cloudOn()){
   COMM.store = COMM_CLOUD;
   $('cloudBox').hidden = false;
   /* resume: an existing Supabase session (also after tapping a magic link) */
-  setTimeout(async () => {
+  setTimeout(async () => { await appReady;
     let remembered = null; try{ remembered = localStorage.getItem('fotitaUser'); }catch(_){}
     let hasAuth = false; try{ hasAuth = !!localStorage.getItem('fotitaCloudAuth') || /access_token|code=/.test(location.hash + location.search); }catch(_){}
     if(!hasAuth && !(remembered && remembered.startsWith('cloud:'))) return;
