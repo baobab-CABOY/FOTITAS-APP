@@ -35,13 +35,13 @@ function finish(p){p.x.putImageData(p.im,0,0);return p.c;}
 function grey(p){for(let i=0;i<p.d.length;i+=4){const v=lum(p.d[i],p.d[i+1],p.d[i+2]);p.d[i]=p.d[i+1]=p.d[i+2]=v;}return p;}
 function noise(seed,x,y){return (hash((seed|0)^Math.imul(x+1,374761393)^Math.imul(y+1,668265263))>>>0)/4294967295;}
 function halftone(image,s={}){
- const {c}=pixels(image,1600),w=c.width,h=c.height,cell=clamp(s.scale||10,3,32),power=(s.strength||68)/100,out=cv(w,h),x=ctx(out);
+ const p=pixels(image,1600),{c,w,h,d}=p,cell=clamp(s.scale||10,3,32),power=(s.strength||68)/100,out=cv(w,h),x=ctx(out);
  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#111';
  const angle=((s.variation||37)-50)*.018,cs=Math.cos(angle),sn=Math.sin(angle),diag=Math.ceil(Math.hypot(w,h)/cell);
  for(let gy=-diag;gy<diag;gy++)for(let gx=-diag;gx<diag;gx++){
   const px=Math.round((gx*cs-gy*sn)*cell+w/2),py=Math.round((gx*sn+gy*cs)*cell+h/2);
   if(px<0||py<0||px>=w||py>=h)continue;
-  const d=ctx(c).getImageData(px,py,1,1).data, darkness=1-lum(d[0],d[1],d[2])/255;
+  const i=(py*w+px)*4, darkness=1-lum(d[i],d[i+1],d[i+2])/255;
   const r=Math.max(0,cell*.49*Math.pow(clamp(darkness*power*1.35,0,1),.72));
   if(r>.25){x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();}
  }
@@ -89,7 +89,7 @@ function linocut(image,s){
  const p=pixels(image),{w,h,d}=p,str=(s.strength||68)/100,step=clamp(s.scale||12,3,22),rand=rng(s.variation+88);
  grey(p);for(let i=0;i<d.length;i+=4){const v=d[i];d[i]=d[i+1]=d[i+2]=v<255*(.55-str*.15)?0:255;}finish(p);
  const x=ctx(p.c);x.strokeStyle='#111';x.lineWidth=Math.max(.5,step*.075);
- for(let y=0;y<h;y+=step)for(let xx=0;xx<w;xx+=step){const v=ctx(p.c).getImageData(Math.min(w-1,xx),Math.min(h-1,y),1,1).data[0];if(v<128){x.beginPath();if(rand()<.5){x.moveTo(xx,y);x.lineTo(xx+step,y+step);}else{x.moveTo(xx+step,y);x.lineTo(xx,y+step);}x.stroke();}}
+ for(let y=0;y<h;y+=step)for(let xx=0;xx<w;xx+=step){const v=d[(Math.min(h-1,y)*w+Math.min(w-1,xx))*4];if(v<128){x.beginPath();if(rand()<.5){x.moveTo(xx,y);x.lineTo(xx+step,y+step);}else{x.moveTo(xx+step,y);x.lineTo(xx,y+step);}x.stroke();}}
  return p.c;
 }
 function posterize(image,s){
