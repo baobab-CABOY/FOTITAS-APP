@@ -2,6 +2,19 @@
 
 Newest first. "Verified" means checked in the jsdom simulation only unless it says hardware.
 
+## 2026-12-30 (night) · One library, Trash, no doubles (Claude)
+Owner's report from the iPhone. Server logs: one browser on that phone ran a version from before V1.9.5 on raw.githack.com (it tried to upload `my9s7zwz__photos.png`, a name the server refuses since V1.9.5, and showed .json and .src files as pictures); another browser on the same phone ran the new build and saved normally.
+| Report | Cause | Fix |
+|---|---|---|
+| "Your free cloud is full" on the admin account | The old version reads any refusal as "full" | Space is asked from the server (`library_space`), per account; an app that is too old says so (`app_info.min_build`, from this version on) |
+| Missing pictures, raw photo instead of the edited one, "?" tiles | The old version showed every file of a picture as a picture | Not in this version. New here: a loaded tile is kept, not loaded again at each change |
+| App reloads when connecting to Bluetooth | **Likely, not proven:** up to 40 full photos in memory; iPhones reload a page that takes too much | Only small pictures and settings stay in memory; the photo is read from the disk when opened |
+| Printing a saved picture saves it again | A new printer, paper or heat gives other dots, so it looked new | Same photo + same edits = same picture (`printed()` in sync.js) |
+| Reopened picture prints slightly other dots | The photo on the disk is compressed | The saved dots are used until something is changed |
+| The Roll changes order when pictures leave the phone | Sorted by upload time | The time is in the file name (`<id>_<time>__tags`) |
+| Ban button did nothing | It stopped with an error (`.adm-msg` does not exist) | Repaired; private and shared pictures and posts go too |
+- **Server (applied live, owner asked):** `docs/supabase/v200_library.sql`, Edge Function `library-clean` (nightly + after a ban or an account deletion). bambi: no space limit. Doubles (same photo, same print) put in the Trash: bambi 25, bapou 7; they can be put back until 2027-01-29.
+
 ## 2026-12-30 · Roll, cloud and account: deep test (Claude)
 Tests: `tests/cloud_life.py` (15 of its checks fail on the version before). Seen with the pretend cloud in Chrome. On the real server: the access rules, and account deletion leaving private files, tried inside a transaction that was undone.
 | Bug | Cause | Fix |
@@ -18,7 +31,7 @@ Tests: `tests/cloud_life.py` (15 of its checks fail on the version before). Seen
 | Space used asked every minute (287 times in a day from one tab) | A timer | Added up from the list that is already here |
 | Private pictures listed again in Community → YOU, and an unused My cloud page | Left over | Removed; one button opens the Roll |
 - **Found by the review, fixed in the same pull request:** a late sign-in answer brought back an account or mixed two; an upload ending after a switch showed in the next account; auto-save could send pictures during account deletion; a slow sign-out signed out the next person; "full" was inherited by the next account; the sign-in key stayed on the phone after signing out while not connected; a picture without a link was asked for without end; a deleted picture could stay on the phone's disk when it was not on screen; signing out while settings were being sent left the account remembered. The app itself now takes a picture off the phone only when its cloud copy was seen in the last 2 minutes.
-- **Open:** an admin ban also leaves the private files of the banned account (no ban so far); needs a server rule.
+- ~~Open: an admin ban also leaves the private files~~ done the same night, see above.
 
 ## 2026-12-25 · Android: Library does not open a picture until Live was on (OPEN)
 - **Symptom (owner, a friend's Android phone):** opening a picture from the library did nothing useful; after turning Live on, it worked. Reported 2026-12-26.

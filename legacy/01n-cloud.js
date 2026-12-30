@@ -49,7 +49,6 @@ async function cloudPushSettings(at){
   sbOk(await sb.from('settings').upsert({user_id: CLOUD.user.id, data, updated_at: new Date(at || Date.now()).toISOString()})); CLOUD.sent = key;
 }
 /* ====================== V1.7.3: ☁ My cloud (final images only) + 🛡 Admin (moderation) ====================== */
-const CLOUD_LIMIT = 10 * 1024 * 1024;   /* Free Cloud: 10 MB per person (server policy fotitas_v185_free_cloud_sd; owner 2026-12-15: keep 10 MB for now) */
 function mb(n){ return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
 function blobToCanvas(blob){ return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); res(c); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not open the image')); }; im.src = u; }); }
 /* ---------- My cloud ---------- */
@@ -105,18 +104,19 @@ function admPostCard(p, reasons, redraw){
 function admBanForm(card, uid, name, redraw){
   if(card.querySelector('.adm-ban')) return;
   const f = document.createElement('div'); f.className = 'adm-ban';
-  f.innerHTML = '<p class="label"></p><p class="bhint">Banning deletes the account and every picture it shared. It cannot be undone. Admins cannot be banned.</p><div class="row"></div>';
+  f.innerHTML = '<p class="label"></p><p class="bhint">Banning deletes the account and all its pictures from the server, private and shared. It cannot be undone. Admins cannot be banned.</p><div class="row"></div>';
   f.querySelector('.label').textContent = '⛔ Ban ' + name + '?';
-  f.querySelector('.adm-msg').value = 'Your account can no longer post to the FOTITAS Community because a post broke the rules. Contact the team if you think this is a mistake.';
   const go = pillBtn('⛔ Yes, ban', 'comm-report'), no = pillBtn('Cancel');
   /* asked twice: this form, then "Tap again" on the button */
   armed(go, 'Tap again: delete ' + name + ' for good', async () => {
     try{ const paths = String(sbOk(await CLOUD.sb.rpc('admin_ban_delete', {u: uid})) || '').split(',').filter(Boolean);
       if(paths.length){ try{ sbOk(await CLOUD.sb.storage.from('community').remove(paths)); }catch(e){ log('Admin: account deleted, file cleanup failed: ' + errStr(e), 'err'); } }
-      log('Banned: ' + name + ' and their pictures are deleted.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
+      cloudSweep(); log('Banned: ' + name + ' and their pictures are deleted.', 'ok'); redraw(); }catch(e){ log('Admin: ' + errStr(e), 'err'); } });
   no.addEventListener('click', () => f.remove());
   f.querySelector('.row').append(go, no); card.appendChild(f);
 }
+/* the server deletes the private files of accounts that no longer exist, now instead of tonight */
+const cloudSweep = async () => { try{ await (await cloud()).functions.invoke('library-clean'); }catch(_){} };
 async function admPosts(filter){
   const sb = await cloud();
   let q = sb.from('posts').select('id,user_id,gallery,author,caption,image_path,gift_path,likes,reports,hidden,created_at');
@@ -267,7 +267,7 @@ async function cloudDeleteAccount(){
     if(files.length) sbOk(await sb.storage.from('community').remove(files));
   }catch(e){ log('Cloud: could not remove all your images: '+errStr(e), 'err'); }
   try{ await cloudWipe(uid); sbOk(await sb.rpc('delete_me')); }catch(e){ cloudWipeEnd(); throw e; }   /* private pictures first; if that fails the account stays, so nothing is left behind */
-  CLOUD.leaving = true; CLOUD.gen++;
+  CLOUD.leaving = true; CLOUD.gen++; await cloudSweep();
   const key = 'cloud:' + uid;
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}

@@ -1,4 +1,9 @@
-## Next (2026-12-30, Claude: deep test of the Roll, the cloud and the account)
+## V1.11.0 (2026-12-30, Claude: one library)
+- 🎞 The Roll and the cloud are one: every picture is in your account, the same list on every device. No more phone / cloud buttons.
+- 🗑 Trash: deleted pictures wait 30 days, "Put back" is one tap.
+- 🖨 Printing a saved picture never makes a second one. A reopened picture prints exactly the dots it was saved with.
+- 🧠 Much less memory: full photos are no longer all kept open.
+- ⛔ The Ban button works again and removes the pictures from the server.
 - ☁ One place for private pictures: the Roll. It refreshes when you come back to the app, keeps its pictures while it reads, and says when a delete did not work.
 - 👤 Deleting an account really removes its private pictures. Signing out is for this device only. A sign-in that ended is said as such and comes back by itself.
 - Settings are sent only when they changed. "Delete the whole roll" says what stays in the cloud. Details: `docs/BUGS-FIXES-LOG.md`.

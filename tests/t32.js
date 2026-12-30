@@ -70,8 +70,8 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  await T('accounts never mix',()=>{ ok(Q(w,'historyQueue.length')===1); });
 
  /* cloud full */
- F.limit=10*1024*1024; Q(w,'ROLLV.used=CLOUD_LIMIT'); shot(w,21); await wait(1500);
- await T('cloud full: the picture is in the Roll and says so',()=>{ ok(Q(w,'historyQueue.length')===2); ok(/not in your cloud/.test(Q(w,`$('histList').textContent`))); ok(names('u2').length===3); });
+ F.limit=10*1024*1024; Q(w,'ROLLV.used=ROLLV.limit'); shot(w,21); await wait(1500);
+ await T('cloud full: the picture is in the Roll and says so',()=>{ ok(Q(w,'historyQueue.length')===2); ok(/not in your account/.test(Q(w,`$('histList').textContent`))); ok(names('u2').length===3); });
  await close(w); w=await open(); await signIn(w,'bo'); await wait(300);
  await T('… and still there after a restart',()=>ok(Q(w,'historyQueue.length')===2));
  F.limit=0; Q(w,'AUTOC.full=false; autoCloudRun()'); await until(()=>all(w)); await T('… sent when there is room again',()=>ok(names('u2').length===6,names('u2').length));

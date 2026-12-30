@@ -1,10 +1,11 @@
 // In-memory stand-in for supabase-js (only the calls FOTITAS uses). RLS is approximated: own rows via user_id.
-const db = {tables: {profiles: [], recovery: [], settings: [], posts: [], likes: [], reports: [], blocks: []}, files: {}, blobs: {}, uploads: 0, failAfter: Infinity, limit: 0, otp: {}, session: null, users: {'ana@users.baobab-caboy.github.io': 'u1'}, deleted: [], n: 0, hashes: {}, buckets: {}, pw: {}, confirmOn: false};
+const db = {tables: {profiles: [], recovery: [], settings: [], posts: [], likes: [], reports: [], blocks: [], library_trash: []}, files: {}, blobs: {}, uploads: 0, failAfter: Infinity, limit: 0, otp: {}, session: null, users: {'ana@users.baobab-caboy.github.io': 'u1'}, deleted: [], n: 0, hashes: {}, buckets: {}, pw: {}, confirmOn: false};
 const uid = () => db.session && db.session.user.id;
 const err = (message, code) => ({data: null, error: {message, code}});
 db.addPost = p => { const r = Object.assign({id: 'id' + (++db.n), likes: 0, reports: 0, hidden: false, settings: '', gift_path: null, created_at: new Date(Date.now() - db.n * 1000).toISOString()}, p); db.tables.posts.push(r); return r; };
 db.report = (post_id, user_id) => { db.tables.reports.push({post_id, user_id}); const p = db.tables.posts.find(x => x.id === post_id); if(p){ p.reports++; p.hidden = p.reports >= 3; } };
-const keys = {profiles: ['user_id'], recovery: ['user_id'], settings: ['user_id'], posts: ['id'], likes: ['post_id', 'user_id'], reports: ['post_id', 'user_id'], blocks: ['user_id', 'blocked']};
+const keys = {profiles: ['user_id'], recovery: ['user_id'], settings: ['user_id'], posts: ['id'], likes: ['post_id', 'user_id'], reports: ['post_id', 'user_id'], blocks: ['user_id', 'blocked'], library_trash: ['user_id', 'stem']};
+const stemOf = k => k.split('/')[1].replace(/(\.src)?\.[a-z0-9]+$/i, ''), binned = k => db.tables.library_trash.some(t => t.user_id === k.split('/')[0] && t.stem === stemOf(k));
 function Q(t){
   const f = []; let op = 'select', payload = null, single = false, order = null, lim = 0, off = 0;
   const q = {
@@ -18,7 +19,7 @@ function Q(t){
     if(op === 'select'){
       let rows = T.filter(r => f.every(fn => fn(r)));
       if(t === 'posts') rows = rows.filter(r => !r.hidden || r.user_id === me);
-      if(['settings', 'likes', 'reports', 'blocks', 'recovery'].includes(t)) rows = rows.filter(r => r.user_id === me);
+      if(['settings', 'likes', 'reports', 'blocks', 'recovery', 'library_trash'].includes(t)) rows = rows.filter(r => r.user_id === me);
       if(order) rows.sort((a, b) => (a[order[0]] < b[order[0]] ? -1 : 1) * (order[1] ? -1 : 1));
       if(lim || off) rows = rows.slice(off, lim ? off + lim : undefined);
       rows = JSON.parse(JSON.stringify(rows)); if(t === 'settings') rows.forEach(r => { const j = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [k, j(v[k])])) : v; r.data = j(r.data); });   /* jsonb: names in its own order */
@@ -26,12 +27,13 @@ function Q(t){
     }
     if(!me) return err('not signed in', '42501');
     if(op === 'delete'){
-      const gone = T.filter(r => f.every(fn => fn(r)) && r.user_id === me);
+      const gone = T.filter(r => f.every(fn => fn(r)) && r.user_id === me && !r.purged_at);
       db.tables[t] = T.filter(r => !gone.includes(r));
       if(t === 'likes') gone.forEach(l => { const p = db.tables.posts.find(x => x.id === l.post_id); if(p) p.likes = Math.max(0, p.likes - 1); });
       if(t === 'posts') gone.forEach(p => ['likes', 'reports'].forEach(tt => { db.tables[tt] = db.tables[tt].filter(r => r.post_id !== p.id); }));
       return {data: null, error: null};
     }
+    if(Array.isArray(payload)){ if(t !== 'library_trash' || payload.some(o => o.user_id !== me)) return err('row-level security', '42501'); payload.forEach(o => { if(!T.some(r => r.user_id === me && r.stem === o.stem)) T.push({user_id: me, stem: o.stem, deleted_at: new Date().toISOString(), purged_at: null}); }); return {data: null, error: null}; }
     const o = Object.assign({}, payload);
     if(o.user_id !== me) return err('row-level security', '42501');
     const k = keys[t], same = T.find(r => k.every(c => r[c] === o[c]));
@@ -70,7 +72,9 @@ const client = {
     async signOut(){ db.session = null; return {error: null}; }
   },
   from: t => Q(t),
-  async rpc(name){ if(name === 'cloud_used' && db.expired) return err('permission denied for function cloud_used', '42501'); if(name === 'cloud_used') return {data: Object.keys(db.files).filter(k => k.startsWith(uid() + '/')).reduce((s, k) => s + db.files[k], 0) + db.limit, error: null}; if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
+  functions: {async invoke(n){ (db.invoked = db.invoked || []).push(n); return {data: null, error: null}; }},
+  async rpc(name, a){ if(name === 'library_space'){ if(db.expired || !uid()) return err('permission denied for function library_space', '42501'); return {data: {used: Object.keys(db.files).filter(k => k.startsWith(uid() + '/') && !binned(k)).reduce((s, k) => s + db.files[k], 0) + db.limit, limit: db.max === undefined ? 10485760 : db.max, min_build: db.minBuild || 0}, error: null}; }
+    if(name === 'library_forget'){ let n = 0; db.tables.library_trash.forEach(t => { if(t.user_id === uid() && a.stems.includes(t.stem) && !Object.keys(db.files).some(k => k.startsWith(uid() + '/') && stemOf(k) === t.stem)){ t.purged_at = new Date().toISOString(); n++; } }); return {data: n, error: null}; } if(name === 'cloud_used' && db.expired) return err('permission denied for function cloud_used', '42501'); if(name === 'cloud_used') return {data: Object.keys(db.files).filter(k => k.startsWith(uid() + '/')).reduce((s, k) => s + db.files[k], 0) + db.limit, error: null}; if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
   /* files of both buckets are in db.files; db.buckets says which one (not listed = cloud) */
   storage: {from: b => ({
     async upload(path, blob){ if(!uid() || path.split('/')[0] !== uid()) return err('rls', '42501'); if(b === 'cloud'){ if(db.uploadError) return err(db.uploadError); if(db.uploads >= db.failAfter) return err('network down'); if(!db.files[path]) db.uploads++; } if(db.files[path]) return err('exists', '23505'); db.files[path] = blob.size; db.buckets[path] = b; db.blobs[path] = blob; return {data: {path}, error: null}; },
