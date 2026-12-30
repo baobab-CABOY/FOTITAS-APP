@@ -64,13 +64,13 @@ const client = {
       if(!db.users[email]) db.users[email] = 'u' + (Object.keys(db.users).length + 1);
       db.session = {user: {id: db.users[email], email}}; return {data: {user: db.session.user, session: db.session}, error: null};
     },
-    admin: {async signOut(tok, scope){ (db.outs = db.outs || []).push(scope); if(db.outWait) await new Promise(r => setTimeout(r, db.outWait)); return {data: null, error: null}; }},
+    admin: {async signOut(tok, scope){ (db.outs = db.outs || []).push(scope); if(db.session && db.session.access_token === tok) db.session = null; if(db.outWait) await new Promise(r => setTimeout(r, db.outWait)); return {data: null, error: null}; }},
     onAuthStateChange(f){ db.onAuth = f; return {data: {subscription: {unsubscribe(){}}}}; },
     async getSession(){ return {data: {session: db.session}, error: null}; },
     async signOut(){ db.session = null; return {error: null}; }
   },
   from: t => Q(t),
-  async rpc(name){ if(name === 'cloud_used') return {data: Object.keys(db.files).filter(k => k.startsWith(uid() + '/')).reduce((s, k) => s + db.files[k], 0) + db.limit, error: null}; if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
+  async rpc(name){ if(name === 'cloud_used' && db.expired) return err('permission denied for function cloud_used', '42501'); if(name === 'cloud_used') return {data: Object.keys(db.files).filter(k => k.startsWith(uid() + '/')).reduce((s, k) => s + db.files[k], 0) + db.limit, error: null}; if(name !== 'delete_me' || !uid()) return err('no'); const me = uid(); db.deleted.push(me); for(const t in db.tables) db.tables[t] = db.tables[t].filter(r => r.user_id !== me); return {data: null, error: null}; },
   /* files of both buckets are in db.files; db.buckets says which one (not listed = cloud) */
   storage: {from: b => ({
     async upload(path, blob){ if(!uid() || path.split('/')[0] !== uid()) return err('rls', '42501'); if(b === 'cloud'){ if(db.uploadError) return err(db.uploadError); if(db.uploads >= db.failAfter) return err('network down'); if(!db.files[path]) db.uploads++; } if(db.files[path]) return err('exists', '23505'); db.files[path] = blob.size; db.buckets[path] = b; db.blobs[path] = blob; return {data: {path}, error: null}; },

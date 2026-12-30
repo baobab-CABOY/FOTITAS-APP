@@ -208,7 +208,7 @@ async function cloudStart(user, wantDisplay, quiet){
   ACCT.user.cloud = true;
   if(row && rT >= (rec.updated || 0)) CLOUD.sent = setKey(acctSettings());
   else await cloudPushSettings(rec.updated).catch(e => log('Cloud: settings upload failed: '+errStr(e), 'err'));
-  try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
+  still(); try{ localStorage.setItem('fotitaUser', key); localStorage.removeItem('fotitaGuest'); }catch(_){}
   if(!quiet) log('Signed in as '+display+(pulled ? ' · settings loaded from your account' : ' · settings saved to your account'), 'ok');
   await cloudRoles(); still();
   acctInfo(); if(!$('commPage').hidden) commRender();
@@ -272,7 +272,7 @@ async function cloudDeleteAccount(){
   try{ await idb('profiles', 'readwrite', st => st.delete(key)); await rollWipe(key); }catch(_){}
   try{ await sb.auth.signOut(); }catch(_){}
   CLOUD.leaving = false; CLOUD.user = null; cloudWipeEnd(); ACCT.user = null; ACCT.saved = new Set(); try{ sessionClear(); }catch(_){}
-  try{ localStorage.removeItem('fotitaUser'); }catch(_){}
+  try{ localStorage.removeItem('fotitaUser'); localStorage.removeItem('fotitaCloudAuth'); }catch(_){}
   $('btnAccount').classList.remove('on');
   log('Cloud account deleted (settings, likes and private images removed; your Community posts stay).', 'ok');
   acctShow();

@@ -43,7 +43,7 @@
   /* cloud → phone: the same picture, the same id: never a second copy */
   function keep(it){ const twin = localOf(C.stem(it.cloud)); if(twin) return twin; while(historyQueue.some(o => o.t === it.t)) it.t++; historyQueue.push(it); historyQueue.sort((a, b) => b.t - a.t); C.touch(it);
     while(historyQueue.length > ROLL_MAX){ let i = historyQueue.length - 1; while(i >= 0 && (historyQueue[i] === it || historyQueue[i].video || !C.sure(historyQueue[i]))) i--; if(i < 0) break; historyQueue.splice(i, 1); }   /* full: the oldest other one that is safe in the cloud makes room */
-    renderHistory(); return it; }
+    rollForget(it.cid, C.stem(it.cloud)).catch(() => {}); renderHistory(); return it; }
   window.rollKeep = keep;
   const offPhone = it => { const k = historyQueue.indexOf(it); if(k >= 0) historyQueue.splice(k, 1); acctSoon(); };
   const offCloud = async r => { await cloudRemove(r.it ? r.it.cloud : C.uid() + '/' + r.set.png.name); rollUsage(); };
@@ -56,8 +56,8 @@
     L.push(['🗑 ' + T('Delete…'), () => remove(r, b), 'danger'], [T('Cancel')]); fotiAsk(it ? it.label : '☁ ' + T('In your cloud'), whereText(r), L); }
   const whereText = r => T(r.it && r.stem ? 'On this phone and in your cloud.' : r.it ? 'Only on this phone.' : 'Only in your cloud.');
   function remove(r, b){ const done = f => async () => { try{ await busy(b, f); toast(T('Deleted')); }catch(e){ log('Cloud: ' + errStr(e), 'err'); toast(T('That did not work. Try again.')); } renderHistory(); };
-    if(r.it && r.stem) fotiAsk('🗑 ' + T('Delete this picture?'), T('It is on this phone and in your cloud.'), [[T('Delete everywhere'), done(async () => { await offCloud(r); offPhone(r.it); }), 'danger'], ['📱 ' + T('Only from this phone'), done(async () => offPhone(r.it))], ['☁ ' + T('Only from my cloud'), done(() => offCloud(r))], [T('Cancel')]]);
-    else fotiAsk('🗑 ' + T('Delete this picture?'), T('There is no other copy: it will be gone.'), [[T('Delete'), done(async () => r.it ? offPhone(r.it) : offCloud(r)), 'danger'], [T('Cancel')]]); }
+    if(r.it && r.stem) fotiAsk('🗑 ' + T('Delete this picture?'), T('It is on this phone and in your cloud.'), [[T('Delete everywhere'), done(async () => { await offCloud(r); offPhone(r.it); await rollForget(r.it.cid, r.stem); }), 'danger'], ['📱 ' + T('Only from this phone'), done(async () => offPhone(r.it))], ['☁ ' + T('Only from my cloud'), done(() => offCloud(r))], [T('Cancel')]]);
+    else fotiAsk('🗑 ' + T('Delete this picture?'), T('There is no other copy: it will be gone.'), [[T('Delete'), done(async () => { if(r.it) offPhone(r.it); else await offCloud(r); await rollForget(r.it ? r.it.cid : cidOf(r.stem), r.stem); }), 'danger'], [T('Cancel')]]); }
 
   function tile(r){ const w = el('div', 'hitem' + (r.it ? '' : ' far')), pic = el('button', 'hpic'), it = r.it; pic.title = T('Use this picture'); pic.setAttribute('aria-label', pic.title + (it ? ': ' + it.label : ''));
     if(it){ const c = el('canvas'); c.width = it.thumb.width; c.height = it.thumb.height; c.getContext('2d').drawImage(it.thumb, 0, 0); pic.append(c); } else { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; const n = r.set.png.name, u = fresh(n) && urls.get(n); if(u){ im.src = u.u; im.onerror = () => { if(urls.get(n) === u && Date.now() - u.t > 30000){ urls.delete(n); later(); } }; } pic.append(im); }
@@ -82,7 +82,7 @@
   /* what is in the cloud: read at sign-in, when the Roll is opened, and after a minute */
   let last1 = 0, running = null;
   function refresh(now){ if(!C.uid()){ state = ''; return Promise.resolve(); } const uid = C.uid(); if(running && running.uid === uid) return running.p; if(!now && Date.now() - last1 < 60000) return Promise.resolve(); last1 = Date.now(); if(!C.sets()) state = 'wait';
-    const r = {uid}; running = r; r.p = C.read().then(() => { if(running === r){ state = ''; noLink.clear(); window.rollTrim(); } }, e => { if(running === r) state = 'lost'; log('Cloud: ' + errStr(e), 'warn'); }).then(() => { if(running === r) running = null; renderHistory(); rollUsage(); }); return r.p; }
+    const r = {uid}; running = r; r.p = C.read().then(() => { if(running === r){ state = ''; noLink.clear(); window.rollTrim(true); } }, e => { if(running === r) state = 'lost'; log('Cloud: ' + errStr(e), 'warn'); }).then(() => { if(running === r) running = null; renderHistory(); rollUsage(); }); return r.p; }
   window.rollRefresh = refresh;
   { const f = rollFull; rollFull = window.rollFull = function(on){ if(!on) where = 'all'; const r = f.apply(this, arguments); if(on) refresh(true); return r; }; const s = window.rollShow; window.rollShow = function(v = true){ const r = s.apply(this, arguments); if(v) refresh(); return r; }; $('blkRoll').addEventListener('click', () => refresh()); }
   { const c = cloudStart; cloudStart = async function(){ const r = await c.apply(this, arguments); refresh(true); return r; }; }

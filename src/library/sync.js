@@ -154,16 +154,20 @@
     if(!it.cid && !it.video){ it.cid = uuid(); if(!it.cloud) it.adopt = true; touch(it); } };
 
   /* over 30: a picture whose complete cloud copy was seen in this session leaves the phone, oldest first. One that is nowhere else stays; past 40 it leaves the screen but stays on the disk, and comes back at the next start */
-  window.rollTrim = function(){
+  window.rollTrim = function(safeOnly){
     const uid = acctUid(); if(!uid){ while(historyQueue.length > ROLL_MAX) historyQueue.pop(); return; }
     const last1 = ok => { for(let i = historyQueue.length - 1; i > 0; i--) if(ok(historyQueue[i])) return i; return -1; };
     while(historyQueue.length > ROLL_MAX){
       let i = last1(it => !it.video && sure(it)); if(i > 0){ historyQueue.splice(i, 1); continue; }
+      if(safeOnly) return; if(index && Date.now() - index.at > 120000 && window.rollRefresh) setTimeout(() => rollRefresh(true), 0);   /* look again, then the ones that are safe can go */
       if(historyQueue.length <= KEEP_MAX) return;
-      i = last1(it => ACCT.saved.has(it.t) && !dirty.has(it) && !busy.has(it)); if(i < 0) return;
+      i = last1(it => (!inCloud(it, uid) || historyQueue.length > KEEP_MAX + 20) && ACCT.saved.has(it.t) && !dirty.has(it) && !busy.has(it)); if(i < 0) return;
       const t = historyQueue[i].t; ACCT.saved.delete(t); parked.add(t); historyQueue.splice(i, 1);
       if(parked.size === 1) log('The Roll shows 40 pictures. Older ones that are not in your cloud stay saved on this phone and come back when there is room.', 'warn');
     } };
+  /* copies of a picture that are on the disk but not on screen (no room): deleted with it, and never kept twice */
+  window.rollForget = (cid, stem) => { const name = ACCT.user && ACCT.user.key; if(!name) return Promise.resolve(); const on = new Set(historyQueue.map(i => i.t));
+    return idb('roll', 'readwrite', st => { st.index('byName').openCursor(name).onsuccess = e => { const c = e.target.result; if(!c) return; const o = c.value; if(!on.has(o.t) && ((cid && o.cid === cid) || (stem && o.cloud && stemOf(o.cloud) === stem))){ parked.delete(o.t); ACCT.saved.delete(o.t); c.delete(); } c.continue(); }; }); };
   window.rollClear = () => { parked.forEach(t => ACCT.saved.add(t)); parked.clear(); historyQueue.length = 0; renderHistory(); };   /* "Delete the whole roll": the parked ones too */
   window.rollWipe = async name => { const keys = await idb('roll', 'readonly', st => st.index('byName').getAllKeys(name)); await idb('roll', 'readwrite', st => { (keys || []).forEach(k => st.delete(k)); }); };   /* account deleted: everything of it on this phone */
   /* deleted in My cloud or on the Community page: said so in the Roll, and not sent again by itself */

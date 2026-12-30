@@ -112,9 +112,10 @@ const names=u=>Object.keys(F.files).filter(k=>k.startsWith(u+'/')), stems=u=>new
  await T('deleting the shown ones one by one never touches the hidden ones',async()=>{ const n=Q(w,'historyQueue.length'); for(let i=0;i<n;i++) Q(w,'historyQueue.splice(0,1); renderHistory()'); await Q(w,'acctSyncRoll()'); ok((await disk(w,'ana')).length===45-n&&n<45,(await disk(w,'ana')).length+' left, '+n+' shown'); });
  await T('deleting an account leaves nothing of it on the phone',async()=>{ await Q(w,`rollWipe('cloud:u1')`); ok((await disk(w,'ana')).length===0); });
  F.limit=0; await close(w); w=await open(); await signIn(w,'ana'); shot(w,300); await until(()=>all(w)); await Q(w,'acctSyncRoll()'); await close(w);
- const keepF=F.files, keepB=F.blobs; F.files={}; F.blobs={}; w=await open(); await signIn(w,'ana'); const l0=F.lists||0; await wait(5000);
+ const keepF=F.files, keepB=F.blobs; F.files={}; F.blobs={}; F.expired=true;   /* an expired sign-in: an empty list, and the count is refused */
+ w=await open(); await signIn(w,'ana'); const l0=F.lists||0; await wait(5000);
  await T('an empty cloud list is not trusted: the ☁✓ stays, nothing is sent again, no endless loop',()=>{ ok(Q(w,'!!historyQueue[0].cloud')&&!Q(w,'historyQueue[0].local')); ok(names('u1').length===0); ok((F.lists||0)-l0<=2,(F.lists||0)-l0+' lists'); });
- F.files=keepF; F.blobs=keepB; const src=names('u1').find(n=>/src/.test(n)); delete F.files[src]; delete F.blobs[src]; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>names('u1').length===3);
+ F.expired=false; F.files=keepF; F.blobs=keepB; const src=names('u1').find(n=>/src/.test(n)); delete F.files[src]; delete F.blobs[src]; await close(w); w=await open(); await signIn(w,'ana'); await until(()=>names('u1').length===3);
  await T('photo file missing in the cloud: sent again under the same name',()=>{ ok(names('u1').length===3&&names('u1').includes(src),names('u1').join()); });
  await Q(w,'acctSignOut()'); await Q(w,'cloudSignOut()'); await wait(50); shot(w,310); const n1=names('u1').length; Q(w,`window.__idb=idb; idb=(s,m,f)=>s==='roll'&&m==='readonly'?Promise.reject(new Error('read error')):__idb(s,m,f)`); await signIn(w,'ana').catch(()=>{}); await wait(2500); Q(w,'idb=__idb');
  await T('phone read error at sign-in: the signed-out picture is not sent without asking',()=>{ ok(Q(w,'historyQueue.some(i=>i.local)')); ok(names('u1').length===n1,names('u1').length); });
