@@ -3,6 +3,8 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"A photo in it still has prints: those keep only their dots.": "Une photo de la corbeille a encore des impressions : elles ne garderont que leurs points.",
+"Prints that are not in your account are gone for good.": "Les impressions qui ne sont pas dans ton compte sont supprimées pour de bon.",
 "Delete the whole Roll": "Supprimer tout le Roll",
 "Tags saved": "Hashtags enregistrés",
 "Load without saving": "Charger sans enregistrer",
@@ -2778,6 +2780,8 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"A photo in it still has prints: those keep only their dots.": "Una foto de la papelera aún tiene impresiones: solo conservarán sus puntos.",
+"Prints that are not in your account are gone for good.": "Las impresiones que no están en tu cuenta se borran para siempre.",
 "Delete the whole Roll": "Borrar todo el Roll",
 "Tags saved": "Hashtags guardados",
 "Load without saving": "Cargar sin guardar",

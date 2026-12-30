@@ -2770,5 +2770,7 @@
  "Load this picture? What is on the stage now will be replaced (you lose the current work).": "Charger cette image ? Celle qui est ouverte sera remplacée (tu perds le travail en cours).",
  "Load without saving": "Charger sans enregistrer",
  "Tags saved": "Hashtags enregistrés",
- "Delete the whole Roll": "Supprimer tout le Roll"
+ "Delete the whole Roll": "Supprimer tout le Roll",
+ "Prints that are not in your account are gone for good.": "Les impressions qui ne sont pas dans ton compte sont supprimées pour de bon.",
+ "A photo in it still has prints: those keep only their dots.": "Une photo de la corbeille a encore des impressions : elles ne garderont que leurs points."
 }

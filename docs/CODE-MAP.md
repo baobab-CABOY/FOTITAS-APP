@@ -140,7 +140,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `legacy/08f-tour.js` | – | 8 | 72 | 7: tourCloseOpened, tourStop, tourKey, tourStart, tourGo, T, tourPlace |
 | `src/mods/mask/mask.js` | – | 19 | 144 | 21: mfCv, mfFrame, mfWorked, mfRebase, fit, mfLoadBase, mfFxImg, mfMaskSoft, mfCompose, limit, mfShow, mfApply, mfPt, mfDab, mfCircle, mfStroke, up, mfSegmenter, mfMaskFromSeg, mfRollPic, mfRollRender |
 | `legacy/08g-end.js` | – | 1 | 12 | 0:  |
-| `i18n/data.js` | – | 357 | 5581 | (data / vendor) |
+| `i18n/data.js` | – | 357 | 5585 | (data / vendor) |
 | `legacy/09-i18n.js` | i18n | 4 | 45 | 7: I18N, trCore, tr, I18N_SKIP, i18nNode, i18nAll, setLang |
 | `legacy/10a-session.js` | – | 5 | 63 | 9: allModsOff, sessId, sessHash, sessionOpenCards, sessionSave, sessionClear, sessionGet, sessionOffer, T |
 | `src/mods/story/story.js` | – | 9 | 86 | 8: ssThumb, ssAddEl, ssRender, ssFont, ssPanel, ssStrip, ssApply, T |
@@ -174,7 +174,7 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/core/print-plan.js` | – | 4 | 33 | 5: PLAN_K, softDots, runPlan, gone, dotsOf |
 | `src/app/classic.js` | – | 1 | 18 | 0:  |
 | `src/app/picker.js` | – | 3 | 32 | 0:  |
-| `src/library/sync.js` | – | 49 | 320 | 66: T, uuid, mine, acctUid, inCloud, touch, onDisk, thumbOf, small, basesOf, packBases, unpackBases, hydrate, slim, round, lookOf, lookCanvas, sure, etag, ownPhoto, modsOf, weigh, space, binName, gonePhone, toBin, sweepOnce, revive, again2, lift, bin, back, purge, box, listAll, cloudIndex, trashRows, metaRows, putMeta, isRaw, readIndex, hasPhoto, stemOf, sizeOf, equal, metaOf, adopt, putRaw, rawOf, sendRaw, room, toBlob, already, put, waiting, same, isFull, photoHash, photoId, edits, printed, usedMods, takeLook, older, isSigned, note |
+| `src/library/sync.js` | – | 51 | 330 | 69: T, uuid, mine, acctUid, inCloud, touch, onDisk, thumbOf, small, basesOf, packBases, unpackBases, hydrate, slim, round, lookOf, lookCanvas, sure, etag, ownPhoto, modsOf, weigh, space, binName, gonePhone, toBin, sweepOnce, revive, again2, orphans, lift, bin, back, purge, box, listAll, cloudIndex, trashRows, metaRows, putMeta, isRaw, readIndex, hasPhoto, alive, allThere, stemOf, sizeOf, equal, metaOf, adopt, putRaw, rawOf, sendRaw, room, toBlob, already, put, waiting, same, isFull, photoHash, photoId, edits, printed, usedMods, takeLook, older, isSigned, note |
 | `src/core/mods/hd.js` | – | 2 | 22 | 4: modPicture, hdLiveMod, modHasHD, hdWith |
 | `src/core/mods/stack.js` | – | 13 | 97 | 13: grab, quietly, bake, cut, outOf, inOf, lastOn, asSrc, inked, cropInside, show, boardAway, penDown |
 | `src/mods/autotest/autotest.js` | – | 12 | 63 | 12: atPhoto, atGrey, atSample, atNums, atSheet, atJobs, atJoin, atShow, atMarks, atTick, atGroups, atSoft |
@@ -184,9 +184,9 @@ Read this instead of the code. Line numbers move; names do not. Find a name: `gr
 | `src/mods/look/auto.js` | – | 3 | 30 | 4: lookAuto, pct, step, lookAutoRun |
 | `src/app/hd-switch.js` | – | 5 | 43 | 2: show, set |
 | `src/core/mods/panel.js` | – | 4 | 37 | 6: modPanel, only, show, add, put, modReveal |
-| `src/app/undo.js` | – | 12 | 97 | 23: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, inText |
+| `src/app/undo.js` | – | 13 | 100 | 24: grid, fields, extra, chosen, isBox, same, alpha, paint, slot, strip, place, snap, flat, equal, trim, undoPush, undoLater, doodle, undoSync, quiet, release, undoGo, goTo, inText |
 | `src/app/blocks.js` | – | 7 | 82 | 9: el, side, openCard, nameOf, iconOf, toggle, layout, place, state |
-| `src/library/roll.js` | – | 16 | 102 | 30: cidOf, localOf, madeAt, rows, stale, nameOf, setOf, info, raws, fresh, links, rawEl, fileOf, fetchItem, dotsOf, sig, openItem, open, busy, keep, offPhone, safe, printCanvas, openRaw, settingsOf, hdCanvas, setTags, trash, binned, refresh |
-| `src/library/page.js` | – | 31 | 160 | 45: svg, glyph, btn, isOpen, dayOf, modName, why, daysLeft, paint, work, img, dots, remote, picture, sigOf, tile, shown, sync, links, empty, head, chips, note, open, close, sheet, hideView, doing, show, strip, saveTags, openMain, canvasFor, saveSheet, make, hand, drop, del, binSheet, emptyBin, clearAll, picked, foot, phone, choose |
+| `src/library/roll.js` | – | 17 | 105 | 31: cidOf, localOf, madeAt, rows, stale, nameOf, setOf, info, raws, fresh, links, rawEl, fileOf, fetchItem, dotsOf, sig, openItem, again, open, busy, keep, offPhone, safe, printCanvas, openRaw, settingsOf, hdCanvas, setTags, trash, binned, refresh |
+| `src/library/page.js` | – | 33 | 165 | 47: draw1, svg, glyph, btn, isOpen, dayOf, modName, why, daysLeft, paint, work, img, dots, remote, picture, sigOf, tile, shown, sync, links, empty, head, chips, note, open, close, trap, sheet, hideView, doing, show, strip, saveTags, openMain, canvasFor, saveSheet, make, hand, drop, del, binSheet, emptyBin, clearAll, picked, foot, phone, choose |
 | `src/library/account.js` | – | 2 | 19 | 2: ended, wake |
 | `src/app/stage.js` | – | 13 | 100 | 13: doodling, room, look, loupeSet, special, oldMirrorZoom, sync, show, toPhoto, pxTurn, lay, painting, mfView |

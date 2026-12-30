@@ -6,7 +6,7 @@
 - Large view: open, save or share (exactly as printed, or in HD), make public, Trash, the photo ↔ its prints.
 - Not in your account = grey surround and a small crossed-out cloud.
 - Long pictures are sharp: the page shows the printed dots themselves, and a new photo is never stored narrower than 576 px.
-- Needs `docs/supabase/v201_roll.sql`. Without it the app works as V1.11.0 did (each print carries its own photo).
+- Needs `docs/supabase/v201_roll.sql`, applied **after** this version is live (it stops older apps from writing). Until then the app works as V1.11.0 did: each print carries its own photo.
 
 ## V1.11.0 (2026-12-30, Claude: one library)
 - 🎞 The Roll and the cloud are one: every picture is in your account, the same list on every device. No more phone / cloud buttons.

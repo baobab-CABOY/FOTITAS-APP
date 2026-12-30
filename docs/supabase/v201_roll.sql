@@ -44,3 +44,7 @@ create or replace function public.library_swept() returns void language sql secu
 revoke all on function public.library_forget(text[]), public.library_swept() from public, anon, authenticated;
 grant execute on function public.library_forget(text[]) to authenticated;
 grant execute on function public.library_swept() to service_role;
+
+-- an app from before the Roll page would store the dots of a print as its photo, and could throw away a photo that prints still use: it must not write any more.
+-- So: apply this file only when V1.12.0 is live.
+update public.app_info set min_build = 20261231 where id = 1;
