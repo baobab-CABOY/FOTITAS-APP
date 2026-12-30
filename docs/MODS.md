@@ -67,7 +67,7 @@ SD is today's picture, exactly. HD is the same mod with the same settings, made 
 - The switch is `hdOn()` (`src/app/hd-switch.js`), the premium rule `premium.can('hd')` (`src/core/premium.js`). A mod never asks for either.
 
 ### TRANSFORM mods stack
-In the order they were switched on (`src/core/mods/stack.js`). Ask `STK.input('id')` for the picture to work on; null = the photo. Opening a mod must work on whatever is on the stage: never go back to the photo. A new one needs a line in `RUN` and `KEY` there. `RUN` must give the same picture for the same input. OFF is a pause: `off()` of the mod is not called.
+In the order they were switched on (`src/core/mods/stack.js`). Ask `STK.input('id')` for the picture to work on; null = the photo. Opening a mod must work on whatever is on the stage: never go back to the photo. A new shared-engine transform adds its ID and effect to `src/core/transform-engine.js`; the stack derives its `RUN`, `KEY` and `MODKEY` entries from `FOTITAS_TRANSFORM_IDS`. Other transform implementations still need explicit stack entries. `RUN` must give the same picture for the same input. OFF is a pause: `off()` of the mod is not called.
 
 ### Experimental shared-engine transforms (owner request, 2026-12-29)
 The 20-mod Transform Lab batch uses one dependency-free canvas engine (`src/core/transform-engine.js`) so the same algorithms power both the app and `tools/transform-lab/`. Each mod still has its own folder and `mod.js`; it calls `defineTransformMod('<id>')`, which creates the normal `defineMod` entry, controls and help. The shared engine IDs are registered into `KEY`, `MODKEY` and `RUN` by `src/core/mods/stack.js`.
