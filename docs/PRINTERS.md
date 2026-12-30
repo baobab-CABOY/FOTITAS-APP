@@ -37,6 +37,8 @@ How to read "Proof":
 | Phomemo tape | P12, A30 | six start commands + block | BLE FF00 | `phtape` | in app | Read only |
 | Funny Print | LX-D, BH-01 | check answer, numbered packets | BLE FFE6 | `funny2` | in app | Read only |
 | Others | Fichero D11s, PD-A4, MakeID, LetraTag, Supvan, Detonger, Polono PM290C, Instax, P-touch | one language each | mostly BLE; P-touch Classic | see `PRINTER-PROTOCOLS.md` §13 | in app | Mixed |
+| **YHK** | `YHK-xxxx`, anko JLR-79430 | ESC/POS picture blocks + `1D 49 F0` darkness, **needs flow control** | BLE ISSC 49535343 (advertises AF30), Classic | none (falls to `escpos`; `mini2` CorePrint is near) | **to build** | Printed by others (BLE and USB) |
+| **Clabel** | CT221D, probably CT221B, CT230B | unknown; the maker's CT230B page says TSPL and ESC/POS | Bluetooth, channel unknown | none | **log needed** | Unknown |
 | Poooli | L1, L2, L3 | own language, **not** proven to be Paperang | Classic in the one write-up found | none | wait | Unknown to us (page could not be opened) |
 
 ## 2. To do, in order
@@ -53,6 +55,9 @@ The 18 V2 drivers are live since V1.9.3 (owner, 2026-12-23). None of them has pr
 | 6 | Phomemo M832 | `1F 11` paper, `1F 11 02` darkness, `1F 11 35 00`, one `GS v 0`, feed `1B 64`. Never use these bytes on an M02X | High for Classic; BLE unknown |
 | 7 | Names missing: ET-Z0535, Jammuk_S2, M50 (like S2); LP25, BARABOGOP12 (like P12) | Same hardware under another name | Listed by one project, untested |
 | 8 | Label sizes missing (§4) | From the owner's spreadsheet | Sizes only, no risk to a printer |
+| 9 | YHK: own driver (100-row bands, at most two waiting, each confirmed) | Only language on MiniPrint's list without a proper driver here (`PRINTER-PROTOCOLS.md` §15) | High for one model printed by its author |
+| 10 | Clabel CT221D: name + language | Seen in MiniPrint by the owner 2026-12-30; unknown to FOTITAS | Low: no log yet |
+| 11 | Names: `DOLEWA` (like LX-D), `M100` (like M110) | Same hardware families under another name | Listed by other projects, untested here |
 
 R22 facts to build from (typedrat/rongta has **no licence**: facts only, write our own code): packet `A3 1E 1C 00 len type class sub len data crc`; ask `01/01` and `01/06`; answer with 16 characters of MD5(serial + fixed text); darkness `05/04` = `03 08 0–15`; picture `05/0B`, `05/0E`, `05/0D`, `05/0C`, Huffman-compressed, 1 = black, 384 dots. Finished = "printing" then "idle", never the first "idle".
 
