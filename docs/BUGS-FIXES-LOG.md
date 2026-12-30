@@ -6,6 +6,7 @@ Newest first. "Verified" means checked in the jsdom simulation only unless it sa
 | Report | Cause | Fix |
 |---|---|---|
 | Long pictures have a terribly low resolution | The page showed a 192 x 152 preview; the stored photo was cut to 1024 px on its **longest** side, so a strip became very narrow | The page draws the printed dots; a stored photo is at least 576 px wide (SD) or whole (HD). Photos stored before stay as small as they were; their prints are complete |
+| Found while testing: pictures come back or double after a restart | On a slow start the saved Roll was read before `src/library/` was loaded, so pictures lost their id and their "only here" mark | Reading waits until all scripts are there (`appReady`) |
 | The same photo stored again with every print | Each print carried its own photo | Photo = its own entry (`__raw`), prints point to it (`library_meta`) |
 
 Tests: `roll_page.py`, `t33.js`; `cloud_life.py` runs with and without the new table. Not proven: the real server, an iPhone.

@@ -45,6 +45,7 @@ revoke all on function public.library_forget(text[]), public.library_swept() fro
 grant execute on function public.library_forget(text[]) to authenticated;
 grant execute on function public.library_swept() to service_role;
 
--- an app from before the Roll page would store the dots of a print as its photo, and could throw away a photo that prints still use: it must not write any more.
+-- an app from before the Roll page would store the dots of a print as its photo, so it must not send any more.
+-- It can still put a photo in the Trash while prints use it (30 days to put it back); prints keep their dots.
 -- So: apply this file only when V1.12.0 is live.
 update public.app_info set min_build = 20261231 where id = 1;

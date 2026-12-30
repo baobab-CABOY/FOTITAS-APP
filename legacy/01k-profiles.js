@@ -147,9 +147,11 @@ document.addEventListener('change', e => { if(e.target && e.target.closest && e.
 document.addEventListener('click', e => { if(e.target && e.target.closest && e.target.closest('#stylePanel,#modGrid,.look-pill,[data-look]')) acctSettingsSoon(); }, true);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && ACCT.user){ acctSaveSettings().catch(()=>{}); acctSyncRoll(); } });
 /* start: remembered profile → sign in silently; first visit → show the sign-in card */
+/* a slow phone: the disk can answer before the later scripts are there; pictures read then lose their id and come back as new ones */
+const appReady = new Promise(r => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r, {once: true}) : r());
 (async () => {
   let u = null, guest = false; try{ u = localStorage.getItem('fotitaUser'); guest = !!localStorage.getItem('fotitaGuest'); }catch(_){}
-  if(u){ try{ const rec = await acctGet(u); if(rec){ await acctLoad(rec); return; } }catch(e){ log('Profile: could not open saved profile: '+errStr(e), 'err'); } }
+  if(u){ try{ await appReady; const rec = await acctGet(u); if(rec){ await acctLoad(rec); return; } }catch(e){ log('Profile: could not open saved profile: '+errStr(e), 'err'); } }
   if(!guest) acctShow();
 })();
 

@@ -22,7 +22,7 @@
   const touch = it => { dirty.add(it); acctSoon(); };
 
   /* ---- the item file ---- */
-  const FIELDS = ['cid', 'look', 'adopt', 'local', 'ph', 'back', 'used', 'raws'], PIC = ['bypass', 'inColor'];   /* PIC: a picture that is already dots, or in colour, stays so */
+  const FIELDS = ['cid', 'look', 'adopt', 'local', 'ph', 'back', 'used', 'raws', 'dots'], PIC = ['bypass', 'inColor'];   /* PIC: a picture that is already dots, or in colour, stays so */
   const onDisk = it => ACCT.user ? idb('roll', 'readonly', st => st.get([ACCT.user.key, it.t])) : Promise.resolve(null);
   const thumbOf = async o => o.thumb ? canvasFrom(await loadImgEl(o.thumb)) : document.createElement('canvas');
   /* ---- the photos a picture was made from ("Raw"): {ph: name of its content, w, h, rt: small view, el: the photo, in: where the item file keeps it} ---- */
@@ -156,11 +156,11 @@
   const hasPhoto = (uid, stem) => { const s = index && index.uid === uid && index.sets.get(stem), m = s && index.meta && index.meta.get(stem); return !!(s && (s.src || (m && m.plain && m.raws.length && (alive(m.raws[0]) || index.trash.has(m.raws[0]))))); };   /* a photo in the Trash: the person took it away later, that is no missing file */
   const alive = stem => !!(index.sets.get(stem) || {}).src;
   /* nothing of it is missing in the account: print, photo and settings */
-  const allThere = (uid, stem, it) => it.kind !== 'image' || (hasPhoto(uid, stem) && (!!index.sets.get(stem).json || !it.form));
+  const allThere = (uid, stem, it) => !!it.dots || (hasPhoto(uid, stem) && (!!index.sets.get(stem).json || !cloudItemSettings(it)));   /* dots: opened here without its settings. What is missing is on the phone that made it, never sent from this one */
   const stemOf = p => String(p).split('/').pop().replace(/(\.src)?\.[a-z]+$/i, '');
   const sizeOf = f => (f && f.metadata && f.metadata.size) || 0, bytes = async b => new Uint8Array(await new Response(b).arrayBuffer().catch(() => b.arrayBuffer()));
   const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-  const metaOf = it => { const s = cloudItemSettings(it), pic = {}; if(s && it.src) PIC.forEach(k => { if(it.src[k]) pic[k] = true; }); if(Object.keys(pic).length) s.pic = pic; if(s && it.ph) s.ph = it.ph; return s ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, s))], {type: 'application/json'}) : null; };
+  const metaOf = it => { const s = it.dots ? null : cloudItemSettings(it), pic = {}; if(s && it.src) PIC.forEach(k => { if(it.src[k]) pic[k] = true; }); if(Object.keys(pic).length) s.pic = pic; if(s && it.ph) s.ph = it.ph; return s ? new Blob([JSON.stringify(Object.assign({fotitas_cloud: 1, sd: true}, s))], {type: 'application/json'}) : null; };
   /* the same photo with the same settings, or with the same print, byte for byte = that picture is there already: linked, not sent again */
   async function adopt(it, uid, photo, meta, print){
     const sets = await cloudIndex(uid); { const b = it.bases && it.bases[0], M = index.meta; if(b && M && print) for(const [stem, s] of sets){ const m = M.get(stem); if(!s.png || !m || m.kind !== 'print' || sizeOf(s.png) !== print.size || !m.raws.some(r => (M.get(r) || {}).ph === b.ph)) continue; if(equal(await bytes(print), await bytes(sbOk(await (await box()).download(uid + '/' + s.png.name))))) return uid + '/' + s.png.name; } }
@@ -206,7 +206,7 @@
     const found = sbOk(await b.list(uid, {limit: 100, search: key})) || [], have = found.map(f => f.name).filter(n => old ? stemOf(n) === old : n.startsWith(key));
     const stem = have.length ? stemOf(have[0]) : it.cid + '_' + it.t.toString(36) + cloudTagSuffix(rollTags(it)), send = [];
     if(!have.includes(stem + '.png')){ if(!print){ it.wait = true; return null; } send.push([stem + '.png', print]); size.png = print.size; } else size.png = sizeOf(found.find(f => f.name === stem + '.png'));
-    if(!plain && !have.some(n => n.startsWith(stem + '.src.'))) { await photo(); const n = stem + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'); send.push([n, sd]); sentSrc = {name: n, created_at: new Date(it.t).toISOString(), metadata: {size: sd.size}}; }
+    if(!plain && !it.dots && !have.some(n => n.startsWith(stem + '.src.'))) { await photo(); const n = stem + '.src' + (sd.type === 'image/webp' ? '.webp' : '.jpg'); send.push([n, sd]); sentSrc = {name: n, created_at: new Date(it.t).toISOString(), metadata: {size: sd.size}}; }
     if(meta && !have.includes(stem + '.json')) send.push([stem + '.json', meta]);
     const total = send.reduce((s, x) => s + x[1].size, 0);
     if(send.length) await room(total);

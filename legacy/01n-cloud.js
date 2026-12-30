@@ -380,7 +380,7 @@ if(cloudOn()){
   COMM.store = COMM_CLOUD;
   $('cloudBox').hidden = false;
   /* resume: an existing Supabase session (also after tapping a magic link) */
-  setTimeout(async () => {
+  setTimeout(async () => { await appReady;
     let remembered = null; try{ remembered = localStorage.getItem('fotitaUser'); }catch(_){}
     let hasAuth = false; try{ hasAuth = !!localStorage.getItem('fotitaCloudAuth') || /access_token|code=/.test(location.hash + location.search); }catch(_){}
     if(!hasAuth && !(remembered && remembered.startsWith('cloud:'))) return;

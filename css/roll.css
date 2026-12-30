@@ -7,7 +7,7 @@
 .rp button[hidden][hidden]{display:none!important}
 .rp button:focus-visible,.rp-sheetwrap button:focus-visible,.rp summary:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important}
 body.roll-open{overflow:hidden!important}
-body.roll-open .foti-ask{z-index:1130}
+body.roll-open .foti-ask,body.roll-open #agreeBox{z-index:1150}
 #rollPage{position:fixed;inset:0;z-index:1100;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 #rollPage[hidden],.rp-view[hidden],.rp-sheetwrap[hidden]{display:none}
 
