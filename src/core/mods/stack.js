@@ -3,7 +3,7 @@
      photo (or the picture of a MAKE mod) → 1 → 2 → 3 → crop, turn → look → shape
    Each mod keeps its own code, settings and paint. A mod asks STK.input('id') for the picture to work on (null = nothing before it: take the photo as always).
    When a mod in the middle changes, the ones after it are made again. OFF pauses one: it keeps its place, settings and paint, and ON brings it back (owner, 2026-12-25). The number is on the ON button of the tile.
-   run(el) below = "make this mod's picture from el, with its settings now". A new transform mod needs one line in RUN and one in KEY. */
+   run(el) below = "make this mod's picture from el, with its settings now". The shared-engine transform IDs are registered into RUN, KEY and MODKEY from FOTITAS_TRANSFORM_IDS. */
 const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false, frame: null, onFrame: null};
 { const KEY = s => !s || !s.mod ? null : /^umod:/.test(s.mod) ? 'diy' : s.mod === 'beta' ? (s.bm === 'doodle' ? 'doodle' : null) : {collage: 'decoupage', pixel: 'pixel', maskfawn: 'mask', mirror: 'mirror'}[s.mod] || (FOTITAS_TRANSFORM_IDS.includes(s.mod) ? s.mod : null);
   const MODKEY = {decoupage: 'collage', pixel: 'pixel', mask: 'maskfawn', mirror: 'mirror', doodle: 'beta', sketch: 'sketched', ...Object.fromEntries(FOTITAS_TRANSFORM_IDS.map(id => [id, id]))}, at = id => STK.list.map(s => s.id).lastIndexOf(id);
