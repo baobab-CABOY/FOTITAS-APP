@@ -2,7 +2,6 @@
    One key per line: {language: {English: translation}}. Read by legacy/09-i18n.js as window.FOTITAS_I18N.
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
-{
 "fr": {
 "0 = single square (4.8 cm). Enter e.g. 300 for a continuous 3 m strip.": "0 = un seul carré (4,8 cm). Mets par ex. 300 pour une bande continue de 3 m.",
 "1 slow · 3 normal · 5 fast": "1 lent · 3 normal · 5 rapide",
