@@ -28,6 +28,12 @@ Android and Pro may move earlier (any time after stage 3) if the owner says so.
 2. **Pinch on the picture to zoom and crop it**, drag to move it. The sliders stay and follow the fingers. Today two fingers only "look closer" (`src/app/stage.js`): bigger on the screen, print unchanged, while the guided tour already says "Pinch or use the side sliders to zoom and move". *Finished when:* pinch and sliders give the same crop, what is on the screen is what prints, Undo goes back, drawing mods (Doodle, Pixel Art, Mask & Fawn) still draw with one finger, and it works in Bluefy and in Chrome on Android. Look closer keeps its 🔍 button.
 3. **Android screens react differently from the iPhone** (same evening; the app itself worked, without Bluefy). Details to be collected by the beta testers, then listed here one by one.
 
+**Printers to add, found by comparing with MiniPrint (owner, 2026-12-30: "add them to the roadmap").** Stage 4, not before 1.0. Of the 9 languages MiniPrint lists, one has no proper driver here: YHK. Facts and sources: `PRINTER-PROTOCOLS.md` §15.
+1. **YHK** (`YHK-xxxx`, sold as anko and others): own small driver with flow control. Today the app takes it for a receipt printer. *Finished when:* a photo and a long strip print whole on a real one (not owned).
+2. **Clabel CT221D** (`CT221D-…`, not on MiniPrint's list; it took the printer for ESC/POS): recognise the name, find the language (TSPL first, a guess). *Finished when:* a connection log shows its channel, then one label prints.
+3. **Names only:** `DOLEWA` → `funny2` (Xiqi), `M100` → `m110` (Print Master / Quyin). Both `unverified`.
+4. **Phomemo M832** (2400-dot class, 300 dpi): already in `PRINTERS.md` §2 row 6, new source added.
+
 **Side jobs, never blocking stage 1:** stable link for friends (1.5, 1.5b) · real Roll / mod / settings exports as test data (1.4, needed before stage 5).
 
 **One progress number after 1.0:** the size of `legacy/` (CI refuses growth).
