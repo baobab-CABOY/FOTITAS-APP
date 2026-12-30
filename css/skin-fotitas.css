@@ -128,7 +128,7 @@ html[data-theme="fotitas"] body :is(#tabGrid,#lfGrid)>.tab-card.open>.tab-body{b
 html[data-theme="fotitas"] .tab-card>.tab-body .mk-tabs{background:color-mix(in srgb,var(--tint) 8%,var(--card))!important}
 
 /* wide screens: Print stays a button, not a banner. On its side the phone has no room for the mascot on the Roll */
-@media (min-width:700px){html[data-theme="fotitas"] .cta-row button.zinester-print{flex:0 1 300px;margin-right:auto}}
+@media (min-width:700px){html[data-theme="fotitas"] .cta-row button.zinester-print{flex:0 1 300px!important;margin-right:auto}}
 html[data-theme="fotitas"] body.blk.blk-side:has(#emptyArt[hidden]):not(.blk-rolled) #rollCard:not(.roll-full)::before{content:none}
 
 /* he waits behind the SNAP button */
