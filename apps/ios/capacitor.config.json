@@ -1,0 +1,6 @@
+{
+  "appId": "com.fotitas.app",
+  "appName": "FOTITAS",
+  "webDir": "www",
+  "ios": { "path": "xcode", "contentInset": "never" }
+}
