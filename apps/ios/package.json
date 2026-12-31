@@ -1,0 +1,18 @@
+{
+  "name": "fotitas-ios",
+  "private": true,
+  "type": "module",
+  "description": "iPhone shell around the FOTITAS web app (ROADMAP stage 1, card 2.13). See README.md.",
+  "scripts": {
+    "web": "node scripts/copy-web.mjs",
+    "sync": "node scripts/copy-web.mjs && cap sync ios",
+    "copy": "node scripts/copy-web.mjs && cap copy ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

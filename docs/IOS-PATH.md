@@ -1,7 +1,7 @@
 # FOTITAS iOS-first path (Xcode, native BLE, App Store)
 
 Started 2026-12-14 (Claude, owner request: "first will be an iOS app, pass all Apple requirements, BLE, built in Xcode so I can test on my phone; future proof, easy to fix, all platforms + online, secure database that can upgrade").
-Order of work: `ROADMAP.md` stages 1–3. This file is the Mac setup and the Apple table. Capacitor with today's plain files; no React needed. Nothing here is built yet. Every step ends with a test on the owner's iPhone + a real printer.
+Order of work: `ROADMAP.md` stages 1–3. This file is the Mac setup and the Apple table. Capacitor with today's plain files; no React needed. Stage 1 is built and opens in the simulator (2026-12-31, `apps/ios/README.md`); **no print from it yet**. Every step ends with a test on the owner's iPhone + a real printer.
 
 ## 1. The choice in one line
 
@@ -31,7 +31,7 @@ How Claude reaches Xcode: **Claude Code on the Mac** + Apple's Xcode MCP bridge 
 
 1. Xcode → Settings → Components: iOS platform installed. Settings → Accounts: add the Apple ID (Personal Team).
 2. Terminal: `xcode-select -p` shows `/Applications/Xcode.app/...` (else `sudo xcode-select -s /Applications/Xcode.app`), then `sudo xcodebuild -license accept`.
-3. Homebrew (brew.sh), then `brew install node git` (Node LTS for Vite/Capacitor).
+3. Node LTS and the GitHub tool `gh`. On the owner's Mac (2026-12-31): Node 26.15.1 and gh 2.108.0 from their official downloads, in `~/.local` (no Homebrew, no admin password).
 4. Claude Code: install from https://docs.claude.com (Claude Code → Install), sign in with the same Claude account.
 5. Xcode → Settings → Intelligence → turn on "Allow external agents to use Xcode tools"; Terminal: `claude mcp add --transport stdio xcode -- xcrun mcpbridge`, check with `claude mcp list`. Xcode asks to allow the connection at each new session.
 6. `git clone https://github.com/baobab-CABOY/FOTITAS-APP.git ~/Developer/FOTITAS-APP`, then run `claude` inside that folder (it reads AGENTS.md).
@@ -50,9 +50,9 @@ Capacitor is installed per project by `npm install`; our Bluetooth plugin lives 
 
 | Rule | What FOTITAS does | Status |
 |---|---|---|
-| Built with a current Xcode (iOS 27 SDK from April 2027) | Xcode 27.3 on the owner's Mac | To do (stage 1) |
-| Permission texts (Info.plist) | `NSBluetoothAlwaysUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, in EN + FR | To do (stage 1) |
-| Privacy manifest | `PrivacyInfo.xcprivacy` for the app; plugins must ship theirs | To do (stage 1) |
+| Built with a current Xcode (iOS 27 SDK from April 2027) | Xcode 27.3 on the owner's Mac | Builds for the simulator (2026-12-31) |
+| Permission texts (Info.plist) | `NSBluetoothAlwaysUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, in EN + FR (+ ES) | Written (2026-12-31), not yet seen on a phone |
+| Privacy manifest | `PrivacyInfo.xcprivacy` for the app; plugins must ship theirs | App file added (2026-12-31): no tracking, nothing collected. Check again before 1.0 |
 | App Privacy labels | 1.0: nothing collected, if nothing leaves the phone. 1.1: username, posts | To do (stages 2, 3) |
 | 4.2 minimum functionality | Bundled offline app + native BLE, camera, share, files | Plan above |
 | 1.2 user content | Report, block, hide (done); posting filter + 24 h review routine | 1.1, not in 1.0. Partly (LAUNCH-CHECKLIST A7) |
@@ -63,7 +63,7 @@ Capacitor is installed per project by `npm install`; our Bluetooth plugin lives 
 | 2.5 hidden features | Community code is **left out** of 1.0, not switched off inside it | Stage 2 |
 | 5.2.1 other brands | No printer brand on the store page or its images; model names inside the app and on the website, "not affiliated" | Stage 2 |
 | Hardware needed | Video of a real iPhone pairing and printing | Stage 2, owner films |
-| Export compliance | Standard HTTPS only → `ITSAppUsesNonExemptEncryption = NO` | Stage 1 |
+| Export compliance | Standard HTTPS only → `ITSAppUsesNonExemptEncryption = NO` | Set (2026-12-31) |
 | Privacy policy URL + support URL | Needed in App Store Connect | LAUNCH-CHECKLIST A1, A3 |
 | Background Bluetooth | Not requested unless needed (avoids review questions) | Decision: off |
 

@@ -1,3 +1,6 @@
+## iPhone app, first build (2026-12-31, Claude; not released)
+- 📱 `apps/ios/`: today's app in an iPhone shell with our own Bluetooth plugin (card 2.13). Opens in the simulator; **no real print yet**. The web app is unchanged.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.
