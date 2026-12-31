@@ -59,6 +59,27 @@ Checklist for 1.1:
 
 "Momentum" is the owner's call. Suggested signal: 1.0 is out for two weeks with no serious printing bug.
 
+## 2b. Works for real people: reliability checks
+
+Owner, 2026-12-31: add what matters. A demo that works once is not a product. These are checks on what exists, not new features; a check that fails is a real bug and falls under the scope rule. FOTITAS works mostly on the phone, so live chat machinery (open connections, "online" dots) is not needed.
+
+**Before 1.0 (stage 2)**
+- [ ] **Double actions.** Print, Save or Delete tapped twice, or a second action during the first: one result, never two prints, two pictures or a stuck button.
+- [ ] **Printer data arrives whole and in order.** Printer switched off, out of paper, out of range or phone locked in the middle of a print: the app says so, stops cleanly, and the next print is right.
+- [ ] **Bad days.** No internet, very slow internet, phone storage full, app closed while saving: no picture is lost, and the message is clear.
+- [ ] **Updates keep old work.** Pictures, `.fotitas` files and settings from older versions open after an update (needs the exports of card 1.4).
+- [ ] **We learn about crashes.** Read Apple's own crash reports (TestFlight and App Store), which need no new service. They may miss errors inside the web page part; anything more is still undecided (§7b).
+
+**Before accounts and cloud are in the iPhone app (1.1, stage 3)**
+- [ ] **Private stays private.** Automatic tests with two accounts and a visitor: nobody can open, change or delete someone else's pictures, settings or recovery email. Run on every database change.
+- [ ] **Two devices agree.** Save, change and delete on two devices, also offline and at the same time: a deleted picture never comes back, a new one never disappears, no doubles.
+- [ ] **A backup that was really restored.** Database **and** picture files (a database backup does not contain the pictures), restored once into an empty project, with the steps written down.
+- [ ] **Security review done**, and every fix that came out of it is live with its own test.
+
+**While growing**
+- [ ] **From the first 1,000 accounts, once a month:** storage used and its cost, slowest screens, printer models that fail most. 100,000 people with a full 10 MB each is about 1 TB.
+- [ ] **Before 100,000 users:** a paid review by an experienced engineer. Nothing is built for 1 million before that.
+
 ## 3. The parts
 
 Four groups. An app is a selection of parts. Arrows go one way: Apps → groups; no group knows an app.
