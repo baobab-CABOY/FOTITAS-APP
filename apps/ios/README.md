@@ -24,4 +24,4 @@ In Xcode: scheme **App**, choose the iPhone, Run. First time on a phone: target 
 **Known limit:** a write longer than the link allows is refused, never cut. The link size is in the app log after connecting. A few TiMini recipes (`seznikneo`, `fl01`, `a33`, `p7`) use 183 bytes and would fail on a 182-byte link; their bytes were not changed.
 
 **Not here yet (stage 2):** save / share, remembered printer, screen awake while printing, phone locked during a print, Community left out.
-`com.fotitas.app` is a working name for the app id; it becomes final only when the app is created in App Store Connect.
+Test builds (Debug) use the app id `com.fotitas.app.dev`, so the free Apple ID never claims `com.fotitas.app`, the working name for the store.
