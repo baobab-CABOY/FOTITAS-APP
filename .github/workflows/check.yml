@@ -55,3 +55,4 @@ jobs:
       - run: python3 tests/stack.py
       - run: python3 tests/roll_cloud.py
       - run: python3 tests/people.py 6
+      - run: python3 tests/frame_maker.py

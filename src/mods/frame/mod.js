@@ -7,7 +7,7 @@ defineMod({
   ownPicture: false,   /* it works on your picture; it does not make another one */
   off: () => { $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); },
   again: () => frameBack(),
-  tabs: {Style: 'frame frameThick', Text: 'caption framePos stampOpt stampDate frameFont frameAlign frameSize'},
+  tabs: {Style: 'frame btnFrameMaker frameThick', Text: 'caption framePos stampOpt stampDate frameFont frameAlign frameSize'},
   help: () => ({t: 'Frame', what: 'Put a border and your text around the picture: instant film, cinema stub, film, stamp, receipt, comic and more. Choose the font, size and where the text sits.',
     pic: HSVG('<rect x="55" y="12" width="90" height="86" rx="3"/><rect x="65" y="20" width="70" height="56" fill="#111"/>'),
     ideas: ['Instant film + a name for party guests.', 'Receipt frame with the date for a diary.', 'Comic frame + "POW!" on a pet photo.']}),
@@ -57,6 +57,7 @@ defineMod({
         </label>
         <label class="sl" id="stampDateRow" hidden>Your date<input id="stampDate" type="date"></label>
       </div>
+      <button type="button" class="pill" id="btnFrameMaker">🎨 Make your own frame</button>
       <label class="sl" for="caption">Text</label>
       <input id="caption" placeholder="Your text (shows in the frame)" maxlength="42">
       <div class="grid3" style="margin-top:4px">

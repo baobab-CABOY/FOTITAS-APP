@@ -1,4 +1,10 @@
 {
+ "Make your own frame": "Fais ton propre cadre",
+ "My frames": "Mes cadres",
+ "My frame": "Mon cadre",
+ "Frame maker": "Créateur de cadres",
+ "Opening the frame maker…": "Ouverture du créateur de cadres…",
+ "The frame maker could not load. Check the internet and try again.": "Le créateur de cadres n’a pas pu s’ouvrir. Vérifie internet et réessaie.",
  "0 = single square (4.8 cm). Enter e.g. 300 for a continuous 3 m strip.": "0 = un seul carré (4,8 cm). Mets par ex. 300 pour une bande continue de 3 m.",
  "1 slow · 3 normal · 5 fast": "1 lent · 3 normal · 5 rapide",
  "1 slow · 5 fast": "1 lent · 5 rapide",

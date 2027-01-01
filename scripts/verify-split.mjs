@@ -26,7 +26,11 @@ const LOCAL = /^(?:legacy|i18n|css|src)\//;
 const hash = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 10);
 const refs = [...page.matchAll(/(?:src|href)="((?:legacy|i18n|css|src)\/[^"?]+)(?:\?v=([^"]*))?"/g)];
 
+// the frame maker is loaded later, by src/mods/frame/own.js: one hash for its whole folder
+const MAKER = 'src/mods/frame/maker', OWN = path.join(root, 'src/mods/frame/own.js'), makerHash = () => { const h = crypto.createHash('sha256'); for(const f of fs.readdirSync(path.join(root, MAKER)).sort()) h.update(f).update(fs.readFileSync(path.join(root, MAKER, f))); return h.digest('hex').slice(0, 10); }, RE_V = /(FRAME_MAKER_V = ')(\w+)(')/;
+
 if(args.includes('--stamp')){
+  fs.writeFileSync(OWN, fs.readFileSync(OWN, 'utf8').replace(RE_V, (m, a, b, c) => a + makerHash() + c));
   page = page.replace(/((?:src|href)=")((?:legacy|i18n|css|src)\/[^"?]+)(?:\?v=[^"]*)?"/g, (m, a, f) => `${a}${f}?v=${hash(f)}"`);
   fs.writeFileSync(indexPath, page);
   console.log('verify-split: stamped', refs.length, 'files');
@@ -35,6 +39,8 @@ if(args.includes('--stamp')){
 
 let fails = 0;
 const check = (ok, msg) => { if(!ok){ fails++; console.log('FAIL', msg); } };
+
+check((RE_V.exec(fs.readFileSync(OWN, 'utf8')) || [])[2] === makerHash(), 'src/mods/frame/own.js: FRAME_MAKER_V is not the hash of ' + MAKER + ' (run --stamp)');
 
 // 1. every split file exists, is linked once, and its ?v= is its current hash (no stale copy in Bluefy's cache)
 const onDisk = ['css', 'i18n', 'legacy'].flatMap(d => fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d)).filter(f => /\.(js|css)$/.test(f)).map(f => d + '/' + f) : []);

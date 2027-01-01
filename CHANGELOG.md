@@ -1,3 +1,6 @@
+## Frame maker (waiting for the owner's merge; no version number yet)
+- 🎨 **Make your own frame**, in the Frame mod: new ideas by mood or in words, living edges, shapes, torn and melting edges, papers, lines, stickers (app icons, rolls, emoji, the icon library), objects, words, freehand, a person's own picture. Own frames are in the Frame menu, in SD, HD and colour. The 23 old frames give exactly the same dots. Loaded only when used (`src/mods/frame/maker/`). **Not proven:** a real iPhone, paper.
+
 ## V1.10.0 (2026-12-25, Claude; the owner's update list of 25 December, for a demo)
 - 🌸 **A clean start:** a new phone, "Just try it" and a new account begin with Kawaii and 7 mods (Sticker, Banner, Funny Mirror, Sketch, Frame, Paper & labels, Connect). Whoever already uses FOTITAS keeps their look and mods (`src/app/starter.js`).
 - 🔢 **TRANSFORM mods stack without hit or miss.** Decoupage starts on any picture, Funny Mirror and Sketch no longer throw away what is under them, a Doodle becomes a step when you close it, Pixel Art follows the picture under it.
