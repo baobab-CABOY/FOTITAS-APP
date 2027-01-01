@@ -32,3 +32,8 @@ function haikuCard2(photo, h, shape){
 }
 /* HD: drawn again, bigger (src/core/hd-canvas.js) */
 haikuCard2 = hdFn(haikuCard2);
+
+/* V2.0: TRANSFORM: the card is made from the picture on the stage, as a step of the stack. Without a picture, or with words only, it is a picture of its own, as before. */
+const haikuWords = () => ({l: [$('hkL1').value, $('hkL2').value, $('hkL3').value], by: $('hkName').value, where: $('hkWhere').value});
+const haikuStep = el => haikuCard2($('hkPic').checked ? scaleTo(el, 800) : null, haikuWords(), $('hkShape').value);
+function haikuShow(){ if(window.fotQuiet && Date.now() < window.fotQuiet) return; if(!(src && src.mod === 'beta' && src.bm === 'haiku') && STK.step('haiku')) return; send(haikuCard2(null, haikuWords(), $('hkShape').value), 'Haiku', true); }

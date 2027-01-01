@@ -1,0 +1,47 @@
+'use strict';
+/* THE MENU (owner, 2027-01-01: "my settings is ugly, completely redone, integrated in the main menu", "a space for accessing all of the root mods", "the debug thing").
+   One sheet with pages: Menu → Account · Settings · Tools · Advanced and debug. Where the old page had a working form (account, debug), the form itself moves in here while the page is open: nothing is rebuilt, nothing is lost.
+   Colours: any of the themes gives its five roles to the new screens (RV.colours), always dark enough or light enough to read. */
+if(window.RV && RV.on){
+  const {T, el, ico, I, btn, sheet, shut, hostIn} = RV.kit, root = document.documentElement;
+  const item = (i, t, f, r, c) => { const x = el('button', 'rv-item' + (c ? ' ' + c : ''), '', f); x.append(ico(I[i]), el('b', '', t)); if(r) x.append(el('span', '', r)); return x; }, go = f => () => { shut(); f(); };
+  const group = (t, ...k) => { const g = el('section', 'rv-group'); if(t) g.append(el('h3', '', t)); g.append(...k.filter(Boolean)); return g; };
+
+  /* ---- colours: five roles from any theme ---- */
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }, con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const rgb = h => { h = h.slice(1); if(h.length === 3) h = [...h].map(q => q + q).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }, hex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), sat = c => Math.max(...c) - Math.min(...c), W = [255, 255, 255], K = [0, 0, 0];
+  const FOLD = {cobalt: '#2846e1', navy: '#14206b', pink: '#ff4896', pale: '#ffb3d3', cream: '#faf6ea'};
+  function roles(key){ const b = $('stylePanel').querySelector('[data-theme="' + key + '"] i'); if(key === 'fold' || !b) return FOLD; const l = (b.getAttribute('style').match(/#[0-9a-f]{3,6}\b/gi) || []).map(rgb); if(l.length < 2) return FOLD;
+    const byL = l.slice().sort((p, q) => lum(p) - lum(q)), byS = l.slice().sort((p, q) => sat(q) - sat(p)); let dark = byL[0], main = byS[0], hot = byS.find(c => c !== main && sat(c) > 40) || main, light = byL[byL.length - 1];
+    while(con(dark, W) < 12) dark = mix(dark, K, .12); main = main.slice(); let n = 0; while(con(main, W) < 5 && n++ < 40) main = mix(main, K, .06); if(con(main, dark) < 1.35) main = mix(main, W, .14); hot = hot.slice(); n = 0; while(con(hot, dark) < 5 && n++ < 40) hot = mix(hot, W, .07); if(sat(hot) < 30) hot = mix(hot, [255, 200, 120], .35); const pale = mix(hot, W, .55); light = mix(light, W, .55); n = 0; while(con(light, dark) < 11 && n++ < 30) light = mix(light, W, .2);
+    return {cobalt: hex(main), navy: hex(dark), pink: hex(hot), pale: hex(pale), cream: hex(light)}; }
+  RV.colours = function(key){ const r = roles(key); RV.roles = r; RV.colour = key; Object.entries(r).forEach(([k, v]) => { if(r === FOLD) root.style.removeProperty('--' + k); else root.style.setProperty('--' + k, v); }); root.setAttribute('data-theme', 'fold'); const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = r.cream; };
+  { const s0 = setTheme; setTheme = function(t){ s0.apply(this, arguments); RV.colours(t); }; let t = 'fold'; try{ if(localStorage.getItem('fotitasThemeMine')) t = localStorage.getItem('fotitasTheme') || 'zine'; }catch(_){} RV.colours(t); }
+
+  /* ---- pages ---- */
+  const lang = {en: 'English', fr: 'Français', es: 'Español'};
+  function menu(){ sheet('rvMenu', 'Menu', b => { const inn = !!ACCT.user;
+      if(!inn){ const k = el('div', 'rv-safe'); k.append(el('b', '', 'Keep your Roll safe'), el('p', '', 'A free account keeps your pictures in your own cloud.')); const r = el('div', 'rv-two'); r.append(el('button', 'rv-mid', 'Create account', () => { account(); $('btnGoNew').click(); }), el('button', 'rv-mid', 'Sign in', () => { account(); $('btnGoIn').click(); })); k.append(r); b.append(k); }
+      b.append(group('', inn && item('user', 'My account', account, ACCT.user.name || ACCT.user.display || ''), item('printer', 'Printer and paper', go(() => RV.go('print', true)), RV.linked() ? dev.name || '' : T('None')), item('people', 'Community', go(() => commOpen())), item('cloud', 'My cloud', go(() => { ACCT.user ? window.cloudOpenRoll() : account(); }), inn ? '' : T('Off')), item('search', 'Search', go(() => $('btnSearch').click()))),
+        group('', item('wrench', 'Tools', tools, T('Paper, fonts, tests…')), item('shop', 'Mod Store', go(() => RV.open('tabModCard')), $('modCount').textContent), item('cog', 'Settings', settings), item('bug', 'Advanced and debug', debug)),
+        group('', item('help', 'How it works', go(() => { RV.tipsAgain(); RV.intro(); })), item('again', 'Start fresh', go(() => fotiAsk('↺ ' + T('Start fresh?'), T('The picture and its mods go away. Your Roll stays.'), [[T('Start fresh'), () => { appReset(); setTimeout(() => RV.go('make'), 300); }, 'danger'], [T('Cancel')]])))));
+      const v = el('p', 'rv-ver', 'FOTITAS ' + RV.version); v.setAttribute('data-noi18n', ''); b.append(v); }); }
+  function settings(){ sheet('rvSettings', 'Settings', b => {
+      const c = el('div', 'rv-colours'), cur = RV.colour; [['fold', 'Fold-out'], ...[...$('stylePanel').querySelectorAll('[data-theme]')].map(q => [q.dataset.theme, q.textContent.trim()])].forEach(([k, n]) => { const r = roles(k), q = el('button', '', '', () => { try{ localStorage.setItem('fotitasThemeMine', '1'); }catch(_){} setTheme(k, true); try{ acctSettingsSoon(); }catch(_){} c.querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', String(z === q))); }), d = el('i'); d.style.background = 'linear-gradient(90deg,' + r.navy + ' 25%,' + r.cobalt + ' 25% 50%,' + r.pink + ' 50% 75%,' + r.cream + ' 75%)'; q.append(d, el('span', '', n)); q.setAttribute('aria-pressed', String(k === cur)); c.append(q); });
+      const l = el('div', 'rv-lang'); l.setAttribute('data-noi18n', ''); Object.entries(lang).forEach(([k, n]) => { const x = el('button', '', n, () => { window.__i18n.setLang(k); settings(); RV.repaint(); }); x.setAttribute('aria-pressed', String(window.__i18n.lang === k)); l.append(x); });
+      b.append(group('Language', l), group('Colours', c, item('paint', 'Make my own skin', go(() => RV.open('tabSkinCard')))),
+        group('Printing', item('printer', 'Speed, heat and idle time', debug), item('paper', 'Paper and labels', go(() => RV.open('tabPaperCard')))),
+        group('These screens', item('help', 'Show the tips again', go(() => { RV.tipsAgain(); RV.go('make'); })), item('back', 'Back to the old screens', () => { location.search = '?classic'; })),
+        (() => { const v = el('p', 'rv-ver', 'Drawings in Frame: Fluent Emoji (Microsoft, MIT), Hero Patterns (Steve Schoger, MIT), Tabler Icons (MIT), old engravings (public domain). Photo of the cup: Rachel Michetti, CC0.'); v.setAttribute('data-noi18n', ''); return v; })()); }, menu); }
+  /* every ROOT mod, and the ones you make yourself */
+  const ICON = {tabPaperCard: 'paper', tabFontCard: 'word', tabSkinCard: 'paint', tabPrinterWizCard: 'printer', tabAutotestCard: 'test', tabTestprintsCard: 'grid', tabUserModCard: 'puzzle', tabModCard: 'shop'};
+  function tools(){ sheet('rvTools', 'Tools', b => { const row = m => { const x = el('button', 'rv-tool', '', go(() => RV.open(m.id))), d = el('span'); x.dataset.mod = m.id; d.append(el('b', '', m.name.replace(/^\W+/u, '')), el('small', '', m.desc)); x.append(ico(I[ICON[m.id] || 'tools'], 28), d); return x; }, all = MODS.filter(m => ['root', 'store'].includes(m.cat)), pr = ['tabPaperCard', 'tabPrinterWizCard', 'tabAutotestCard', 'tabTestprintsCard'];
+      b.append(group('Printer', ...pr.map(i => all.find(m => m.id === i)).filter(Boolean).map(row)), group('Yours', ...all.filter(m => !pr.includes(m.id)).concat(MODS.filter(m => m.cat === 'diy')).map(row)), group('', item('shop', 'Mod Store', go(() => RV.open('tabModCard')), $('modCount').textContent))); }, menu); }
+  function debug(){ sheet('rvDebug', 'Advanced and debug', b => { b.classList.add('rv-old'); b.append(el('p', 'rv-sub', 'For testing printers. If you are not sure, leave it as it is.')); hostIn(b, $('advConsoleBody'), true); }, menu); setTimeout(() => { const l = $('log'); if(l) l.scrollTop = l.scrollHeight; }, 50); }
+  /* the account: the real forms. Anything in the app that asks to sign in comes here too */
+  let acct = false; const account = () => acctShow(); function page(){ acct = true; sheet('rvAccount', 'My account', b => { b.classList.add('rv-old'); hostIn(b, document.querySelector('#acctOverlay > .acct-box'), false, () => { acct = false; $('acctOverlay').hidden = true; }); }, menu); if($('acctOverlay').hidden) $('acctOverlay').hidden = false; }
+  { const a0 = acctShow; acctShow = function(){ const r = a0.apply(this, arguments); if(!acct) page(); return r; };
+    new MutationObserver(() => { const o = $('acctOverlay'), here = document.getElementById('rvAccount'); if(!o.hidden && !here && !acct) page(); else if(o.hidden && here && acct){ acct = false; shut(); RV.repaint(); } }).observe($('acctOverlay'), {attributes: true, attributeFilter: ['hidden']}); }
+  { const t = $('btnToggleConsole'); t.addEventListener('click', e => { e.stopImmediatePropagation(); debug(); }, true); }
+  Object.assign(RV, {menu, settings, tools, debug, account}); RV.version = '2.0 test 2';
+}

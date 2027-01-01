@@ -45,7 +45,7 @@ $('stylePanel').addEventListener('click', e => { const b = e.target.closest('but
 
 /* ---------- Mod Store (V1.3.4): show / hide modules. Hiding never deletes anything. ---------- */
 const MODS = modList();   /* each mod says who it is in src/mods/<id>/mod.js */
-const MOD_CATS = {all: 'All', make: '📷 MAKE', transform: '🔁 TRANSFORM', shape: '🖼 SHAPE', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', diy: '🧩 DIY'};   /* V1.8.4: pipeline categories (docs/DECISIONS.md 2026-12-14) */
+const MOD_CATS = {all: 'All', make: '📷 MAKE', transform: '🔁 TRANSFORM', experience: '🎨 EXPERIENCES', root: '⚙️ ROOT', diy: '🧩 DIY'};   /* V1.8.4: pipeline categories (docs/DECISIONS.md 2026-12-14) */
 let modCat = 'all';
 const MOD_MIN = ['tabZineCard', 'tabBoothCard'];
 let modsOff = [];

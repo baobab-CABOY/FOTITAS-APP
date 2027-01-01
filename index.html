@@ -57,7 +57,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FOTITAS — Zinester Print Lab V1.10.0</title>
+<script src="src/app/shell/early.js?v=28c9dfb6ef"></script>
 <link rel="stylesheet" href="css/app.css?v=0f3f25b03f">
+<link rel="stylesheet" href="css/shell.css?v=ce6bde0dde">
 </head>
 <body>
 
@@ -452,30 +454,28 @@
         <div class="paper-sheet" id="paperSheet">
           <canvas id="view" width="384" height="240"></canvas>
         </div>
-        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>
-#emptyImg .lgL{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:44px;text-anchor:middle}
-#emptyImg .lgT{font:700 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3px;fill:var(--fg);text-anchor:middle}
-#emptyImg .lgS{fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#emptyImg .lgTape{fill:var(--warn);opacity:.55}
+        <div id="emptyArt" aria-hidden="true"><div id="emptyPaper"><svg id="emptyImg" class="lgSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 216" role="img" aria-label="FOTITAS"><style>
+.lgSvg .lgL{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:44px;text-anchor:middle}
+.lgSvg .lgT{font:700 10px/1 "American Typewriter","Courier New",monospace;letter-spacing:3px;fill:var(--fg);text-anchor:middle}
+.lgSvg .lgS{fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lgSvg .lgTape{fill:var(--warn);opacity:.55}
 /* V1.7.2: the tilt (SVG transform attribute on .lgP>g) and the pop-in (CSS transform on the inner .lgIn) are on separate
    elements. On the same element Safari/iOS re-centred the tilt and scattered the letters; Chrome dropped the tilt. */
-#emptyImg .lgIn{transform-box:fill-box;transform-origin:center;animation:lgPop .5s cubic-bezier(.3,1.6,.5,1) both}
-#emptyImg .lgP>g:nth-child(2) .lgIn{animation-delay:.07s}#emptyImg .lgP>g:nth-child(3) .lgIn{animation-delay:.14s}#emptyImg .lgP>g:nth-child(4) .lgIn{animation-delay:.21s}
-#emptyImg .lgP>g:nth-child(5) .lgIn{animation-delay:.28s}#emptyImg .lgP>g:nth-child(6) .lgIn{animation-delay:.35s}#emptyImg .lgP>g:nth-child(7) .lgIn{animation-delay:.42s}
-#emptyImg .lgPeace{transform-box:fill-box;transform-origin:center;animation:lgSpin 6s ease-in-out 1s infinite}
-#emptyImg .lgSpark{transform-box:fill-box;transform-origin:center;animation:lgTw 1.8s ease-in-out infinite}
-#emptyImg .lgWink{transform-box:fill-box;transform-origin:center;animation:lgBlink 4s steps(1) infinite}
-#emptyImg .lgBob{animation:lgBob 2.4s ease-in-out infinite}
+.lgSvg .lgIn{transform-box:fill-box;transform-origin:center;animation:lgPop .5s cubic-bezier(.3,1.6,.5,1) both}
+.lgSvg .lgP>g:nth-child(2) .lgIn{animation-delay:.07s}.lgSvg .lgP>g:nth-child(3) .lgIn{animation-delay:.14s}.lgSvg .lgP>g:nth-child(4) .lgIn{animation-delay:.21s}
+.lgSvg .lgP>g:nth-child(5) .lgIn{animation-delay:.28s}.lgSvg .lgP>g:nth-child(6) .lgIn{animation-delay:.35s}.lgSvg .lgP>g:nth-child(7) .lgIn{animation-delay:.42s}
+.lgSvg .lgSpark{transform-box:fill-box;transform-origin:center;animation:lgTw 1.8s ease-in-out infinite}
+.lgSvg .lgWink{transform-box:fill-box;transform-origin:center;animation:lgBlink 4s steps(1) infinite}
+.lgSvg .lgBob{animation:lgBob 2.4s ease-in-out infinite}
 @keyframes lgPop{from{opacity:0;transform:scale(.2) rotate(-20deg)}to{opacity:1;transform:none}}
-@keyframes lgSpin{0%,80%{transform:none}90%{transform:rotate(25deg)}100%{transform:none}}
 @keyframes lgTw{0%,100%{transform:scale(1)}50%{transform:scale(.55) rotate(30deg)}}
 @keyframes lgBlink{0%,90%{transform:none}92%,97%{transform:scaleY(.1)}}
 @keyframes lgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){#emptyImg *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lgSvg *{animation:none!important}}
 </style>
 <g class="lgP">
 <g transform="rotate(-7 52 86)"><g class="lgIn"><rect x="31" y="58" width="42" height="56" rx="2" fill="var(--accent)"/><text class="lgL" x="52" y="103" fill="var(--card)" style="font-family:Impact,'Arial Black',sans-serif">F</text><rect class="lgTape" x="40" y="52" width="24" height="9" transform="rotate(8 52 56)"/></g></g>
-<g transform="rotate(5 96 84)"><g class="lgIn"><circle cx="96" cy="84" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><g class="lgPeace"><circle cx="96" cy="84" r="14" fill="none" stroke="var(--accent2)" stroke-width="4"/><path d="M96 70V98M96 84L86 94M96 84L106 94" fill="none" stroke="var(--accent2)" stroke-width="4" stroke-linecap="round"/></g></g></g>
+<g transform="rotate(5 96 84)"><g class="lgIn"><circle cx="96" cy="84" r="22" fill="var(--card)" stroke="var(--fg)" stroke-width="2.4"/><circle cx="96" cy="84" r="11.5" fill="none" stroke="var(--accent2)" stroke-width="9"/></g></g>
 <g transform="rotate(-3 140 88)"><g class="lgIn"><rect x="121" y="61" width="38" height="54" fill="var(--fg)"/><text class="lgL" x="140" y="105" fill="var(--bg)" style="font-family:Georgia,'Times New Roman',serif;font-style:italic">T</text></g></g>
 <g transform="rotate(8 180 86)"><g class="lgIn"><rect x="164" y="60" width="32" height="52" fill="var(--card)" stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3"/><text class="lgL" x="180" y="102" fill="var(--fg)" style="font-family:'Marker Felt','Chalkboard SE','Comic Sans MS',cursive">I</text></g></g>
 <g transform="rotate(-6 220 87)"><g class="lgIn"><rect x="200" y="62" width="40" height="52" rx="10" fill="var(--accent2)"/><text class="lgL" x="220" y="104" fill="var(--card)" style="font-family:'American Typewriter','Courier Prime','Courier New',Courier,monospace">T</text></g></g>
@@ -806,8 +806,8 @@
 <script src="src/core/mods/controls.js?v=0c3597fc93"></script>
 <script src="src/core/mods/host.js?v=5a68f80dc8"></script>
 <script src="src/mods/look/mod.js?v=f731fc1e06"></script>
-<script src="src/mods/frame/mod.js?v=51b45e018c"></script>
-<script src="src/mods/strip/mod.js?v=e227e5b901"></script>
+<script src="src/mods/frame/mod.js?v=c0109ad138"></script>
+<script src="src/mods/strip/mod.js?v=0005b18ffe"></script>
 <script src="src/mods/mural/mod.js?v=6e0726f674"></script>
 <script src="src/mods/dexp/mod.js?v=9e4b0de883"></script>
 <script src="src/mods/sticker/mod.js?v=a470375cc7"></script>
@@ -817,11 +817,11 @@
 <script src="src/mods/pixel/mod.js?v=04df5b8650"></script>
 <script src="src/mods/endless/mod.js?v=cd5d4ef981"></script>
 <script src="src/mods/stereo/mod.js?v=bdf1c6d94c"></script>
-<script src="src/mods/sticker-sheet/mod.js?v=0845e2b325"></script>
+<script src="src/mods/sticker-sheet/mod.js?v=06cc7cfe4e"></script>
 <script src="src/mods/receipts/mod.js?v=b941b9c534"></script>
 <script src="src/mods/smear/mod.js?v=c10178f1cb"></script>
 <script src="src/mods/sketch/mod.js?v=d0dd30c997"></script>
-<script src="src/mods/haiku/mod.js?v=e4fb288dc6"></script>
+<script src="src/mods/haiku/mod.js?v=5ba8b73c06"></script>
 <script src="src/mods/doodle/mod.js?v=a2edbbefa7"></script>
 <script src="src/mods/blend/mod.js?v=ddf3f0b6b4"></script>
 <script src="src/mods/connect/mod.js?v=31cc110ed6"></script>
@@ -859,15 +859,15 @@
 <script src="legacy/01g-roll.js?v=ce30787266"></script>
 <script src="legacy/01h-print.js?v=f07a72b3a2"></script>
 <script src="legacy/01i-live-reset.js?v=62704b6a65"></script>
-<script src="src/app/starter.js?v=58fa0db853"></script>
-<script src="legacy/01j-shell.js?v=826458a8a8"></script>
+<script src="src/app/starter.js?v=d4a7f4a8c2"></script>
+<script src="legacy/01j-shell.js?v=20819a92c2"></script>
 <script src="legacy/01k-profiles.js?v=0a0e80fc2e"></script>
 <script src="legacy/01l-help.js?v=224fff24fe"></script>
 <script src="src/mods/decoupage/decoupage.js?v=296fba9d67"></script>
 <script src="legacy/01m-community.js?v=407f90ebcc"></script>
 <script src="legacy/01n-cloud.js?v=3c11c60d6a"></script>
 <script src="src/mods/selfomaton/selfomaton.js?v=7c0cefa330"></script>
-<script src="src/mods/pixel/pixel.js?v=08f3e11420"></script>
+<script src="src/mods/pixel/pixel.js?v=daec6b8171"></script>
 <script src="src/mods/kid/kid.js?v=9a88dd3806"></script>
 <script src="legacy/01o-end.js?v=5c37ec6ad3"></script>
 <script src="src/core/lab-kit.js?v=ff1c74e0c9"></script>
@@ -878,15 +878,15 @@
 <script src="legacy/02b-old-lab.js?v=b7db2402b6"></script>
 <script src="src/mods/sketch/sketch.js?v=a3b6c817db"></script>
 <script src="src/mods/haiku/haiku.js?v=b8f251a9b4"></script>
-<script src="src/mods/sticker-sheet/builder.js?v=bb636b1c86"></script>
+<script src="src/mods/sticker-sheet/builder.js?v=79aaf5e47f"></script>
 <script src="src/mods/receipts/receipts.js?v=9f88ff459c"></script>
 <script src="src/mods/smear/more.js?v=7e493951f7"></script>
 <script src="legacy/02c-old-ascii.js?v=e605da0df6"></script>
 <script src="src/mods/sketch/sketch2.js?v=18036e6148"></script>
-<script src="src/mods/haiku/haiku2.js?v=ead253992e"></script>
+<script src="src/mods/haiku/haiku2.js?v=1a6c27b24b"></script>
 <script src="src/mods/mirror/mirror.js?v=bd4945a2ba"></script>
 <script src="src/mods/doodle/doodle.js?v=08d84e604f"></script>
-<script src="legacy/02d-lab-wiring.js?v=a0c79ca9a5"></script>
+<script src="legacy/02d-lab-wiring.js?v=8127334983"></script>
 <script src="src/mods/blend/blend.js?v=da84a159fc"></script>
 <script src="src/mods/zine/zine.js?v=f94a8ac27d"></script>
 
@@ -915,6 +915,7 @@
 <script src="src/mods/generators/jigsaw.js?v=d748c8c81a"></script>
 <script src="src/mods/generators/memory.js?v=86aeb134d6"></script>
 <script src="src/mods/generators/shader.js?v=9ef630a11e"></script>
+<script src="src/mods/generators/tiny.js?v=a152272c29"></script>
 <script src="legacy/08c-lab-list.js?v=197e265bd5"></script>
 <script src="src/mods/paper/paper.js?v=312d4c5a71"></script>
 <script src="legacy/08d-search.js?v=8ce84dc44d"></script>
@@ -928,7 +929,7 @@
 <script src="legacy/08f-tour.js?v=7736299ad3"></script>
 <script src="src/mods/mask/mask.js?v=f4e84846b9"></script>
 <script src="legacy/08g-end.js?v=3af918759b"></script>
-<script src="i18n/data.js?v=1897124e7a"></script>
+<script src="i18n/data.js?v=563edb1dc3"></script>
 <script id="i18n" src="legacy/09-i18n.js?v=9698a41588"></script>
 <script src="legacy/10a-session.js?v=3ff42d9b06"></script>
 <script src="src/mods/story/story.js?v=ccc43292a7"></script>
@@ -964,17 +965,29 @@
 <script src="src/app/picker.js?v=37405d6c10"></script>
 <script src="src/library/sync.js?v=a456eb2c47"></script>
 <script src="src/core/mods/hd.js?v=ada50c48b9"></script>
-<script src="src/core/mods/stack.js?v=ff509b5d79"></script>
+<script src="src/core/mods/stack.js?v=feee25205a"></script>
 <script src="src/mods/autotest/autotest.js?v=0226078bc1"></script>
 <script src="src/mods/testprints/testprints.js?v=582a146828"></script>
-<script src="src/mods/thermocolor/thermocolor.js?v=f63f47d65d"></script>
+<script src="src/mods/thermocolor/thermocolor.js?v=7532d97c5a"></script>
 <script src="src/mods/thermocolor/back.js?v=f2c3e3fed8"></script>
 <script src="src/mods/look/auto.js?v=b11f72b22e"></script>
 <script src="src/app/hd-switch.js?v=0f682745e2"></script>
 <script src="src/core/mods/panel.js?v=79244585fe"></script>
-<script src="src/app/undo.js?v=a184920131"></script>
-<script src="src/app/blocks.js?v=7cf27afba8"></script>
+<script src="src/mods/look/pad.js?v=d333c202bb"></script>
+<script src="src/app/undo.js?v=d4c0d921c6"></script>
+<script src="src/app/blocks.js?v=69b26a93bb"></script>
 <script src="src/library/roll.js?v=e6c216992a"></script>
 <script src="src/app/stage.js?v=2e19fb8717"></script>
+<script src="src/app/shell/previews.js?v=976dd83ff4"></script>
+<script src="src/app/shell/pal.js?v=196fff78b4"></script>
+<script src="src/mods/frame/pick.js?v=991863fd1c"></script>
+<script src="src/app/shell/moment.js?v=a66d1f2950"></script>
+<script src="src/app/shell/intro.js?v=bb3c582eb0"></script>
+<script src="src/app/shell/kit.js?v=6dbfca566a"></script>
+<script src="src/app/shell/wheel.js?v=144ccca485"></script>
+<script src="src/app/shell/crop.js?v=6b9e71c889"></script>
+<script src="src/app/shell/look.js?v=d165b747a7"></script>
+<script src="src/app/shell/menu.js?v=93722461c6"></script>
+<script src="src/app/shell/shell.js?v=7b86b2a4ed"></script>
 </body>
 </html>

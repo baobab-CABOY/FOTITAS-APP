@@ -2,7 +2,7 @@
 defineMod({
   id: 'sticker-sheet', card: 'tabStickerSheetCard', icon: '🔖', name: 'Sticker Sheet',
   desc: 'Grids of stickers or a collage, thermal or A4 PDF',
-  family: 'shape',
+  family: 'transform',
   on: () => bmOn('sticker'),
   tabs: {Photos: '^btnStkLib stkThumbs', Style: 'stkLayout stkShape stkCols stkRows stkGap stkOut', Finish: 'stkCut stkFill stkFilter stkSizeInfo ^btnStkPdf'},
   root: '.bpanel',
@@ -18,8 +18,8 @@ defineMod({
       <div class="grid2">
         <label class="sl">Layout<select id="stkLayout"><option value="stickers" selected>Stickers in a grid</option><option value="g22">Collage 2 × 2</option><option value="v2">Collage 2 stacked</option><option value="v3">Collage 3 stacked</option><option value="h2">Collage side by side</option><option value="l12">Collage 1 big + 2</option><option value="l21">Collage 2 + 1 big</option><option value="big">Collage 1 big + 3</option><option value="pile">Polaroid pile</option></select></label>
         <label class="sl">Shape<select id="stkShape"><option value="circle" selected>Circle</option><option value="round">Rounded</option><option value="square">Square</option><option value="heart">Heart</option><option value="star">Star</option></select></label>
-        <label class="sl">Grid: columns<select id="stkCols"><option value="1">1 · Large</option><option value="2">2 · Medium</option><option value="3" selected>3 · Small</option><option value="4">4</option><option value="5">5</option><option value="6">6 · Tiny</option></select></label>
-        <label class="sl">Rows<select id="stkRows"><option value="0" selected>As many as photos</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
+        <label class="sl">Grid: columns<select id="stkCols"><option value="1">1 · Large</option><option value="2" selected>2 · Medium</option><option value="3">3 · Small</option><option value="4">4</option><option value="5">5</option><option value="6">6 · Tiny</option></select></label>
+        <label class="sl">Rows<select id="stkRows"><option value="0">As many as photos</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
         <label class="sl">Spacing <b id="stkGapV">16</b><input id="stkGap" type="range" min="0" max="40" value="16"></label>
         <label class="sl">Paper<select id="stkOut"><option value="thermal" selected>Thermal roll (48 mm)</option><option value="pdf">PDF · A4 sheet</option></select></label>
       </div>

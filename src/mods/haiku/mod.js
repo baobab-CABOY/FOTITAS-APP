@@ -2,7 +2,7 @@
 defineMod({
   id: 'haiku', card: 'tabHaikuCard', icon: '🌸', name: 'Haiku',
   desc: 'Your haiku with a photo, 8 layouts',
-  family: 'shape',
+  family: 'transform',
   on: () => bmOn('haiku'),
   tabs: {Text: '^btnHkNew hkL1 hkL2 hkL3 hkName', Style: 'hkWhere hkFont hkShape hkPic'},
   root: '.bpanel',

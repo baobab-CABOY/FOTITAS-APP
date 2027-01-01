@@ -45,6 +45,7 @@
     root.style.setProperty('--blkSide', Math.min(76, Math.max(36, 60 * size)) + 'vw');
     const o = overWas = over(), free = H - rh - HEAD - 12;
     picH = Math.round(sd ? Math.max(90, H - 8 - o) : c ? Math.max(90, Math.min(free - 110, Math.max(150, free * 2 / 3 * size)) - o) : Math.max(110, H * .42 * size));
+    if(window.RV && RV.on && !flat){ const r = RV.stageH && RV.stageH(c, o, rh + HEAD); if(r) picH = Math.round(r); }   /* V2.0 screens: src/app/shell */
     unit = sd ? innerWidth * .6 : c ? free * 2 / 3 : H * .42;
     root.style.setProperty('--blkPic', px(picH));
     try{ if(PX.on) pxView(); fitView(); redraw(); }catch(_){}

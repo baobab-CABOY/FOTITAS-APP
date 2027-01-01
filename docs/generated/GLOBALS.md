@@ -9,6 +9,7 @@ None.
 
 ## Per file
 
+- `src/app/shell/early.js` (0)
 - `src/app/channel.js` (0)
 - `src/engine/transport/web.js` (0)
 - `src/engine/transport/serial.js` (0)
@@ -92,12 +93,12 @@ None.
 - `legacy/02b-old-lab.js` (2): asciiArt, collage
 - `src/mods/sketch/sketch.js` (2): boxBlur, sketch
 - `src/mods/haiku/haiku.js` (3): haikuCard, haikuPick, hkFS
-- `src/mods/sticker-sheet/builder.js` (6): stickerSheet2, stkA4, stkList, stkOpts, stkPdf, stkRebuild
+- `src/mods/sticker-sheet/builder.js` (7): stickerSheet2, stkA4, stkList, stkOpts, stkPdf, stkRebuild, stkStep
 - `src/mods/receipts/receipts.js` (8): rcAddLine, rcLive, rcLoad, rcSave, rcText, rcTill, rcTotal, rcUi
 - `src/mods/smear/more.js` (3): smLong, smRadial, smSlices
 - `legacy/02c-old-ascii.js` (0)
 - `src/mods/sketch/sketch2.js` (3): despeck, minF, sketch2
-- `src/mods/haiku/haiku2.js` (1): haikuCard2
+- `src/mods/haiku/haiku2.js` (2): haikuCard2, haikuShow
 - `src/mods/mirror/mirror.js` (9): fmKaleido, fmMake1, fmPick, fmPicture, fmSlices, fmTunnel, fmUi, fmWindow, funnyMirror
 - `src/mods/doodle/doodle.js` (10): dpBake, dpDot, dpKeep, dpOverlay, dpPt, dpSeg, dpShow, dpSync, dpWire2, dpZoom
 - `legacy/02d-lab-wiring.js` (2): init, showMod
@@ -128,6 +129,7 @@ None.
 - `src/mods/generators/jigsaw.js` (0)
 - `src/mods/generators/memory.js` (0)
 - `src/mods/generators/shader.js` (0)
+- `src/mods/generators/tiny.js` (0)
 - `legacy/08c-lab-list.js` (0)
 - `src/mods/paper/paper.js` (3): lpLoad, lpSetSize, lpSync
 - `legacy/08d-search.js` (5): srchBuild, srchClose, srchNorm, srchOpen, srchRender
@@ -185,7 +187,19 @@ None.
 - `src/mods/look/auto.js` (2): lookAuto, lookAutoRun
 - `src/app/hd-switch.js` (0)
 - `src/core/mods/panel.js` (2): modPanel, modReveal
+- `src/mods/look/pad.js` (0)
 - `src/app/undo.js` (0)
 - `src/app/blocks.js` (0)
 - `src/library/roll.js` (0)
 - `src/app/stage.js` (0)
+- `src/app/shell/previews.js` (0)
+- `src/app/shell/pal.js` (0)
+- `src/mods/frame/pick.js` (0)
+- `src/app/shell/moment.js` (0)
+- `src/app/shell/intro.js` (0)
+- `src/app/shell/kit.js` (0)
+- `src/app/shell/wheel.js` (0)
+- `src/app/shell/crop.js` (0)
+- `src/app/shell/look.js` (0)
+- `src/app/shell/menu.js` (0)
+- `src/app/shell/shell.js` (0)

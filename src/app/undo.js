@@ -44,6 +44,8 @@
     zine: {get(){ return window.z8State ? window.z8State.get(id) : null; }, set(m){ if(m && window.z8State) window.z8State.set(m); }}
   };
 
+  UNDO.made = MADE;
+
   /* ---- one step ---- */
   const strip = () => stripSaved ? [stripSaved.n, stripSaved.gap] : [selectedStrips, posterGap];
   const place = () => ({rot, mirror, sidewaysBanner, currentZoom, cropCx, cropCy, lookX, lookY, canvasW, canvasH, viewRaw});
