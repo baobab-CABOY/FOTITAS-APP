@@ -25,7 +25,7 @@ function init(){
   ['stkLayout', 'stkShape', 'stkCols', 'stkRows', 'stkCut', 'stkFill', 'stkOut'].forEach(i => on(i, 'change', stkRebuild)); on('stkGap', 'input', stkRebuild);
   on('stkFilter', 'change', () => { viewRaw = !$('stkFilter').checked; try{ liveFxSync(); }catch(_){} draw(); });
   on('btnStkPdf', 'click', stkPdf);
-  thumbs(B.stk, 'stkThumbs', () => {});
+  thumbs(B.stk, 'stkThumbs', () => {}); window.stkThumbs2 = () => thumbs(B.stk, 'stkThumbs', () => {});
   /* 2 Receipts: always live */
   rcLoad();
   RC_PRESETS.forEach(([ic, t, p]) => { const b = pillBtn(ic + ' ' + t.toLowerCase()); b.title = p.toFixed(2); b.addEventListener('click', () => rcAddLine(1, t, p)); $('rcPresets').appendChild(b); });
@@ -70,7 +70,8 @@ function init(){
   /* Funny Mirror: live on the photo */
   /* Dec 9: the mirror is a colour pre-filter: the look (dithering) comes after it, live on the camera and on photos */
   let fmMode = 'bulge';
-  const fmMake = () => { const f = cv => fmPicture(cv, fmMode, +$('fmAmt').value, +$('fmPos').value); f.mod = 'mirror'; return f; };
+  window.FMODE = {get: () => fmMode, set: k => { fmMode = k; }};
+  const fmMake = () => { const M = fmMode, f = cv => fmPicture(cv, M, +$('fmAmt').value, +$('fmPos').value); f.mod = 'mirror'; return f; };
   const fmApply = () => { if(window.fotQuiet && Date.now() < window.fotQuiet) return;   /* V1.8.4: Reset / start-up re-fire sliders: they must not switch the mirror on */
     fmUi(fmMode);
     preFx = fmMake();

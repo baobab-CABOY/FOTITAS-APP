@@ -1,7 +1,7 @@
 'use strict';
 /* LITTLE PICTURES that show what a mod does before you choose it (owner, 2026-12-31: "the picture for the mod shows very quickly what the mod does").
    TRANSFORM mods are shown on YOUR picture; MAKE mods on two sample photos. They are sketches of the effect, made fast and small: the real mod runs when you choose it.
-   RV.preview(cardId, picture) → canvas in printer dots. Sample photos: cat = scikit-image "chelsea" (CC0), raccoon = SciPy "face" (public domain). */
+   RV.preview(cardId, picture) → canvas in printer dots. Samples: daisy = our own drawing, cup = Rachel Michetti, CC0 (owner, 2027-01-01: no cat). */
 { const W = 176, H = 220, mkc = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const pen = (w = W, h = H) => { const c = mkc(w, h), x = c.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = x.strokeStyle = '#000'; x.lineJoin = x.lineCap = 'round'; return [c, x]; };
   const fill = (x, im, dx, dy, dw, dh, fy = .35) => { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(dw / iw, dh / ih), sw = dw / k, sh = dh / k; x.drawImage(im, (iw - sw) / 2, (ih - sh) * fy, sw, sh, dx, dy, dw, dh); };
@@ -13,11 +13,11 @@
     x.putImageData(im, 0, 0); return c; };
   RV.dots = dots; RV.cv = mkc; RV.fill = fill;
 
-  const pics = {cat: null, raccoon: null};
+  const pics = {daisy: null, cup: null};
   RV.samples = pics; RV.ready = Promise.all(Object.keys(pics).map(k => new Promise(r => { const i = new Image(); i.onload = () => { pics[k] = i; r(); }; i.onerror = r; i.src = 'src/app/shell/img/' + k + '.jpg'; })));
 
   const gen = (id, over) => (c, x, p, A) => { const g = typeof GEN !== 'undefined' && GEN[id]; if(!g) return false; const o = {}; (g.controls || []).forEach(k => { o[k.k] = k.v === undefined ? '' : k.v; }); const out = g.render(Object.assign(o, over), g.photo ? p || A : null); if(!out) return false; const k = Math.min(W / out.width, H / out.height); x.imageSmoothingQuality = 'high'; x.drawImage(out, (W - out.width * k) / 2, (H - out.height * k) / 2, out.width * k, out.height * k); };
-  const shelf = {   /* (canvas, pen, your picture or null, cat, raccoon) */
+  const shelf = {   /* (canvas, pen, your picture or null, daisy, cup) */
     /* TRANSFORM */
     tabMirrorCard(c, x, p){ const [a, y] = pen(); fill(y, p, 0, 0, W, H); x.drawImage(funnyMirror(a, 'bulge', 78, 38, 0, true), 0, 0, W, H); },
     tabFrameCard(c, x, p){ x.save(); heart(x, W / 2, H / 2 + 6, 74); x.clip(); fill(x, p, 4, 24, W - 8, H - 44); x.restore(); x.lineWidth = 5; heart(x, W / 2, H / 2 + 6, 76); x.stroke(); [[20, 24, 9], [W - 22, 30, 11], [26, H - 26, 11], [W - 24, H - 24, 8]].forEach(q => { heart(x, ...q); x.fill(); }); },
@@ -32,17 +32,17 @@
     /* MAKE */
     tabDexpCard(c, x, p, A, B){ fill(x, A, 0, 0, W, H); x.globalCompositeOperation = 'multiply'; x.globalAlpha = .55; x.translate(W, 0); x.scale(-1, 1); fill(x, B, 0, 0, W, H); },
     tabBlendCard(c, x, p, A, B){ fill(x, A, 0, 0, W, H); const [b, y] = pen(); fill(y, B, 0, 0, W, H); y.globalCompositeOperation = 'destination-in'; const g = y.createLinearGradient(W * .42, 0, W * .58, 0); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000f'); y.fillStyle = g; y.fillRect(0, 0, W, H); x.drawImage(b, 0, 0); },
-    tabPanoCard(c, x, p, A, B){ for(let i = 0; i < 3; i++){ x.save(); x.beginPath(); x.rect(14, 6 + i * 71, W - 28, 66); x.clip(); x.drawImage(B, 100 + i * 50, 60 + i * 120, 420, 190, 14, 6 + i * 71, W - 28, 66); x.restore(); x.lineWidth = 2; x.strokeRect(14, 6 + i * 71, W - 28, 66); } },
+    tabPanoCard(c, x, p, A, B){ for(let i = 0; i < 3; i++){ x.save(); x.beginPath(); x.rect(14, 6 + i * 71, W - 28, 66); x.clip(); x.drawImage(A, 20 + i * 20, 60 + i * 130, 420, 190, 14, 6 + i * 71, W - 28, 66); x.restore(); x.lineWidth = 2; x.strokeRect(14, 6 + i * 71, W - 28, 66); } },
     tabSmearCard(c, x, p, A){ const [a, y] = pen(W + 80, H); fill(y, A, 0, 0, W + 80, H); for(let r = 0; r < H; r += 2) x.drawImage(a, 40 + 36 * Math.sin(r / 26) * Math.min(1, r / 70), r, W, 2, 0, r, W, 2); },
-    tabStoryCard(c, x, p, A){ x.lineWidth = 2; fill(x, A, 12, 12, W - 24, 138); x.strokeRect(12, 12, W - 24, 138); x.font = '15px "Special Elite", Courier, monospace'; x.textAlign = 'center'; x.fillText(T('One morning,'), W / 2, 178); x.fillText(T('the cat knew.'), W / 2, 200); },
+    tabStoryCard(c, x, p, A){ x.lineWidth = 2; fill(x, A, 12, 12, W - 24, 138); x.strokeRect(12, 12, W - 24, 138); x.font = '15px "Special Elite", Courier, monospace'; x.textAlign = 'center'; x.fillText(T('One morning,'), W / 2, 178); x.fillText(T('it all bloomed.'), W / 2, 200); },
     tabOpticCard(c, x){ x.lineWidth = 4; for(let r = 4; r < 160; r += 9){ x.beginPath(); x.ellipse(W / 2 + Math.sin(r / 20) * 12, H / 2, r, r * .9, r / 60, 0, 7); x.stroke(); } },
     tabWeirdCard(c, x){ x.lineWidth = 3; for(let i = -4; i < 30; i++){ x.beginPath(); for(let k = 0; k <= W; k += 6) x.lineTo(k, i * 9 + Math.sin(k / 18 + i / 3) * 16 * Math.sin(i / 5)); x.stroke(); } },
     tabBannerCard(c, x){ x.save(); x.translate(W / 2, H / 2); x.rotate(Math.PI / 2); x.textBaseline = 'middle'; big(x, 'HOLA!', 0, 6, 120, 210); x.restore(); },
     tabReceiptCard(c, x){ x.font = '700 15px "Courier Prime", Courier, monospace'; x.textAlign = 'center'; x.fillText('* ' + T('GOOD DAY') + ' *', W / 2, 30); x.textAlign = 'left'; [[T('Coffee'), '2.50'], [T('Long walk'), '0.00'], [T('One hug'), '0.00'], [T('Cake'), '4.00']].forEach(([a, b], i) => { x.textAlign = 'left'; x.fillText(a, 12, 64 + i * 24); x.textAlign = 'right'; x.fillText(b, W - 12, 64 + i * 24); }); x.fillRect(12, 156, W - 24, 2); for(let i = 0; i < 46; i++) if(i * 7 % 5 < 3) x.fillRect(18 + i * 3, 172, 2, 34); },
-    tabUsefulCard(c, x){ big(x, T('To do'), W / 2, 44, 40); x.lineWidth = 3; x.textAlign = 'left'; x.font = '600 15px "Instrument Sans", sans-serif'; [T('Feed the cat'), T('Feed it again'), T('Buy paper'), T('Call mum')].forEach((t, i) => { x.strokeRect(14, 66 + i * 36, 18, 18); if(i < 2){ x.beginPath(); x.moveTo(17, 74 + i * 36); x.lineTo(23, 81 + i * 36); x.lineTo(34, 62 + i * 36); x.stroke(); } x.fillText(t, 42, 81 + i * 36, 126); }); },
+    tabUsefulCard(c, x){ big(x, T('To do'), W / 2, 44, 40); x.lineWidth = 3; x.textAlign = 'left'; x.font = '600 15px "Instrument Sans", sans-serif'; [T('Water the plants'), T('Drink some too'), T('Buy paper'), T('Call mum')].forEach((t, i) => { x.strokeRect(14, 66 + i * 36, 18, 18); if(i < 2){ x.beginPath(); x.moveTo(17, 74 + i * 36); x.lineTo(23, 81 + i * 36); x.lineTo(34, 62 + i * 36); x.stroke(); } x.fillText(t, 42, 81 + i * 36, 126); }); },
     tabZineCard(c, x, p, A){ const star = r => { x.beginPath(); for(let i = 0; i < 20; i++){ const q = i % 2 ? r * .84 : r, a = i / 20 * 6.283; x.lineTo(W / 2 + Math.cos(a) * q, H / 2 + Math.sin(a) * q); } x.closePath(); }; x.fillStyle = '#000'; star(86); x.fill(); x.save(); star(76); x.clip(); fill(x, A, 8, 20, W - 16, H - 40); x.restore(); x.fillStyle = '#fff'; x.fillRect(22, 168, W - 44, 30); x.fillStyle = '#000'; big(x, T('STAY WILD'), W / 2, 191, 25, 124); },
     /* EXPERIENCE */
-    tabStripCard(c, x, p, A, B){ for(let i = 0; i < 3; i++) x.drawImage(B, 20 + i * 150, 60, 150, 560, 6 + i * 57, 8 + i % 2 * 8, 50, H - 24); },
+    tabStripCard(c, x, p, A, B){ for(let i = 0; i < 3; i++) x.drawImage(A, 20 + i * 150, 20, 150, 560, 6 + i * 57, 8 + i % 2 * 8, 50, H - 24); },
     tabBookletCard(c, x, p, A, B){ x.lineWidth = 3; x.strokeRect(8, 30, 80, 160); x.strokeRect(88, 30, 80, 160); fill(x, B, 14, 36, 68, 90); big(x, 'ZINE', 48, 168, 34, 66); x.font = '9px monospace'; x.textAlign = 'left'; for(let i = 0; i < 12; i++) x.fillRect(96, 44 + i * 11, i % 4 === 3 ? 36 : 62, 3); },
     tabSelfoCard(c, x, p, A, B){ [A, B, A].forEach((q, i) => { x.save(); x.beginPath(); x.rect(38, 8 + i * 69, 100, 62); x.clip(); if(i === 2){ x.translate(W, 0); x.scale(-1, 1); } fill(x, q, 38, 8 + i * 69, 100, 62); x.restore(); }); },
     tabKidCard(c, x, p, A){ x.lineWidth = 7; x.beginPath(); x.arc(W / 2, 100, 74, 0, 7); x.stroke(); x.save(); x.beginPath(); x.arc(W / 2, 100, 66, 0, 7); x.clip(); fill(x, A, 20, 32, 136, 136); x.restore(); big(x, T('PRINT ME'), W / 2, 208, 30); },
@@ -51,7 +51,7 @@
     tabTinyGenCard: gen('tiny', {text: 'you are\nloved'}), tabBadgeGenCard: gen('badge', {name: 'Mochi', line: '♥'})};
   const cache = new Map();
   RV.preview = function(id, pic){ const own = pic && ['transform', 'shape', 'diy'].includes((MODS.find(m => m.id === id) || {}).cat), key = id + (own ? '' : LANG); if(!own && cache.has(key)) return cache.get(key);
-    const [c, x] = pen(), A = pics.cat, B = pics.raccoon, p = pic || A, g = /^tab(\w+)GenCard$/.exec(id); let done = false;
+    const [c, x] = pen(), A = pics.daisy, B = pics.cup, p = pic || A, g = /^tab(\w+)GenCard$/.exec(id); let done = false;
     if(A && B) try{ const f = shelf[id] || (g && gen(g[1][0].toLowerCase() + g[1].slice(1))); if(f) done = f(c, x, p, A, B) !== false; }catch(e){ log('Preview ' + id + ': ' + (e && e.message || e), 'warn'); }
     if(!done){ x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.font = '84px sans-serif'; x.textAlign = 'center'; x.fillText((MODS.find(m => m.id === id) || {icon: '✦'}).icon, W / 2, 136); }
     dots(c); if(!own && done) cache.set(key, c); return c; };

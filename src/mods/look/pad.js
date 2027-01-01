@@ -1,8 +1,9 @@
 'use strict';
 /* THE TOUCH PAD OF LOOK (V2.0, owner's vote: "love this UI, use it for the Look mod to quickly see the effect of sliders and adjust").
    Left ↔ right = contrast, up ↕ down = light or dark. It moves the two sliders that were always there (ct, br), so Undo, the Roll and saved looks know nothing new.
+   The new screens have their own two pads: src/app/shell/look.js.
    And every look shows itself on your own picture, small, before you choose it. */
-{ const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x) e.textContent = x; return e; };
+if(!(window.RV && RV.on)){ const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x) e.textContent = x; return e; };
   const pad = el('div', 'lk-pad'), dot = el('i'), lab = [['n', 'Lighter'], ['s', 'Darker'], ['w', 'Softer'], ['e', 'Stronger']].map(([k, t]) => el('span', 'lk-' + k, t)); pad.id = 'lkPad'; pad.tabIndex = 0; pad.setAttribute('role', 'application'); pad.setAttribute('aria-label', 'Light and contrast: drag, or use the arrow keys'); pad.append(el('b'), ...lab, dot);
   const bar = $('presetBar'), page = bar.closest('.mk-page') || bar.parentElement; page.insertBefore(pad, page.firstElementChild);
   const set = (id, v) => { const e = $(id); v = Math.round(Math.max(-80, Math.min(80, v))); if(+e.value === v) return; e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }, sync = () => { dot.style.left = 50 + (+$('ct').value) / 1.6 + '%'; dot.style.top = 50 - (+$('br').value) / 1.6 + '%'; };

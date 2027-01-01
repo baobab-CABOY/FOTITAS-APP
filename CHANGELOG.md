@@ -10,6 +10,16 @@
 - The word BETA is gone; Doodle and the 11 generators are ordinary mods.
 - Tests: `people.py` (real taps in random order), `roll_cloud.py` (two phones, one pretend cloud). **Not proven:** the real cloud server, a real iPhone, paper.
 
+## V2.0 test 2 (2027-01-01, Claude; the owner's voice review; NOT live until the owner says "merge")
+- 🎡 **First screen = a wheel** you turn with your thumb: Live, Transform, Make, Experience, Roll, Community. The paper that comes out of it shows what you can do there. No cat: the samples are our own daisies and a coffee cup (CC0).
+- 📷 **The camera is its own screen**: only the picture, Photo · Photobooth · Scanline, close, shutter, flip. No steps, no side tools, no black bars. The word "Transform" crosses the screen when the picture arrives there.
+- 🔗 **A real chain** (`src/core/mods/stack.js`, `STK.free`): every mod you add is its own link with its own settings, the same mod as often as you like. Sketch, Thermocolor, Pixel Art and Funny Mirror are links like the others. No mod switches the Look off any more: it is always last. "How much" lets the picture underneath shine through. Another photo can go through the same chain. Thermocolor prints one plate per ink, with the later mods on it. The classic screens keep the old rules.
+- ✂️ **Crop**: a real box with corners, shapes, turn and mirror, for the photo (before the mods) or the result (after them). A crop is a link too.
+- 🎨 **Look**: two pads for two thumbs, named after the settings they move, ▲▼ for the other settings. One box per shader, no second list. Normal / Inverted. Auto without a message.
+- ☰ **Menu** with pages: Account, Settings (26 colour sets for the new screens), Tools (every ROOT mod), Advanced and debug. Printer kind by hand and "every Bluetooth device" are on the Print screen.
+- 🖨 The print animation draws the paper in one piece (it was cut in slices that showed as lines). The dots sent to the printer are the same as in V1.10 for the same photo.
+- HD button gone from the picture (Export still has it). Undo, redo and help are in the head of an open mod.
+
 ## V2.0 test (2026-12-31, Claude; the new screens; NOT live until the owner says "merge")
 - 🧭 Three steps, always in sight: **Make → Transform → Print** (`src/app/shell/`, `css/shell.css`). The engine, the mods, the Roll and the printer code underneath did not change. `?classic` = the screens of V1.10, `?new` = back.
 - 🎬 First minute: three touches and you have made, transformed and "printed" a cat. The print pal explains one thing at a time, right above it, once.

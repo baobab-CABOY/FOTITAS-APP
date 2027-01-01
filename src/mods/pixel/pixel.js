@@ -167,13 +167,13 @@ function pxPower(on){
   if(on){
     if(stream) stopCam();
     PX.prevSrc = src && src.mod !== 'pixel' ? src : null; PX.prevLook = currentLookKey;
-    if(typeof applyLook === 'function') applyLook('off');
+    if(!STK.free && typeof applyLook === 'function') applyLook('off');   /* the chain: the Look is always last, no mod switches it off */
     $('pxWrap').parentNode.insertBefore(pxHome, $('pxWrap')); $('pxStageHost').prepend($('pxWrap'));
     if(!PX.d.some(v => v) && !pxFromPhoto(true)) pxRender();
     pxSync(); scrollToStage();
   } else {
     pxHome.parentNode.insertBefore($('pxWrap'), pxHome);
-    if(PX.prevLook && typeof applyLook === 'function') applyLook(PX.prevLook);
+    if(!STK.free && PX.prevLook && typeof applyLook === 'function') applyLook(PX.prevLook);
     src = PX.prevSrc; PX.prevSrc = null; if(src) draw(); else { last = null; schedule(); } updTabDots();
   }
 }

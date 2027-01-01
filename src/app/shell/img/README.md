@@ -1,1 +1,1 @@
-cat.jpg: "Chelsea", scikit-image, CC0. raccoon.jpg: SciPy `datasets.face`, public domain. roll, sleep, peek: the FOTITAS roll, from our own character maker.
+cup.jpg: coffee cup by Rachel Michetti (Pikolo Espresso Bar), from scikit-image, CC0. daisy.jpg: our own drawing. roll, sleep, peek: the FOTITAS roll, from our own character maker.
