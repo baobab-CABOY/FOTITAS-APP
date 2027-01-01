@@ -15,7 +15,7 @@
 - 🎬 First minute: three touches and you have made, transformed and "printed" a cat. The print pal explains one thing at a time, right above it, once.
 - 📷 Make: "What shall we make today?" Live, Gallery, Roll, or a MAKE mod shown by its picture. First start: double exposure, mural, time smear, short story, people bingo, name badges, face blend + funny mirror, frame, haiku, doodle.
 - 🔁 Transform: one place opens with every mod on your own picture; under the picture you slide them into another order (the picture is made again), switch on or off, take away (`STK.step`, `move`, `remove`). Frame, Haiku and Sticker Sheet are TRANSFORM now; Strip is an EXPERIENCE; the SHAPE family is empty.
-- 🖼 Frame = the new frame maker: every frame on your picture, "Make my own frame". Old frames in saved pictures still open. Loaded only when opened.
+- 🖼 Frame = the new frame maker (the files of pull request #71): every frame on your picture, "Make my own frame". Old frames in saved pictures still open. Loaded only when opened.
 - 🎨 Look: touch pad for light and contrast, and every look on your own picture. ✉️ New mod: Tiny message (rub-down letters).
 - 🖨 Print: paper first, "Find my printer", and the moment the picture comes out, following the real job, with Stop, cooling down, and a 6-second clip to share made on the phone.
 - ✏️ The logo has no peace sign in the O any more.

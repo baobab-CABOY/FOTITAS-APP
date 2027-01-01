@@ -3,6 +3,10 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"This phone has no space left for frames. Delete some under Mine.": "Plus de place pour les cadres sur ce téléphone. Supprimes-en dans Les miens.",
+"My frames": "Mes cadres",
+"My frame": "Mon cadre",
+"Frame maker": "Créateur de cadres",
 "The camera did not open. Allow it in your browser, or use Gallery.": "L’appareil photo ne s’est pas ouvert. Autorise-le dans ton navigateur, ou utilise la galerie.",
 "Hold me upright, please.": "Tiens-moi debout, s’il te plaît.",
 "Search": "Rechercher",
@@ -2830,6 +2834,10 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"This phone has no space left for frames. Delete some under Mine.": "Este teléfono no tiene espacio para más marcos. Borra algunos en Los míos.",
+"My frames": "Mis marcos",
+"My frame": "Mi marco",
+"Frame maker": "Crea tu marco",
 "The camera did not open. Allow it in your browser, or use Gallery.": "La cámara no se abrió. Permítela en tu navegador o usa la galería.",
 "Hold me upright, please.": "Tenme derecho, por favor.",
 "Search": "Buscar",

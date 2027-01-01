@@ -254,7 +254,7 @@
   add('sun-corners', 'Four suns', { pad: 11, cut: C('plaque'), lines: [l('solid', 1, .4)], corners: [co('rays', 24, 1)] });
   add('dot-corners', 'Dot pyramids', { pad: 7, lines: [l('solid', .7)], corners: [co('dots', 27, 7.5, 'all')], fit: 'around', halo: .8 });
   add('curl-corners', 'Curlicues', { pad: 9, corners: [co('curl', 32, 1.5)], lines: [l('solid', .5, .4)] });
-  add('zigzag-lines', 'Missoni', { pad: 12, lines: [l('zigzag', 2, 2.6), l('zigzag', 2, 5.2), l('zigzag', 2, 7.8)] });
+  add('zigzag-lines', 'Zigzag knit', { pad: 12, lines: [l('zigzag', 2, 2.6), l('zigzag', 2, 5.2), l('zigzag', 2, 7.8)] });
   add('pearl-oval', 'Cameo', { pad: 12, cut: C('oval'), lines: [l('pearls', 2.8, 3), l('double', 1, 6.4)] });
   add('piano-keys', 'Piano keys', { pad: 9, lines: [l('piano', 3.6, 3.8)] });
   add('ruler', 'Ruler', { pad: 8, lines: [l('ticks', 2.6, .4)] });
