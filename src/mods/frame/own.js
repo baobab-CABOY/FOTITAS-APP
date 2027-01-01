@@ -2,7 +2,7 @@
 /* FRAME MAKER in the app: "Make your own frame" in the Frame mod. The maker itself is in maker/ (about 6.5 MB), loaded the first time a person opens it or uses one of their frames.
    A frame of a person is the value "fx:<id>" of the Frame menu; the frame itself is in fotitas.frames.v1 on this phone. The old frames are not touched.
    composeWithFrame() stays the only door to the finished picture: SD, HD, colour, strips and every paper width pass here. */
-const FRAME_MAKER_V = '7f26477f62';   /* hash of maker/, written by scripts/verify-split.mjs --stamp: an old copy is never mixed with a new one */
+const FRAME_MAKER_V = '4af51949cf';   /* hash of maker/, written by scripts/verify-split.mjs --stamp: an old copy is never mixed with a new one */
 {
   const KEY = 'fotitas.frames.v1', DIR = 'src/mods/frame/maker/', FILES = ['words', 'engine', 'glyphs', 'patterns', 'art-frames', 'art-strips', 'art-pieces', 'rolls', 'art-studio', 'blocks', 'objects', 'living', 'more', 'frames', 'ideas', 'maker'];
   const T = s => (window.__i18n ? window.__i18n.tr(s) : s), el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt) e.textContent = txt; return e; };
