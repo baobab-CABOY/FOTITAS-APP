@@ -3,6 +3,7 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"The camera did not open. Allow it in your browser, or use Gallery.": "L’appareil photo ne s’est pas ouvert. Autorise-le dans ton navigateur, ou utilise la galerie.",
 "Hold me upright, please.": "Tiens-moi debout, s’il te plaît.",
 "Search": "Rechercher",
 "Make, transform, print": "Créer, transformer, imprimer",
@@ -2829,6 +2830,7 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"The camera did not open. Allow it in your browser, or use Gallery.": "La cámara no se abrió. Permítela en tu navegador o usa la galería.",
 "Hold me upright, please.": "Tenme derecho, por favor.",
 "Search": "Buscar",
 "Make, transform, print": "Crear, transformar, imprimir",

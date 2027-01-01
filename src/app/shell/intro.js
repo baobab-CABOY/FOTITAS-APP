@@ -17,4 +17,4 @@ RV.intro = function(){ document.querySelectorAll('.rv-intro').forEach(e => e.rem
     else { step = 3; pic = RV.cv(352, 440); const x = pic.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(pcv, 0, 0, 352, 440); ov.dataset.step = 'run'; word.textContent = ''; t0 = performance.now(); const x2 = cv.getContext('2d'); await new Promise(r => { const f = now => { if(!ov.isConnected) return r(); const t = (now - t0) / 1000, p = Math.min(1, t / 2.9), d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; } RV.scene(x2, w, h, {pic, p, t, end: p >= 1 ? t - 2.9 : -1, note: T('Printing'), pad: h * .28, sign: ['', '']}); if(t > 4.3) r(); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }); paint(); }
     lock = false; }
   function end(){ cancelAnimationFrame(raf); try{ localStorage.setItem('fotitasIntro2', '1'); localStorage.setItem('fotitasOnboarded', '1'); }catch(_){} ov.classList.add('bye'); setTimeout(() => ov.remove(), 260); RV.go('make'); }
-  paint(); };
+  RV.tipHide(); paint(); };
