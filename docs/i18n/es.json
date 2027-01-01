@@ -1,4 +1,10 @@
 {
+ "Make your own frame": "Haz tu propio marco",
+ "My frames": "Mis marcos",
+ "My frame": "Mi marco",
+ "Frame maker": "Crea tu marco",
+ "Opening the frame maker…": "Abriendo el creador de marcos…",
+ "The frame maker could not load. Check the internet and try again.": "No se pudo abrir el creador de marcos. Revisa internet e inténtalo de nuevo.",
  "0 = single square (4.8 cm). Enter e.g. 300 for a continuous 3 m strip.": "0 = un solo cuadrado (4,8 cm). Pon p. ej. 300 para una tira continua de 3 m.",
  "1 slow · 3 normal · 5 fast": "1 lento · 3 normal · 5 rápido",
  "1 slow · 5 fast": "1 lento · 5 rápido",

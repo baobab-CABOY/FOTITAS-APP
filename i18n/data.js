@@ -3,6 +3,12 @@
    Keep docs/i18n/*.json equal (docs/I18N.md). */
 window.FOTITAS_I18N = {
 "fr": {
+"Make your own frame": "Fais ton propre cadre",
+"My frames": "Mes cadres",
+"My frame": "Mon cadre",
+"Frame maker": "Créateur de cadres",
+"Opening the frame maker\u2026": "Ouverture du créateur de cadres…",
+"The frame maker could not load. Check the internet and try again.": "Le créateur de cadres n’a pas pu s’ouvrir. Vérifie internet et réessaie.",
 "Turns": "Tours",
 "Where: left ↔ right": "Où : gauche ↔ droite",
 "Where: up ↕ down": "Où : haut ↕ bas",
@@ -2692,6 +2698,12 @@ window.FOTITAS_I18N = {
 "What is in your printer. While this is ON, FOTITAS sizes the picture, the canvas and the print job for this paper.": "Ce qu'il y a dans ton imprimante. Tant que c'est ON, FOTITAS adapte l'image, le cadrage et l'impression à ce papier."
 },
 "es": {
+"Make your own frame": "Haz tu propio marco",
+"My frames": "Mis marcos",
+"My frame": "Mi marco",
+"Frame maker": "Crea tu marco",
+"Opening the frame maker\u2026": "Abriendo el creador de marcos…",
+"The frame maker could not load. Check the internet and try again.": "No se pudo abrir el creador de marcos. Revisa internet e inténtalo de nuevo.",
 "Turns": "Vueltas",
 "Where: left ↔ right": "Dónde: izquierda ↔ derecha",
 "Where: up ↕ down": "Dónde: arriba ↕ abajo",
