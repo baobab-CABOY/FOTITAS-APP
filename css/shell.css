@@ -14,6 +14,7 @@ html[data-theme="fold"] .pill.active,html[data-theme="fold"] button.active,html[
 html[data-theme="fold"] input[type=range]{accent-color:#ff4896}
 
 .lgSvg{--warn:#ffb3d3}html.rv .lgSvg .lgTape{opacity:.9}
+.rv-home .lgSvg *{animation:none!important}
 body.rv{overflow-x:hidden;-webkit-tap-highlight-color:transparent;padding:0!important;min-height:100dvh;font-family:"Instrument Sans",system-ui,sans-serif;color:var(--navy);background:var(--pale)!important}
 body.rv>.topbar,body.rv #chalRem,body.rv .cta-row,body.rv #info,body.rv #stageGrip,body.rv #rvFlow .x{display:none!important}
 .rv-i{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
