@@ -15,7 +15,7 @@ async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     pg = await (await b.new_context(viewport={'width':430,'height':900})).new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.add_init_script("localStorage.setItem('fotitasOnboarded','1');localStorage.setItem('fotitaGuest','1');localStorage.setItem('fotitasModsOff','[]');window.confirm=()=>true;")
+    await pg.add_init_script("localStorage.setItem('fotitasOnboarded','1');localStorage.setItem('fotitasShell','classic');localStorage.setItem('fotitaGuest','1');localStorage.setItem('fotitasModsOff','[]');window.confirm=()=>true;")
     await pg.goto(f'http://localhost:8781/index.html'); await pg.wait_for_timeout(2500)
     await pg.evaluate("document.querySelectorAll('#fotiAsk').forEach(e=>e.hidden=true)")
     ids = await pg.evaluate("Object.keys(MOD_ON).filter(id=>$(id) && !$(id).hidden)")

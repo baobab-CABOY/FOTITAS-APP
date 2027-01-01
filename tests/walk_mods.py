@@ -32,7 +32,7 @@ def main():
         b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
         def fresh():
             g = b.new_page(viewport={'width': 390, 'height': 844}); g.errs = []
-            g.on('pageerror', lambda e: g.errs.append((e.stack or str(e))[:260])); g.on('dialog', lambda d: d.dismiss()); g.add_init_script("localStorage.setItem('fotitaGuest','1')")
+            g.on('pageerror', lambda e: g.errs.append((e.stack or str(e))[:260])); g.on('dialog', lambda d: d.dismiss()); g.add_init_script("localStorage.setItem('fotitasShell','classic');localStorage.setItem('fotitaGuest','1')")
             g.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); g.wait_for_timeout(1800); g.evaluate(PHOTO); g.wait_for_timeout(500); return g
         g = fresh(); mods = g.evaluate("[...MODHOST.all.map(m=>[m.id,m.card]), ...Object.keys(GEN).map(k=>['gen-'+k,'tab'+k[0].toUpperCase()+k.slice(1)+'GenCard'])]"); g.close()
         for mid, card in mods:

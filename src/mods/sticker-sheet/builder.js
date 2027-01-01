@@ -23,6 +23,7 @@ function stkRebuild(){
   $('stkGapV').textContent = $('stkGap').value; const o = stkOpts(), isGrid = o.layout === 'stickers';
   ['stkShape', 'stkCols', 'stkRows', 'stkCut', 'stkFill'].forEach(id => { const l = $(id).closest('label'); if(l) l.style.opacity = isGrid ? '' : '.45'; });
   $('btnStkPdf').hidden = o.out !== 'pdf';
+  if(o.out !== 'pdf' && !(window.fotQuiet && Date.now() < window.fotQuiet) && !(src && src.mod === 'beta' && src.bm === 'sticker') && STK.step('sticker-sheet')) return;   /* V2.0: a step, made from the picture on the stage + the photos added here */
   const list = stkList(); if(!list.length){ $('stkSizeInfo').textContent = 'Add photos (or load one on the stage).'; return; }
   if(o.out === 'pdf'){ const a4 = stkA4(list, o), pv = mk(1240, 1754); pv.getContext('2d').drawImage(a4, 0, 0, 1240, 1754); send(pv, 'A4 sheet', true); $('stkSizeInfo').textContent = 'A4 sheet (210 × 297 mm), exactly what the PDF exports.' + (isGrid ? ' Each sticker ' + a4.cellMm.toFixed(1) + ' mm.' : ''); return; }   /* V1.8.1: the stage shows the A4 page */
   if(!isGrid){ send(collage(list, o.layout, Math.max(0, o.gap), 'white', '54'), 'Collage', true); $('stkSizeInfo').textContent = 'Collage: 48 mm wide on the thermal roll.'; return; }
@@ -44,3 +45,7 @@ function stkPdf(){
 }
 /* HD: drawn again, bigger (src/core/hd-canvas.js) */
 stickerSheet2 = hdFn(stickerSheet2);
+
+/* V2.0: TRANSFORM: the picture of the step before, then the photos you added */
+function stkStep(el){ const o = stkOpts(), list = [scaleTo(el, 1000), ...B.stk]; if(o.layout !== 'stickers'){ $('stkSizeInfo').textContent = 'Collage: 48 mm wide on the thermal roll.'; return collage(list, o.layout, Math.max(0, o.gap), 'white', '54'); }
+  const th = stickerSheet2(list, Object.assign({}, o, {out: 'thermal'})); $('stkSizeInfo').textContent = 'Each sticker: ' + th.cellMm.toFixed(1) + ' mm on the thermal roll (' + th.cells + ' stickers, ' + (th.height / 8).toFixed(0) + ' mm of paper)'; return th; }

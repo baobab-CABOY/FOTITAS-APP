@@ -53,5 +53,6 @@ jobs:
       - run: python3 tests/e2e_mods.py
       - run: python3 tests/new_mods.py
       - run: python3 tests/stack.py
+      - run: python3 tests/shell.py
       - run: python3 tests/roll_cloud.py
       - run: python3 tests/people.py 6

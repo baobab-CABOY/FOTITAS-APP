@@ -2,7 +2,7 @@
 defineMod({
   id: 'strip', card: 'tabStripCard', icon: '🎞', name: 'Strip',
   desc: 'One picture in 2 to 10 strips: a big poster',
-  family: 'shape',
+  family: 'experience',
   on: () => !stripSaved && (selectedStrips > 1 || !!posterGap),
   ownPicture: false,   /* it works on your picture; it does not make another one */
   off: () => stripSuspend(),

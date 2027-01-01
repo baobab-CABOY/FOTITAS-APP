@@ -1,16 +1,16 @@
 /* MOD frame · Frame. What the host needs to know; the code is beside this file. Contract: docs/MODS.md */
 defineMod({
   id: 'frame', card: 'tabFrameCard', icon: '🖼', name: 'Frame',
-  desc: 'Borders, stamps and your text around the picture',
-  family: 'shape',
+  desc: 'Hundreds of frames, or make your own',
+  family: 'transform',
   on: () => $('frame').value !== 'none' || $('stampOpt').value !== 'none' || !!$('caption').value.trim(),
   ownPicture: false,   /* it works on your picture; it does not make another one */
   off: () => { $('frame').value = 'none'; $('stampOpt').value = 'none'; $('caption').value = ''; ['frame', 'stampOpt', 'caption'].forEach(k => { $(k).dispatchEvent(new Event('input', {bubbles: true})); $(k).dispatchEvent(new Event('change', {bubbles: true})); }); },
   again: () => frameBack(),
-  tabs: {Style: 'frame frameThick', Text: 'caption framePos stampOpt stampDate frameFont frameAlign frameSize'},
-  help: () => ({t: 'Frame', what: 'Put a border and your text around the picture: instant film, cinema stub, film, stamp, receipt, comic and more. Choose the font, size and where the text sits.',
+  tabs: {Style: 'frPick', Text: 'frWords'}, stay: 'frame frameThick caption framePos stampOpt stampDate frameFont frameAlign frameSize',   /* V2.0: the frames come from maker/; the old settings stay (out of sight) for pictures saved before */
+  help: () => ({t: 'Frame', what: 'Put a frame around the picture: hearts, torn paper, a tiny TV, monsters, old engravings. Add words, or open the maker and build your own.',
     pic: HSVG('<rect x="55" y="12" width="90" height="86" rx="3"/><rect x="65" y="20" width="70" height="56" fill="#111"/>'),
-    ideas: ['Instant film + a name for party guests.', 'Receipt frame with the date for a diary.', 'Comic frame + "POW!" on a pet photo.']}),
+    ideas: ['A frame + a name for party guests.', 'A TV around your best friend.', 'Hearts on a pet photo.']}),
   sizes: ['sd', 'hd'],   /* done by the picture engine itself (legacy/01c) */
   panel: String.raw`<div class="card tab-card" id="tabFrameCard">
   <button type="button" class="tab-toggle" data-target="tabFrameBody">
@@ -18,6 +18,7 @@ defineMod({
     <span class="tab-dot" id="dotFrame" style="--dotc:#f59e0b"></span>
   </button>
   <div class="tab-body" id="tabFrameBody" hidden>
+      <div id="frPick"></div><div id="frWords"></div>
       <div class="grid2">
       <label class="sl" style="margin-top:4px">Frame
         <select id="frame">

@@ -10,6 +10,17 @@
 - The word BETA is gone; Doodle and the 11 generators are ordinary mods.
 - Tests: `people.py` (real taps in random order), `roll_cloud.py` (two phones, one pretend cloud). **Not proven:** the real cloud server, a real iPhone, paper.
 
+## V2.0 test (2026-12-31, Claude; the new screens; NOT live until the owner says "merge")
+- 🧭 Three steps, always in sight: **Make → Transform → Print** (`src/app/shell/`, `css/shell.css`). The engine, the mods, the Roll and the printer code underneath did not change. `?classic` = the screens of V1.10, `?new` = back.
+- 🎬 First minute: three touches and you have made, transformed and "printed" a cat. The print pal explains one thing at a time, right above it, once.
+- 📷 Make: "What shall we make today?" Live, Gallery, Roll, or a MAKE mod shown by its picture. First start: double exposure, mural, time smear, short story, people bingo, name badges, face blend + funny mirror, frame, haiku, doodle.
+- 🔁 Transform: one place opens with every mod on your own picture; under the picture you slide them into another order (the picture is made again), switch on or off, take away (`STK.step`, `move`, `remove`). Frame, Haiku and Sticker Sheet are TRANSFORM now; Strip is an EXPERIENCE; the SHAPE family is empty.
+- 🖼 Frame = the new frame maker: every frame on your picture, "Make my own frame". Old frames in saved pictures still open. Loaded only when opened.
+- 🎨 Look: touch pad for light and contrast, and every look on your own picture. ✉️ New mod: Tiny message (rub-down letters).
+- 🖨 Print: paper first, "Find my printer", and the moment the picture comes out, following the real job, with Stop, cooling down, and a 6-second clip to share made on the phone.
+- ✏️ The logo has no peace sign in the O any more.
+- Tests: `tests/shell.py`. **Not proven:** iPhone, Bluefy, a real print.
+
 ## V1.9.9 BETA (2026-12-25, Claude; HD everywhere, three new mods; NOT live until the owner says "merge")
 - 📐 **HD in every mod that makes a picture**, with one HD button under the picture and one in Export. ON: exports, posters and 300 dpi prints are made from the whole photo. OFF: exactly the picture of before. Listed as Premium (`src/core/premium.js`), free during the BETA. Live, video and endless prints have no HD and say so.
 - 🔢 TRANSFORM mods work on top of each other, in the order you switch them on; the number is on the ON button. Frame is always last.

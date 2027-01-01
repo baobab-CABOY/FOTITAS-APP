@@ -63,8 +63,7 @@ function init(){
   };
   on('skMode', 'change', skApply); ['skThick', 'skR', 'skGain', 'skShade', 'skClean'].forEach(i => on(i, 'input', skApply)); skApplyRef = skApply;
   /* 11 Haiku: your own words, live */
-  const hkRender = () => { if($('betaMod').value !== 'haiku') return; const h = {l: [$('hkL1').value, $('hkL2').value, $('hkL3').value], by: $('hkName').value, where: $('hkWhere').value};
-    const p = $('hkPic').checked && src ? current(800) : null; send(haikuCard2(p, h, $('hkShape').value), 'Haiku', true); };
+  const hkRender = () => { if($('betaMod').value === 'haiku') haikuShow(); };
   const hkNew = () => { B.hk = haikuPick('any', B.hk); $('hkL1').value = B.hk.l[0] || ''; $('hkL2').value = B.hk.l[1] || ''; $('hkL3').value = B.hk.l[2] || ''; $('hkName').value = B.hk.by; hkRender(); };
   hkAuto = () => { if(!$('hkL1').value && !$('hkL2').value && !$('hkL3').value) hkNew(); else hkRender(); };
   on('btnHkNew', 'click', hkNew); on('hkShape', 'change', hkRender); on('hkFont', 'change', hkRender); on('hkPic', 'change', hkRender); let hkT = 0; ['hkL1', 'hkL2', 'hkL3', 'hkName', 'hkWhere'].forEach(i => on(i, 'input', () => { clearTimeout(hkT); hkT = setTimeout(hkRender, 200); }));

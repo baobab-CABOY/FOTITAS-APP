@@ -6,7 +6,7 @@
    run(el) below = "make this mod's picture from el, with its settings now". A new transform mod needs one line in RUN and one in KEY. */
 const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false, frame: null, onFrame: null};
 { const KEY = s => !s || !s.mod ? null : /^umod:/.test(s.mod) ? 'diy' : s.mod === 'beta' ? (s.bm === 'doodle' ? 'doodle' : null) : {collage: 'decoupage', pixel: 'pixel', maskfawn: 'mask', mirror: 'mirror'}[s.mod] || null;
-  const MODKEY = {decoupage: 'collage', pixel: 'pixel', mask: 'maskfawn', mirror: 'mirror', doodle: 'beta', sketch: 'sketched'}, at = id => STK.list.map(s => s.id).lastIndexOf(id);
+  const MODKEY = {decoupage: 'collage', pixel: 'pixel', mask: 'maskfawn', mirror: 'mirror', doodle: 'beta', sketch: 'sketched', frame: 'framed', haiku: 'haikued', 'sticker-sheet': 'sheeted'}, at = id => STK.list.map(s => s.id).lastIndexOf(id);
   const grab = () => ({currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner}), give = f => { if(f) ({currentZoom, cropCx, cropCy, canvasW, canvasH, rot, mirror, sidewaysBanner} = f); };
   /* let a mod run its own code without touching the stage; what it would have shown comes back */
   const quietly = fn => { const s = src, l = lastSrcRef, f = grab(), g = stream; STK.mute = true; try{ fn(); return src && src !== s ? src.el : null; } finally { STK.mute = false; src = s; lastSrcRef = l; give(f); void g; } };
@@ -14,12 +14,16 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
   /* a drawing made on the picture as it was cropped: the crop belongs to that step, with or without the ink */
   const cut = (el, s) => { if(!s.f) return el; if(s.cutOf === el) return s.cut; const s0 = src, f = grab(); try{ src = {el, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height}; give(s.f); const R = cropRect(), k = Math.min(1, 1600 / Math.max(R.w, R.h)); s.cut = drawRegionColor(Math.max(1, Math.round(R.w * k)), Math.max(1, Math.round(R.h * k)), R); s.cutOf = el; } finally { src = s0; give(f); } return s.cut; };
   const RUN = {
-    mirror: (el, s) => s.fx(fitCanvas(el, 4096)),
+    mirror: (el, s) => s.fx ? s.fx(fitCanvas(el, 4096)) : el,
     sketch: el => bake(el, skOptions()),
     decoupage: el => quietly(() => { const ai = cutAI && cutOriginal && cutAI.el === cutOriginal.el && cutAI.mask; cutOriginal = {el: fitCanvas(el, 1600)}; if(ai) cutAI = {el: cutOriginal.el, mask: ai}; cutRun(); }),
     diy: el => quietly(() => umRun(true, el)),
     mask: el => { mfRebase(el); return MF.lastOut = hdDraw(() => mfCompose(true)); },
     pixel: el => { if(!PX.painted) quietly(() => { PX.base = fitCanvas(el, 900); const u = [PX.undo, PX.redo]; pxFromPhoto(true); [PX.undo, PX.redo] = u; }); return pxCanvasOut(); },   /* what you painted by hand stays; without paint it follows the picture under it */
+    /* V2.0: Frame, Haiku and Sticker Sheet are steps too. The crop you had goes inside (cut), so it never cuts the frame. Frame keeps its drawing with the step (s.cfg). */
+    frame: (el0, s, el = cut(el0, s)) => s.cfg && window.frameDraw ? hdRecipe(frameDraw(s.cfg, el, 1152), side => frameDraw(s.cfg, modPicture(el, side), side, true), el) : el,
+    haiku: (el0, s, el = cut(el0, s)) => haikuStep(el),
+    'sticker-sheet': (el0, s, el = cut(el0, s)) => stkStep(el),
     doodle: (el0, s, el = cut(el0, s)) => s.layer ? hdDraw(() => { const c = document.createElement('canvas'), k = fitCanvas(el, 1600); c.width = k.width; c.height = k.height; const x = c.getContext('2d'); x.drawImage(k, 0, 0); x.drawImage(s.layer, 0, 0, c.width, c.height); return c; }) : el
   };
   /* the picture after step i. A paused step (off) lets the picture through. A step is made again only when its picture before it, or its own settings, changed. */
@@ -41,6 +45,8 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
     lastSrcRef = src; }
   /* Pixel Art shows its own drawing board on the stage. When another mod goes on top, the board closes and the drawing stays as a step. */
   function boardAway(){ if(!PX.on){ if(STK.pxLook){ applyLook(STK.pxLook); STK.pxLook = null; } return; } PX.on = false; $('pxOn').checked = false; document.body.classList.remove('px-on'); pxHome.parentNode.insertBefore($('pxWrap'), pxHome); if(PX.prevLook) applyLook(PX.prevLook); PX.prevSrc = null; try{ pxView(); }catch(_){} }
+  /* Pixel Art on top shows its own dots (Look off); under another mod the Look comes back */
+  const pxTop = () => { const i = at('pixel'); if(i >= 0 && i === lastOn()){ if(currentLookKey !== 'off'){ STK.pxLook = currentLookKey; applyLook('off'); } } else if(STK.pxLook){ applyLook(STK.pxLook); STK.pxLook = null; } };
   const penDown = () => { if(document.body.classList.contains('doodling')) dpShow(false); };   /* what is being drawn becomes a step first */
   /* TESTS AND THERMOCOLOR take the whole stage: what was on (photo, stack, mirror, sketch, zoom) waits, and comes back exactly on OFF */
   let waiting = null; const OWNERS = new Set();
@@ -60,6 +66,20 @@ const STK = {list: [], base: null, first: null, own: new WeakSet(), mute: false,
     /* the picture mod `id` must work on; null = start from the photo, as always */
     input(id){ const i = at(id); if(id !== 'doodle' && i > 0) return inOf(i); if(id !== 'doodle' && i === 0) return STK.list.length > 1 ? inOf(0) : null; if(STK.list.length) return outOf(STK.list.length - 1); return src && src.mod && src === STK.base && src.el && !STK.own.has(src) ? src.el : null; },
     clear(){ STK.list = []; STK.first = null; STK.onFrame = null; },
+    /* V2.0: put a step on, or draw it again with its settings of now. false = not possible here (live camera, no picture, a print made the long way) */
+    step(id, cfg){ if(stream || !src || src.pano || sidewaysBanner || (src.mod && OWNERS.has(src.mod))) return false; penDown(); const i = at(id);
+      if(i >= 0){ const s = STK.list[i]; if(cfg) s.cfg = cfg; Object.assign(s, {out: null, off: false}); show(); draw(); modSwSync(); return true; }
+      boardAway(); if(!STK.list.length && !STK.own.has(src)){ STK.base = src; STK.first = null; }
+      const f = frameChanged() || rot || mirror ? grab() : null; STK.list.push({id, out: null, inp: null, fx: null, layer: null, f, cfg}); STK.own.add(src); show(); if(f){ frameReset(); rot = 0; mirror = false; } draw(); modSwSync(); return true; },
+    at: id => STK.list[at(id)] || null,
+    /* another order: everything from the first one that moved is made again */
+    move(a, b){ const n = STK.list.length; if(a === b || a < 0 || b < 0 || a >= n || b >= n || stream) return false; penDown(); boardAway();
+      const [s] = STK.list.splice(a, 1); STK.list.splice(b, 0, s); STK.list.slice(Math.min(a, b)).forEach(q => { if(q.id !== 'mirror' || q.fx) q.out = null; q.inp = null; }); pxTop(); show(); draw(); modSwSync(); return true; },
+    /* take a step away for good (↶ brings it back) */
+    remove(id){ const i = at(id), s = STK.list[i]; if(!s || stream) return false; penDown(); if(id === 'pixel') boardAway(); if(id === 'mirror') preFx = null; if(id === 'sketch') betaFx = null;
+      const top = i === STK.list.length - 1; STK.list.splice(i, 1); pxTop(); show(); if(!STK.list.length) STK.clear(); if(top && s.f && s.id !== 'doodle') give(s.f); draw(); modSwSync(); return true; },
+    /* the picture after step i, for the small pictures */
+    pic: i => { try{ return outOf(i); }catch(e){ return null; } },
     order: () => STK.list.filter(s => !s.off).map(s => s.id),
     snap: id => ({k: STK.list.map(s => s.id + (s.off ? '-' : '') + id(s.out)).join() + '|' + id(STK.base) + id(STK.first), l: STK.list.map(s => ({...s})), b: STK.base, f: STK.first, o: STK.onFrame}),
     put(m){ STK.list = m ? m.l.map(s => ({...s})) : []; STK.base = m ? m.b : null; STK.first = m ? m.f : null; STK.onFrame = m ? m.o : null; },

@@ -12,7 +12,7 @@ function inline(htmlPath){
   const root = path.dirname(path.resolve(htmlPath));
   const html = fs.readFileSync(htmlPath, 'utf8');
   const read = href => fs.readFileSync(path.join(root, href.split('?')[0]), 'utf8');
-  return html
+  return html.replace('<head>', "<head><script>try{localStorage.setItem('fotitasShell','classic')}catch(_){}</script>")   /* V2.0: these tests press the buttons of the classic screens; the new ones have tests/shell.py */
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => LOCAL.test(href) ? '<style>' + read(href).replace(/url\('\.\.\//g, "url('") + '</style>' : m)
     .replace(/<script([^>]*?) src="([^"]+)"><\/script>/g, (m, attrs, href) => LOCAL.test(href) ? '<script' + attrs + '>' + read(href) + '</script>' : m);
 }

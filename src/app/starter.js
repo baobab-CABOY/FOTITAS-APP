@@ -1,7 +1,7 @@
 'use strict';
 /* A CLEAN START (owner, 2026-12-25): a new phone, "Just try it" or a new account begins with the Kawaii look and a few mods that always work, good for a demo. Everything else is one touch away in the Mod Store.
    Only when there is nothing saved yet: whoever already uses FOTITAS keeps their own look and mods. Loaded before the first use of the saved theme and mods (order in index.html). */
-const STARTER = {theme: 'kawaii', mods: ['tabZineCard', 'tabBannerCard', 'tabMirrorCard', 'tabSketchCard', 'tabFrameCard', 'tabPaperCard', 'tabPrinterWizCard']};
+const STARTER = {theme: 'fold', mods: ['tabDexpCard', 'tabPanoCard', 'tabSmearCard', 'tabStoryCard', 'tabBingoGenCard', 'tabBadgeGenCard', 'tabBlendCard', 'tabMirrorCard', 'tabFrameCard', 'tabHaikuCard', 'tabDoodleCard', 'tabPaperCard', 'tabPrinterWizCard']};   /* V2.0: the owner's list of 2026-12-31; the last two are for the printer */
 /* true = this is a first start */
 function starterNew(){ try{ return !localStorage.getItem('fotitasTheme') && !localStorage.getItem('fotitasModsOff') && !localStorage.getItem('fotitaUser'); }catch(_){ return false; } }
 const STARTER_NOW = starterNew();
