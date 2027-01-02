@@ -57,7 +57,7 @@ What was **rejected**, and why:
 - [ ] Owner: company or own name? → legal name, city, mailing address, contact + privacy email.
 - [x] Owner OK on: 14+ accounts only; "deleted account" on kept posts (2026-12-17). App age box done V1.9.1; server `v191_deleted_author.sql` applied 2026-12-18.
 - [ ] PIA for US storage, or move Supabase to Canada.
-- [ ] French versions of `terms.html` and `privacy.html`.
+- [~] French versions: `terms-fr.html` and `privacy-fr.html` drafted 2027-01-01 (owner: "yes to the french version now"), working translations of terms v2.1 / privacy p1. Still to do: lawyer review of the French text; show French first when the app links the pages (item below); keep both languages in step on every change.
 - [ ] Lawyer review (send this file + both pages; questions below).
 - [ ] DMCA agent registered.
 - [ ] App: link terms + privacy from sign-up, Community, Profile and the store listings; `AGREE_V` → `v2` and the posts insert policy that checks `version = 'v1'`; ask everyone to accept v2 (30-day notice rule does not apply to a first acceptance, lawyer to confirm).
@@ -73,6 +73,7 @@ What was **rejected**, and why:
 5. Kept posts after deletion (now shown as "deleted account") vs. the right to de-indexing / erasure (Law 25 s. 28.1, GDPR art. 17).
 6. Does a first acceptance of v2 by existing v1 users need the 30-day notice?
 7. PIA content for Supabase US, or recommend moving to Canada?
+8. French first (Charter art. 55): is a link "Version française" plus French shown first in the app enough, and which version should prevail if they differ (§22)? Please also review the French text itself.
 
 ## Regular review (monthly scheduled task, owner request 2026-12-17)
 
@@ -86,3 +87,4 @@ A scheduled task "FOTITAS monthly legal review" runs on the 1st of each month at
 ## Review log
 - 2026-12-17: first review (this file), terms v2.1 + privacy p1 drafts.
 - 2026-12-17: owner approved 14+ accounts and "deleted account"; V1.9.1 age box, privacy §9 updated.
+- 2027-01-01: monthly check; owner said yes to French versions now → `terms-fr.html`, `privacy-fr.html`, terms §22 rewritten (which version prevails is a lawyer question).
